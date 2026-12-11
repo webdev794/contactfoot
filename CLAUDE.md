@@ -1,0 +1,21 @@
+# Contactfoot
+
+Marketplace connecting African football players and coaches with verified clubs, safely.
+Spec: `E:\Projects\claude\docs\Contactfoot web and app technical plan and spec.pdf` (version 1 = core marketplace, 7 pages, French + English).
+The prototype (claude.ai artifact BuwehYBcuJWNV5ETdfR3MH) is the design reference only, not code to reuse.
+
+## Layout
+- `backend/` – Laravel 12 + Inertia + React + TypeScript + Tailwind (website, club dashboard, admin console) and the JSON API for the app (Sanctum, to add).
+- `mobile/` – Expo SDK 58 (React Native 0.88, Expo Router). See `mobile/AGENTS.md`: always `npx expo install`, check versioned Expo docs.
+- `packages/shared/` – TS code shared by both: code lists, types, translations, match-score rules. Not wired into either app yet.
+
+## Stack decisions (deviates from the PDF)
+- Laravel replaces Supabase; access rules live in Laravel policies, not Postgres row-level security.
+- Web is Laravel + Inertia, not Next.js, so the whole website can run on **shared hosting** (user requirement). Do not add anything that needs a long-running Node server or worker on the host; queues run via cron `schedule:run`.
+- Database: MariaDB (XAMPP), db `contactfoot`, user root, no password locally.
+- Video: Cloudflare Stream (direct upload from phone), as in the spec.
+
+## Environment (Windows, everything on E:)
+- Run `. .\dev-shell.ps1` first: system PATH has old PHP 8.2 (C:\xampp, D:\xamp) and Node 16 that win over the E: copies.
+- PHP 8.4: `E:\xampp\php\php.exe` · Node 24: `E:\tools\node24` · Composer: `E:\tools\composer`.
+- Web dev: `cd backend; composer run dev` (or `php artisan serve` + `npm run dev`). App dev: `cd mobile; npx expo start`.

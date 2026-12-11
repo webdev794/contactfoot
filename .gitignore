@@ -1,0 +1,8 @@
+# backend/ and mobile/ have their own .gitignore files
+node_modules/
+.DS_Store
+Thumbs.db
+*.log
+.env
+.env.*
+!.env.example
