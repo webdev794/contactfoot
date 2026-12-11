@@ -16,6 +16,13 @@ The prototype (claude.ai artifact BuwehYBcuJWNV5ETdfR3MH) is the design referenc
 - Deploy: `deploy/make-release.ps1` builds `releases/contactfoot-<date>.tar.gz` (code + built assets + no-dev vendor). It must never include `.env`, `*.sqlite` or `storage/` files: the user extracts it over the live site, so shipping the db would wipe live data. Server then runs `php artisan migrate --force` and `php artisan optimize:clear`.
 - Video: Cloudflare Stream (direct upload from phone), as in the spec.
 
+## Working rules (from the owner)
+- `notes/questions.md`: write every question or requirement for the owner there (and mention it in chat). Mark blocking ones.
+- `notes/work_done.md`: the full task list. Mark tasks `[x]` with the date when done, `[~]` when in progress; add new tasks when scope grows. No testing items here.
+- `notes/resume_notes.md`: when work stops (end of day, session limit near, user stops agents), add an entry on top: where we stopped, what is half-done, what to do first, time estimate.
+- `notes/test.md`: after **every** finished task, run a tester (a separate agent) that tests the task **and the linked features the change could affect** (use the map in test.md). Bugs go in test.md; log each test run there.
+- End of day: commit and push to github.com/webdev794/contactfoot (`main`).
+
 ## Environment (Windows, everything on E:)
 - Run `. .\dev-shell.ps1` first: system PATH has old PHP 8.2 (C:\xampp, D:\xamp) and Node 16 that win over the E: copies.
 - PHP 8.4: `E:\xampp\php\php.exe` · Node 24: `E:\tools\node24` · Composer: `E:\tools\composer`.
