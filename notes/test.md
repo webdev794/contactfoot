@@ -6,6 +6,13 @@ For testers (human or Claude's tester agent). After **every** finished task, tes
 
 Add bugs to **Open bugs**. When fixed, move them to **Fixed bugs** with the commit and re-test date.
 
+### Testers may fix minor bugs themselves
+- **Minor** = small and local: a typo, wrong label or missing translation, a styling issue, a missing or wrong validation message, a one-line logic slip. One or two files, no change to the database structure, the API shape or shared code.
+- **Not minor** (log it, don't fix it): anything that changes migrations, routes/API responses, `packages/shared`, access rules/policies, or needs a design decision.
+- **Don't overlap with working agents.** Before editing, read the "Agents working now" section at the bottom of `tasks_done_today.md`. If an agent is working on the same feature or files, don't touch them: log the bug and tag that agent's task instead.
+- While fixing, add your own line under "Agents working now" (e.g. `[tester] fixing B3 typo on offer card`), and remove it when done.
+- After the fix, re-run the test plus its linked features, log the bug under **Fixed bugs** with "fixed by tester", and add it to today's list in `tasks_done_today.md`.
+
 ---
 
 ## How to write a bug

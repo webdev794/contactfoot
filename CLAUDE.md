@@ -20,7 +20,7 @@ The prototype (claude.ai artifact BuwehYBcuJWNV5ETdfR3MH) is the design referenc
 - `notes/questions.md`: write every question or requirement for the owner there (and mention it in chat). Mark blocking ones.
 - `notes/work_done.md`: the full task list. Mark tasks `[x]` with the date when done, `[~]` when in progress; add new tasks when scope grows. No testing items here.
 - `notes/resume_notes.md`: when work stops (end of day, session limit near, user stops agents), add an entry on top: where we stopped, what is half-done, what to do first, time estimate.
-- `notes/test.md`: after **every** finished task, run a tester (a separate agent) that tests the task **and the linked features the change could affect** (use the map in test.md). Bugs go in test.md; log each test run there.
+- `notes/test.md`: after **every** finished task, run a tester (a separate agent) that tests the task **and the linked features the change could affect** (use the map in test.md). Bugs go in test.md; log each test run there. The tester may fix **minor** bugs itself (rules in test.md), but never files or features a working agent is busy with: check "Agents working now" in tasks_done_today.md first and list its own fix there while working.
 - `notes/tasks_done_today.md`: update **every time a task is assigned or finished**. Top: tasks finished, under a heading with today's date (newest day first), written so the owner can pass them to the client. Bottom, below a `---` line: "Agents working now", one line per running agent and its task; remove it when done.
 - End of day: commit and push to github.com/webdev794/contactfoot (`main`).
 
