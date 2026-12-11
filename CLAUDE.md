@@ -22,6 +22,8 @@ The prototype (claude.ai artifact BuwehYBcuJWNV5ETdfR3MH) is the design referenc
 - `notes/resume_notes.md`: when work stops (end of day, session limit near, user stops agents), add an entry on top: where we stopped, what is half-done, what to do first, time estimate.
 - `notes/test.md`: after **every** finished task, run a tester (a separate agent) that tests the task **and the linked features the change could affect** (use the map in test.md). Bugs go in test.md; log each test run there. The tester may fix **minor** bugs itself (rules in test.md), but never files or features a working agent is busy with: check "Agents working now" in tasks_done_today.md first and list its own fix there while working.
 - `notes/tasks_done_today.md`: update **every time a task is assigned or finished**. Top: tasks finished, under a heading with today's date (newest day first), written so the owner can pass them to the client. Bottom, below a `---` line: "Agents working now", one line per running agent and its task; remove it when done.
+- `README.md` (root): keep current with logins and how to run/deploy. Add every new local test account (per role) to its Logins table. The GitHub repo is **public**: real passwords go only in `LOGINS.private.md` (git-ignored), never in README or any committed file.
+- Windows: start the website with `composer run dev-win` (`dev` includes pail, which needs pcntl and fails on Windows).
 - End of day: commit and push to github.com/webdev794/contactfoot (`main`).
 
 ## Environment (Windows, everything on E:)

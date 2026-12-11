@@ -7,3 +7,4 @@ Thumbs.db
 .env.*
 !.env.example
 releases/
+LOGINS.private.md
