@@ -9,4 +9,4 @@ $env:npm_config_cache = 'E:\tools\npm-cache'
 Write-Host "Contactfoot dev shell" -ForegroundColor Green
 Write-Host ("  php      " + (& php -r 'echo PHP_VERSION;'))
 Write-Host ("  node     " + (& node -v))
-Write-Host ("  composer " + ((& composer --version 2>$null) -split ' ')[2])
+Write-Host ("  composer " + ((cmd /c "composer --version 2>nul") -split ' ')[2])

@@ -12,7 +12,8 @@ The prototype (claude.ai artifact BuwehYBcuJWNV5ETdfR3MH) is the design referenc
 ## Stack decisions (deviates from the PDF)
 - Laravel replaces Supabase; access rules live in Laravel policies, not Postgres row-level security.
 - Web is Laravel + Inertia, not Next.js, so the whole website can run on **shared hosting** (user requirement). Do not add anything that needs a long-running Node server or worker on the host; queues run via cron `schedule:run`.
-- Database: MariaDB (XAMPP), db `contactfoot`, user root, no password locally.
+- Database: SQLite (`backend/database/database.sqlite`, WAL mode), user's choice for easy shared hosting. Write migrations that also run on MySQL/MariaDB so a later switch stays possible (an empty `contactfoot` MariaDB database also exists in XAMPP).
+- Deploy: `deploy/make-release.ps1` builds `releases/contactfoot-<date>.tar.gz` (code + built assets + no-dev vendor). It must never include `.env`, `*.sqlite` or `storage/` files: the user extracts it over the live site, so shipping the db would wipe live data. Server then runs `php artisan migrate --force` and `php artisan optimize:clear`.
 - Video: Cloudflare Stream (direct upload from phone), as in the spec.
 
 ## Environment (Windows, everything on E:)
