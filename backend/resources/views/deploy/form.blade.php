@@ -30,9 +30,10 @@
         <hr>
     @endif
 
-    <form method="post" action="{{ $action }}" autocomplete="off">
+    <form method="post" action="{{ $action }}">
+        <input type="text" name="username" value="contactfoot-deploy" autocomplete="username" hidden>
         <label for="token">Deploy token (DEPLOY_TOKEN from the server's .env file)</label>
-        <input id="token" name="token" type="password" required autocomplete="off">
+        <input id="token" name="token" type="password" required autocomplete="current-password">
         @if ($canSeed)
             <label><input type="checkbox" name="seed" value="1"> Also add the demo data (db:seed; test site only, never on the live site)</label>
         @endif
