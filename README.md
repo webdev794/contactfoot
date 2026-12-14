@@ -1,5 +1,19 @@
 # Contactfoot
 
+## 🌐 Test server (to show the client)
+
+**https://testcaresortwork.co.in/ContactFoot/** — same demo data and same test logins as on this PC (see the table below; password for all: `password`).
+
+| What | Where |
+|---|---|
+| Website | https://testcaresortwork.co.in/ContactFoot/ |
+| Update page (run after every upload) | https://testcaresortwork.co.in/ContactFoot/_deploy |
+| Update-page token (`DEPLOY_TOKEN`) | in `LOGINS.private.md` and in the server's `.env` — never in this file (the GitHub repo is public) |
+| Server settings file | `releases\testserver.env` on this PC, uploaded as `ContactFoot/.env` |
+| Upload steps | section 3 below |
+
+Quick check: sign in with **test@example.com** / `password` (player, bell shows 4) or **admin@example.com** / `password` (Administration menu).
+
 ## ▶ Quick start: open the website on this PC
 
 The website only works while its server is running. Each time:

@@ -18,6 +18,7 @@ Updated by Claude every time a task is assigned or finished. Newest day on top; 
 12. Started the Opportunities page and the release script for the test server (paused, continue next session).
 13. Site works in the /ContactFoot/ subfolder of the test server: all links, styles and language files load from the folder; new setup page so the server can be updated without SSH; first-upload database kit. Opportunities shows "Coming soon" until that page is finished.
 14. Tested the test-server version (security of the setup page, links, local site); fixed 2 small issues; built the first tar for https://testcaresortwork.co.in/ContactFoot/ plus the first-upload demo database.
+15. The site is live on the test server https://testcaresortwork.co.in/ContactFoot/ with the demo data and test logins.
 
 ## 2026-12-11 (Friday)
 
