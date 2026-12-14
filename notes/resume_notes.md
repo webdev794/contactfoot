@@ -25,7 +25,8 @@ How to resume: open the project and tell Claude "read notes/resume_notes.md and 
 4. Bugs B19, B20 (`notes/test.md`) + tester.
 5. Remaining 23 pages + popups, then the phone app.
 
-**Still waiting for owner:** may `page screenshots/` go to the public repo? May old tar `contactfoot-2026-12-11_1543.tar.gz` be deleted? Change admin password on the test server before real users.
+**Owner answered yes:** `page screenshots/` pushed to the repo; old tar `contactfoot-2026-12-11_1543.tar.gz` deleted.
+**Still to do:** change admin password on the test server before real users.
 
 ---
 
