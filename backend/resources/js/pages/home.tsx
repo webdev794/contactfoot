@@ -2,7 +2,7 @@ import { openAuthDialog } from '@/components/site/account-menu';
 import { HeroStat, SiteHero } from '@/components/site/site-hero';
 import SiteLayout from '@/layouts/site-layout';
 import { useLocale, useT } from '@/lib/i18n';
-import { firstName, initials, pagePath } from '@/lib/site';
+import { appUrl, firstName, initials, pagePath } from '@/lib/site';
 import { cn } from '@/lib/utils';
 import { Head, Link } from '@inertiajs/react';
 import { SERVICES } from '@shared/nav';
@@ -82,7 +82,7 @@ export default function Home({ stats, profile, isRecruiter, counters, recommende
 
             <div className="grid items-start gap-4 min-[900px]:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
                 <img
-                    src="/images/home-poster.webp"
+                    src={appUrl('/images/home-poster.webp')}
                     alt={t('home.poster_alt')}
                     width={1536}
                     height={1024}

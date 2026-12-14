@@ -1,5 +1,5 @@
 import { useT } from '@/lib/i18n';
-import { isActivePage, pagePath, visibleMenu, type MenuEntry } from '@/lib/site';
+import { appUrl, isActivePage, pagePath, visibleMenu, type MenuEntry } from '@/lib/site';
 import { cn } from '@/lib/utils';
 import type { SharedData } from '@/types';
 import { Link, usePage } from '@inertiajs/react';
@@ -34,9 +34,9 @@ export function SiteHeader() {
         <header className="bg-pitch top-0 z-30 text-white sm:sticky">
             <div className="mx-auto flex max-w-[1320px] items-center gap-2 px-[max(4vw,16px)] py-2.5 sm:gap-3">
                 {/* On narrow phones the logo shrinks so the header buttons (menu, bell) stay on screen. */}
-                <Link href="/" className="me-auto min-w-0 shrink rounded-lg sm:shrink-0 xl:me-0">
+                <Link href={appUrl('/')} className="me-auto min-w-0 shrink rounded-lg sm:shrink-0 xl:me-0">
                     <img
-                        src="/images/contactfoot-logo.webp"
+                        src={appUrl('/images/contactfoot-logo.webp')}
                         alt="ContactFoot"
                         width={226}
                         height={40}

@@ -1,17 +1,20 @@
-import { MENU, PAGES, pageById, type MenuEntry, type PageId } from '@shared/nav';
+import { MENU, PAGES, appUrl, getBasePath, pageById, pagePath, setBasePath, stripBasePath, type MenuEntry, type PageId } from '@shared/nav';
 
-export { MENU, PAGES, pageById };
+// Base-aware URLs: use appUrl('/path') for every internal link or request (never a bare "/path" string),
+// pagePath(id) for menu pages, or Ziggy's route('name'). See packages/shared/src/nav.ts.
+export { MENU, PAGES, appUrl, getBasePath, pageById, pagePath, setBasePath, stripBasePath };
 export type { MenuEntry, PageId };
 
 // TODO(owner): real contact details (these are the prototype's).
 export const CONTACT = { email: 'contact@contactfoot.app', phone: '+225 07 00 00 00 00' };
 
-export const pagePath = (id: PageId) => pageById(id).path;
+/** Path part of an Inertia page URL without the subfolder ("/ContactFoot/news?x=1" -> "/news"). */
+export const pathOf = (url: string) => {
+    const path = stripBasePath(url.split(/[?#]/)[0] || '/');
+    return path.length > 1 ? path.replace(/\/+$/, '') : '/';
+};
 
-/** Path part of an Inertia page URL ("/news?x=1" -> "/news"). */
-export const pathOf = (url: string) => url.split(/[?#]/)[0] || '/';
-
-export const isActivePage = (url: string, id: PageId) => pathOf(url) === pagePath(id);
+export const isActivePage = (url: string, id: PageId) => pathOf(url) === pageById(id).path;
 
 /** Menu entries visible to this user (admin-only pages hidden for others). */
 export function visibleMenu(isAdmin: boolean): MenuEntry[] {

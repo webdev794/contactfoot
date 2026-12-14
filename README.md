@@ -145,21 +145,40 @@ npx expo start
 
 ## 3. Put the website live (shared hosting)
 
+Our test server: **https://testcaresortwork.co.in/ContactFoot/** (the site lives in the `ContactFoot` folder).
+
+### Make the files (on this PC)
 ```powershell
 cd E:\Projects\contactfoot
-.\deploy\make-release.ps1
+. .\dev-shell.ps1
+.\deploy\make-release.ps1                 # the website -> releases\contactfoot-<date>.tar.gz
+.\deploy\make-first-deploy-db.ps1         # FIRST upload only: demo database -> releases\contactfoot-first-db-<date>.tar.gz
 ```
-Upload `releases\contactfoot-<date>.tar.gz` to the project folder on the host, extract it, then run there:
-```
-php artisan migrate --force
-php artisan optimize:clear
-```
-The tar never contains `.env` or the database, so live users' data is safe.
+Releases are built for the `/ContactFoot` folder. For a site at the domain root use `.\deploy\make-release.ps1 -AssetUrl ''`.
+The tar never contains `.env` or the database, so live data is safe.
 
-**First deploy only:** create `.env` from `.env.example` (set `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL=https://your-domain`), create an empty `database/database.sqlite`, run `php artisan key:generate`, and point the domain's web root to the `public` folder.
+### First upload (once)
+1. In the hosting file manager open the empty `ContactFoot` folder. Upload the release tar and extract it **there** (you should see `app`, `public`, `vendor`, `artisan`, `.htaccess` directly inside `ContactFoot`). Delete the tar.
+2. Upload `contactfoot-first-db-<date>.tar.gz` to the same folder and extract it (adds `database/database.sqlite` with the demo data). Delete the tar. **Never do this again** — it would replace the live data.
+3. Copy `deploy\env.testserver.example`, fill in:
+   - `APP_KEY`: run `php artisan key:generate --show` in `backend` on this PC and paste the result.
+   - `DEPLOY_TOKEN`: a long random secret (at least 32 characters; a one-line command to make one is in the file). Keep it in `LOGINS.private.md`, not in git.
+   Save it as `.env` and upload it into `ContactFoot` (next to `artisan`).
+4. Make `storage/`, `bootstrap/cache/`, `database/` and `database/database.sqlite` writable (folders 755, files 644 usually work).
+5. Open **https://testcaresortwork.co.in/ContactFoot/_deploy**, paste the token, press **Run update steps**. All steps should say OK (`storage:link` may fail if the host blocks links — harmless for now).
+6. Open the site, sign in with test@example.com / password. Check that `/ContactFoot/.env` and `/ContactFoot/build/` show an error page, not files.
+
+### Every later update
+1. `.\deploy\make-release.ps1` (not the first-db script).
+2. Upload the tar into `ContactFoot`, extract over the old files (your `.env`, database and uploads stay), delete the tar.
+3. Open `/ContactFoot/_deploy`, paste the token, press the button. (With SSH instead: `php artisan migrate --force` then `php artisan optimize:clear`.)
+
+The first page load after an update can take a few seconds while caches warm up.
+
+**How it works:** the root `.htaccess` sends every request into `public/` and blocks `.env`, the database and other private files. The `_deploy` page is switched off while `DEPLOY_TOKEN` is empty.
+**Coding rule:** never write a link or request URL starting with "/"; use `appUrl('/path')` or `pagePath(id)` from `@/lib/site`, or `route('name')`. ESLint fails on hard-coded root URLs.
 
 ---
-
 ## 4. Defaults taken from the demo (change on request)
 
 The owner asked to build everything like the client's prototype. Where the client hasn't given details yet, these are used:

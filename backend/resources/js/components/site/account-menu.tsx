@@ -1,7 +1,7 @@
 import InputError from '@/components/input-error';
 import { getJson } from '@/lib/http';
 import { useT } from '@/lib/i18n';
-import { firstName, initials } from '@/lib/site';
+import { appUrl, firstName, initials } from '@/lib/site';
 import { cn } from '@/lib/utils';
 import type { SharedData, User } from '@/types';
 import { Link, router, useForm, usePage } from '@inertiajs/react';
@@ -111,11 +111,11 @@ function AuthForms({ mode, setMode, onDone }: { mode: AuthMode; setMode: (m: Aut
 
     const submitSignin = (e: FormEvent) => {
         e.preventDefault();
-        signin.post('/login', { preserveScroll: true, onSuccess: onDone, onFinish: () => signin.reset('password') });
+        signin.post(appUrl('/login'), { preserveScroll: true, onSuccess: onDone, onFinish: () => signin.reset('password') });
     };
     const submitCreate = (e: FormEvent) => {
         e.preventDefault();
-        create.post('/register', {
+        create.post(appUrl('/register'), {
             preserveScroll: true,
             onSuccess: onDone,
             onFinish: () => create.reset('password', 'password_confirmation'),
@@ -163,7 +163,7 @@ function AuthForms({ mode, setMode, onDone }: { mode: AuthMode; setMode: (m: Aut
                         />
                         {t('account.remember')}
                     </label>
-                    <Link href="/forgot-password" onClick={onDone} className="text-pitch-2 font-semibold underline">
+                    <Link href={appUrl('/forgot-password')} onClick={onDone} className="text-pitch-2 font-semibold underline">
                         {t('account.forgot_password')}
                     </Link>
                 </div>
@@ -275,7 +275,7 @@ function AccountPanel({ user, onClose }: { user: User; onClose: () => void }) {
         setCopying(true);
         setMessage(null);
         try {
-            const data = await getJson<unknown>('/account/export');
+            const data = await getJson<unknown>(appUrl('/account/export'));
             const text = JSON.stringify(data, null, 2);
             try {
                 if (!navigator.clipboard) throw new Error('no clipboard');
@@ -299,7 +299,7 @@ function AccountPanel({ user, onClose }: { user: User; onClose: () => void }) {
 
     const confirmErase = (e: FormEvent) => {
         e.preventDefault();
-        erase.delete('/settings/profile', {
+        erase.delete(appUrl('/settings/profile'), {
             preserveScroll: true,
             onSuccess: () => {
                 onClose();
@@ -312,7 +312,7 @@ function AccountPanel({ user, onClose }: { user: User; onClose: () => void }) {
     const signOut = () => {
         onClose();
         router.flushAll();
-        router.post('/logout');
+        router.post(appUrl('/logout'));
     };
 
     return (
@@ -356,7 +356,7 @@ function AccountPanel({ user, onClose }: { user: User; onClose: () => void }) {
             )}
 
             <div className="mt-4 flex flex-wrap justify-end gap-2.5">
-                <Link href="/settings/profile" onClick={onClose} className={cn(btnGhost, 'me-auto')}>
+                <Link href={appUrl('/settings/profile')} onClick={onClose} className={cn(btnGhost, 'me-auto')}>
                     {t('header.settings')}
                 </Link>
                 <button type="button" onClick={signOut} className={btnGhost}>

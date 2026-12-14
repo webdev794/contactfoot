@@ -38,6 +38,28 @@ export default [
         },
     },
     {
+        // The site can run in a subfolder (https://host/ContactFoot/): internal links and request URLs must
+        // go through appUrl('/path') / pagePath(id) from '@/lib/site' or Ziggy's route('name'), never "/path".
+        files: ['resources/js/**/*.{ts,tsx,js,jsx}'],
+        rules: {
+            'no-restricted-syntax': [
+                'error',
+                ...[
+                    'JSXAttribute[name.name=/^(href|src|action)$/] > Literal[value=/^\\x2F(?!\\x2F)/]',
+                    'JSXAttribute[name.name=/^(href|src|action)$/] > JSXExpressionContainer > Literal[value=/^\\x2F(?!\\x2F)/]',
+                    'Property[key.name=/^(url|href|src|action)$/] > Literal[value=/^\\x2F(?!\\x2F)/]',
+                    'CallExpression[callee.name=/^(fetch|getJson|postJson)$/] > Literal[value=/^\\x2F(?!\\x2F)/]',
+                    'CallExpression[callee.property.name=/^(get|post|put|patch|delete|visit|reload|prefetch)$/] > Literal[value=/^\\x2F(?!\\x2F)/]',
+                    'CallExpression[callee.name=/^(fetch|getJson|postJson)$/] > TemplateLiteral > TemplateElement:first-child[value.raw=/^\\x2F(?!\\x2F)/]',
+                    'CallExpression[callee.property.name=/^(get|post|put|patch|delete|visit)$/] > TemplateLiteral > TemplateElement:first-child[value.raw=/^\\x2F(?!\\x2F)/]',
+                ].map((selector) => ({
+                    selector,
+                    message: "Hard-coded root URL breaks the /ContactFoot/ subfolder install: use appUrl('/…') or pagePath() from '@/lib/site', or route('name').",
+                })),
+            ],
+        },
+    },
+    {
         ignores: ['vendor', 'node_modules', 'public', 'bootstrap/ssr', 'tailwind.config.js'],
     },
     prettier, // Turn off all rules that might conflict with Prettier

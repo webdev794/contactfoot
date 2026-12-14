@@ -56,6 +56,19 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Deploy token (shared hosting without SSH)
+    |--------------------------------------------------------------------------
+    |
+    | Long random secret that unlocks {APP_URL}/_deploy, the page that runs the
+    | database migrations and clears caches after an upload (routes/deploy.php).
+    | Empty = the page does not exist (404). Shorter than 32 characters = off too.
+    |
+    */
+
+    'deploy_token' => env('DEPLOY_TOKEN', ''),
+
+    /*
+    |--------------------------------------------------------------------------
     | Application Timezone
     |--------------------------------------------------------------------------
     |

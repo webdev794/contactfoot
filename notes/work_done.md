@@ -65,9 +65,12 @@ Testing is tracked in `test.md`, not here.
 
 ## Test server (our own server, to show the client the work done)
 Target: https://testcaresortwork.co.in/ContactFoot/ (LiteSpeed shared hosting, subfolder). Not the client's final domain.
-- [ ] Subfolder support: every link, asset and redirect works under `/ContactFoot/` (base-aware `pagePath()`, Ziggy, Vite build with `ASSET_URL=/ContactFoot`, root `.htaccess` sending requests to `public/` and blocking `.env`, storage, database); test locally under XAMPP Apache at http://localhost/ContactFoot/
+- [x] Subfolder support (2026-12-14): every link, asset and redirect works under `/ContactFoot/` (base-aware `pagePath()`, Ziggy, Vite build with `ASSET_URL=/ContactFoot`, root `.htaccess` sending requests to `public/` and blocking `.env`, storage, database); test locally under XAMPP Apache at http://localhost/ContactFoot/
 - [~] Release tars for the test server: full tar first, then update tars with only changed files + list of files to delete (agent D)
-- [ ] First-deploy kit for the test server: production `.env` for that URL, first-deploy steps, migrations without SSH if needed
+- [x] First-deploy kit for the test server: `deploy/env.testserver.example`, `deploy/make-first-deploy-db.ps1`, protected `/_deploy` page (migrations without SSH), steps in README (2026-12-14)
+- [x] First full tar for the test server built and tested under Apache at /ContactFoot/ (2026-12-14)
+- [ ] Upload the first tar to the test server and check it there — owner
+- [ ] Opportunities: switch the temporary "Coming soon" route in `routes/web.php` back to `OpportunitiesController` when the page is finished
 - [ ] Access to our test server (FTP or cPanel; SSH if available) — from the owner
 - [ ] First upload, create database file, run migrations, smoke test on the test URL
 

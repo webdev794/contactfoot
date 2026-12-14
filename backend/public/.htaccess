@@ -14,6 +14,11 @@
     RewriteCond %{REQUEST_URI} (.+)/$
     RewriteRule ^ %1 [L,R=301]
 
+    # Never list a folder (build/, images/, storage/...), even where the host allows folder listings and
+    # "Options -Indexes" above is skipped (no mod_negotiation, e.g. XAMPP): let Laravel answer 404.
+    RewriteCond %{REQUEST_FILENAME} -d
+    RewriteRule ^.+$ index.php [L]
+
     # Send Requests To Front Controller...
     RewriteCond %{REQUEST_FILENAME} !-d
     RewriteCond %{REQUEST_FILENAME} !-f

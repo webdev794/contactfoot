@@ -1,5 +1,6 @@
 import { postJson } from '@/lib/http';
 import { useT } from '@/lib/i18n';
+import { appUrl } from '@/lib/site';
 import { cn } from '@/lib/utils';
 import type { SharedData } from '@/types';
 import { usePage } from '@inertiajs/react';
@@ -14,7 +15,7 @@ export function LanguagePicker({ className }: { className?: string }) {
     const change = async (value: string) => {
         setBusy(true);
         try {
-            await postJson('/locale', { locale: value });
+            await postJson(appUrl('/locale'), { locale: value });
         } finally {
             window.location.reload();
         }

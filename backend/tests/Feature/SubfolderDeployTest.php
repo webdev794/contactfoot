@@ -1,0 +1,136 @@
+<?php
+
+use App\Http\Middleware\HandleInertiaRequests;
+use App\Models\User;
+use App\Providers\AppServiceProvider;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Schema;
+use Inertia\Testing\AssertableInertia as Assert;
+
+// Subfolder install (https://host/ContactFoot) and the no-SSH maintenance page {APP_URL}/_deploy.
+
+const TEST_DEPLOY_TOKEN = 'test-deploy-token-0123456789abcdef0123456789';
+
+// The deploy page runs storage:link when public/storage is missing: point public/ at a temp folder that
+// already has it, so tests never create a link in the real project.
+beforeEach(function () {
+    $this->publicDir = sys_get_temp_dir().DIRECTORY_SEPARATOR.'cf-public-'.uniqid();
+    mkdir($this->publicDir.DIRECTORY_SEPARATOR.'storage', 0777, true);
+    $this->app->usePublicPath($this->publicDir);
+});
+
+afterEach(function () {
+    @rmdir($this->publicDir.DIRECTORY_SEPARATOR.'storage');
+    @rmdir($this->publicDir);
+});
+
+// ---- Base path / URL generation ---------------------------------------------------------------
+
+test('at the domain root nothing changes: base path is empty and urls follow the request', function () {
+    $this->withoutVite()->get('/')->assertOk()->assertInertia(fn (Assert $page) => $page->where('basePath', ''));
+});
+
+test('an APP_URL with a folder makes every url and the shared base path use that folder', function () {
+    AppServiceProvider::useAppUrlAsRoot('https://example.test/ContactFoot');
+
+    expect(url('/opportunities'))->toBe('https://example.test/ContactFoot/opportunities')
+        ->and(route('home'))->toBe('https://example.test/ContactFoot')
+        ->and(route('login'))->toBe('https://example.test/ContactFoot/login')
+        // redirect('/') (e.g. after sign-out) goes to the folder, not to the domain root
+        ->and(redirect('/')->getTargetUrl())->toBe('https://example.test/ContactFoot')
+        ->and(app(HandleInertiaRequests::class)->share(Request::create('/'))['basePath'])->toBe('/ContactFoot');
+});
+
+test('APP_URL without a folder and without https is left alone', function () {
+    $before = url('/x');
+    AppServiceProvider::useAppUrlAsRoot('http://127.0.0.1:8000');
+    expect(url('/x'))->toBe($before);
+});
+
+test('https APP_URL at the domain root forces https urls', function () {
+    AppServiceProvider::useAppUrlAsRoot('https://example.test');
+    expect(url('/x'))->toBe('https://example.test/x')
+        ->and(app(HandleInertiaRequests::class)->share(Request::create('/'))['basePath'])->toBe('');
+});
+
+// ---- _deploy page ---------------------------------------------------------------------------
+
+test('the deploy page does not exist while DEPLOY_TOKEN is empty or too short', function (string $token) {
+    config(['app.deploy_token' => $token]);
+
+    $this->get('/_deploy')->assertNotFound();
+    $this->post('/_deploy/run', ['token' => $token])->assertNotFound();
+})->with(['empty' => '', 'too short' => 'short-token']);
+
+test('a wrong deploy token is refused and runs nothing', function () {
+    config(['app.deploy_token' => TEST_DEPLOY_TOKEN]);
+    Artisan::call('migrate:rollback', ['--step' => 1]);
+    expect(Schema::hasTable('audit_log'))->toBeFalse();
+
+    $this->post('/_deploy/run', ['token' => 'wrong-'.TEST_DEPLOY_TOKEN])->assertForbidden();
+    $this->post('/_deploy/run')->assertForbidden();
+    $this->withHeader('X-Deploy-Token', strtoupper(TEST_DEPLOY_TOKEN))->post('/_deploy/run')->assertForbidden();
+
+    expect(Schema::hasTable('audit_log'))->toBeFalse();
+    Artisan::call('migrate');
+});
+
+test('the deploy form shows without the token in it', function () {
+    config(['app.deploy_token' => TEST_DEPLOY_TOKEN]);
+
+    $this->get('/_deploy')->assertOk()
+        ->assertSee('Run update steps')
+        ->assertSee('name="seed"', false)
+        ->assertDontSee(TEST_DEPLOY_TOKEN);
+});
+
+test('the right deploy token runs the migrations and clears the caches', function () {
+    config(['app.deploy_token' => TEST_DEPLOY_TOKEN]);
+    Artisan::call('migrate:rollback', ['--step' => 1]);
+    expect(Schema::hasTable('audit_log'))->toBeFalse();
+
+    $this->post('/_deploy/run', ['token' => TEST_DEPLOY_TOKEN])
+        ->assertOk()
+        ->assertSee('Done: all steps worked.')
+        ->assertSee('php artisan migrate --force')
+        ->assertSee('php artisan optimize:clear')
+        ->assertSee('public/storage already exists.')
+        ->assertDontSee('php artisan db:seed')
+        ->assertDontSee(TEST_DEPLOY_TOKEN);
+
+    expect(Schema::hasTable('audit_log'))->toBeTrue();
+});
+
+test('the deploy token also works as a header and answers json', function () {
+    config(['app.deploy_token' => TEST_DEPLOY_TOKEN]);
+
+    $this->withHeader('X-Deploy-Token', TEST_DEPLOY_TOKEN)->postJson('/_deploy/run')
+        ->assertOk()
+        ->assertJsonPath('ok', true)
+        ->assertJsonPath('steps.0.command', 'migrate --force');
+});
+
+test('demo data is seeded only when asked and never in production', function () {
+    config(['app.deploy_token' => TEST_DEPLOY_TOKEN]);
+
+    $this->post('/_deploy/run', ['token' => TEST_DEPLOY_TOKEN])->assertOk();
+    expect(User::where('email', 'test@example.com')->exists())->toBeFalse();
+
+    app()->detectEnvironment(fn () => 'production');
+    $this->post('/_deploy/run', ['token' => TEST_DEPLOY_TOKEN, 'seed' => '1'])->assertOk()->assertDontSee('php artisan db:seed');
+    expect(User::where('email', 'test@example.com')->exists())->toBeFalse();
+
+    app()->detectEnvironment(fn () => 'staging');
+    $this->post('/_deploy/run', ['token' => TEST_DEPLOY_TOKEN, 'seed' => '1'])->assertOk()->assertSee('php artisan db:seed --force');
+    expect(User::where('email', 'test@example.com')->exists())->toBeTrue();
+});
+
+test('the deploy page is rate limited', function () {
+    config(['app.deploy_token' => TEST_DEPLOY_TOKEN]);
+
+    foreach (range(1, 5) as $_) {
+        $this->post('/_deploy/run', ['token' => 'wrong'])->assertForbidden();
+    }
+    $this->post('/_deploy/run', ['token' => TEST_DEPLOY_TOKEN])->assertStatus(429);
+});

@@ -41,6 +41,8 @@ class HandleInertiaRequests extends Middleware
         return [
             ...parent::share($request),
             'name' => config('app.name'),
+            // Site folder on the host ("" at the domain root, "/ContactFoot" in a subfolder) for appUrl() in the UI.
+            'basePath' => rtrim((string) parse_url(url('/'), PHP_URL_PATH), '/'),
             'auth' => [
                 'user' => $user,
                 'isAdmin' => (bool) $user?->isAdmin(),

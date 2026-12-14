@@ -12,10 +12,14 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', HomeController::class)->name('home');
 
 // The starter kit's dashboard is replaced by the Home page.
-Route::redirect('dashboard', '/')->name('dashboard');
+// (Not Route::redirect('dashboard', '/'): that sends "/" as is, i.e. to the domain root, out of a subfolder install.)
+Route::get('dashboard', fn () => redirect()->route('home'))->name('dashboard');
 
 // Opportunities: the offers board (filters are query params) and the signed-in actions on an offer.
-Route::get('opportunities', OpportunitiesController::class)->name('opportunities');
+// TEMPORARY (2026-12-14): the Opportunities page (pages/opportunities/index.tsx) is not finished yet (paused agent C),
+// so the menu link shows "Coming soon". When the page is done, switch back to:
+// Route::get('opportunities', OpportunitiesController::class)->name('opportunities');
+Route::get('opportunities', ComingSoonController::class)->defaults('page', 'opportunities')->name('opportunities');
 Route::middleware('auth')->prefix('opportunities/{offer}')->name('offers.')->group(function () {
     Route::post('save', [OfferActionsController::class, 'save'])->name('save');
     Route::delete('save', [OfferActionsController::class, 'unsave'])->name('unsave');

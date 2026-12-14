@@ -1,0 +1,51 @@
+# Contactfoot: lets the site run when this whole project folder is uploaded into a folder of shared
+# hosting whose web root is NOT public/, e.g. public_html/ContactFoot -> https://host/ContactFoot/.
+# Apache / LiteSpeed only. (When the web root can point at public/, this file is simply not used.)
+#
+# - Every request is passed on to public/ (where public/.htaccess sends it to Laravel), so
+#   /ContactFoot/opportunities -> public/index.php and /ContactFoot/build/app.js -> public/build/app.js.
+# - Nothing outside public/ can be downloaded: /ContactFoot/.env, /ContactFoot/database/database.sqlite,
+#   /ContactFoot/vendor/... all end up in public/, where they do not exist -> Laravel's 404 page.
+# - The rules below the rewrite are a second lock in case the rewrite ever stops working.
+
+<IfModule mod_negotiation.c>
+    Options -MultiViews -Indexes
+</IfModule>
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Hidden files and folders (.env, .git, .htaccess...): 403. ".well-known" stays open for SSL checks.
+    RewriteRule (^|/)\.(?!well-known(/|$)) - [F,L]
+
+    # Remove a trailing slash ("/ContactFoot/news/" -> "/ContactFoot/news") unless it is a real folder,
+    # here, before the request reaches public/ (public/.htaccess would add "/public" to the address).
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{REQUEST_URI} (.+)/$
+    RewriteRule ^ %1 [L,R=301]
+
+    # Everything else: serve it from public/.
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>
+
+# Without mod_rewrite the project folder would be readable: refuse everything instead.
+<IfModule !mod_rewrite.c>
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</IfModule>
+
+# Second lock: never serve secrets, the database, logs or PHP tooling files, wherever they are.
+<FilesMatch "(^\.env|\.sqlite|\.log$|^composer\.(json|lock)$|^package(-lock)?\.json$|^artisan$|^phpunit\.xml$)">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>

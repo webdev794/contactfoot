@@ -26,6 +26,8 @@ export interface NavItem {
 
 export interface SharedData {
     name: string;
+    /** Site folder on the host: "" at the domain root, "/ContactFoot" in a subfolder. */
+    basePath: string;
     quote?: { message: string; author: string };
     auth: Auth;
     locale: Locale;

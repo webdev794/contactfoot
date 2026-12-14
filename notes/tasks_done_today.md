@@ -16,6 +16,8 @@ Updated by Claude every time a task is assigned or finished. Newest day on top; 
 10. Tested the website in Edge on desktop and phone in all 8 languages; fixed 4 display bugs (2 on phones: menu button and notifications were cut off).
 11. Sign-up now offers all 8 account types from the demo; signing in keeps the language you are browsing in; on phones the Sign-in button is an icon.
 12. Started the Opportunities page and the release script for the test server (paused, continue next session).
+13. Site works in the /ContactFoot/ subfolder of the test server: all links, styles and language files load from the folder; new setup page so the server can be updated without SSH; first-upload database kit. Opportunities shows "Coming soon" until that page is finished.
+14. Tested the test-server version (security of the setup page, links, local site); fixed 2 small issues; built the first tar for https://testcaresortwork.co.in/ContactFoot/ plus the first-upload demo database.
 
 ## 2026-12-11 (Friday)
 
@@ -24,14 +26,11 @@ Updated by Claude every time a task is assigned or finished. Newest day on top; 
 3. Created the Android/iPhone app project: Expo SDK 58.
 4. Set up the database (SQLite, tuned for many users).
 
-
-
-
 ---
 
 ## Agents working now
 
-_Paused at owner's request (session limit). Unfinished: Opportunities page + Home numbers (agent C), release script update tars (agent D), test of sign-up/account types. See resume_notes.md._
+_Still paused: Opportunities page + Home numbers (agent C), update-tar release script (agent D), test of sign-up/account types. See resume_notes.md._
 
 <!--
 Format while work is in progress:

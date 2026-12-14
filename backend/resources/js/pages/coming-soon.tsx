@@ -2,6 +2,7 @@ import { SiteHero } from '@/components/site/site-hero';
 import SiteLayout from '@/layouts/site-layout';
 import { useT } from '@/lib/i18n';
 import type { PageId } from '@/lib/site';
+import { appUrl } from '@/lib/site';
 import { Head, Link } from '@inertiajs/react';
 
 /** Branded placeholder for menu pages that are not built yet. */
@@ -17,7 +18,7 @@ export default function ComingSoon({ page }: { page: PageId }) {
                 <h2 className="text-[clamp(28px,3vw,40px)]">{label}</h2>
                 <p className="text-mute max-w-[48ch]">{t('coming_soon.text')}</p>
                 <Link
-                    href="/"
+                    href={appUrl('/')}
                     className="bg-pitch hover:bg-pitch-2 mt-2 inline-flex min-h-11 items-center rounded-[10px] px-4 py-2.5 font-semibold text-white"
                 >
                     {t('coming_soon.back')}

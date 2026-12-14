@@ -1,6 +1,7 @@
 import Heading from '@/components/heading';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
+import { appUrl } from '@/lib/site';
 import { cn } from '@/lib/utils';
 import { type NavItem } from '@/types';
 import { Link } from '@inertiajs/react';
@@ -8,17 +9,17 @@ import { Link } from '@inertiajs/react';
 const sidebarNavItems: NavItem[] = [
     {
         title: 'Profile',
-        url: '/settings/profile',
+        url: appUrl('/settings/profile'),
         icon: null,
     },
     {
         title: 'Password',
-        url: '/settings/password',
+        url: appUrl('/settings/password'),
         icon: null,
     },
     {
         title: 'Appearance',
-        url: '/settings/appearance',
+        url: appUrl('/settings/appearance'),
         icon: null,
     },
 ];

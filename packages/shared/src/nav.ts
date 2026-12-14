@@ -79,6 +79,43 @@ export const pageById = (id: PageId): Page => {
     return page;
 };
 
+// ---- Base path (site installed in a subfolder) ------------------------------------------------
+// The website can live in a subfolder, e.g. https://testcaresortwork.co.in/ContactFoot/. The server
+// shares that folder as the Inertia prop `basePath` ("" at the domain root, "/ContactFoot" in a
+// subfolder) and the web app calls setBasePath() once at start-up. Every internal link or request URL
+// must go through appUrl() or pagePath() (or Ziggy's route()): never hard-code a path starting with "/".
+
+let basePath = '';
+
+/** Called once at start-up with the server's `basePath` prop. Accepts "", "/", "/Sub" or "/Sub/". */
+export function setBasePath(base: string | null | undefined): void {
+    const trimmed = (base ?? '').trim().replace(/\/+$/, '');
+    basePath = trimmed === '' ? '' : trimmed.startsWith('/') ? trimmed : `/${trimmed}`;
+}
+
+export const getBasePath = (): string => basePath;
+
+/**
+ * Internal URL for an app path: appUrl('/notifications') -> "/ContactFoot/notifications" in the subfolder,
+ * "/notifications" at the root. appUrl('/') -> "/ContactFoot/". Absolute URLs (https://…, //…) pass through.
+ */
+export function appUrl(path: string = '/'): string {
+    if (/^([a-z][a-z0-9+.-]*:|\/\/)/i.test(path)) return path;
+    return basePath + (path.startsWith('/') ? path : `/${path}`);
+}
+
+/** Inverse of appUrl(): "/ContactFoot/news?x=1" -> "/news?x=1". Paths outside the base are returned as they are. */
+export function stripBasePath(url: string): string {
+    if (!basePath) return url;
+    if (!url.startsWith(basePath)) return url;
+    if (url !== basePath && !/^[/?#]/.test(url.slice(basePath.length))) return url; // "/ContactFootX"
+    const rest = url.slice(basePath.length);
+    return rest.startsWith('/') ? rest : `/${rest}`;
+}
+
+/** Link to a menu page, base-aware: pagePath('news') -> "/ContactFoot/news". */
+export const pagePath = (id: PageId): string => appUrl(pageById(id).path);
+
 export type MenuGroupId = 'my_space' | 'network' | 'football' | 'data';
 
 export type MenuEntry = { type: 'link'; page: PageId } | { type: 'group'; id: MenuGroupId; pages: PageId[] };

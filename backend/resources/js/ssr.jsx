@@ -4,9 +4,11 @@ createInertiaApp
 } from '@inertiajs/react';
 import createServer from '@inertiajs/react/server';
 import ReactDOMServer from 'react-dom/server';
+import { setBasePath } from './lib/site';
 
-createServer((page) =>
-    createInertiaApp({
+createServer((page) => {
+    setBasePath(page.props.basePath);
+    return createInertiaApp({
         page,
         render: ReactDOMServer.renderToString,
         resolve: (name) => {
@@ -17,5 +19,5 @@ createServer((page) =>
         },
         // prettier-ignore
         setup: ({ App, props }) => <App {...props} />,
-    }),
-);
+    });
+});

@@ -1,6 +1,7 @@
 import { useDismiss } from '@/hooks/use-dismiss';
 import { getJson, postJson } from '@/lib/http';
 import { useLocale, useT } from '@/lib/i18n';
+import { appUrl } from '@/lib/site';
 import type { SharedData } from '@/types';
 import { Link, usePage } from '@inertiajs/react';
 import { relativeTime } from '@shared/i18n';
@@ -65,10 +66,10 @@ export function NotificationBell() {
         if (!next || !auth.user) return;
         setFailed(false);
         try {
-            const data = await getJson<{ items: NotificationItem[]; unread: number }>('/notifications');
+            const data = await getJson<{ items: NotificationItem[]; unread: number }>(appUrl('/notifications'));
             setItems(data.items);
             if (data.unread > 0) {
-                await postJson('/notifications/read');
+                await postJson(appUrl('/notifications/read'));
                 setUnread(0);
             }
         } catch {
