@@ -12,7 +12,15 @@
 | Server settings file | `releases\testserver.env` on this PC, uploaded as `ContactFoot/.env` |
 | Upload steps | section 3 below |
 
-Quick check: sign in with **test@example.com** / `password` (player, bell shows 4) or **admin@example.com** / `password` (Administration menu).
+### Admin login (test server and this PC)
+
+| Email | Password | What it opens |
+|---|---|---|
+| **admin@example.com** | `password` | Admin account: the **Administration** menu (verify clubs, reports, audit log). Sign in with **Sign in** at top right. |
+
+Player login for a quick check: **test@example.com** / `password` (bell shows 4). All other test logins are in the table further down.
+
+Hosting/cPanel, domain and other real logins: keep them only in `LOGINS.private.md` (on this PC, never uploaded to GitHub).
 
 ## ▶ Quick start: open the website on this PC
 
