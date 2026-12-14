@@ -7,25 +7,25 @@ How to resume: open the project and tell Claude "read notes/resume_notes.md and 
 
 ---
 
-## 2026-12-14 (2nd pause) — DONE later the same day: subfolder support finished, tested and committed; first tar built (releases\contactfoot-2026-12-14_1538.tar.gz + contactfoot-first-db-2026-12-14_1542.tar.gz). Still paused: agents C, D and the sign-up tester (see the pause entry below).
+## 2026-12-14 (Mon, end) — chat cleared; START HERE
 
-### (old) subfolder task paused mid-way
+**State:** no agents running. Everything committed and pushed (last: `c59adb5`). `php artisan test` = 146 passed.
+**Test server LIVE:** https://testcaresortwork.co.in/ContactFoot/ (first tar `releases\contactfoot-2026-12-14_1538.tar.gz` + first-db uploaded; `.env` from `releases\testserver.env`; token in `LOGINS.private.md`). README top has test-server + admin login section.
 
-**Paused:** agent E (developer): make the site work in /ContactFoot/ on the test server, plus the first-deploy kit.
-Its unfinished, untested changes are in the working tree (NOT committed):
-- Changed: HandleInertiaRequests, AppServiceProvider, bootstrap/app.php, config/app.php, public/index.php, app.tsx, ssr.jsx, app-header, app-sidebar, site/account-menu, language-picker, notification-bell, site-header, settings layout and pages, lib/site.ts, coming-soon, home, types/index.ts, packages/shared/src/nav.ts.
-- New: backend/.htaccess, DeployController.php, resources/views/deploy/, routes/deploy.php, tests/Feature/SubfolderDeployTest.php.
-- It stopped while writing the deploy controller, routes and view, so expect gaps there.
+**Owner preferences:** short replies only. With every tar say "press the _deploy button: yes / not needed". Tars only at end of day or when asked; after the first one, update tars should contain only changed files.
 
-**Next time (about 1.5–2.5 h):**
-1. Run `git diff` and review agent E's changes. Run `php artisan test`, `npx tsc --noEmit`, `npm run build`.
-2. Finish: the deploy endpoint (token, 404 when not set); deploy/env.testserver.example; the -AssetUrl option in make-release.ps1; the first-deploy database kit.
-3. Test locally under XAMPP Apache at /ContactFoot/ (Playwright + Edge), then run a tester on the root install too.
-4. Build the first full tar for https://testcaresortwork.co.in/ContactFoot/ (asked for) plus the database file, and write the deploy steps for the owner.
-5. Update the README and notes, commit, push.
+**Not yet on the server (goes in next tar):** deploy page lets the browser save the token (`views/deploy/form.blade.php`).
 
-Still paused from before: agent C (Opportunities + Home numbers), agent D (update-tar script, draft in deploy/make-release.wip.ps1), tester for the sign-up account types.
-No Apache junction was created and no new tar is in releases/.
+**Next, in order:**
+1. Agent D: update-tar script (only changed files + list of files to delete), draft in `deploy/make-release.wip.ps1` (untested). Merge with current `make-release.ps1` (has `-AssetUrl`, codes copy). ~1–1.5 h + tester.
+2. Agent C: Opportunities page (`pages/opportunities/index.tsx` missing; controller + OfferActionsController exist) + real Home numbers. Then switch `/opportunities` in `routes/web.php` back from the temporary ComingSoon route. Also fix raw position codes on signed-in Home (e.g. "attacking_midfielder"). ~2–3 h + tester.
+3. Re-run tester for sign-up account types / B14 / B15 (stopped earlier before report).
+4. Open small bugs B19, B20 (`notes/test.md`).
+5. Remaining 23 pages from `page screenshots/` + popups; then the phone app.
+6. Ask owner: may `page screenshots/` be pushed to the public repo? (still unanswered; also old tar `contactfoot-2026-12-11_1543.tar.gz` can be deleted — asked, no answer)
+7. Before real users: change admin password on the test server.
+
+---
 ## 2026-12-14 (Mon) — paused at owner's request (session limit 90%)
 
 **State:** all agents stopped. Everything committed and pushed at pause. `php artisan test` = 134 passed, `npx tsc --noEmit` clean.
