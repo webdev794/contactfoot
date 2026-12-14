@@ -7,6 +7,28 @@ How to resume: open the project and tell Claude "read notes/resume_notes.md and 
 
 ---
 
+## 2026-12-14 (Mon, late) — paused by owner; START HERE
+
+**State:** no agents running. All committed and pushed. Server unchanged since the last note (deploy-page token change still not uploaded).
+
+**Owner rules added today (also in CLAUDE.md + memory):**
+- Agents run **in series**: one at a time, tester after each, then the next.
+- `tasks_done_today.md` = only features added to the website/app, for the client (test logins + passwords listed in point 6). No tests, notes, tools or agent tracking.
+- "Agents working now" + the queue are at the top of `work_done.md`.
+
+**Half-done:** Agent D (update-tar script) was stopped while testing. Its merged script (full + update modes, `releases/last-release.json`, DELETE list) is saved as `deploy/make-release.wip.ps1` — untested, do not use. `deploy/make-release.ps1` is the old working full-tar script. `releases/last-release.json` was not written yet. It was testing "update since 75696ee" (expect only `views/deploy/form.blade.php`) in a scratch clone.
+
+**Next, in series (tester after each):**
+1. Agent D: finish/test `make-release.wip.ps1` in a scratch clone, move it to `make-release.ps1`, write `releases/last-release.json` (base = commit of the first tar, 75696ee or earlier: check). ~1 h + tester.
+2. Agent C: Opportunities page + real Home numbers; switch `/opportunities` back from ComingSoon; fix raw position codes on signed-in Home. ~2–3 h + tester.
+3. Re-test sign-up account types / B14 / B15. ~30 min.
+4. Bugs B19, B20 (`notes/test.md`) + tester.
+5. Remaining 23 pages + popups, then the phone app.
+
+**Still waiting for owner:** may `page screenshots/` go to the public repo? May old tar `contactfoot-2026-12-11_1543.tar.gz` be deleted? Change admin password on the test server before real users.
+
+---
+
 ## 2026-12-14 (Mon, end) — chat cleared; START HERE
 
 **State:** no agents running. Everything committed and pushed (last: `c59adb5`). `php artisan test` = 146 passed.
