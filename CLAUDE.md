@@ -9,6 +9,13 @@ The prototype (claude.ai artifact BuwehYBcuJWNV5ETdfR3MH) is the design referenc
 - `mobile/` – Expo SDK 58 (React Native 0.88, Expo Router). See `mobile/AGENTS.md`: always `npx expo install`, check versioned Expo docs.
 - `packages/shared/` – TS code shared by both: code lists, types, translations, match-score rules. Not wired into either app yet.
 
+## Scope decisions (2026-12-14, deviate from the PDF)
+- Build **every** page of the prototype, not only version 1. Design reference: `E:\Projects\claude\docs\prototype\contactfoot-prototype-2026-12-14.html` and screenshots in `page screenshots/`. Rebuild screens with real data; don't copy prototype code.
+- Screenshot names are `menu_submenu.png` (e.g. `myspace_mycareer.png` = My space › My career). Owner's spellings may differ from menu labels: `myspace_contactfootproject` = Contactfoot Protect, `myspace_visualstudio` = Video studio.
+- All 8 languages now: fr, en, es, pt, de, ru, zh, ar (Arabic right-to-left), from the prototype's translations.
+- Sign-in: email + password now; phone SMS code later.
+- Work is delegated to agents (user stays in chat with the main session); a tester agent follows each task. Later work (e.g. the phone app) is added unmarked to `notes/work_done.md`.
+
 ## Stack decisions (deviates from the PDF)
 - Laravel replaces Supabase; access rules live in Laravel policies, not Postgres row-level security.
 - Web is Laravel + Inertia, not Next.js, so the whole website can run on **shared hosting** (user requirement). Do not add anything that needs a long-running Node server or worker on the host; queues run via cron `schedule:run`.
@@ -25,6 +32,15 @@ The prototype (claude.ai artifact BuwehYBcuJWNV5ETdfR3MH) is the design referenc
 - `README.md` (root): keep current with logins and how to run/deploy. Add every new local test account (per role) to its Logins table. The GitHub repo is **public**: real passwords go only in `LOGINS.private.md` (git-ignored), never in README or any committed file.
 - Windows: start the website with `composer run dev-win` (`dev` includes pail, which needs pcntl and fails on Windows).
 - End of day: commit and push to github.com/webdev794/contactfoot (`main`).
+
+## Deployment target
+- Make a release tar **only at end of day or when the owner asks** — never after each task. Agents must not leave test tars in `releases/` (test in a scratch clone).
+- Our own **test server** for showing the client progress: **https://testcaresortwork.co.in/ContactFoot/** (LiteSpeed shared hosting, in a subfolder). The client's final domain comes later (`notes/requirements.md`). So: never hard-code internal links or request URLs starting with "/"; use Ziggy `route('name')` or `pagePath()` from nav.ts (made base-aware by the subfolder task). Release builds set `ASSET_URL=/ContactFoot`.
+
+## Data rules every page must follow
+- Public lists/pages of offers must use `Offer::publiclyVisible()` (or `isPubliclyVisible()`); media shown to anyone but the owner must use `Media::publiclyVisible()` / policies. Never mass-update `offers.status` or `media.visibility` (query-builder updates skip the safety rules).
+- Applications go through `Application::submit()`; publishing through `Offer` model methods; admin actions through the model methods that write `audit_log`.
+- Codes (countries, positions, offer types…) come from `packages/shared/src/codes/*.json` and are translated in the UI; use `App\Services\Codes` for validation.
 
 ## Environment (Windows, everything on E:)
 - Run `. .\dev-shell.ps1` first: system PATH has old PHP 8.2 (C:\xampp, D:\xamp) and Node 16 that win over the E: copies.

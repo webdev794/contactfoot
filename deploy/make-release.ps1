@@ -1,4 +1,4 @@
-# Builds a tar.gz of the website (backend/) to upload and extract on the shared host.
+﻿# Builds a tar.gz of the website (backend/) to upload and extract on the shared host.
 #
 #   cd E:\Projects\contactfoot
 #   .\deploy\make-release.ps1
@@ -40,6 +40,8 @@ foreach ($f in $files) {
     Copy-Item $src $dst
 }
 Copy-Item (Join-Path $backend 'public\build') (Join-Path $stage 'public\build') -Recurse
+# Shared code lists live outside backend/; config/codes.php reads them from database/codes on the server.
+Copy-Item (Join-Path $root 'packages\shared\src\codes') (Join-Path $stage 'database\codes') -Recurse
 
 # 3. Production PHP packages only
 Push-Location $stage
@@ -59,3 +61,4 @@ Write-Host "`nRelease ready: $tarFile ($size MB)" -ForegroundColor Green
 Write-Host 'On the server, after extracting in the project folder, run:'
 Write-Host '  php artisan migrate --force'
 Write-Host '  php artisan optimize:clear'
+

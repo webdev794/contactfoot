@@ -49,7 +49,7 @@ Add bugs to **Open bugs**. When fixed, move them to **Fixed bugs** with the comm
 
 ## Open bugs
 
-_None._
+None.
 
 ## Fixed bugs
 
@@ -71,9 +71,134 @@ _None._
 
 **Fixes (2026-12-11, Claude):** B1 — committed `mobile/src/types/expo.d.ts` with the Expo types reference; `tsc --noEmit` passes with and without `expo-env.d.ts`. B2 — README one-time setup now starts with `. .\dev-shell.ps1`.
 
+### B3. Apply rules are only checked in `Application::submit()`, not when an application is saved
+- Found: 2026-12-14 by Claude tester agent · Task: Data layer (agent B) · Where: API / backend
+- Steps: 1. Demo data; minor@example.com (16, no guardian). 2. `Application::create(['user_id' => $minor->id, 'offer_id' => <open player offer>])`.
+- Expected: refused (guardian_required), like `Application::submit()` and `Gate::inspect('create', ...)` do. The offer publishing rule is enforced on every save "so no code path can skip it"; the under-18 rule should be equally hard.
+- Actual: the application is created. Same for no date of birth, suspended user, coach → player offer, closed offer. Only "one per offer" is safe (DB unique). Fix idea: run `applyBlockReason()` in a `creating` hook (and keep `submit()` as the friendly entry point).
+- Severity: major (child-safety rule depends on every future controller calling `submit()`)
+- Screenshot/log: tester script, "FAIL minor via Application::create refused -- BYPASS: created"
+
+### B4. Mass updates through the query builder skip the publishing rule and code validation
+- Found: 2026-12-14 by Claude tester agent · Task: Data layer (agent B) · Where: backend
+- Steps: 1. Draft offer of the pending club Étoile de Kribi. 2. `Offer::query()->whereKey($id)->update(['status' => 'published'])`. 3. `Offer::query()->whereKey(1)->update(['country' => 'XX'])`.
+- Expected: refused.
+- Actual: both are written (no model events on builder updates; `DB::table()` too). Normal Laravel behaviour, but it is the one path around "an offer cannot be published unless...". `$offer->update(['status' => ...])` is safe (status is not fillable, silently ignored); `status =` / `forceFill` / `publish()` are all refused correctly. Fix idea: note in the model and in the developer notes "never mass-update offers.status/codes", or override the Offer builder's `update()` to refuse `status`.
+- Severity: minor
+- Screenshot/log: "FAIL Offer::query()->update bypass blocked -- status after query update=published"
+
+### B5. Offer role, type and position are not checked against each other
+- Found: 2026-12-14 by Claude tester agent · Task: Data layer (agent B) · Where: backend
+- Steps: 1. Create an offer with `role = coach`, `type = trial`. 2. Create a player offer with `position = goalkeeping_coach` (a coach speciality).
+- Expected: refused (coach offers are `coaching_job`, player offers use player positions; `Codes::positionsFor()` exists for this).
+- Actual: both saved. A coach offer of type trial then scores 0 % for every user (match score requires coaching_job ⇔ coach). Same for coach speciality: `CoachProfile.speciality` accepts player positions.
+- Severity: minor
+- Screenshot/log: "FAIL coach offer type trial refused? -- accepted"
+
+### B6. Some admin actions on the models don't check that the user is an admin
+- Found: 2026-12-14 by Claude tester agent · Task: Data layer (agent B) · Where: backend
+- Steps: 1. `$offer->remove($player)`, `$offer->hide($player)`, `$coachProfile->markLicenceChecked($player)` with a normal player.
+- Expected: refused, like `Club::verify()`, `Report::resolve()` and `ClubDocument::decide()` (they throw AuthorizationException).
+- Actual: done, and audit_log records the player as actor of `offer.removed` / `coach.licence_checked`. The policies (`OfferPolicy::moderate`, `CoachProfilePolicy::checkLicence`) do deny non-admins, so it is only a risk if a controller forgets the policy. (`hide(null)` from the report rule must stay allowed.)
+- Severity: minor
+- Screenshot/log: "FAIL non-admin offer->remove() refused"
+
+### B7. A minor's media row can still say `public` in the database
+- Found: 2026-12-14 by Claude tester agent · Task: Data layer (agent B) · Where: backend
+- Steps: 1. Adult player with a public photo. 2. `PlayerProfile::whereKey($id)->update(['date_of_birth' => <15 years ago>])` (or change a coach's date of birth via `CoachProfile`, which has no lock hook). 3. Look at `media.visibility`.
+- Expected: `verified_clubs`.
+- Actual: stays `public`. Saving the profile through Eloquent does lock it (tested), and `Media::isPublic()` / `MediaPolicy::view` re-check the age, so guests are still denied today. But there is no query scope for "public media": a future public list that filters `where('visibility', 'public')` would show a minor's media. Fix idea: add a `Media::scopePubliclyVisible()` that excludes minors, and the same lock in `CoachProfile::saved`.
+- Severity: minor
+- Screenshot/log: "dob via query update ... db visibility=public"
+
+### B8. An offer whose deadline is today can be published
+- Found: 2026-12-14 by Claude tester agent · Task: Data layer (agent B) · Where: backend
+- Steps: 1. Verified club, free trial declared, `deadline = today`. 2. `$offer->publish()`.
+- Expected (per task brief: "a future deadline"): refused, or confirm that "closes today" counts as open.
+- Actual: published (`publishBlockReason()` only refuses `deadline < today`; `scopeOpen` also keeps today). Needs a decision, not necessarily a code change.
+- Severity: minor
+- Screenshot/log: "deadline today allowed? -- allowed"
+
+**Fixes (2026-12-14, fixed by agent B):** B3 — `Application` `creating` hook runs `applyBlockReason()` on every insert (`create()`, `forceFill()->save()`, factory) and throws `CannotApply`; `submit()` stays the friendly entry point. B4 — `Offer::scopePubliclyVisible()` (published + club verified + free trial + deadline ≥ today; `open()` is an alias), `Offer::isOpen()`/`isPubliclyVisible()` re-check the same, `OfferPolicy::view` uses it; model comment: never mass-update `offers.status`. B5 — offer saving refuses coach ⇔ `coaching_job` mismatches and positions of the wrong role; `CoachProfile.speciality` must be a coach position, `PlayerProfile.position` a player position. B6 — `Offer::hide()`/`remove()` and `CoachProfile::markLicenceChecked()` throw AuthorizationException for non-admins; the report rule uses new `Offer::hideBySystem()` (actor null). B7 — `Media::scopePubliclyVisible()` (owner's age from date of birth, unknown age = not public) and `Media::isPublic()` use the same rule; `CoachProfile` also locks media when its date of birth shows a minor; model comment: never mass-update `media.visibility`. B8 — decision: deadline of today is allowed (closes at end of day); comment in `publishBlockReason()` + test that yesterday is refused. Also: `User` comment that accounts are always deleted through the model (notifications cleanup); `LOCALES` in `packages/shared/src/index.ts` = all 8 languages; `Club::hidePublishedOffers($admin)` for Q11 (not run automatically). Tests: `tests/Feature/Data/DataBugFixesTest.php`; `php artisan test` 119 passed, `npx tsc --noEmit` and `npm run build` pass.
+
+**Re-tested 2026-12-14 by Claude tester agent:** B3–B8 all pass (own script, 81 checks on a scratch SQLite file). New B9 (applicants lose access to a closed offer) is linked to the B4 policy change.
+
+### B9. A player can no longer open an offer they applied to once it closes or is hidden
+- Found: 2026-12-14 by Claude tester agent · Task: Data fixes B3–B8 (agent B, `OfferPolicy::view`) · Where: backend (affects player tracker)
+- Steps: 1. Demo data; test@example.com has applied to the SK Nordvik offer. 2. Move that offer's deadline to yesterday (or an admin hides it, or the club loses verification). 3. `Gate::forUser($yaya)->allows('view', $offer)`.
+- Expected: needs a decision. The player tracker ("My applications") will link to the offer; an applicant probably should still see the offer they applied to (maybe with a "closed" label), as the club's members and admins can.
+- Actual: denied. `OfferPolicy::view` now allows only `isPubliclyVisible()` offers, club members and admins. Policy change, so not fixed by the tester.
+- Severity: minor
+- Screenshot/log: `app/Policies/OfferPolicy.php` `view()`
+
+**Fix (2026-12-14, fixed by agent B):** B9 — owner decision: `OfferPolicy::view` also allows (read-only) users who applied to the offer and consented guardians of a ward who applied, whether the offer is closed, hidden or its club lost verification; nobody else gains access, `update` is unchanged and public lists still use `Offer::publiclyVisible()`. Tests in `tests/Feature/Data/DataRolesAndAccessTest.php`; `php artisan test` 128 passed, `npx tsc --noEmit` and `npm run build` pass.
+
+### B10. Desktop header: menu labels wrap and the language picker is cut off
+- Found: 2026-12-14 by Claude tester agent · Task: Website frame + Home (agent A) · Where: web (1280–1366 px)
+- Steps: 1. Open `/` at 1280 or 1366 px wide in fr, es, pt, de, ru or ar (or signed in as admin@example.com, first name "Contactfoot").
+- Expected: header on one line, all controls visible.
+- Actual: "Mon espace", "Моё пространство", "كرة القدم", "Se connecter", "تسجيل الدخول" broke onto two lines (header 88 px) and in ru/fr (1280) and ru (1366, admin) the language picker ran past the right edge of the screen (hidden by `overflow-x-clip`).
+- Severity: minor
+- Screenshot/log: C:\Users\Caresort\AppData\Local\Temp\claude\s\324927816549\scratchpad\uitest\desk-20-home-ru.png (before), C:\Users\Caresort\AppData\Local\Temp\claude\s\324927816549\scratchpad\uitest\desk-30-admin-ru-1280.png (before)
+
+### B11. Phone: the notification panel is cut off on the left
+- Found: 2026-12-14 by Claude tester agent · Task: Website frame + Home (agent A) · Where: web (phone)
+- Steps: 1. Sign in at 390×844. 2. Tap the bell.
+- Expected: the panel fits the screen.
+- Actual: the 358 px panel was anchored to the bell (not the screen edge), so its first ~40 px (start of every notification text) were off screen.
+- Severity: major
+- Screenshot/log: C:\Users\Caresort\AppData\Local\Temp\claude\s\324927816549\scratchpad\uitest\phone-09-bell-open.png (after fix)
+
+### B12. Phone: the menu (hamburger) button is off screen on narrow phones
+- Found: 2026-12-14 by Claude tester agent · Task: Website frame + Home (agent A) · Where: web (phone)
+- Steps: 1. Open `/` as a guest at 360 px wide (any language except zh), or 390 px in fr or de.
+- Expected: logo, sign-in, bell and menu button all visible.
+- Actual: the logo could not shrink (`shrink-0`, 181 px), so the menu button (or bell) was pushed past the screen edge: the whole menu was unreachable.
+- Severity: major
+- Screenshot/log: measured with Playwright (button right edge > viewport)
+
+### B13. `<html lang/dir>` not updated when the language changes without a page load
+- Found: 2026-12-14 by Claude tester agent · Task: Website frame + Home (agent A) · Where: web
+- Steps: 1. Browse as a guest in English (or Arabic). 2. Sign in through the dialog as a user whose saved language is French (or Arabic).
+- Expected: `<html lang>` and `dir` follow the new language (rtl for Arabic, ltr otherwise).
+- Actual: text switched to the account's language but `<html>` kept the old `lang`/`dir`, so an Arabic page could stay left-to-right (or a French page right-to-left) until a reload.
+- Severity: minor
+- Screenshot/log: `html lang=en` with French text after sign-in
+
+**Fixes (2026-12-14, fixed by tester):** B10 — `site-header.tsx`: nav links `whitespace-nowrap` and tighter padding/gap between 1280 and 1535 px (`xl:px-2.5 2xl:px-3.5`, `gap-0.5 2xl:gap-1`), logo 32 px high in that range; `menu-group.tsx`: same for the dropdown buttons; `account-menu.tsx`: header buttons don't wrap from 1280 px, and the signed-in button shows only the initials between 1280 and 1535 px (name again from 1536 px, truncated). B11 — `notification-bell.tsx`: below 640 px the panel is fixed to the screen (16 px margins), and it scrolls when taller than the screen. B12 — `site-header.tsx`: below 640 px the logo may shrink. B13 — `lib/i18n.ts` `activateLocale()` sets `document.documentElement.lang` and `dir` (`localeDir`). Re-tested in Edge: 8 languages × 320/360/390/768/1280/1366 px (guest) and 1280/1366 (admin) — nothing off screen, no wrapped desktop labels; bell panel and Arabic sign-in on phone OK; hamburger navigates; `php artisan test`, `npx tsc --noEmit`, `npm run lint`, `npm run build` pass.
+
+### B14. Signing in switches the whole site to the account's saved language
+- Found: 2026-12-14 by Claude tester agent · Task: Website frame + Home (agent A) · Where: web
+- Steps: 1. As a guest, browse in English (picker or browser language). 2. Sign in through the header dialog as test@example.com (saved language `fr`).
+- Expected: needs a decision. Either keep the language the visitor was just using (and save it on the account), or keep the account's language but say so.
+- Actual: the page silently switches to French right after signing in (`SetLocale` puts `users.language` before the cookie). Not fixed: needs an owner decision.
+- Severity: minor
+- Screenshot/log: C:\Users\Caresort\AppData\Local\Temp\claude\s\324927816549\scratchpad\uitest\desk-07b-just-signed-in.png
+
+### B15. Phone header: the "Sign in" button wraps to two lines
+- Found: 2026-12-14 by Claude tester agent · Task: Website frame + Home (agent A) · Where: web (phone)
+- Steps: 1. Open `/` as a guest at 390×844 (or 360) in en, fr, es, ar or zh.
+- Expected: one-line button, header 64 px high like other languages.
+- Actual: "Sign in" / "Se connecter" / "تسجيل الدخول" break onto two lines and the header grows to 86 px. Not fixed: forcing one line pushes the menu button off screen (see B12). Fix idea: icon-only account button below `sm`, or a shorter label. Design decision.
+- Severity: minor
+- Screenshot/log: C:\Users\Caresort\AppData\Local\Temp\claude\s\324927816549\scratchpad\uitest\phone-01b-home-guest-top.png, C:\Users\Caresort\AppData\Local\Temp\claude\s\324927816549\scratchpad\uitest\phone-21-ar-hamburger.png
+
+### B16. `npm run format:check` fails on two files
+- Found: 2026-12-14 by Claude tester agent · Task: Website frame + Home (agent A) · Where: web (tooling)
+- Steps: 1. `cd backend; npx prettier --check resources/`.
+- Expected: no warnings.
+- Actual: `resources/css/app.css` and `resources/js/ssr.jsx` need formatting. Not fixed by the tester (`npm run format`, owner's call). Lint, tsc and build pass.
+- Severity: minor
+- Screenshot/log: prettier output
+
+**Fixes (2026-12-14, fixed by agent A):** B14 — owner decision: the language chosen in this browser wins. `SetLocale` now checks the cookie before `users.language`; on sign-in `SetLocale::rememberBrowserLanguage()` saves the cookie's language on the account (sign-up already saved the language being browsed). With no cookie in the browser, the account's language is used. Tests in `tests/Feature/LocaleTest.php` (B14 cases). B15 — `account-menu.tsx`: below 640 px the guest button is a person icon only (44×44, `aria-label` and `title` = "Sign in" translated, text kept for screen readers); from 640 px the text shows on one line. Measured in Edge for 8 languages at 320/360/390/414/640/768/1024/1280/1366 px: header 64 px, nothing off screen or wrapped (hamburger still visible, so B12 not back). B16 — `prettier --write` on `resources/css/app.css` and `resources/js/ssr.jsx` (formatting only); `npx prettier --check resources/` passes.
+
 ## Test runs
 
 | Date | Task tested | Linked areas re-tested | Result | Tester |
 |---|---|---|---|---|
 | 2026-12-11 | Project setup | Web build, migrations (SQLite), release tar contents | Pass | Claude |
 | 2026-12-11 | README rewrite, `dev-win` composer script, test-user seeder (firstOrCreate, skipped in production), APP_URL | `composer validate`; `migrate:fresh --seed` + re-seed (still 1 user) + `--env=production` seed skips; login test@example.com/password → 302 /dashboard → 200, wrong password → back to /login, /dashboard 302; `php artisan test` (26 passed); `npm run build`; `npx tsc --noEmit` (mobile); release tar (no .env, *.sqlite, LOGINS.private.md, tests); `LOGINS.private.md` git-ignored | Pass with 2 minor bugs (B1 tsc needs generated `expo-env.d.ts`, B2 README setup order) | Claude tester agent |
+| 2026-12-14 | Data layer (agent B): migrations, models, policies, Codes/MatchScore, shared code lists, DemoSeeder/factories, Pest, release copies codes | Own scripts on a separate SQLite file (local db untouched): migrate:fresh --seed + re-seed (idempotent); publishing rule (status=, forceFill, create, publish(), later edits, mass update); apply rules (duplicate, minor/guardian incl. unconsented link, no DOB, no profile, suspended, coach↔player, club user, draft, minor coach); visibleTo + ApplicationPolicy; media visibility (guest, other player, verified/pending club, minor forced, DOB changed to minor); account deletion cascade (profile, career, media, applications + history, saved, guardian links, memberships, notifications; audit_log + reports kept with null user); asks_for_money hides offer + audit; admin-only verify/resolve/decide + audit; AuditLog/Club policies; code validation (position, country, type, lowercase, languages array, category, role); match score PHP = TS on 17 fixtures + 3,000 random cases; demo data vs opportunities.png and test accounts; `php artisan test` (108 passed, uses :memory:); `npm run build`; `npx tsc --noEmit`; test@example.com password check (no dev server running, HTTP skipped); release tar has 22 database/codes/*.json, no .env / *.sqlite / LOGINS.private.md / tests; extracted release: codes found in database/codes, migrate --force, production seed skipped, config:cache OK; migrations read for MySQL (no SQLite-only SQL) | Pass with 1 major (B3) and 5 minor (B4–B8) bugs, nothing fixed | Claude tester agent |
+| 2026-12-14 | Re-test of data fixes B3–B8 | Own script (81 checks) on a scratch SQLite file; local db and the :8012 server not touched. B3: `create()`, `forceFill()->save()` and the factory are refused for a minor without a guardian, no date of birth, a suspended user, coach→player, a draft offer, a past deadline, an unknown user and a duplicate; `moveTo()` still works after the offer closes. B4: a builder-published draft, no free-trial declaration, no deadline, deadline yesterday and an unverified club are all left out of `open()`, `publiclyVisible()`, `isOpen()` and the guest view; deadline today (also stored with a time) shows; club members still see the draft. B5: coach/trial, player/coach position, player/coaching_job, coach/player position, role `club`, coach speciality and player position all refused, valid ones pass, seeded offer edits work. B6: hide/remove/licence check refused for a player and a club user, allowed for admins with an audit row. B7: scope and `isPublic()` agree for an adult, a minor set by builder, unknown age, no profile, 18 today / tomorrow, and a coach changed to a minor (db row locked). B8: today publishes, yesterday and no deadline refused. Linked: `submit()` for an adult (history row) and a 15-year-old with a consented guardian; refused without a guardian or with an unconsented one; `migrate:fresh --seed` + re-seed (6 applications, 2 for test@, scam offer hidden, 13 open offers, only test@'s media public); asks_for_money hides the offer, audit actor null, by=system; other report types don't hide; club verify/reject audit + `hidePublishedOffers` (admin only, audit); user delete cascade; `LOCALES` (only `@shared/i18n` is imported by the web; the PHP `SetLocale::LOCALES` has the same 8); `php artisan test` 119 passed; backend `npx tsc --noEmit`, `npx eslint .` (run without `--fix`), `npm run build`; mobile `npx tsc --noEmit` | Pass, 1 new minor bug (B9, needs a decision), nothing fixed | Claude tester agent |
+| 2026-12-14 | Website frame + Home (agent A) | Visual check in Edge (Playwright, 1366×900 and 390×844): Home guest/signed in, My space dropdown, bell (guest + signed in), AI assistant panel, sign-in / create-account dialogs, wrong password, account dialog, Copy my data (clipboard JSON), erase form, /news coming-soon, Home in ar (rtl), zh, ru, fr — compared with homepage.png and popup screenshots; header fit in 8 languages at 320–1366 px; all 26 menu routes: guest 200 (/admin → /login), player and club 200 (/admin 403), admin 200; /dashboard → /; /login, /register, /forgot-password, /reset-password, /settings/* OK; guest language cookie (de persists on a new page; invalid locale 422); signed-in language saved in users.language; bell 4 → 0 after opening (DB read_at set); register through dialog as club with phone (role, phone, language saved); POST /register role=admin → 422; export has only the signed-in user (no password/remember_token, no other users); erase: wrong password refused, right password deletes and signs out, export then → /login; `php artisan test` (128 passed), `npm run build`, `npx tsc --noEmit`, `npm run lint`; release tar has routes/pages.json, public/images/*, 22 database/codes/*.json, no .env / *.sqlite / LOGINS.private.md / tests / public/hot | Pass after fixes: 2 major (B11, B12) + 2 minor (B10, B13) fixed by tester; 3 minor open (B14 language after sign-in — decision, B15 phone Sign in wraps, B16 prettier) | Claude tester agent |

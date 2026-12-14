@@ -1,0 +1,71 @@
+{
+    "// note": "Home page. Services reuse the prototype's 'All services' cards; titles come from nav.* keys.",
+
+    "home.stats.open_offers": "open offers",
+    "home.stats.countries_covered": "countries covered",
+    "home.stats.new_today": "new today",
+    "home.poster_alt": "ContactFoot, the global showcase for African football talent",
+    "home.hello": "Hello",
+    "home.see_offers": "See my offers",
+    "home.search_talent": "Search for talent",
+    "home.create_account": "Create my account",
+
+    "home.counters.applications": "applications",
+    "home.counters.saved_offers": "saved offers",
+    "home.counters.unread_messages": "unread messages",
+    "home.counters.virtual_trials_sent": "virtual trials sent",
+    "home.counters.passport_complete": "passport complete",
+    "home.counters.offers_posted": "offers posted",
+    "home.counters.players_shortlisted": "players shortlisted",
+    "home.counters.scouting_notes": "scouting notes",
+
+    "home.recommended": "Recommended for you",
+    "home.recommended_empty": {
+        "manual": { "fr": "Aucune offre recommandée pour l'instant. Complétez votre passeport pour recevoir des offres adaptées à votre profil.", "en": "No recommended offers yet. Complete your passport to receive offers that match your profile.", "es": "Aún no hay ofertas recomendadas. Completa tu pasaporte para recibir ofertas adaptadas a tu perfil.", "pt": "Ainda não há ofertas recomendadas. Complete o seu passaporte para receber ofertas adequadas ao seu perfil.", "de": "Noch keine empfohlenen Angebote. Vervollständigen Sie Ihren Pass, um passende Angebote zu erhalten.", "ru": "Рекомендованных предложений пока нет. Заполните паспорт, чтобы получать подходящие предложения.", "zh": "暂无推荐机会。完善您的护照，即可收到与您资料匹配的机会。", "ar": "لا توجد عروض موصى بها بعد. أكمل جوازك لتصلك عروض تناسب ملفك." }
+    },
+    "home.recommended_guest": {
+        "manual": { "fr": "Connectez-vous pour voir les offres adaptées à votre profil.", "en": "Sign in to see offers matched to your profile.", "es": "Inicia sesión para ver ofertas adaptadas a tu perfil.", "pt": "Inicie sessão para ver ofertas adequadas ao seu perfil.", "de": "Melden Sie sich an, um passende Angebote zu sehen.", "ru": "Войдите, чтобы увидеть подходящие вам предложения.", "zh": "登录以查看与您资料匹配的机会。", "ar": "سجّل الدخول لرؤية العروض المناسبة لملفك." }
+    },
+    "home.closes": "Closes",
+    "home.match": "match",
+
+    "home.next_steps": "Next steps",
+    "home.steps.complete_passport": "Complete your passport",
+    "home.steps.training": { "en": "Training: {0}/{1} lessons", "params": { "{0}": "{done}", "{1}": "{total}" } },
+    "home.steps.first_trial": "Take your first virtual trial",
+    "home.steps.unread": { "en": "{0} unread conversation(s)", "params": { "{0}": "{count}" } },
+    "home.steps.create_account": "Create your account",
+    "home.steps.all_done": "You're all caught up. Well done!",
+
+    "home.all_services": "All services",
+
+    "offer_types.trial": "Trial",
+    "offer_types.pro_contract": "Pro contract",
+    "offer_types.academy_place": "Academy",
+    "offer_types.coaching_job": "Coaching role",
+
+    "services.opportunities": { "service": "offres", "part": "subtitle" },
+    "services.passport": { "service": "profil", "part": "subtitle" },
+    "services.career": { "service": "carriere", "part": "subtitle" },
+    "services.value": { "service": "valeur", "part": "subtitle" },
+    "services.compare_players": { "service": "comparer", "part": "subtitle" },
+    "services.free_agents": { "service": "libres", "part": "subtitle" },
+    "services.compare_offers": { "service": "contrats", "part": "subtitle" },
+    "services.training_rewards": { "service": "solidarite", "part": "subtitle" },
+    "services.video_studio": { "service": "studio", "part": "subtitle" },
+    "services.virtual_trials": { "service": "essais", "part": "subtitle" },
+    "services.training": { "service": "formation", "part": "subtitle" },
+    "services.scholarships": { "service": "bourses", "part": "subtitle" },
+    "services.messages": { "service": "messages", "part": "subtitle" },
+    "services.agents": { "service": "agents", "part": "subtitle" },
+    "services.coaches": { "service": "coachs", "part": "subtitle" },
+    "services.clubs": { "service": "talents", "part": "subtitle" },
+    "services.photographers": { "service": "videastes", "part": "subtitle" },
+    "services.community": { "service": "communaute", "part": "subtitle" },
+    "services.sponsors": { "service": "sponsors", "part": "subtitle" },
+    "services.news": { "service": "actus", "part": "subtitle" },
+    "services.trial_days": { "service": "detections", "part": "subtitle" },
+    "services.womens_football": { "service": "feminin", "part": "subtitle" },
+    "services.protect": { "service": "protect", "part": "subtitle" },
+    "services.plans": { "service": "abonnements", "part": "subtitle" }
+}

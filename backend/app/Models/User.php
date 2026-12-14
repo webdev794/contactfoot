@@ -3,14 +3,20 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Models\Concerns\ValidatesCodes;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
 class User extends Authenticatable
 {
     /** @use HasFactory<\Database\Factories\UserFactory> */
-    use HasFactory, Notifiable;
+    use HasFactory, Notifiable, ValidatesCodes;
+
+    public const ADULT_AGE = 18;
 
     /**
      * The attributes that are mass assignable.
@@ -21,6 +27,10 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
+        'role',
+        'phone',
+        'language',
+        'status',
     ];
 
     /**
@@ -33,6 +43,20 @@ class User extends Authenticatable
         'remember_token',
     ];
 
+    /** Same defaults as the database, so a fresh model has them before it is reloaded. */
+    protected $attributes = [
+        'role' => 'player',
+        'language' => 'fr',
+        'status' => 'active',
+    ];
+
+    /** @var array<string, string> */
+    protected array $codeFields = [
+        'role' => 'roles',
+        'language' => 'languages',
+        'status' => 'user_statuses',
+    ];
+
     /**
      * Get the attributes that should be cast.
      *
@@ -43,6 +67,218 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'role' => 'string',
+            'language' => 'string',
+            'status' => 'string',
         ];
+    }
+
+    protected static function booted(): void
+    {
+        // "Erase my data": DB foreign keys remove profile, media, applications, saved offers,
+        // guardian links and memberships; audit rows keep actor_id = null. Notifications are
+        // polymorphic (no foreign key possible), so they are removed here. This hook only runs for
+        // $user->delete(): app code must ALWAYS delete accounts one by one through the model,
+        // never with User::query()->delete() or DB::table('users')->delete().
+        static::deleting(function (User $user) {
+            $user->notifications()->delete();
+        });
+    }
+
+    // ---- Relations -------------------------------------------------------
+
+    public function playerProfile(): HasOne
+    {
+        return $this->hasOne(PlayerProfile::class);
+    }
+
+    public function coachProfile(): HasOne
+    {
+        return $this->hasOne(CoachProfile::class);
+    }
+
+    public function media(): HasMany
+    {
+        return $this->hasMany(Media::class);
+    }
+
+    public function applications(): HasMany
+    {
+        return $this->hasMany(Application::class);
+    }
+
+    public function savedOffers(): BelongsToMany
+    {
+        return $this->belongsToMany(Offer::class, 'saved_offers')->withTimestamps();
+    }
+
+    public function clubs(): BelongsToMany
+    {
+        return $this->belongsToMany(Club::class, 'club_members')->withPivot('member_role')->withTimestamps();
+    }
+
+    /** Guardian links where this user is the minor. */
+    public function guardianLinks(): HasMany
+    {
+        return $this->hasMany(Guardian::class, 'minor_user_id');
+    }
+
+    /** Guardians of this (minor) user; only consented links count as "linked". */
+    public function guardians(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class, 'guardians', 'minor_user_id', 'guardian_user_id')
+            ->withPivot(['relationship', 'consent_at'])->withTimestamps();
+    }
+
+    /** Minors this user is guardian of. */
+    public function wards(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class, 'guardians', 'guardian_user_id', 'minor_user_id')
+            ->withPivot(['relationship', 'consent_at'])->withTimestamps();
+    }
+
+    // ---- Roles and status ------------------------------------------------
+
+    public function isAdmin(): bool
+    {
+        return $this->role === 'admin';
+    }
+
+    public function isPlayer(): bool
+    {
+        return $this->role === 'player';
+    }
+
+    public function isCoach(): bool
+    {
+        return $this->role === 'coach';
+    }
+
+    /** Club staff. Academy accounts behave like clubs (club dashboard, membership, applicants). */
+    public function isClub(): bool
+    {
+        return in_array($this->role, ['club', 'academy'], true);
+    }
+
+    public function isAcademy(): bool
+    {
+        return $this->role === 'academy';
+    }
+
+    public function isAgent(): bool
+    {
+        return $this->role === 'agent';
+    }
+
+    public function isScout(): bool
+    {
+        return $this->role === 'scout';
+    }
+
+    public function isPhotographer(): bool
+    {
+        return $this->role === 'photographer';
+    }
+
+    public function isSponsor(): bool
+    {
+        return $this->role === 'sponsor';
+    }
+
+    /**
+     * Scouts and agents may later see verified_clubs media once their own verification exists.
+     * TODO: add scout/agent verification (e.g. licence check by an admin) and return true here for
+     * verified ones. Until then they are treated like ordinary users.
+     */
+    public function isVerifiedScoutOrAgent(): bool
+    {
+        return false;
+    }
+
+    public function isSuspended(): bool
+    {
+        return $this->status === 'suspended';
+    }
+
+    public function isMemberOf(Club|int $club): bool
+    {
+        $id = $club instanceof Club ? $club->id : $club;
+
+        return $this->clubs()->whereKey($id)->exists();
+    }
+
+    public function isMemberOfVerifiedClub(): bool
+    {
+        return $this->clubs()->where('verification_status', 'verified')->exists();
+    }
+
+    // ---- Age (always computed from date of birth, never stored) ----------
+
+    public function dateOfBirth(): ?\Carbon\CarbonInterface
+    {
+        return $this->playerProfile?->date_of_birth ?? $this->coachProfile?->date_of_birth;
+    }
+
+    public function age(): ?int
+    {
+        return $this->dateOfBirth()?->age;
+    }
+
+    public function isMinor(): bool
+    {
+        $age = $this->age();
+
+        return $age !== null && $age < self::ADULT_AGE;
+    }
+
+    public function hasLinkedGuardian(): bool
+    {
+        return $this->guardianLinks()->whereNotNull('consent_at')->exists();
+    }
+
+    public function isGuardianOf(User $minor): bool
+    {
+        return Guardian::where('guardian_user_id', $this->id)
+            ->where('minor_user_id', $minor->id)
+            ->whereNotNull('consent_at')
+            ->exists();
+    }
+
+    // ---- Applying --------------------------------------------------------
+
+    /**
+     * Why this user cannot apply to the offer, or null when they can.
+     * Codes (for translation): suspended, wrong_role, offer_closed, already_applied,
+     * date_of_birth_required, guardian_required.
+     */
+    public function applyBlockReason(Offer $offer): ?string
+    {
+        if ($this->isSuspended()) {
+            return 'suspended';
+        }
+        // Only players and coaches apply (agent, scout, photographer, sponsor, club, academy, admin: wrong_role).
+        if ($this->role !== $offer->role) {
+            return 'wrong_role';
+        }
+        if (! $offer->isOpen()) {
+            return 'offer_closed';
+        }
+        if ($this->applications()->where('offer_id', $offer->id)->exists()) {
+            return 'already_applied';
+        }
+        // A player without a date of birth could be a minor: ask for it first.
+        if ($this->isPlayer() && $this->dateOfBirth() === null) {
+            return 'date_of_birth_required';
+        }
+        if ($this->isMinor() && ! $this->hasLinkedGuardian()) {
+            return 'guardian_required';
+        }
+
+        return null;
+    }
+
+    public function canApply(Offer $offer): bool
+    {
+        return $this->applyBlockReason($offer) === null;
     }
 }

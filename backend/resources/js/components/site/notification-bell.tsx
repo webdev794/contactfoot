@@ -1,0 +1,153 @@
+import { useDismiss } from '@/hooks/use-dismiss';
+import { getJson, postJson } from '@/lib/http';
+import { useLocale, useT } from '@/lib/i18n';
+import type { SharedData } from '@/types';
+import { Link, usePage } from '@inertiajs/react';
+import { relativeTime } from '@shared/i18n';
+import { Bell } from 'lucide-react';
+import { useCallback, useEffect, useId, useRef, useState } from 'react';
+import { openAuthDialog } from './account-menu';
+
+interface NotificationItem {
+    id: string;
+    key: string | null;
+    params: Record<string, string | number>;
+    href: string | null;
+    read: boolean;
+    created_at: string;
+}
+
+/** Country codes ("LV") become country names and ISO dates ("2026-12-17") local short dates. */
+function localiseParams(params: Record<string, string | number>, intl: string): Record<string, string | number> {
+    const out: Record<string, string | number> = {};
+    for (const [name, value] of Object.entries(params ?? {})) {
+        if (typeof value === 'string' && /^[A-Z]{2}$/.test(value)) {
+            try {
+                out[name] = new Intl.DisplayNames([intl], { type: 'region' }).of(value) ?? value;
+                continue;
+            } catch {
+                /* keep the code */
+            }
+        }
+        if (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value)) {
+            out[name] = new Date(`${value}T12:00:00`).toLocaleDateString(intl, { day: 'numeric', month: 'short' });
+            continue;
+        }
+        out[name] = value;
+    }
+    return out;
+}
+
+/** Bell with the unread count; its panel lists the latest 10 and marks them read when opened. */
+export function NotificationBell() {
+    const t = useT();
+    const { locale, intl, number } = useLocale();
+    const { auth, notifications } = usePage<SharedData>().props;
+    const [unread, setUnread] = useState(notifications?.unread ?? 0);
+    const [open, setOpen] = useState(false);
+    const [items, setItems] = useState<NotificationItem[] | null>(null);
+    const [failed, setFailed] = useState(false);
+    const wrapper = useRef<HTMLDivElement>(null);
+    const button = useRef<HTMLButtonElement>(null);
+    const panelId = useId();
+
+    useEffect(() => setUnread(notifications?.unread ?? 0), [notifications?.unread]);
+
+    const close = useCallback((reason: 'outside' | 'escape') => {
+        setOpen(false);
+        if (reason === 'escape') button.current?.focus();
+    }, []);
+    useDismiss(wrapper, open, close);
+
+    const toggle = async () => {
+        const next = !open;
+        setOpen(next);
+        if (!next || !auth.user) return;
+        setFailed(false);
+        try {
+            const data = await getJson<{ items: NotificationItem[]; unread: number }>('/notifications');
+            setItems(data.items);
+            if (data.unread > 0) {
+                await postJson('/notifications/read');
+                setUnread(0);
+            }
+        } catch {
+            setFailed(true);
+        }
+    };
+
+    const label = unread > 0 ? `${t('notifications.title')} (${t('notifications.unread', { count: unread })})` : t('notifications.title');
+
+    return (
+        <div ref={wrapper} className="relative">
+            <button
+                ref={button}
+                type="button"
+                onClick={toggle}
+                aria-expanded={open}
+                aria-controls={panelId}
+                aria-label={label}
+                className="text-chalk hover:bg-pitch-2 relative grid min-h-11 min-w-11 place-items-center rounded-lg border border-white/50"
+            >
+                <Bell aria-hidden className="size-5 text-white" />
+                {unread > 0 && (
+                    <i className="bg-alert absolute end-0.5 top-0.5 rounded-full px-1.5 text-[13px] leading-[18px] font-bold text-white not-italic">
+                        {number(unread)}
+                    </i>
+                )}
+            </button>
+            <div
+                id={panelId}
+                hidden={!open}
+                className="border-line bg-surface text-ink absolute end-0 top-[calc(100%+8px)] z-50 max-h-[calc(100vh-90px)] w-[min(360px,calc(100vw-32px))] overflow-y-auto rounded-[14px] border p-[18px] shadow-[0_12px_30px_rgba(0,0,0,.25)] max-sm:fixed max-sm:inset-x-4 max-sm:top-[70px] max-sm:w-auto"
+            >
+                <h2 className="text-2xl">{t('notifications.title')}</h2>
+                {!auth.user ? (
+                    <p className="text-mute mt-2 text-sm">
+                        <button
+                            type="button"
+                            className="text-pitch-2 min-h-11 text-start font-semibold underline"
+                            onClick={() => {
+                                setOpen(false);
+                                openAuthDialog('signin');
+                            }}
+                        >
+                            {t('notifications.sign_in')}
+                        </button>
+                    </p>
+                ) : failed && items === null ? (
+                    <p className="text-mute mt-2 text-sm">{t('notifications.empty')}</p>
+                ) : items === null ? (
+                    <p className="text-mute mt-2 text-sm" aria-busy>
+                        …
+                    </p>
+                ) : items.length === 0 ? (
+                    <p className="text-mute mt-2 text-sm">{t('notifications.empty')}</p>
+                ) : (
+                    <ul aria-live="polite">
+                        {items.map((n) => {
+                            const text = n.key ? t(n.key, localiseParams(n.params, intl)) : '';
+                            const body = (
+                                <>
+                                    <span className="block text-[17px] font-semibold">{text}</span>
+                                    <small className="text-mute font-semibold">{relativeTime(n.created_at, locale)}</small>
+                                </>
+                            );
+                            return (
+                                <li key={n.id} className="border-line border-b py-3 last:border-b-0">
+                                    {n.href ? (
+                                        <Link href={n.href} className="hover:text-pitch-2 block" onClick={() => setOpen(false)}>
+                                            {body}
+                                        </Link>
+                                    ) : (
+                                        body
+                                    )}
+                                </li>
+                            );
+                        })}
+                    </ul>
+                )}
+            </div>
+        </div>
+    );
+}

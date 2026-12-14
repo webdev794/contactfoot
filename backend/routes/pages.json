@@ -1,0 +1,133 @@
+[
+    {
+        "id": "home",
+        "path": "/",
+        "built": true
+    },
+    {
+        "id": "opportunities",
+        "path": "/opportunities",
+        "built": true
+    },
+    {
+        "id": "passport",
+        "path": "/passport",
+        "built": false
+    },
+    {
+        "id": "career",
+        "path": "/career",
+        "built": false
+    },
+    {
+        "id": "video_studio",
+        "path": "/video-studio",
+        "built": false
+    },
+    {
+        "id": "virtual_trials",
+        "path": "/virtual-trials",
+        "built": false
+    },
+    {
+        "id": "training",
+        "path": "/training",
+        "built": false
+    },
+    {
+        "id": "scholarships",
+        "path": "/scholarships",
+        "built": false
+    },
+    {
+        "id": "messages",
+        "path": "/messages",
+        "built": false
+    },
+    {
+        "id": "protect",
+        "path": "/protect",
+        "built": false
+    },
+    {
+        "id": "admin",
+        "path": "/admin",
+        "built": false,
+        "adminOnly": true
+    },
+    {
+        "id": "agents",
+        "path": "/agents",
+        "built": false
+    },
+    {
+        "id": "coaches",
+        "path": "/coaches",
+        "built": false
+    },
+    {
+        "id": "clubs",
+        "path": "/clubs",
+        "built": false
+    },
+    {
+        "id": "photographers",
+        "path": "/photographers",
+        "built": false
+    },
+    {
+        "id": "community",
+        "path": "/community",
+        "built": false
+    },
+    {
+        "id": "sponsors",
+        "path": "/sponsors",
+        "built": false
+    },
+    {
+        "id": "news",
+        "path": "/news",
+        "built": false
+    },
+    {
+        "id": "trial_days",
+        "path": "/trial-days",
+        "built": false
+    },
+    {
+        "id": "womens_football",
+        "path": "/womens-football",
+        "built": false
+    },
+    {
+        "id": "value",
+        "path": "/value",
+        "built": false
+    },
+    {
+        "id": "compare_players",
+        "path": "/compare-players",
+        "built": false
+    },
+    {
+        "id": "free_agents",
+        "path": "/free-agents",
+        "built": false
+    },
+    {
+        "id": "compare_offers",
+        "path": "/compare-offers",
+        "built": false
+    },
+    {
+        "id": "training_rewards",
+        "path": "/training-rewards",
+        "built": false
+    },
+    {
+        "id": "plans",
+        "path": "/plans",
+        "built": false
+    }
+]

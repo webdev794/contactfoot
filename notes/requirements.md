@@ -1,0 +1,72 @@
+# Contactfoot: what we need from you
+
+Hello,
+
+Work on the Contactfoot website and app has started, based on the demo you sent. To finish it and put it online, we need a few things from you. Please reply to each point below.
+
+**Please send passwords privately**, not in a group chat.
+
+---
+
+## 1. Website address and hosting (needed before going live)
+
+1. What is the website address (domain name)? For example: contactfoot.com.
+2. Have you already bought this domain? If yes, where?
+3. Do you already have web hosting? If yes:
+   - Which company is it with?
+   - Please send the login for the hosting control panel (cPanel or similar).
+4. If you don't have hosting yet, we can suggest a good, low-cost option.
+
+## 2. Contact details for the website (needed before going live)
+
+The website footer still shows the demo's example details. Please send the real ones:
+
+1. Contact email address:
+2. Contact phone or WhatsApp number:
+
+## 3. Online accounts (needed later)
+
+These accounts should be in **your name**, so you own them. We can help you create each one.
+
+1. **Video storage (Cloudflare):** lets players upload and watch videos. Costs about $5 a month per 1,000 minutes of video stored, and $1 per 1,000 minutes watched.
+2. **Email sending (for example Brevo or Mailgun):** sends sign-up and password emails. Usually free at the start.
+3. **Expo:** builds the Android and iPhone apps. Free.
+4. **Firebase (Google):** sends notifications to Android phones. Free.
+5. **Google Play developer account:** to publish the Android app. $25, paid once.
+6. **Apple developer account:** to publish the iPhone app. $99 per year.
+7. **SMS service (later):** for sign-in with a code sent by text message. Paid per message.
+8. **Payment service (later):** for subscriptions by mobile money and card, for example CinetPay. They take a fee per payment.
+
+For each account, please tell us: do you already have it? If not, should we help you create it?
+
+## 4. Please confirm these choices
+
+We followed your demo. Please reply "OK" or tell us what to change:
+
+1. **Name and look:** the app is called "Contactfoot", with the logo, colours and fonts from the demo.
+2. **Languages:** French, English, Spanish, Portuguese, German, Russian, Chinese and Arabic, all from the demo. Could a native speaker check the texts before launch?
+3. **Countries:** the full country list, as in the demo.
+4. **Account types:** Player, Coach, Club, Academy, Agent, Scout, Photographer and Sponsor, as in the demo.
+5. **Sign-in:** by email and password for now. Sign-in by text-message code comes later.
+6. **Pages that need an account:**
+   - Personal pages (my passport, my career, messages, my videos, my value) need the user to be signed in.
+   - Everyone can see the offers, directories, news, trial days and plans. Signing in is only needed to apply, contact or save.
+7. **Players under 18:**
+   - They need a parent or guardian account to apply.
+   - Clubs' replies go to the guardian.
+   - Their videos are never public.
+8. **Players who haven't entered a date of birth:** their videos and photos stay private until they add it.
+9. **Clubs:** the Contactfoot team checks every club before its offers appear. If a club fails the check later, its offers are hidden automatically.
+10. **Admins:** who in your team will check clubs and handle reports? Please send their names and email addresses.
+
+## 5. Legal texts (needed before going live)
+
+1. A **privacy policy**: how users' data is used and protected.
+2. **Terms of use**, saying that Contactfoot is a listing service, not an agent, and takes no money from transfers.
+3. We recommend a lawyer checks these, especially the rules for players under 18 and the rules of the app stores.
+
+Do you have these texts, or should we prepare a first draft for your lawyer to check?
+
+---
+
+Thank you! Once we have these, we can put the website online and publish the apps.

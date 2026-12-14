@@ -1,0 +1,54 @@
+{
+    "// note": "Sign-in / create-account dialog and the signed-in account dialog (prototype openAccount).",
+
+    "account.create_title": "Create my account",
+    "account.create_submit": "Create my account",
+    "account.sign_in_title": "Sign in",
+    "account.sign_in_submit": "Sign in",
+    "account.full_name": "Full name",
+    "account.phone": "Phone number",
+    "account.i_am": "I am",
+    "account.cancel": "Cancel",
+    "account.close": "Close",
+    "account.sign_out": "Sign out",
+    "account.my_data": "My data",
+    "account.my_data_text": "Your data belongs to you: copy or erase it at any time.",
+    "account.copy_data": "Copy my data",
+    "account.erase_data": "Erase my data",
+    "account.confirm_erase": "Confirm erasing",
+    "account.copied": "Data copied to the clipboard.",
+
+    "account.email": {
+        "manual": { "fr": "Adresse e-mail", "en": "Email address", "es": "Correo electrónico", "pt": "Endereço de e-mail", "de": "E-Mail-Adresse", "ru": "Электронная почта", "zh": "电子邮箱", "ar": "البريد الإلكتروني" }
+    },
+    "account.password": {
+        "manual": { "fr": "Mot de passe", "en": "Password", "es": "Contraseña", "pt": "Palavra-passe", "de": "Passwort", "ru": "Пароль", "zh": "密码", "ar": "كلمة المرور" }
+    },
+    "account.password_confirm": {
+        "manual": { "fr": "Confirmez le mot de passe", "en": "Confirm password", "es": "Confirma la contraseña", "pt": "Confirme a palavra-passe", "de": "Passwort bestätigen", "ru": "Повторите пароль", "zh": "确认密码", "ar": "تأكيد كلمة المرور" }
+    },
+    "account.optional": {
+        "manual": { "fr": "facultatif", "en": "optional", "es": "opcional", "pt": "opcional", "de": "optional", "ru": "необязательно", "zh": "选填", "ar": "اختياري" }
+    },
+    "account.remember": {
+        "manual": { "fr": "Rester connecté", "en": "Keep me signed in", "es": "Mantener la sesión iniciada", "pt": "Manter sessão iniciada", "de": "Angemeldet bleiben", "ru": "Не выходить из системы", "zh": "保持登录", "ar": "إبقني مسجّلًا للدخول" }
+    },
+    "account.forgot_password": {
+        "manual": { "fr": "Mot de passe oublié ?", "en": "Forgot your password?", "es": "¿Olvidaste tu contraseña?", "pt": "Esqueceu-se da palavra-passe?", "de": "Passwort vergessen?", "ru": "Забыли пароль?", "zh": "忘记密码？", "ar": "نسيت كلمة المرور؟" }
+    },
+    "account.have_account": {
+        "manual": { "fr": "Déjà un compte ? Se connecter", "en": "Already have an account? Sign in", "es": "¿Ya tienes cuenta? Inicia sesión", "pt": "Já tem conta? Iniciar sessão", "de": "Schon ein Konto? Anmelden", "ru": "Уже есть аккаунт? Войти", "zh": "已有账户？登录", "ar": "لديك حساب؟ سجّل الدخول" }
+    },
+    "account.no_account": {
+        "manual": { "fr": "Pas encore de compte ? Créer mon compte", "en": "New to ContactFoot? Create my account", "es": "¿Nuevo en ContactFoot? Crear mi cuenta", "pt": "Novo no ContactFoot? Criar a minha conta", "de": "Neu bei ContactFoot? Konto erstellen", "ru": "Впервые в ContactFoot? Создать аккаунт", "zh": "初次使用 ContactFoot？创建账户", "ar": "جديد على ContactFoot؟ أنشئ حسابي" }
+    },
+    "account.erase_password": {
+        "manual": { "fr": "Pour effacer définitivement votre compte et vos données, saisissez votre mot de passe.", "en": "To permanently erase your account and data, enter your password.", "es": "Para borrar definitivamente tu cuenta y tus datos, introduce tu contraseña.", "pt": "Para apagar definitivamente a sua conta e os seus dados, introduza a sua palavra-passe.", "de": "Geben Sie Ihr Passwort ein, um Ihr Konto und Ihre Daten endgültig zu löschen.", "ru": "Чтобы навсегда удалить аккаунт и данные, введите пароль.", "zh": "输入密码以永久删除您的账户和数据。", "ar": "لحذف حسابك وبياناتك نهائيًا، أدخل كلمة المرور." }
+    },
+    "account.downloaded": {
+        "manual": { "fr": "Le presse-papiers n'est pas disponible : vos données ont été téléchargées dans un fichier.", "en": "The clipboard isn't available: your data was downloaded as a file instead.", "es": "El portapapeles no está disponible: tus datos se han descargado en un archivo.", "pt": "A área de transferência não está disponível: os seus dados foram transferidos num ficheiro.", "de": "Die Zwischenablage ist nicht verfügbar: Ihre Daten wurden stattdessen als Datei heruntergeladen.", "ru": "Буфер обмена недоступен: ваши данные скачаны в файл.", "zh": "剪贴板不可用：您的数据已改为下载为文件。", "ar": "الحافظة غير متاحة: تم تنزيل بياناتك في ملف بدلًا من ذلك." }
+    },
+    "account.export_failed": {
+        "manual": { "fr": "Impossible de récupérer vos données. Réessayez.", "en": "Your data could not be loaded. Please try again.", "es": "No se han podido cargar tus datos. Inténtalo de nuevo.", "pt": "Não foi possível carregar os seus dados. Tente novamente.", "de": "Ihre Daten konnten nicht geladen werden. Bitte versuchen Sie es erneut.", "ru": "Не удалось загрузить данные. Попробуйте ещё раз.", "zh": "无法加载您的数据，请重试。", "ar": "تعذّر تحميل بياناتك. حاول مرة أخرى." }
+    }
+}

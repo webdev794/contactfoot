@@ -1,0 +1,85 @@
+<?php
+
+namespace App\Models;
+
+use App\Models\Concerns\ValidatesCodes;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\MorphTo;
+
+/**
+ * A problem raised about any target (offer, user, club, media, player profile...).
+ * reporter_id is kept for signed-in users (rate limit per account) but is never shown when
+ * is_anonymous; use visibleReporter(). An offer reported for asking money is hidden at once.
+ */
+class Report extends Model
+{
+    /** @use HasFactory<\Database\Factories\ReportFactory> */
+    use HasFactory, ValidatesCodes;
+
+    protected $fillable = ['reporter_id', 'is_anonymous', 'type', 'reportable_type', 'reportable_id', 'description'];
+
+    protected $hidden = ['reporter_id'];
+
+    protected array $codeFields = [
+        'type' => 'report_types',
+        'status' => 'report_statuses',
+    ];
+
+    protected $attributes = ['status' => 'open', 'is_anonymous' => false];
+
+    protected function casts(): array
+    {
+        return [
+            'is_anonymous' => 'boolean',
+            'handled_at' => 'datetime',
+        ];
+    }
+
+    protected static function booted(): void
+    {
+        static::created(function (Report $report) {
+            $target = $report->reportable;
+            if ($report->type === 'asks_for_money' && $target instanceof Offer && $target->status === 'published') {
+                $target->hideBySystem('reported_asks_for_money');
+            }
+        });
+    }
+
+    public function reportable(): MorphTo
+    {
+        return $this->morphTo();
+    }
+
+    public function reporter(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'reporter_id');
+    }
+
+    public function handler(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'handled_by');
+    }
+
+    /** The reporter as others may see them: null when anonymous. */
+    public function visibleReporter(): ?User
+    {
+        return $this->is_anonymous ? null : $this->reporter;
+    }
+
+    /** Admin decision; written to the audit log. */
+    public function resolve(User $admin, string $status, ?string $note = null): void
+    {
+        if (! $admin->isAdmin()) {
+            throw new \Illuminate\Auth\Access\AuthorizationException('Only admins moderate reports.');
+        }
+        $this->forceFill([
+            'status' => $status,
+            'handled_by' => $admin->id,
+            'handled_at' => now(),
+            'resolution_note' => $note,
+        ])->save();
+        AuditLog::record($admin, "report.$status", $this);
+    }
+}

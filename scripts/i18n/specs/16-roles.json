@@ -1,0 +1,9 @@
+{
+    "// note": "Account types added by agent B (codes/roles.json), labels from the prototype's const ROLES. player/coach/club/admin are in 10-frame.json.",
+
+    "roles.academy": { "en": "Academy", "fr": "Académie" },
+    "roles.agent": "Agent",
+    "roles.scout": "Scout",
+    "roles.photographer": "Photographer",
+    "roles.sponsor": "Sponsor"
+}

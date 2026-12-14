@@ -1,0 +1,42 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Notifications\DatabaseNotification;
+
+/**
+ * Bell panel. Notification `data` is {"key": "notifications.xxx", "params": {...}}; the browser translates it.
+ */
+class NotificationController extends Controller
+{
+    /** Latest 10 notifications of the signed-in user. */
+    public function index(Request $request): JsonResponse
+    {
+        $user = $request->user();
+
+        $items = $user->notifications()->latest()->limit(10)->get()
+            ->map(fn (DatabaseNotification $n) => [
+                'id' => $n->id,
+                'key' => $n->data['key'] ?? null,
+                'params' => (object) ($n->data['params'] ?? []),
+                'href' => $n->data['href'] ?? null,
+                'read' => $n->read_at !== null,
+                'created_at' => $n->created_at?->toIso8601String(),
+            ]);
+
+        return response()->json([
+            'items' => $items,
+            'unread' => $user->unreadNotifications()->count(),
+        ]);
+    }
+
+    /** Marks all unread notifications as read (called when the panel opens). */
+    public function markRead(Request $request): JsonResponse
+    {
+        $request->user()->unreadNotifications()->update(['read_at' => now()]);
+
+        return response()->json(['unread' => 0]);
+    }
+}

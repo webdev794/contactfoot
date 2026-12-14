@@ -1,7 +1,10 @@
+import type { Role } from '@shared';
+import type { Locale } from '@shared/i18n';
 import { LucideIcon } from 'lucide-react';
 
 export interface Auth {
-    user: User;
+    user: User | null;
+    isAdmin: boolean;
 }
 
 export interface BreadcrumbItem {
@@ -23,8 +26,12 @@ export interface NavItem {
 
 export interface SharedData {
     name: string;
-    quote: { message: string; author: string };
+    quote?: { message: string; author: string };
     auth: Auth;
+    locale: Locale;
+    dir: 'ltr' | 'rtl';
+    locales: { code: Locale; name: string }[];
+    notifications: { unread: number };
     [key: string]: unknown;
 }
 
@@ -32,6 +39,8 @@ export interface User {
     id: number;
     name: string;
     email: string;
+    role?: Role;
+    language?: string;
     avatar?: string;
     email_verified_at: string | null;
     created_at: string;

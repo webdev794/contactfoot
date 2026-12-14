@@ -2,7 +2,6 @@
 
 namespace App\Http\Middleware;
 
-use Illuminate\Foundation\Inspiring;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -36,15 +35,24 @@ class HandleInertiaRequests extends Middleware
      */
     public function share(Request $request): array
     {
-        [$message, $author] = str(Inspiring::quotes()->random())->explode('-');
+        $user = $request->user();
+        $locale = app()->getLocale();
 
-        return array_merge(parent::share($request), [
+        return [
             ...parent::share($request),
             'name' => config('app.name'),
-            'quote' => ['message' => trim($message), 'author' => trim($author)],
             'auth' => [
-                'user' => $request->user(),
+                'user' => $user,
+                'isAdmin' => (bool) $user?->isAdmin(),
             ],
-        ]);
+            'locale' => $locale,
+            'dir' => SetLocale::dir($locale),
+            'locales' => collect(SetLocale::LOCALES)
+                ->map(fn (string $name, string $code) => ['code' => $code, 'name' => $name])
+                ->values(),
+            'notifications' => fn () => [
+                'unread' => $user ? $user->unreadNotifications()->count() : 0,
+            ],
+        ];
     }
 }

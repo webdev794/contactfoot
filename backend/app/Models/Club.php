@@ -1,0 +1,154 @@
+<?php
+
+namespace App\Models;
+
+use App\Models\Concerns\ValidatesCodes;
+use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
+use Illuminate\Support\Str;
+
+/**
+ * Club or academy (an academy is a club row with level "academy"; its members may have role club or academy).
+ * Offers go live only once verification_status is "verified" (set by an admin).
+ */
+class Club extends Model
+{
+    /** @use HasFactory<\Database\Factories\ClubFactory> */
+    use HasFactory, ValidatesCodes;
+
+    protected $fillable = [
+        'name', 'slug', 'country', 'city', 'federation', 'level', 'league', 'is_womens',
+        'crest_primary', 'crest_secondary', 'emblem_path', 'website',
+    ];
+
+    protected $appends = ['continent'];
+
+    protected array $codeFields = [
+        'country' => 'countries',
+        'level' => 'offer_levels',
+        'verification_status' => 'club_verification_statuses',
+    ];
+
+    protected $attributes = ['verification_status' => 'pending'];
+
+    protected function casts(): array
+    {
+        return [
+            'is_womens' => 'boolean',
+            'verified_at' => 'datetime',
+        ];
+    }
+
+    protected static function booted(): void
+    {
+        static::creating(function (Club $club) {
+            if (blank($club->slug)) {
+                $base = Str::slug($club->name) ?: 'club';
+                $slug = $base;
+                $i = 2;
+                while (static::where('slug', $slug)->exists()) {
+                    $slug = $base.'-'.$i++;
+                }
+                $club->slug = $slug;
+            }
+        });
+    }
+
+    public function members(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class, 'club_members')->withPivot('member_role')->withTimestamps();
+    }
+
+    public function offers(): HasMany
+    {
+        return $this->hasMany(Offer::class);
+    }
+
+    public function documents(): HasMany
+    {
+        return $this->hasMany(ClubDocument::class);
+    }
+
+    public function verifiedBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'verified_by');
+    }
+
+    public function reports(): MorphMany
+    {
+        return $this->morphMany(Report::class, 'reportable');
+    }
+
+    protected function continent(): Attribute
+    {
+        return Attribute::get(fn () => \App\Services\Codes::continentOf($this->country));
+    }
+
+    public function isVerified(): bool
+    {
+        return $this->verification_status === 'verified';
+    }
+
+    /** Admin decision. Writes the audit log. */
+    public function verify(User $admin): void
+    {
+        $this->decide($admin, 'verified');
+    }
+
+    /** Rejecting hides the club's published offers (Q11, owner: yes). */
+    public function reject(User $admin, ?string $note = null): void
+    {
+        $this->decide($admin, 'rejected', $note);
+    }
+
+    /** Takes verification away (back to pending); hides the club's published offers too (Q11). */
+    public function unverify(User $admin, ?string $note = null): void
+    {
+        $this->decide($admin, 'pending', $note);
+    }
+
+    public function isAcademy(): bool
+    {
+        return $this->level === 'academy';
+    }
+
+    /**
+     * Q11 (owner: yes): when a club loses its verification, its published offers are hidden,
+     * with the admin as actor (one audit row per offer). Called from decide() for every status
+     * other than "verified". Re-verifying does NOT republish them: the club republishes itself.
+     *
+     * @return int number of offers hidden
+     */
+    public function hidePublishedOffers(User $admin, string $reason = 'club_not_verified'): int
+    {
+        $count = 0;
+        foreach ($this->offers()->where('status', 'published')->get() as $offer) {
+            $offer->hide($admin, $reason); // one by one through the model (audit row each)
+            $count++;
+        }
+
+        return $count;
+    }
+
+    private function decide(User $admin, string $status, ?string $note = null): void
+    {
+        if (! $admin->isAdmin()) {
+            throw new \Illuminate\Auth\Access\AuthorizationException('Only admins verify clubs.');
+        }
+        $this->forceFill([
+            'verification_status' => $status,
+            'verified_at' => $status === 'verified' ? now() : null,
+            'verified_by' => $admin->id,
+        ])->save();
+        AuditLog::record($admin, "club.$status", $this, array_filter(['note' => $note]));
+
+        if ($status !== 'verified') {
+            $this->hidePublishedOffers($admin);
+        }
+    }
+}

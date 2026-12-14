@@ -1,0 +1,18 @@
+[
+  { "code": "goalkeeper", "role": "player", "line": "goal", "related": [] },
+  { "code": "centre_back", "role": "player", "line": "defence", "related": ["defensive_midfielder"] },
+  { "code": "right_back", "role": "player", "line": "defence", "related": ["left_back", "winger"] },
+  { "code": "left_back", "role": "player", "line": "defence", "related": ["right_back", "winger"] },
+  { "code": "defensive_midfielder", "role": "player", "line": "midfield", "related": ["centre_back"] },
+  { "code": "central_midfielder", "role": "player", "line": "midfield", "related": [] },
+  { "code": "midfielder", "role": "player", "line": "midfield", "related": [] },
+  { "code": "attacking_midfielder", "role": "player", "line": "midfield", "related": ["winger", "striker"] },
+  { "code": "winger", "role": "player", "line": "attack", "related": ["attacking_midfielder", "right_back", "left_back"] },
+  { "code": "striker", "role": "player", "line": "attack", "related": ["attacking_midfielder"] },
+  { "code": "head_coach", "role": "coach", "line": "staff", "related": ["assistant_coach"] },
+  { "code": "assistant_coach", "role": "coach", "line": "staff", "related": ["head_coach", "youth_coach"] },
+  { "code": "youth_coach", "role": "coach", "line": "staff", "related": ["assistant_coach"] },
+  { "code": "goalkeeping_coach", "role": "coach", "line": "staff", "related": [] },
+  { "code": "fitness_coach", "role": "coach", "line": "staff", "related": [] },
+  { "code": "video_analyst", "role": "coach", "line": "staff", "related": [] }
+]

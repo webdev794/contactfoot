@@ -16,10 +16,71 @@ Testing is tracked in `test.md`, not here.
 - [x] Release tar script `deploy/make-release.ps1` (2026-12-11)
 - [x] Git repo, pushed to GitHub (2026-12-11)
 - [x] Notes files: questions, resume notes, work done, test log (2026-12-11)
-- [ ] Wire `packages/shared` into web and app
+- [x] Wire `packages/shared` into the web app (`@shared` alias) (2026-12-14)
+- [ ] Wire `packages/shared` into the phone app
 - [ ] Sanctum API tokens for the app
-- [ ] Translation setup (fr/en) shared by web and app
-- [ ] Brand: colours, fonts, logo from the prototype into web (Tailwind) and app theme
+- [x] Translation system, all 8 languages (fr, en, es, pt, de, ru, zh, ar + right-to-left) for the web; extraction script reusable for each new page (2026-12-14)
+- [ ] Translate Laravel's server messages (validation, login errors) into the 7 non-English languages
+- [ ] Native-speaker review of the ~30 texts written by Claude (marked "manual" in scripts/i18n/specs)
+- [x] Brand on the web: colours (incl. dark mode), fonts, logo, hero image from the prototype (2026-12-14)
+- [ ] Restyle and translate the starter-kit pages (/login, /register, password reset, /settings)
+- [ ] Favicon from the prototype
+
+## Web: site frame and pages from the prototype (owner: build every page; screenshots in `page screenshots/`)
+- [x] Header: logo, full menu with dropdowns, hamburger on small screens, language picker, notification bell (real data), sign-in/account button (2026-12-14)
+- [x] Footer and floating "AI assistant" button (placeholder until Phase 4) (2026-12-14)
+- [x] "Coming soon" page for every menu link whose page isn't built yet (2026-12-14)
+- [x] Home page layout: hero + stats, greeting card, counters, recommended offers, next steps, all services grid (2026-12-14)
+- [ ] Home page: real numbers and recommended offers (after data model)
+- [ ] Opportunities page (`opportunities.png`, Apply popup `apply_popup.png`): offers list, filters, match score, save, apply, My applications, player card side panel; AI scouting agent and AI offer checker panels (Phase 4 placeholders)
+- [x] Sign-in / create-account popup (email, role) and account popup (copy my data, erase my data, sign out) (2026-12-14)
+- [x] Account types like the demo: Academy, Agent, Scout, Photographer, Sponsor — data, rules, test logins (2026-12-14)
+- [x] Sign-up dialog: offer all 8 account types with translated labels (2026-12-14)
+- [x] Hide a club's offers automatically when it loses verification (2026-12-14)
+- [ ] Sign-in by phone SMS code (after email; needs SMS provider + countries)
+- [ ] My space › My passport (`myspace_mypassport.png`, Edit popup `editmypassport_popup1.png` + `popup2`; use date of birth, not age) — /passport
+- [ ] My space › My career (`myspace_mycareer.png`) — /career
+- [ ] My space › Video studio (`myspace_visualstudio.png`) — /video-studio
+- [ ] My space › Virtual trials (`myspace_virtualtrials.png`) — /virtual-trials
+- [ ] My space › Training (`myspace_training.png`) — /training
+- [ ] My space › Scholarships (`myspace_scholarship.png`) — /scholarships
+- [ ] My space › Messages (`myspace_messages.png`) — /messages
+- [ ] My space › Contactfoot Protect (`myspace_contactfootproject.png`) — /protect
+- [ ] Network › Licensed agents (`network_licensedagent.png`, Contact popup `agents_contact.png`) — /agents
+- [ ] Network › Coaches (`network_coaches.png`; Contact opens a conversation in Messages: `coaches_message.png`) — /coaches
+- [ ] Network › For clubs (`network_forclubs.png`, Invite popup `forclubsinvite_popup.png`) — /clubs
+- [ ] Network › Photographers (`network_photographers.png`, Book popup `photographer_popup1/2.png`, Become Photographer Pro `becomeaphotographerpro_popup1/2.png`) — /photographers
+- [ ] Network › Community (`network_community.png`) — /community
+- [ ] Network › Sponsors (`network_sponsors.png`) — /sponsors
+- [ ] Football › News and scores (`football_newsandscores.png`) — /news
+- [ ] Football › Trial days (`football_trialdays.png`) — /trial-days
+- [ ] Football › Women's football (`football_womansfootball.png`) — /womens-football
+- [ ] Data › My estimated value (`data_myestimatedvalue.png`) — /value
+- [ ] Data › Compare players (`data_compareplayers.png`) — /compare-players
+- [ ] Data › Free agents (`data_freeagents.png`, Contact popup `freeagents_contact.png`) — /free-agents
+- [ ] Data › Compare offers (`data_compareoffers.png`) — /compare-offers
+- [ ] Data › FIFA training rewards (`data_fifatrainingrewards.png`) — /training-rewards
+- [ ] Plans (`plans.png`, Gift Player Pro popup `giftplayerproplans_popup.png`) — /plans (display only; payments are a later task)
+- [ ] Administration (admin only; no screenshot yet) — /admin
+
+## Test server (our own server, to show the client the work done)
+Target: https://testcaresortwork.co.in/ContactFoot/ (LiteSpeed shared hosting, subfolder). Not the client's final domain.
+- [ ] Subfolder support: every link, asset and redirect works under `/ContactFoot/` (base-aware `pagePath()`, Ziggy, Vite build with `ASSET_URL=/ContactFoot`, root `.htaccess` sending requests to `public/` and blocking `.env`, storage, database); test locally under XAMPP Apache at http://localhost/ContactFoot/
+- [~] Release tars for the test server: full tar first, then update tars with only changed files + list of files to delete (agent D)
+- [ ] First-deploy kit for the test server: production `.env` for that URL, first-deploy steps, migrations without SSH if needed
+- [ ] Access to our test server (FTP or cPanel; SSH if available) — from the owner
+- [ ] First upload, create database file, run migrations, smoke test on the test URL
+
+## Final launch on the client's domain (later)
+- [ ] Domain, hosting and accounts from the client (`notes/requirements.md`)
+- [ ] Release for the client's domain (root or subfolder, as their hosting needs)
+
+## Phone app (Expo)
+- [ ] App frame: navigation matching the web menu, language picker (8 languages, RTL), notification bell, sign-in
+- [ ] Theme: colours, fonts, logo
+- [ ] Home screen
+- [ ] Opportunities screen
+- [ ] Every other page as on the web
 - [ ] Automated checks before each push (PHP tests, web build, app type-check)
 - [ ] Error tracking (choose service)
 
@@ -27,9 +88,10 @@ Testing is tracked in `test.md`, not here.
 
 ### Weeks 1–2: design and data model
 - [ ] Screen designs for web and mobile from the prototype
-- [ ] Migrations + models for the 14 tables: users (role, phone, language, status), player_profiles, coach_profiles, career_entries, guardians, clubs, club_documents, media, offers, saved_offers, applications, notifications, reports, audit_log
-- [ ] Code lists: countries, positions, offer types, statuses (stored as codes, translated in apps)
-- [ ] Access policies per role (Laravel policies replace row-level security)
+- [x] Migrations + models for all spec tables (+ club_members, application_status_history), MySQL-compatible (2026-12-14)
+- [x] Code lists as shared JSON (196 countries, positions, offer types, statuses…) used by PHP and TypeScript (2026-12-14)
+- [x] Access policies per role + safety rules (publish, apply, minors, reports, audit log) and rule-based match score in PHP and TS (2026-12-14)
+- [x] Demo seed data (13 offers, clubs, players, test account per role) (2026-12-14)
 
 ### Weeks 3–6: accounts, passport, career, media
 - [ ] Sign-up / sign-in (method per Q2) on web and app; role choice

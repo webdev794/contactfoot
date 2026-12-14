@@ -9,12 +9,16 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class RegisteredUserController extends Controller
 {
+    /** Account types offered at sign-up, in the demo's order (packages/shared/src/codes/roles.json minus admin). */
+    public const SELF_SERVICE_ROLES = ['player', 'coach', 'club', 'academy', 'agent', 'scout', 'photographer', 'sponsor'];
+
     /**
      * Show the registration page.
      */
@@ -34,6 +38,9 @@ class RegisteredUserController extends Controller
             'name' => 'required|string|max:255',
             'email' => 'required|string|lowercase|email|max:255|unique:'.User::class,
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
+            // Sign-up dialog extras (the /register page sends neither). Admin is never self-chosen.
+            'role' => ['nullable', 'string', Rule::in(self::SELF_SERVICE_ROLES)],
+            'phone' => ['nullable', 'string', 'max:32', 'regex:/^\+?[0-9 ().-]{6,}$/', 'unique:'.User::class.',phone'],
         ]);
 
         $user = User::create([
@@ -42,10 +49,23 @@ class RegisteredUserController extends Controller
             'password' => Hash::make($request->password),
         ]);
 
+        // Role and phone are set explicitly (never mass-assigned from the request), and the language
+        // the visitor was browsing in is kept (the column defaults to French).
+        $user->forceFill([
+            'role' => $request->input('role') ?: 'player',
+            'phone' => $request->filled('phone') ? trim($request->input('phone')) : null,
+            'language' => app()->getLocale(),
+        ])->save();
+
         event(new Registered($user));
 
         Auth::login($user);
 
-        return to_route('dashboard');
+        // The header sign-up dialog asks to stay on the current page.
+        if ($request->boolean('stay')) {
+            return back();
+        }
+
+        return to_route('home');
     }
 }

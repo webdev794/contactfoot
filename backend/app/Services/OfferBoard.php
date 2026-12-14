@@ -1,0 +1,302 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\Application;
+use App\Models\AuditLog;
+use App\Models\Club;
+use App\Models\Media;
+use App\Models\Offer;
+use App\Models\PlayerProfile;
+use App\Models\User;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Collection;
+
+/**
+ * Read side of the offers board, shared by the Opportunities page and Home.
+ * Every list here starts from Offer::publiclyVisible() (CLAUDE.md data rules).
+ */
+class OfferBoard
+{
+    /** Offers published within this many hours count as "new today" in the hero. */
+    public const NEW_TODAY_HOURS = 24;
+
+    /** The hero's three headline numbers, used by every page that shows them. */
+    public static function heroStats(): array
+    {
+        $visible = Offer::publiclyVisible();
+
+        return [
+            'open_offers' => (clone $visible)->count(),
+            'countries_covered' => (clone $visible)->distinct()->count('country'),
+            'new_today' => (clone $visible)->where('published_at', '>=', now()->subHours(self::NEW_TODAY_HOURS))->count(),
+        ];
+    }
+
+    /** Players and coaches get a match score and can apply; other roles only browse. */
+    public static function isCandidate(?User $user): bool
+    {
+        return $user !== null && in_array($user->role, ['player', 'coach'], true);
+    }
+
+    /**
+     * Offers ranked for this viewer: by match score for players and coaches (ties: newest first),
+     * newest first for everyone else. Each offer gets `match_score` (null when not scored).
+     *
+     * @return Collection<int, Offer>
+     */
+    public static function ranked(Builder $query, ?User $user): Collection
+    {
+        $offers = $query->with('club')->orderByDesc('published_at')->orderByDesc('id')->get();
+        if (! self::isCandidate($user)) {
+            return $offers->each(fn (Offer $o) => $o->setAttribute('match_score', null));
+        }
+
+        $candidate = MatchScore::candidate($user);
+        // Stable sort: score desc, then the newest-first order above.
+        $scored = $offers->values()->map(fn (Offer $o, int $i) => [$o, MatchScore::score($candidate, MatchScore::offerInput($o)), $i]);
+        $sorted = $scored->sort(fn ($a, $b) => [$b[1], $a[2]] <=> [$a[1], $b[2]])->values();
+
+        return $sorted->map(function ($row) use ($user) {
+            [$offer, $score] = $row;
+            // An offer for the other role is not a match at all: no percentage rather than "0%".
+            $offer->setAttribute('match_score', $offer->role === $user->role ? $score : null);
+
+            return $offer;
+        });
+    }
+
+    /** Top offers for Home's "Recommended for you" (players and coaches only, score above 0). */
+    public static function recommended(?User $user, int $limit = 3): Collection
+    {
+        if (! self::isCandidate($user)) {
+            return collect();
+        }
+
+        return self::ranked(Offer::publiclyVisible()->where('role', $user->role), $user)
+            ->filter(fn (Offer $o) => $o->match_score > 0)
+            ->take($limit)
+            ->values();
+    }
+
+    /** IDs of the user's saved offers that are still on the board. @return list<int> */
+    public static function savedVisibleIds(?User $user): array
+    {
+        if (! $user) {
+            return [];
+        }
+
+        return Offer::publiclyVisible()
+            ->whereIn('id', $user->savedOffers()->select('offers.id'))
+            ->pluck('id')->all();
+    }
+
+    /** Card data for the offers list (no personal data of anyone but the viewer). */
+    public static function card(Offer $offer, array $context = []): array
+    {
+        $club = $offer->club;
+
+        return [
+            'id' => $offer->id,
+            'role' => $offer->role,
+            'position' => $offer->position,
+            'type' => $offer->type,
+            'country' => $offer->country,
+            'continent' => $offer->continent,
+            'city' => $offer->city,
+            'level' => $offer->level,
+            'league' => $offer->league,
+            'age_min' => $offer->age_min,
+            'age_max' => $offer->age_max,
+            'requirement' => $offer->requirement,
+            'deadline' => $offer->deadline?->toDateString(),
+            'is_new' => $offer->is_new,
+            'is_womens' => $offer->is_womens,
+            'club' => [
+                'name' => $club?->name,
+                'crest' => [$club?->crest_primary ?: '#0b5d3b', $club?->crest_secondary ?: '#ffffff'],
+                'verified' => (bool) $club?->isVerified(),
+            ],
+            'match' => $offer->match_score,
+            'saved' => in_array($offer->id, $context['saved'] ?? [], true),
+            'applied' => in_array($offer->id, $context['applied'] ?? [], true),
+            'apply_block' => $context['blocks'][$offer->id] ?? null,
+        ];
+    }
+
+    /** Short line for Home's recommended list. */
+    public static function recommendedItem(Offer $offer): array
+    {
+        return [
+            'id' => $offer->id,
+            'match' => $offer->match_score,
+            'position' => $offer->position,
+            'club' => $offer->club?->name,
+            'country' => $offer->country,
+            'type' => $offer->type,
+            'closes_at' => $offer->deadline?->toDateString(),
+        ];
+    }
+
+    /**
+     * The viewer's applications with the 4-step tracker (sent, seen, trial_offered, contract).
+     * `reached` = furthest step reached (0-3), from the status history so a declined
+     * application still shows how far it went.
+     */
+    public static function myApplications(User $user, int $limit = 5): array
+    {
+        $steps = ['sent', 'seen', 'trial_offered', 'contract'];
+
+        return $user->applications()
+            ->with(['offer.club', 'statusHistory'])
+            ->latest()
+            ->limit($limit)
+            ->get()
+            ->map(function (Application $a) use ($steps) {
+                $reached = 0;
+                foreach ($a->statusHistory->pluck('to_status')->push($a->status) as $status) {
+                    $i = array_search($status, $steps, true);
+                    if ($i !== false) {
+                        $reached = max($reached, $i);
+                    }
+                }
+
+                return [
+                    'id' => $a->id,
+                    'offer_id' => $a->offer_id,
+                    'position' => $a->offer?->position,
+                    'role' => $a->offer?->role,
+                    'club' => $a->offer?->club?->name,
+                    'status' => $a->status,
+                    'reached' => $reached,
+                    'declined' => $a->status === 'declined',
+                    'sent_at' => $a->created_at?->toIso8601String(),
+                ];
+            })->all();
+    }
+
+    /**
+     * Passport summary for the side card and Home. Null when the user has no player/coach profile.
+     * Players: completeness from PlayerProfile (weights in the model) and the next missing item.
+     * Coaches have no completeness rule yet, so `completeness` is null for them.
+     */
+    public static function passportCard(User $user): ?array
+    {
+        if ($user->isPlayer() && ($p = $user->playerProfile)) {
+            $items = $p->completenessItems();
+            $missing = collect(PlayerProfile::COMPLETENESS_WEIGHTS)
+                ->filter(fn ($w, $item) => ! $items[$item])
+                ->sortDesc() // biggest gain first; equal weights keep the model's order
+                ->keys();
+            $video = Media::where('user_id', $user->id)->where('kind', 'video')->latest()->first();
+
+            return [
+                'role' => 'player',
+                'name' => $p->name ?: $user->name,
+                'position' => $p->position,
+                'age' => $p->age,
+                'country' => $p->origin_country,
+                'foot' => $p->strong_foot,
+                'current_club' => $p->current_club,
+                'licence' => null,
+                'video' => $video ? ['title' => $video->title, 'seconds' => $video->duration_seconds] : null,
+                'plan' => $p->plan,
+                'completeness' => $p->calculateCompleteness(),
+                'next_missing' => $missing->first(),
+                'is_minor' => $p->isMinor(),
+            ];
+        }
+        if ($user->isCoach() && ($c = $user->coachProfile)) {
+            $video = Media::where('user_id', $user->id)->where('kind', 'video')->latest()->first();
+
+            return [
+                'role' => 'coach',
+                'name' => $c->name ?: $user->name,
+                'position' => $c->speciality,
+                'age' => $c->age,
+                'country' => $c->origin_country,
+                'foot' => null,
+                'current_club' => $c->current_club,
+                'licence' => $c->declared_licence,
+                'video' => $video ? ['title' => $video->title, 'seconds' => $video->duration_seconds] : null,
+                'plan' => $c->plan,
+                // TODO(passport): coach completeness rule (none in the data layer yet).
+                'completeness' => null,
+                'next_missing' => null,
+                'is_minor' => $c->age !== null && $c->age < User::ADULT_AGE,
+            ];
+        }
+
+        return null;
+    }
+
+    /** The user's own videos, to attach to an application. */
+    public static function myVideos(User $user): array
+    {
+        return Media::where('user_id', $user->id)->where('kind', 'video')->latest()->get()
+            ->map(fn (Media $m) => ['id' => $m->id, 'title' => $m->title, 'seconds' => $m->duration_seconds])
+            ->all();
+    }
+
+    /**
+     * Real board activity for the "scouting agent" panel: latest offers that went live and offers
+     * taken down after a report or by moderators (club names of taken-down offers are not shown).
+     */
+    public static function activity(int $limit = 4): array
+    {
+        $added = Offer::publiclyVisible()->with('club')->orderByDesc('published_at')->limit($limit)->get()
+            ->map(fn (Offer $o) => [
+                'kind' => 'added',
+                'club' => $o->club?->name,
+                'position' => $o->position,
+                'type' => $o->type,
+                'reason' => null,
+                'at' => $o->published_at?->toIso8601String(),
+            ]);
+
+        $removed = AuditLog::whereIn('action', ['offer.hidden', 'offer.removed'])
+            ->where('target_type', (new Offer)->getMorphClass())
+            ->latest('created_at')->latest('id')->limit($limit)->get()
+            // Offers hidden because their club lost its verification are not "removed for a problem".
+            ->reject(fn (AuditLog $l) => ($l->meta['reason'] ?? null) === 'club_not_verified')
+            ->map(fn (AuditLog $l) => [
+                'kind' => 'removed',
+                'club' => null,
+                'position' => null,
+                'type' => null,
+                'reason' => self::removalReason($l),
+                'at' => $l->created_at?->toIso8601String(),
+            ]);
+
+        return $added->concat($removed)->sortByDesc('at')->take($limit)->values()->all();
+    }
+
+    /** reported_asks_for_money -> asks_for_money; anything else is a generic moderation reason. */
+    private static function removalReason(AuditLog $log): string
+    {
+        $reason = (string) ($log->meta['reason'] ?? '');
+
+        return str_starts_with($reason, 'reported_') ? 'reported' : 'moderated';
+    }
+
+    /** Clubs this user is a member of (club and academy accounts). @return list<int> */
+    public static function memberClubIds(User $user): array
+    {
+        return $user->clubs()->pluck('clubs.id')->all();
+    }
+
+    /** Club counters for Home. */
+    public static function clubCounters(User $user): array
+    {
+        $clubIds = self::memberClubIds($user);
+        $offerIds = Offer::whereIn('club_id', $clubIds)->select('id');
+
+        return [
+            'open_offers' => Offer::publiclyVisible()->whereIn('club_id', $clubIds)->count(),
+            'applications_received' => Application::whereIn('offer_id', $offerIds)->count(),
+            'new_applications' => Application::whereIn('offer_id', $offerIds)->where('status', 'sent')->count(),
+            'clubs_pending' => Club::whereIn('id', $clubIds)->where('verification_status', '!=', 'verified')->count(),
+            'has_club' => $clubIds !== [],
+        ];
+    }
+}

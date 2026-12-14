@@ -1,14 +1,133 @@
 // Shared between the web app and the Expo app.
 // Codes are stored in the database as-is; the apps translate them (spec: "fixed lists stored as codes").
+// The JSON files in ./codes are the single source: Laravel reads the same files (backend/config/codes.php).
+// The literal union types below are checked against the JSON by backend/tests/Unit/DataCodesTest.php.
 
-export const ROLES = ['player', 'coach', 'club', 'admin'] as const;
-export type Role = (typeof ROLES)[number];
+import applicationStatuses from './codes/application_statuses.json';
+import careerEntryTypes from './codes/career_entry_types.json';
+import clubDocumentDecisions from './codes/club_document_decisions.json';
+import clubDocumentTypes from './codes/club_document_types.json';
+import clubVerificationStatuses from './codes/club_verification_statuses.json';
+import continents from './codes/continents.json';
+import countries from './codes/countries.json';
+import languages from './codes/languages.json';
+import mediaCategories from './codes/media_categories.json';
+import mediaKinds from './codes/media_kinds.json';
+import mediaVisibility from './codes/media_visibility.json';
+import offerLevels from './codes/offer_levels.json';
+import offerStatuses from './codes/offer_statuses.json';
+import offerTypes from './codes/offer_types.json';
+import plans from './codes/plans.json';
+import positions from './codes/positions.json';
+import reportStatuses from './codes/report_statuses.json';
+import reportTypes from './codes/report_types.json';
+import roles from './codes/roles.json';
+import strongFoot from './codes/strong_foot.json';
+import userStatuses from './codes/user_statuses.json';
+import verificationLevels from './codes/verification_levels.json';
 
-export const OFFER_TYPES = ['trial', 'pro_contract', 'academy_place', 'coaching_job'] as const;
-export type OfferType = (typeof OFFER_TYPES)[number];
+// "I am" list of the prototype + admin (staff). academy behaves like club; agent, scout, photographer
+// and sponsor cannot apply to offers.
+export type Role =
+    | 'player'
+    | 'coach'
+    | 'club'
+    | 'academy'
+    | 'agent'
+    | 'scout'
+    | 'photographer'
+    | 'sponsor'
+    | 'admin';
+export const ROLES = roles as readonly Role[];
 
-export const APPLICATION_STATUSES = ['sent', 'seen', 'trial_offered', 'contract', 'declined'] as const;
-export type ApplicationStatus = (typeof APPLICATION_STATUSES)[number];
+export type UserStatus = 'active' | 'suspended';
+export const USER_STATUSES = userStatuses as readonly UserStatus[];
 
-export const LOCALES = ['fr', 'en'] as const;
-export type Locale = (typeof LOCALES)[number];
+export type OfferType = 'trial' | 'pro_contract' | 'academy_place' | 'coaching_job';
+export const OFFER_TYPES = offerTypes as readonly OfferType[];
+
+export type OfferLevel = 'first_tier' | 'second_tier' | 'third_tier' | 'fourth_tier' | 'amateur' | 'academy';
+export const OFFER_LEVELS = offerLevels as readonly OfferLevel[];
+
+export type OfferStatus = 'draft' | 'published' | 'hidden' | 'removed';
+export const OFFER_STATUSES = offerStatuses as readonly OfferStatus[];
+
+export type ApplicationStatus = 'sent' | 'seen' | 'trial_offered' | 'contract' | 'declined';
+export const APPLICATION_STATUSES = applicationStatuses as readonly ApplicationStatus[];
+
+export type ReportType =
+    | 'asks_for_money'
+    | 'fake_club'
+    | 'fake_profile'
+    | 'inappropriate_content'
+    | 'harassment'
+    | 'minor_safety'
+    | 'spam'
+    | 'other';
+export const REPORT_TYPES = reportTypes as readonly ReportType[];
+
+export type ReportStatus = 'open' | 'reviewing' | 'resolved' | 'dismissed';
+export const REPORT_STATUSES = reportStatuses as readonly ReportStatus[];
+
+export type CareerEntryType = 'season' | 'national_call_up' | 'award';
+export const CAREER_ENTRY_TYPES = careerEntryTypes as readonly CareerEntryType[];
+
+export type VerificationLevel = 'declared' | 'trial_day' | 'club_confirmed';
+export const VERIFICATION_LEVELS = verificationLevels as readonly VerificationLevel[];
+
+export type MediaVisibility = 'public' | 'verified_clubs';
+export const MEDIA_VISIBILITY = mediaVisibility as readonly MediaVisibility[];
+
+export type MediaKind = 'video' | 'photo';
+export const MEDIA_KINDS = mediaKinds as readonly MediaKind[];
+
+export type MediaCategory = 'highlights' | 'full_match' | 'training' | 'skills' | 'portrait' | 'action_photo';
+export const MEDIA_CATEGORIES = mediaCategories as readonly MediaCategory[];
+
+export type ClubVerificationStatus = 'pending' | 'verified' | 'rejected';
+export const CLUB_VERIFICATION_STATUSES = clubVerificationStatuses as readonly ClubVerificationStatus[];
+
+export type ClubDocumentType = 'federation_registration' | 'company_registration' | 'official_letter' | 'other';
+export const CLUB_DOCUMENT_TYPES = clubDocumentTypes as readonly ClubDocumentType[];
+
+export type ClubDocumentDecision = 'pending' | 'approved' | 'rejected';
+export const CLUB_DOCUMENT_DECISIONS = clubDocumentDecisions as readonly ClubDocumentDecision[];
+
+export type StrongFoot = 'left' | 'right' | 'both';
+export const STRONG_FOOT = strongFoot as readonly StrongFoot[];
+
+export type Plan = 'free' | 'player_pro' | 'coach_pro';
+export const PLANS = plans as readonly Plan[];
+
+export type Continent = 'africa' | 'europe' | 'middle_east' | 'asia' | 'north_america' | 'south_america' | 'oceania';
+export const CONTINENTS = continents as readonly Continent[];
+
+/** ISO 3166-1 alpha-2 code, e.g. "CI". */
+export type CountryCode = string;
+export interface Country {
+    code: CountryCode;
+    continent: Continent;
+}
+export const COUNTRIES = countries as readonly Country[];
+
+export type PositionLine = 'goal' | 'defence' | 'midfield' | 'attack' | 'staff';
+export interface Position {
+    code: string;
+    /** "player" positions or "coach" specialities */
+    role: 'player' | 'coach';
+    line: PositionLine;
+    related: string[];
+}
+export const POSITIONS = positions as readonly Position[];
+export type PositionCode = string;
+
+/** Languages the site is translated into (codes only; texts live in ./i18n). */
+export type Language = 'fr' | 'en' | 'es' | 'pt' | 'de' | 'ru' | 'zh' | 'ar';
+export const LANGUAGES = languages as readonly Language[];
+
+// Kept for existing imports: all site languages (same list as ./i18n LOCALES).
+export const LOCALES = LANGUAGES;
+export type Locale = Language;
+
+export { matchScore } from './matchScore';
+export type { MatchCandidate, MatchOffer } from './matchScore';

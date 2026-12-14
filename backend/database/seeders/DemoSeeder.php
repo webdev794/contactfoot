@@ -1,0 +1,322 @@
+<?php
+
+namespace Database\Seeders;
+
+use App\Models\Application;
+use App\Models\CareerEntry;
+use App\Models\Club;
+use App\Models\ClubDocument;
+use App\Models\CoachProfile;
+use App\Models\Guardian;
+use App\Models\Media;
+use App\Models\Offer;
+use App\Models\PlayerProfile;
+use App\Models\Report;
+use App\Models\User;
+use Illuminate\Database\Seeder;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
+
+/**
+ * Local demo data matching the prototype (page screenshots/opportunities.png).
+ * All test accounts use the password "password". Dates are relative to today so deadlines stay ahead.
+ * Run with: php artisan migrate:fresh --seed
+ */
+class DemoSeeder extends Seeder
+{
+    private string $password;
+
+    public function run(): void
+    {
+        $this->password = Hash::make('password');
+
+        if (Club::where('name', 'FC Rivière-Nord')->exists()) {
+            $this->otherRoleAccounts(); // idempotent: adds accounts for roles added later
+            $this->command?->warn('Demo data already present; run "php artisan migrate:fresh --seed" to rebuild it.');
+
+            return;
+        }
+
+        $admin = $this->user('admin@example.com', 'Contactfoot Admin', 'admin', 'en');
+
+        // ---- Players ------------------------------------------------------
+        $yaya = $this->user('test@example.com', 'Yaya Kouamé', 'player');
+        $yayaProfile = PlayerProfile::create([
+            'user_id' => $yaya->id,
+            'name' => 'Yaya Kouamé',
+            'position' => 'attacking_midfielder',
+            'strong_foot' => 'left',
+            'date_of_birth' => now()->subYears(21)->subMonths(4)->toDateString(),
+            'height_cm' => 176,
+            'origin_country' => 'CI',
+            'residence_country' => 'CI',
+            'current_club' => 'Ivorian Ligue 2',
+            'plan' => 'player_pro',
+        ]);
+        $this->career($yayaProfile, 2025, 'season', 'ASC Bouaké', 14, 5, 4, 'declared');
+        $this->career($yayaProfile, 2024, 'season', 'ASC Bouaké', 22, 7, 6, 'club_confirmed');
+        $this->career($yayaProfile, 2023, 'season', 'Académie Sol Béni', 18, 9, 3, 'trial_day');
+        $this->career($yayaProfile, 2024, 'national_call_up', "Côte d'Ivoire U20", 2, 0, 1, 'declared', 'U20 Africa Cup of Nations qualifiers');
+        $yayaVideo = Media::create([
+            'user_id' => $yaya->id, 'kind' => 'video', 'video_uid' => 'demo-yaya-highlights-2026',
+            'category' => 'highlights', 'title' => 'Highlights 2026', 'visibility' => 'public', 'duration_seconds' => 180,
+        ]);
+        // Bio and photo left empty on purpose: completeness = 80 ("add a photo and a bio").
+
+        $minor = $this->user('minor@example.com', 'Ibrahima Sow', 'player');
+        PlayerProfile::create([
+            'user_id' => $minor->id, 'name' => 'Ibrahima Sow', 'position' => 'striker', 'strong_foot' => 'right',
+            'date_of_birth' => now()->subYears(16)->subMonths(2)->toDateString(), 'height_cm' => 172,
+            'origin_country' => 'SN', 'residence_country' => 'SN', 'current_club' => 'Génération Foot U17',
+        ]);
+        // Asked to be public: the model forces verified_clubs because he is 16.
+        Media::create(['user_id' => $minor->id, 'kind' => 'video', 'video_uid' => 'demo-minor-skills',
+            'category' => 'skills', 'title' => 'Skills U17', 'visibility' => 'public', 'duration_seconds' => 95]);
+
+        $guardian = $this->user('guardian@example.com', 'Akosua Mensah', 'player', 'en');
+        $ward = $this->user('ward@example.com', 'Kofi Mensah', 'player', 'en');
+        PlayerProfile::create([
+            'user_id' => $ward->id, 'name' => 'Kofi Mensah', 'position' => 'winger', 'strong_foot' => 'right',
+            'date_of_birth' => now()->subYears(15)->subMonths(7)->toDateString(), 'height_cm' => 168,
+            'origin_country' => 'GH', 'residence_country' => 'GH', 'current_club' => 'Right to Dream U16',
+        ]);
+        Guardian::create([
+            'guardian_user_id' => $guardian->id, 'minor_user_id' => $ward->id,
+            'relationship' => 'parent', 'consent_at' => now()->subDays(20),
+        ]);
+
+        $extraPlayers = [
+            ['awa.diallo@example.com', 'Awa Diallo', 'winger', 'SN', 20],
+            ['samuel.owusu@example.com', 'Samuel Owusu', 'attacking_midfielder', 'GH', 19],
+            ['chinedu.okafor@example.com', 'Chinedu Okafor', 'central_midfielder', 'NG', 22],
+            ['ousmane.camara@example.com', 'Ousmane Camara', 'striker', 'GN', 23],
+        ];
+        $applicants = [];
+        foreach ($extraPlayers as [$email, $name, $position, $country, $age]) {
+            $u = $this->user($email, $name, 'player');
+            PlayerProfile::create([
+                'user_id' => $u->id, 'name' => $name, 'position' => $position, 'strong_foot' => 'right',
+                'date_of_birth' => now()->subYears($age)->subMonths(5)->toDateString(), 'height_cm' => 178,
+                'origin_country' => $country, 'residence_country' => $country,
+            ]);
+            Media::create(['user_id' => $u->id, 'kind' => 'video', 'video_uid' => 'demo-'.Str::slug($name),
+                'category' => 'highlights', 'title' => 'Highlights', 'visibility' => 'verified_clubs', 'duration_seconds' => 150]);
+            $applicants[] = $u;
+        }
+
+        // ---- Coach --------------------------------------------------------
+        $coach = $this->user('coach@example.com', 'Moussa Traoré', 'coach');
+        CoachProfile::create([
+            'user_id' => $coach->id, 'name' => 'Moussa Traoré', 'declared_licence' => 'CAF B',
+            'speciality' => 'assistant_coach', 'languages' => ['fr', 'en'], 'availability' => 'Immediately',
+            'date_of_birth' => now()->subYears(38)->toDateString(), 'origin_country' => 'ML', 'residence_country' => 'ML',
+            'current_club' => 'Stade Malien (U19)', 'bio' => 'UEFA-style pressing, youth development.',
+        ]);
+
+        // ---- Clubs and offers (opportunities.png) --------------------------
+        // [club, country, level, league, crest1, crest2, womens, role, position, type, ageMin, ageMax, closes in days, requirement, new]
+        $rows = [
+            ['FC Rivière-Nord', 'BE', 'second_tier', null, '#c8102e', '#ffffff', false, 'player', 'attacking_midfielder', 'trial', 18, 23, 1, null, true],
+            ['Atlas Union FC', 'MA', 'second_tier', 'Botola 2', '#065f46', '#dc2626', false, 'player', 'attacking_midfielder', 'pro_contract', 19, 25, 14, null, false],
+            ['Académie Horizon', 'PT', 'academy', null, '#1d4ed8', '#ffc531', false, 'player', 'striker', 'academy_place', 16, 18, 27, null, false],
+            ['SK Nordvik', 'NO', 'third_tier', '2. divisjon', '#0f172a', '#e11d48', false, 'player', 'centre_back', 'pro_contract', 20, 26, 6, null, false],
+            ['EC Litoral', 'BR', 'third_tier', 'Série C', '#facc15', '#15803d', false, 'player', 'winger', 'trial', 18, 22, 23, null, false],
+            ['Union Saint-Clair', 'FR', 'fourth_tier', 'National 2', '#0b5d3b', '#ffffff', false, 'coach', 'assistant_coach', 'coaching_job', null, null, 22, 'CAF B licence min.', true],
+            ['FC Lysa Féminines', 'FR', 'second_tier', null, '#7c3aed', '#ffffff', true, 'player', 'striker', 'trial', 18, 25, 42, null, false],
+            ['Al-Sahel SC', 'QA', 'second_tier', 'Qatari Second Division', '#7c2d12', '#fde68a', false, 'player', 'winger', 'pro_contract', 21, 28, 16, null, false],
+            ['Académie Horizon Féminine', 'PT', 'academy', null, '#1d4ed8', '#ffc531', true, 'player', 'midfielder', 'academy_place', 16, 18, 58, null, false],
+            ['Lakeshore United', 'US', 'third_tier', 'USL League One', '#0369a1', '#ffffff', false, 'player', 'goalkeeper', 'trial', 19, 25, 29, null, false],
+            ['Harbour City FC', 'AU', 'second_tier', 'NPL', '#1e3a8a', '#38bdf8', false, 'player', 'centre_back', 'pro_contract', 20, 28, 31, null, false],
+            ['Atlético Mareval', 'ES', 'fourth_tier', 'Segunda Federación', '#b91c1c', '#1e3a8a', false, 'coach', 'fitness_coach', 'coaching_job', null, null, 4, 'Sports science degree or equiv.', false],
+            ['Simba Nova SC', 'TZ', 'second_tier', 'Championship', '#b91c1c', '#ffffff', false, 'coach', 'goalkeeping_coach', 'coaching_job', null, null, 5, 'CAF C licence min.', false],
+        ];
+
+        $offers = [];
+        foreach ($rows as $i => [$name, $country, $level, $league, $c1, $c2, $womens, $role, $position, $type, $min, $max, $days, $req, $new]) {
+            $club = $this->verifiedClub($admin, $name, $country, $level, $league, $c1, $c2, $womens);
+            $offers[$name] = $this->publishedOffer($club, [
+                'role' => $role, 'position' => $position, 'type' => $type, 'country' => $country,
+                'level' => $level, 'league' => $league, 'age_min' => $min, 'age_max' => $max,
+                'requirement' => $req, 'is_womens' => $womens, 'deadline' => now()->addDays($days)->toDateString(),
+                'description' => $this->description($type, $name),
+            ], $new ? now()->subDays($i === 0 ? 1 : 2) : now()->subDays(10 + $i * 2));
+        }
+
+        // A verified club with no offer yet (mentioned in the notifications).
+        $this->verifiedClub($admin, 'Kristall FK', 'LV', 'second_tier', 'Virslīga', '#0ea5e9', '#ffffff', false);
+
+        // club@example.com manages FC Rivière-Nord.
+        $clubUser = $this->user('club@example.com', 'Rivière-Nord recruitment', 'club');
+        $riviere = Club::where('name', 'FC Rivière-Nord')->first();
+        $riviere->members()->attach($clubUser->id, ['member_role' => 'owner']);
+        ClubDocument::create([
+            'club_id' => $riviere->id, 'type' => 'federation_registration',
+            'file_path' => 'club-documents/demo-riviere-nord-federation.pdf', 'original_name' => 'affiliation-urbsfa.pdf',
+            'uploaded_by' => $clubUser->id,
+        ])->decide($admin, 'approved');
+
+        // A club waiting for verification, with a draft offer it cannot publish yet.
+        $pendingUser = $this->user('newclub@example.com', 'Étoile de Kribi staff', 'club');
+        $pending = Club::create([
+            'name' => 'Étoile de Kribi', 'country' => 'CM', 'city' => 'Kribi', 'federation' => 'FECAFOOT',
+            'level' => 'second_tier', 'league' => 'Elite Two', 'crest_primary' => '#f59e0b', 'crest_secondary' => '#0f172a',
+        ]);
+        $pending->members()->attach($pendingUser->id, ['member_role' => 'owner']);
+        ClubDocument::create([
+            'club_id' => $pending->id, 'type' => 'federation_registration',
+            'file_path' => 'club-documents/demo-etoile-kribi-fecafoot.pdf', 'original_name' => 'fecafoot-affiliation.pdf',
+            'uploaded_by' => $pendingUser->id,
+        ]);
+        Offer::create([
+            'club_id' => $pending->id, 'created_by' => $pendingUser->id, 'role' => 'player', 'position' => 'right_back',
+            'type' => 'trial', 'country' => 'CM', 'level' => 'second_tier', 'league' => 'Elite Two', 'age_min' => 17, 'age_max' => 21,
+            'deadline' => now()->addDays(40)->toDateString(), 'free_trial_declared' => true,
+            'description' => 'Open trial for right-backs, Kribi stadium.',
+        ]); // stays "draft"
+
+        // A reported offer: published, then reported for asking money -> hidden automatically.
+        $scamClub = $this->verifiedClub($admin, 'Golden Coast Academy', 'GH', 'academy', null, '#ca8a04', '#14532d', false);
+        $scamOffer = $this->publishedOffer($scamClub, [
+            'role' => 'player', 'position' => 'striker', 'type' => 'trial', 'country' => 'GH', 'level' => 'academy',
+            'age_min' => 16, 'age_max' => 20, 'deadline' => now()->addDays(12)->toDateString(),
+            'description' => 'European trial tour, visa guaranteed.',
+        ], now()->subDays(3));
+        Report::create([
+            'reporter_id' => $yaya->id, 'is_anonymous' => true, 'type' => 'asks_for_money',
+            'reportable_type' => $scamOffer->getMorphClass(), 'reportable_id' => $scamOffer->id,
+            'description' => 'They asked for a 150,000 CFA "registration fee" by Western Union before the trial.',
+        ]);
+
+        // ---- Yaya's saved offer, applications, notifications ---------------
+        $yaya->savedOffers()->attach($offers['FC Rivière-Nord']->id);
+
+        $this->application($yaya, $offers['SK Nordvik'], 'I am a left-footed attacking midfielder who can also play deeper.', $yayaVideo,
+            [['sent', 6], ['seen', 4]]);
+        $this->application($yaya, $offers['Al-Sahel SC'], 'Ready to travel for a trial, highlights attached.', $yayaVideo,
+            [['sent', 9], ['seen', 7], ['trial_offered', 2]]);
+
+        // Applicants for club@example.com's dashboard.
+        $statuses = [[['sent', 2]], [['sent', 4], ['seen', 3]], [['sent', 5], ['seen', 4], ['trial_offered', 1]], [['sent', 6], ['declined', 3]]];
+        foreach ($applicants as $n => $player) {
+            $this->application($player, $offers['FC Rivière-Nord'], 'I would love to join the trial.', $player->media()->first(), $statuses[$n], $clubUser);
+        }
+
+        $this->otherRoleAccounts();
+
+        $this->notification($yaya, 'new_match', ['percent' => 88, 'club' => 'Kristall FK', 'country' => 'LV'], now()->subMinutes(10));
+        $this->notification($yaya, 'message_reply', ['name' => 'Awa Diallo'], now()->subHour());
+        $this->notification($yaya, 'video_viewed', ['club' => 'SK Nordvik'], now()->subHours(3));
+        $this->notification($yaya, 'trial_reminder', ['city' => 'Dakar', 'date' => now()->addDays(3)->toDateString()], now()->subDay());
+    }
+
+    /** One account per extra "I am" role; academy@ manages the verified Académie Horizon. Safe to run twice. */
+    private function otherRoleAccounts(): void
+    {
+        $academy = $this->user('academy@example.com', 'Académie Horizon staff', 'academy', 'pt');
+        Club::where('name', 'Académie Horizon')->first()?->members()->syncWithoutDetaching([$academy->id => ['member_role' => 'owner']]);
+
+        $this->user('agent@example.com', 'Karim Benali', 'agent');
+        $this->user('scout@example.com', 'Lena Hoffmann', 'scout', 'de');
+        $this->user('photographer@example.com', 'Kwame Asante', 'photographer', 'en');
+        $this->user('sponsor@example.com', 'Sahel Telecom', 'sponsor');
+    }
+
+    private function user(string $email, string $name, string $role, string $language = 'fr'): User
+    {
+        $user = User::firstOrNew(['email' => $email]);
+        $user->forceFill([
+            'name' => $name, 'role' => $role, 'language' => $language, 'status' => 'active',
+            'password' => $this->password, 'email_verified_at' => now(), 'remember_token' => Str::random(10),
+        ]); // the "hashed" cast keeps an already-hashed value as is
+        $user->save();
+
+        return $user;
+    }
+
+    private function verifiedClub(User $admin, string $name, string $country, string $level, ?string $league, string $c1, string $c2, bool $womens): Club
+    {
+        $club = Club::create([
+            'name' => $name, 'country' => $country, 'level' => $level, 'league' => $league, 'is_womens' => $womens,
+            'crest_primary' => $c1, 'crest_secondary' => $c2, 'federation' => $this->federation($country),
+        ]);
+        $club->verify($admin);
+
+        return $club;
+    }
+
+    private function publishedOffer(Club $club, array $attributes, Carbon $publishedAt): Offer
+    {
+        $offer = new Offer(array_merge(['club_id' => $club->id, 'free_trial_declared' => true], $attributes));
+        $offer->published_at = $publishedAt;
+        $offer->created_at = $publishedAt->copy()->subDay();
+        $offer->publish();
+
+        return $offer;
+    }
+
+    private function career(PlayerProfile $profile, int $year, string $type, string $club, int $matches, int $goals, int $assists, string $level, ?string $title = null): void
+    {
+        $entry = CareerEntry::create([
+            'player_profile_id' => $profile->id, 'year' => $year, 'type' => $type, 'club_name' => $club, 'title' => $title,
+            'season' => $type === 'season' ? $year.'/'.substr((string) ($year + 1), 2) : null,
+            'matches' => $matches, 'goals' => $goals, 'assists' => $assists,
+        ]);
+        if ($level !== 'declared') {
+            $entry->setVerificationLevel($level);
+        }
+    }
+
+    /** @param list<array{0: string, 1: int}> $steps [status, days ago], first must be "sent" */
+    private function application(User $user, Offer $offer, string $message, ?Media $media, array $steps, ?User $clubUser = null): Application
+    {
+        $application = Application::submit($user, $offer, $message, $media);
+        $sentAt = now()->subDays($steps[0][1]);
+        $application->forceFill(['created_at' => $sentAt, 'updated_at' => $sentAt, 'status_changed_at' => $sentAt])->saveQuietly();
+        $application->statusHistory()->update(['created_at' => $sentAt]);
+
+        foreach (array_slice($steps, 1) as [$status, $daysAgo]) {
+            $application->moveTo($status, $clubUser);
+            $at = now()->subDays($daysAgo);
+            $application->statusHistory()->where('to_status', $status)->update(['created_at' => $at]);
+            $application->forceFill(['status_changed_at' => $at])->saveQuietly();
+        }
+
+        return $application;
+    }
+
+    private function notification(User $user, string $key, array $params, Carbon $at): void
+    {
+        DB::table('notifications')->insert([
+            'id' => (string) Str::uuid(),
+            'type' => "notifications.$key",
+            'notifiable_type' => $user->getMorphClass(),
+            'notifiable_id' => $user->id,
+            'data' => json_encode(['key' => "notifications.$key", 'params' => $params], JSON_UNESCAPED_UNICODE),
+            'read_at' => null,
+            'created_at' => $at,
+            'updated_at' => $at,
+        ]);
+    }
+
+    private function federation(string $country): string
+    {
+        return [
+            'BE' => 'Royal Belgian FA', 'MA' => 'FRMF', 'PT' => 'FPF', 'NO' => 'NFF', 'BR' => 'CBF', 'FR' => 'FFF',
+            'QA' => 'QFA', 'US' => 'U.S. Soccer', 'AU' => 'Football Australia', 'ES' => 'RFEF', 'TZ' => 'TFF',
+            'LV' => 'LFF', 'GH' => 'GFA', 'CM' => 'FECAFOOT',
+        ][$country] ?? 'National federation';
+    }
+
+    private function description(string $type, string $club): string
+    {
+        return match ($type) {
+            'trial' => "Free trial week with $club's first team. Travel advice provided; no fee is ever asked.",
+            'pro_contract' => "$club is looking to sign a player on a professional contract after a free trial.",
+            'academy_place' => "Places in $club's residential academy, schooling included. Under-18s apply with a guardian.",
+            'coaching_job' => "$club is hiring for its technical staff. Full-time position.",
+            default => '',
+        };
+    }
+}

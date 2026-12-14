@@ -7,8 +7,25 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme {
+    /* ContactFoot (prototype): Barlow text, Barlow Condensed 800 headings, Noto for Arabic/Chinese/Cyrillic */
     --font-sans:
-        'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+        Barlow, 'Noto Sans', 'Noto Sans Arabic', 'Noto Sans SC', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+        'Noto Color Emoji';
+    --font-display: 'Barlow Condensed', Barlow, 'Noto Sans', 'Noto Sans Arabic', 'Noto Sans SC', sans-serif;
+
+    /* Brand colours from the prototype's CSS custom properties */
+    --color-page: var(--cf-bg);
+    --color-surface: var(--cf-card);
+    --color-ink: var(--cf-ink);
+    --color-mute: var(--cf-mute);
+    --color-line: var(--cf-line);
+    --color-soft: var(--cf-soft);
+    --color-pitch: #0b5d3b;
+    --color-pitch-2: #0f7349;
+    --color-sun: #ffc531;
+    --color-alert: #d93a2b;
+    --color-chalk: #cfe6d8;
+    --color-mint: #e3f1e8;
 
     --radius-lg: var(--radius);
     --radius-md: calc(var(--radius) - 2px);
@@ -77,23 +94,29 @@
 }
 
 :root {
-    --background: hsl(0, 0%, 100%);
-    --foreground: hsl(0, 0%, 3.9%);
-    --card: hsl(0, 0%, 100%);
-    --card-foreground: hsl(0, 0%, 3.9%);
+    --cf-bg: #f4f6f2;
+    --cf-card: #ffffff;
+    --cf-ink: #10201a;
+    --cf-mute: #566a60;
+    --cf-line: #dbe3dc;
+    --cf-soft: #e7f2ea;
+    --background: var(--cf-bg);
+    --foreground: var(--cf-ink);
+    --card: var(--cf-card);
+    --card-foreground: var(--cf-ink);
     --popover: hsl(0, 0%, 100%);
     --popover-foreground: hsl(0, 0%, 3.9%);
-    --primary: hsl(0, 0%, 9%);
-    --primary-foreground: hsl(0, 0%, 98%);
+    --primary: #0b5d3b;
+    --primary-foreground: #ffffff;
     --secondary: hsl(0, 0%, 96.1%);
     --secondary-foreground: hsl(0, 0%, 9%);
     --muted: hsl(0, 0%, 96.1%);
-    --muted-foreground: hsl(0, 0%, 45.1%);
+    --muted-foreground: var(--cf-mute);
     --accent: hsl(0, 0%, 96.1%);
     --accent-foreground: hsl(0, 0%, 9%);
     --destructive: hsl(0, 84.2%, 60.2%);
     --destructive-foreground: hsl(0, 0%, 98%);
-    --border: hsl(0, 0%, 92.8%);
+    --border: var(--cf-line);
     --input: hsl(0, 0%, 89.8%);
     --ring: hsl(0, 0%, 3.9%);
     --chart-1: hsl(12, 76%, 61%);
@@ -113,10 +136,16 @@
 }
 
 .dark {
-    --background: hsl(0, 0%, 3.9%);
-    --foreground: hsl(0, 0%, 98%);
-    --card: hsl(0, 0%, 3.9%);
-    --card-foreground: hsl(0, 0%, 98%);
+    --cf-bg: #0b1410;
+    --cf-card: #13211a;
+    --cf-ink: #e8efe9;
+    --cf-mute: #9db1a6;
+    --cf-line: #24372d;
+    --cf-soft: #173026;
+    --background: var(--cf-bg);
+    --foreground: var(--cf-ink);
+    --card: var(--cf-card);
+    --card-foreground: var(--cf-ink);
     --popover: hsl(0, 0%, 3.9%);
     --popover-foreground: hsl(0, 0%, 98%);
     --primary: hsl(0, 0%, 98%);
@@ -124,12 +153,12 @@
     --secondary: hsl(0, 0%, 14.9%);
     --secondary-foreground: hsl(0, 0%, 98%);
     --muted: hsl(0, 0%, 6.9%);
-    --muted-foreground: hsl(0, 0%, 63.9%);
+    --muted-foreground: var(--cf-mute);
     --accent: hsl(0, 0%, 14.9%);
     --accent-foreground: hsl(0, 0%, 98%);
     --destructive: hsl(0, 84%, 60%);
     --destructive-foreground: hsl(0, 0%, 98%);
-    --border: hsl(0, 0%, 14.9%);
+    --border: var(--cf-line);
     --input: hsl(0, 0%, 14.9%);
     --ring: hsl(0, 0%, 83.1%);
     --chart-1: hsl(220, 70%, 50%);
@@ -155,4 +184,31 @@
     body {
         @apply bg-background text-foreground;
     }
+}
+
+@layer base {
+    h1,
+    h2,
+    h3 {
+        font-family: var(--font-display);
+        font-weight: 800;
+        line-height: 1.05;
+        letter-spacing: -0.01em;
+    }
+
+    :focus-visible {
+        outline: 3px solid var(--color-sun);
+        outline-offset: 2px;
+    }
+
+    html {
+        scroll-padding-top: 72px;
+    }
+}
+
+/* Green hero band with the prototype's chalk stripes */
+.cf-hero {
+    background-color: var(--color-pitch);
+    background-image: linear-gradient(90deg, rgba(255, 255, 255, 0.05) 50%, transparent 50%);
+    background-size: 120px 100%;
 }

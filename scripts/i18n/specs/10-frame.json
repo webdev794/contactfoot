@@ -1,0 +1,166 @@
+{
+    "// note": "Website frame: menu, header, notifications, footer, assistant, coming-soon pages. See build-locales.mjs for the entry forms.",
+
+    "nav.home": "Home",
+    "nav.opportunities": "Opportunities",
+    "nav.my_space": "My space",
+    "nav.passport": "My passport",
+    "nav.career": "My career",
+    "nav.video_studio": "Video studio",
+    "nav.virtual_trials": "Virtual trials",
+    "nav.training": "Training",
+    "nav.scholarships": "Scholarships",
+    "nav.messages": "Messages",
+    "nav.protect": { "same": "Contactfoot Protect" },
+    "nav.admin": "Administration",
+    "nav.network": "Network",
+    "nav.agents": "Licensed agents",
+    "nav.coaches": "Coaches",
+    "nav.clubs": "For clubs",
+    "nav.photographers": "Photographers",
+    "nav.community": "Community",
+    "nav.sponsors": "Sponsors",
+    "nav.football": "Football",
+    "nav.news": "News and scores",
+    "nav.trial_days": "Trial days",
+    "nav.womens_football": "Women's football",
+    "nav.data": "Data",
+    "nav.value": "My estimated value",
+    "nav.compare_players": "Compare players",
+    "nav.free_agents": "Free agents",
+    "nav.compare_offers": "Compare offers",
+    "nav.training_rewards": "FIFA training rewards",
+    "nav.plans": "Plans",
+
+    "header.sign_in": "Sign in",
+    "header.sign_out": "Sign out",
+    "header.close": "Close",
+    "header.settings": {
+        "manual": { "fr": "Paramètres", "en": "Settings", "es": "Ajustes", "pt": "Definições", "de": "Einstellungen", "ru": "Настройки", "zh": "设置", "ar": "الإعدادات" }
+    },
+    "header.account": {
+        "manual": { "fr": "Mon compte", "en": "My account", "es": "Mi cuenta", "pt": "A minha conta", "de": "Mein Konto", "ru": "Мой аккаунт", "zh": "我的账户", "ar": "حسابي" }
+    },
+    "header.language": {
+        "manual": { "fr": "Langue", "en": "Language", "es": "Idioma", "pt": "Idioma", "de": "Sprache", "ru": "Язык", "zh": "语言", "ar": "اللغة" }
+    },
+    "header.skip": {
+        "manual": { "fr": "Aller au contenu", "en": "Skip to content", "es": "Saltar al contenido", "pt": "Saltar para o conteúdo", "de": "Zum Inhalt springen", "ru": "Перейти к содержимому", "zh": "跳到主要内容", "ar": "انتقل إلى المحتوى" }
+    },
+    "header.menu": {
+        "manual": { "fr": "Menu", "en": "Menu", "es": "Menú", "pt": "Menu", "de": "Menü", "ru": "Меню", "zh": "菜单", "ar": "القائمة" }
+    },
+
+    "notifications.title": "Notifications",
+    "notifications.empty": {
+        "manual": { "fr": "Aucune notification pour l'instant.", "en": "No notifications yet.", "es": "Aún no hay notificaciones.", "pt": "Ainda não há notificações.", "de": "Noch keine Benachrichtigungen.", "ru": "Пока нет уведомлений.", "zh": "暂无通知。", "ar": "لا توجد إشعارات بعد." }
+    },
+    "notifications.sign_in": {
+        "manual": { "fr": "Connectez-vous pour voir vos notifications.", "en": "Sign in to see your notifications.", "es": "Inicia sesión para ver tus notificaciones.", "pt": "Inicie sessão para ver as suas notificações.", "de": "Melden Sie sich an, um Ihre Benachrichtigungen zu sehen.", "ru": "Войдите, чтобы увидеть уведомления.", "zh": "登录以查看您的通知。", "ar": "سجّل الدخول لرؤية إشعاراتك." }
+    },
+    "notifications.unread": {
+        "manual": { "fr": "{count} non lue(s)", "en": "{count} unread", "es": "{count} sin leer", "pt": "{count} não lida(s)", "de": "{count} ungelesen", "ru": "Непрочитанных: {count}", "zh": "{count} 条未读", "ar": "{count} غير مقروءة" }
+    },
+    "notifications.new_match": {
+        "en": "New 88% match: Kristall FK (Latvia)",
+        "replace": [
+            { "param": "percent", "text": "88" },
+            { "param": "club", "text": "Kristall FK" },
+            { "param": "country", "text": "Latvia", "translate": true }
+        ]
+    },
+    "notifications.message_reply": {
+        "en": "Awa Diallo replied to your message",
+        "replace": [{ "param": "name", "text": "Awa Diallo", "texts": { "ru": "Ава Диалло", "ar": "آوا ديالو" } }]
+    },
+    "notifications.video_viewed": {
+        "en": "SK Nordvik watched your video",
+        "replace": [{ "param": "club", "text": "SK Nordvik" }]
+    },
+    "notifications.trial_reminder": {
+        "en": "Reminder: Dakar trial day on 14 Dec",
+        "replace": [
+            { "param": "city", "text": "Dakar", "texts": { "ru": "Дакаре", "zh": "达喀尔", "ar": "داكار" } },
+            { "param": "date", "text": "14 Dec", "texts": { "fr": "14 déc.", "es": "14 de dic.", "pt": "14 de dez.", "de": "14. Dez.", "ru": "14 дек.", "zh": "12 月 14 日", "ar": "14 ديسمبر" } }
+        ]
+    },
+
+    "assistant.button": "AI assistant",
+    "assistant.close": "Close assistant",
+    "assistant.title": "Contactfoot assistant",
+    "assistant.coming_soon": {
+        "manual": { "fr": "L'assistant IA arrive bientôt. Il répondra à vos questions sur les essais, les offres et les agents.", "en": "The AI assistant is coming soon. It will answer your questions about trials, offers and agents.", "es": "El asistente IA llegará pronto. Responderá a tus preguntas sobre pruebas, ofertas y agentes.", "pt": "O assistente IA chega em breve. Vai responder às suas perguntas sobre testes, ofertas e agentes.", "de": "Der KI-Assistent kommt bald. Er beantwortet Ihre Fragen zu Probetrainings, Angeboten und Agenten.", "ru": "ИИ-ассистент скоро появится. Он ответит на ваши вопросы о просмотрах, предложениях и агентах.", "zh": "AI 助手即将上线。它将解答您关于试训、机会和经纪人的问题。", "ar": "المساعد الذكي قادم قريبًا. سيجيب عن أسئلتك حول الاختبارات والعروض والوكلاء." }
+    },
+
+    "footer.copyright": { "same": "© {year} ContactFoot" },
+
+    "coming_soon.badge": {
+        "manual": { "fr": "Bientôt disponible", "en": "Coming soon", "es": "Próximamente", "pt": "Em breve", "de": "Demnächst verfügbar", "ru": "Скоро", "zh": "即将推出", "ar": "قريبًا" }
+    },
+    "coming_soon.text": {
+        "manual": { "fr": "Nous construisons cette page. Elle sera disponible très bientôt.", "en": "We are building this page. It will be available soon.", "es": "Estamos construyendo esta página. Estará disponible muy pronto.", "pt": "Estamos a construir esta página. Estará disponível em breve.", "de": "Wir bauen diese Seite gerade. Sie ist bald verfügbar.", "ru": "Мы создаём эту страницу. Скоро она будет доступна.", "zh": "我们正在建设此页面，即将上线。", "ar": "نعمل على بناء هذه الصفحة. ستكون متاحة قريبًا." }
+    },
+    "coming_soon.back": {
+        "manual": { "fr": "Retour à l'accueil", "en": "Back to home", "es": "Volver al inicio", "pt": "Voltar ao início", "de": "Zurück zur Startseite", "ru": "На главную", "zh": "返回首页", "ar": "العودة إلى الرئيسية" }
+    },
+
+    "roles.player": "Player",
+    "roles.coach": "Coach",
+    "roles.club": "Club",
+    "roles.admin": {
+        "manual": { "fr": "Administrateur", "en": "Administrator", "es": "Administrador", "pt": "Administrador", "de": "Administrator", "ru": "Администратор", "zh": "管理员", "ar": "مسؤول" }
+    },
+
+    "pages.home.title": { "head": "accueil", "part": "title" },
+    "pages.home.subtitle": { "head": "accueil", "part": "subtitle" },
+    "pages.opportunities.title": { "head": "offres", "part": "title" },
+    "pages.opportunities.subtitle": { "head": "offres", "part": "subtitle" },
+    "pages.passport.title": { "head": "profil", "part": "title" },
+    "pages.passport.subtitle": { "head": "profil", "part": "subtitle" },
+    "pages.career.title": { "head": "carriere", "part": "title" },
+    "pages.career.subtitle": { "head": "carriere", "part": "subtitle" },
+    "pages.video_studio.title": { "head": "studio", "part": "title" },
+    "pages.video_studio.subtitle": { "head": "studio", "part": "subtitle" },
+    "pages.virtual_trials.title": { "head": "essais", "part": "title" },
+    "pages.virtual_trials.subtitle": { "head": "essais", "part": "subtitle" },
+    "pages.training.title": { "head": "formation", "part": "title" },
+    "pages.training.subtitle": { "head": "formation", "part": "subtitle" },
+    "pages.scholarships.title": { "head": "bourses", "part": "title" },
+    "pages.scholarships.subtitle": { "head": "bourses", "part": "subtitle" },
+    "pages.messages.title": { "head": "messages", "part": "title" },
+    "pages.messages.subtitle": { "head": "messages", "part": "subtitle" },
+    "pages.protect.title": { "same": "Contactfoot Protect" },
+    "pages.protect.subtitle": { "head": "protect", "part": "subtitle" },
+    "pages.admin.title": { "head": "admin", "part": "title" },
+    "pages.admin.subtitle": { "head": "admin", "part": "subtitle" },
+    "pages.agents.title": { "head": "agents", "part": "title" },
+    "pages.agents.subtitle": { "head": "agents", "part": "subtitle" },
+    "pages.coaches.title": { "head": "coachs", "part": "title" },
+    "pages.coaches.subtitle": { "head": "coachs", "part": "subtitle" },
+    "pages.clubs.title": { "head": "talents", "part": "title" },
+    "pages.clubs.subtitle": { "head": "talents", "part": "subtitle" },
+    "pages.photographers.title": { "head": "videastes", "part": "title" },
+    "pages.photographers.subtitle": { "head": "videastes", "part": "subtitle" },
+    "pages.community.title": { "head": "communaute", "part": "title" },
+    "pages.community.subtitle": { "head": "communaute", "part": "subtitle" },
+    "pages.sponsors.title": { "head": "sponsors", "part": "title" },
+    "pages.sponsors.subtitle": { "head": "sponsors", "part": "subtitle" },
+    "pages.news.title": { "head": "actus", "part": "title" },
+    "pages.news.subtitle": { "head": "actus", "part": "subtitle" },
+    "pages.trial_days.title": { "head": "detections", "part": "title" },
+    "pages.trial_days.subtitle": { "head": "detections", "part": "subtitle" },
+    "pages.womens_football.title": { "head": "feminin", "part": "title" },
+    "pages.womens_football.subtitle": { "head": "feminin", "part": "subtitle" },
+    "pages.value.title": { "head": "valeur", "part": "title" },
+    "pages.value.subtitle": { "head": "valeur", "part": "subtitle" },
+    "pages.compare_players.title": { "head": "comparer", "part": "title" },
+    "pages.compare_players.subtitle": { "head": "comparer", "part": "subtitle" },
+    "pages.free_agents.title": { "head": "libres", "part": "title" },
+    "pages.free_agents.subtitle": { "head": "libres", "part": "subtitle" },
+    "pages.compare_offers.title": { "head": "contrats", "part": "title" },
+    "pages.compare_offers.subtitle": { "head": "contrats", "part": "subtitle" },
+    "pages.training_rewards.title": { "head": "solidarite", "part": "title" },
+    "pages.training_rewards.subtitle": { "head": "solidarite", "part": "subtitle" },
+    "pages.plans.title": { "head": "abonnements", "part": "title" },
+    "pages.plans.subtitle": { "head": "abonnements", "part": "subtitle" }
+}

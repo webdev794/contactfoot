@@ -32,6 +32,31 @@ class UserFactory extends Factory
         ];
     }
 
+    public function role(string $role): static
+    {
+        return $this->state(fn (array $attributes) => ['role' => $role]);
+    }
+
+    public function admin(): static
+    {
+        return $this->role('admin');
+    }
+
+    public function coach(): static
+    {
+        return $this->role('coach');
+    }
+
+    public function club(): static
+    {
+        return $this->role('club');
+    }
+
+    public function suspended(): static
+    {
+        return $this->state(fn (array $attributes) => ['status' => 'suspended']);
+    }
+
     /**
      * Indicate that the model's email address should be unverified.
      */

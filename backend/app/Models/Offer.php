@@ -1,0 +1,244 @@
+<?php
+
+namespace App\Models;
+
+use App\Exceptions\OfferNotPublishable;
+use App\Models\Concerns\ValidatesCodes;
+use App\Services\Codes;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
+use Illuminate\Validation\ValidationException;
+
+/**
+ * Trial, pro contract, academy place or coaching job posted by a club.
+ * status: draft | published | hidden (pending review) | removed.
+ * Rule: cannot become "published" unless the club is verified, free_trial_declared is true and a
+ * deadline is set (checked on every Eloquent save).
+ *
+ * NEVER mass-update offers.status (or code columns) with Offer::query()->update() or DB::table():
+ * builder updates skip model events, so the rules above would not run. Change offers one by one
+ * through the model (publish(), hide(), remove()). As a second line of defence every public listing
+ * must use scopePubliclyVisible(), which re-checks the rules at read time.
+ */
+class Offer extends Model
+{
+    /** @use HasFactory<\Database\Factories\OfferFactory> */
+    use HasFactory, ValidatesCodes;
+
+    public const NEW_DAYS = 7;
+
+    protected $fillable = [
+        'club_id', 'created_by', 'role', 'position', 'type', 'country', 'city', 'level', 'league',
+        'age_min', 'age_max', 'requirement', 'description', 'deadline', 'free_trial_declared', 'is_womens',
+    ];
+
+    protected $appends = ['is_new', 'continent'];
+
+    protected array $codeFields = [
+        'role' => 'roles',
+        'position' => 'positions',
+        'type' => 'offer_types',
+        'country' => 'countries',
+        'level' => 'offer_levels',
+        'status' => 'offer_statuses',
+    ];
+
+    protected $attributes = ['status' => 'draft', 'free_trial_declared' => false, 'is_womens' => false];
+
+    protected function casts(): array
+    {
+        return [
+            'deadline' => 'date',
+            'published_at' => 'datetime',
+            'free_trial_declared' => 'boolean',
+            'is_womens' => 'boolean',
+            'age_min' => 'integer',
+            'age_max' => 'integer',
+        ];
+    }
+
+    protected static function booted(): void
+    {
+        static::saving(function (Offer $offer) {
+            if (! in_array($offer->role, ['player', 'coach'], true)) {
+                throw ValidationException::withMessages(['role' => 'An offer is for a player or a coach.']);
+            }
+            // Role, type and position must fit together (B5).
+            $coachPositions = Codes::positionsFor('coach');
+            if ($offer->role === 'coach' && $offer->type !== 'coaching_job') {
+                throw ValidationException::withMessages(['type' => 'A coach offer must be a coaching_job.']);
+            }
+            if ($offer->type === 'coaching_job' && $offer->role !== 'coach') {
+                throw ValidationException::withMessages(['role' => 'A coaching_job is for coaches.']);
+            }
+            if ($offer->position !== null) {
+                $allowed = $offer->role === 'coach' ? $coachPositions : Codes::positionsFor('player');
+                if (! in_array($offer->position, $allowed, true)) {
+                    throw ValidationException::withMessages(['position' => "Position {$offer->position} does not fit a {$offer->role} offer."]);
+                }
+            }
+            if ($offer->age_min !== null && $offer->age_max !== null && $offer->age_min > $offer->age_max) {
+                throw ValidationException::withMessages(['age_max' => 'age_max must be at least age_min.']);
+            }
+            if ($offer->status === 'published' && $offer->isDirty(['status', 'free_trial_declared', 'deadline', 'club_id'])) {
+                if ($reason = $offer->publishBlockReason()) {
+                    throw new OfferNotPublishable($reason);
+                }
+                $offer->published_at ??= now();
+            }
+        });
+    }
+
+    // ---- Relations -------------------------------------------------------
+
+    public function club(): BelongsTo
+    {
+        return $this->belongsTo(Club::class);
+    }
+
+    public function creator(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'created_by');
+    }
+
+    public function applications(): HasMany
+    {
+        return $this->hasMany(Application::class);
+    }
+
+    public function savedBy(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class, 'saved_offers')->withTimestamps();
+    }
+
+    public function reports(): MorphMany
+    {
+        return $this->morphMany(Report::class, 'reportable');
+    }
+
+    // ---- Attributes ------------------------------------------------------
+
+    protected function isNew(): Attribute
+    {
+        return Attribute::get(fn () => $this->published_at !== null && $this->published_at->gt(now()->subDays(self::NEW_DAYS)));
+    }
+
+    protected function continent(): Attribute
+    {
+        return Attribute::get(fn () => Codes::continentOf($this->country));
+    }
+
+    // ---- Publishing ------------------------------------------------------
+
+    /** Reason code why this offer cannot be published, or null: club_not_verified, free_trial_not_declared, deadline_missing, deadline_passed. */
+    public function publishBlockReason(): ?string
+    {
+        $club = Club::find($this->club_id); // fresh: verification may have just changed
+        if (! $club?->isVerified()) {
+            return 'club_not_verified';
+        }
+        if (! $this->free_trial_declared) {
+            return 'free_trial_not_declared';
+        }
+        if ($this->deadline === null) {
+            return 'deadline_missing';
+        }
+        // An offer closes at the END of its deadline day: a deadline of today is still allowed,
+        // yesterday is refused (same rule in isOpen() and scopePubliclyVisible()).
+        if ($this->deadline->lt(today())) {
+            return 'deadline_passed';
+        }
+
+        return null;
+    }
+
+    public function canBePublished(): bool
+    {
+        return $this->publishBlockReason() === null;
+    }
+
+    /** @throws OfferNotPublishable */
+    public function publish(): void
+    {
+        $this->status = 'published';
+        $this->save();
+    }
+
+    /** Admin hides the offer pending review. */
+    public function hide(User $admin, ?string $reason = null): void
+    {
+        self::requireAdmin($admin);
+        $this->forceFill(['status' => 'hidden'])->save();
+        AuditLog::record($admin, 'offer.hidden', $this, array_filter(['reason' => $reason]));
+    }
+
+    /** Automatic hide by the system (e.g. reported for asking money); audit row has no actor. */
+    public function hideBySystem(string $reason): void
+    {
+        $this->forceFill(['status' => 'hidden'])->save();
+        AuditLog::record(null, 'offer.hidden', $this, ['reason' => $reason, 'by' => 'system']);
+    }
+
+    public function remove(User $admin, ?string $reason = null): void
+    {
+        self::requireAdmin($admin);
+        $this->forceFill(['status' => 'removed'])->save();
+        AuditLog::record($admin, 'offer.removed', $this, array_filter(['reason' => $reason]));
+    }
+
+    private static function requireAdmin(User $user): void
+    {
+        if (! $user->isAdmin()) {
+            throw new \Illuminate\Auth\Access\AuthorizationException('Only admins moderate offers.');
+        }
+    }
+
+    /** Live: published, club verified, free trial declared, deadline today or later (re-checked, whatever the status column says). */
+    public function isOpen(): bool
+    {
+        return $this->status === 'published'
+            && $this->free_trial_declared
+            && $this->deadline !== null && $this->deadline->gte(today())
+            && (bool) Club::whereKey($this->club_id)->where('verification_status', 'verified')->exists();
+    }
+
+    public function isPubliclyVisible(): bool
+    {
+        return $this->isOpen();
+    }
+
+    // ---- Scopes ----------------------------------------------------------
+
+    /**
+     * Use for EVERY public listing (offers board, club pages, search, API). Re-checks the publishing
+     * rules at read time, so an offer pushed to "published" by a builder update, or whose club lost
+     * its verification, still never shows.
+     */
+    public function scopePubliclyVisible(Builder $query): Builder
+    {
+        return $query->where('status', 'published')
+            ->where('free_trial_declared', true)
+            ->whereNotNull('deadline')
+            ->whereDate('deadline', '>=', today()) // closes at the end of the deadline day
+            ->whereHas('club', fn (Builder $q) => $q->where('verification_status', 'verified'));
+    }
+
+    /** Alias of publiclyVisible(): live on the board. */
+    public function scopeOpen(Builder $query): Builder
+    {
+        return $this->scopePubliclyVisible($query);
+    }
+
+    public function scopeInContinent(Builder $query, string $continent): Builder
+    {
+        $countries = collect(Codes::entries('countries'))->where('continent', $continent)->pluck('code')->all();
+
+        return $query->whereIn('country', $countries);
+    }
+}
