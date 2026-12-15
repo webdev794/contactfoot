@@ -8,8 +8,8 @@ use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Picks the website language: signed-in user's `language` column, else the `locale` cookie,
- * else the browser's Accept-Language, else French. Same list as packages/shared/src/i18n/index.ts.
+ * Picks the website language: the `locale` cookie (chosen in this browser), else the signed-in
+ * user's `language` column, else the browser's Accept-Language, else French (B14). Same list as packages/shared/src/i18n/index.ts.
  */
 class SetLocale
 {
