@@ -298,7 +298,8 @@ function EntryForm({ entry, options, full, onDone }: { entry: Entry | null; opti
                 max={999}
                 value={form.data[field]}
                 onChange={(e) => form.setData(field, e.target.value)}
-                className={inputClass}
+                // mt-auto: a label that wraps (e.g. Arabic "Assists" on a phone) keeps the three inputs in line
+                className={cn(inputClass, 'mt-auto')}
             />
             <FieldError message={errors[field]} />
         </label>

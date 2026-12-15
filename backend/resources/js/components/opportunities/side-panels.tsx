@@ -253,7 +253,11 @@ export function PlayerCard({ passport, signedIn }: { passport: Passport | null; 
                             <>
                                 {' · '}
                                 <Link
-                                    href={pagePath('passport') + (p.next_in_form ? '?edit=1' : '')}
+                                    href={
+                                        p.next_missing === 'career_entry'
+                                            ? pagePath('career')
+                                            : pagePath('passport') + (p.next_in_form ? '?edit=1' : '')
+                                    }
                                     className="hover:text-pitch-2 underline underline-offset-2"
                                 >
                                     {t('opportunities.card.next', { item: t(`passport_items.${p.next_missing}`) })}
