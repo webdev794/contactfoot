@@ -9,8 +9,8 @@ Testing is tracked in `test.md`, not here.
 
 ## Agents working now (in series, one at a time, tester after each)
 
-- [agent: C, developer] Opportunities page + real Home numbers · started 2026-12-15
-- Queue: tester C → re-test sign-up / B14 / B15 → bugs B19, B20 → tester
+- [agent: tester] re-test sign-up account types / B14 / B15 · started 2026-12-15
+- Queue: developer fixes bugs B19, B20, B25–B28 → tester → next pages
 
 ## 0. Setup
 - [x] Tools on E: — XAMPP PHP 8.4, Node 24, Composer (2026-12-11)
