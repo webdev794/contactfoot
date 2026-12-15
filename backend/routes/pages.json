@@ -22,7 +22,7 @@
     {
         "id": "video_studio",
         "path": "/video-studio",
-        "built": false
+        "built": true
     },
     {
         "id": "virtual_trials",

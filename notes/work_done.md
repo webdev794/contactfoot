@@ -50,10 +50,11 @@ Testing is tracked in `test.md`, not here.
 - [x] Hide a club's offers automatically when it loses verification (2026-12-14)
 - [ ] Sign-in by phone SMS code (after email; needs SMS provider + countries)
 - [x] My space › My passport (`myspace_mypassport.png`, Edit popup `editmypassport_popup1.png` + `popup2`; use date of birth, not age) — /passport (2026-12-15)
-- [ ] Passport: share link / public player card, data saver, change visibility and delete media (shown as "coming soon" on /passport)
+- [x] Passport: change visibility and delete media (2026-12-15)
+- [ ] Passport: share link / public player card, data saver (shown as "coming soon" on /passport)
 - [x] My space › My career (`myspace_mycareer.png`) — /career: players add/edit/delete own entries (year, optional end year, type incl. new `academy` code, stats, details), request a check; coaches/other roles get a message (2026-12-15)
 - [ ] Career: review of check requests and setting "trial day" / "club confirmed" by clubs or admin (only the player's request is stored now; shown as "coming soon"); career entries for coaches
-- [ ] My space › Video studio (`myspace_visualstudio.png`) — /video-studio
+- [x] My space › Video studio (`myspace_visualstudio.png`) — /video-studio: upload, watch, rename, visibility, delete; tagging/clips/AI edit "coming soon" (2026-12-15)
 - [ ] My space › Virtual trials (`myspace_virtualtrials.png`) — /virtual-trials
 - [ ] My space › Training (`myspace_training.png`) — /training
 - [ ] My space › Scholarships (`myspace_scholarship.png`) — /scholarships
@@ -116,9 +117,11 @@ Target: https://testcaresortwork.co.in/ContactFoot/ (LiteSpeed shared hosting, s
 - [x] Coach passport: licence (admin-checked; changing it clears the check), speciality, languages, availability (2026-12-15)
 - [x] Completeness score that updates live (players and coaches; same numbers on Home, Opportunities card, My passport) (2026-12-15)
 - [x] Career entries with verification level (declared / trial day / club confirmed): player declares only; editing a checked entry makes it declared again (2026-12-15)
-- [ ] Video upload to Cloudflare Stream: MP4/MOV up to 500 MB, progress, resumable
+- [x] Video storage interface (`config/video.php`, `App\Services\Video`): "local" driver = private server disk, short-lived watch links checked against the media rules, upload progress, size limit (100 MB, shows PHP's lower limit), real file type check (2026-12-15)
+- [ ] Video upload to Cloudflare Stream: "cloudflare" driver (stub in `CloudflareVideoDriver`) — direct upload from the phone, MP4/MOV up to 500 MB, resumable, signed playback; needs the client's account
+- [ ] Move videos from the server disk to Cloudflare Stream once the account exists (or keep old ones local: rows keep their driver)
 - [ ] Photo upload to private storage with short-lived links
-- [ ] Media visibility: public / verified clubs only; minors' media never public
+- [x] Media visibility: public / verified clubs only; minors' and no-date-of-birth media never public (choice in Video studio and My passport) (2026-12-15)
 - [ ] Public shareable player card (web page, only public items)
 - [ ] Data saver: low quality video, load on tap
 

@@ -9,6 +9,7 @@ use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\OfferActionsController;
 use App\Http\Controllers\OpportunitiesController;
 use App\Http\Controllers\PassportController;
+use App\Http\Controllers\VideoStudioController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', HomeController::class)->name('home');
@@ -43,6 +44,18 @@ Route::middleware(['auth', 'throttle:30,1'])->prefix('career')->name('career.')-
     Route::delete('{entry}', [CareerController::class, 'destroy'])->name('destroy');
     Route::post('{entry}/check', [CareerController::class, 'requestCheck'])->name('check');
 });
+
+// My space › Video studio: everyone may open the page (guests and other roles get a message); players
+// and coaches upload, rename, change the visibility of and delete their own media (also from My passport).
+Route::get('video-studio', [VideoStudioController::class, 'show'])->name('video_studio');
+Route::post('video-studio', [VideoStudioController::class, 'store'])->middleware(['auth', 'throttle:10,1'])->name('video_studio.store');
+Route::middleware(['auth', 'throttle:30,1'])->prefix('media/{media}')->name('media.')->group(function () {
+    Route::patch('/', [VideoStudioController::class, 'update'])->name('update');
+    Route::delete('/', [VideoStudioController::class, 'destroy'])->name('destroy');
+});
+// Watching: short-lived link (expires + token, bound to the viewer) and MediaPolicy::view on each request.
+// No auth middleware: public videos of adults may be watched by guests. Not throttled: players send many Range requests.
+Route::get('media/{media}/stream', [VideoStudioController::class, 'stream'])->name('media.stream');
 
 Route::post('locale', [LocaleController::class, 'update'])->name('locale.update');
 

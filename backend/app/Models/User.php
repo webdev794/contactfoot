@@ -82,6 +82,8 @@ class User extends Authenticatable
         // never with User::query()->delete() or DB::table('users')->delete().
         static::deleting(function (User $user) {
             $user->notifications()->delete();
+            // One by one through the model, so uploaded files are removed from the disk too.
+            $user->media()->get()->each->delete();
         });
     }
 

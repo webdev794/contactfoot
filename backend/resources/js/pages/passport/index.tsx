@@ -1,3 +1,4 @@
+import { DeleteMediaButton, duration, PublicBlockNote, VisibilitySelect, type PublicBlock } from '@/components/media/media-controls';
 import { btnGhost, btnPitch } from '@/components/opportunities/offer-card';
 import { CoachEditDialog, PlayerEditDialog } from '@/components/passport/edit-dialog';
 import { CountryOptions, FieldError, inputClass, useLanguageName } from '@/components/passport/fields';
@@ -142,7 +143,7 @@ function OwnPassport({ mode, profile, completeness, formItems, media, guardian, 
                 <PassportTags player={player} coach={coach} />
             </section>
 
-            <MediaSection media={media} minor={!!guardian?.minor} />
+            <MediaSection media={media} minor={!!guardian?.minor} block={guardian?.minor ? 'minor' : profile?.date_of_birth ? null : 'no_dob'} />
 
             {isPlayer ? (
                 <PlayerEditDialog open={editing} onClose={close} profile={player} fallbackName={name} options={options} />
@@ -425,21 +426,20 @@ function PassportTags({ player, coach }: { player: PlayerPassport | null; coach:
     );
 }
 
-/** The owner's videos and photos (real rows). Uploading comes with Video studio. */
-function MediaSection({ media, minor }: { media: MediaItem[]; minor: boolean }) {
+/** The owner's videos and photos (real rows): visibility and delete here, uploads in Video studio. */
+function MediaSection({ media, minor, block }: { media: MediaItem[]; minor: boolean; block: PublicBlock }) {
     const t = useT();
-    const { number } = useLocale();
 
     return (
         <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,390px)]">
             <div>
-                <div className="border-pitch-2/50 bg-mint/60 rounded-[14px] border-2 border-dashed p-6 text-center" aria-disabled>
+                <div className="border-pitch-2/50 bg-mint/60 rounded-[14px] border-2 border-dashed p-6 text-center">
                     <Video className="text-pitch mx-auto size-9" aria-hidden />
                     <h2 className="mt-2 text-[26px]">{t('passport.upload.title')}</h2>
                     <p className="text-mute mt-1 text-sm">{t('passport.upload.formats')}</p>
-                    <p className="mt-3">
-                        <span className={soon}>{t('coming_soon.badge')}</span> <span className="text-sm">{t('passport.upload.later')}</span>
-                    </p>
+                    <Link href={pagePath('video_studio')} className={cn(btnPitch, 'mt-3')}>
+                        {t('nav.video_studio')}
+                    </Link>
                 </div>
                 <Link href={pagePath('photographers')} className={cn(btnGhost, 'mt-3')}>
                     {t('passport.book_photographer')}
@@ -465,16 +465,21 @@ function MediaSection({ media, minor }: { media: MediaItem[]; minor: boolean }) 
                                         <span className={tag}>{t(`passport.media.kind.${m.kind}`)}</span>
                                         {m.category && <span className={tag}>{t(`media_categories.${m.category}`)}</span>}
                                     </p>
-                                    <p className="text-mute mt-1 text-sm">
-                                        {m.seconds ? `${number(Math.floor(m.seconds / 60))}:${String(m.seconds % 60).padStart(2, '0')} · ` : ''}
-                                        {t('passport.media.visible_to', { who: t(`media_visibility.${m.visibility}`) })}
+                                    {m.seconds ? (
+                                        <p dir="ltr" className="text-mute mt-1 text-start text-sm">
+                                            {duration(m.seconds)}
+                                        </p>
+                                    ) : null}
+                                    <VisibilitySelect id={m.id} value={m.visibility} block={block} className="mt-2" />
+                                    <p className="mt-1">
+                                        <DeleteMediaButton id={m.id} kind={m.kind} />
                                     </p>
                                 </div>
                             </li>
                         ))}
                     </ul>
                 )}
-                {minor && <p className="text-mute mt-2 text-sm">{t('passport.media.minor')}</p>}
+                {minor ? <p className="text-mute mt-2 text-sm">{t('passport.media.minor')}</p> : <PublicBlockNote block={block} className="mt-2" />}
             </div>
 
             <aside className={cn(panel, 'self-start')}>

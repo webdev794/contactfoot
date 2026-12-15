@@ -9,7 +9,8 @@ Status: **open** = waiting for you · **blocking** = work on that part is stoppe
 
 ## Open
 
-_None right now. Items waiting for the client are in `requirements.md`._
+### Q14. Video upload size on the test server (open, not blocking) — 2026-12-15
+Video studio keeps videos on the server (private folder) until the client's Cloudflare account exists. The site allows 100 MB per video, but PHP on a host often allows less (XAMPP here: 40 MB). On the test server, please set `upload_max_filesize` and `post_max_size` to at least `110M` (cPanel "MultiPHP INI Editor" or "Select PHP Version › Options"), or tell us the limit you want. The Video studio page shows the lower limit until then. Also: disk space on the host for videos (20 videos × 100 MB per player at most)?
 
 ---
 

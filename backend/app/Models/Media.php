@@ -3,13 +3,16 @@
 namespace App\Models;
 
 use App\Models\Concerns\ValidatesCodes;
+use App\Services\Video\VideoStorage;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Facades\Storage;
 
 /**
- * A video (Cloudflare Stream id in video_uid) or photo (file_path on the private disk).
+ * A video (Cloudflare Stream id in video_uid, or file_path on the private disk with the "local" video
+ * driver, see App\Services\Video) or photo (file_path on the private disk).
  * visibility: public | verified_clubs. A minor's media is always forced to verified_clubs on save.
  *
  * NEVER mass-update media.visibility (Media::query()->update(), DB::table()): that skips the lock.
@@ -49,6 +52,15 @@ class Media extends Model
         $refresh = fn (Media $media) => PlayerProfile::where('user_id', $media->user_id)->first()?->refreshCompleteness();
         static::created($refresh);
         static::deleted($refresh);
+
+        // Remove the file with the row (videos through their driver, photos from the private disk).
+        static::deleted(function (Media $media) {
+            if ($media->kind === 'video') {
+                app(VideoStorage::class)->driverFor($media)?->delete($media);
+            } elseif ($media->file_path) {
+                Storage::disk('local')->delete($media->file_path);
+            }
+        });
     }
 
     public function user(): BelongsTo

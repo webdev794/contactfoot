@@ -1,0 +1,156 @@
+{
+    "// note": "My space › Video studio (myspace_visualstudio.png): upload, watch, rename, visibility, delete; tagging/clips/AI edit coming soon. Manual texts: review by native speakers.",
+
+    "video_studio.upload.title": "Choose a match video",
+    "video_studio.upload.submit": "Upload video",
+    "video_studio.watch": "Watch the video",
+    "video_studio.tag.label": "While it plays, tap an action to tag it:",
+    "video_studio.clips.title": "My clips",
+    "video_studio.clips.empty": "No clips yet.",
+    "video_studio.ai_edit": "Prepare my AI edit",
+    "video_studio.save": "Save",
+    "video_studio.cancel": "Cancel",
+
+    "video_studio.upload.formats": {
+        "manual": { "fr": "MP4, MOV ou WebM, jusqu'à {mb} Mo", "en": "MP4, MOV or WebM, up to {mb} MB", "es": "MP4, MOV o WebM, hasta {mb} MB", "pt": "MP4, MOV ou WebM, até {mb} MB", "de": "MP4, MOV oder WebM, bis {mb} MB", "ru": "MP4, MOV или WebM, до {mb} МБ", "zh": "MP4、MOV 或 WebM，最大 {mb} MB", "ar": "MP4 أو MOV أو WebM، حتى {mb} ميغابايت" }
+    },
+    "video_studio.upload.php_lower": {
+        "manual": { "fr": "Le serveur accepte pour l'instant des fichiers de {mb} Mo au maximum (limite du site : {site} Mo).", "en": "The server accepts files of up to {mb} MB for now (site limit: {site} MB).", "es": "Por ahora el servidor acepta archivos de hasta {mb} MB (límite del sitio: {site} MB).", "pt": "Por agora o servidor aceita ficheiros até {mb} MB (limite do site: {site} MB).", "de": "Der Server nimmt derzeit Dateien bis {mb} MB an (Limit der Website: {site} MB).", "ru": "Сейчас сервер принимает файлы до {mb} МБ (лимит сайта: {site} МБ).", "zh": "服务器目前接受最大 {mb} MB 的文件（网站上限：{site} MB）。", "ar": "يقبل الخادم حاليًا ملفات حتى {mb} ميغابايت (حدّ الموقع: {site} ميغابايت)." }
+    },
+    "video_studio.upload.private": {
+        "manual": { "fr": "La vidéo est gardée dans un espace privé de Contactfoot. Seules les personnes que vous choisissez peuvent la regarder.", "en": "The video is kept in Contactfoot's private storage. Only the people you choose can watch it.", "es": "El vídeo se guarda en un espacio privado de Contactfoot. Solo las personas que elijas pueden verlo.", "pt": "O vídeo fica guardado num espaço privado da Contactfoot. Só as pessoas que escolher o podem ver.", "de": "Das Video wird in einem privaten Speicher von Contactfoot aufbewahrt. Nur die Personen, die Sie wählen, können es ansehen.", "ru": "Видео хранится в закрытом хранилище Contactfoot. Смотреть его могут только те, кого вы выберете.", "zh": "视频保存在 Contactfoot 的私密存储中，只有您选择的人可以观看。", "ar": "يُحفظ الفيديو في مساحة خاصة لدى Contactfoot. لا يشاهده إلا من تختارهم." }
+    },
+    "video_studio.upload.choose": {
+        "manual": { "fr": "Choisir un fichier", "en": "Choose a file", "es": "Elegir un archivo", "pt": "Escolher um ficheiro", "de": "Datei auswählen", "ru": "Выбрать файл", "zh": "选择文件", "ar": "اختر ملفًا" }
+    },
+    "video_studio.upload.selected": {
+        "manual": { "fr": "{name} ({mb} Mo)", "en": "{name} ({mb} MB)", "es": "{name} ({mb} MB)", "pt": "{name} ({mb} MB)", "de": "{name} ({mb} MB)", "ru": "{name} ({mb} МБ)", "zh": "{name}（{mb} MB）", "ar": "{name} ({mb} ميغابايت)" }
+    },
+    "video_studio.upload.progress": {
+        "manual": { "fr": "Envoi en cours… {percent}", "en": "Uploading… {percent}", "es": "Subiendo… {percent}", "pt": "A enviar… {percent}", "de": "Wird hochgeladen … {percent}", "ru": "Загрузка… {percent}", "zh": "正在上传… {percent}", "ar": "جارٍ الرفع… {percent}" }
+    },
+    "video_studio.upload.done": {
+        "manual": { "fr": "Vidéo ajoutée.", "en": "Video added.", "es": "Vídeo añadido.", "pt": "Vídeo adicionado.", "de": "Video hinzugefügt.", "ru": "Видео добавлено.", "zh": "视频已添加。", "ar": "تمت إضافة الفيديو." }
+    },
+    "video_studio.upload.unavailable": {
+        "manual": { "fr": "L'envoi de vidéos est en pause pendant que nous branchons notre service vidéo. Réessayez bientôt.", "en": "Video upload is paused while we connect our video service. Please try again soon.", "es": "La subida de vídeos está en pausa mientras conectamos nuestro servicio de vídeo. Vuelve a intentarlo pronto.", "pt": "O envio de vídeos está em pausa enquanto ligamos o nosso serviço de vídeo. Tente de novo em breve.", "de": "Das Hochladen von Videos ist pausiert, während wir unseren Videodienst anbinden. Bitte versuchen Sie es bald erneut.", "ru": "Загрузка видео приостановлена, пока мы подключаем видеосервис. Попробуйте позже.", "zh": "我们正在接入视频服务，视频上传暂停中，请稍后再试。", "ar": "رفع الفيديو متوقف مؤقتًا ريثما نربط خدمة الفيديو. حاول مرة أخرى قريبًا." }
+    },
+    "video_studio.upload.full": {
+        "manual": { "fr": "Vous avez atteint {max} vidéos. Supprimez-en une pour en ajouter une autre.", "en": "You have reached {max} videos. Delete one to add another.", "es": "Has llegado a {max} vídeos. Elimina uno para añadir otro.", "pt": "Chegou a {max} vídeos. Elimine um para adicionar outro.", "de": "Sie haben {max} Videos erreicht. Löschen Sie eines, um ein weiteres hinzuzufügen.", "ru": "У вас уже {max} видео. Удалите одно, чтобы добавить новое.", "zh": "您已达到 {max} 个视频。请删除一个后再添加。", "ar": "وصلت إلى {max} فيديو. احذف واحدًا لإضافة آخر." }
+    },
+    "video_studio.form.title": {
+        "manual": { "fr": "Titre (facultatif)", "en": "Title (optional)", "es": "Título (opcional)", "pt": "Título (opcional)", "de": "Titel (optional)", "ru": "Название (необязательно)", "zh": "标题（可选）", "ar": "العنوان (اختياري)" }
+    },
+    "video_studio.form.category": {
+        "manual": { "fr": "Type de vidéo", "en": "Video type", "es": "Tipo de vídeo", "pt": "Tipo de vídeo", "de": "Art des Videos", "ru": "Тип видео", "zh": "视频类型", "ar": "نوع الفيديو" }
+    },
+    "video_studio.form.no_category": {
+        "manual": { "fr": "Non précisé", "en": "Not specified", "es": "Sin especificar", "pt": "Não especificado", "de": "Keine Angabe", "ru": "Не указано", "zh": "未指定", "ar": "غير محدد" }
+    },
+    "video_studio.form.visibility": {
+        "manual": { "fr": "Qui peut la regarder", "en": "Who can watch it", "es": "Quién puede verlo", "pt": "Quem o pode ver", "de": "Wer es ansehen kann", "ru": "Кто может смотреть", "zh": "谁可以观看", "ar": "من يمكنه مشاهدته" }
+    },
+
+    "video_studio.player.empty": {
+        "manual": { "fr": "Choisissez une de vos vidéos pour la regarder ici.", "en": "Choose one of your videos to watch it here.", "es": "Elige uno de tus vídeos para verlo aquí.", "pt": "Escolha um dos seus vídeos para o ver aqui.", "de": "Wählen Sie eines Ihrer Videos, um es hier anzusehen.", "ru": "Выберите одно из своих видео, чтобы посмотреть его здесь.", "zh": "选择您的一个视频在此观看。", "ar": "اختر أحد مقاطعك لمشاهدته هنا." }
+    },
+    "video_studio.player.unavailable": {
+        "manual": { "fr": "Cette vidéo ne peut pas encore être regardée ici.", "en": "This video cannot be watched here yet.", "es": "Este vídeo aún no se puede ver aquí.", "pt": "Este vídeo ainda não pode ser visto aqui.", "de": "Dieses Video kann hier noch nicht angesehen werden.", "ru": "Это видео пока нельзя посмотреть здесь.", "zh": "此视频暂时无法在此观看。", "ar": "لا يمكن مشاهدة هذا الفيديو هنا بعد." }
+    },
+    "video_studio.player.error": {
+        "manual": { "fr": "Cette vidéo ne peut pas être lue. Rechargez la page ; si cela continue, le format n'est peut-être pas lu par ce navigateur.", "en": "This video cannot be played. Reload the page; if it keeps failing, this browser may not play the format.", "es": "No se puede reproducir este vídeo. Recarga la página; si sigue fallando, puede que este navegador no lea el formato.", "pt": "Este vídeo não pode ser reproduzido. Recarregue a página; se continuar, este navegador pode não ler o formato.", "de": "Dieses Video kann nicht abgespielt werden. Laden Sie die Seite neu; wenn es weiter nicht geht, unterstützt dieser Browser das Format vielleicht nicht.", "ru": "Не удаётся воспроизвести видео. Обновите страницу; если ошибка повторится, браузер, возможно, не поддерживает этот формат.", "zh": "无法播放此视频。请刷新页面；如仍然失败，可能是此浏览器不支持该格式。", "ar": "تعذّر تشغيل هذا الفيديو. أعد تحميل الصفحة؛ وإن استمر الخطأ فقد لا يدعم هذا المتصفح الصيغة." }
+    },
+    "video_studio.tag.soon": {
+        "manual": { "fr": "Le marquage des actions arrive bientôt.", "en": "Tagging your actions is coming soon.", "es": "El etiquetado de acciones llegará pronto.", "pt": "A marcação de ações chega em breve.", "de": "Das Markieren von Aktionen kommt bald.", "ru": "Отметка игровых эпизодов скоро появится.", "zh": "动作标记功能即将推出。", "ar": "وسم اللقطات سيتوفر قريبًا." }
+    },
+    "video_studio.clips.soon": {
+        "manual": { "fr": "Les extraits, les meilleurs moments et le montage par l'IA arrivent bientôt.", "en": "Clips, highlights and the AI edit are coming soon.", "es": "Los clips, los mejores momentos y el montaje con IA llegarán pronto.", "pt": "Os clipes, os melhores momentos e a edição por IA chegam em breve.", "de": "Clips, Highlights und der KI-Schnitt kommen bald.", "ru": "Клипы, лучшие моменты и монтаж с ИИ скоро появятся.", "zh": "片段、集锦和 AI 剪辑即将推出。", "ar": "المقاطع وأبرز اللقطات والمونتاج بالذكاء الاصطناعي ستتوفر قريبًا." }
+    },
+    "video_studio.tags.goal": { "manual": { "fr": "But", "en": "Goal", "es": "Gol", "pt": "Golo", "de": "Tor", "ru": "Гол", "zh": "进球", "ar": "هدف" } },
+    "video_studio.tags.assist": { "manual": { "fr": "Passe décisive", "en": "Assist", "es": "Asistencia", "pt": "Assistência", "de": "Vorlage", "ru": "Передача", "zh": "助攻", "ar": "تمريرة حاسمة" } },
+    "video_studio.tags.dribble": { "manual": { "fr": "Dribble", "en": "Dribble", "es": "Regate", "pt": "Drible", "de": "Dribbling", "ru": "Дриблинг", "zh": "盘带", "ar": "مراوغة" } },
+    "video_studio.tags.tackle": { "manual": { "fr": "Tacle", "en": "Tackle", "es": "Entrada", "pt": "Desarme", "de": "Tackling", "ru": "Отбор", "zh": "抢断", "ar": "افتكاك" } },
+    "video_studio.tags.save": { "manual": { "fr": "Arrêt", "en": "Save", "es": "Parada", "pt": "Defesa", "de": "Parade", "ru": "Сейв", "zh": "扑救", "ar": "تصدٍّ" } },
+    "video_studio.tags.shot": { "manual": { "fr": "Frappe", "en": "Shot", "es": "Tiro", "pt": "Remate", "de": "Schuss", "ru": "Удар", "zh": "射门", "ar": "تسديدة" } },
+    "video_studio.tags.sprint": { "manual": { "fr": "Sprint", "en": "Sprint", "es": "Sprint", "pt": "Sprint", "de": "Sprint", "ru": "Рывок", "zh": "冲刺", "ar": "انطلاقة" } },
+
+    "video_studio.videos.title": {
+        "manual": { "fr": "Mes vidéos", "en": "My videos", "es": "Mis vídeos", "pt": "Os meus vídeos", "de": "Meine Videos", "ru": "Мои видео", "zh": "我的视频", "ar": "مقاطعي" }
+    },
+    "video_studio.videos.count": {
+        "manual": { "fr": "{count} sur {max}", "en": "{count} of {max}", "es": "{count} de {max}", "pt": "{count} de {max}", "de": "{count} von {max}", "ru": "{count} из {max}", "zh": "{count} / {max}", "ar": "{count} من {max}" }
+    },
+    "video_studio.videos.empty": {
+        "manual": { "fr": "Aucune vidéo pour l'instant. Envoyez votre première vidéo de match ci-dessus.", "en": "No videos yet. Upload your first match video above.", "es": "Aún no hay vídeos. Sube tu primer vídeo de partido arriba.", "pt": "Ainda sem vídeos. Envie o seu primeiro vídeo de jogo acima.", "de": "Noch keine Videos. Laden Sie oben Ihr erstes Spielvideo hoch.", "ru": "Видео пока нет. Загрузите первое видео матча выше.", "zh": "还没有视频。请在上方上传您的第一个比赛视频。", "ar": "لا توجد مقاطع بعد. ارفع أول فيديو مباراة لك في الأعلى." }
+    },
+    "video_studio.videos.untitled": {
+        "manual": { "fr": "Vidéo du {date}", "en": "Video of {date}", "es": "Vídeo del {date}", "pt": "Vídeo de {date}", "de": "Video vom {date}", "ru": "Видео от {date}", "zh": "{date} 的视频", "ar": "فيديو بتاريخ {date}" }
+    },
+    "video_studio.videos.playing": {
+        "manual": { "fr": "En lecture", "en": "Playing", "es": "Reproduciendo", "pt": "A reproduzir", "de": "Läuft", "ru": "Воспроизводится", "zh": "正在播放", "ar": "قيد التشغيل" }
+    },
+    "video_studio.videos.edit": {
+        "manual": { "fr": "Modifier", "en": "Edit", "es": "Editar", "pt": "Editar", "de": "Bearbeiten", "ru": "Изменить", "zh": "编辑", "ar": "تعديل" }
+    },
+    "video_studio.videos.delete": {
+        "manual": { "fr": "Supprimer", "en": "Delete", "es": "Eliminar", "pt": "Eliminar", "de": "Löschen", "ru": "Удалить", "zh": "删除", "ar": "حذف" }
+    },
+    "video_studio.videos.confirm_delete": {
+        "manual": { "fr": "Supprimer cette vidéo ? Elle sera retirée de votre passeport et des candidatures où elle était jointe.", "en": "Delete this video? It will be removed from your passport and from the applications it was attached to.", "es": "¿Eliminar este vídeo? Se quitará de tu pasaporte y de las candidaturas donde estaba adjunto.", "pt": "Eliminar este vídeo? Será retirado do seu passaporte e das candidaturas a que estava anexado.", "de": "Dieses Video löschen? Es wird aus Ihrem Pass und aus den Bewerbungen entfernt, denen es beigefügt war.", "ru": "Удалить это видео? Оно исчезнет из вашего паспорта и из заявок, к которым было приложено.", "zh": "删除此视频？它将从您的护照及所附的申请中移除。", "ar": "حذف هذا الفيديو؟ سيُزال من جوازك ومن طلبات الترشح التي أُرفق بها." }
+    },
+    "video_studio.videos.confirm_delete_photo": {
+        "manual": { "fr": "Supprimer cette photo ?", "en": "Delete this photo?", "es": "¿Eliminar esta foto?", "pt": "Eliminar esta foto?", "de": "Dieses Foto löschen?", "ru": "Удалить это фото?", "zh": "删除这张照片？", "ar": "حذف هذه الصورة؟" }
+    },
+    "video_studio.videos.not_public": {
+        "manual": { "fr": "Pas encore publique", "en": "Not public yet", "es": "Aún no es público", "pt": "Ainda não é público", "de": "Noch nicht öffentlich", "ru": "Пока не публично", "zh": "尚未公开", "ar": "ليس عامًا بعد" }
+    },
+    "video_studio.public_block.minor": {
+        "manual": { "fr": "Moins de 18 ans : vos vidéos ne sont montrées qu'aux clubs vérifiés, jamais au public.", "en": "Under 18: your videos are only shown to verified clubs, never to the public.", "es": "Menor de 18 años: tus vídeos solo se muestran a clubes verificados, nunca al público.", "pt": "Menos de 18 anos: os seus vídeos só são mostrados a clubes verificados, nunca ao público.", "de": "Unter 18: Ihre Videos sehen nur verifizierte Vereine, nie die Öffentlichkeit.", "ru": "Младше 18 лет: ваши видео видят только проверенные клубы, публично они не показываются.", "zh": "未满 18 岁：您的视频仅向已认证俱乐部展示，绝不公开。", "ar": "دون 18 عامًا: تُعرض مقاطعك على الأندية الموثّقة فقط، ولا تكون عامة أبدًا." }
+    },
+    "video_studio.public_block.no_dob": {
+        "manual": { "fr": "Ajoutez votre date de naissance dans Mon passeport pour rendre une vidéo publique. D'ici là, seuls les clubs vérifiés peuvent regarder vos vidéos.", "en": "Add your date of birth in My passport to make a video public. Until then, only verified clubs can watch your videos.", "es": "Añade tu fecha de nacimiento en Mi pasaporte para hacer público un vídeo. Hasta entonces, solo los clubes verificados pueden ver tus vídeos.", "pt": "Adicione a sua data de nascimento em O meu passaporte para tornar um vídeo público. Até lá, só os clubes verificados podem ver os seus vídeos.", "de": "Tragen Sie Ihr Geburtsdatum in Mein Pass ein, um ein Video öffentlich zu machen. Bis dahin können nur verifizierte Vereine Ihre Videos ansehen.", "ru": "Укажите дату рождения в разделе «Мой паспорт», чтобы сделать видео публичным. До тех пор ваши видео могут смотреть только проверенные клубы.", "zh": "请在“我的护照”中填写出生日期后再公开视频。在此之前，只有已认证俱乐部可以观看您的视频。", "ar": "أضف تاريخ ميلادك في «جوازي» لجعل الفيديو عامًا. حتى ذلك الحين، لا تشاهد مقاطعك إلا الأندية الموثّقة." }
+    },
+    "video_studio.guest": {
+        "manual": { "fr": "Connectez-vous pour envoyer et gérer vos vidéos de match.", "en": "Sign in to upload and manage your match videos.", "es": "Inicia sesión para subir y gestionar tus vídeos de partidos.", "pt": "Inicie sessão para enviar e gerir os seus vídeos de jogos.", "de": "Melden Sie sich an, um Ihre Spielvideos hochzuladen und zu verwalten.", "ru": "Войдите, чтобы загружать видео матчей и управлять ими.", "zh": "登录后即可上传和管理您的比赛视频。", "ar": "سجّل الدخول لرفع مقاطع مبارياتك وإدارتها." }
+    },
+    "video_studio.other_role": {
+        "manual": { "fr": "Le studio vidéo est réservé aux joueurs et aux entraîneurs. Votre type de compte ({role}) aura son propre espace prochainement.", "en": "Video studio is for players and coaches. Your account type ({role}) will get its own space soon.", "es": "El estudio de vídeo es para jugadores y entrenadores. Tu tipo de cuenta ({role}) tendrá pronto su propio espacio.", "pt": "O estúdio de vídeo é para jogadores e treinadores. O seu tipo de conta ({role}) terá em breve o seu próprio espaço.", "de": "Das Videostudio ist für Spieler und Trainer. Ihr Kontotyp ({role}) bekommt bald einen eigenen Bereich.", "ru": "Видеостудия предназначена для игроков и тренеров. Для вашего типа аккаунта ({role}) скоро появится свой раздел.", "zh": "视频工作室面向球员和教练。您的账户类型（{role}）即将拥有专属空间。", "ar": "استوديو الفيديو مخصّص للاعبين والمدرّبين. سيحصل نوع حسابك ({role}) على مساحته الخاصة قريبًا." }
+    },
+
+    "video_studio.errors.no_file": {
+        "manual": { "fr": "Choisissez un fichier vidéo.", "en": "Choose a video file.", "es": "Elige un archivo de vídeo.", "pt": "Escolha um ficheiro de vídeo.", "de": "Wählen Sie eine Videodatei.", "ru": "Выберите видеофайл.", "zh": "请选择一个视频文件。", "ar": "اختر ملف فيديو." }
+    },
+    "video_studio.errors.format": {
+        "manual": { "fr": "Format non accepté : envoyez une vidéo MP4, MOV ou WebM.", "en": "Format not accepted: upload an MP4, MOV or WebM video.", "es": "Formato no admitido: sube un vídeo MP4, MOV o WebM.", "pt": "Formato não aceite: envie um vídeo MP4, MOV ou WebM.", "de": "Format nicht akzeptiert: Laden Sie ein MP4-, MOV- oder WebM-Video hoch.", "ru": "Формат не поддерживается: загрузите видео MP4, MOV или WebM.", "zh": "格式不支持：请上传 MP4、MOV 或 WebM 视频。", "ar": "الصيغة غير مقبولة: ارفع فيديو MP4 أو MOV أو WebM." }
+    },
+    "video_studio.errors.too_big": {
+        "manual": { "fr": "Cette vidéo est trop lourde. Envoyez un fichier sous la limite indiquée, ou raccourcissez la vidéo.", "en": "This video is too large. Upload a file under the limit shown, or shorten the video.", "es": "Este vídeo es demasiado grande. Sube un archivo por debajo del límite indicado o acorta el vídeo.", "pt": "Este vídeo é demasiado grande. Envie um ficheiro abaixo do limite indicado ou encurte o vídeo.", "de": "Dieses Video ist zu groß. Laden Sie eine Datei unter dem angezeigten Limit hoch oder kürzen Sie das Video.", "ru": "Видео слишком большое. Загрузите файл меньше указанного лимита или сократите видео.", "zh": "视频太大。请上传低于所示上限的文件，或剪短视频。", "ar": "هذا الفيديو كبير جدًا. ارفع ملفًا أصغر من الحدّ المذكور أو اختصر الفيديو." }
+    },
+    "video_studio.errors.too_many": {
+        "manual": { "fr": "Vous avez atteint le nombre maximal de vidéos. Supprimez-en une pour en ajouter une autre.", "en": "You have reached the maximum number of videos. Delete one to add another.", "es": "Has alcanzado el número máximo de vídeos. Elimina uno para añadir otro.", "pt": "Atingiu o número máximo de vídeos. Elimine um para adicionar outro.", "de": "Sie haben die Höchstzahl an Videos erreicht. Löschen Sie eines, um ein weiteres hinzuzufügen.", "ru": "Достигнуто максимальное число видео. Удалите одно, чтобы добавить новое.", "zh": "视频数量已达上限。请删除一个后再添加。", "ar": "وصلت إلى الحد الأقصى لعدد المقاطع. احذف واحدًا لإضافة آخر." }
+    },
+    "video_studio.errors.unavailable": {
+        "manual": { "fr": "L'envoi de vidéos est momentanément indisponible.", "en": "Video upload is not available right now.", "es": "La subida de vídeos no está disponible en este momento.", "pt": "O envio de vídeos não está disponível de momento.", "de": "Das Hochladen von Videos ist gerade nicht verfügbar.", "ru": "Загрузка видео сейчас недоступна.", "zh": "视频上传暂不可用。", "ar": "رفع الفيديو غير متاح حاليًا." }
+    },
+    "video_studio.errors.failed": {
+        "manual": { "fr": "L'envoi a échoué. Vérifiez votre connexion et réessayez.", "en": "The upload failed. Check your connection and try again.", "es": "La subida ha fallado. Comprueba tu conexión e inténtalo de nuevo.", "pt": "O envio falhou. Verifique a ligação e tente de novo.", "de": "Das Hochladen ist fehlgeschlagen. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.", "ru": "Загрузка не удалась. Проверьте подключение и попробуйте снова.", "zh": "上传失败。请检查网络连接后重试。", "ar": "فشل الرفع. تحقق من اتصالك وحاول مرة أخرى." }
+    },
+    "video_studio.errors.required": {
+        "manual": { "fr": "Ce champ est obligatoire.", "en": "This field is required.", "es": "Este campo es obligatorio.", "pt": "Este campo é obrigatório.", "de": "Dieses Feld ist erforderlich.", "ru": "Это поле обязательно.", "zh": "此项为必填。", "ar": "هذا الحقل مطلوب." }
+    },
+    "video_studio.errors.invalid": {
+        "manual": { "fr": "Valeur non valide.", "en": "This value is not valid.", "es": "Valor no válido.", "pt": "Valor inválido.", "de": "Ungültiger Wert.", "ru": "Недопустимое значение.", "zh": "数值无效。", "ar": "قيمة غير صالحة." }
+    },
+    "video_studio.errors.too_long": {
+        "manual": { "fr": "Ce texte est trop long.", "en": "This text is too long.", "es": "Este texto es demasiado largo.", "pt": "Este texto é demasiado longo.", "de": "Dieser Text ist zu lang.", "ru": "Слишком длинный текст.", "zh": "文字过长。", "ar": "هذا النص طويل جدًا." }
+    },
+    "video_studio.errors.invalid_choice": {
+        "manual": { "fr": "Choisissez une valeur de la liste.", "en": "Choose a value from the list.", "es": "Elige un valor de la lista.", "pt": "Escolha um valor da lista.", "de": "Wählen Sie einen Wert aus der Liste.", "ru": "Выберите значение из списка.", "zh": "请从列表中选择。", "ar": "اختر قيمة من القائمة." }
+    },
+    "video_studio.errors.public_minor": {
+        "manual": { "fr": "Les vidéos et photos des moins de 18 ans ne sont jamais publiques.", "en": "Videos and photos of under-18s are never public.", "es": "Los vídeos y fotos de menores de 18 años nunca son públicos.", "pt": "Os vídeos e fotos de menores de 18 anos nunca são públicos.", "de": "Videos und Fotos von unter 18-Jährigen sind nie öffentlich.", "ru": "Видео и фото игроков младше 18 лет никогда не бывают публичными.", "zh": "未满 18 岁用户的视频和照片绝不公开。", "ar": "مقاطع وصور من هم دون 18 عامًا لا تكون عامة أبدًا." }
+    },
+    "video_studio.errors.public_no_dob": {
+        "manual": { "fr": "Ajoutez d'abord votre date de naissance dans Mon passeport.", "en": "Add your date of birth in My passport first.", "es": "Primero añade tu fecha de nacimiento en Mi pasaporte.", "pt": "Adicione primeiro a sua data de nascimento em O meu passaporte.", "de": "Tragen Sie zuerst Ihr Geburtsdatum in Mein Pass ein.", "ru": "Сначала укажите дату рождения в разделе «Мой паспорт».", "zh": "请先在“我的护照”中填写出生日期。", "ar": "أضف تاريخ ميلادك في «جوازي» أولًا." }
+    }
+}
