@@ -10,6 +10,25 @@ Only what was added to the website or app, in words for the client. Newest day o
 4. My career page: players list their clubs, academies, national team call-ups and awards with matches, goals and assists, edit or delete them, and ask for a check; each entry shows if it is declared, checked at a trial day or confirmed by the club. The passport now asks for confirmation before saving a date of birth under 18.
 5. Video studio page: players and coaches upload their match videos (MP4, MOV, WebM), watch them, rename them, choose who can watch them and delete them; My passport can also change who sees each video or delete it. Videos of players under 18, or without a date of birth, are never public. Tagging, clips and the AI edit are marked "coming soon".
 
+**How to test**
+
+Open https://testcaresortwork.co.in/ContactFoot/ and click **Sign in** (top right). The password for every account below is `password`. The data is demo data, so feel free to change anything.
+
+| Email | Account | What to try |
+|---|---|---|
+| test@example.com | Player | Opportunities: filter, save and apply to an offer. My space › My passport: edit it. My career: add a season. Video studio: upload a short video. |
+| coach@example.com | Coach | My passport (licence, languages), apply to coach offers. |
+| club@example.com | Verified club | Home: open offers and applications; the bell shows new applications. |
+| newclub@example.com | Club awaiting verification | Its offers are not shown to players. |
+| academy@example.com | Academy | Same Home as a club. |
+| admin@example.com | Admin | Home: clubs and reports to check. |
+| agent@example.com, scout@example.com, photographer@example.com, sponsor@example.com | Agent, Scout, Photographer, Sponsor | Home with the latest offers. |
+| minor@example.com | Player, 16, no guardian | Cannot apply; videos never public. |
+| ward@example.com | Player, 15, with guardian | Can apply. |
+| guardian@example.com | Guardian of ward@example.com | Sees the ward's name on My passport. |
+
+Tips: change the language at the top right (8 languages; Arabic reads right to left), and try it on a phone too. Pages not built yet show "Coming soon". For now, only short videos upload on the test server.
+
 ## 2026-12-14 (Monday)
 
 1. Database with safety rules (verified clubs only, free trials, under-18s only via a guardian, no public videos of minors), match score and demo data.
@@ -17,20 +36,7 @@ Only what was added to the website or app, in words for the client. Newest day o
 3. Home page layout.
 4. All 8 account types at sign-up; unverified clubs' offers are hidden.
 5. Language kept at sign-in; works on phones.
-6. Live on the test server: https://testcaresortwork.co.in/ContactFoot/ (**Sign in**, top right). Password for all: `password`
-   - test@example.com: Player
-   - coach@example.com: Coach
-   - club@example.com: Verified club
-   - newclub@example.com: Club awaiting verification
-   - academy@example.com: Academy
-   - agent@example.com: Agent
-   - scout@example.com: Scout
-   - photographer@example.com: Photographer
-   - sponsor@example.com: Sponsor
-   - admin@example.com: Admin
-   - minor@example.com: Player, 16, no guardian
-   - ward@example.com: Player, 15, with guardian
-   - guardian@example.com: Guardian
+6. Live on the test server: https://testcaresortwork.co.in/ContactFoot/ with test logins (see "How to test" under 2026-12-15).
 
 ## 2026-12-11 (Friday)
 
