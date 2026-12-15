@@ -4,7 +4,7 @@ Only what was added to the website or app, in words for the client. Newest day o
 
 ## 2026-12-15 (Tuesday)
 
-_(website features finished today are added here)_
+1. Opportunities page: offers from verified clubs with filters, match score, save, apply (with video), report, My applications, player card, latest offers and a scam-warning checker. Home now shows real numbers and recommended offers.
 
 ## 2026-12-14 (Monday)
 

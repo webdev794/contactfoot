@@ -1,0 +1,260 @@
+import { openAuthDialog } from '@/components/site/account-menu';
+import { useLocale, useT } from '@/lib/i18n';
+import { useLabels } from '@/lib/labels';
+import { initials, pagePath } from '@/lib/site';
+import { cn } from '@/lib/utils';
+import { Link } from '@inertiajs/react';
+import { relativeTime } from '@shared/i18n';
+import { checkOffer, type OfferCheckResult } from '@shared/offerChecker';
+import { FormEvent, useState } from 'react';
+import { btnGhost, btnPitch } from './offer-card';
+import type { Activity, MyApplication, Passport } from './types';
+
+export const panel = 'rounded-[14px] border border-line bg-surface p-[18px]';
+const panelTitle = 'text-[26px] leading-tight';
+
+/** Real board activity: offers that went live and offers taken down (OfferBoard::activity()). No simulated scans. */
+export function ActivityPanel({ activity }: { activity: Activity[] }) {
+    const t = useT();
+    const { locale } = useLocale();
+    const label = useLabels();
+
+    return (
+        <section className={panel}>
+            <h2 className={panelTitle}>{t('opportunities.activity.title')}</h2>
+            <p className="text-mute mt-1 text-sm">{t('opportunities.activity.subtitle')}</p>
+            {activity.length === 0 ? (
+                <p className="text-mute mt-3 text-sm">{t('opportunities.activity.empty')}</p>
+            ) : (
+                <ul className="mt-2">
+                    {activity.map((a, i) => (
+                        <li key={i} className="border-line border-t py-2 text-sm first:border-t-0">
+                            {a.kind === 'added' ? (
+                                <>
+                                    <b>{a.club}</b>
+                                    <span className="text-mute">
+                                        {' · '}
+                                        {t('opportunities.activity.added', {
+                                            what: a.position ? label.position(a.position) : label.offerType(a.type),
+                                        })}
+                                    </span>
+                                </>
+                            ) : (
+                                <>
+                                    <b>{t('opportunities.activity.removed')}</b>
+                                    <span className="text-mute">
+                                        {' · '}
+                                        {t(`opportunities.activity.reason.${a.reason ?? 'moderated'}`)}
+                                    </span>
+                                </>
+                            )}
+                            {a.at && <small className="text-mute block">{relativeTime(a.at, locale)}</small>}
+                        </li>
+                    ))}
+                </ul>
+            )}
+        </section>
+    );
+}
+
+const STEPS = ['sent', 'seen', 'trial_offered', 'contract'] as const;
+
+/** The viewer's applications with the 4-step tracker (sent, seen by club, trial offered, contract). */
+export function ApplicationsPanel({ applications }: { applications: MyApplication[] }) {
+    const t = useT();
+    const label = useLabels();
+
+    return (
+        <section className={panel}>
+            <h2 className={panelTitle}>{t('opportunities.apps.title')}</h2>
+            {applications.length === 0 ? (
+                <p className="text-mute mt-2 text-sm">{t('opportunities.apps.empty')}</p>
+            ) : (
+                <ul className="mt-1">
+                    {applications.map((a) => (
+                        <li key={a.id} className="border-line border-t py-3 first:border-t-0">
+                            <a href={`#offer-${a.offer_id}`} className="hover:text-pitch-2 font-semibold">
+                                {[label.position(a.position), a.club].filter(Boolean).join(' · ')}
+                            </a>
+                            <ol className="mt-2 grid grid-cols-4 gap-1.5 text-[12px] sm:text-[13px]">
+                                {STEPS.map((step, i) => {
+                                    const done = i <= a.reached;
+                                    return (
+                                        <li key={step} className={cn(done ? 'font-semibold' : 'text-mute')}>
+                                            <span aria-hidden className={cn('mb-1 block h-1 rounded-full', done ? 'bg-pitch-2' : 'bg-line')} />
+                                            {t(`opportunities.apps.${step}`)}
+                                        </li>
+                                    );
+                                })}
+                            </ol>
+                            {a.declined && <p className="text-alert mt-1 text-sm font-semibold">{t('opportunities.apps.declined')}</p>}
+                        </li>
+                    ))}
+                </ul>
+            )}
+        </section>
+    );
+}
+
+/** Rule-based scam warning signs (packages/shared/src/offerChecker.ts). Runs in the browser; nothing is sent. */
+export function CheckerPanel() {
+    const t = useT();
+    const { locale } = useLocale();
+    const [text, setText] = useState('');
+    const [result, setResult] = useState<OfferCheckResult | null>(null);
+
+    const check = (e: FormEvent) => {
+        e.preventDefault();
+        setResult(text.trim() ? checkOffer(text) : null);
+    };
+    // The rules read French and English: other languages get the English example so it shows the signals.
+    const example = () => {
+        const sample = locale === 'fr' || locale === 'en' ? t('opportunities.checker.sample') : SAMPLE_EN;
+        setText(sample);
+        setResult(null);
+    };
+
+    const levelClass = {
+        low: 'bg-mint text-pitch',
+        medium: 'bg-sun/30 text-ink',
+        high: 'bg-alert/15 text-alert',
+    } as const;
+
+    return (
+        <section className={panel}>
+            <h2 className={panelTitle}>{t('opportunities.checker.title')}</h2>
+            <p className="text-mute mt-1 text-sm">{t('opportunities.checker.subtitle')}</p>
+            <form onSubmit={check} className="mt-3">
+                <label className="flex flex-col gap-1 text-sm font-semibold">
+                    {t('opportunities.checker.label')}
+                    <textarea
+                        value={text}
+                        onChange={(e) => {
+                            setText(e.target.value);
+                            setResult(null);
+                        }}
+                        rows={5}
+                        maxLength={5000}
+                        className="border-line bg-surface text-ink min-h-11 rounded-[10px] border px-3 py-2.5 font-mono text-sm font-normal"
+                    />
+                </label>
+                <div className="mt-2.5 flex flex-wrap gap-2">
+                    <button type="submit" className={cn(btnPitch, 'flex-1')}>
+                        {t('opportunities.checker.button')}
+                    </button>
+                    <button type="button" onClick={example} className={btnGhost}>
+                        {t('opportunities.checker.example')}
+                    </button>
+                </div>
+            </form>
+            {result && (
+                <div role="status" className={cn('mt-3 rounded-[10px] p-3', levelClass[result.level])}>
+                    <h3 className="text-[22px]">
+                        {t(`opportunities.checker.level.${result.level}`)} · {result.score}/100
+                    </h3>
+                    {result.flags.length === 0 ? (
+                        <p className="mt-1 text-sm">{t('opportunities.checker.none')}</p>
+                    ) : (
+                        <ul className="mt-1 list-disc ps-5 text-sm">
+                            {result.flags.map((f) => (
+                                <li key={f}>{t(`opportunities.checker.flags.${f}`)}</li>
+                            ))}
+                        </ul>
+                    )}
+                    {result.level === 'high' && <p className="mt-2 text-sm font-semibold">{t('opportunities.checker.high_advice')}</p>}
+                </div>
+            )}
+            <p className="text-mute mt-3 text-[13px]">{t('opportunities.checker.disclaimer')}</p>
+        </section>
+    );
+}
+
+const SAMPLE_EN =
+    'Hello, European club FC Atlantique invites you to a trial. Guaranteed contract and guaranteed visa. Send a 150,000 CFA application fee by Western Union by Friday, limited places. WhatsApp contact only.';
+
+/** Side card with the viewer's passport summary (OfferBoard::passportCard()). */
+export function PlayerCard({ passport, signedIn }: { passport: Passport | null; signedIn: boolean }) {
+    const t = useT();
+    const { percent } = useLocale();
+    const label = useLabels();
+
+    if (!signedIn) {
+        return (
+            <section className={panel}>
+                <p className="text-mute text-sm">{t('opportunities.card.guest')}</p>
+                <button type="button" onClick={() => openAuthDialog('signin')} className={cn(btnPitch, 'mt-3 w-full')}>
+                    {t('opportunities.card.sign_in')}
+                </button>
+            </section>
+        );
+    }
+    if (!passport) {
+        return (
+            <section className={panel}>
+                <p className="text-mute text-sm">{t('opportunities.card.no_passport')}</p>
+                <Link href={pagePath('passport')} className={cn(btnGhost, 'mt-3 w-full')}>
+                    {t('opportunities.card.create_passport')}
+                </Link>
+            </section>
+        );
+    }
+
+    const p = passport;
+    const minutes = p.video?.seconds ? Math.max(1, Math.round(p.video.seconds / 60)) : null;
+    const rows: [string, string | null][] = [
+        [t('opportunities.card.foot'), p.role === 'player' ? label.foot(p.foot) || null : null],
+        [t('opportunities.card.licence'), p.licence],
+        [t('opportunities.card.current_club'), p.current_club],
+        [
+            t('opportunities.card.video'),
+            p.video ? [p.video.title, minutes ? `${minutes} min` : null].filter(Boolean).join(' · ') : t('opportunities.card.no_video'),
+        ],
+        [t('opportunities.card.plan'), label.plan(p.plan) || null],
+    ];
+
+    return (
+        <section className={panel}>
+            <div className="grid grid-cols-[56px_minmax(0,1fr)] items-center gap-3">
+                <div aria-hidden className="bg-sun font-display grid size-14 place-items-center rounded-full text-2xl font-extrabold text-[#2b2000]">
+                    {initials(p.name)}
+                </div>
+                <div className="min-w-0">
+                    <h2 className="text-[24px] leading-tight">{p.name}</h2>
+                    <p className="text-mute flex flex-wrap gap-x-3 text-sm">
+                        {p.position && <span>{label.position(p.position)}</span>}
+                        {p.age !== null && (
+                            <span>
+                                {p.age} {t('opportunities.card.yrs')}
+                            </span>
+                        )}
+                        {p.country && <span>{label.country(p.country)}</span>}
+                    </p>
+                </div>
+            </div>
+            <dl className="mt-3 grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1.5 text-sm">
+                {rows
+                    .filter(([, v]) => v)
+                    .map(([k, v]) => (
+                        <div key={k} className="contents">
+                            <dt className="text-mute">{k}</dt>
+                            <dd className="font-semibold">{v}</dd>
+                        </div>
+                    ))}
+            </dl>
+            {p.completeness !== null && (
+                <>
+                    <div className="bg-line mt-4 h-2 overflow-hidden rounded-full" aria-hidden>
+                        <div className="bg-sun h-full rounded-full" style={{ width: `${p.completeness}%` }} />
+                    </div>
+                    <p className="text-mute mt-1.5 text-sm">
+                        {t('opportunities.card.complete', { percent: percent(p.completeness) })}
+                        {p.next_missing && ` · ${t('opportunities.card.next', { item: t(`passport_items.${p.next_missing}`) })}`}
+                    </p>
+                </>
+            )}
+            <Link href={pagePath('video_studio')} className={cn(btnGhost, 'mt-3 w-full')}>
+                {t('opportunities.card.add_media')}
+            </Link>
+        </section>
+    );
+}

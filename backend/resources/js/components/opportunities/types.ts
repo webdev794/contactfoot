@@ -1,0 +1,93 @@
+// Props of the Opportunities page (OpportunitiesController + App\Services\OfferBoard).
+
+export interface OfferCard {
+    id: number;
+    role: 'player' | 'coach';
+    position: string | null;
+    type: string;
+    country: string;
+    continent: string | null;
+    city: string | null;
+    level: string | null;
+    league: string | null;
+    age_min: number | null;
+    age_max: number | null;
+    requirement: string | null;
+    deadline: string | null;
+    is_new: boolean;
+    is_womens: boolean;
+    club: { name: string | null; crest: [string, string]; verified: boolean };
+    /** Match score 0-100 for players and coaches; null when not scored. */
+    match: number | null;
+    saved: boolean;
+    applied: boolean;
+    /** Why the viewer can't apply (CannotApply reason code), null when they can. */
+    apply_block: string | null;
+}
+
+export interface Filters {
+    role?: 'player' | 'coach';
+    position?: string;
+    type?: string;
+    continent?: string;
+    country?: string;
+    q?: string;
+    saved?: boolean;
+}
+
+export interface FilterOptions {
+    positions: { code: string; role: 'player' | 'coach' }[];
+    types: string[];
+    continents: string[];
+    countries: { code: string; continent: string | null }[];
+}
+
+export interface Viewer {
+    role: string;
+    candidate: boolean;
+    guardian_required: boolean;
+}
+
+export interface MyApplication {
+    id: number;
+    offer_id: number;
+    position: string | null;
+    role: string | null;
+    club: string | null;
+    status: string;
+    /** Furthest tracker step reached: 0 sent, 1 seen, 2 trial offered, 3 contract. */
+    reached: number;
+    declined: boolean;
+    sent_at: string | null;
+}
+
+export interface Passport {
+    role: 'player' | 'coach';
+    name: string;
+    position: string | null;
+    age: number | null;
+    country: string | null;
+    foot: string | null;
+    current_club: string | null;
+    licence: string | null;
+    video: { title: string | null; seconds: number | null } | null;
+    plan: string | null;
+    completeness: number | null;
+    next_missing: string | null;
+    is_minor: boolean;
+}
+
+export interface Video {
+    id: number;
+    title: string | null;
+    seconds: number | null;
+}
+
+export interface Activity {
+    kind: 'added' | 'removed';
+    club: string | null;
+    position: string | null;
+    type: string | null;
+    reason: 'reported' | 'moderated' | null;
+    at: string | null;
+}

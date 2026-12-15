@@ -2,7 +2,8 @@ import { openAuthDialog } from '@/components/site/account-menu';
 import { HeroStat, SiteHero } from '@/components/site/site-hero';
 import SiteLayout from '@/layouts/site-layout';
 import { useLocale, useT } from '@/lib/i18n';
-import { appUrl, firstName, initials, pagePath } from '@/lib/site';
+import { useLabels } from '@/lib/labels';
+import { appUrl, firstName, initials, pagePath, type PageId } from '@/lib/site';
 import { cn } from '@/lib/utils';
 import { Head, Link } from '@inertiajs/react';
 import { SERVICES } from '@shared/nav';
@@ -10,7 +11,8 @@ import { SERVICES } from '@shared/nav';
 interface Counter {
     key: string;
     value: number;
-    href: string;
+    page: PageId;
+    query?: Record<string, string | number>;
     percent?: boolean;
 }
 
@@ -22,14 +24,13 @@ interface RecommendedOffer {
     country: string;
     type: string;
     closes_at: string | null;
-    href: string;
 }
 
 interface NextStep {
     key: string;
     params?: Record<string, number>;
     percent?: number;
-    href: string;
+    page: PageId;
 }
 
 interface Props {
@@ -53,11 +54,18 @@ function StepText({ text }: { text: string }) {
     );
 }
 
+/** Base-aware link to a menu page, with optional query (?saved=1). */
+function pageHref(page: PageId, query?: Record<string, string | number>): string {
+    const qs = query ? new URLSearchParams(Object.entries(query).map(([k, v]) => [k, String(v)])).toString() : '';
+    return pagePath(page) + (qs ? `?${qs}` : '');
+}
+
 const btn = 'inline-flex min-h-11 items-center justify-center rounded-[10px] px-4 py-2.5 font-semibold';
 
 export default function Home({ stats, profile, isRecruiter, counters, recommended, nextSteps }: Props) {
     const t = useT();
     const { intl, number, percent } = useLocale();
+    const label = useLabels();
 
     const hero = (
         <SiteHero
@@ -105,8 +113,8 @@ export default function Home({ stats, profile, isRecruiter, counters, recommende
                                     {profile ? (
                                         <>
                                             <span>{t(`roles.${profile.role}`)}</span>
-                                            {profile.position && <span>{profile.position}</span>}
-                                            {profile.country && <span>{profile.country}</span>}
+                                            {profile.position && <span>{label.position(profile.position)}</span>}
+                                            {profile.country && <span>{label.country(profile.country)}</span>}
                                         </>
                                     ) : (
                                         <span>{t('home.poster_alt')}</span>
@@ -138,7 +146,7 @@ export default function Home({ stats, profile, isRecruiter, counters, recommende
                         {counters.map((c) => (
                             <Link
                                 key={c.key}
-                                href={c.href}
+                                href={pageHref(c.page, c.query)}
                                 className="border-line bg-surface hover:border-pitch-2 flex flex-col gap-0.5 rounded-[14px] border px-4 py-3.5"
                             >
                                 <b className="font-display text-pitch-2 dark:text-sun text-4xl leading-none">
@@ -171,17 +179,17 @@ export default function Home({ stats, profile, isRecruiter, counters, recommende
                         <ul>
                             {recommended.map((o) => (
                                 <li key={o.id} className="border-line border-t first:border-t-0">
-                                    <Link href={o.href} className="group flex items-center gap-3 py-2.5">
+                                    <Link href={`${pagePath('opportunities')}#offer-${o.id}`} className="group flex items-center gap-3 py-2.5">
                                         <span className="font-display text-pitch-2 dark:text-sun text-2xl font-extrabold whitespace-nowrap">
                                             {percent(o.match)}
                                         </span>
                                         <span>
                                             <b className="group-hover:text-pitch-2">
-                                                {o.position} · {o.club}
+                                                {label.position(o.position)} · {o.club}
                                             </b>
                                             <br />
                                             <span className="text-mute text-sm">
-                                                {[o.country, t(`offer_types.${o.type}`), closes(o.closes_at)].filter(Boolean).join(' · ')}
+                                                {[label.country(o.country), label.offerType(o.type), closes(o.closes_at)].filter(Boolean).join(' · ')}
                                             </span>
                                         </span>
                                     </Link>
@@ -205,7 +213,7 @@ export default function Home({ stats, profile, isRecruiter, counters, recommende
                                             <StepText text={t(s.key, s.params)} />
                                         </button>
                                     ) : (
-                                        <Link href={s.href} className={stepClass}>
+                                        <Link href={pagePath(s.page)} className={stepClass}>
                                             <StepText text={t(s.key, s.params) + (s.percent !== undefined ? ` (${percent(s.percent)})` : '')} />
                                         </Link>
                                     )}

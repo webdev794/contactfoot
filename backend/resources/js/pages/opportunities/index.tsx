@@ -1,0 +1,284 @@
+import { OfferCardItem, btnGhost } from '@/components/opportunities/offer-card';
+import { ApplyDialog, ReportDialog } from '@/components/opportunities/offer-dialogs';
+import { ActivityPanel, ApplicationsPanel, CheckerPanel, PlayerCard } from '@/components/opportunities/side-panels';
+import type { Activity, FilterOptions, Filters, MyApplication, OfferCard, Passport, Video, Viewer } from '@/components/opportunities/types';
+import { openAuthDialog } from '@/components/site/account-menu';
+import { HeroStat, SiteHero } from '@/components/site/site-hero';
+import SiteLayout from '@/layouts/site-layout';
+import { useLocale, useT } from '@/lib/i18n';
+import { useLabels } from '@/lib/labels';
+import { cn } from '@/lib/utils';
+import type { SharedData } from '@/types';
+import { Head, router, usePage } from '@inertiajs/react';
+import { FormEvent, useEffect, useMemo, useState } from 'react';
+
+interface Props {
+    stats: { open_offers: number; countries_covered: number; new_today: number };
+    filters: Filters;
+    options: FilterOptions;
+    offers: OfferCard[];
+    total: number;
+    shown: number;
+    perPage: number;
+    savedCount: number;
+    viewer: Viewer | null;
+    applications: MyApplication[];
+    passport: Passport | null;
+    videos: Video[];
+    activity: Activity[];
+}
+
+const control = 'min-h-11 rounded-[10px] border border-line bg-surface px-3 py-2 text-ink';
+const visitOptions = { preserveState: true, preserveScroll: true, replace: true } as const;
+
+export default function Opportunities(props: Props) {
+    const { stats, filters, options, offers, total, shown, perPage, savedCount, viewer, applications, passport, videos, activity } = props;
+    const t = useT();
+    const { number } = useLocale();
+    const label = useLabels();
+    const { auth } = usePage<SharedData>().props;
+    const user = auth.user;
+
+    const [q, setQ] = useState(filters.q ?? '');
+    const [applyTo, setApplyTo] = useState<OfferCard | null>(null);
+    const [reportOf, setReportOf] = useState<OfferCard | null>(null);
+    const [highlight, setHighlight] = useState<number | null>(null);
+
+    // Links from Home and "My applications" point to #offer-<id>: scroll to it once the list is rendered.
+    useEffect(() => {
+        const m = window.location.hash.match(/^#offer-(\d+)$/);
+        if (!m) return;
+        const el = document.getElementById(`offer-${m[1]}`);
+        if (el) {
+            el.scrollIntoView({ block: 'center' });
+            setHighlight(Number(m[1]));
+        }
+    }, []);
+
+    /** New filter set -> GET /opportunities?… (base-aware via route()). Changing a filter resets "show more". */
+    const visit = (next: Filters, extra: Record<string, string | number> = {}) => {
+        const query: Record<string, string | number> = {};
+        Object.entries(next).forEach(([k, v]) => {
+            if (v === undefined || v === '' || v === false || v === null) return;
+            query[k] = v === true ? 1 : (v as string);
+        });
+        router.get(route('opportunities'), { ...query, ...extra }, visitOptions);
+    };
+    const setFilter = (key: keyof Filters, value: string | boolean | undefined) => {
+        const next: Filters = { ...filters, [key]: value || undefined };
+        // Keep dependent filters consistent.
+        if (key === 'role' && next.position && !options.positions.some((p) => p.code === next.position && p.role === value)) delete next.position;
+        if (key === 'continent' && next.country && value && options.countries.find((c) => c.code === next.country)?.continent !== value)
+            delete next.country;
+        visit(next);
+    };
+
+    const positions = useMemo(
+        () => options.positions.filter((p) => !filters.role || p.role === filters.role).map((p) => ({ code: p.code, name: label.position(p.code) })),
+        [options.positions, filters.role, label],
+    );
+    const countries = useMemo(
+        () =>
+            options.countries
+                .filter((c) => !filters.continent || c.continent === filters.continent)
+                .map((c) => ({ code: c.code, name: label.country(c.code) }))
+                .sort((a, b) => a.name.localeCompare(b.name)),
+        [options.countries, filters.continent, label],
+    );
+    const hasFilters = Object.keys(filters).length > 0;
+
+    const submitSearch = (e: FormEvent) => {
+        e.preventDefault();
+        visit({ ...filters, q: q.trim() || undefined });
+    };
+
+    const onSave = (o: OfferCard) => {
+        if (!user) return openAuthDialog('signin');
+        const url = route(o.saved ? 'offers.unsave' : 'offers.save', o.id);
+        if (o.saved) router.delete(url, { preserveScroll: true, preserveState: true });
+        else router.post(url, {}, { preserveScroll: true, preserveState: true });
+    };
+    const onApply = (o: OfferCard) => (user ? setApplyTo(o) : openAuthDialog('signin'));
+    const onReport = (o: OfferCard) => (user ? setReportOf(o) : openAuthDialog('signin'));
+
+    const hero = (
+        <SiteHero
+            title={t('pages.opportunities.title')}
+            subtitle={t('pages.opportunities.subtitle')}
+            aside={
+                <div className="flex flex-nowrap gap-4 sm:flex-wrap sm:gap-[22px]">
+                    <HeroStat value={number(stats.open_offers)} label={t('home.stats.open_offers')} />
+                    <HeroStat value={number(stats.countries_covered)} label={t('home.stats.countries_covered')} />
+                    <HeroStat value={number(stats.new_today)} label={t('home.stats.new_today')} />
+                </div>
+            }
+        />
+    );
+
+    const roleTabs: { value: Filters['role']; key: string }[] = [
+        { value: undefined, key: 'opportunities.filter.all' },
+        { value: 'player', key: 'opportunities.filter.players' },
+        { value: 'coach', key: 'opportunities.filter.coaches' },
+    ];
+
+    return (
+        <SiteLayout hero={hero}>
+            <Head title={t('nav.opportunities')} />
+
+            <div className="grid items-start gap-[22px] min-[980px]:grid-cols-[minmax(0,1.9fr)_minmax(300px,1fr)]">
+                <div>
+                    {/* Filters */}
+                    <div className="flex flex-wrap gap-2.5">
+                        <div
+                            role="group"
+                            aria-label={t('opportunities.filter.all')}
+                            className="border-line bg-surface flex overflow-hidden rounded-[10px] border"
+                        >
+                            {roleTabs.map((tab) => {
+                                const active = filters.role === tab.value;
+                                return (
+                                    <button
+                                        key={tab.key}
+                                        type="button"
+                                        aria-pressed={active}
+                                        onClick={() => setFilter('role', tab.value)}
+                                        className={cn('min-h-11 px-4 font-semibold', active ? 'bg-pitch text-white' : 'hover:text-pitch-2')}
+                                    >
+                                        {t(tab.key)}
+                                    </button>
+                                );
+                            })}
+                        </div>
+                        <select
+                            aria-label={t('opportunities.filter.all_positions')}
+                            value={filters.position ?? ''}
+                            onChange={(e) => setFilter('position', e.target.value)}
+                            className={cn(control, 'min-w-[170px] flex-1')}
+                        >
+                            <option value="">{t('opportunities.filter.all_positions')}</option>
+                            {positions.map((p) => (
+                                <option key={p.code} value={p.code}>
+                                    {p.name}
+                                </option>
+                            ))}
+                        </select>
+                        <select
+                            aria-label={t('opportunities.filter.all_types')}
+                            value={filters.type ?? ''}
+                            onChange={(e) => setFilter('type', e.target.value)}
+                            className={cn(control, 'min-w-[130px] flex-1')}
+                        >
+                            <option value="">{t('opportunities.filter.all_types')}</option>
+                            {options.types.map((type) => (
+                                <option key={type} value={type}>
+                                    {label.offerType(type)}
+                                </option>
+                            ))}
+                        </select>
+                        <select
+                            aria-label={t('opportunities.filter.all_continents')}
+                            value={filters.continent ?? ''}
+                            onChange={(e) => setFilter('continent', e.target.value)}
+                            className={cn(control, 'min-w-[150px] flex-1')}
+                        >
+                            <option value="">{t('opportunities.filter.all_continents')}</option>
+                            {options.continents.map((c) => (
+                                <option key={c} value={c}>
+                                    {label.continent(c)}
+                                </option>
+                            ))}
+                        </select>
+                    </div>
+                    <div className="mt-2.5 flex flex-wrap gap-2.5">
+                        <select
+                            aria-label={t('opportunities.filter.all_countries')}
+                            value={filters.country ?? ''}
+                            onChange={(e) => setFilter('country', e.target.value)}
+                            className={cn(control, 'min-w-[150px]')}
+                        >
+                            <option value="">{t('opportunities.filter.all_countries')}</option>
+                            {countries.map((c) => (
+                                <option key={c.code} value={c.code}>
+                                    {c.name}
+                                </option>
+                            ))}
+                        </select>
+                        <form onSubmit={submitSearch} role="search" className="flex min-w-[220px] flex-1 gap-2">
+                            <input
+                                type="search"
+                                value={q}
+                                onChange={(e) => setQ(e.target.value)}
+                                maxLength={80}
+                                placeholder={t('opportunities.filter.search')}
+                                aria-label={t('opportunities.filter.search')}
+                                className={cn(control, 'min-w-0 flex-1')}
+                            />
+                            <button type="submit" className={btnGhost}>
+                                {t('opportunities.filter.search_button')}
+                            </button>
+                        </form>
+                        <button
+                            type="button"
+                            aria-pressed={!!filters.saved}
+                            onClick={() => (user ? setFilter('saved', !filters.saved) : openAuthDialog('signin'))}
+                            className={cn(btnGhost, filters.saved && 'bg-sun border-sun text-[#2b2000]')}
+                        >
+                            ★ {t('opportunities.filter.saved')} ({number(savedCount)})
+                        </button>
+                    </div>
+
+                    {/* Offers */}
+                    <p className="text-mute mt-4 mb-2 flex flex-wrap items-center justify-between gap-2 text-sm" aria-live="polite">
+                        <span>{t('opportunities.count', { shown: number(offers.length), total: number(total) })}</span>
+                        {hasFilters && (
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    setQ('');
+                                    visit({});
+                                }}
+                                className="hover:text-pitch-2 min-h-11 font-semibold underline"
+                            >
+                                {t('opportunities.filter.clear')}
+                            </button>
+                        )}
+                    </p>
+                    {offers.length === 0 ? (
+                        <div className="border-line text-mute rounded-xl border border-dashed p-[30px] text-center">{t('opportunities.empty')}</div>
+                    ) : (
+                        <div className="flex flex-col gap-3">
+                            {offers.map((o) => (
+                                <OfferCardItem
+                                    key={o.id}
+                                    offer={o}
+                                    highlighted={highlight === o.id}
+                                    onSave={onSave}
+                                    onApply={onApply}
+                                    onReport={onReport}
+                                />
+                            ))}
+                        </div>
+                    )}
+                    {total > offers.length && (
+                        <div className="mt-4 text-center">
+                            <button type="button" onClick={() => visit(filters, { shown: shown + perPage })} className={btnGhost}>
+                                {t('opportunities.show_more')}
+                            </button>
+                        </div>
+                    )}
+                </div>
+
+                {/* Side panels */}
+                <aside className="flex flex-col gap-[22px]">
+                    <ActivityPanel activity={activity} />
+                    {user && viewer?.candidate && <ApplicationsPanel applications={applications} />}
+                    <CheckerPanel />
+                    {(!user || viewer?.candidate) && <PlayerCard passport={passport} signedIn={!!user} />}
+                </aside>
+            </div>
+
+            <ApplyDialog offer={applyTo} name={passport?.name ?? user?.name ?? ''} videos={videos} onClose={() => setApplyTo(null)} />
+            <ReportDialog offer={reportOf} onClose={() => setReportOf(null)} />
+        </SiteLayout>
+    );
+}

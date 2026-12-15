@@ -36,8 +36,9 @@ Testing is tracked in `test.md`, not here.
 - [x] Footer and floating "AI assistant" button (placeholder until Phase 4) (2026-12-14)
 - [x] "Coming soon" page for every menu link whose page isn't built yet (2026-12-14)
 - [x] Home page layout: hero + stats, greeting card, counters, recommended offers, next steps, all services grid (2026-12-14)
-- [ ] Home page: real numbers and recommended offers (after data model)
-- [ ] Opportunities page (`opportunities.png`, Apply popup `apply_popup.png`): offers list, filters, match score, save, apply, My applications, player card side panel; AI scouting agent and AI offer checker panels (Phase 4 placeholders)
+- [x] Home page: real numbers and recommended offers; translated position/country on the greeting card (2026-12-15)
+- [x] Opportunities page (`opportunities.png`, Apply popup `apply_popup.png`): offers list, filters, match score, save, apply, report, My applications, player card side panel; board-activity panel (real recent offers) and rule-based offer checker (`packages/shared/src/offerChecker.ts`) instead of fake AI (2026-12-15)
+- [ ] Offer checker: rules only read French and English; add warning-sign words for es, pt, de, ru, zh, ar
 - [x] Sign-in / create-account popup (email, role) and account popup (copy my data, erase my data, sign out) (2026-12-14)
 - [x] Account types like the demo: Academy, Agent, Scout, Photographer, Sponsor — data, rules, test logins (2026-12-14)
 - [x] Sign-up dialog: offer all 8 account types with translated labels (2026-12-14)
@@ -75,7 +76,7 @@ Target: https://testcaresortwork.co.in/ContactFoot/ (LiteSpeed shared hosting, s
 - [x] First-deploy kit for the test server: `deploy/env.testserver.example`, `deploy/make-first-deploy-db.ps1`, protected `/_deploy` page (migrations without SSH), steps in README (2026-12-14)
 - [x] First full tar for the test server built and tested under Apache at /ContactFoot/ (2026-12-14)
 - [x] Upload the first tar to the test server and check it there (2026-12-14)
-- [ ] Opportunities: switch the temporary "Coming soon" route in `routes/web.php` back to `OpportunitiesController` when the page is finished
+- [x] Opportunities: switch the temporary "Coming soon" route in `routes/web.php` back to `OpportunitiesController` (2026-12-15)
 - [ ] Access to our test server (FTP or cPanel; SSH if available) — from the owner
 - [ ] First upload, create database file, run migrations, smoke test on the test URL
 

@@ -1,0 +1,348 @@
+{
+    "// note": "Opportunities page (offers board, Apply popup, My applications, player card, offer checker, board activity) + code labels (positions, levels, continents, feet, plans) + Home keys added with real data. Manual texts: review by native speakers.",
+
+    "pages.opportunities.subtitle": {
+        "manual": { "fr": "Essais, contrats et places en académie proposés par des clubs vérifiés, classés selon votre profil.", "en": "Trials, contracts and academy places from verified clubs, ranked by how well they fit your profile.", "es": "Pruebas, contratos y plazas en academias de clubes verificados, ordenados según tu perfil.", "pt": "Testes, contratos e vagas em academias de clubes verificados, ordenados de acordo com o seu perfil.", "de": "Probetrainings, Verträge und Akademieplätze von verifizierten Vereinen, nach Ihrem Profil sortiert.", "ru": "Просмотры, контракты и места в академиях от проверенных клубов, отсортированные по вашему профилю.", "zh": "来自认证俱乐部的试训、合同和青训名额，按与您资料的匹配度排序。", "ar": "تجارب وعقود وأماكن في الأكاديميات من أندية موثّقة، مرتبة حسب ملاءمتها لملفك." }
+    },
+
+    "positions.goalkeeper": "Goalkeeper",
+    "positions.centre_back": "Centre-back",
+    "positions.right_back": "Right-back",
+    "positions.left_back": "Left-back",
+    "positions.defensive_midfielder": "Defensive midfielder",
+    "positions.central_midfielder": {
+        "manual": { "fr": "Milieu central", "en": "Central midfielder", "es": "Centrocampista central", "pt": "Médio centro", "de": "Zentraler Mittelfeldspieler", "ru": "Центральный полузащитник", "zh": "中场核心", "ar": "لاعب وسط مركزي" }
+    },
+    "positions.midfielder": "Midfielder",
+    "positions.attacking_midfielder": "Attacking midfielder",
+    "positions.winger": "Winger",
+    "positions.striker": "Striker",
+    "positions.head_coach": {
+        "manual": { "fr": "Entraîneur principal", "en": "Head coach", "es": "Entrenador principal", "pt": "Treinador principal", "de": "Cheftrainer", "ru": "Главный тренер", "zh": "主教练", "ar": "المدرب الرئيسي" }
+    },
+    "positions.assistant_coach": "Assistant coach",
+    "positions.youth_coach": {
+        "manual": { "fr": "Entraîneur des jeunes", "en": "Youth coach", "es": "Entrenador de juveniles", "pt": "Treinador de formação", "de": "Jugendtrainer", "ru": "Детский тренер", "zh": "青训教练", "ar": "مدرب الفئات السنية" }
+    },
+    "positions.goalkeeping_coach": "Goalkeeping coach",
+    "positions.fitness_coach": "Fitness coach",
+    "positions.video_analyst": {
+        "manual": { "fr": "Analyste vidéo", "en": "Video analyst", "es": "Analista de vídeo", "pt": "Analista de vídeo", "de": "Videoanalyst", "ru": "Видеоаналитик", "zh": "视频分析师", "ar": "محلل فيديو" }
+    },
+
+    "continents.africa": "Africa",
+    "continents.europe": "Europe",
+    "continents.middle_east": "Middle East",
+    "continents.asia": "Asia",
+    "continents.north_america": "North America",
+    "continents.south_america": "South America",
+    "continents.oceania": "Oceania",
+
+    "offer_levels.first_tier": {
+        "manual": { "fr": "Première division", "en": "First division", "es": "Primera división", "pt": "Primeira divisão", "de": "Erste Liga", "ru": "Высший дивизион", "zh": "顶级联赛", "ar": "الدرجة الأولى" }
+    },
+    "offer_levels.second_tier": {
+        "manual": { "fr": "Deuxième division", "en": "Second division", "es": "Segunda división", "pt": "Segunda divisão", "de": "Zweite Liga", "ru": "Второй дивизион", "zh": "第二级联赛", "ar": "الدرجة الثانية" }
+    },
+    "offer_levels.third_tier": {
+        "manual": { "fr": "Troisième division", "en": "Third division", "es": "Tercera división", "pt": "Terceira divisão", "de": "Dritte Liga", "ru": "Третий дивизион", "zh": "第三级联赛", "ar": "الدرجة الثالثة" }
+    },
+    "offer_levels.fourth_tier": {
+        "manual": { "fr": "Quatrième division", "en": "Fourth division", "es": "Cuarta división", "pt": "Quarta divisão", "de": "Vierte Liga", "ru": "Четвёртый дивизион", "zh": "第四级联赛", "ar": "الدرجة الرابعة" }
+    },
+    "offer_levels.amateur": {
+        "manual": { "fr": "Amateur", "en": "Amateur", "es": "Aficionado", "pt": "Amador", "de": "Amateur", "ru": "Любительский", "zh": "业余", "ar": "هواة" }
+    },
+    "offer_levels.academy": "Academy",
+
+    "strong_foot.left": "Left",
+    "strong_foot.right": "Right",
+    "strong_foot.both": {
+        "manual": { "fr": "Les deux", "en": "Both", "es": "Ambos", "pt": "Ambos", "de": "Beide", "ru": "Обе", "zh": "双脚", "ar": "كلتاهما" }
+    },
+
+    "plans.free": "Free",
+    "plans.player_pro": "Player Pro",
+    "plans.coach_pro": "Coach Pro",
+
+    "opportunities.filter.all": "All",
+    "opportunities.filter.players": "Players",
+    "opportunities.filter.coaches": "Coaches",
+    "opportunities.filter.all_positions": "All positions",
+    "opportunities.filter.all_types": "All types",
+    "opportunities.filter.all_continents": "All continents",
+    "opportunities.filter.all_countries": "All countries",
+    "opportunities.filter.search": "Country, club, keyword…",
+    "opportunities.filter.search_button": "Search",
+    "opportunities.filter.saved": "Saved",
+    "opportunities.filter.clear": {
+        "manual": { "fr": "Effacer les filtres", "en": "Clear filters", "es": "Borrar filtros", "pt": "Limpar filtros", "de": "Filter zurücksetzen", "ru": "Сбросить фильтры", "zh": "清除筛选", "ar": "مسح عوامل التصفية" }
+    },
+    "opportunities.empty": {
+        "manual": { "fr": "Aucune offre ne correspond à ces filtres.", "en": "No offers match these filters.", "es": "Ninguna oferta coincide con estos filtros.", "pt": "Nenhuma oferta corresponde a estes filtros.", "de": "Keine Angebote passen zu diesen Filtern.", "ru": "Нет предложений по этим фильтрам.", "zh": "没有符合这些筛选条件的机会。", "ar": "لا توجد عروض تطابق عوامل التصفية هذه." }
+    },
+    "opportunities.show_more": {
+        "manual": { "fr": "Voir plus d'offres", "en": "Show more offers", "es": "Ver más ofertas", "pt": "Ver mais ofertas", "de": "Weitere Angebote anzeigen", "ru": "Показать ещё", "zh": "查看更多机会", "ar": "عرض المزيد من العروض" }
+    },
+    "opportunities.count": {
+        "manual": { "fr": "{shown} sur {total} offres", "en": "{shown} of {total} offers", "es": "{shown} de {total} ofertas", "pt": "{shown} de {total} ofertas", "de": "{shown} von {total} Angeboten", "ru": "{shown} из {total} предложений", "zh": "共 {total} 个机会，显示 {shown} 个", "ar": "{shown} من {total} عرضًا" }
+    },
+
+    "opportunities.match": "match",
+    "opportunities.apply": "Apply",
+    "opportunities.applied": "Application sent",
+    "opportunities.closes": "Closes",
+    "opportunities.ages": {
+        "manual": { "fr": "{min}–{max} ans", "en": "Ages {min}–{max}", "es": "{min}–{max} años", "pt": "{min}–{max} anos", "de": "{min}–{max} Jahre", "ru": "{min}–{max} лет", "zh": "{min}–{max} 岁", "ar": "{min}–{max} سنة" }
+    },
+    "opportunities.ages_from": {
+        "manual": { "fr": "Dès {min} ans", "en": "Ages {min}+", "es": "Desde {min} años", "pt": "A partir de {min} anos", "de": "Ab {min} Jahren", "ru": "От {min} лет", "zh": "{min} 岁以上", "ar": "من {min} سنة" }
+    },
+    "opportunities.ages_to": {
+        "manual": { "fr": "Jusqu'à {max} ans", "en": "Up to age {max}", "es": "Hasta {max} años", "pt": "Até {max} anos", "de": "Bis {max} Jahre", "ru": "До {max} лет", "zh": "{max} 岁以下", "ar": "حتى {max} سنة" }
+    },
+    "opportunities.tag.new": "New",
+    "opportunities.tag.verified": "Verified club",
+    "opportunities.tag.guardian": "Guardian required",
+    "opportunities.tag.womens": "Women's football",
+    "opportunities.save": {
+        "manual": { "fr": "Enregistrer cette offre", "en": "Save this offer", "es": "Guardar esta oferta", "pt": "Guardar esta oferta", "de": "Angebot merken", "ru": "Сохранить предложение", "zh": "收藏此机会", "ar": "حفظ هذا العرض" }
+    },
+    "opportunities.unsave": {
+        "manual": { "fr": "Retirer des offres enregistrées", "en": "Remove from saved offers", "es": "Quitar de guardadas", "pt": "Remover das guardadas", "de": "Aus gemerkten Angeboten entfernen", "ru": "Убрать из сохранённых", "zh": "取消收藏", "ar": "إزالة من العروض المحفوظة" }
+    },
+
+    "opportunities.block.title": {
+        "manual": { "fr": "Vous ne pouvez pas encore postuler", "en": "You can't apply yet", "es": "Aún no puedes postularte", "pt": "Ainda não pode candidatar-se", "de": "Sie können sich noch nicht bewerben", "ru": "Вы пока не можете откликнуться", "zh": "您暂时无法申请", "ar": "لا يمكنك التقدّم بعد" }
+    },
+    "opportunities.block.suspended": {
+        "manual": { "fr": "Votre compte est suspendu. Contactez l'équipe Contactfoot.", "en": "Your account is suspended. Please contact the Contactfoot team.", "es": "Tu cuenta está suspendida. Contacta con el equipo de Contactfoot.", "pt": "A sua conta está suspensa. Contacte a equipa Contactfoot.", "de": "Ihr Konto ist gesperrt. Bitte kontaktieren Sie das Contactfoot-Team.", "ru": "Ваш аккаунт заблокирован. Свяжитесь с командой Contactfoot.", "zh": "您的账户已被暂停，请联系 Contactfoot 团队。", "ar": "حسابك موقوف. يرجى التواصل مع فريق Contactfoot." }
+    },
+    "opportunities.block.wrong_role": {
+        "manual": { "fr": "Cette offre est destinée à un autre type de compte.", "en": "This offer is for another type of account.", "es": "Esta oferta es para otro tipo de cuenta.", "pt": "Esta oferta destina-se a outro tipo de conta.", "de": "Dieses Angebot richtet sich an eine andere Kontoart.", "ru": "Это предложение для другого типа аккаунта.", "zh": "此机会面向其他类型的账户。", "ar": "هذا العرض مخصص لنوع آخر من الحسابات." }
+    },
+    "opportunities.block.offer_closed": {
+        "manual": { "fr": "Cette offre n'accepte plus de candidatures.", "en": "This offer no longer accepts applications.", "es": "Esta oferta ya no acepta candidaturas.", "pt": "Esta oferta já não aceita candidaturas.", "de": "Dieses Angebot nimmt keine Bewerbungen mehr an.", "ru": "Приём откликов на это предложение закрыт.", "zh": "此机会已停止接受申请。", "ar": "لم يعد هذا العرض يقبل الطلبات." }
+    },
+    "opportunities.block.already_applied": {
+        "manual": { "fr": "Vous avez déjà postulé à cette offre.", "en": "You have already applied to this offer.", "es": "Ya te has postulado a esta oferta.", "pt": "Já se candidatou a esta oferta.", "de": "Sie haben sich bereits auf dieses Angebot beworben.", "ru": "Вы уже откликнулись на это предложение.", "zh": "您已申请过此机会。", "ar": "لقد تقدّمت بالفعل لهذا العرض." }
+    },
+    "opportunities.block.date_of_birth_required": {
+        "manual": { "fr": "Ajoutez votre date de naissance dans votre passeport avant de postuler.", "en": "Add your date of birth to your passport before applying.", "es": "Añade tu fecha de nacimiento en tu pasaporte antes de postularte.", "pt": "Adicione a sua data de nascimento ao passaporte antes de se candidatar.", "de": "Tragen Sie vor der Bewerbung Ihr Geburtsdatum in Ihren Pass ein.", "ru": "Перед откликом укажите дату рождения в паспорте.", "zh": "申请前请在护照中填写出生日期。", "ar": "أضف تاريخ ميلادك إلى جوازك قبل التقدّم." }
+    },
+    "opportunities.block.guardian_required": {
+        "manual": { "fr": "Les moins de 18 ans postulent avec un parent ou tuteur lié à leur compte.", "en": "Players under 18 apply with a parent or guardian linked to their account.", "es": "Los menores de 18 años se postulan con un padre, madre o tutor vinculado a su cuenta.", "pt": "Os menores de 18 anos candidatam-se com um pai, mãe ou tutor ligado à conta.", "de": "Spieler unter 18 bewerben sich mit einem Elternteil oder Vormund, der mit ihrem Konto verknüpft ist.", "ru": "Игроки до 18 лет откликаются вместе с родителем или опекуном, привязанным к аккаунту.", "zh": "未满 18 岁的球员需在关联的父母或监护人账户下申请。", "ar": "يتقدّم اللاعبون دون 18 سنة عبر وليّ أمر مرتبط بحسابهم." }
+    },
+    "opportunities.block.media_not_owned": {
+        "manual": { "fr": "Cette vidéo ne peut pas être jointe.", "en": "This video can't be attached.", "es": "Este vídeo no se puede adjuntar.", "pt": "Este vídeo não pode ser anexado.", "de": "Dieses Video kann nicht angehängt werden.", "ru": "Это видео нельзя прикрепить.", "zh": "无法附加此视频。", "ar": "لا يمكن إرفاق هذا الفيديو." }
+    },
+    "opportunities.block.invalid_application": {
+        "manual": { "fr": "La candidature n'a pas pu être envoyée. Réessayez.", "en": "The application could not be sent. Please try again.", "es": "No se pudo enviar la candidatura. Inténtalo de nuevo.", "pt": "Não foi possível enviar a candidatura. Tente novamente.", "de": "Die Bewerbung konnte nicht gesendet werden. Bitte erneut versuchen.", "ru": "Не удалось отправить отклик. Попробуйте ещё раз.", "zh": "申请发送失败，请重试。", "ar": "تعذّر إرسال الطلب. حاول مرة أخرى." }
+    },
+    "opportunities.block.go_passport": {
+        "manual": { "fr": "Ouvrir mon passeport", "en": "Open my passport", "es": "Abrir mi pasaporte", "pt": "Abrir o meu passaporte", "de": "Meinen Pass öffnen", "ru": "Открыть мой паспорт", "zh": "打开我的护照", "ar": "فتح جوازي" }
+    },
+
+    "opportunities.apply_dialog.title": "Apply",
+    "opportunities.apply_dialog.message": "Message to the club",
+    "opportunities.apply_dialog.message_default": {
+        "manual": { "fr": "Bonjour, je suis {name}. Mon passeport Contactfoot est joint à cette candidature. Je suis disponible pour un essai.", "en": "Hello, I'm {name}. My Contactfoot passport is attached to this application. I'm available for a trial.", "es": "Hola, soy {name}. Mi pasaporte Contactfoot va adjunto a esta candidatura. Estoy disponible para una prueba.", "pt": "Olá, sou {name}. O meu passaporte Contactfoot está anexado a esta candidatura. Estou disponível para um teste.", "de": "Hallo, ich bin {name}. Mein Contactfoot-Pass ist dieser Bewerbung beigefügt. Ich stehe für ein Probetraining zur Verfügung.", "ru": "Здравствуйте, я {name}. Мой паспорт Contactfoot прикреплён к отклику. Я готов(а) к просмотру.", "zh": "您好，我是 {name}。我的 Contactfoot 护照已附在申请中，可以参加试训。", "ar": "مرحبًا، أنا {name}. جوازي على Contactfoot مرفق بهذا الطلب. أنا متاح للتجربة." }
+    },
+    "opportunities.apply_dialog.attach_video": {
+        "manual": { "fr": "Joindre ma vidéo : {title}", "en": "Attach my video: {title}", "es": "Adjuntar mi vídeo: {title}", "pt": "Anexar o meu vídeo: {title}", "de": "Mein Video anhängen: {title}", "ru": "Прикрепить моё видео: {title}", "zh": "附上我的视频：{title}", "ar": "إرفاق الفيديو الخاص بي: {title}" }
+    },
+    "opportunities.apply_dialog.free_note": {
+        "manual": { "fr": "Postuler est gratuit. Un club vérifié ne demande jamais d'argent.", "en": "Applying is free. A verified club never asks for money.", "es": "Postularse es gratis. Un club verificado nunca pide dinero.", "pt": "Candidatar-se é gratuito. Um clube verificado nunca pede dinheiro.", "de": "Die Bewerbung ist kostenlos. Ein verifizierter Verein verlangt nie Geld.", "ru": "Отклик бесплатный. Проверенный клуб никогда не просит денег.", "zh": "申请免费。认证俱乐部绝不会向您收费。", "ar": "التقدّم مجاني. النادي الموثّق لا يطلب المال أبدًا." }
+    },
+    "opportunities.apply_dialog.cancel": "Cancel",
+    "opportunities.apply_dialog.send": "Send application",
+    "opportunities.close": "Close",
+
+    "opportunities.report.button": "Report",
+    "opportunities.report.title": {
+        "manual": { "fr": "Signaler cette offre", "en": "Report this offer", "es": "Denunciar esta oferta", "pt": "Denunciar esta oferta", "de": "Dieses Angebot melden", "ru": "Пожаловаться на предложение", "zh": "举报此机会", "ar": "الإبلاغ عن هذا العرض" }
+    },
+    "opportunities.report.reason": {
+        "manual": { "fr": "Motif", "en": "Reason", "es": "Motivo", "pt": "Motivo", "de": "Grund", "ru": "Причина", "zh": "原因", "ar": "السبب" }
+    },
+    "opportunities.report.details": {
+        "manual": { "fr": "Détails (facultatif)", "en": "Details (optional)", "es": "Detalles (opcional)", "pt": "Detalhes (opcional)", "de": "Details (optional)", "ru": "Подробности (необязательно)", "zh": "详情（可选）", "ar": "التفاصيل (اختياري)" }
+    },
+    "opportunities.report.anonymous": {
+        "manual": { "fr": "Signaler anonymement", "en": "Report anonymously", "es": "Denunciar de forma anónima", "pt": "Denunciar anonimamente", "de": "Anonym melden", "ru": "Пожаловаться анонимно", "zh": "匿名举报", "ar": "الإبلاغ دون الكشف عن الهوية" }
+    },
+    "opportunities.report.send": "Send",
+    "opportunities.report.thanks": {
+        "manual": { "fr": "Merci. Notre équipe va vérifier cette offre.", "en": "Thank you. Our team will check this offer.", "es": "Gracias. Nuestro equipo revisará esta oferta.", "pt": "Obrigado. A nossa equipa vai verificar esta oferta.", "de": "Danke. Unser Team prüft dieses Angebot.", "ru": "Спасибо. Наша команда проверит это предложение.", "zh": "谢谢。我们的团队将核查此机会。", "ar": "شكرًا. سيتحقق فريقنا من هذا العرض." }
+    },
+    "opportunities.report.rate_limited": {
+        "manual": { "fr": "Trop de signalements. Réessayez plus tard.", "en": "Too many reports. Please try again later.", "es": "Demasiadas denuncias. Inténtalo más tarde.", "pt": "Demasiadas denúncias. Tente mais tarde.", "de": "Zu viele Meldungen. Bitte später erneut versuchen.", "ru": "Слишком много жалоб. Попробуйте позже.", "zh": "举报过于频繁，请稍后再试。", "ar": "عدد كبير جدًا من البلاغات. حاول لاحقًا." }
+    },
+    "opportunities.report.not_available": {
+        "manual": { "fr": "Cette offre n'est plus disponible.", "en": "This offer is no longer available.", "es": "Esta oferta ya no está disponible.", "pt": "Esta oferta já não está disponível.", "de": "Dieses Angebot ist nicht mehr verfügbar.", "ru": "Это предложение больше недоступно.", "zh": "此机会已不可用。", "ar": "لم يعد هذا العرض متاحًا." }
+    },
+    "report_types.asks_for_money": "Scam or request for money",
+    "report_types.fake_club": "Fake agent or fake club",
+    "report_types.fake_profile": {
+        "manual": { "fr": "Faux profil", "en": "Fake profile", "es": "Perfil falso", "pt": "Perfil falso", "de": "Gefälschtes Profil", "ru": "Фальшивый профиль", "zh": "虚假资料", "ar": "ملف مزيف" }
+    },
+    "report_types.inappropriate_content": "Inappropriate behaviour",
+    "report_types.harassment": {
+        "manual": { "fr": "Harcèlement", "en": "Harassment", "es": "Acoso", "pt": "Assédio", "de": "Belästigung", "ru": "Преследование", "zh": "骚扰", "ar": "تحرّش" }
+    },
+    "report_types.minor_safety": "Minor at risk",
+    "report_types.spam": {
+        "manual": { "fr": "Spam", "en": "Spam", "es": "Spam", "pt": "Spam", "de": "Spam", "ru": "Спам", "zh": "垃圾信息", "ar": "رسائل مزعجة" }
+    },
+    "report_types.other": "Other",
+
+    "opportunities.activity.title": {
+        "manual": { "fr": "Dernières nouvelles des offres", "en": "Latest on the board", "es": "Lo último en ofertas", "pt": "Novidades das ofertas", "de": "Neues bei den Angeboten", "ru": "Новое на доске предложений", "zh": "机会动态", "ar": "آخر مستجدات العروض" }
+    },
+    "opportunities.activity.subtitle": {
+        "manual": { "fr": "Offres publiées récemment par des clubs vérifiés et offres retirées après un contrôle.", "en": "Offers recently published by verified clubs, and offers removed after a check.", "es": "Ofertas publicadas recientemente por clubes verificados y ofertas retiradas tras una revisión.", "pt": "Ofertas publicadas recentemente por clubes verificados e ofertas retiradas após verificação.", "de": "Kürzlich von verifizierten Vereinen veröffentlichte Angebote und nach einer Prüfung entfernte Angebote.", "ru": "Недавно опубликованные проверенными клубами предложения и предложения, удалённые после проверки.", "zh": "认证俱乐部最近发布的机会，以及审核后被移除的机会。", "ar": "عروض نشرتها أندية موثّقة مؤخرًا، وعروض أُزيلت بعد التحقق." }
+    },
+    "opportunities.activity.added": {
+        "manual": { "fr": "{what} : offre ajoutée", "en": "{what} offer added", "es": "oferta añadida: {what}", "pt": "oferta adicionada: {what}", "de": "Angebot hinzugefügt: {what}", "ru": "добавлено предложение: {what}", "zh": "新增机会：{what}", "ar": "أُضيف عرض: {what}" }
+    },
+    "opportunities.activity.removed": "Offer removed",
+    "opportunities.activity.reason.reported": {
+        "manual": { "fr": "signalée par des utilisateurs", "en": "reported by users", "es": "denunciada por usuarios", "pt": "denunciada por utilizadores", "de": "von Nutzern gemeldet", "ru": "по жалобам пользователей", "zh": "被用户举报", "ar": "أبلغ عنه المستخدمون" }
+    },
+    "opportunities.activity.reason.moderated": {
+        "manual": { "fr": "retirée par la modération", "en": "removed by moderators", "es": "retirada por la moderación", "pt": "retirada pela moderação", "de": "von der Moderation entfernt", "ru": "удалено модераторами", "zh": "被管理员移除", "ar": "أزاله المشرفون" }
+    },
+    "opportunities.activity.empty": {
+        "manual": { "fr": "Pas encore d'activité.", "en": "No activity yet.", "es": "Aún no hay actividad.", "pt": "Ainda sem atividade.", "de": "Noch keine Aktivität.", "ru": "Пока нет активности.", "zh": "暂无动态。", "ar": "لا يوجد نشاط بعد." }
+    },
+
+    "opportunities.apps.title": "My applications",
+    "opportunities.apps.sent": "Sent",
+    "opportunities.apps.seen": "Seen by club",
+    "opportunities.apps.trial_offered": "Trial offered",
+    "opportunities.apps.contract": "Contract",
+    "opportunities.apps.declined": "Declined",
+    "opportunities.apps.empty": {
+        "manual": { "fr": "Aucune candidature pour l'instant.", "en": "No applications yet.", "es": "Aún no tienes candidaturas.", "pt": "Ainda não tem candidaturas.", "de": "Noch keine Bewerbungen.", "ru": "Откликов пока нет.", "zh": "暂无申请。", "ar": "لا توجد طلبات بعد." }
+    },
+
+    "opportunities.checker.title": {
+        "manual": { "fr": "Vérificateur d'offres", "en": "Offer checker", "es": "Verificador de ofertas", "pt": "Verificador de ofertas", "de": "Angebots-Check", "ru": "Проверка предложений", "zh": "机会核查", "ar": "مدقق العروض" }
+    },
+    "opportunities.checker.subtitle": {
+        "manual": { "fr": "Collez une offre reçue par message ou sur les réseaux sociaux : nous cherchons les signes d'arnaque connus.", "en": "Paste an offer you received by message or on social media: we look for known signs of a scam.", "es": "Pega una oferta que recibiste por mensaje o en redes sociales: buscamos señales de estafa conocidas.", "pt": "Cole uma oferta recebida por mensagem ou nas redes sociais: procuramos sinais de burla conhecidos.", "de": "Fügen Sie ein Angebot ein, das Sie per Nachricht oder in sozialen Medien erhalten haben: Wir suchen nach bekannten Betrugsmerkmalen.", "ru": "Вставьте предложение из сообщения или соцсетей: мы ищем известные признаки мошенничества.", "zh": "粘贴您通过消息或社交媒体收到的机会：我们会查找已知的诈骗迹象。", "ar": "الصق عرضًا وصلك برسالة أو على وسائل التواصل: نبحث عن علامات الاحتيال المعروفة." }
+    },
+    "opportunities.checker.disclaimer": {
+        "manual": { "fr": "Contrôle automatique selon des règles fixes, pas une garantie. Le texte n'est pas envoyé.", "en": "Automatic check against fixed rules, not a guarantee. The text is not sent anywhere.", "es": "Revisión automática con reglas fijas, no es una garantía. El texto no se envía.", "pt": "Verificação automática com regras fixas, não é uma garantia. O texto não é enviado.", "de": "Automatische Prüfung nach festen Regeln, keine Garantie. Der Text wird nicht gesendet.", "ru": "Автоматическая проверка по фиксированным правилам, а не гарантия. Текст никуда не отправляется.", "zh": "基于固定规则的自动检查，并非保证。文本不会被发送。", "ar": "فحص تلقائي وفق قواعد ثابتة، وليس ضمانًا. لا يُرسَل النص إلى أي مكان." }
+    },
+    "opportunities.checker.label": "Offer text",
+    "opportunities.checker.button": "Check the offer",
+    "opportunities.checker.example": {
+        "manual": { "fr": "Essayer un exemple", "en": "Try an example", "es": "Probar un ejemplo", "pt": "Experimentar um exemplo", "de": "Beispiel ausprobieren", "ru": "Попробовать пример", "zh": "试用示例", "ar": "جرّب مثالًا" }
+    },
+    "opportunities.checker.sample": "Hello, European club FC Atlantique invites you to a trial. Guaranteed contract and guaranteed visa. Send a 150,000 CFA application fee by Western Union by Friday, limited places. WhatsApp contact only.",
+    "opportunities.checker.level.low": "Low risk",
+    "opportunities.checker.level.medium": "Medium risk",
+    "opportunities.checker.level.high": "High risk",
+    "opportunities.checker.none": "No warning signs found. Still check the club with its federation.",
+    "opportunities.checker.high_advice": "Don't pay anything. Report the offer to Contactfoot.",
+    "opportunities.checker.flags.asks_for_money": "Money requested: a real club never charges for a trial.",
+    "opportunities.checker.flags.guaranteed_visa": "\"Guaranteed\" visa: no club can guarantee a visa.",
+    "opportunities.checker.flags.guaranteed_contract": "\"Guaranteed\" contract before they have even seen you play.",
+    "opportunities.checker.flags.private_contact": "Contact via private messaging or free email, not an official club address.",
+    "opportunities.checker.flags.urgency": "Pressure to decide quickly.",
+    "opportunities.checker.flags.identity_documents": "Passport requested before any written contract.",
+
+    "opportunities.card.foot": "Foot",
+    "opportunities.card.current_club": "Current club",
+    "opportunities.card.video": "Video",
+    "opportunities.card.plan": "Plan",
+    "opportunities.card.licence": "Licence",
+    "opportunities.card.yrs": "yrs",
+    "opportunities.card.add_media": "Add videos and photos",
+    "opportunities.card.complete": {
+        "manual": { "fr": "Profil complet à {percent}", "en": "Profile {percent} complete", "es": "Perfil completo al {percent}", "pt": "Perfil {percent} completo", "de": "Profil zu {percent} vollständig", "ru": "Профиль заполнен на {percent}", "zh": "资料完成度 {percent}", "ar": "اكتمل الملف بنسبة {percent}" }
+    },
+    "opportunities.card.next": {
+        "manual": { "fr": "à ajouter : {item}", "en": "add: {item}", "es": "añadir: {item}", "pt": "adicionar: {item}", "de": "ergänzen: {item}", "ru": "добавьте: {item}", "zh": "待补充：{item}", "ar": "أضف: {item}" }
+    },
+    "opportunities.card.no_video": {
+        "manual": { "fr": "Pas encore de vidéo", "en": "No video yet", "es": "Aún sin vídeo", "pt": "Ainda sem vídeo", "de": "Noch kein Video", "ru": "Видео пока нет", "zh": "暂无视频", "ar": "لا يوجد فيديو بعد" }
+    },
+    "opportunities.card.create_passport": {
+        "manual": { "fr": "Créer mon passeport", "en": "Create my passport", "es": "Crear mi pasaporte", "pt": "Criar o meu passaporte", "de": "Meinen Pass erstellen", "ru": "Создать мой паспорт", "zh": "创建我的护照", "ar": "إنشاء جوازي" }
+    },
+    "opportunities.card.no_passport": {
+        "manual": { "fr": "Créez votre passeport pour obtenir un score de compatibilité sur chaque offre.", "en": "Create your passport to get a match score on every offer.", "es": "Crea tu pasaporte para obtener una puntuación de compatibilidad en cada oferta.", "pt": "Crie o seu passaporte para obter uma pontuação de compatibilidade em cada oferta.", "de": "Erstellen Sie Ihren Pass, um für jedes Angebot einen Match-Wert zu erhalten.", "ru": "Создайте паспорт, чтобы видеть процент совпадения для каждого предложения.", "zh": "创建护照，即可查看每个机会的匹配度。", "ar": "أنشئ جوازك لتحصل على نسبة توافق لكل عرض." }
+    },
+    "opportunities.card.guest": {
+        "manual": { "fr": "Connectez-vous pour voir votre score de compatibilité, enregistrer des offres et postuler.", "en": "Sign in to see your match score, save offers and apply.", "es": "Inicia sesión para ver tu compatibilidad, guardar ofertas y postularte.", "pt": "Inicie sessão para ver a sua compatibilidade, guardar ofertas e candidatar-se.", "de": "Melden Sie sich an, um Ihren Match-Wert zu sehen, Angebote zu merken und sich zu bewerben.", "ru": "Войдите, чтобы видеть процент совпадения, сохранять предложения и откликаться.", "zh": "登录后可查看匹配度、收藏机会并申请。", "ar": "سجّل الدخول لرؤية نسبة التوافق وحفظ العروض والتقدّم." }
+    },
+    "opportunities.card.sign_in": "Sign in",
+
+    "passport_items.name": {
+        "manual": { "fr": "nom", "en": "name", "es": "nombre", "pt": "nome", "de": "Name", "ru": "имя", "zh": "姓名", "ar": "الاسم" }
+    },
+    "passport_items.position": {
+        "manual": { "fr": "poste", "en": "position", "es": "posición", "pt": "posição", "de": "Position", "ru": "позиция", "zh": "位置", "ar": "المركز" }
+    },
+    "passport_items.strong_foot": {
+        "manual": { "fr": "pied fort", "en": "strong foot", "es": "pie dominante", "pt": "pé dominante", "de": "starker Fuß", "ru": "ведущая нога", "zh": "惯用脚", "ar": "القدم المفضلة" }
+    },
+    "passport_items.date_of_birth": {
+        "manual": { "fr": "date de naissance", "en": "date of birth", "es": "fecha de nacimiento", "pt": "data de nascimento", "de": "Geburtsdatum", "ru": "дата рождения", "zh": "出生日期", "ar": "تاريخ الميلاد" }
+    },
+    "passport_items.height_cm": {
+        "manual": { "fr": "taille", "en": "height", "es": "estatura", "pt": "altura", "de": "Größe", "ru": "рост", "zh": "身高", "ar": "الطول" }
+    },
+    "passport_items.origin_country": {
+        "manual": { "fr": "pays d'origine", "en": "country of origin", "es": "país de origen", "pt": "país de origem", "de": "Herkunftsland", "ru": "страна происхождения", "zh": "原籍国", "ar": "بلد الأصل" }
+    },
+    "passport_items.residence_country": {
+        "manual": { "fr": "pays de résidence", "en": "country of residence", "es": "país de residencia", "pt": "país de residência", "de": "Wohnsitzland", "ru": "страна проживания", "zh": "居住国", "ar": "بلد الإقامة" }
+    },
+    "passport_items.current_club": {
+        "manual": { "fr": "club actuel", "en": "current club", "es": "club actual", "pt": "clube atual", "de": "aktueller Verein", "ru": "текущий клуб", "zh": "当前俱乐部", "ar": "النادي الحالي" }
+    },
+    "passport_items.bio": {
+        "manual": { "fr": "présentation", "en": "short bio", "es": "presentación", "pt": "apresentação", "de": "Kurzprofil", "ru": "о себе", "zh": "个人简介", "ar": "نبذة قصيرة" }
+    },
+    "passport_items.career_entry": {
+        "manual": { "fr": "une saison de carrière", "en": "a career season", "es": "una temporada de trayectoria", "pt": "uma época de carreira", "de": "eine Karrieresaison", "ru": "сезон карьеры", "zh": "一个职业赛季", "ar": "موسم من مسيرتك" }
+    },
+    "passport_items.video": {
+        "manual": { "fr": "une vidéo", "en": "a video", "es": "un vídeo", "pt": "um vídeo", "de": "ein Video", "ru": "видео", "zh": "一段视频", "ar": "فيديو" }
+    },
+    "passport_items.photo": {
+        "manual": { "fr": "une photo", "en": "a photo", "es": "una foto", "pt": "uma foto", "de": "ein Foto", "ru": "фото", "zh": "一张照片", "ar": "صورة" }
+    },
+
+    "home.counters.open_offers": "open offers",
+    "home.counters.applications_received": {
+        "manual": { "fr": "candidatures reçues", "en": "applications received", "es": "candidaturas recibidas", "pt": "candidaturas recebidas", "de": "erhaltene Bewerbungen", "ru": "получено откликов", "zh": "收到的申请", "ar": "طلبات مستلمة" }
+    },
+    "home.counters.new_applications": {
+        "manual": { "fr": "nouvelles candidatures", "en": "new applications", "es": "candidaturas nuevas", "pt": "candidaturas novas", "de": "neue Bewerbungen", "ru": "новых откликов", "zh": "新申请", "ar": "طلبات جديدة" }
+    },
+    "home.steps.review_applications": {
+        "manual": { "fr": "Examiner {count} nouvelle(s) candidature(s)", "en": "Review {count} new application(s)", "es": "Revisar {count} candidatura(s) nueva(s)", "pt": "Analisar {count} candidatura(s) nova(s)", "de": "{count} neue Bewerbung(en) prüfen", "ru": "Просмотреть новые отклики: {count}", "zh": "查看 {count} 份新申请", "ar": "مراجعة {count} طلب/طلبات جديدة" }
+    },
+    "home.steps.club_verification": {
+        "manual": { "fr": "Terminer la vérification de votre club", "en": "Finish your club's verification", "es": "Completar la verificación de tu club", "pt": "Concluir a verificação do seu clube", "de": "Verifizierung Ihres Vereins abschließen", "ru": "Завершить проверку клуба", "zh": "完成俱乐部认证", "ar": "أكمل توثيق ناديك" }
+    },
+    "home.steps.create_passport": {
+        "manual": { "fr": "Créer votre passeport", "en": "Create your passport", "es": "Crear tu pasaporte", "pt": "Criar o seu passaporte", "de": "Ihren Pass erstellen", "ru": "Создать паспорт", "zh": "创建您的护照", "ar": "أنشئ جوازك" }
+    },
+    "home.steps.add_birth_date": {
+        "manual": { "fr": "Ajouter votre date de naissance", "en": "Add your date of birth", "es": "Añadir tu fecha de nacimiento", "pt": "Adicionar a sua data de nascimento", "de": "Geburtsdatum eintragen", "ru": "Указать дату рождения", "zh": "填写出生日期", "ar": "أضف تاريخ ميلادك" }
+    },
+    "home.steps.link_guardian": {
+        "manual": { "fr": "Lier un parent ou tuteur", "en": "Link a parent or guardian", "es": "Vincular a un padre, madre o tutor", "pt": "Ligar um pai, mãe ou tutor", "de": "Elternteil oder Vormund verknüpfen", "ru": "Привязать родителя или опекуна", "zh": "关联父母或监护人", "ar": "اربط وليّ أمر" }
+    },
+    "home.steps.add_video": {
+        "manual": { "fr": "Ajouter votre première vidéo", "en": "Add your first video", "es": "Añadir tu primer vídeo", "pt": "Adicionar o seu primeiro vídeo", "de": "Ihr erstes Video hinzufügen", "ru": "Добавить первое видео", "zh": "添加第一段视频", "ar": "أضف أول فيديو لك" }
+    },
+    "home.steps.first_application": {
+        "manual": { "fr": "Envoyer votre première candidature", "en": "Send your first application", "es": "Enviar tu primera candidatura", "pt": "Enviar a sua primeira candidatura", "de": "Ihre erste Bewerbung senden", "ru": "Отправить первый отклик", "zh": "发送第一份申请", "ar": "أرسل أول طلب لك" }
+    }
+}

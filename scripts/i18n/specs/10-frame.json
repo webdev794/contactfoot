@@ -114,7 +114,6 @@
     "pages.home.title": { "head": "accueil", "part": "title" },
     "pages.home.subtitle": { "head": "accueil", "part": "subtitle" },
     "pages.opportunities.title": { "head": "offres", "part": "title" },
-    "pages.opportunities.subtitle": { "head": "offres", "part": "subtitle" },
     "pages.passport.title": { "head": "profil", "part": "title" },
     "pages.passport.subtitle": { "head": "profil", "part": "subtitle" },
     "pages.career.title": { "head": "carriere", "part": "title" },
