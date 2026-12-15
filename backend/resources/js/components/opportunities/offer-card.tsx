@@ -25,12 +25,14 @@ const tag = 'bg-soft rounded-full px-2.5 py-0.5 text-[13px] font-semibold';
 interface Props {
     offer: Offer;
     highlighted?: boolean;
+    /** Closed or hidden offer opened from "My applications": shown without Save/Apply/Report. */
+    readOnly?: boolean;
     onSave: (offer: Offer) => void;
     onApply: (offer: Offer) => void;
     onReport: (offer: Offer) => void;
 }
 
-export function OfferCardItem({ offer: o, highlighted, onSave, onApply, onReport }: Props) {
+export function OfferCardItem({ offer: o, highlighted, readOnly, onSave, onApply, onReport }: Props) {
     const t = useT();
     const { intl, percent } = useLocale();
     const label = useLabels();
@@ -73,13 +75,15 @@ export function OfferCardItem({ offer: o, highlighted, onSave, onApply, onReport
                     {o.is_womens && <span className={tag}>{t('opportunities.tag.womens')}</span>}
                     {underAge && <span className={cn(tag, 'bg-alert text-white')}>{t('opportunities.tag.guardian')}</span>}
                     {o.club.verified && <span className={cn(tag, 'bg-mint text-pitch dark:text-pitch')}>{t('opportunities.tag.verified')}</span>}
-                    <button
-                        type="button"
-                        onClick={() => onReport(o)}
-                        className="text-mute hover:text-alert ms-1 min-h-8 text-[13px] underline-offset-2 hover:underline"
-                    >
-                        {t('opportunities.report.button')}
-                    </button>
+                    {!readOnly && (
+                        <button
+                            type="button"
+                            onClick={() => onReport(o)}
+                            className="text-mute hover:text-alert ms-1 min-h-8 text-[13px] underline-offset-2 hover:underline"
+                        >
+                            {t('opportunities.report.button')}
+                        </button>
+                    )}
                 </div>
             </div>
             <div className="col-span-2 flex items-center justify-between gap-3 sm:col-span-1 sm:flex-col sm:items-end sm:justify-between">
@@ -92,22 +96,24 @@ export function OfferCardItem({ offer: o, highlighted, onSave, onApply, onReport
                     <span />
                 )}
                 <div className="flex gap-2">
-                    <button
-                        type="button"
-                        onClick={() => onSave(o)}
-                        aria-pressed={o.saved}
-                        aria-label={o.saved ? t('opportunities.unsave') : t('opportunities.save')}
-                        title={o.saved ? t('opportunities.unsave') : t('opportunities.save')}
-                        className={cn(
-                            'grid size-11 place-items-center rounded-[10px] border text-xl',
-                            o.saved ? 'bg-sun border-sun text-[#2b2000]' : 'border-line text-ink hover:border-pitch-2',
-                        )}
-                    >
-                        ★
-                    </button>
+                    {!readOnly && (
+                        <button
+                            type="button"
+                            onClick={() => onSave(o)}
+                            aria-pressed={o.saved}
+                            aria-label={o.saved ? t('opportunities.unsave') : t('opportunities.save')}
+                            title={o.saved ? t('opportunities.unsave') : t('opportunities.save')}
+                            className={cn(
+                                'grid size-11 place-items-center rounded-[10px] border text-xl',
+                                o.saved ? 'bg-sun border-sun text-[#2b2000]' : 'border-line text-ink hover:border-pitch-2',
+                            )}
+                        >
+                            ★
+                        </button>
+                    )}
                     {o.applied ? (
                         <span className={cn(btn, 'bg-mint text-pitch')}>{t('opportunities.applied')}</span>
-                    ) : o.apply_block === 'wrong_role' ? null : (
+                    ) : readOnly || o.apply_block === 'wrong_role' ? null : (
                         <button type="button" onClick={() => onApply(o)} className={btnPitch}>
                             {t('opportunities.apply')}
                         </button>

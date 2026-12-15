@@ -5,6 +5,7 @@ use App\Models\User;
 use App\Providers\AppServiceProvider;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
 use Inertia\Testing\AssertableInertia as Assert;
 
@@ -109,6 +110,15 @@ test('the deploy token also works as a header and answers json', function () {
         ->assertOk()
         ->assertJsonPath('ok', true)
         ->assertJsonPath('steps.0.command', 'migrate --force');
+});
+
+test('a successful deploy run is logged at warning level, so LOG_LEVEL=warning on the server keeps it', function () {
+    config(['app.deploy_token' => TEST_DEPLOY_TOKEN]);
+    Log::spy();
+
+    $this->withHeader('X-Deploy-Token', TEST_DEPLOY_TOKEN)->postJson('/_deploy/run')->assertOk();
+
+    Log::shouldHaveReceived('warning')->with('Deploy page run', Mockery::on(fn ($ctx) => $ctx['ok'] === true))->once();
 });
 
 test('demo data is seeded only when asked and never in production', function () {

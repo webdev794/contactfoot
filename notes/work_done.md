@@ -37,6 +37,10 @@ Testing is tracked in `test.md`, not here.
 - [x] "Coming soon" page for every menu link whose page isn't built yet (2026-12-14)
 - [x] Home page layout: hero + stats, greeting card, counters, recommended offers, next steps, all services grid (2026-12-14)
 - [x] Home page: real numbers and recommended offers; translated position/country on the greeting card (2026-12-15)
+- [x] Home for each account type: clubs/academies (own open offers + applications), admins (clubs to verify, open reports), agents/scouts/photographers/sponsors (latest offers, board numbers); recommended skips applied offers (B25, B28) (2026-12-15)
+- [x] Offer links `opportunities?offer=<id>` from Home, My applications and the bell; closed/hidden offers read-only for applicants (B27) (2026-12-15)
+- [x] Opportunities: translated Apply title (French space before colon), continents Africa first (B26) (2026-12-15)
+- [x] Subfolder install: no "/public/" redirect for folder addresses without slash; successful `_deploy` runs logged on the test server (B19, B20) (2026-12-15)
 - [x] Opportunities page (`opportunities.png`, Apply popup `apply_popup.png`): offers list, filters, match score, save, apply, report, My applications, player card side panel; board-activity panel (real recent offers) and rule-based offer checker (`packages/shared/src/offerChecker.ts`) instead of fake AI (2026-12-15)
 - [ ] Offer checker: rules only read French and English; add warning-sign words for es, pt, de, ru, zh, ar
 - [x] Sign-in / create-account popup (email, role) and account popup (copy my data, erase my data, sign out) (2026-12-14)
@@ -125,6 +129,7 @@ Target: https://testcaresortwork.co.in/ContactFoot/ (LiteSpeed shared hosting, s
 - [ ] Status pipeline: sent → seen → trial offered → contract / declined, with history
 - [ ] "My applications" tracker
 - [ ] Notifications: in-app list, push (Expo/FCM/APNs), email
+    - [x] Bell notification to the club's staff when a player applies (B24) (2026-12-15)
 - [ ] Offline cache: offers list, saved offers, own passport; queued uploads/applications
 
 ### Weeks 11–12: clubs, admin, reporting

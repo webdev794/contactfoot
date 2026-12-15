@@ -269,12 +269,16 @@ it('has every code label and page text in all 8 languages', function () {
     foreach (array_keys(PlayerProfile::COMPLETENESS_WEIGHTS) as $item) {
         $keys[] = "passport_items.$item";
     }
-    foreach (['review_applications', 'club_verification', 'create_passport', 'add_birth_date', 'link_guardian', 'add_video', 'first_application'] as $step) {
+    foreach (['review_applications', 'club_verification', 'create_passport', 'add_birth_date', 'link_guardian', 'add_video', 'first_application',
+        'verify_clubs', 'check_reports', 'browse_offers', 'photographer_page', 'sponsor_page'] as $step) {
         $keys[] = "home.steps.$step";
     }
-    foreach (['open_offers', 'applications_received', 'new_applications'] as $counter) {
+    foreach (['open_offers', 'applications_received', 'new_applications', 'new_today', 'clubs_to_verify', 'open_reports'] as $counter) {
         $keys[] = "home.counters.$counter";
     }
+    array_push($keys, 'home.latest_offers', 'home.latest_empty', 'home.your_offers', 'home.your_offers_empty', 'home.offer_applications',
+        'opportunities.apply_dialog.title_for', 'opportunities.focus.opened', 'opportunities.focus.closed', 'opportunities.focus.missing',
+        'notifications.application_received');
 
     foreach (['fr', 'en', 'es', 'pt', 'de', 'ru', 'zh', 'ar'] as $lang) {
         $messages = json_decode(file_get_contents("$dir/$lang.json"), true);

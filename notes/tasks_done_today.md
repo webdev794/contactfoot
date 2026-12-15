@@ -5,6 +5,7 @@ Only what was added to the website or app, in words for the client. Newest day o
 ## 2026-12-15 (Tuesday)
 
 1. Opportunities page: offers from verified clubs with filters, match score, save, apply (with video), report, My applications, player card, latest offers and a scam-warning checker. Home now shows real numbers and recommended offers.
+2. Home adapted to each account: clubs and academies see their open offers and applications, admins the clubs and reports to check, agents, scouts, photographers and sponsors the latest offers. Clubs get a bell notification for each new application.
 
 ## 2026-12-14 (Monday)
 

@@ -1,3 +1,9 @@
+# Never add a slash to a folder address by itself: in a subfolder install the folder is public/build, so
+# Apache would send "/ContactFoot/build" to "/ContactFoot/public/build/" (B19). Folders go to Laravel's 404 below.
+<IfModule mod_dir.c>
+    DirectorySlash Off
+</IfModule>
+
 <IfModule mod_rewrite.c>
     <IfModule mod_negotiation.c>
         Options -MultiViews -Indexes

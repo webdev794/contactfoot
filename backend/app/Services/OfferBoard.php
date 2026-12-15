@@ -8,6 +8,7 @@ use App\Models\Club;
 use App\Models\Media;
 use App\Models\Offer;
 use App\Models\PlayerProfile;
+use App\Models\Report;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
@@ -66,17 +67,59 @@ class OfferBoard
         });
     }
 
-    /** Top offers for Home's "Recommended for you" (players and coaches only, score above 0). */
+    /**
+     * Top offers for Home's "Recommended for you" (players and coaches only, score above 0).
+     * Offers the user already applied to are left out (B25): they are in "My applications".
+     */
     public static function recommended(?User $user, int $limit = 3): Collection
     {
         if (! self::isCandidate($user)) {
             return collect();
         }
 
-        return self::ranked(Offer::publiclyVisible()->where('role', $user->role), $user)
+        $query = Offer::publiclyVisible()->where('role', $user->role)
+            ->whereNotIn('id', Application::where('user_id', $user->id)->select('offer_id'));
+
+        return self::ranked($query, $user)
             ->filter(fn (Offer $o) => $o->match_score > 0)
             ->take($limit)
             ->values();
+    }
+
+    /** Newest offers on the board, for Home of users without a match score (agents, scouts, admins...). */
+    public static function latest(int $limit = 3): Collection
+    {
+        return Offer::publiclyVisible()->with('club')->orderByDesc('published_at')->orderByDesc('id')->limit($limit)->get()
+            ->each(fn (Offer $o) => $o->setAttribute('match_score', null));
+    }
+
+    /**
+     * A club account's own offers on the board with their number of applications, newest first.
+     *
+     * @return list<array{id: int, position: ?string, type: string, country: string, closes_at: ?string, applications: int}>
+     */
+    public static function clubOpenOffers(User $user, int $limit = 5): array
+    {
+        return Offer::publiclyVisible()->whereIn('club_id', self::memberClubIds($user))
+            ->withCount('applications')
+            ->orderByDesc('published_at')->orderByDesc('id')->limit($limit)->get()
+            ->map(fn (Offer $o) => [
+                'id' => $o->id,
+                'position' => $o->position,
+                'type' => $o->type,
+                'country' => $o->country,
+                'closes_at' => $o->deadline?->toDateString(),
+                'applications' => (int) $o->applications_count,
+            ])->all();
+    }
+
+    /** Admin counters for Home: work waiting in the admin console. */
+    public static function adminCounters(): array
+    {
+        return [
+            'clubs_to_verify' => Club::where('verification_status', 'pending')->count(),
+            'open_reports' => Report::whereIn('status', ['open', 'reviewing'])->count(),
+        ];
     }
 
     /** IDs of the user's saved offers that are still on the board. @return list<int> */

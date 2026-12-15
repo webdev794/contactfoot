@@ -73,9 +73,10 @@ export function ApplicationsPanel({ applications }: { applications: MyApplicatio
                 <ul className="mt-1">
                     {applications.map((a) => (
                         <li key={a.id} className="border-line border-t py-3 first:border-t-0">
-                            <a href={`#offer-${a.offer_id}`} className="hover:text-pitch-2 font-semibold">
+                            {/* ?offer= also finds offers outside the current filters, closed or hidden ones (B27). */}
+                            <Link href={route('opportunities', { offer: a.offer_id })} className="hover:text-pitch-2 font-semibold">
                                 {[label.position(a.position), a.club].filter(Boolean).join(' · ')}
-                            </a>
+                            </Link>
                             <ol className="mt-2 grid grid-cols-4 gap-1.5 text-[12px] sm:text-[13px]">
                                 {STEPS.map((step, i) => {
                                     const done = i <= a.reached;

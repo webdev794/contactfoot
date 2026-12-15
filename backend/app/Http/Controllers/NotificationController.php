@@ -21,7 +21,8 @@ class NotificationController extends Controller
                 'id' => $n->id,
                 'key' => $n->data['key'] ?? null,
                 'params' => (object) ($n->data['params'] ?? []),
-                'href' => $n->data['href'] ?? null,
+                // Links are built here, not stored, so they follow the current (sub)folder install.
+                'href' => isset($n->data['offer_id']) ? route('opportunities', ['offer' => $n->data['offer_id']]) : null,
                 'read' => $n->read_at !== null,
                 'created_at' => $n->created_at?->toIso8601String(),
             ]);

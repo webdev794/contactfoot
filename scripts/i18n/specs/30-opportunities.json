@@ -344,5 +344,60 @@
     },
     "home.steps.first_application": {
         "manual": { "fr": "Envoyer votre première candidature", "en": "Send your first application", "es": "Enviar tu primera candidatura", "pt": "Enviar a sua primeira candidatura", "de": "Ihre erste Bewerbung senden", "ru": "Отправить первый отклик", "zh": "发送第一份申请", "ar": "أرسل أول طلب لك" }
+    },
+
+    "opportunities.apply_dialog.title_for": {
+        "manual": { "fr": "Candidater : {what}", "en": "Apply: {what}", "es": "Postularse: {what}", "pt": "Candidatar-me: {what}", "de": "Bewerben: {what}", "ru": "Откликнуться: {what}", "zh": "申请：{what}", "ar": "تقدّم: {what}" }
+    },
+    "opportunities.focus.opened": {
+        "manual": { "fr": "L'offre que vous avez ouverte", "en": "The offer you opened", "es": "La oferta que abriste", "pt": "A oferta que abriu", "de": "Das geöffnete Angebot", "ru": "Открытое вами предложение", "zh": "您打开的机会", "ar": "العرض الذي فتحته" }
+    },
+    "opportunities.focus.closed": {
+        "manual": { "fr": "Cette offre est fermée ou n'est plus en ligne. Vous pouvez encore la consulter car vous y avez accès.", "en": "This offer is closed or no longer on the board. You can still see it because you have access to it.", "es": "Esta oferta está cerrada o ya no está publicada. Aún puedes verla porque tienes acceso.", "pt": "Esta oferta está fechada ou já não está publicada. Ainda a pode ver porque tem acesso.", "de": "Dieses Angebot ist geschlossen oder nicht mehr online. Sie können es noch sehen, weil Sie Zugriff darauf haben.", "ru": "Это предложение закрыто или снято с доски. Вы всё ещё видите его, так как у вас есть доступ.", "zh": "此机会已关闭或已下线。您仍可查看，因为您有访问权限。", "ar": "هذا العرض مغلق أو لم يعد منشورًا. لا يزال بإمكانك رؤيته لأن لديك صلاحية الوصول." }
+    },
+    "opportunities.focus.missing": {
+        "manual": { "fr": "Cette offre n'est plus disponible.", "en": "This offer is no longer available.", "es": "Esta oferta ya no está disponible.", "pt": "Esta oferta já não está disponível.", "de": "Dieses Angebot ist nicht mehr verfügbar.", "ru": "Это предложение больше недоступно.", "zh": "此机会已不再提供。", "ar": "هذا العرض لم يعد متاحًا." }
+    },
+    "home.latest_offers": {
+        "manual": { "fr": "Dernières offres", "en": "Latest offers", "es": "Últimas ofertas", "pt": "Últimas ofertas", "de": "Neueste Angebote", "ru": "Последние предложения", "zh": "最新机会", "ar": "أحدث العروض" }
+    },
+    "home.latest_empty": {
+        "manual": { "fr": "Aucune offre ouverte pour le moment.", "en": "No open offers right now.", "es": "No hay ofertas abiertas por ahora.", "pt": "Não há ofertas abertas de momento.", "de": "Derzeit keine offenen Angebote.", "ru": "Сейчас нет открытых предложений.", "zh": "目前没有开放的机会。", "ar": "لا توجد عروض مفتوحة حاليًا." }
+    },
+    "home.your_offers": {
+        "manual": { "fr": "Vos offres en ligne", "en": "Your open offers", "es": "Tus ofertas publicadas", "pt": "As suas ofertas publicadas", "de": "Ihre offenen Angebote", "ru": "Ваши открытые предложения", "zh": "您发布中的机会", "ar": "عروضك المفتوحة" }
+    },
+    "home.your_offers_empty": {
+        "manual": { "fr": "Vous n'avez pas encore d'offre en ligne.", "en": "You have no open offers on the board yet.", "es": "Aún no tienes ofertas publicadas.", "pt": "Ainda não tem ofertas publicadas.", "de": "Sie haben noch keine offenen Angebote.", "ru": "У вас пока нет открытых предложений.", "zh": "您还没有发布中的机会。", "ar": "ليس لديك عروض مفتوحة بعد." }
+    },
+    "home.offer_applications": {
+        "manual": { "fr": "{count} candidature(s)", "en": "{count} application(s)", "es": "{count} candidatura(s)", "pt": "{count} candidatura(s)", "de": "{count} Bewerbung(en)", "ru": "Откликов: {count}", "zh": "{count} 份申请", "ar": "{count} طلب/طلبات" }
+    },
+    "home.counters.new_today": {
+        "manual": { "fr": "nouvelles offres aujourd'hui", "en": "new offers today", "es": "ofertas nuevas hoy", "pt": "ofertas novas hoje", "de": "neue Angebote heute", "ru": "новых предложений сегодня", "zh": "今日新机会", "ar": "عروض جديدة اليوم" }
+    },
+    "home.counters.clubs_to_verify": {
+        "manual": { "fr": "clubs à vérifier", "en": "clubs to verify", "es": "clubes por verificar", "pt": "clubes por verificar", "de": "zu prüfende Vereine", "ru": "клубов на проверку", "zh": "待认证俱乐部", "ar": "أندية بانتظار التوثيق" }
+    },
+    "home.counters.open_reports": {
+        "manual": { "fr": "signalements ouverts", "en": "open reports", "es": "denuncias abiertas", "pt": "denúncias abertas", "de": "offene Meldungen", "ru": "открытых жалоб", "zh": "待处理举报", "ar": "بلاغات مفتوحة" }
+    },
+    "home.steps.verify_clubs": {
+        "manual": { "fr": "Vérifier {count} club(s)", "en": "Verify {count} club(s)", "es": "Verificar {count} club(es)", "pt": "Verificar {count} clube(s)", "de": "{count} Verein(e) prüfen", "ru": "Проверить клубы: {count}", "zh": "认证 {count} 个俱乐部", "ar": "توثيق {count} نادٍ/أندية" }
+    },
+    "home.steps.check_reports": {
+        "manual": { "fr": "Traiter {count} signalement(s)", "en": "Check {count} report(s)", "es": "Revisar {count} denuncia(s)", "pt": "Analisar {count} denúncia(s)", "de": "{count} Meldung(en) prüfen", "ru": "Рассмотреть жалобы: {count}", "zh": "处理 {count} 条举报", "ar": "مراجعة {count} بلاغ/بلاغات" }
+    },
+    "home.steps.browse_offers": {
+        "manual": { "fr": "Parcourir les dernières offres", "en": "Browse the latest offers", "es": "Ver las últimas ofertas", "pt": "Ver as últimas ofertas", "de": "Die neuesten Angebote ansehen", "ru": "Посмотреть последние предложения", "zh": "浏览最新机会", "ar": "تصفّح أحدث العروض" }
+    },
+    "home.steps.photographer_page": {
+        "manual": { "fr": "Découvrir la page Photographes", "en": "Visit the Photographers page", "es": "Visitar la página de Fotógrafos", "pt": "Visitar a página de Fotógrafos", "de": "Die Seite Fotografen ansehen", "ru": "Открыть страницу «Фотографы»", "zh": "查看摄影师页面", "ar": "زيارة صفحة المصورين" }
+    },
+    "home.steps.sponsor_page": {
+        "manual": { "fr": "Découvrir la page Sponsors", "en": "Visit the Sponsors page", "es": "Visitar la página de Patrocinadores", "pt": "Visitar a página de Patrocinadores", "de": "Die Seite Sponsoren ansehen", "ru": "Открыть страницу «Спонсоры»", "zh": "查看赞助商页面", "ar": "زيارة صفحة الرعاة" }
+    },
+    "notifications.application_received": {
+        "manual": { "fr": "Nouvelle candidature pour {club}", "en": "New application for {club}", "es": "Nueva candidatura para {club}", "pt": "Nova candidatura para {club}", "de": "Neue Bewerbung für {club}", "ru": "Новый отклик для {club}", "zh": "{club} 收到新申请", "ar": "طلب جديد لـ {club}" }
     }
 }

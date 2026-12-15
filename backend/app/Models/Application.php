@@ -4,11 +4,13 @@ namespace App\Models;
 
 use App\Exceptions\CannotApply;
 use App\Models\Concerns\ValidatesCodes;
+use App\Notifications\ApplicationReceived;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\Notification;
 
 /**
  * One application from one user to one offer (unique user+offer, also in the database).
@@ -68,12 +70,16 @@ class Application extends Model
             throw new CannotApply('media_not_owned');
         }
 
-        return static::create([
+        $application = static::create([
             'user_id' => $user->id,
             'offer_id' => $offer->id,
             'message' => $message,
             'media_id' => $media?->id,
         ]);
+        // Bell notification for the club's staff (database only, sent right away).
+        Notification::send($offer->club?->members ?? [], new ApplicationReceived($application));
+
+        return $application;
     }
 
     public function user(): BelongsTo

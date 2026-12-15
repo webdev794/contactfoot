@@ -171,7 +171,8 @@ class OfferSearch
                 ->map(fn (Offer $o) => ['code' => $o->position, 'role' => $o->role])
                 ->unique('code')->values()->all(),
             'types' => array_values(array_filter(Codes::list('offer_types'), fn ($t) => $rows->contains('type', $t))),
-            'continents' => $countries->map(fn ($c) => Codes::continentOf($c))->filter()->unique()->values()->all(),
+            // Code-list order (Africa first), not the order the offers happen to come in (B26).
+            'continents' => array_values(array_intersect(Codes::list('continents'), $countries->map(fn ($c) => Codes::continentOf($c))->all())),
             'countries' => $countries->map(fn ($c) => ['code' => $c, 'continent' => Codes::continentOf($c)])->all(),
         ];
     }

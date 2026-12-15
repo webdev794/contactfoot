@@ -20,45 +20,80 @@ class HomeController extends Controller
     {
         /** @var User|null $user */
         $user = $request->user();
-        $isRecruiter = (bool) $user?->isClub();
-        $passport = $user ? OfferBoard::passportCard($user) : null;
+        // Each kind of account gets its own Home (B28): players/coaches (and guests) see their own numbers and
+        // recommended offers, clubs/academies their recruiting, admins the moderation queue, everyone else
+        // (agents, scouts, photographers, sponsors) the board. No placeholder numbers for modules not built yet.
+        $mode = match (true) {
+            ! $user, OfferBoard::isCandidate($user) => 'candidate',
+            $user->isClub() => 'club',
+            $user->isAdmin() => 'admin',
+            default => 'member',
+        };
+        $passport = $user && $mode === 'candidate' ? OfferBoard::passportCard($user) : null;
+        $club = $mode === 'club' ? OfferBoard::clubCounters($user) : null;
+        $savedOffers = ['key' => 'home.counters.saved_offers', 'value' => count(OfferBoard::savedVisibleIds($user)), 'page' => 'opportunities', 'query' => $user ? ['saved' => 1] : null];
+        // TODO(messages): unread count once the messages table exists.
+        $unread = ['key' => 'home.counters.unread_messages', 'value' => 0, 'page' => 'messages'];
+        $stats = OfferBoard::heroStats();
 
-        if ($isRecruiter) {
-            $club = OfferBoard::clubCounters($user);
-            $counters = [
-                ['key' => 'home.counters.open_offers', 'value' => $club['open_offers'], 'page' => 'clubs'],
-                ['key' => 'home.counters.applications_received', 'value' => $club['applications_received'], 'page' => 'clubs'],
-                ['key' => 'home.counters.new_applications', 'value' => $club['new_applications'], 'page' => 'clubs'],
-                // TODO(messages): unread count once the messages table exists.
-                ['key' => 'home.counters.unread_messages', 'value' => 0, 'page' => 'messages'],
-            ];
-        } else {
-            $counters = [
-                ['key' => 'home.counters.applications', 'value' => $user ? $user->applications()->count() : 0, 'page' => 'opportunities'],
-                ['key' => 'home.counters.saved_offers', 'value' => count(OfferBoard::savedVisibleIds($user)), 'page' => 'opportunities', 'query' => $user ? ['saved' => 1] : null],
-                // TODO(messages): unread count once the messages table exists.
-                ['key' => 'home.counters.unread_messages', 'value' => 0, 'page' => 'messages'],
-                // TODO(virtual trials): count once the virtual trials table exists.
-                ['key' => 'home.counters.virtual_trials_sent', 'value' => 0, 'page' => 'virtual_trials'],
-            ];
-            // Coaches have no completeness rule yet: the counter is only shown when there is a value.
-            if (! $user || $passport === null || $passport['completeness'] !== null) {
-                $counters[] = ['key' => 'home.counters.passport_complete', 'value' => $passport['completeness'] ?? 0, 'page' => 'passport', 'percent' => true];
-            }
+        switch ($mode) {
+            case 'club':
+                $counters = [
+                    ['key' => 'home.counters.open_offers', 'value' => $club['open_offers'], 'page' => 'clubs'],
+                    ['key' => 'home.counters.applications_received', 'value' => $club['applications_received'], 'page' => 'clubs'],
+                    ['key' => 'home.counters.new_applications', 'value' => $club['new_applications'], 'page' => 'clubs'],
+                    $unread,
+                ];
+                break;
+            case 'admin':
+                $admin = OfferBoard::adminCounters();
+                $counters = [
+                    ['key' => 'home.counters.clubs_to_verify', 'value' => $admin['clubs_to_verify'], 'page' => 'admin'],
+                    ['key' => 'home.counters.open_reports', 'value' => $admin['open_reports'], 'page' => 'admin'],
+                    ['key' => 'home.counters.open_offers', 'value' => $stats['open_offers'], 'page' => 'opportunities'],
+                    ['key' => 'home.counters.new_today', 'value' => $stats['new_today'], 'page' => 'opportunities'],
+                ];
+                break;
+            case 'member':
+                $counters = [
+                    ['key' => 'home.counters.open_offers', 'value' => $stats['open_offers'], 'page' => 'opportunities'],
+                    ['key' => 'home.counters.new_today', 'value' => $stats['new_today'], 'page' => 'opportunities'],
+                    $savedOffers,
+                    $unread,
+                ];
+                break;
+            default:
+                $counters = [
+                    ['key' => 'home.counters.applications', 'value' => $user ? $user->applications()->count() : 0, 'page' => 'opportunities'],
+                    $savedOffers,
+                    $unread,
+                    // TODO(virtual trials): count once the virtual trials table exists.
+                    ['key' => 'home.counters.virtual_trials_sent', 'value' => 0, 'page' => 'virtual_trials'],
+                ];
+                // Coaches have no completeness rule yet: the counter is only shown when there is a value.
+                if (! $user || $passport === null || $passport['completeness'] !== null) {
+                    $counters[] = ['key' => 'home.counters.passport_complete', 'value' => $passport['completeness'] ?? 0, 'page' => 'passport', 'percent' => true];
+                }
         }
 
         return Inertia::render('home', [
-            'stats' => OfferBoard::heroStats(),
+            'stats' => $stats,
             'profile' => $user ? [
                 'name' => $user->name,
                 'role' => $user->role ?? 'player',
                 'position' => $passport['position'] ?? null,
                 'country' => $passport['country'] ?? null,
             ] : null,
-            'isRecruiter' => $isRecruiter,
+            'mode' => $mode,
             'counters' => array_map(fn ($c) => array_filter($c, fn ($v) => $v !== null), $counters),
-            'recommended' => OfferBoard::recommended($user)->map(fn (Offer $o) => OfferBoard::recommendedItem($o))->values(),
-            'nextSteps' => $this->nextSteps($user, $passport, $isRecruiter ? $club : null),
+            // candidate: best matches not applied to yet · admin/member: newest offers · club: its own open offers.
+            'recommended' => match ($mode) {
+                'candidate' => OfferBoard::recommended($user)->map(fn (Offer $o) => OfferBoard::recommendedItem($o))->values(),
+                'club' => [],
+                default => OfferBoard::latest()->map(fn (Offer $o) => OfferBoard::recommendedItem($o))->values(),
+            },
+            'clubOffers' => $mode === 'club' ? OfferBoard::clubOpenOffers($user) : [],
+            'nextSteps' => $this->nextSteps($user, $mode, $passport, $club, $admin ?? null),
         ]);
     }
 
@@ -67,13 +102,31 @@ class HomeController extends Controller
      *
      * @return list<array{key: string, page: string, params?: array<string, int>, percent?: int}>
      */
-    private function nextSteps(?User $user, ?array $passport, ?array $club): array
+    private function nextSteps(?User $user, string $mode, ?array $passport, ?array $club, ?array $admin): array
     {
         if (! $user) {
             return [['key' => 'home.steps.create_account', 'page' => 'home']];
         }
 
         $steps = [];
+        if ($mode === 'admin') {
+            if ($admin['clubs_to_verify'] > 0) {
+                $steps[] = ['key' => 'home.steps.verify_clubs', 'params' => ['count' => $admin['clubs_to_verify']], 'page' => 'admin'];
+            }
+            if ($admin['open_reports'] > 0) {
+                $steps[] = ['key' => 'home.steps.check_reports', 'params' => ['count' => $admin['open_reports']], 'page' => 'admin'];
+            }
+
+            return $steps;
+        }
+        if ($mode === 'member') {
+            // One real thing each role can do today; their own modules come later.
+            return [match ($user->role) {
+                'photographer' => ['key' => 'home.steps.photographer_page', 'page' => 'photographers'],
+                'sponsor' => ['key' => 'home.steps.sponsor_page', 'page' => 'sponsors'],
+                default => ['key' => 'home.steps.browse_offers', 'page' => 'opportunities'],
+            }];
+        }
         if ($club !== null) {
             if ($club['new_applications'] > 0) {
                 $steps[] = ['key' => 'home.steps.review_applications', 'params' => ['count' => $club['new_applications']], 'page' => 'clubs'];
@@ -83,10 +136,6 @@ class HomeController extends Controller
             }
             // TODO(club dashboard): "post an offer" step once clubs can publish from the site.
             return $steps;
-        }
-
-        if (! in_array($user->role, ['player', 'coach'], true)) {
-            return $steps; // agents, scouts, photographers, sponsors, admins: their modules come later
         }
 
         if ($passport === null) {

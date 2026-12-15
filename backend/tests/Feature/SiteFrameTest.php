@@ -34,7 +34,7 @@ test('home renders for a signed-in player with their name', function () {
             ->component('home')
             ->where('profile.name', 'Yaya Kouamé')
             ->where('profile.role', 'player')
-            ->where('isRecruiter', false)
+            ->where('mode', 'candidate')
             ->has('counters', 5)
             ->where('auth.user.id', $user->id)
         );
@@ -45,7 +45,7 @@ test('home shows recruiter counters to clubs', function () {
     $user->forceFill(['role' => 'club'])->save();
 
     $this->actingAs($user)->get('/')
-        ->assertInertia(fn (Assert $page) => $page->where('isRecruiter', true)->has('counters', 4));
+        ->assertInertia(fn (Assert $page) => $page->where('mode', 'club')->has('counters', 4));
 });
 
 test('every menu page returns 200', function () {

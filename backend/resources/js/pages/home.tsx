@@ -18,13 +18,26 @@ interface Counter {
 
 interface RecommendedOffer {
     id: number;
-    match: number;
-    position: string;
+    /** Null on the "Latest offers" list (no match score for agents, scouts, admins...). */
+    match: number | null;
+    position: string | null;
     club: string;
     country: string;
     type: string;
     closes_at: string | null;
 }
+
+interface ClubOffer {
+    id: number;
+    position: string | null;
+    type: string;
+    country: string;
+    closes_at: string | null;
+    applications: number;
+}
+
+/** Which Home (HomeController): player/coach/guest, club/academy, admin, or other members (agents, scouts...). */
+type HomeMode = 'candidate' | 'club' | 'admin' | 'member';
 
 interface NextStep {
     key: string;
@@ -36,9 +49,10 @@ interface NextStep {
 interface Props {
     stats: { open_offers: number; countries_covered: number; new_today: number };
     profile: { name: string; role: string; position: string | null; country: string | null } | null;
-    isRecruiter: boolean;
+    mode: HomeMode;
     counters: Counter[];
     recommended: RecommendedOffer[];
+    clubOffers: ClubOffer[];
     nextSteps: NextStep[];
 }
 
@@ -62,7 +76,11 @@ function pageHref(page: PageId, query?: Record<string, string | number>): string
 
 const btn = 'inline-flex min-h-11 items-center justify-center rounded-[10px] px-4 py-2.5 font-semibold';
 
-export default function Home({ stats, profile, isRecruiter, counters, recommended, nextSteps }: Props) {
+/** Base-aware link that opens one offer on Opportunities, even outside the first page of results. */
+const offerHref = (id: number) => route('opportunities', { offer: id });
+
+export default function Home({ stats, profile, mode, counters, recommended, clubOffers, nextSteps }: Props) {
+    const isRecruiter = mode === 'club';
     const t = useT();
     const { intl, number, percent } = useLocale();
     const label = useLabels();
@@ -160,10 +178,45 @@ export default function Home({ stats, profile, isRecruiter, counters, recommende
             </div>
 
             <div className="mt-[22px] grid items-start gap-[22px] min-[860px]:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-                {/* Recommended offers */}
+                {/* Recommended offers (players, coaches, guests) · latest offers (admins, agents, scouts...) · a club's own offers */}
                 <section className={panel}>
-                    <h2 className="text-2xl">{t('home.recommended')}</h2>
-                    {recommended.length === 0 ? (
+                    <h2 className="text-2xl">
+                        {mode === 'club' ? t('home.your_offers') : mode === 'candidate' ? t('home.recommended') : t('home.latest_offers')}
+                    </h2>
+                    {mode === 'club' ? (
+                        clubOffers.length === 0 ? (
+                            <div className="border-line text-mute mt-3 rounded-xl border border-dashed p-[30px] text-center">
+                                {t('home.your_offers_empty')}
+                            </div>
+                        ) : (
+                            <ul>
+                                {clubOffers.map((o) => (
+                                    <li key={o.id} className="border-line border-t first:border-t-0">
+                                        <Link href={offerHref(o.id)} className="group flex items-center justify-between gap-3 py-2.5">
+                                            <span>
+                                                <b className="group-hover:text-pitch-2">
+                                                    {o.position ? label.position(o.position) : label.offerType(o.type)}
+                                                </b>
+                                                <br />
+                                                <span className="text-mute text-sm">
+                                                    {[label.country(o.country), label.offerType(o.type), closes(o.closes_at)]
+                                                        .filter(Boolean)
+                                                        .join(' · ')}
+                                                </span>
+                                            </span>
+                                            <span className="text-pitch-2 dark:text-sun text-sm font-semibold whitespace-nowrap">
+                                                {t('home.offer_applications', { count: number(o.applications) })}
+                                            </span>
+                                        </Link>
+                                    </li>
+                                ))}
+                            </ul>
+                        )
+                    ) : mode !== 'candidate' && recommended.length === 0 ? (
+                        <div className="border-line text-mute mt-3 rounded-xl border border-dashed p-[30px] text-center">
+                            {t('home.latest_empty')}
+                        </div>
+                    ) : recommended.length === 0 ? (
                         <div className="border-line text-mute mt-3 rounded-xl border border-dashed p-[30px] text-center">
                             {profile ? (
                                 <Link href={pagePath('passport')} className="hover:text-pitch-2">
@@ -179,13 +232,15 @@ export default function Home({ stats, profile, isRecruiter, counters, recommende
                         <ul>
                             {recommended.map((o) => (
                                 <li key={o.id} className="border-line border-t first:border-t-0">
-                                    <Link href={`${pagePath('opportunities')}#offer-${o.id}`} className="group flex items-center gap-3 py-2.5">
-                                        <span className="font-display text-pitch-2 dark:text-sun text-2xl font-extrabold whitespace-nowrap">
-                                            {percent(o.match)}
-                                        </span>
+                                    <Link href={offerHref(o.id)} className="group flex items-center gap-3 py-2.5">
+                                        {o.match !== null && (
+                                            <span className="font-display text-pitch-2 dark:text-sun text-2xl font-extrabold whitespace-nowrap">
+                                                {percent(o.match)}
+                                            </span>
+                                        )}
                                         <span>
                                             <b className="group-hover:text-pitch-2">
-                                                {label.position(o.position)} · {o.club}
+                                                {o.position ? label.position(o.position) : label.offerType(o.type)} · {o.club}
                                             </b>
                                             <br />
                                             <span className="text-mute text-sm">

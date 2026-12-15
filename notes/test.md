@@ -49,17 +49,6 @@ Add bugs to **Open bugs**. When fixed, move them to **Fixed bugs** with the comm
 
 ## Open bugs
 
-### B19. Folder address without a slash shows "public" in the address bar
-- Found: 2026-12-14 by Claude tester agent · Task: Subfolder deploy · Where: web (server .htaccess)
-- Steps: open `/ContactFoot/build` (no trailing slash).
-- Expected: 404 at the same address. Actual: redirected to `/ContactFoot/public/build/` which shows 404. Nothing leaks.
-- Severity: cosmetic
-
-### B20. Successful `_deploy` runs are not in the log on the test server
-- Found: 2026-12-14 by Claude tester agent · Task: Subfolder deploy · Where: backend (DeployController)
-- Actual: success is logged as `notice` but `env.testserver.example` sets `LOG_LEVEL=warning`. Wrong-token attempts are logged.
-- Severity: info. Fix next release (log success as warning or info and lower the level).
-
 ### B21. An update tar is made even when nothing for the site changed
 - Found: 2026-12-15 by Claude tester agent · Task: Update tars (`deploy/make-release.ps1`, b0d0aab) · Where: deploy script
 - Steps: 1. Make a release. 2. Commit a change only in `notes/` (or README, mobile/...). 3. `.\deploy\make-release.ps1`.
@@ -74,12 +63,31 @@ Add bugs to **Open bugs**. When fixed, move them to **Fixed bugs** with the comm
 - Actual: old hashed files in `public/build/assets/` stay on the server after every frontend update (not in RELEASE-DELETE.txt; ~36 files per build); `vendor/bin/psysh` and `vendor/bin/php-parse` stay after their packages are deleted; emptied folders (`vendor/psy/`, `vendor/nikic/`, a folder whose files were all moved) stay. Nothing breaks (the new manifest points only to new files). Fix idea: list `public/build/` as a folder to delete before extracting, or diff the old/new vendor file lists.
 - Severity: info
 
+## Fixed bugs
+
+### B19. Folder address without a slash shows "public" in the address bar
+- Found: 2026-12-14 by Claude tester agent · Task: Subfolder deploy · Where: web (server .htaccess)
+- Steps: open `/ContactFoot/build` (no trailing slash).
+- Expected: 404 at the same address. Actual: redirected to `/ContactFoot/public/build/` which shows 404. Nothing leaks.
+- Severity: cosmetic
+
+**Fix (2026-12-15, agent E):** `DirectorySlash Off` in `public/.htaccess`, so Apache no longer adds the slash itself (that redirect used the inner `public/` path); folders go to Laravel's 404 at the same address. Checked with XAMPP Apache in a `/ContactFoot/` folder: `/ContactFoot/build` and `/build/assets` → front controller (404), `/ContactFoot` still → `/ContactFoot/`, assets 200. LiteSpeed on the test server: re-check `/ContactFoot/build` after the next tar.
+
+### B20. Successful `_deploy` runs are not in the log on the test server
+- Found: 2026-12-14 by Claude tester agent · Task: Subfolder deploy · Where: backend (DeployController)
+- Actual: success is logged as `notice` but `env.testserver.example` sets `LOG_LEVEL=warning`. Wrong-token attempts are logged.
+- Severity: info. Fix next release (log success as warning or info and lower the level).
+
+**Fix (2026-12-15, agent E):** success is logged with `Log::warning('Deploy page run')` (the live `.env` is never shipped, so lowering LOG_LEVEL there would not reach the server). Test in `SubfolderDeployTest`.
+
 ### B24. No bell notification when an application is sent
 - Found: 2026-12-15 by Claude tester agent · Task: Opportunities page (7ee0fac) · Where: web
 - Steps: 1. test@example.com applies to the FC Rivière-Nord offer. 2. Sign in as club@example.com, open the bell.
 - Expected (tester brief): the club (and/or the player) gets a bell notification.
 - Actual: no notification row is written (nothing in the app sends notifications yet; the bell only shows seeded ones). Home counters do go up (4 → 5 received, 1 → 2 new). Belongs to the open task "Notifications: in-app list, push, email".
 - Severity: minor (feature not built yet)
+
+**Fix (2026-12-15, agent E):** `Application::submit()` sends `App\Notifications\ApplicationReceived` (database only, no queue) to every member of the offer's club: "New application for {club}" in 8 languages; the bell links to `opportunities?offer=<id>` (link built when read, so base-aware). No applicant data in it. Player-side notifications (status changes) stay in the Notifications task.
 
 ### B25. Home "Recommended for you" still lists offers the player already applied to
 - Found: 2026-12-15 by Claude tester agent · Task: Home real numbers (7ee0fac) · Where: web
@@ -88,12 +96,16 @@ Add bugs to **Open bugs**. When fixed, move them to **Fixed bugs** with the comm
 - Actual: both stay in the top 3 at 100 % (`OfferBoard::recommended()` does not skip applied offers).
 - Severity: minor
 
+**Fix (2026-12-15, agent E):** `OfferBoard::recommended()` leaves out offers the user applied to.
+
 ### B26. Small wording/order points on Opportunities
 - Found: 2026-12-15 by Claude tester agent · Task: Opportunities page (7ee0fac) · Where: web
 - 1. French Apply popup title "Candidater: Milieu offensif": French needs a space before ":" ("Candidater : …", as in apply_popup.png "Apply : …"); the colon is hard-coded in `offer-dialogs.tsx`, so a fix needs a translated template key (8 languages).
 - 2. Continent filter order is Oceania, Europe, South America, Africa, Middle East, North America (code-list order); Africa first or alphabetical would read better.
 - Severity: cosmetic
 - Screenshot/log: C:\Users\Caresort\AppData\Local\Temp\claude\s\808420611574\scratchpad\ui\shots\phone-L-fr-apply.png
+
+**Fix (2026-12-15, agent E):** 1. new key `opportunities.apply_dialog.title_for` in 8 languages (fr "Candidater : …" with a non-breaking space). 2. continents in code-list order (Africa, Europe, Middle East, Asia, North America, South America, Oceania; only those on the board).
 
 ### B27. "My applications" link does nothing when the offer is not on the current list
 - Found: 2026-12-15 by Claude tester agent · Task: Opportunities page (7ee0fac) · Where: web
@@ -102,6 +114,8 @@ Add bugs to **Open bugs**. When fixed, move them to **Fixed bugs** with the comm
 - Actual: the link is `#offer-<id>` on the same page; with no such card nothing happens.
 - Severity: minor
 
+**Fix (2026-12-15, agent E):** links from My applications, Home and the bell use `opportunities?offer=<id>` (Ziggy `route()`): the page scrolls to and highlights the card; when it is not in the list (filters, show more) its card is shown on top under "The offer you opened"; closed/hidden offers are shown read-only (no Save/Apply/Report) to people `OfferPolicy::view` allows (applicant, guardian, club, admin); unknown or not allowed → "This offer is no longer available."
+
 ### B28. Home for agents, scouts, admins shows player counters
 - Found: 2026-12-15 by Claude tester agent · Task: Home real numbers (7ee0fac) · Where: web
 - Steps: sign in as agent@example.com or admin@example.com, open Home.
@@ -109,7 +123,7 @@ Add bugs to **Open bugs**. When fixed, move them to **Fixed bugs** with the comm
 - Also (2026-12-15 re-test): same for new photographer and sponsor accounts; new club/academy accounts get the right club counters but "Recommended for you" still says "Complete your passport to receive offers…" (clubs have no passport).
 - Severity: info
 
-## Fixed bugs
+**Fix (2026-12-15, agent E):** Home per account type (prop `mode`): players/coaches/guests unchanged; clubs/academies: club counters + "Your open offers" with application counts (no passport text); admins: clubs to verify, open reports, open offers, new today + steps to verify clubs/check reports; agents, scouts, photographers, sponsors: open offers, new today, saved offers, unread messages + "Latest offers" (no match %) + one step (browse offers / Photographers / Sponsors page). No placeholder numbers.
 
 ### B23. French "Striker" label was feminine ("Attaquante")
 - Found: 2026-12-15 by Claude tester agent · Task: Opportunities page (7ee0fac), i18n spec 30-opportunities.json · Where: web (fr)

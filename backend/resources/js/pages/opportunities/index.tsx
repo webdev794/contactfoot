@@ -26,6 +26,12 @@ interface Props {
     passport: Passport | null;
     videos: Video[];
     activity: Activity[];
+    /** ?offer=<id> from Home / My applications / the bell (B27): the offer to scroll to. */
+    focusId: number | null;
+    /** Its card when it is not in `offers` (filtered out, past "show more", closed or hidden). */
+    focus: { offer: OfferCard; available: boolean } | null;
+    /** ?offer= named an offer that does not exist or the viewer may not see. */
+    focusMissing: boolean;
 }
 
 const control = 'min-h-11 rounded-[10px] border border-line bg-surface px-3 py-2 text-ink';
@@ -33,6 +39,7 @@ const visitOptions = { preserveState: true, preserveScroll: true, replace: true 
 
 export default function Opportunities(props: Props) {
     const { stats, filters, options, offers, total, shown, perPage, savedCount, viewer, applications, passport, videos, activity } = props;
+    const { focusId, focus, focusMissing } = props;
     const t = useT();
     const { number } = useLocale();
     const label = useLabels();
@@ -44,16 +51,17 @@ export default function Opportunities(props: Props) {
     const [reportOf, setReportOf] = useState<OfferCard | null>(null);
     const [highlight, setHighlight] = useState<number | null>(null);
 
-    // Links from Home and "My applications" point to #offer-<id>: scroll to it once the list is rendered.
+    // Links from Home, "My applications" and the bell use ?offer=<id> (older links #offer-<id>): scroll to
+    // that card once the list is rendered. Runs again when a link on this page opens another offer.
     useEffect(() => {
-        const m = window.location.hash.match(/^#offer-(\d+)$/);
-        if (!m) return;
-        const el = document.getElementById(`offer-${m[1]}`);
+        const id = focusId ?? Number(window.location.hash.match(/^#offer-(\d+)$/)?.[1] ?? 0);
+        if (!id) return;
+        const el = document.getElementById(`offer-${id}`);
         if (el) {
             el.scrollIntoView({ block: 'center' });
-            setHighlight(Number(m[1]));
+            setHighlight(id);
         }
-    }, []);
+    }, [focusId]);
 
     /** New filter set -> GET /opportunities?… (base-aware via route()). Changing a filter resets "show more". */
     const visit = (next: Filters, extra: Record<string, string | number> = {}) => {
@@ -226,6 +234,27 @@ export default function Opportunities(props: Props) {
                             ★ {t('opportunities.filter.saved')} ({number(savedCount)})
                         </button>
                     </div>
+
+                    {/* Offer opened by a link (?offer=) that is not in the list below */}
+                    {focusMissing && (
+                        <p role="status" className="border-line bg-surface mt-4 rounded-xl border border-dashed p-4 text-center font-semibold">
+                            {t('opportunities.focus.missing')}
+                        </p>
+                    )}
+                    {focus && (
+                        <section className="mt-4" aria-label={t('opportunities.focus.opened')}>
+                            <h2 className="text-mute mb-2 text-sm font-semibold">{t('opportunities.focus.opened')}</h2>
+                            {!focus.available && <p className="text-alert mb-2 text-sm font-semibold">{t('opportunities.focus.closed')}</p>}
+                            <OfferCardItem
+                                offer={focus.offer}
+                                highlighted={highlight === focus.offer.id}
+                                readOnly={!focus.available}
+                                onSave={onSave}
+                                onApply={onApply}
+                                onReport={onReport}
+                            />
+                        </section>
+                    )}
 
                     {/* Offers */}
                     <p className="text-mute mt-4 mb-2 flex flex-wrap items-center justify-between gap-2 text-sm" aria-live="polite">

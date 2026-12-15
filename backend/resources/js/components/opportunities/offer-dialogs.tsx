@@ -91,7 +91,7 @@ function ApplyForm({ offer, name, videos, onClose }: { offer: OfferCard; name: s
     return (
         <form onSubmit={submit} noValidate>
             <Dialog.Title className={title}>
-                {t('opportunities.apply_dialog.title')}: {offer.position ? label.position(offer.position) : label.offerType(offer.type)}
+                {t('opportunities.apply_dialog.title_for', { what: offer.position ? label.position(offer.position) : label.offerType(offer.type) })}
             </Dialog.Title>
             <OfferSubtitle offer={offer} />
             <label className="mt-4 flex flex-col gap-1 text-sm font-semibold">

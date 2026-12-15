@@ -66,7 +66,9 @@ class DeployController extends Controller
         // Always clear caches, even after a failed step, so the next try starts clean.
         $ok = $this->step($steps, 'optimize:clear', fn () => Artisan::call('optimize:clear')) && $ok;
 
-        Log::notice('Deploy page run', [
+        // Warning level on purpose: the test server logs only warnings and up (LOG_LEVEL=warning, B20), and the
+        // live .env is never shipped, so a lower level would never reach the log there.
+        Log::warning('Deploy page run', [
             'ip' => $request->ip(),
             'ok' => $ok,
             'steps' => array_map(fn ($s) => $s['command'].': '.($s['ok'] ? 'ok' : 'failed'), $steps),
