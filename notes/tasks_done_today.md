@@ -2,6 +2,10 @@
 
 Only what was added to the website or app, in words for the client. Newest day on top. No tests, notes, tools or agent tracking here (those are in work_done.md, test.md, resume_notes.md).
 
+## 2026-12-15 (Tuesday)
+
+_(website features finished today are added here)_
+
 ## 2026-12-14 (Monday)
 
 1. Database with safety rules (verified clubs only, free trials, under-18s only via a guardian, no public videos of minors), match score and demo data.

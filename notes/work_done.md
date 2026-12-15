@@ -9,7 +9,8 @@ Testing is tracked in `test.md`, not here.
 
 ## Agents working now (in series, one at a time, tester after each)
 
-_None running (paused 2026-12-14). Next queue:_ agent D update-tar script (resume from `deploy/make-release.wip.ps1`) → tester D → agent C Opportunities + Home numbers → tester C → re-test sign-up / B14 / B15 → bugs B19, B20 → tester
+- [agent: tester] test update-tar script `deploy/make-release.ps1` (b0d0aab) · started 2026-12-15
+- Queue: agent C Opportunities + Home numbers → tester C → re-test sign-up / B14 / B15 → bugs B19, B20 → tester
 
 ## 0. Setup
 - [x] Tools on E: — XAMPP PHP 8.4, Node 24, Composer (2026-12-11)
