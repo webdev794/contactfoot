@@ -42,7 +42,8 @@
 #                  .\deploy\make-first-deploy-db.ps1     -> releases\contactfoot-first-db-<date>.tar.gz
 #  2. In the hosting file manager, open the (empty) ContactFoot folder, upload the release tar and
 #     "Extract" it there. You now see app, bootstrap, public, vendor, artisan, .htaccess... directly
-#     inside ContactFoot (not inside a sub-folder of it). Delete the uploaded tar.
+#     inside ContactFoot (not inside a sub-folder of it). Delete the uploaded tar and the two
+#     RELEASE-*.txt files.
 #  3. Upload the first-db tar into the same ContactFoot folder and extract it: it adds
 #     database/database.sqlite with the demo data. Delete that tar. (Only this once: later uploads
 #     must never replace the database.)
@@ -164,7 +165,11 @@ $head = Invoke-Git rev-parse HEAD
 $last = $null
 if (Test-Path $lastFile) { $last = Get-Content $lastFile -Raw | ConvertFrom-Json }
 
-$base = if ($Since) { Invoke-Git rev-parse --verify "$Since^{commit}" } elseif ($last) { $last.commit } else { $null }
+$base = if ($Since) {
+    $sinceCommit = Invoke-Git -AllowFail rev-parse --verify --quiet "$Since^{commit}"
+    if (-not $sinceCommit) { throw "-Since '$Since' is not a commit in this repository. Give a commit id (see releases/history.json)." }
+    $sinceCommit
+} elseif ($last) { $last.commit } else { $null }
 $baseKnown = $false
 if ($base) {
     $baseKnown = ($null -ne (Invoke-Git -AllowFail rev-parse --verify --quiet "$base^{commit}"))
@@ -326,7 +331,7 @@ try {
         'HOW TO APPLY',
         "1. Upload the tar into $where and extract it there, overwriting existing files. Delete the tar.",
         $(if ($deleteList) { "2. Delete the $($deleteList.Count) path(s) listed in RELEASE-DELETE.txt (paths are relative to $where)." }
-          else { '2. Nothing to delete (RELEASE-DELETE.txt is empty).' }),
+          else { '2. Nothing to delete (RELEASE-DELETE.txt lists no paths).' }),
         '3. Delete RELEASE-README.txt and RELEASE-DELETE.txt.',
         '4. Open <site>/_deploy, paste the DEPLOY_TOKEN and press "Run update steps" (every step should say OK).',
         '   Or over SSH, inside the site folder:  php artisan migrate --force  and  php artisan optimize:clear',

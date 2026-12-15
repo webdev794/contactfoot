@@ -182,7 +182,7 @@ Releases are built for the `/ContactFoot` folder. For a site at the domain root 
 The tar never contains `.env` or the database, so live data is safe.
 
 ### First upload (once)
-1. In the hosting file manager open the empty `ContactFoot` folder. Upload the release tar and extract it **there** (you should see `app`, `public`, `vendor`, `artisan`, `.htaccess` directly inside `ContactFoot`). Delete the tar.
+1. In the hosting file manager open the empty `ContactFoot` folder. Upload the **full** release tar (`make-release.ps1 -Full`) and extract it **there** (you should see `app`, `public`, `vendor`, `artisan`, `.htaccess` directly inside `ContactFoot`). Delete the tar, `RELEASE-README.txt` and `RELEASE-DELETE.txt`.
 2. Upload `contactfoot-first-db-<date>.tar.gz` to the same folder and extract it (adds `database/database.sqlite` with the demo data). Delete the tar. **Never do this again** — it would replace the live data.
 3. Copy `deploy\env.testserver.example`, fill in:
    - `APP_KEY`: run `php artisan key:generate --show` in `backend` on this PC and paste the result.
