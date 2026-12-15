@@ -16,7 +16,7 @@
     "positions.midfielder": "Midfielder",
     "positions.attacking_midfielder": "Attacking midfielder",
     "positions.winger": "Winger",
-    "positions.striker": "Striker",
+    "positions.striker": { "en": "Striker", "fr": "Attaquant" },
     "positions.head_coach": {
         "manual": { "fr": "Entraîneur principal", "en": "Head coach", "es": "Entrenador principal", "pt": "Treinador principal", "de": "Cheftrainer", "ru": "Главный тренер", "zh": "主教练", "ar": "المدرب الرئيسي" }
     },

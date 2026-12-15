@@ -74,7 +74,48 @@ Add bugs to **Open bugs**. When fixed, move them to **Fixed bugs** with the comm
 - Actual: old hashed files in `public/build/assets/` stay on the server after every frontend update (not in RELEASE-DELETE.txt; ~36 files per build); `vendor/bin/psysh` and `vendor/bin/php-parse` stay after their packages are deleted; emptied folders (`vendor/psy/`, `vendor/nikic/`, a folder whose files were all moved) stay. Nothing breaks (the new manifest points only to new files). Fix idea: list `public/build/` as a folder to delete before extracting, or diff the old/new vendor file lists.
 - Severity: info
 
+### B24. No bell notification when an application is sent
+- Found: 2026-12-15 by Claude tester agent · Task: Opportunities page (7ee0fac) · Where: web
+- Steps: 1. test@example.com applies to the FC Rivière-Nord offer. 2. Sign in as club@example.com, open the bell.
+- Expected (tester brief): the club (and/or the player) gets a bell notification.
+- Actual: no notification row is written (nothing in the app sends notifications yet; the bell only shows seeded ones). Home counters do go up (4 → 5 received, 1 → 2 new). Belongs to the open task "Notifications: in-app list, push, email".
+- Severity: minor (feature not built yet)
+
+### B25. Home "Recommended for you" still lists offers the player already applied to
+- Found: 2026-12-15 by Claude tester agent · Task: Home real numbers (7ee0fac) · Where: web
+- Steps: 1. test@example.com applies to FC Rivière-Nord and Atlas Union FC. 2. Open Home.
+- Expected: needs a decision; probably recommend offers not yet applied to.
+- Actual: both stay in the top 3 at 100 % (`OfferBoard::recommended()` does not skip applied offers).
+- Severity: minor
+
+### B26. Small wording/order points on Opportunities
+- Found: 2026-12-15 by Claude tester agent · Task: Opportunities page (7ee0fac) · Where: web
+- 1. French Apply popup title "Candidater: Milieu offensif": French needs a space before ":" ("Candidater : …", as in apply_popup.png "Apply : …"); the colon is hard-coded in `offer-dialogs.tsx`, so a fix needs a translated template key (8 languages).
+- 2. Continent filter order is Oceania, Europe, South America, Africa, Middle East, North America (code-list order); Africa first or alphabetical would read better.
+- Severity: cosmetic
+- Screenshot/log: C:\Users\Caresort\AppData\Local\Temp\claude\s\808420611574\scratchpad\ui\shots\phone-L-fr-apply.png
+
+### B27. "My applications" link does nothing when the offer is not on the current list
+- Found: 2026-12-15 by Claude tester agent · Task: Opportunities page (7ee0fac) · Where: web
+- Steps: 1. Apply to an offer. 2. Filter the board so the offer is hidden (or the offer closes / is hidden / its club loses verification, or it is past the first 20 cards). 3. Click the application's title in "My applications".
+- Expected: goes to the offer (e.g. clears filters, or opens the offer read-only, see B9).
+- Actual: the link is `#offer-<id>` on the same page; with no such card nothing happens.
+- Severity: minor
+
+### B28. Home for agents, scouts, admins shows player counters
+- Found: 2026-12-15 by Claude tester agent · Task: Home real numbers (7ee0fac) · Where: web
+- Steps: sign in as agent@example.com or admin@example.com, open Home.
+- Actual: "0 applications, 0 saved offers, 0 % passport complete" and "Complete your passport to receive offers…" (they have no passport). Their modules come later (comment in HomeController).
+- Severity: info
+
 ## Fixed bugs
+
+### B23. French "Striker" label was feminine ("Attaquante")
+- Found: 2026-12-15 by Claude tester agent · Task: Opportunities page (7ee0fac), i18n spec 30-opportunities.json · Where: web (fr)
+- Steps: open /opportunities or Home in French.
+- Expected: "Attaquant" (men's and general offers, player position, filter). Actual: "Attaquante" everywhere (the prototype lookup picked the women's-offer translation).
+- Severity: minor
+- **Fixed by tester (2026-12-15):** spec entry `{ "en": "Striker", "fr": "Attaquant" }`, locales rebuilt (only fr.json changed).
 
 ### B1. App type-check fails on a fresh checkout until `npx expo start` has run once
 - Found: 2026-12-11 by Claude tester agent · Task: Project setup (Expo app) · Where: app (dev tooling)
@@ -231,5 +272,6 @@ Add bugs to **Open bugs**. When fixed, move them to **Fixed bugs** with the comm
 | 2026-12-14 | Website frame + Home (agent A) | Visual check in Edge (Playwright, 1366×900 and 390×844): Home guest/signed in, My space dropdown, bell (guest + signed in), AI assistant panel, sign-in / create-account dialogs, wrong password, account dialog, Copy my data (clipboard JSON), erase form, /news coming-soon, Home in ar (rtl), zh, ru, fr — compared with homepage.png and popup screenshots; header fit in 8 languages at 320–1366 px; all 26 menu routes: guest 200 (/admin → /login), player and club 200 (/admin 403), admin 200; /dashboard → /; /login, /register, /forgot-password, /reset-password, /settings/* OK; guest language cookie (de persists on a new page; invalid locale 422); signed-in language saved in users.language; bell 4 → 0 after opening (DB read_at set); register through dialog as club with phone (role, phone, language saved); POST /register role=admin → 422; export has only the signed-in user (no password/remember_token, no other users); erase: wrong password refused, right password deletes and signs out, export then → /login; `php artisan test` (128 passed), `npm run build`, `npx tsc --noEmit`, `npm run lint`; release tar has routes/pages.json, public/images/*, 22 database/codes/*.json, no .env / *.sqlite / LOGINS.private.md / tests / public/hot | Pass after fixes: 2 major (B11, B12) + 2 minor (B10, B13) fixed by tester; 3 minor open (B14 language after sign-in — decision, B15 phone Sign in wraps, B16 prettier) | Claude tester agent |
 | 2026-12-14 | Subfolder deploy (agent E) + temporary Opportunities "Coming soon" + first test-server tar | Security review of `_deploy` (hash_equals, 404 without token, 403 wrong token, rate limit 429, no seed in production, token not in output/log), .htaccess blocks (.env, sqlite + wal, composer, artisan, .git, logs, vendor, routes); `php artisan test` 146 passed, backend + mobile tsc, eslint, build; no hard-coded root URLs left; root install on :8010 in Edge (26 links, dropdown, logo, Coming soon, language, sign in, bell, account, settings, sign out, /dashboard); real release extracted under XAMPP Apache at /ContactFoot/ — same checks, every request and cookie stays in the folder, `_deploy` form/JSON/seed; archive contents (build URLs under /ContactFoot, 23 codes, pages.json, no .env/sqlite/hot/tests/LOGINS/node_modules) | Pass, 2 minor fixed by tester (B17, B18), 2 cosmetic/info open (B19, B20) | Claude tester agent |
 | 2026-12-15 | Update tars in `deploy/make-release.ps1` (b0d0aab) | All in a scratch clone (real `releases/` untouched, nothing uploaded). Update since 082157c: exactly `resources/views/deploy/form.blade.php` + `public/build` (manifest + 36 assets, base `/ContactFoot/build/`, no `/build/` root URLs) + RELEASE-README/DELETE; same `./` layout as the server's full tar; extracted over that full tar in a `ContactFoot` folder: blade file = HEAD, every manifest file present, no nested folder. `-Full`: 6648 files, no .env*/sqlite/tests/node_modules/.github/LOGINS/hot, storage only .gitignore, no dev packages in vendor or `packages.php`, autoload works. Dirty tree (modified and untracked) refused with the file list; same commit → "Nothing changed", no tar; `-AssetUrl ContactFoot` refused; `-AssetUrl ''` rebuilds with `/build/`. One commit with `composer remove laravel/tinker` + `git mv` robots.txt + deleted logo.svg + `my file.txt` + `café.txt`: composer.json/.lock, vendor (31 symfony pkgs, autoload OK, tinker gone from packages.php), new names shipped; delete list = old robots.txt, logo.svg, `vendor/laravel/tinker/`, `vendor/nikic/php-parser/`, `vendor/psy/psysh/`; SSH `rm` lines quoted. `-Since 082157c` / `HEAD~1` OK; bad `-Since` and unknown last commit refused. last-release.json correct after each run; history.json 7 entries, valid JSON (PS and node). Linked: README steps vs script; `make-first-deploy-db.ps1 -OutDir <scratch>` (17 users, only database/database.sqlite); `php artisan test` 146 passed (incl. `/_deploy` form) | Pass; 1 minor (B21 empty update tar) + 1 info (B22 stale files on the server) open; 3 wording fixes by tester (bad `-Since` message, RELEASE-README, README first upload = full tar) | Claude tester agent |
+| 2026-12-15 | Opportunities page + real Home numbers (7ee0fac) | Edge (Playwright) at 1366×900 and 390×844 in fr, en, ar (rtl) on a copy of the database (own PHP server on :8013, demo db untouched by the test): guest (13 offers, no draft/hidden; Save/Apply/Report/Saved open the sign-in dialog; ?saved=1 ignored); filters role/position/type/continent/country/search all in the URL, survive reload, dependent filters dropped, Clear; bad query values (role=admin, shown=-5/99999/abc, arrays) → 200; show more (38 offers: 20 → 38, shown=40, save keeps it, filter resets it); test@: Saved (n) up/down, Saved filter, apply with video (default checked) and without video / empty message, 2001-char message refused, "Application sent", My applications updates, links to the card; offer checker (example high 100/100, clean text low, blank ignored) in 3 languages; report fake_club keeps the offer, asks_for_money hides it + "Offer removed · reported by users" in Latest on the board, audit_log `offer.hidden` actor null by=system; club loses verification → offer gone + audit `club.pending`/`offer.hidden`; club@ no Apply/no match, Home counters 4→5 received, 1→2 new; coach@ applies to a coach offer (no Apply on player offers); minor@ blocked (guardian message, link to passport, direct POST refused); ward@ applies; guardian/agent/admin/newclub; Home as player/coach/club/guest/minor: real numbers, positions/countries translated (no raw codes), recommended jumps to the highlighted card (desktop + phone), counter/step links; dialogs fit on phone; no horizontal overflow; subfolder: subfolder build in XAMPP Apache at /ContactFoot/ — filters, show more, save, Saved, apply, report, Home links and recommended jump stay under /ContactFoot, no request outside it; linked: sign-in through the Apply dialog (stays on the filtered page), language picker keeps filters (desktop + phone menu), bell, account popup; `php artisan test` 164 passed, backend + mobile `npx tsc --noEmit`, `npm run build` | Pass; 1 minor fixed by tester (B23 French "Attaquante"); open: B24 no bell notification on apply (feature not built), B25 recommended keeps applied offers, B26 cosmetic (fr colon, continent order), B27 My applications link without card, B28 info. Admin audit-log page not built yet: checked in the database | Claude tester agent |
 
 - 2026-12-15: B21, B22 not fixed in the script by owner's choice; handled by hand when making a tar (CLAUDE.md, tar checklist).
