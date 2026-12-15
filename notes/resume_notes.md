@@ -7,6 +7,23 @@ How to resume: open the project and tell Claude "read notes/resume_notes.md and 
 
 ---
 
+## 2026-12-15 (Tue, end) — paused by owner; START HERE
+
+**State:** no agents running. All committed and pushed. `php artisan test` = 269 passed. Update tar of today's work made for the test server (see `releases/last-release.json`); owner uploads + extracts in `ContactFoot/`, deletes files in RELEASE-DELETE.txt, then opens `/_deploy` (runs migrations: new `video_url` column).
+
+**Done today (all tested):** release script (update tars) · Opportunities page + real Home numbers · Home for every account type, club bell on new application · My passport (+ Edit popup, under-18 warning) · My career · Video studio (videos in private server storage until the client's Cloudflare account arrives; switch is a pending task) · bugs B19–B37 fixed (see `test.md`).
+
+**Owner rules added today (in CLAUDE.md + memory):** agents in series, one at a time, tester after each. `tasks_done_today.md` = client list of website features only, under the day's date. Tars: follow the owner's checklist by hand around `deploy/make-release.ps1` (show the file list and wait for OK; B21/B22 handled by hand).
+
+**Open bugs:** B29 (folder listing at /ContactFoot/public — check on the test server; fix `Options -Indexes` only if LiteSpeed allows it), B30 (cosmetic redirect), B38 (raw 413 page for oversized direct uploads; needs app-wide error handling in `bootstrap/app.php`).
+
+**Waiting for owner:** Q14 — raise PHP `upload_max_filesize`/`post_max_size` to ~110M on the test server and tell us the disk space for videos. Change admin password before real users.
+**Waiting for client:** everything in `requirements.md` (incl. Cloudflare Stream account).
+
+**Next, in series (tester after each):** Virtual trials → Training → Scholarships → Messages → Protect → Network pages (6) → Football (3) → Data (5) → Plans → Administration; then the phone app. ~1–2 pages per agent-hour with testing → about 3–5 working days for the remaining 19 pages.
+
+---
+
 ## 2026-12-14 (Mon, late) — paused by owner; START HERE
 
 **State:** no agents running. All committed and pushed. Server unchanged since the last note (deploy-page token change still not uploaded).
