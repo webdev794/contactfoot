@@ -51,7 +51,8 @@ Testing is tracked in `test.md`, not here.
 - [ ] Sign-in by phone SMS code (after email; needs SMS provider + countries)
 - [x] My space › My passport (`myspace_mypassport.png`, Edit popup `editmypassport_popup1.png` + `popup2`; use date of birth, not age) — /passport (2026-12-15)
 - [ ] Passport: share link / public player card, data saver, change visibility and delete media (shown as "coming soon" on /passport)
-- [ ] My space › My career (`myspace_mycareer.png`) — /career
+- [x] My space › My career (`myspace_mycareer.png`) — /career: players add/edit/delete own entries (year, optional end year, type incl. new `academy` code, stats, details), request a check; coaches/other roles get a message (2026-12-15)
+- [ ] Career: review of check requests and setting "trial day" / "club confirmed" by clubs or admin (only the player's request is stored now; shown as "coming soon"); career entries for coaches
 - [ ] My space › Video studio (`myspace_visualstudio.png`) — /video-studio
 - [ ] My space › Virtual trials (`myspace_virtualtrials.png`) — /virtual-trials
 - [ ] My space › Training (`myspace_training.png`) — /training
@@ -114,7 +115,7 @@ Target: https://testcaresortwork.co.in/ContactFoot/ (LiteSpeed shared hosting, s
 - [x] Player passport: identity, position, foot, height, origin, second nationality, residence, bio (+ video link) (2026-12-15)
 - [x] Coach passport: licence (admin-checked; changing it clears the check), speciality, languages, availability (2026-12-15)
 - [x] Completeness score that updates live (players and coaches; same numbers on Home, Opportunities card, My passport) (2026-12-15)
-- [ ] Career entries with verification level (declared / trial day / club confirmed)
+- [x] Career entries with verification level (declared / trial day / club confirmed): player declares only; editing a checked entry makes it declared again (2026-12-15)
 - [ ] Video upload to Cloudflare Stream: MP4/MOV up to 500 MB, progress, resumable
 - [ ] Photo upload to private storage with short-lived links
 - [ ] Media visibility: public / verified clubs only; minors' media never public
@@ -141,6 +142,7 @@ Target: https://testcaresortwork.co.in/ContactFoot/ (LiteSpeed shared hosting, s
 - [ ] Applicant list: watch videos, change status; replies to minors go to guardian
 - [ ] Report button on any offer/profile (2 taps, anonymous option, rate-limited)
 - [ ] Admin console: club verification queue, report queue, remove offer, suspend account, enter curated offers
+- [ ] Admin/support screen to correct a minor's date of birth (B33: users can't change it after saving an under-18 date)
 - [ ] Admin two-factor sign-in
 - [ ] Audit log of every admin action
 - [ ] Account: copy my data, erase my data

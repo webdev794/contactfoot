@@ -100,6 +100,10 @@ function OwnPassport({ mode, profile, completeness, formItems, media, guardian, 
     const coach = !isPlayer ? (profile as CoachPassport | null) : null;
     const name = profile?.name || auth.user?.name || '';
     const edit = () => setEditing(true);
+    const close = () => {
+        setEditing(false);
+        clearEditParam();
+    };
 
     return (
         <>
@@ -141,12 +145,29 @@ function OwnPassport({ mode, profile, completeness, formItems, media, guardian, 
             <MediaSection media={media} minor={!!guardian?.minor} />
 
             {isPlayer ? (
-                <PlayerEditDialog open={editing} onClose={() => setEditing(false)} profile={player} fallbackName={name} options={options} />
+                <PlayerEditDialog open={editing} onClose={close} profile={player} fallbackName={name} options={options} />
             ) : (
-                <CoachEditDialog open={editing} onClose={() => setEditing(false)} profile={coach} fallbackName={name} options={options} />
+                <CoachEditDialog open={editing} onClose={close} profile={coach} fallbackName={name} options={options} />
             )}
         </>
     );
+}
+
+/**
+ * B34: links from Home / Opportunities open the popup with ?edit=1. Once it closes (or saves), take `edit`
+ * out of the address (replaceState through Inertia, so Back/Forward and reload don't reopen it). The path
+ * is the browser's own, so the /ContactFoot base stays.
+ */
+function clearEditParam() {
+    const url = new URL(window.location.href);
+    if (!url.searchParams.has('edit')) return;
+    url.searchParams.delete('edit');
+    router.replace({
+        url: url.pathname + url.search + url.hash,
+        props: (p) => ({ ...p, openEdit: false }),
+        preserveScroll: true,
+        preserveState: true,
+    });
 }
 
 /** Green card (prototype "pcard"): the number is the real completeness, not an invented rating. */

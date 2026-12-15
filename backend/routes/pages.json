@@ -17,7 +17,7 @@
     {
         "id": "career",
         "path": "/career",
-        "built": false
+        "built": true
     },
     {
         "id": "video_studio",

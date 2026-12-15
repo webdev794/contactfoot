@@ -48,7 +48,7 @@ export const PAGES: readonly Page[] = [
     { id: 'home', path: '/', built: true },
     { id: 'opportunities', path: '/opportunities', built: true },
     { id: 'passport', path: '/passport', built: true },
-    { id: 'career', path: '/career', built: false },
+    { id: 'career', path: '/career', built: true },
     { id: 'video_studio', path: '/video-studio', built: false },
     { id: 'virtual_trials', path: '/virtual-trials', built: false },
     { id: 'training', path: '/training', built: false },

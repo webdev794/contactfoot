@@ -224,5 +224,17 @@
     },
     "passport.errors.minor_locked": {
         "manual": { "fr": "Moins de 18 ans : contactez-nous pour corriger votre date de naissance.", "en": "Under 18: contact us to correct your date of birth.", "es": "Menores de 18 años: contáctanos para corregir tu fecha de nacimiento.", "pt": "Menores de 18 anos: contacte-nos para corrigir a sua data de nascimento.", "de": "Unter 18: Kontaktieren Sie uns, um Ihr Geburtsdatum zu korrigieren.", "ru": "Младше 18 лет: свяжитесь с нами, чтобы исправить дату рождения.", "zh": "未满 18 岁：请联系我们更正出生日期。", "ar": "أقل من 18 سنة: تواصل معنا لتصحيح تاريخ ميلادك." }
+    },
+    "passport.confirm_minor.title": {
+        "manual": { "fr": "Vérifiez votre date de naissance", "en": "Check your date of birth", "es": "Revisa tu fecha de nacimiento", "pt": "Verifique a sua data de nascimento", "de": "Prüfen Sie Ihr Geburtsdatum", "ru": "Проверьте дату рождения", "zh": "请核对您的出生日期", "ar": "تحقّق من تاريخ ميلادك" }
+    },
+    "passport.confirm_minor.text": {
+        "manual": { "fr": "Avec cette date, vous avez {age} ans, donc moins de 18 ans. Une fois enregistrée, vous ne pourrez plus la modifier vous-même : seul le support Contactfoot pourra la corriger. Vos vidéos et photos publiques seront alors visibles uniquement par les clubs vérifiés.", "en": "With this date you are {age}, so under 18. Once saved, you can't change it yourself: only Contactfoot support can correct it. Your public videos and photos will then be visible to verified clubs only.", "es": "Con esta fecha tienes {age} años, es decir, menos de 18. Una vez guardada, no podrás cambiarla tú mismo: solo el soporte de Contactfoot podrá corregirla. Tus vídeos y fotos públicos serán entonces visibles solo para clubes verificados.", "pt": "Com esta data tem {age} anos, ou seja, menos de 18. Depois de guardada, não a poderá alterar sozinho: só o apoio da Contactfoot a poderá corrigir. Os seus vídeos e fotos públicos ficarão então visíveis apenas para clubes verificados.", "de": "Mit diesem Datum sind Sie {age} Jahre alt, also unter 18. Nach dem Speichern können Sie es nicht mehr selbst ändern: Nur der Contactfoot-Support kann es korrigieren. Ihre öffentlichen Videos und Fotos sind dann nur noch für verifizierte Vereine sichtbar.", "ru": "С этой датой вам {age}, то есть меньше 18 лет. После сохранения вы не сможете изменить её сами: исправить её сможет только поддержка Contactfoot. Ваши публичные видео и фото станут видны только проверенным клубам.", "zh": "按此日期您现在 {age} 岁，未满 18 岁。保存后您将无法自行修改，只有 Contactfoot 客服可以更正。您的公开视频和照片将仅对已认证俱乐部可见。", "ar": "بهذا التاريخ يكون عمرك {age} سنة، أي أقل من 18 سنة. بعد الحفظ لن تتمكن من تغييره بنفسك: وحده دعم Contactfoot يمكنه تصحيحه. وستصبح مقاطع الفيديو والصور العامة مرئية للأندية الموثّقة فقط." }
+    },
+    "passport.confirm_minor.back": {
+        "manual": { "fr": "Corriger la date", "en": "Change the date", "es": "Corregir la fecha", "pt": "Corrigir a data", "de": "Datum ändern", "ru": "Изменить дату", "zh": "修改日期", "ar": "تعديل التاريخ" }
+    },
+    "passport.confirm_minor.ok": {
+        "manual": { "fr": "La date est correcte, enregistrer", "en": "The date is correct, save", "es": "La fecha es correcta, guardar", "pt": "A data está correta, guardar", "de": "Das Datum stimmt, speichern", "ru": "Дата верна, сохранить", "zh": "日期正确，保存", "ar": "التاريخ صحيح، احفظ" }
     }
 }

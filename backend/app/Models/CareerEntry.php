@@ -7,7 +7,10 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-/** A season, call-up or award. verification_level: declared | trial_day | club_confirmed. */
+/**
+ * A season (club), academy year, call-up or award. title = the player's "Details" line; season = "2025/26"
+ * or "2019/2022" when it spans years. verification_level: declared | trial_day | club_confirmed.
+ */
 class CareerEntry extends Model
 {
     /** @use HasFactory<\Database\Factories\CareerEntryFactory> */

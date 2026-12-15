@@ -78,12 +78,15 @@ Add bugs to **Open bugs**. When fixed, move them to **Fixed bugs** with the comm
 - Actual: 301 → `/ContactFoot/vendor/` → 301 → `/ContactFoot/public/vendor` (Laravel 404). Nothing leaks. Same symptom as B19 but for folders next to `public/` (root `.htaccess`, not changed by 5112d2f).
 - Severity: cosmetic
 
+## Fixed bugs
+
 ### B33. An adult who types a minor's date of birth is then locked as a minor
 - Found: 2026-12-15 by Claude tester agent · Task: My passport (40e5a3d) · Where: web / backend (PassportController)
 - Steps: 1. test@example.com (21) opens My passport › Edit. 2. Types a wrong year that makes them 16 (e.g. 2010 instead of 2000), Save. 3. Tries to correct it back to 2005.
 - Expected: needs a decision (e.g. confirm before saving an under-18 date, or let support/admin correct it from the admin console).
 - Actual: the save is accepted, then every later change to an adult date is refused with "passport.errors.minor_locked"; the user's public media were switched to "verified clubs" (correct for a minor) and stay so. Nothing in the UI warns before saving. No admin screen exists yet to fix it.
 - Severity: minor
+- Fixed: 2026-12-15 by agent G (My career commit). Decision: server rule unchanged; the Edit popup now shows a confirm step before saving a date of birth that makes an adult (or an account without a date) under 18: it can't be changed afterwards except by Contactfoot support, and public videos/photos become visible to verified clubs only. Admin correction screen stays a pending task in work_done.md. Re-test: pending (tester).
 
 ### B34. `?edit=1` stays in the address after the popup is closed or saved
 - Found: 2026-12-15 by Claude tester agent · Task: My passport (40e5a3d) · Where: web
@@ -91,8 +94,7 @@ Add bugs to **Open bugs**. When fixed, move them to **Fixed bugs** with the comm
 - Expected: the page without the popup.
 - Actual: the address is still `/passport?edit=1`, so a reload opens the Edit popup again. Fix idea: replace the URL without `edit` when the popup closes (`router.replace` / `history.replaceState`).
 - Severity: cosmetic
-
-## Fixed bugs
+- Fixed: 2026-12-15 by agent G (My career commit): closing or saving the popup removes `edit` from the address (Inertia replace = history.replaceState, browser's own path so the /ContactFoot base stays); reload does not reopen it. Re-test: pending (tester).
 
 ### B31. Second nationality could be saved equal to the country of origin
 - Found: 2026-12-15 by Claude tester agent · Task: My passport (40e5a3d) · Where: backend (`PATCH passport/countries`)

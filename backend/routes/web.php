@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AccountController;
+use App\Http\Controllers\CareerController;
 use App\Http\Controllers\ComingSoonController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\LocaleController;
@@ -31,6 +32,16 @@ Route::get('passport', [PassportController::class, 'show'])->name('passport');
 Route::middleware(['auth', 'throttle:30,1'])->group(function () {
     Route::put('passport', [PassportController::class, 'update'])->name('passport.update');
     Route::patch('passport/countries', [PassportController::class, 'updateCountries'])->name('passport.countries');
+});
+
+// My space › My career: everyone may open the page (guests, coaches and other roles get a message);
+// only players change entries, and only their own (CareerEntryPolicy).
+Route::get('career', [CareerController::class, 'show'])->name('career');
+Route::middleware(['auth', 'throttle:30,1'])->prefix('career')->name('career.')->group(function () {
+    Route::post('/', [CareerController::class, 'store'])->name('store');
+    Route::put('{entry}', [CareerController::class, 'update'])->name('update');
+    Route::delete('{entry}', [CareerController::class, 'destroy'])->name('destroy');
+    Route::post('{entry}/check', [CareerController::class, 'requestCheck'])->name('check');
 });
 
 Route::post('locale', [LocaleController::class, 'update'])->name('locale.update');

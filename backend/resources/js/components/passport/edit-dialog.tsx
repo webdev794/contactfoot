@@ -3,7 +3,7 @@ import { useLocale, useT } from '@/lib/i18n';
 import { useLabels } from '@/lib/labels';
 import { useForm } from '@inertiajs/react';
 import * as Dialog from '@radix-ui/react-dialog';
-import { FormEvent, ReactNode } from 'react';
+import { FormEvent, ReactNode, useEffect, useRef, useState } from 'react';
 import { CountryOptions, FieldError, ageFrom, inputClass, useLanguageName, yearsAgo } from './fields';
 import type { CoachPassport, PassportOptions, PlayerPassport } from './types';
 
@@ -36,6 +36,45 @@ function Buttons({ processing }: { processing: boolean }) {
             <button type="submit" disabled={processing} className={btnSun}>
                 {t('passport.edit.save')}
             </button>
+        </div>
+    );
+}
+
+/** Same as User::ADULT_AGE on the server. */
+const ADULT_AGE = 18;
+
+/**
+ * B33: a date of birth that makes the account under 18 can't be changed back by the user afterwards
+ * (server rule, passport.errors.minor_locked). Ask first when an adult (or an account without a date yet)
+ * saves such a date. Returns the age to show, or null when no confirm step is needed.
+ */
+function minorConfirmAge(profile: { date_of_birth: string | null; is_minor: boolean } | null, dob: string): number | null {
+    const age = ageFrom(dob);
+    if (age === null || age >= ADULT_AGE || profile?.is_minor || profile?.date_of_birth === dob) return null;
+    return age;
+}
+
+/** Confirm step shown in place of the Save/Cancel buttons (the form's submit saves for real). */
+function MinorConfirm({ age, processing, onBack }: { age: number; processing: boolean; onBack: () => void }) {
+    const t = useT();
+    const { number } = useLocale();
+    const box = useRef<HTMLDivElement>(null);
+    useEffect(() => {
+        box.current?.scrollIntoView({ block: 'nearest' });
+        box.current?.focus();
+    }, []);
+    return (
+        <div ref={box} tabIndex={-1} role="alert" className="border-sun bg-sun/15 mt-5 rounded-xl border-2 p-4 outline-none">
+            <h3 className="font-sans text-base font-bold">{t('passport.confirm_minor.title')}</h3>
+            <p className="mt-1 text-sm">{t('passport.confirm_minor.text', { age: number(age) })}</p>
+            <div className="mt-3 flex flex-wrap justify-end gap-2.5">
+                <button type="button" onClick={onBack} className={btnGhost}>
+                    {t('passport.confirm_minor.back')}
+                </button>
+                <button type="submit" disabled={processing} className={btnSun}>
+                    {t('passport.confirm_minor.ok')}
+                </button>
+            </div>
         </div>
     );
 }
@@ -136,9 +175,21 @@ function PlayerFormBody({
     });
     const errors = form.errors as Record<string, string | undefined>;
 
+    const [confirmAge, setConfirmAge] = useState<number | null>(null);
+
     const submit = (e: FormEvent) => {
         e.preventDefault();
-        form.put(route('passport.update'), { preserveScroll: true, preserveState: true, onSuccess: onClose });
+        const age = minorConfirmAge(profile, form.data.date_of_birth);
+        if (age !== null && confirmAge === null) {
+            setConfirmAge(age);
+            return;
+        }
+        form.put(route('passport.update'), {
+            preserveScroll: true,
+            preserveState: true,
+            onSuccess: onClose,
+            onFinish: () => setConfirmAge(null),
+        });
     };
 
     return (
@@ -182,7 +233,10 @@ function PlayerFormBody({
                 </label>
                 <BirthDate
                     value={form.data.date_of_birth}
-                    onChange={(v) => form.setData('date_of_birth', v)}
+                    onChange={(v) => {
+                        form.setData('date_of_birth', v);
+                        setConfirmAge(null);
+                    }}
                     error={errors.date_of_birth}
                     options={options}
                     minor={!!profile?.is_minor}
@@ -250,7 +304,11 @@ function PlayerFormBody({
                     <FieldError message={errors.video_url} />
                 </label>
             </div>
-            <Buttons processing={form.processing} />
+            {confirmAge !== null ? (
+                <MinorConfirm age={confirmAge} processing={form.processing} onBack={() => setConfirmAge(null)} />
+            ) : (
+                <Buttons processing={form.processing} />
+            )}
         </form>
     );
 }
@@ -318,9 +376,21 @@ function CoachFormBody({
     const errors = form.errors as Record<string, string | undefined>;
     const languagesError = errors.languages ?? Object.entries(errors).find(([k]) => k.startsWith('languages.'))?.[1];
 
+    const [confirmAge, setConfirmAge] = useState<number | null>(null);
+
     const submit = (e: FormEvent) => {
         e.preventDefault();
-        form.put(route('passport.update'), { preserveScroll: true, preserveState: true, onSuccess: onClose });
+        const age = minorConfirmAge(profile, form.data.date_of_birth);
+        if (age !== null && confirmAge === null) {
+            setConfirmAge(age);
+            return;
+        }
+        form.put(route('passport.update'), {
+            preserveScroll: true,
+            preserveState: true,
+            onSuccess: onClose,
+            onFinish: () => setConfirmAge(null),
+        });
     };
     const toggleLanguage = (code: string, on: boolean) =>
         form.setData('languages', on ? [...form.data.languages, code] : form.data.languages.filter((l) => l !== code));
@@ -394,7 +464,10 @@ function CoachFormBody({
                 </label>
                 <BirthDate
                     value={form.data.date_of_birth}
-                    onChange={(v) => form.setData('date_of_birth', v)}
+                    onChange={(v) => {
+                        form.setData('date_of_birth', v);
+                        setConfirmAge(null);
+                    }}
                     error={errors.date_of_birth}
                     options={options}
                     minor={!!profile?.is_minor}
@@ -442,7 +515,11 @@ function CoachFormBody({
                     <FieldError message={errors.bio} />
                 </label>
             </div>
-            <Buttons processing={form.processing} />
+            {confirmAge !== null ? (
+                <MinorConfirm age={confirmAge} processing={form.processing} onBack={() => setConfirmAge(null)} />
+            ) : (
+                <Buttons processing={form.processing} />
+            )}
         </form>
     );
 }

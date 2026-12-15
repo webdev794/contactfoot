@@ -69,7 +69,7 @@ export const REPORT_TYPES = reportTypes as readonly ReportType[];
 export type ReportStatus = 'open' | 'reviewing' | 'resolved' | 'dismissed';
 export const REPORT_STATUSES = reportStatuses as readonly ReportStatus[];
 
-export type CareerEntryType = 'season' | 'national_call_up' | 'award';
+export type CareerEntryType = 'season' | 'academy' | 'national_call_up' | 'award';
 export const CAREER_ENTRY_TYPES = careerEntryTypes as readonly CareerEntryType[];
 
 export type VerificationLevel = 'declared' | 'trial_day' | 'club_confirmed';
