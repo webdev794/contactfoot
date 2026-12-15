@@ -131,6 +131,10 @@ class PassportController extends Controller
 
         $profile = $user->playerProfile()->first() ?? new PlayerProfile(['user_id' => $user->id, 'name' => $user->name]);
         $profile->fill($data);
+        // A request may send only one of the two lists: compare with the stored value too.
+        if ($profile->second_nationality !== null && $profile->second_nationality === $profile->origin_country) {
+            throw ValidationException::withMessages(['second_nationality' => 'passport.errors.same_country']);
+        }
         $profile->user_id = $user->id;
         $profile->save();
 

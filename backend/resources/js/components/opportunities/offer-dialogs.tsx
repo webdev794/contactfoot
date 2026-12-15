@@ -64,7 +64,7 @@ function Blocked({ offer }: { offer: OfferCard }) {
             <div className="mt-5 flex flex-wrap justify-end gap-2.5">
                 <Dialog.Close className={btnGhost}>{t('opportunities.close')}</Dialog.Close>
                 {toPassport && (
-                    <a href={pagePath('passport')} className={btnPitch}>
+                    <a href={pagePath('passport') + (reason === 'date_of_birth_required' ? '?edit=1' : '')} className={btnPitch}>
                         {t('opportunities.block.go_passport')}
                     </a>
                 )}

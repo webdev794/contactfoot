@@ -158,6 +158,18 @@ it('validates the player form with translatable error keys', function (array $ba
 it('refuses the same country twice on the player card', function () {
     $this->actingAs(ppPlayer())->patch(route('passport.countries'), ['origin_country' => 'CI', 'second_nationality' => 'CI'])
         ->assertSessionHasErrors(['second_nationality' => 'passport.errors.same_country']);
+
+    // Only one list sent: compared with the stored value (B31).
+    $user = ppPlayer();
+    $this->actingAs($user)->patch(route('passport.countries'), ['origin_country' => 'SN', 'second_nationality' => null])
+        ->assertSessionHasNoErrors();
+    $this->actingAs($user)->patch(route('passport.countries'), ['second_nationality' => 'SN'])
+        ->assertSessionHasErrors(['second_nationality' => 'passport.errors.same_country']);
+    $this->actingAs($user)->patch(route('passport.countries'), ['second_nationality' => 'FR'])
+        ->assertSessionHasNoErrors();
+    $this->actingAs($user)->patch(route('passport.countries'), ['origin_country' => 'FR'])
+        ->assertSessionHasErrors(['second_nationality' => 'passport.errors.same_country']);
+    expect($user->playerProfile->fresh()->origin_country)->toBe('SN');
 });
 
 it('never takes protected fields from the request', function () {
