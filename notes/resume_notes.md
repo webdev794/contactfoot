@@ -9,7 +9,7 @@ How to resume: open the project and tell Claude "read notes/resume_notes.md and 
 
 ## 2026-12-15 (Tue, end) — paused by owner; START HERE
 
-**State:** no agents running. All committed and pushed. `php artisan test` = 269 passed. Update tar of today's work made for the test server (see `releases/last-release.json`); owner uploads + extracts in `ContactFoot/`, deletes files in RELEASE-DELETE.txt, then opens `/_deploy` (runs migrations: new `video_url` column).
+**State:** no agents running. All committed and pushed. `php artisan test` = 269 passed. Update tar `contactfoot-2026-12-15_155741-update.tar.gz` uploaded to the test server and `/_deploy` run OK (migration done) on 2026-12-15.
 
 **Done today (all tested):** release script (update tars) · Opportunities page + real Home numbers · Home for every account type, club bell on new application · My passport (+ Edit popup, under-18 warning) · My career · Video studio (videos in private server storage until the client's Cloudflare account arrives; switch is a pending task) · bugs B19–B37 fixed (see `test.md`).
 
