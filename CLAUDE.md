@@ -35,6 +35,7 @@ The prototype (claude.ai artifact BuwehYBcuJWNV5ETdfR3MH) is the design referenc
 
 ## Deployment target
 - Make a release tar **only at end of day or when the owner asks** — never after each task. Agents must not leave test tars in `releases/` (test in a scratch clone).
+- Making a tar (owner's checklist, 2026-12-15): rebuild first; base = commit in `releases/last-release.json`; list changed files (always the whole `public/build`); never ship secrets (.env, keys), databases, uploads/storage, backups, logs, test tools or unfinished work; check the list (no secrets/db/backups, every file exists, note migrations/config changes needing follow-up commands); **show the owner the list and wait for OK**; pack with live-layout paths; unpack into a temp folder and compare every file, then delete it; tell the owner location, file count, size, how to apply (extract in the site folder, delete-list, open /_deploy) and follow-up commands; log the tar + base commit; push with each tar. Never push or make a tar unless the owner asks.
 - Our own **test server** for showing the client progress: **https://testcaresortwork.co.in/ContactFoot/** (LiteSpeed shared hosting, in a subfolder). The client's final domain comes later (`notes/requirements.md`). So: never hard-code internal links or request URLs starting with "/"; use Ziggy `route('name')` or `pagePath()` from nav.ts (made base-aware by the subfolder task). Release builds set `ASSET_URL=/ContactFoot`.
 
 ## Data rules every page must follow
