@@ -249,7 +249,17 @@ export function PlayerCard({ passport, signedIn }: { passport: Passport | null; 
                     </div>
                     <p className="text-mute mt-1.5 text-sm">
                         {t('opportunities.card.complete', { percent: percent(p.completeness) })}
-                        {p.next_missing && ` · ${t('opportunities.card.next', { item: t(`passport_items.${p.next_missing}`) })}`}
+                        {p.next_missing && (
+                            <>
+                                {' · '}
+                                <Link
+                                    href={pagePath('passport') + (p.next_in_form ? '?edit=1' : '')}
+                                    className="hover:text-pitch-2 underline underline-offset-2"
+                                >
+                                    {t('opportunities.card.next', { item: t(`passport_items.${p.next_missing}`) })}
+                                </Link>
+                            </>
+                        )}
                     </p>
                 </>
             )}

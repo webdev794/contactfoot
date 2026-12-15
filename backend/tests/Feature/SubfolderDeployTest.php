@@ -66,7 +66,7 @@ test('the deploy page does not exist while DEPLOY_TOKEN is empty or too short', 
 
 test('a wrong deploy token is refused and runs nothing', function () {
     config(['app.deploy_token' => TEST_DEPLOY_TOKEN]);
-    Artisan::call('migrate:rollback', ['--step' => 1]);
+    Artisan::call('migrate:rollback', ['--path' => 'database/migrations/2026_12_14_100005_create_reports_and_audit_log_tables.php']);
     expect(Schema::hasTable('audit_log'))->toBeFalse();
 
     $this->post('/_deploy/run', ['token' => 'wrong-'.TEST_DEPLOY_TOKEN])->assertForbidden();
@@ -88,7 +88,7 @@ test('the deploy form shows without the token in it', function () {
 
 test('the right deploy token runs the migrations and clears the caches', function () {
     config(['app.deploy_token' => TEST_DEPLOY_TOKEN]);
-    Artisan::call('migrate:rollback', ['--step' => 1]);
+    Artisan::call('migrate:rollback', ['--path' => 'database/migrations/2026_12_14_100005_create_reports_and_audit_log_tables.php']);
     expect(Schema::hasTable('audit_log'))->toBeFalse();
 
     $this->post('/_deploy/run', ['token' => TEST_DEPLOY_TOKEN])

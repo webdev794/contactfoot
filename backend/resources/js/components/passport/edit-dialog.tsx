@@ -1,0 +1,448 @@
+import { btnGhost, btnSun } from '@/components/opportunities/offer-card';
+import { useLocale, useT } from '@/lib/i18n';
+import { useLabels } from '@/lib/labels';
+import { useForm } from '@inertiajs/react';
+import * as Dialog from '@radix-ui/react-dialog';
+import { FormEvent, ReactNode } from 'react';
+import { CountryOptions, FieldError, ageFrom, inputClass, useLanguageName, yearsAgo } from './fields';
+import type { CoachPassport, PassportOptions, PlayerPassport } from './types';
+
+const title = 'font-display text-[28px] leading-tight font-extrabold';
+const fieldLabel = 'flex flex-col gap-1 text-sm font-semibold';
+
+function Shell({ open, onClose, children }: { open: boolean; onClose: () => void; children: ReactNode }) {
+    return (
+        <Dialog.Root open={open} onOpenChange={(o) => !o && onClose()}>
+            <Dialog.Portal>
+                <Dialog.Overlay className="fixed inset-0 z-50 bg-[rgba(5,20,12,.6)]" />
+                <Dialog.Content
+                    aria-describedby={undefined}
+                    className="bg-surface text-ink fixed top-1/2 left-1/2 z-50 max-h-[92vh] w-[min(520px,94vw)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-2xl p-[22px] shadow-xl"
+                >
+                    {children}
+                </Dialog.Content>
+            </Dialog.Portal>
+        </Dialog.Root>
+    );
+}
+
+function Buttons({ processing }: { processing: boolean }) {
+    const t = useT();
+    return (
+        <div className="mt-5 flex flex-wrap justify-end gap-2.5">
+            <Dialog.Close type="button" className={btnGhost}>
+                {t('passport.edit.cancel')}
+            </Dialog.Close>
+            <button type="submit" disabled={processing} className={btnSun}>
+                {t('passport.edit.save')}
+            </button>
+        </div>
+    );
+}
+
+/** Date of birth with the age worked out from it (age is never typed). */
+function BirthDate({
+    value,
+    onChange,
+    error,
+    options,
+    minor,
+}: {
+    value: string;
+    onChange: (v: string) => void;
+    error?: string;
+    options: PassportOptions;
+    minor: boolean;
+}) {
+    const t = useT();
+    const { number } = useLocale();
+    const age = ageFrom(value);
+    return (
+        <label className={fieldLabel}>
+            {t('passport.edit.date_of_birth')}
+            <input
+                type="date"
+                value={value}
+                onChange={(e) => onChange(e.target.value)}
+                min={yearsAgo(options.maxAge)}
+                max={yearsAgo(options.minAge)}
+                className={inputClass}
+            />
+            <span className="text-mute text-[13px] font-normal" aria-live="polite">
+                {age !== null ? t('passport.edit.age_is', { age: number(age) }) : t('passport.edit.dob_why')}
+            </span>
+            {minor && <span className="text-mute text-[13px] font-normal">{t('passport.edit.minor_note')}</span>}
+            <FieldError message={error} />
+        </label>
+    );
+}
+
+type PlayerForm = {
+    name: string;
+    position: string;
+    strong_foot: string;
+    date_of_birth: string;
+    height_cm: string;
+    residence_country: string;
+    current_club: string;
+    bio: string;
+    video_url: string;
+};
+
+/** Edit my passport (editmypassport_popup1/2.png): one scrolling form, saved with PUT route('passport.update'). */
+export function PlayerEditDialog({
+    open,
+    onClose,
+    profile,
+    fallbackName,
+    options,
+}: {
+    open: boolean;
+    onClose: () => void;
+    profile: PlayerPassport | null;
+    fallbackName: string;
+    options: PassportOptions;
+}) {
+    return (
+        <Shell open={open} onClose={onClose}>
+            {open && <PlayerFormBody profile={profile} fallbackName={fallbackName} options={options} onClose={onClose} />}
+        </Shell>
+    );
+}
+
+function PlayerFormBody({
+    profile,
+    fallbackName,
+    options,
+    onClose,
+}: {
+    profile: PlayerPassport | null;
+    fallbackName: string;
+    options: PassportOptions;
+    onClose: () => void;
+}) {
+    const t = useT();
+    const label = useLabels();
+    const form = useForm<PlayerForm>({
+        name: profile?.name ?? fallbackName,
+        position: profile?.position ?? '',
+        strong_foot: profile?.strong_foot ?? '',
+        date_of_birth: profile?.date_of_birth ?? '',
+        height_cm: profile?.height_cm ? String(profile.height_cm) : '',
+        residence_country: profile?.residence_country ?? '',
+        current_club: profile?.current_club ?? '',
+        bio: profile?.bio ?? '',
+        video_url: profile?.video_url ?? '',
+    });
+    const errors = form.errors as Record<string, string | undefined>;
+
+    const submit = (e: FormEvent) => {
+        e.preventDefault();
+        form.put(route('passport.update'), { preserveScroll: true, preserveState: true, onSuccess: onClose });
+    };
+
+    return (
+        <form onSubmit={submit} noValidate>
+            <Dialog.Title className={title}>{t('passport.edit.title')}</Dialog.Title>
+            <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                <label className={`${fieldLabel} sm:col-span-2`}>
+                    {t('passport.edit.name')}
+                    <input
+                        value={form.data.name}
+                        onChange={(e) => form.setData('name', e.target.value)}
+                        maxLength={100}
+                        required
+                        className={inputClass}
+                    />
+                    <FieldError message={errors.name} />
+                </label>
+                <label className={fieldLabel}>
+                    {t('passport.edit.position')}
+                    <select value={form.data.position} onChange={(e) => form.setData('position', e.target.value)} className={inputClass}>
+                        <option value="">{t('passport.edit.choose')}</option>
+                        {options.positions.map((p) => (
+                            <option key={p} value={p}>
+                                {label.position(p)}
+                            </option>
+                        ))}
+                    </select>
+                    <FieldError message={errors.position} />
+                </label>
+                <label className={fieldLabel}>
+                    {t('passport.edit.strong_foot')}
+                    <select value={form.data.strong_foot} onChange={(e) => form.setData('strong_foot', e.target.value)} className={inputClass}>
+                        <option value="">{t('passport.edit.choose')}</option>
+                        {options.feet.map((f) => (
+                            <option key={f} value={f}>
+                                {label.foot(f)}
+                            </option>
+                        ))}
+                    </select>
+                    <FieldError message={errors.strong_foot} />
+                </label>
+                <BirthDate
+                    value={form.data.date_of_birth}
+                    onChange={(v) => form.setData('date_of_birth', v)}
+                    error={errors.date_of_birth}
+                    options={options}
+                    minor={!!profile?.is_minor}
+                />
+                <label className={fieldLabel}>
+                    {t('passport.edit.height')}
+                    <input
+                        type="number"
+                        inputMode="numeric"
+                        min={120}
+                        max={230}
+                        value={form.data.height_cm}
+                        onChange={(e) => form.setData('height_cm', e.target.value)}
+                        className={inputClass}
+                    />
+                    <FieldError message={errors.height_cm} />
+                </label>
+                <label className={`${fieldLabel} sm:col-span-2`}>
+                    {t('passport.edit.residence')}
+                    <select
+                        value={form.data.residence_country}
+                        onChange={(e) => form.setData('residence_country', e.target.value)}
+                        className={inputClass}
+                    >
+                        <option value="">{t('passport.edit.choose')}</option>
+                        <CountryOptions options={options} />
+                    </select>
+                    <FieldError message={errors.residence_country} />
+                </label>
+                <label className={`${fieldLabel} sm:col-span-2`}>
+                    {t('passport.edit.current_club')}
+                    <input
+                        value={form.data.current_club}
+                        onChange={(e) => form.setData('current_club', e.target.value)}
+                        maxLength={120}
+                        className={inputClass}
+                    />
+                    <FieldError message={errors.current_club} />
+                </label>
+                <label className={`${fieldLabel} sm:col-span-2`}>
+                    {t('passport.edit.bio')}
+                    <textarea
+                        value={form.data.bio}
+                        onChange={(e) => form.setData('bio', e.target.value)}
+                        rows={4}
+                        maxLength={600}
+                        placeholder={t('passport.edit.bio_placeholder')}
+                        className={inputClass}
+                    />
+                    <FieldError message={errors.bio} />
+                </label>
+                <label className={`${fieldLabel} sm:col-span-2`}>
+                    {t('passport.edit.video_url')}
+                    <input
+                        type="url"
+                        inputMode="url"
+                        dir="ltr"
+                        value={form.data.video_url}
+                        onChange={(e) => form.setData('video_url', e.target.value)}
+                        maxLength={500}
+                        placeholder="https://"
+                        className={inputClass}
+                    />
+                    <span className="text-mute text-[13px] font-normal">{t('passport.edit.video_url_note')}</span>
+                    <FieldError message={errors.video_url} />
+                </label>
+            </div>
+            <Buttons processing={form.processing} />
+        </form>
+    );
+}
+
+type CoachForm = {
+    name: string;
+    speciality: string;
+    declared_licence: string;
+    languages: string[];
+    availability: string;
+    date_of_birth: string;
+    origin_country: string;
+    residence_country: string;
+    current_club: string;
+    bio: string;
+};
+
+/** Coach version of the popup: the licence is declared here and checked by Contactfoot (never by the coach). */
+export function CoachEditDialog({
+    open,
+    onClose,
+    profile,
+    fallbackName,
+    options,
+}: {
+    open: boolean;
+    onClose: () => void;
+    profile: CoachPassport | null;
+    fallbackName: string;
+    options: PassportOptions;
+}) {
+    return (
+        <Shell open={open} onClose={onClose}>
+            {open && <CoachFormBody profile={profile} fallbackName={fallbackName} options={options} onClose={onClose} />}
+        </Shell>
+    );
+}
+
+function CoachFormBody({
+    profile,
+    fallbackName,
+    options,
+    onClose,
+}: {
+    profile: CoachPassport | null;
+    fallbackName: string;
+    options: PassportOptions;
+    onClose: () => void;
+}) {
+    const t = useT();
+    const label = useLabels();
+    const languageName = useLanguageName();
+    const form = useForm<CoachForm>({
+        name: profile?.name ?? fallbackName,
+        speciality: profile?.speciality ?? '',
+        declared_licence: profile?.declared_licence ?? '',
+        languages: profile?.languages ?? [],
+        availability: profile?.availability ?? '',
+        date_of_birth: profile?.date_of_birth ?? '',
+        origin_country: profile?.origin_country ?? '',
+        residence_country: profile?.residence_country ?? '',
+        current_club: profile?.current_club ?? '',
+        bio: profile?.bio ?? '',
+    });
+    const errors = form.errors as Record<string, string | undefined>;
+    const languagesError = errors.languages ?? Object.entries(errors).find(([k]) => k.startsWith('languages.'))?.[1];
+
+    const submit = (e: FormEvent) => {
+        e.preventDefault();
+        form.put(route('passport.update'), { preserveScroll: true, preserveState: true, onSuccess: onClose });
+    };
+    const toggleLanguage = (code: string, on: boolean) =>
+        form.setData('languages', on ? [...form.data.languages, code] : form.data.languages.filter((l) => l !== code));
+
+    return (
+        <form onSubmit={submit} noValidate>
+            <Dialog.Title className={title}>{t('passport.edit.title')}</Dialog.Title>
+            <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                <label className={`${fieldLabel} sm:col-span-2`}>
+                    {t('passport.edit.name')}
+                    <input
+                        value={form.data.name}
+                        onChange={(e) => form.setData('name', e.target.value)}
+                        maxLength={100}
+                        required
+                        className={inputClass}
+                    />
+                    <FieldError message={errors.name} />
+                </label>
+                <label className={fieldLabel}>
+                    {t('passport.edit.speciality')}
+                    <select value={form.data.speciality} onChange={(e) => form.setData('speciality', e.target.value)} className={inputClass}>
+                        <option value="">{t('passport.edit.choose')}</option>
+                        {options.positions.map((p) => (
+                            <option key={p} value={p}>
+                                {label.position(p)}
+                            </option>
+                        ))}
+                    </select>
+                    <FieldError message={errors.speciality} />
+                </label>
+                <label className={fieldLabel}>
+                    {t('passport.edit.licence')}
+                    <input
+                        value={form.data.declared_licence}
+                        onChange={(e) => form.setData('declared_licence', e.target.value)}
+                        maxLength={60}
+                        placeholder={t('passport.edit.licence_placeholder')}
+                        className={inputClass}
+                    />
+                    <FieldError message={errors.declared_licence} />
+                </label>
+                <p className="text-mute text-[13px] sm:col-span-2">{t('passport.edit.licence_note')}</p>
+                <fieldset className="sm:col-span-2">
+                    <legend className="text-sm font-semibold">{t('passport.edit.languages')}</legend>
+                    <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1">
+                        {options.languages.map((code) => (
+                            <label key={code} className="flex min-h-11 items-center gap-2 text-sm">
+                                <input
+                                    type="checkbox"
+                                    className="size-5"
+                                    checked={form.data.languages.includes(code)}
+                                    onChange={(e) => toggleLanguage(code, e.target.checked)}
+                                />
+                                {languageName(code)}
+                            </label>
+                        ))}
+                    </div>
+                    <FieldError message={languagesError} />
+                </fieldset>
+                <label className={`${fieldLabel} sm:col-span-2`}>
+                    {t('passport.edit.availability')}
+                    <input
+                        value={form.data.availability}
+                        onChange={(e) => form.setData('availability', e.target.value)}
+                        maxLength={120}
+                        placeholder={t('passport.edit.availability_placeholder')}
+                        className={inputClass}
+                    />
+                    <FieldError message={errors.availability} />
+                </label>
+                <BirthDate
+                    value={form.data.date_of_birth}
+                    onChange={(v) => form.setData('date_of_birth', v)}
+                    error={errors.date_of_birth}
+                    options={options}
+                    minor={!!profile?.is_minor}
+                />
+                <label className={fieldLabel}>
+                    {t('passport.edit.origin')}
+                    <select value={form.data.origin_country} onChange={(e) => form.setData('origin_country', e.target.value)} className={inputClass}>
+                        <option value="">{t('passport.edit.choose')}</option>
+                        <CountryOptions options={options} />
+                    </select>
+                    <FieldError message={errors.origin_country} />
+                </label>
+                <label className={`${fieldLabel} sm:col-span-2`}>
+                    {t('passport.edit.residence')}
+                    <select
+                        value={form.data.residence_country}
+                        onChange={(e) => form.setData('residence_country', e.target.value)}
+                        className={inputClass}
+                    >
+                        <option value="">{t('passport.edit.choose')}</option>
+                        <CountryOptions options={options} />
+                    </select>
+                    <FieldError message={errors.residence_country} />
+                </label>
+                <label className={`${fieldLabel} sm:col-span-2`}>
+                    {t('passport.edit.current_club')}
+                    <input
+                        value={form.data.current_club}
+                        onChange={(e) => form.setData('current_club', e.target.value)}
+                        maxLength={120}
+                        className={inputClass}
+                    />
+                    <FieldError message={errors.current_club} />
+                </label>
+                <label className={`${fieldLabel} sm:col-span-2`}>
+                    {t('passport.edit.bio')}
+                    <textarea
+                        value={form.data.bio}
+                        onChange={(e) => form.setData('bio', e.target.value)}
+                        rows={4}
+                        maxLength={600}
+                        placeholder={t('passport.edit.bio_placeholder_coach')}
+                        className={inputClass}
+                    />
+                    <FieldError message={errors.bio} />
+                </label>
+            </div>
+            <Buttons processing={form.processing} />
+        </form>
+    );
+}

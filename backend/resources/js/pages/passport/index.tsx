@@ -1,0 +1,470 @@
+import { btnGhost, btnPitch } from '@/components/opportunities/offer-card';
+import { CoachEditDialog, PlayerEditDialog } from '@/components/passport/edit-dialog';
+import { CountryOptions, FieldError, inputClass, useLanguageName } from '@/components/passport/fields';
+import type { CoachPassport, Completeness, MediaItem, Mode, PassportOptions, PlayerPassport } from '@/components/passport/types';
+import { openAuthDialog } from '@/components/site/account-menu';
+import { HeroStat, SiteHero } from '@/components/site/site-hero';
+import SiteLayout from '@/layouts/site-layout';
+import { useLocale, useT } from '@/lib/i18n';
+import { useLabels } from '@/lib/labels';
+import { initials, pagePath } from '@/lib/site';
+import { cn } from '@/lib/utils';
+import type { SharedData } from '@/types';
+import { Head, Link, router, usePage } from '@inertiajs/react';
+import { Camera, Check, Video } from 'lucide-react';
+import { ReactNode, useState } from 'react';
+
+interface Props {
+    stats: { open_offers: number; countries_covered: number; new_today: number };
+    mode: Mode;
+    role: string | null;
+    profile: PlayerPassport | CoachPassport | null;
+    completeness: Completeness | null;
+    /** Completeness items filled in the Edit popup (PassportController::FORM_ITEMS). */
+    formItems: string[];
+    media: MediaItem[];
+    guardian: { minor: boolean; linked: boolean } | null;
+    wards: string[];
+    options: PassportOptions;
+    /** ?edit=1 (links from Home and the Opportunities player card): open the Edit popup. */
+    openEdit: boolean;
+}
+
+const panel = 'rounded-[14px] border border-line bg-surface p-[18px]';
+const tag = 'inline-flex min-h-8 items-center rounded-full bg-mint px-3 py-1 text-[13px] font-semibold text-pitch';
+const soon = 'rounded-full bg-sun px-2 py-0.5 text-[12px] font-semibold text-[#3a2a00]';
+
+export default function Passport(props: Props) {
+    const { stats, mode } = props;
+    const t = useT();
+    const { number } = useLocale();
+
+    return (
+        <SiteLayout
+            hero={
+                <SiteHero
+                    title={t('pages.passport.title')}
+                    subtitle={t('pages.passport.subtitle')}
+                    aside={
+                        <div className="flex flex-nowrap gap-4 sm:flex-wrap sm:gap-[22px]">
+                            <HeroStat value={number(stats.open_offers)} label={t('home.stats.open_offers')} />
+                            <HeroStat value={number(stats.countries_covered)} label={t('home.stats.countries_covered')} />
+                            <HeroStat value={number(stats.new_today)} label={t('home.stats.new_today')} />
+                        </div>
+                    }
+                />
+            }
+        >
+            <Head title={t('nav.passport')} />
+            {props.wards.length > 0 && (
+                <p className={cn(panel, 'mb-4 text-sm')} role="note">
+                    {t('passport.wards', { names: props.wards.join(', ') })}
+                </p>
+            )}
+            {mode === 'player' || mode === 'coach' ? <OwnPassport {...props} /> : <NoPassport mode={mode} role={props.role} />}
+        </SiteLayout>
+    );
+}
+
+/** Guests: sign in. Clubs, admins, agents...: passports are for players and coaches. */
+function NoPassport({ mode, role }: { mode: Mode; role: string | null }) {
+    const t = useT();
+    return (
+        <section className={cn(panel, 'mx-auto max-w-2xl px-6 py-10 text-center')}>
+            <h2 className="text-[clamp(26px,3vw,34px)]">{t('nav.passport')}</h2>
+            {mode === 'guest' ? (
+                <>
+                    <p className="text-mute mx-auto mt-2 max-w-[52ch]">{t('passport.guest')}</p>
+                    <button type="button" onClick={() => openAuthDialog('signin')} className={cn(btnPitch, 'mt-4')}>
+                        {t('opportunities.card.sign_in')}
+                    </button>
+                </>
+            ) : (
+                <>
+                    <p className="text-mute mx-auto mt-2 max-w-[52ch]">{t('passport.other_role', { role: role ? t(`roles.${role}`) : '' })}</p>
+                    <Link href={pagePath('home')} className={cn(btnPitch, 'mt-4')}>
+                        {t('coming_soon.back')}
+                    </Link>
+                </>
+            )}
+        </section>
+    );
+}
+
+function OwnPassport({ mode, profile, completeness, formItems, media, guardian, options, openEdit }: Props) {
+    const t = useT();
+    const { auth } = usePage<SharedData>().props;
+    const [editing, setEditing] = useState(openEdit);
+    const isPlayer = mode === 'player';
+    const player = isPlayer ? (profile as PlayerPassport | null) : null;
+    const coach = !isPlayer ? (profile as CoachPassport | null) : null;
+    const name = profile?.name || auth.user?.name || '';
+    const edit = () => setEditing(true);
+
+    return (
+        <>
+            {guardian?.minor && (
+                <p className="border-sun bg-surface mb-4 rounded-[14px] border-2 p-4 text-sm" role="note">
+                    {guardian.linked ? t('passport.minor_linked') : t('passport.minor_no_guardian')}
+                </p>
+            )}
+            {!profile && (
+                <section className={cn(panel, 'mb-4 flex flex-wrap items-center justify-between gap-3')}>
+                    <p>{t('passport.create_intro')}</p>
+                    <button type="button" onClick={edit} className={btnPitch}>
+                        {t('passport.create')}
+                    </button>
+                </section>
+            )}
+
+            <div className="grid gap-4 lg:grid-cols-[minmax(0,330px)_minmax(0,1fr)]">
+                <IdentityCard mode={mode} name={name} player={player} coach={coach} score={completeness?.score ?? 0} />
+                <CompletenessPanel
+                    completeness={completeness}
+                    formItems={formItems}
+                    onEdit={edit}
+                    countries={isPlayer ? <CountryPickers profile={player} options={options} /> : null}
+                />
+            </div>
+
+            <section className={cn(panel, 'mt-4')}>
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                    <h2 className="text-[26px]">{t('nav.passport')}</h2>
+                    <button type="button" onClick={edit} className={btnPitch}>
+                        {t('passport.edit_button')}
+                    </button>
+                </div>
+                <p className={cn('mt-2 whitespace-pre-line', !profile?.bio && 'text-mute')}>{profile?.bio || t('passport.bio_empty')}</p>
+                <PassportTags player={player} coach={coach} />
+            </section>
+
+            <MediaSection media={media} minor={!!guardian?.minor} />
+
+            {isPlayer ? (
+                <PlayerEditDialog open={editing} onClose={() => setEditing(false)} profile={player} fallbackName={name} options={options} />
+            ) : (
+                <CoachEditDialog open={editing} onClose={() => setEditing(false)} profile={coach} fallbackName={name} options={options} />
+            )}
+        </>
+    );
+}
+
+/** Green card (prototype "pcard"): the number is the real completeness, not an invented rating. */
+function IdentityCard({
+    mode,
+    name,
+    player,
+    coach,
+    score,
+}: {
+    mode: Mode;
+    name: string;
+    player: PlayerPassport | null;
+    coach: CoachPassport | null;
+    score: number;
+}) {
+    const t = useT();
+    const { number, intl } = useLocale();
+    const label = useLabels();
+    const p = player ?? coach;
+    const role = mode === 'player' ? player?.position : coach?.speciality;
+    const height = player?.height_cm
+        ? new Intl.NumberFormat(intl, { style: 'unit', unit: 'meter', minimumFractionDigits: 2 }).format(player.height_cm / 100)
+        : null;
+    const origin = [label.country(p?.origin_country), label.country(player?.second_nationality)].filter(Boolean).join(' / ');
+    const line2 = [origin, p?.age != null ? `${number(p.age)} ${t('opportunities.card.yrs')}` : null, height].filter(Boolean);
+
+    return (
+        <section className="border-sun relative overflow-hidden rounded-[18px] border-4 bg-[linear-gradient(160deg,#0f7349,#0b5d3b_55%,#073d27)] p-5 text-white">
+            <div className="flex items-start justify-between gap-3">
+                <div>
+                    <b className="font-display text-sun block text-[56px] leading-none">{number(score)}</b>
+                    <span className="text-chalk text-[13px]">{t('home.counters.passport_complete')}</span>
+                </div>
+                <div
+                    aria-hidden
+                    className="bg-sun font-display grid size-24 shrink-0 place-items-center rounded-full text-[40px] font-extrabold text-[#2b2000]"
+                >
+                    {initials(name)}
+                </div>
+            </div>
+            <p className="mt-3 text-sm font-semibold">
+                {[
+                    label.position(role),
+                    player?.strong_foot
+                        ? t('passport.label_value', { label: t('passport.edit.strong_foot'), value: label.foot(player.strong_foot) })
+                        : null,
+                ]
+                    .filter(Boolean)
+                    .join(' · ') || t('passport.card.no_position')}
+            </p>
+            <h2 className="mt-4 text-[30px] leading-tight text-white">{name}</h2>
+            {line2.length > 0 && <p className="text-sm font-semibold">{line2.join(' · ')}</p>}
+            <hr className="my-4 border-white/30" />
+            {coach ? (
+                <p className="text-sm">
+                    <b>{t('passport.label_value', { label: t('passport.licence'), value: coach.declared_licence || t('passport.licence_none') })}</b>
+                    {coach.declared_licence && (
+                        <span
+                            className={cn(
+                                'ms-2 rounded-full px-2 py-0.5 text-[12px] font-semibold',
+                                coach.licence_checked ? 'bg-sun text-[#2b2000]' : 'bg-white/15',
+                            )}
+                        >
+                            {coach.licence_checked ? t('passport.licence_checked') : t('passport.licence_unchecked')}
+                        </span>
+                    )}
+                </p>
+            ) : (
+                player?.current_club && (
+                    <p className="text-sm">
+                        <b>{t('passport.label_value', { label: t('opportunities.card.current_club'), value: player.current_club })}</b>
+                    </p>
+                )
+            )}
+            <p className="text-chalk mt-3 text-[13px]">{t('passport.card.ratings_later')}</p>
+        </section>
+    );
+}
+
+function CompletenessPanel({
+    completeness,
+    formItems,
+    onEdit,
+    countries,
+}: {
+    completeness: Completeness | null;
+    formItems: string[];
+    onEdit: () => void;
+    countries: ReactNode;
+}) {
+    const t = useT();
+    const { percent } = useLocale();
+    const score = completeness?.score ?? 0;
+
+    return (
+        <section className={panel}>
+            <h2 className="text-[26px]">{`${t('passport.complete_label')} ${percent(score)}`}</h2>
+            <div className="bg-line mt-2 h-2 overflow-hidden rounded-full" aria-hidden>
+                <div className="bg-sun h-full rounded-full" style={{ width: `${score}%` }} />
+            </div>
+            <ul className="mt-3 grid gap-x-6 sm:grid-cols-2">
+                {(completeness?.items ?? []).map(({ item, done }) => (
+                    <li key={item} className="flex min-h-10 items-center gap-2.5">
+                        <span
+                            className={cn(
+                                'grid size-6 shrink-0 place-items-center rounded-md border-2',
+                                done ? 'border-pitch bg-pitch text-white' : 'border-line',
+                            )}
+                            aria-hidden
+                        >
+                            {done && <Check className="size-4" strokeWidth={3} />}
+                        </span>
+                        <span className="sr-only">{done ? t('passport.item_done') : t('passport.item_missing')}: </span>
+                        <span className={cn('flex-1 first-letter:uppercase', done && 'text-mute')}>{t(`passport_items.${item}`)}</span>
+                        {!done && <MissingAction item={item} formItems={formItems} onEdit={onEdit} />}
+                    </li>
+                ))}
+            </ul>
+            {!completeness && <p className="text-mute mt-2 text-sm">{t('passport.create_intro')}</p>}
+            {countries}
+            {countries && (
+                <>
+                    <h3 className="mt-4 text-[22px]">{t('passport.share.title')}</h3>
+                    <div className="mt-1 flex items-start gap-2">
+                        <p className={cn(inputClass, 'text-mute flex items-center')}>{t('passport.share.later')}</p>
+                        <button type="button" disabled className={btnPitch}>
+                            {t('passport.share.copy')}
+                        </button>
+                    </div>
+                </>
+            )}
+            <label className="text-mute mt-3 flex items-center gap-2 text-sm">
+                <input type="checkbox" disabled className="size-5" />
+                <span>
+                    {t('passport.data_saver')} <span className={soon}>{t('coming_soon.badge')}</span>
+                </span>
+            </label>
+        </section>
+    );
+}
+
+/** Link for a missing item: passport fields open the popup, career goes to My career, uploads come later. */
+function MissingAction({ item, formItems, onEdit }: { item: string; formItems: string[]; onEdit: () => void }) {
+    const t = useT();
+    const link = 'text-pitch-2 min-h-10 px-1 text-sm font-semibold underline underline-offset-2';
+    if (formItems.includes(item)) {
+        return (
+            <button type="button" onClick={onEdit} className={link}>
+                {t('passport.add')}
+            </button>
+        );
+    }
+    if (item === 'career_entry') {
+        return (
+            <Link href={pagePath('career')} className={cn(link, 'inline-flex items-center')}>
+                {t('passport.add')}
+            </Link>
+        );
+    }
+    return <span className={soon}>{t('coming_soon.badge')}</span>;
+}
+
+/** Country of origin and second nationality, saved as soon as a list changes. */
+function CountryPickers({ profile, options }: { profile: PlayerPassport | null; options: PassportOptions }) {
+    const t = useT();
+    const { errors } = usePage<SharedData & { errors: Record<string, string> }>().props;
+    const [saving, setSaving] = useState(false);
+    const save = (field: 'origin_country' | 'second_nationality', value: string) => {
+        setSaving(true);
+        router.patch(
+            route('passport.countries'),
+            {
+                origin_country: profile?.origin_country ?? null,
+                second_nationality: profile?.second_nationality ?? null,
+                [field]: value || null,
+            },
+            { preserveScroll: true, preserveState: true, onFinish: () => setSaving(false) },
+        );
+    };
+
+    return (
+        <div className="mt-3 grid gap-3 sm:grid-cols-2">
+            <label className="flex flex-col gap-1 text-sm font-semibold">
+                {t('passport.origin')}
+                <select
+                    value={profile?.origin_country ?? ''}
+                    disabled={saving}
+                    onChange={(e) => save('origin_country', e.target.value)}
+                    className={inputClass}
+                >
+                    <option value="">{t('passport.edit.choose')}</option>
+                    <CountryOptions options={options} />
+                </select>
+                <FieldError message={errors?.origin_country} />
+            </label>
+            <label className="flex flex-col gap-1 text-sm font-semibold">
+                {t('passport.second_nationality')}
+                <select
+                    value={profile?.second_nationality ?? ''}
+                    disabled={saving}
+                    onChange={(e) => save('second_nationality', e.target.value)}
+                    className={inputClass}
+                >
+                    <option value="">{t('passport.none')}</option>
+                    <CountryOptions options={options} />
+                </select>
+                <FieldError message={errors?.second_nationality} />
+            </label>
+        </div>
+    );
+}
+
+function PassportTags({ player, coach }: { player: PlayerPassport | null; coach: CoachPassport | null }) {
+    const t = useT();
+    const label = useLabels();
+    const languageName = useLanguageName();
+    const p = player ?? coach;
+    const items: ReactNode[] = [];
+
+    if (p?.residence_country)
+        items.push(
+            <span className={tag}>{t('passport.label_value', { label: t('passport.residence'), value: label.country(p.residence_country) })}</span>,
+        );
+    if (p?.current_club)
+        items.push(<span className={tag}>{t('passport.label_value', { label: t('opportunities.card.current_club'), value: p.current_club })}</span>);
+    if (coach?.languages.length)
+        items.push(
+            <span className={tag}>
+                {t('passport.label_value', { label: t('passport.edit.languages'), value: coach.languages.map(languageName).join(', ') })}
+            </span>,
+        );
+    if (coach?.availability)
+        items.push(<span className={tag}>{t('passport.label_value', { label: t('passport.edit.availability'), value: coach.availability })}</span>);
+    if (player?.video_url)
+        items.push(
+            <a href={player.video_url} target="_blank" rel="noopener noreferrer nofollow" className={cn(tag, 'underline')}>
+                {t('passport.watch_video')}
+            </a>,
+        );
+    if (player)
+        items.push(
+            <Link href={pagePath('career')} className={cn(tag, 'underline')}>
+                {t('passport.see_career')}
+            </Link>,
+        );
+
+    if (!items.length) return null;
+    return (
+        <ul className="mt-3 flex flex-wrap gap-2">
+            {items.map((item, i) => (
+                <li key={i}>{item}</li>
+            ))}
+        </ul>
+    );
+}
+
+/** The owner's videos and photos (real rows). Uploading comes with Video studio. */
+function MediaSection({ media, minor }: { media: MediaItem[]; minor: boolean }) {
+    const t = useT();
+    const { number } = useLocale();
+
+    return (
+        <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,390px)]">
+            <div>
+                <div className="border-pitch-2/50 bg-mint/60 rounded-[14px] border-2 border-dashed p-6 text-center" aria-disabled>
+                    <Video className="text-pitch mx-auto size-9" aria-hidden />
+                    <h2 className="mt-2 text-[26px]">{t('passport.upload.title')}</h2>
+                    <p className="text-mute mt-1 text-sm">{t('passport.upload.formats')}</p>
+                    <p className="mt-3">
+                        <span className={soon}>{t('coming_soon.badge')}</span> <span className="text-sm">{t('passport.upload.later')}</span>
+                    </p>
+                </div>
+                <Link href={pagePath('photographers')} className={cn(btnGhost, 'mt-3')}>
+                    {t('passport.book_photographer')}
+                </Link>
+
+                <h2 className="mt-5 text-[24px]">{t('passport.media.title')}</h2>
+                {media.length === 0 ? (
+                    <p className="text-mute mt-1 text-sm">{t('passport.media.empty')}</p>
+                ) : (
+                    <ul className="mt-2 grid grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-3">
+                        {media.map((m) => (
+                            <li key={m.id} className={cn(panel, 'p-0')}>
+                                <div className="bg-pitch grid h-28 place-items-center rounded-t-[14px]">
+                                    {m.kind === 'video' ? (
+                                        <Video className="text-sun size-10" aria-hidden />
+                                    ) : (
+                                        <Camera className="text-sun size-10" aria-hidden />
+                                    )}
+                                </div>
+                                <div className="p-3">
+                                    <h3 className="font-sans text-base font-semibold">{m.title || t(`passport.media.kind.${m.kind}`)}</h3>
+                                    <p className="mt-1 flex flex-wrap gap-1.5">
+                                        <span className={tag}>{t(`passport.media.kind.${m.kind}`)}</span>
+                                        {m.category && <span className={tag}>{t(`media_categories.${m.category}`)}</span>}
+                                    </p>
+                                    <p className="text-mute mt-1 text-sm">
+                                        {m.seconds ? `${number(Math.floor(m.seconds / 60))}:${String(m.seconds % 60).padStart(2, '0')} · ` : ''}
+                                        {t('passport.media.visible_to', { who: t(`media_visibility.${m.visibility}`) })}
+                                    </p>
+                                </div>
+                            </li>
+                        ))}
+                    </ul>
+                )}
+                {minor && <p className="text-mute mt-2 text-sm">{t('passport.media.minor')}</p>}
+            </div>
+
+            <aside className={cn(panel, 'self-start')}>
+                <h2 className="text-[26px]">{t('passport.tips.title')}</h2>
+                <ul className="mt-2 list-disc space-y-1.5 ps-5">
+                    {['length', 'shirt', 'high', 'full_match', 'photos'].map((k) => (
+                        <li key={k}>{t(`passport.tips.${k}`)}</li>
+                    ))}
+                </ul>
+                <p className="text-mute mt-3 text-[13px]">{t('passport.tips.privacy')}</p>
+            </aside>
+        </div>
+    );
+}

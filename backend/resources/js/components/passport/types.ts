@@ -1,0 +1,60 @@
+export interface PlayerPassport {
+    name: string;
+    position: string | null;
+    strong_foot: string | null;
+    /** Y-m-d. Age is always computed from it. */
+    date_of_birth: string | null;
+    age: number | null;
+    height_cm: number | null;
+    origin_country: string | null;
+    second_nationality: string | null;
+    residence_country: string | null;
+    current_club: string | null;
+    bio: string | null;
+    video_url: string | null;
+    is_minor: boolean;
+}
+
+export interface CoachPassport {
+    name: string;
+    speciality: string | null;
+    declared_licence: string | null;
+    /** Set only by an admin (CoachProfile::markLicenceChecked()). */
+    licence_checked: boolean;
+    languages: string[];
+    availability: string | null;
+    date_of_birth: string | null;
+    age: number | null;
+    origin_country: string | null;
+    residence_country: string | null;
+    current_club: string | null;
+    bio: string | null;
+    is_minor: boolean;
+}
+
+export interface Completeness {
+    score: number;
+    items: { item: string; done: boolean; weight: number }[];
+    next_missing: string | null;
+}
+
+export interface MediaItem {
+    id: number;
+    kind: 'video' | 'photo';
+    title: string | null;
+    category: string | null;
+    visibility: string;
+    seconds: number | null;
+}
+
+export interface PassportOptions {
+    positions: string[];
+    feet: string[];
+    languages: string[];
+    countries: { code: string; continent: string }[];
+    continents: string[];
+    minAge: number;
+    maxAge: number;
+}
+
+export type Mode = 'guest' | 'player' | 'coach' | 'other';

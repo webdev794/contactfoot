@@ -24,7 +24,7 @@ class PlayerProfile extends Model
 
     protected $fillable = [
         'user_id', 'name', 'position', 'strong_foot', 'date_of_birth', 'height_cm', 'origin_country',
-        'second_nationality', 'residence_country', 'bio', 'current_club', 'plan',
+        'second_nationality', 'residence_country', 'bio', 'video_url', 'current_club', 'plan',
     ];
 
     protected $appends = ['age'];

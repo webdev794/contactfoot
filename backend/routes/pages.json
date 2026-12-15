@@ -12,7 +12,7 @@
     {
         "id": "passport",
         "path": "/passport",
-        "built": false
+        "built": true
     },
     {
         "id": "career",

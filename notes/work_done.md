@@ -48,7 +48,8 @@ Testing is tracked in `test.md`, not here.
 - [x] Sign-up dialog: offer all 8 account types with translated labels (2026-12-14)
 - [x] Hide a club's offers automatically when it loses verification (2026-12-14)
 - [ ] Sign-in by phone SMS code (after email; needs SMS provider + countries)
-- [ ] My space › My passport (`myspace_mypassport.png`, Edit popup `editmypassport_popup1.png` + `popup2`; use date of birth, not age) — /passport
+- [x] My space › My passport (`myspace_mypassport.png`, Edit popup `editmypassport_popup1.png` + `popup2`; use date of birth, not age) — /passport (2026-12-15)
+- [ ] Passport: share link / public player card, data saver, change visibility and delete media (shown as "coming soon" on /passport)
 - [ ] My space › My career (`myspace_mycareer.png`) — /career
 - [ ] My space › Video studio (`myspace_visualstudio.png`) — /video-studio
 - [ ] My space › Virtual trials (`myspace_virtualtrials.png`) — /virtual-trials
@@ -109,9 +110,9 @@ Target: https://testcaresortwork.co.in/ContactFoot/ (LiteSpeed shared hosting, s
 ### Weeks 3–6: accounts, passport, career, media
 - [ ] Sign-up / sign-in (method per Q2) on web and app; role choice
 - [ ] Guardian link for under-18s (age from date of birth, never an editable age)
-- [ ] Player passport: identity, position, foot, height, origin, second nationality, residence, bio
-- [ ] Coach passport: licence (admin-checked), speciality, languages, availability
-- [ ] Completeness score that updates live
+- [x] Player passport: identity, position, foot, height, origin, second nationality, residence, bio (+ video link) (2026-12-15)
+- [x] Coach passport: licence (admin-checked; changing it clears the check), speciality, languages, availability (2026-12-15)
+- [x] Completeness score that updates live (players and coaches; same numbers on Home, Opportunities card, My passport) (2026-12-15)
 - [ ] Career entries with verification level (declared / trial day / club confirmed)
 - [ ] Video upload to Cloudflare Stream: MP4/MOV up to 500 MB, progress, resumable
 - [ ] Photo upload to private storage with short-lived links

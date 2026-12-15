@@ -70,10 +70,8 @@ class HomeController extends Controller
                     // TODO(virtual trials): count once the virtual trials table exists.
                     ['key' => 'home.counters.virtual_trials_sent', 'value' => 0, 'page' => 'virtual_trials'],
                 ];
-                // Coaches have no completeness rule yet: the counter is only shown when there is a value.
-                if (! $user || $passport === null || $passport['completeness'] !== null) {
-                    $counters[] = ['key' => 'home.counters.passport_complete', 'value' => $passport['completeness'] ?? 0, 'page' => 'passport', 'percent' => true];
-                }
+                // Same number as My passport (OfferBoard::completeness()).
+                $counters[] = ['key' => 'home.counters.passport_complete', 'value' => $passport['completeness'] ?? 0, 'page' => 'passport', 'percent' => true];
         }
 
         return Inertia::render('home', [
@@ -100,7 +98,9 @@ class HomeController extends Controller
     /**
      * Derived from the user's real state, most useful first.
      *
-     * @return list<array{key: string, page: string, params?: array<string, int>, percent?: int}>
+     * Passport steps open the Edit popup (?edit=1) when the missing item is a passport field.
+     *
+     * @return list<array{key: string, page: string, params?: array<string, int>, percent?: int, query?: array<string, int>}>
      */
     private function nextSteps(?User $user, string $mode, ?array $passport, ?array $club, ?array $admin): array
     {
@@ -134,21 +134,26 @@ class HomeController extends Controller
             if ($club['clubs_pending'] > 0) {
                 $steps[] = ['key' => 'home.steps.club_verification', 'page' => 'clubs'];
             }
+
             // TODO(club dashboard): "post an offer" step once clubs can publish from the site.
             return $steps;
         }
 
         if ($passport === null) {
-            $steps[] = ['key' => 'home.steps.create_passport', 'page' => 'passport'];
+            $steps[] = ['key' => 'home.steps.create_passport', 'page' => 'passport', 'query' => ['edit' => 1]];
         } else {
             if ($user->isPlayer() && $user->dateOfBirth() === null) {
-                $steps[] = ['key' => 'home.steps.add_birth_date', 'page' => 'passport'];
+                $steps[] = ['key' => 'home.steps.add_birth_date', 'page' => 'passport', 'query' => ['edit' => 1]];
             }
             if ($passport['is_minor'] && ! $user->hasLinkedGuardian()) {
                 $steps[] = ['key' => 'home.steps.link_guardian', 'page' => 'passport'];
             }
             if ($passport['completeness'] !== null && $passport['completeness'] < 100) {
-                $steps[] = ['key' => 'home.steps.complete_passport', 'percent' => $passport['completeness'], 'page' => 'passport'];
+                $step = ['key' => 'home.steps.complete_passport', 'percent' => $passport['completeness'], 'page' => 'passport'];
+                if (in_array($passport['next_missing'], PassportController::FORM_ITEMS, true)) {
+                    $step['query'] = ['edit' => 1];
+                }
+                $steps[] = $step;
             }
         }
         if (! Media::where('user_id', $user->id)->where('kind', 'video')->exists()) {

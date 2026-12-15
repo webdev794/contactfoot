@@ -1,0 +1,228 @@
+{
+    "// note": "My space › My passport (myspace_mypassport.png) + Edit popup (editmypassport_popup1/2.png), coach passport, validation errors. Manual texts: review by native speakers.",
+
+    "passport.complete_label": "Profile complete:",
+    "passport.label_value": {
+        "manual": { "fr": "{label} : {value}", "en": "{label}: {value}", "es": "{label}: {value}", "pt": "{label}: {value}", "de": "{label}: {value}", "ru": "{label}: {value}", "zh": "{label}：{value}", "ar": "{label}: {value}" }
+    },
+    "passport.edit_button": "Edit",
+    "passport.bio_empty": "Add an introduction: playing style, strengths, goals.",
+    "passport.watch_video": "Watch the video",
+    "passport.residence": "Residence",
+    "passport.see_career": "See my career",
+    "passport.origin": "Country of origin",
+    "passport.second_nationality": "Second nationality",
+    "passport.none": "None",
+    "passport.share.title": "Share my player card",
+    "passport.share.copy": "Copy",
+    "passport.data_saver": "Data saver: videos load on demand, animations off (ideal on 3G)",
+    "passport.book_photographer": "No video yet? Book a sports photographer",
+    "passport.add": "Add",
+    "passport.licence": "Licence",
+    "passport.media.kind.video": "Video",
+    "passport.tips.title": "A good scouting video",
+    "passport.tips.length": "3 to 5 minutes, best moments first",
+    "passport.tips.shirt": "Show your shirt colour and number at the start",
+    "passport.tips.high": "Film from high up, the full width of the pitch",
+    "passport.tips.full_match": "Add a full match if a club asks",
+    "passport.tips.photos": "Photos: one head-on, one full length, in match kit",
+
+    "passport.edit.title": "Edit my passport",
+    "passport.edit.name": "Full name",
+    "passport.edit.position": "Position",
+    "passport.edit.strong_foot": "Strong foot",
+    "passport.edit.height": "Height (cm)",
+    "passport.edit.residence": "Country of residence",
+    "passport.edit.origin": "Country of origin",
+    "passport.edit.current_club": "Current club",
+    "passport.edit.bio": "About me",
+    "passport.edit.bio_placeholder": "Playing style, strengths, goals…",
+    "passport.edit.video_url": "Link to a video (YouTube, Drive…)",
+    "passport.edit.languages": "Languages",
+    "passport.edit.cancel": "Cancel",
+    "passport.edit.save": "Save",
+
+    "passport.media.kind.photo": {
+        "manual": { "fr": "Photo", "en": "Photo", "es": "Foto", "pt": "Foto", "de": "Foto", "ru": "Фото", "zh": "照片", "ar": "صورة" }
+    },
+    "passport.edit.date_of_birth": {
+        "manual": { "fr": "Date de naissance", "en": "Date of birth", "es": "Fecha de nacimiento", "pt": "Data de nascimento", "de": "Geburtsdatum", "ru": "Дата рождения", "zh": "出生日期", "ar": "تاريخ الميلاد" }
+    },
+    "passport.edit.age_is": {
+        "manual": { "fr": "Âge : {age} ans", "en": "Age: {age}", "es": "Edad: {age} años", "pt": "Idade: {age} anos", "de": "Alter: {age} Jahre", "ru": "Возраст: {age}", "zh": "年龄：{age} 岁", "ar": "العمر: {age} سنة" }
+    },
+    "passport.edit.dob_why": {
+        "manual": { "fr": "Votre âge est calculé à partir de cette date. Elle est nécessaire pour postuler.", "en": "Your age is worked out from this date. It is needed to apply.", "es": "Tu edad se calcula a partir de esta fecha. Es necesaria para postularte.", "pt": "A sua idade é calculada a partir desta data. É necessária para se candidatar.", "de": "Ihr Alter wird aus diesem Datum berechnet. Es ist für Bewerbungen nötig.", "ru": "Ваш возраст рассчитывается по этой дате. Она нужна, чтобы откликаться на предложения.", "zh": "您的年龄根据此日期计算。申请时需要填写。", "ar": "يُحسب عمرك من هذا التاريخ. وهو ضروري للتقديم." }
+    },
+    "passport.edit.minor_note": {
+        "manual": { "fr": "Moins de 18 ans : pour corriger votre date de naissance, contactez-nous.", "en": "Under 18: to correct your date of birth, contact us.", "es": "Menores de 18 años: para corregir tu fecha de nacimiento, contáctanos.", "pt": "Menores de 18 anos: para corrigir a sua data de nascimento, contacte-nos.", "de": "Unter 18: Um Ihr Geburtsdatum zu korrigieren, kontaktieren Sie uns.", "ru": "Младше 18 лет: чтобы исправить дату рождения, свяжитесь с нами.", "zh": "未满 18 岁：如需更正出生日期，请联系我们。", "ar": "أقل من 18 سنة: لتصحيح تاريخ ميلادك، تواصل معنا." }
+    },
+    "passport.edit.choose": {
+        "manual": { "fr": "Choisir…", "en": "Choose…", "es": "Elegir…", "pt": "Escolher…", "de": "Auswählen…", "ru": "Выбрать…", "zh": "请选择…", "ar": "اختر…" }
+    },
+    "passport.edit.video_url_note": {
+        "manual": { "fr": "Affiché sur votre passeport. Les clubs le verront quand le partage du passeport ouvrira ; jamais public pour les moins de 18 ans.", "en": "Shown on your passport. Clubs will see it when passport sharing opens; never public for under-18s.", "es": "Se muestra en tu pasaporte. Los clubes lo verán cuando se abra el uso compartido del pasaporte; nunca público para menores de 18 años.", "pt": "Mostrado no seu passaporte. Os clubes verão quando a partilha do passaporte abrir; nunca público para menores de 18 anos.", "de": "Wird in Ihrem Pass angezeigt. Vereine sehen ihn, sobald das Teilen des Passes freigeschaltet ist; für unter 18-Jährige nie öffentlich.", "ru": "Показывается в вашем паспорте. Клубы увидят ссылку, когда откроется обмен паспортами; для младше 18 лет — никогда публично.", "zh": "显示在您的护照上。护照分享功能开放后，俱乐部即可看到；未满 18 岁者永不公开。", "ar": "يظهر في جوازك. ستراه الأندية عند فتح مشاركة الجواز؛ ولا يكون علنياً أبداً لمن هم دون 18 سنة." }
+    },
+    "passport.edit.speciality": {
+        "manual": { "fr": "Spécialité", "en": "Speciality", "es": "Especialidad", "pt": "Especialidade", "de": "Spezialgebiet", "ru": "Специализация", "zh": "专长", "ar": "التخصص" }
+    },
+    "passport.edit.licence": {
+        "manual": { "fr": "Diplôme d'entraîneur", "en": "Coaching licence", "es": "Licencia de entrenador", "pt": "Licença de treinador", "de": "Trainerlizenz", "ru": "Тренерская лицензия", "zh": "教练执照", "ar": "رخصة التدريب" }
+    },
+    "passport.edit.licence_placeholder": {
+        "manual": { "fr": "ex. CAF B, UEFA A", "en": "e.g. CAF B, UEFA A", "es": "p. ej. CAF B, UEFA A", "pt": "ex.: CAF B, UEFA A", "de": "z. B. CAF B, UEFA A", "ru": "напр. CAF B, UEFA A", "zh": "例如 CAF B、UEFA A", "ar": "مثل CAF B أو UEFA A" }
+    },
+    "passport.edit.licence_note": {
+        "manual": { "fr": "Contactfoot vérifie votre diplôme. Si vous le modifiez, il devra être vérifié à nouveau.", "en": "Contactfoot checks your licence. If you change it, it must be checked again.", "es": "Contactfoot verifica tu licencia. Si la cambias, deberá verificarse de nuevo.", "pt": "A Contactfoot verifica a sua licença. Se a alterar, terá de ser verificada novamente.", "de": "Contactfoot prüft Ihre Lizenz. Wenn Sie sie ändern, muss sie erneut geprüft werden.", "ru": "Contactfoot проверяет вашу лицензию. Если вы её измените, потребуется новая проверка.", "zh": "Contactfoot 会核实您的执照。如有更改，需要重新核实。", "ar": "تتحقق Contactfoot من رخصتك. إذا غيّرتها، يجب التحقق منها مجدداً." }
+    },
+    "passport.edit.availability": {
+        "manual": { "fr": "Disponibilité", "en": "Availability", "es": "Disponibilidad", "pt": "Disponibilidade", "de": "Verfügbarkeit", "ru": "Доступность", "zh": "可到岗时间", "ar": "التوفر" }
+    },
+    "passport.edit.availability_placeholder": {
+        "manual": { "fr": "ex. À partir de janvier 2027", "en": "e.g. From January 2027", "es": "p. ej. A partir de enero de 2027", "pt": "ex.: A partir de janeiro de 2027", "de": "z. B. Ab Januar 2027", "ru": "напр. С января 2027", "zh": "例如：2027 年 1 月起", "ar": "مثل: ابتداءً من يناير 2027" }
+    },
+    "passport.edit.bio_placeholder_coach": {
+        "manual": { "fr": "Style d'entraînement, expérience, objectifs…", "en": "Coaching style, experience, goals…", "es": "Estilo de entrenamiento, experiencia, objetivos…", "pt": "Estilo de treino, experiência, objetivos…", "de": "Trainingsstil, Erfahrung, Ziele…", "ru": "Тренерский стиль, опыт, цели…", "zh": "执教风格、经验、目标…", "ar": "أسلوب التدريب، الخبرة، الأهداف…" }
+    },
+
+    "passport.guest": {
+        "manual": { "fr": "Connectez-vous pour voir et remplir votre passeport.", "en": "Sign in to see and fill in your passport.", "es": "Inicia sesión para ver y completar tu pasaporte.", "pt": "Inicie sessão para ver e preencher o seu passaporte.", "de": "Melden Sie sich an, um Ihren Pass zu sehen und auszufüllen.", "ru": "Войдите, чтобы посмотреть и заполнить свой паспорт.", "zh": "登录后即可查看并填写您的护照。", "ar": "سجّل الدخول لعرض جوازك وملئه." }
+    },
+    "passport.other_role": {
+        "manual": { "fr": "Le passeport est réservé aux joueurs et aux entraîneurs. Votre type de compte ({role}) aura son propre espace prochainement.", "en": "Passports are for players and coaches. Your account type ({role}) will get its own space soon.", "es": "El pasaporte es para jugadores y entrenadores. Tu tipo de cuenta ({role}) tendrá pronto su propio espacio.", "pt": "O passaporte é para jogadores e treinadores. O seu tipo de conta ({role}) terá em breve o seu próprio espaço.", "de": "Der Pass ist für Spieler und Trainer. Ihr Kontotyp ({role}) erhält bald einen eigenen Bereich.", "ru": "Паспорт предназначен для игроков и тренеров. Для вашего типа аккаунта ({role}) скоро появится свой раздел.", "zh": "护照仅适用于球员和教练。您的账户类型（{role}）即将拥有专属空间。", "ar": "الجواز مخصص للاعبين والمدربين. سيحصل نوع حسابك ({role}) على مساحته الخاصة قريباً." }
+    },
+    "passport.wards": {
+        "manual": { "fr": "Vous êtes le tuteur de : {names}. L'espace tuteur arrive bientôt.", "en": "You are the guardian of: {names}. The guardian space is coming soon.", "es": "Eres el tutor de: {names}. El espacio para tutores llegará pronto.", "pt": "É o tutor de: {names}. O espaço do tutor chega em breve.", "de": "Sie sind Erziehungsberechtigte(r) von: {names}. Der Bereich für Erziehungsberechtigte kommt bald.", "ru": "Вы опекун: {names}. Раздел для опекунов скоро появится.", "zh": "您是以下未成年人的监护人：{names}。监护人空间即将推出。", "ar": "أنت ولي أمر: {names}. مساحة ولي الأمر قادمة قريباً." }
+    },
+    "passport.minor_linked": {
+        "manual": { "fr": "Vous avez moins de 18 ans et votre tuteur est lié à votre compte. Vos vidéos et photos ne sont jamais publiques.", "en": "You are under 18 and your guardian is linked to your account. Your videos and photos are never public.", "es": "Tienes menos de 18 años y tu tutor está vinculado a tu cuenta. Tus vídeos y fotos nunca son públicos.", "pt": "Tem menos de 18 anos e o seu tutor está ligado à sua conta. Os seus vídeos e fotos nunca são públicos.", "de": "Sie sind unter 18 und Ihr Erziehungsberechtigter ist mit Ihrem Konto verknüpft. Ihre Videos und Fotos sind nie öffentlich.", "ru": "Вам меньше 18 лет, и ваш опекун привязан к аккаунту. Ваши видео и фото никогда не бывают публичными.", "zh": "您未满 18 岁，监护人已关联到您的账户。您的视频和照片永不公开。", "ar": "عمرك أقل من 18 سنة وولي أمرك مرتبط بحسابك. مقاطع الفيديو والصور الخاصة بك ليست علنية أبداً." }
+    },
+    "passport.minor_no_guardian": {
+        "manual": { "fr": "Vous avez moins de 18 ans : un tuteur doit être lié à votre compte avant de postuler. Vos vidéos et photos ne sont jamais publiques. La liaison d'un tuteur depuis le site arrive bientôt.", "en": "You are under 18: a guardian must be linked to your account before you can apply. Your videos and photos are never public. Linking a guardian from the site is coming soon.", "es": "Tienes menos de 18 años: un tutor debe estar vinculado a tu cuenta antes de postularte. Tus vídeos y fotos nunca son públicos. Pronto podrás vincular a un tutor desde el sitio.", "pt": "Tem menos de 18 anos: um tutor deve estar ligado à sua conta antes de se candidatar. Os seus vídeos e fotos nunca são públicos. Em breve poderá ligar um tutor a partir do site.", "de": "Sie sind unter 18: Vor einer Bewerbung muss ein Erziehungsberechtigter mit Ihrem Konto verknüpft sein. Ihre Videos und Fotos sind nie öffentlich. Das Verknüpfen auf der Website kommt bald.", "ru": "Вам меньше 18 лет: чтобы откликаться, к аккаунту должен быть привязан опекун. Ваши видео и фото никогда не бывают публичными. Привязка опекуна на сайте скоро появится.", "zh": "您未满 18 岁：申请前必须将监护人关联到您的账户。您的视频和照片永不公开。网站上的监护人关联功能即将推出。", "ar": "عمرك أقل من 18 سنة: يجب ربط ولي أمر بحسابك قبل التقديم. مقاطع الفيديو والصور الخاصة بك ليست علنية أبداً. ربط ولي الأمر من الموقع قادم قريباً." }
+    },
+    "passport.create_intro": {
+        "manual": { "fr": "Votre passeport est vide. Remplissez-le pour que les clubs vous trouvent.", "en": "Your passport is empty. Fill it in so clubs can find you.", "es": "Tu pasaporte está vacío. Complétalo para que los clubes te encuentren.", "pt": "O seu passaporte está vazio. Preencha-o para que os clubes o encontrem.", "de": "Ihr Pass ist leer. Füllen Sie ihn aus, damit Vereine Sie finden.", "ru": "Ваш паспорт пуст. Заполните его, чтобы клубы могли вас найти.", "zh": "您的护照还是空的。填写后俱乐部才能找到您。", "ar": "جوازك فارغ. املأه لكي تجدك الأندية." }
+    },
+    "passport.create": {
+        "manual": { "fr": "Créer mon passeport", "en": "Create my passport", "es": "Crear mi pasaporte", "pt": "Criar o meu passaporte", "de": "Meinen Pass erstellen", "ru": "Создать паспорт", "zh": "创建我的护照", "ar": "إنشاء جوازي" }
+    },
+    "passport.card.no_position": {
+        "manual": { "fr": "Poste non renseigné", "en": "Position not set yet", "es": "Posición aún no indicada", "pt": "Posição ainda não indicada", "de": "Position noch nicht angegeben", "ru": "Позиция ещё не указана", "zh": "尚未填写位置", "ar": "لم يتم تحديد المركز بعد" }
+    },
+    "passport.card.ratings_later": {
+        "manual": { "fr": "Le chiffre est le taux de remplissage du passeport. Les notes de jeu viendront avec l'analyse vidéo et les journées de détection.", "en": "The number is how complete your passport is. Playing ratings will come with video analysis and trial days.", "es": "La cifra indica cuánto has completado tu pasaporte. Las valoraciones de juego llegarán con el análisis de vídeo y las jornadas de prueba.", "pt": "O número indica o quanto o seu passaporte está completo. As avaliações de jogo chegarão com a análise de vídeo e os dias de captação.", "de": "Die Zahl zeigt, wie vollständig Ihr Pass ist. Spielbewertungen kommen mit der Videoanalyse und den Sichtungstagen.", "ru": "Число показывает, насколько заполнен паспорт. Игровые оценки появятся вместе с видеоанализом и днями просмотра.", "zh": "该数字表示护照的完整度。比赛评分将随视频分析和试训日推出。", "ar": "الرقم يبيّن مدى اكتمال جوازك. ستأتي تقييمات اللعب مع تحليل الفيديو وأيام الاختبار." }
+    },
+    "passport.licence_none": {
+        "manual": { "fr": "Non renseigné", "en": "Not given", "es": "No indicada", "pt": "Não indicada", "de": "Nicht angegeben", "ru": "Не указана", "zh": "未填写", "ar": "غير مذكورة" }
+    },
+    "passport.licence_checked": {
+        "manual": { "fr": "Vérifié par Contactfoot", "en": "Checked by Contactfoot", "es": "Verificada por Contactfoot", "pt": "Verificada pela Contactfoot", "de": "Von Contactfoot geprüft", "ru": "Проверено Contactfoot", "zh": "已由 Contactfoot 核实", "ar": "تحققت منها Contactfoot" }
+    },
+    "passport.licence_unchecked": {
+        "manual": { "fr": "Pas encore vérifié", "en": "Not checked yet", "es": "Aún no verificada", "pt": "Ainda não verificada", "de": "Noch nicht geprüft", "ru": "Ещё не проверено", "zh": "尚未核实", "ar": "لم يتم التحقق بعد" }
+    },
+    "passport.item_done": {
+        "manual": { "fr": "Fait", "en": "Done", "es": "Hecho", "pt": "Feito", "de": "Erledigt", "ru": "Готово", "zh": "已完成", "ar": "تم" }
+    },
+    "passport.item_missing": {
+        "manual": { "fr": "À compléter", "en": "Missing", "es": "Pendiente", "pt": "Em falta", "de": "Fehlt", "ru": "Не заполнено", "zh": "待填写", "ar": "ناقص" }
+    },
+    "passport.share.later": {
+        "manual": { "fr": "Le lien de votre carte joueur publique arrive bientôt.", "en": "Your public player card link is coming soon.", "es": "El enlace de tu tarjeta pública de jugador llegará pronto.", "pt": "O link do seu cartão público de jogador chega em breve.", "de": "Der Link zu Ihrer öffentlichen Spielerkarte kommt bald.", "ru": "Ссылка на публичную карточку игрока скоро появится.", "zh": "公开球员卡链接即将推出。", "ar": "رابط بطاقة اللاعب العامة قادم قريباً." }
+    },
+    "passport.upload.title": {
+        "manual": { "fr": "Ajoutez vos vidéos et photos du terrain", "en": "Add your match videos and photos", "es": "Añade tus vídeos y fotos de partido", "pt": "Adicione os seus vídeos e fotos de jogo", "de": "Fügen Sie Ihre Spielvideos und Fotos hinzu", "ru": "Добавьте видео и фото с матчей", "zh": "添加您的比赛视频和照片", "ar": "أضف مقاطع وصور مبارياتك" }
+    },
+    "passport.upload.formats": {
+        "manual": { "fr": "MP4, MOV, JPG, PNG · vidéos jusqu'à 500 Mo, photos jusqu'à 15 Mo", "en": "MP4, MOV, JPG, PNG · videos up to 500 MB, photos up to 15 MB", "es": "MP4, MOV, JPG, PNG · vídeos de hasta 500 MB, fotos de hasta 15 MB", "pt": "MP4, MOV, JPG, PNG · vídeos até 500 MB, fotos até 15 MB", "de": "MP4, MOV, JPG, PNG · Videos bis 500 MB, Fotos bis 15 MB", "ru": "MP4, MOV, JPG, PNG · видео до 500 МБ, фото до 15 МБ", "zh": "MP4、MOV、JPG、PNG · 视频最大 500 MB，照片最大 15 MB", "ar": "MP4 وMOV وJPG وPNG · فيديو حتى 500 ميغابايت، صور حتى 15 ميغابايت" }
+    },
+    "passport.upload.later": {
+        "manual": { "fr": "L'envoi de fichiers ouvrira avec le Studio vidéo.", "en": "Uploading opens with the Video studio.", "es": "La subida de archivos se abrirá con el Estudio de vídeo.", "pt": "O envio de ficheiros abrirá com o Estúdio de vídeo.", "de": "Das Hochladen startet mit dem Videostudio.", "ru": "Загрузка откроется вместе с видеостудией.", "zh": "上传功能将随视频工作室开放。", "ar": "سيُفتح الرفع مع استوديو الفيديو." }
+    },
+    "passport.media.title": {
+        "manual": { "fr": "Mes vidéos et photos", "en": "My videos and photos", "es": "Mis vídeos y fotos", "pt": "Os meus vídeos e fotos", "de": "Meine Videos und Fotos", "ru": "Мои видео и фото", "zh": "我的视频和照片", "ar": "مقاطعي وصوري" }
+    },
+    "passport.media.empty": {
+        "manual": { "fr": "Aucune vidéo ni photo pour l'instant.", "en": "No videos or photos yet.", "es": "Aún no hay vídeos ni fotos.", "pt": "Ainda não há vídeos nem fotos.", "de": "Noch keine Videos oder Fotos.", "ru": "Пока нет видео и фото.", "zh": "暂无视频或照片。", "ar": "لا توجد مقاطع أو صور بعد." }
+    },
+    "passport.media.visible_to": {
+        "manual": { "fr": "Visible par : {who}", "en": "Visible to: {who}", "es": "Visible para: {who}", "pt": "Visível para: {who}", "de": "Sichtbar für: {who}", "ru": "Видно: {who}", "zh": "可见范围：{who}", "ar": "مرئي لـ: {who}" }
+    },
+    "passport.media.minor": {
+        "manual": { "fr": "Moins de 18 ans : vos vidéos et photos ne sont jamais publiques.", "en": "Under 18: your videos and photos are never public.", "es": "Menores de 18 años: tus vídeos y fotos nunca son públicos.", "pt": "Menores de 18 anos: os seus vídeos e fotos nunca são públicos.", "de": "Unter 18: Ihre Videos und Fotos sind nie öffentlich.", "ru": "Младше 18 лет: ваши видео и фото никогда не бывают публичными.", "zh": "未满 18 岁：您的视频和照片永不公开。", "ar": "أقل من 18 سنة: مقاطعك وصورك ليست علنية أبداً." }
+    },
+    "passport.tips.privacy": {
+        "manual": { "fr": "Vos vidéos et photos sont visibles par les clubs vérifiés uniquement, sauf si vous choisissez « public ». Moins de 18 ans : jamais publiques.", "en": "Your videos and photos are visible to verified clubs only, unless you choose public. Under 18: never public.", "es": "Tus vídeos y fotos solo son visibles para clubes verificados, salvo que elijas público. Menores de 18 años: nunca públicos.", "pt": "Os seus vídeos e fotos só são visíveis para clubes verificados, a menos que escolha público. Menores de 18 anos: nunca públicos.", "de": "Ihre Videos und Fotos sind nur für verifizierte Vereine sichtbar, außer Sie wählen öffentlich. Unter 18: nie öffentlich.", "ru": "Ваши видео и фото видны только проверенным клубам, если вы не сделаете их публичными. Младше 18 лет: никогда не публичны.", "zh": "您的视频和照片仅对认证俱乐部可见，除非您选择公开。未满 18 岁：永不公开。", "ar": "مقاطعك وصورك مرئية للأندية الموثّقة فقط، ما لم تختر جعلها علنية. أقل من 18 سنة: ليست علنية أبداً." }
+    },
+
+    "media_visibility.public": "Public",
+    "media_visibility.verified_clubs": {
+        "manual": { "fr": "Clubs vérifiés uniquement", "en": "Verified clubs only", "es": "Solo clubes verificados", "pt": "Apenas clubes verificados", "de": "Nur verifizierte Vereine", "ru": "Только проверенные клубы", "zh": "仅限认证俱乐部", "ar": "الأندية الموثّقة فقط" }
+    },
+    "media_categories.highlights": {
+        "manual": { "fr": "Temps forts", "en": "Highlights", "es": "Mejores jugadas", "pt": "Melhores momentos", "de": "Highlights", "ru": "Лучшие моменты", "zh": "集锦", "ar": "أبرز اللقطات" }
+    },
+    "media_categories.full_match": {
+        "manual": { "fr": "Match complet", "en": "Full match", "es": "Partido completo", "pt": "Jogo completo", "de": "Ganzes Spiel", "ru": "Полный матч", "zh": "全场比赛", "ar": "مباراة كاملة" }
+    },
+    "media_categories.training": {
+        "manual": { "fr": "Entraînement", "en": "Training", "es": "Entrenamiento", "pt": "Treino", "de": "Training", "ru": "Тренировка", "zh": "训练", "ar": "تدريب" }
+    },
+    "media_categories.skills": {
+        "manual": { "fr": "Gestes techniques", "en": "Skills", "es": "Técnica", "pt": "Técnica", "de": "Technik", "ru": "Техника", "zh": "技术动作", "ar": "مهارات" }
+    },
+    "media_categories.portrait": "Official photo",
+    "media_categories.action_photo": {
+        "manual": { "fr": "Photo en action", "en": "Action photo", "es": "Foto en acción", "pt": "Foto em ação", "de": "Actionfoto", "ru": "Фото в игре", "zh": "比赛动作照", "ar": "صورة أثناء اللعب" }
+    },
+
+    "passport_items.speciality": {
+        "manual": { "fr": "spécialité", "en": "speciality", "es": "especialidad", "pt": "especialidade", "de": "Spezialgebiet", "ru": "специализация", "zh": "专长", "ar": "التخصص" }
+    },
+    "passport_items.declared_licence": {
+        "manual": { "fr": "diplôme d'entraîneur", "en": "coaching licence", "es": "licencia de entrenador", "pt": "licença de treinador", "de": "Trainerlizenz", "ru": "тренерская лицензия", "zh": "教练执照", "ar": "رخصة التدريب" }
+    },
+    "passport_items.languages": {
+        "manual": { "fr": "langues parlées", "en": "languages", "es": "idiomas", "pt": "línguas", "de": "Sprachen", "ru": "языки", "zh": "语言", "ar": "اللغات" }
+    },
+    "passport_items.availability": {
+        "manual": { "fr": "disponibilité", "en": "availability", "es": "disponibilidad", "pt": "disponibilidade", "de": "Verfügbarkeit", "ru": "доступность", "zh": "可到岗时间", "ar": "التوفر" }
+    },
+
+    "passport.errors.required": {
+        "manual": { "fr": "Ce champ est obligatoire.", "en": "This field is required.", "es": "Este campo es obligatorio.", "pt": "Este campo é obrigatório.", "de": "Dieses Feld ist erforderlich.", "ru": "Это поле обязательно.", "zh": "此项为必填。", "ar": "هذا الحقل مطلوب." }
+    },
+    "passport.errors.dob_keep": {
+        "manual": { "fr": "La date de naissance ne peut pas être effacée : les règles pour les moins de 18 ans en dépendent.", "en": "The date of birth can't be removed: the under-18 rules depend on it.", "es": "La fecha de nacimiento no se puede borrar: las reglas para menores de 18 años dependen de ella.", "pt": "A data de nascimento não pode ser apagada: as regras para menores de 18 anos dependem dela.", "de": "Das Geburtsdatum kann nicht gelöscht werden: Die Regeln für unter 18-Jährige hängen davon ab.", "ru": "Дату рождения нельзя удалить: от неё зависят правила для младше 18 лет.", "zh": "出生日期不能删除：未成年人规则依赖于此。", "ar": "لا يمكن حذف تاريخ الميلاد: قواعد من هم دون 18 سنة تعتمد عليه." }
+    },
+    "passport.errors.too_long": {
+        "manual": { "fr": "Ce texte est trop long.", "en": "This text is too long.", "es": "Este texto es demasiado largo.", "pt": "Este texto é demasiado longo.", "de": "Dieser Text ist zu lang.", "ru": "Слишком длинный текст.", "zh": "文字过长。", "ar": "هذا النص طويل جداً." }
+    },
+    "passport.errors.invalid_choice": {
+        "manual": { "fr": "Choisissez une valeur de la liste.", "en": "Choose a value from the list.", "es": "Elige un valor de la lista.", "pt": "Escolha um valor da lista.", "de": "Wählen Sie einen Wert aus der Liste.", "ru": "Выберите значение из списка.", "zh": "请从列表中选择。", "ar": "اختر قيمة من القائمة." }
+    },
+    "passport.errors.invalid": {
+        "manual": { "fr": "Valeur non valide.", "en": "This value is not valid.", "es": "Valor no válido.", "pt": "Valor inválido.", "de": "Ungültiger Wert.", "ru": "Недопустимое значение.", "zh": "数值无效。", "ar": "قيمة غير صالحة." }
+    },
+    "passport.errors.height_range": {
+        "manual": { "fr": "Indiquez une taille entre 120 et 230 cm.", "en": "Enter a height between 120 and 230 cm.", "es": "Indica una altura entre 120 y 230 cm.", "pt": "Indique uma altura entre 120 e 230 cm.", "de": "Geben Sie eine Größe zwischen 120 und 230 cm an.", "ru": "Укажите рост от 120 до 230 см.", "zh": "请输入 120 至 230 厘米之间的身高。", "ar": "أدخل طولاً بين 120 و230 سم." }
+    },
+    "passport.errors.invalid_date": {
+        "manual": { "fr": "Date non valide.", "en": "This date is not valid.", "es": "Fecha no válida.", "pt": "Data inválida.", "de": "Ungültiges Datum.", "ru": "Неверная дата.", "zh": "日期无效。", "ar": "تاريخ غير صالح." }
+    },
+    "passport.errors.too_young": {
+        "manual": { "fr": "Vous devez avoir au moins 8 ans.", "en": "You must be at least 8 years old.", "es": "Debes tener al menos 8 años.", "pt": "Tem de ter pelo menos 8 anos.", "de": "Sie müssen mindestens 8 Jahre alt sein.", "ru": "Вам должно быть не меньше 8 лет.", "zh": "您必须年满 8 岁。", "ar": "يجب أن يكون عمرك 8 سنوات على الأقل." }
+    },
+    "passport.errors.too_old": {
+        "manual": { "fr": "Vérifiez l'année de naissance.", "en": "Check the year of birth.", "es": "Revisa el año de nacimiento.", "pt": "Verifique o ano de nascimento.", "de": "Bitte prüfen Sie das Geburtsjahr.", "ru": "Проверьте год рождения.", "zh": "请检查出生年份。", "ar": "تحقق من سنة الميلاد." }
+    },
+    "passport.errors.invalid_url": {
+        "manual": { "fr": "Collez un lien complet commençant par https://", "en": "Paste a full link starting with https://", "es": "Pega un enlace completo que empiece por https://", "pt": "Cole um link completo que comece por https://", "de": "Fügen Sie einen vollständigen Link ein, der mit https:// beginnt.", "ru": "Вставьте полную ссылку, начинающуюся с https://", "zh": "请粘贴以 https:// 开头的完整链接。", "ar": "الصق رابطاً كاملاً يبدأ بـ https://" }
+    },
+    "passport.errors.same_country": {
+        "manual": { "fr": "La seconde nationalité doit être différente du pays d'origine.", "en": "The second nationality must differ from the country of origin.", "es": "La segunda nacionalidad debe ser distinta del país de origen.", "pt": "A segunda nacionalidade deve ser diferente do país de origem.", "de": "Die zweite Staatsangehörigkeit muss sich vom Herkunftsland unterscheiden.", "ru": "Второе гражданство должно отличаться от страны происхождения.", "zh": "第二国籍必须与原籍国不同。", "ar": "يجب أن تختلف الجنسية الثانية عن بلد المنشأ." }
+    },
+    "passport.errors.minor_locked": {
+        "manual": { "fr": "Moins de 18 ans : contactez-nous pour corriger votre date de naissance.", "en": "Under 18: contact us to correct your date of birth.", "es": "Menores de 18 años: contáctanos para corregir tu fecha de nacimiento.", "pt": "Menores de 18 anos: contacte-nos para corrigir a sua data de nascimento.", "de": "Unter 18: Kontaktieren Sie uns, um Ihr Geburtsdatum zu korrigieren.", "ru": "Младше 18 лет: свяжитесь с нами, чтобы исправить дату рождения.", "zh": "未满 18 岁：请联系我们更正出生日期。", "ar": "أقل من 18 سنة: تواصل معنا لتصحيح تاريخ ميلادك." }
+    }
+}

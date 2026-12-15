@@ -44,6 +44,7 @@ interface NextStep {
     params?: Record<string, number>;
     percent?: number;
     page: PageId;
+    query?: Record<string, string | number>;
 }
 
 interface Props {
@@ -268,7 +269,7 @@ export default function Home({ stats, profile, mode, counters, recommended, club
                                             <StepText text={t(s.key, s.params)} />
                                         </button>
                                     ) : (
-                                        <Link href={pagePath(s.page)} className={stepClass}>
+                                        <Link href={pageHref(s.page, s.query)} className={stepClass}>
                                             <StepText text={t(s.key, s.params) + (s.percent !== undefined ? ` (${percent(s.percent)})` : '')} />
                                         </Link>
                                     )}

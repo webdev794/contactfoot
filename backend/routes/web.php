@@ -7,6 +7,7 @@ use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\OfferActionsController;
 use App\Http\Controllers\OpportunitiesController;
+use App\Http\Controllers\PassportController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', HomeController::class)->name('home');
@@ -22,6 +23,14 @@ Route::middleware('auth')->prefix('opportunities/{offer}')->name('offers.')->gro
     Route::delete('save', [OfferActionsController::class, 'unsave'])->name('unsave');
     Route::post('apply', [OfferActionsController::class, 'apply'])->middleware('throttle:20,1')->name('apply');
     Route::post('report', [OfferActionsController::class, 'report'])->name('report');
+});
+
+// My space › My passport: everyone may open the page (guests and other roles get a message); only
+// players and coaches save, and only their own passport.
+Route::get('passport', [PassportController::class, 'show'])->name('passport');
+Route::middleware(['auth', 'throttle:30,1'])->group(function () {
+    Route::put('passport', [PassportController::class, 'update'])->name('passport.update');
+    Route::patch('passport/countries', [PassportController::class, 'updateCountries'])->name('passport.countries');
 });
 
 Route::post('locale', [LocaleController::class, 'update'])->name('locale.update');

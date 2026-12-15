@@ -3,6 +3,9 @@
 namespace App\Models;
 
 use App\Models\Concerns\ValidatesCodes;
+use App\Services\Codes;
+use Database\Factories\CoachProfileFactory;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -12,8 +15,15 @@ use Illuminate\Validation\ValidationException;
 /** The coach passport: licence is declared by the coach and checked by an admin (licence_checked_at). */
 class CoachProfile extends Model
 {
-    /** @use HasFactory<\Database\Factories\CoachProfileFactory> */
+    /** @use HasFactory<CoachProfileFactory> */
     use HasFactory, ValidatesCodes;
+
+    /** Points per filled item; total 100. Computed on the fly (no column), see completenessItems(). */
+    public const COMPLETENESS_WEIGHTS = [
+        'name' => 5, 'speciality' => 15, 'declared_licence' => 15, 'languages' => 10, 'availability' => 10,
+        'date_of_birth' => 10, 'origin_country' => 5, 'residence_country' => 5, 'current_club' => 5, 'bio' => 10,
+        'video' => 10,
+    ];
 
     protected $fillable = [
         'user_id', 'name', 'declared_licence', 'speciality', 'languages', 'availability', 'date_of_birth',
@@ -42,14 +52,19 @@ class CoachProfile extends Model
     protected static function booted(): void
     {
         static::saving(function (CoachProfile $profile) {
-            if ($profile->speciality !== null && ! in_array($profile->speciality, \App\Services\Codes::positionsFor('coach'), true)) {
+            if ($profile->speciality !== null && ! in_array($profile->speciality, Codes::positionsFor('coach'), true)) {
                 throw ValidationException::withMessages(['speciality' => 'A coach speciality must be a coach position.']);
+            }
+            // An admin checked one licence: a changed licence must be checked again.
+            if ($profile->exists && $profile->isDirty('declared_licence') && $profile->licence_checked_at !== null) {
+                $profile->licence_checked_at = null;
+                $profile->licence_checked_by = null;
             }
         });
 
         // Minors' media is never public (same lock as PlayerProfile).
         static::saved(function (CoachProfile $profile) {
-            if ($profile->age !== null && $profile->age < User::ADULT_AGE) {
+            if ($profile->isMinor()) {
                 Media::where('user_id', $profile->user_id)->where('visibility', 'public')
                     ->update(['visibility' => 'verified_clubs']);
             }
@@ -76,10 +91,43 @@ class CoachProfile extends Model
         return Attribute::get(fn () => $this->licence_checked_at !== null);
     }
 
+    public function isMinor(): bool
+    {
+        return $this->age !== null && $this->age < User::ADULT_AGE;
+    }
+
+    /** @return array<string, bool> item => filled */
+    public function completenessItems(): array
+    {
+        return [
+            'name' => filled($this->name),
+            'speciality' => filled($this->speciality),
+            'declared_licence' => filled($this->declared_licence),
+            'languages' => ! empty($this->languages),
+            'availability' => filled($this->availability),
+            'date_of_birth' => filled($this->date_of_birth),
+            'origin_country' => filled($this->origin_country),
+            'residence_country' => filled($this->residence_country),
+            'current_club' => filled($this->current_club),
+            'bio' => filled($this->bio),
+            'video' => $this->user_id ? Media::where('user_id', $this->user_id)->where('kind', 'video')->exists() : false,
+        ];
+    }
+
+    public function calculateCompleteness(): int
+    {
+        $score = 0;
+        foreach ($this->completenessItems() as $item => $filled) {
+            $score += $filled ? self::COMPLETENESS_WEIGHTS[$item] : 0;
+        }
+
+        return min(100, $score);
+    }
+
     public function markLicenceChecked(User $admin): void
     {
         if (! $admin->isAdmin()) {
-            throw new \Illuminate\Auth\Access\AuthorizationException('Only admins check licences.');
+            throw new AuthorizationException('Only admins check licences.');
         }
         $this->forceFill(['licence_checked_at' => now(), 'licence_checked_by' => $admin->id])->save();
         AuditLog::record($admin, 'coach.licence_checked', $this);

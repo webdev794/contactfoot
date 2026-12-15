@@ -74,6 +74,8 @@ export interface Passport {
     plan: string | null;
     completeness: number | null;
     next_missing: string | null;
+    /** next_missing is filled in the passport's Edit popup: link with ?edit=1. */
+    next_in_form: boolean;
     is_minor: boolean;
 }
 

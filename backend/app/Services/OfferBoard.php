@@ -2,9 +2,11 @@
 
 namespace App\Services;
 
+use App\Http\Controllers\PassportController;
 use App\Models\Application;
 use App\Models\AuditLog;
 use App\Models\Club;
+use App\Models\CoachProfile;
 use App\Models\Media;
 use App\Models\Offer;
 use App\Models\PlayerProfile;
@@ -220,57 +222,64 @@ class OfferBoard
 
     /**
      * Passport summary for the side card and Home. Null when the user has no player/coach profile.
-     * Players: completeness from PlayerProfile (weights in the model) and the next missing item.
-     * Coaches have no completeness rule yet, so `completeness` is null for them.
+     * Completeness and the next missing item come from completeness() (same numbers as My passport).
      */
     public static function passportCard(User $user): ?array
     {
-        if ($user->isPlayer() && ($p = $user->playerProfile)) {
-            $items = $p->completenessItems();
-            $missing = collect(PlayerProfile::COMPLETENESS_WEIGHTS)
-                ->filter(fn ($w, $item) => ! $items[$item])
-                ->sortDesc() // biggest gain first; equal weights keep the model's order
-                ->keys();
-            $video = Media::where('user_id', $user->id)->where('kind', 'video')->latest()->first();
-
-            return [
-                'role' => 'player',
-                'name' => $p->name ?: $user->name,
-                'position' => $p->position,
-                'age' => $p->age,
-                'country' => $p->origin_country,
-                'foot' => $p->strong_foot,
-                'current_club' => $p->current_club,
-                'licence' => null,
-                'video' => $video ? ['title' => $video->title, 'seconds' => $video->duration_seconds] : null,
-                'plan' => $p->plan,
-                'completeness' => $p->calculateCompleteness(),
-                'next_missing' => $missing->first(),
-                'is_minor' => $p->isMinor(),
-            ];
+        $profile = self::ownProfile($user);
+        if (! $profile) {
+            return null;
         }
-        if ($user->isCoach() && ($c = $user->coachProfile)) {
-            $video = Media::where('user_id', $user->id)->where('kind', 'video')->latest()->first();
+        $completeness = self::completeness($profile);
+        $video = Media::where('user_id', $user->id)->where('kind', 'video')->latest()->first();
+        $isPlayer = $profile instanceof PlayerProfile;
 
-            return [
-                'role' => 'coach',
-                'name' => $c->name ?: $user->name,
-                'position' => $c->speciality,
-                'age' => $c->age,
-                'country' => $c->origin_country,
-                'foot' => null,
-                'current_club' => $c->current_club,
-                'licence' => $c->declared_licence,
-                'video' => $video ? ['title' => $video->title, 'seconds' => $video->duration_seconds] : null,
-                'plan' => $c->plan,
-                // TODO(passport): coach completeness rule (none in the data layer yet).
-                'completeness' => null,
-                'next_missing' => null,
-                'is_minor' => $c->age !== null && $c->age < User::ADULT_AGE,
-            ];
+        return [
+            'role' => $isPlayer ? 'player' : 'coach',
+            'name' => $profile->name ?: $user->name,
+            'position' => $isPlayer ? $profile->position : $profile->speciality,
+            'age' => $profile->age,
+            'country' => $profile->origin_country,
+            'foot' => $isPlayer ? $profile->strong_foot : null,
+            'current_club' => $profile->current_club,
+            'licence' => $isPlayer ? null : $profile->declared_licence,
+            'video' => $video ? ['title' => $video->title, 'seconds' => $video->duration_seconds] : null,
+            'plan' => $profile->plan,
+            'completeness' => $completeness['score'],
+            'next_missing' => $completeness['next_missing'],
+            // The missing item is filled in the passport's Edit popup (link with ?edit=1).
+            'next_in_form' => in_array($completeness['next_missing'], PassportController::FORM_ITEMS, true),
+            'is_minor' => $profile->isMinor(),
+        ];
+    }
+
+    /** The passport of a player or coach account (other roles have none). */
+    public static function ownProfile(User $user): PlayerProfile|CoachProfile|null
+    {
+        return match (true) {
+            $user->isPlayer() => $user->playerProfile,
+            $user->isCoach() => $user->coachProfile,
+            default => null,
+        };
+    }
+
+    /**
+     * Completeness of a passport: score 0-100 (weights in the model), each item with its state, and the
+     * next missing item (biggest gain first; equal weights keep the model's order).
+     *
+     * @return array{score: int, items: list<array{item: string, done: bool, weight: int}>, next_missing: ?string}
+     */
+    public static function completeness(PlayerProfile|CoachProfile $profile): array
+    {
+        $weights = $profile::COMPLETENESS_WEIGHTS;
+        $done = $profile->completenessItems();
+        $items = [];
+        foreach ($weights as $item => $weight) {
+            $items[] = ['item' => $item, 'done' => $done[$item], 'weight' => $weight];
         }
+        $next = collect($weights)->filter(fn ($w, $item) => ! $done[$item])->sortDesc()->keys()->first();
 
-        return null;
+        return ['score' => $profile->calculateCompleteness(), 'items' => $items, 'next_missing' => $next];
     }
 
     /** The user's own videos, to attach to an application. */
