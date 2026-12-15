@@ -9,8 +9,8 @@ Testing is tracked in `test.md`, not here.
 
 ## Agents working now (in series, one at a time, tester after each)
 
-- [agent: tester] test bug fixes B19, B20, B24–B28 (5112d2f) · started 2026-12-15
-- Queue: next pages (My space › My passport first)
+- [agent: F, developer] My space › My passport page + Edit popup · started 2026-12-15
+- Queue: tester → My space › My career → tester → other pages one by one (B29/B30 check on test server after next tar)
 
 ## 0. Setup
 - [x] Tools on E: — XAMPP PHP 8.4, Node 24, Composer (2026-12-11)
