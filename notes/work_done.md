@@ -9,8 +9,8 @@ Testing is tracked in `test.md`, not here.
 
 ## Agents working now (in series, one at a time, tester after each)
 
-- [agent: D, developer] add owner's tar checklist + fix B21, B22 to `make-release.ps1` (secret/db/backup scan, file-exists check, migration/config note, list shown + OK prompt before packing, unpack-and-compare check, report path/count/size) · started 2026-12-15
-- Queue: tester → agent C Opportunities + Home numbers → tester C → re-test sign-up / B14 / B15 → bugs B19, B20 → tester
+- [agent: C, developer] Opportunities page + real Home numbers · started 2026-12-15
+- Queue: tester C → re-test sign-up / B14 / B15 → bugs B19, B20 → tester
 
 ## 0. Setup
 - [x] Tools on E: — XAMPP PHP 8.4, Node 24, Composer (2026-12-11)
