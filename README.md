@@ -173,10 +173,12 @@ Our test server: **https://testcaresortwork.co.in/ContactFoot/** (the site lives
 ```powershell
 cd E:\Projects\contactfoot
 . .\dev-shell.ps1
-.\deploy\make-release.ps1                 # the website -> releases\contactfoot-<date>.tar.gz
+.\deploy\make-release.ps1                 # UPDATE: only files changed since the last release -> releases\contactfoot-<stamp>-update.tar.gz
+.\deploy\make-release.ps1 -Full           # FULL: the whole site -> releases\contactfoot-<stamp>-full.tar.gz
 .\deploy\make-first-deploy-db.ps1         # FIRST upload only: demo database -> releases\contactfoot-first-db-<date>.tar.gz
 ```
-Releases are built for the `/ContactFoot` folder. For a site at the domain root use `.\deploy\make-release.ps1 -AssetUrl ''`.
+Commit everything first: the script refuses to run with uncommitted changes. The last release made (commit + date) is kept in `releases\last-release.json` (all releases in `releases\history.json`); an update tar holds the files changed since that commit, plus `RELEASE-README.txt` (how to apply) and `RELEASE-DELETE.txt` (files to delete on the server). New JS/CSS (`public/build`) only when frontend files changed, `vendor/` only when composer files changed. Upload every update tar in order; if one was never uploaded, use `-Full` or `-Since <commit the server has>`.
+Releases are built for the `/ContactFoot` folder. For a site at the domain root use `-AssetUrl ''`.
 The tar never contains `.env` or the database, so live data is safe.
 
 ### First upload (once)
@@ -191,9 +193,10 @@ The tar never contains `.env` or the database, so live data is safe.
 6. Open the site, sign in with test@example.com / password. Check that `/ContactFoot/.env` and `/ContactFoot/build/` show an error page, not files.
 
 ### Every later update
-1. `.\deploy\make-release.ps1` (not the first-db script).
+1. `.\deploy\make-release.ps1` (not the first-db script). It prints the files to delete, if any.
 2. Upload the tar into `ContactFoot`, extract over the old files (your `.env`, database and uploads stay), delete the tar.
-3. Open `/ContactFoot/_deploy`, paste the token, press the button. (With SSH instead: `php artisan migrate --force` then `php artisan optimize:clear`.)
+3. Delete the files listed in `RELEASE-DELETE.txt` (if any), then `RELEASE-README.txt` and `RELEASE-DELETE.txt`.
+4. Open `/ContactFoot/_deploy`, paste the token, press the button. (With SSH instead: `php artisan migrate --force` then `php artisan optimize:clear`.)
 
 The first page load after an update can take a few seconds while caches warm up.
 

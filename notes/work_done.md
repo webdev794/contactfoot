@@ -70,7 +70,7 @@ _None running (paused 2026-12-14). Next queue:_ agent D update-tar script (resum
 ## Test server (our own server, to show the client the work done)
 Target: https://testcaresortwork.co.in/ContactFoot/ (LiteSpeed shared hosting, subfolder). Not the client's final domain.
 - [x] Subfolder support (2026-12-14): every link, asset and redirect works under `/ContactFoot/` (base-aware `pagePath()`, Ziggy, Vite build with `ASSET_URL=/ContactFoot`, root `.htaccess` sending requests to `public/` and blocking `.env`, storage, database); test locally under XAMPP Apache at http://localhost/ContactFoot/
-- [~] Release tars for the test server: full tar first, then update tars with only changed files + list of files to delete (agent D)
+- [x] Release tars for the test server: `make-release.ps1` makes update tars (only changed files + list of files to delete) by default, `-Full` for the whole site; base = `releases/last-release.json` (2026-12-15)
 - [x] First-deploy kit for the test server: `deploy/env.testserver.example`, `deploy/make-first-deploy-db.ps1`, protected `/_deploy` page (migrations without SSH), steps in README (2026-12-14)
 - [x] First full tar for the test server built and tested under Apache at /ContactFoot/ (2026-12-14)
 - [x] Upload the first tar to the test server and check it there (2026-12-14)

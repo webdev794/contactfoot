@@ -1,23 +1,44 @@
-﻿# Builds a tar.gz of the website (backend/) to upload and extract on the shared host.
+﻿# Builds a tar.gz of the website (backend/) to upload and extract on the shared host,
+# e.g. the test server https://testcaresortwork.co.in/ContactFoot/ (extract inside the ContactFoot folder).
 #
-#   cd E:\Projects\contactfoot
-#   .\deploy\make-release.ps1                      # for the test server (site in the /ContactFoot folder)
-#   .\deploy\make-release.ps1 -AssetUrl ''         # for a site at the domain root
+# USAGE (from the contactfoot folder, PowerShell):
 #
-# -AssetUrl: the folder the site lives in on the host. The JS/CSS are built to load from
-#   <AssetUrl>/build/... (it must match ASSET_URL in the server's .env). Default '/ContactFoot'.
-#   Your local public/build and local dev are not touched: the build goes straight into the release.
+#   .\deploy\make-release.ps1            UPDATE tar: only the files changed since the last release made here
+#                                        (recorded in releases/last-release.json), plus a delete list and a
+#                                        README. If no release is recorded yet it makes a FULL tar instead.
+#   .\deploy\make-release.ps1 -Full      FULL tar: the whole site (code, built JS/CSS, no-dev vendor/).
+#                                        Use it the first time, or whenever you are unsure what the server has.
 #
-# The tar contains CODE ONLY. It never contains:
-#   .env                      -> the live server keeps its own
-#   database/*.sqlite         -> the live database with real users' data
-#   storage/ files            -> uploads, logs, sessions on the live server
-#   node_modules, tests       -> not needed live
-# It does contain: built JS/CSS (public/build), vendor/ without dev packages (so the host needs
-# neither Node nor Composer) and the .htaccess that makes the site work inside a subfolder.
+#   Options:
+#     -AssetUrl '/ContactFoot'   folder the site lives in on the host (default, the test server). Built JS/CSS
+#                                load from <AssetUrl>/build/... and it must match ASSET_URL in the server's .env.
+#                                Use -AssetUrl '' for a site at the domain root.
+#     -Since <commit>            UPDATE tar against this commit instead of the last recorded release (e.g. when
+#                                a tar was built but never uploaded: give the commit the server really has;
+#                                see releases/history.json).
+#
+# BEFORE: commit your work. The script refuses to run while the repository has uncommitted or untracked
+# (not git-ignored) files, because the tar must match one exact commit. Only the untracked
+# "page screenshots/" folder is ignored.
+#
+# OUTPUT (releases/ is git-ignored, local only):
+#   releases/contactfoot-<stamp>-full.tar.gz  or  -update.tar.gz
+#   releases/contactfoot-<stamp>-DELETE.txt   files to delete on the server (deleted in git), if any
+#   releases/last-release.json                commit, time, mode, tar, ASSET_URL of the newest release
+#   releases/history.json                     every release made
+#
+# An UPDATE tar contains only:
+#   - backend files added/changed since the last release (and database/codes/*.json from packages/shared)
+#   - public/build (rebuilt with ASSET_URL) only when the frontend changed (resources/js, resources/css,
+#     resources/views (Tailwind reads them), packages/shared, vite/npm/ts config) or the AssetUrl differs from the last release
+#   - vendor/ (no dev packages) + bootstrap/cache/packages.php, services.php only when composer.json/.lock changed
+#   - RELEASE-README.txt (how to apply it) and RELEASE-DELETE.txt (files to delete on the server)
+#
+# The tar NEVER contains: .env* (the server keeps its own), *.sqlite (live data), storage/ files
+# (uploads, logs, sessions), LOGINS.private.md, tests/, node_modules. The host needs neither Node nor Composer.
 #
 # ===================== FIRST DEPLOY to https://testcaresortwork.co.in/ContactFoot/ =====================
-#  1. On your PC:  .\deploy\make-release.ps1             -> releases\contactfoot-<date>.tar.gz
+#  1. On your PC:  .\deploy\make-release.ps1 -Full       -> releases\contactfoot-<stamp>-full.tar.gz
 #                  .\deploy\make-first-deploy-db.ps1     -> releases\contactfoot-first-db-<date>.tar.gz
 #  2. In the hosting file manager, open the (empty) ContactFoot folder, upload the release tar and
 #     "Extract" it there. You now see app, bootstrap, public, vendor, artisan, .htaccess... directly
@@ -33,18 +54,23 @@
 #  6. Open https://testcaresortwork.co.in/ContactFoot/_deploy, paste the DEPLOY_TOKEN, press
 #     "Run update steps". Every step should say OK.  (With SSH instead:  cd ContactFoot;
 #     php artisan migrate --force; php artisan storage:link; php artisan optimize:clear)
-#  7. Open https://testcaresortwork.co.in/ContactFoot/ and sign in (test@example.com / password).
+#  7. Open https://testcaresortwork.co.in/ContactFoot/ and sign in.
 #     Check https://testcaresortwork.co.in/ContactFoot/.env gives an error page (403/404), not the file.
 #
 # ===================== UPDATE (every later release) =====================
-#  1. .\deploy\make-release.ps1   (NOT the first-db script)
+#  1. .\deploy\make-release.ps1   (NOT the first-db script). Follow RELEASE-README.txt inside the tar:
 #  2. Upload the tar into ContactFoot and extract it over the existing files (overwrite). Your .env,
 #     database and uploads stay as they are. Delete the tar.
-#  3. Open .../ContactFoot/_deploy, paste the token, press the button (or over SSH:
+#  3. Delete the files listed in RELEASE-DELETE.txt (if any), then the two RELEASE-*.txt files.
+#  4. Open .../ContactFoot/_deploy, paste the token, press the button (or over SSH:
 #     php artisan migrate --force; php artisan optimize:clear).
+#  An update tar only works on top of the release it was made from: upload every update tar in order.
 
+[CmdletBinding()]
 param(
-    [string]$AssetUrl = '/ContactFoot'
+    [switch]$Full,
+    [string]$AssetUrl = '/ContactFoot',
+    [string]$Since
 )
 
 $ErrorActionPreference = 'Stop'
@@ -52,63 +78,311 @@ $root    = Split-Path $PSScriptRoot -Parent
 $backend = Join-Path $root 'backend'
 . (Join-Path $root 'dev-shell.ps1') | Out-Null
 
-$AssetUrl = $AssetUrl.Trim().TrimEnd('/')
-if ($AssetUrl -ne '' -and -not $AssetUrl.StartsWith('/') -and $AssetUrl -notmatch '^https?://') {
-    throw "-AssetUrl must start with / (e.g. '/ContactFoot') or be a full https:// address; got '$AssetUrl'"
+# Runs git and returns its stdout lines. Windows PowerShell 5.1 turns a native program's stderr into
+# errors (fatal under 'Stop'), and git prints harmless CRLF warnings there, so stderr is collected apart.
+# -AllowFail: return $null instead of throwing when git fails (e.g. a file that did not exist yet).
+function Invoke-Git {
+    $allowFail = $false
+    $gitArgs = @($args | Where-Object { if ($_ -eq '-AllowFail') { $allowFail = $true; $false } else { $true } })
+    $ErrorActionPreference = 'Continue'
+    $all = & git -C $root -c core.quotepath=off @gitArgs 2>&1
+    $code = $LASTEXITCODE
+    $err = @($all | Where-Object { $_ -is [System.Management.Automation.ErrorRecord] } | ForEach-Object { "$_" })
+    $out = @($all | Where-Object { $_ -isnot [System.Management.Automation.ErrorRecord] } | ForEach-Object { "$_" })
+    if ($code -ne 0) {
+        if ($allowFail) { return $null }
+        throw "git $($gitArgs -join ' ') failed: $($err -join ' ')"
+    }
+    $out
 }
 
-$stamp   = Get-Date -Format 'yyyy-MM-dd_HHmm'
-$outDir  = Join-Path $root 'releases'
-$tarFile = Join-Path $outDir "contactfoot-$stamp.tar.gz"
-$stage   = Join-Path $env:TEMP "contactfoot-release-$stamp"
+# Is this backend-relative path allowed in a release? (same rules for full and update)
+function Test-Shipped([string]$rel) {
+    $name = Split-Path $rel -Leaf
+    if ($rel -like 'tests/*' -or $rel -like 'node_modules/*' -or $rel -like 'vendor/*' -or $rel -like '.github/*') { return $false }
+    if ($rel -like 'public/build/*' -or $rel -eq 'public/hot' -or $rel -like 'public/storage/*') { return $false }
+    if ($name -like '.env*' -or $name -like '*.sqlite*' -or $name -eq 'LOGINS.private.md') { return $false }
+    if (($rel -like 'storage/*' -or $rel -like 'bootstrap/cache/*') -and $name -ne '.gitignore') { return $false }
+    return $true
+}
+
+# Repo path (backend/..., packages/shared/src/codes/...) -> path on the server, or $null if not shipped
+function Get-ServerPath([string]$repoPath) {
+    if ($repoPath -like 'backend/*') {
+        $rel = $repoPath.Substring(8)
+        if (Test-Shipped $rel) { return $rel }
+        return $null
+    }
+    if ($repoPath -like 'packages/shared/src/codes/*') { return 'database/codes/' + $repoPath.Substring(26) }
+    return $null
+}
+
+# Does a change to this repo path need a new JS/CSS build?
+function Test-Frontend([string]$repoPath) {
+    if ($repoPath -like 'packages/shared/*') { return $true }
+    # resources/views: Tailwind also scans Blade files for class names, so they can change the CSS.
+    foreach ($p in 'backend/resources/js/*', 'backend/resources/css/*', 'backend/resources/views/*', 'backend/vite.config.*', 'backend/package.json',
+                   'backend/package-lock.json', 'backend/tsconfig.json', 'backend/components.json') {
+        if ($repoPath -like $p) { return $true }
+    }
+    return $false
+}
+
+# Package names in a composer.lock text (production packages only)
+function Get-LockPackages([string]$json) {
+    if (-not $json) { return @() }
+    $lock = $json | ConvertFrom-Json
+    @($lock.packages | ForEach-Object { $_.name })
+}
+
+function Copy-Rel([string]$fromDir, [string]$toDir, [string]$rel) {
+    $src = Join-Path $fromDir $rel
+    $dst = Join-Path $toDir $rel
+    New-Item -ItemType Directory -Force (Split-Path $dst -Parent) | Out-Null
+    Copy-Item -LiteralPath $src $dst -Recurse -Force
+}
+
+# ---------------------------------------------------------------- 0. checks
+$outDir   = Join-Path $root 'releases'
+$lastFile = Join-Path $outDir 'last-release.json'
+$histFile = Join-Path $outDir 'history.json'
+
+$AssetUrl = $AssetUrl.Trim().TrimEnd('/')
+if ($AssetUrl -and -not ($AssetUrl.StartsWith('/') -or $AssetUrl -match '^https?://')) {
+    throw "-AssetUrl must start with / (e.g. '/ContactFoot') or http(s)://, or be '' for a root install; got '$AssetUrl'"
+}
+
+# The whole repo must be committed; only the untracked "page screenshots/" folder is allowed.
+$dirty = @(Invoke-Git status --porcelain --untracked-files=all | Where-Object { $_ -notmatch '^\?\? "?page screenshots/' })
+if ($dirty) {
+    Write-Host 'Uncommitted or untracked files:' -ForegroundColor Red
+    $dirty | ForEach-Object { Write-Host "  $_" }
+    throw 'Commit first (or git-ignore them), then run the release again.'
+}
+
+$head = Invoke-Git rev-parse HEAD
+$last = $null
+if (Test-Path $lastFile) { $last = Get-Content $lastFile -Raw | ConvertFrom-Json }
+
+$base = if ($Since) { Invoke-Git rev-parse --verify "$Since^{commit}" } elseif ($last) { $last.commit } else { $null }
+$baseKnown = $false
+if ($base) {
+    $baseKnown = ($null -ne (Invoke-Git -AllowFail rev-parse --verify --quiet "$base^{commit}"))
+}
+$lastAssetUrl = if ($last -and $null -ne $last.assetUrl) { $last.assetUrl } else { $null }
+
+if (-not $Full) {
+    if (-not $base) {
+        Write-Host 'No previous release recorded (releases/last-release.json): making a FULL release instead.' -ForegroundColor Yellow
+        $Full = $true
+    } elseif (-not $baseKnown) {
+        throw "Last released commit $base is not in this repository (history rewritten?). Use -Full, or -Since <commit>."
+    } elseif ($base -eq $head -and $lastAssetUrl -eq $AssetUrl -and -not $Since) {
+        Write-Host "Nothing changed since the last release ($($last.tar), commit $($head.Substring(0,7))). No tar made." -ForegroundColor Green
+        return
+    }
+}
+$mode = if ($Full) { 'full' } else { 'update' }
+
+# ---------------------------------------------------------------- 1. what changed since $base
+$changed = @(); $deleted = @(); $composerChanged = $false; $frontendChanged = $false; $removedPackages = @()
+if ($base -and $baseKnown) {
+    foreach ($line in (Invoke-Git diff --name-status --no-renames $base HEAD)) {
+        $status, $path = $line -split "`t", 2
+        if ($path -eq 'backend/composer.json' -or $path -eq 'backend/composer.lock') { $composerChanged = $true }
+        if (Test-Frontend $path) { $frontendChanged = $true }
+        $server = Get-ServerPath $path
+        if (-not $server) { continue }
+        if ($status -like 'D*') { $deleted += $server } else { $changed += $server }
+    }
+    if ($composerChanged) {
+        $oldLock = (Invoke-Git -AllowFail show "${base}:backend/composer.lock") -join "`n"
+        $newLock = Get-Content (Join-Path $backend 'composer.lock') -Raw
+        $newPkgs = Get-LockPackages $newLock
+        $removedPackages = @(Get-LockPackages $oldLock | Where-Object { $newPkgs -notcontains $_ } | ForEach-Object { "vendor/$_/" })
+    }
+}
+if ($lastAssetUrl -ne $AssetUrl) { $frontendChanged = $true }
+if ($Full) { $composerChanged = $true; $frontendChanged = $true }
+
+Write-Host "`nRelease mode: $mode   commit $($head.Substring(0,7))   ASSET_URL '$AssetUrl'" -ForegroundColor Cyan
+if (-not $Full) {
+    Write-Host "Changes since $($base.Substring(0,7)): $($changed.Count) changed/added, $($deleted.Count) deleted, frontend: $frontendChanged, composer: $composerChanged"
+}
+
+# ---------------------------------------------------------------- 2. staging copy of the whole site
+$stamp   = Get-Date -Format 'yyyy-MM-dd_HHmmss'
+$tarName = "contactfoot-$stamp-$mode.tar.gz"
+$tarFile = Join-Path $outDir $tarName
+$delFile = Join-Path $outDir "contactfoot-$stamp-DELETE.txt"
+if (Test-Path $tarFile) { throw "$tarFile already exists; run again." }
+$work  = Join-Path $env:TEMP "contactfoot-release-$stamp"
+$stage = Join-Path $work 'full'
+if (Test-Path $work) { Remove-Item $work -Recurse -Force }
 New-Item -ItemType Directory -Force $outDir, $stage | Out-Null
 
-# 1. Copy every file git would keep (committed or not), which already leaves out
-#    .env, *.sqlite, vendor, node_modules, public/build, public/hot and storage contents.
-Push-Location $backend
-$files = git ls-files --cached --others --exclude-standard
-Pop-Location
-foreach ($f in $files) {
-    if ($f -like 'tests/*') { continue }
-    $src = Join-Path $backend $f
-    if (-not (Test-Path $src -PathType Leaf)) { continue }   # deleted but not yet committed
-    $dst = Join-Path $stage $f
-    New-Item -ItemType Directory -Force (Split-Path $dst -Parent) | Out-Null
-    Copy-Item $src $dst
-}
-# Shared code lists live outside backend/; config/codes.php reads them from database/codes on the server.
-Copy-Item (Join-Path $root 'packages\shared\src\codes') (Join-Path $stage 'database\codes') -Recurse
-
-# 2. Build the React pages straight into the release's public/build, with chunk URLs under
-#    <AssetUrl>/build/ (laravel-vite-plugin reads ASSET_URL). The local public/build is left alone.
-$oldAssetUrl = $env:ASSET_URL
-$env:ASSET_URL = $AssetUrl
-Push-Location $backend
 try {
-    npx vite build --outDir (Join-Path $stage 'public\build') --emptyOutDir
-    if ($LASTEXITCODE -ne 0) { throw 'vite build failed' }
+    # Committed files only (the tree is clean, so working copy == HEAD)
+    foreach ($f in (Invoke-Git ls-files -- backend)) {
+        $rel = $f.Substring(8)
+        if (-not (Test-Shipped $rel)) { continue }
+        $src = Join-Path $backend $rel
+        if (-not (Test-Path -LiteralPath $src -PathType Leaf)) { continue }
+        $dst = Join-Path $stage $rel
+        New-Item -ItemType Directory -Force (Split-Path $dst -Parent) | Out-Null
+        Copy-Item -LiteralPath $src $dst
+    }
+    # Shared code lists live outside backend/; config/codes.php reads them from database/codes on the server.
+    New-Item -ItemType Directory -Force (Join-Path $stage 'database\codes') | Out-Null
+    Copy-Item (Join-Path $root 'packages\shared\src\codes\*') (Join-Path $stage 'database\codes') -Recurse -Force
+
+    # ------------------------------------------------------------ 3. build JS/CSS (only when needed)
+    # Built straight into the staging public/build; the local public/build and dev setup are not touched.
+    # laravel-vite-plugin reads ASSET_URL and sets Vite's base to <ASSET_URL>/build/.
+    if ($frontendChanged) {
+        $viteAssetUrl = if ($AssetUrl) { $AssetUrl } else { '/' }
+        $expectedBase = "$AssetUrl/build/"
+        $oldAssetEnv = $env:ASSET_URL
+        Push-Location $backend
+        try {
+            $env:ASSET_URL = $viteAssetUrl
+            npx vite build --outDir (Join-Path $stage 'public\build') --emptyOutDir
+            if ($LASTEXITCODE -ne 0) { throw 'vite build failed' }
+        } finally {
+            if ($null -eq $oldAssetEnv) { Remove-Item Env:ASSET_URL -ErrorAction SilentlyContinue } else { $env:ASSET_URL = $oldAssetEnv }
+            Pop-Location
+        }
+        $buildDir = Join-Path $stage 'public\build'
+        if (-not (Test-Path (Join-Path $buildDir 'manifest.json'))) { throw 'Build produced no public/build/manifest.json' }
+        $baseFound = Get-ChildItem (Join-Path $buildDir 'assets') -Include *.js, *.css -Recurse |
+            Select-String -SimpleMatch $expectedBase -List | Select-Object -First 1
+        if (-not $baseFound) { Write-Host "WARNING: '$expectedBase' not found in the built JS/CSS; check the asset URLs." -ForegroundColor Yellow }
+
+        # The build regenerates routes/pages.json from packages/shared/src/nav.ts: ship the built one.
+        Copy-Item (Join-Path $backend 'routes\pages.json') (Join-Path $stage 'routes\pages.json') -Force
+        if (Invoke-Git status --porcelain -- backend/routes/pages.json) {
+            Write-Host 'NOTE: the build changed routes/pages.json; it is shipped as built. Commit it.' -ForegroundColor Yellow
+            $changed += 'routes/pages.json'
+        }
+    }
+
+    # ------------------------------------------------------------ 4. production PHP packages (only when needed)
+    # Needs the whole staged tree: package:discover boots the app.
+    if ($composerChanged) {
+        Push-Location $stage
+        try {
+            composer install --no-dev --optimize-autoloader --no-interaction --quiet
+            if ($LASTEXITCODE -ne 0) { throw 'composer install failed' }
+        } finally { Pop-Location }
+    }
+
+    # ------------------------------------------------------------ 5. what goes in the tar
+    if ($Full) {
+        $pack = $stage
+    } else {
+        $pack = Join-Path $work 'update'
+        New-Item -ItemType Directory -Force $pack | Out-Null
+        $parts = @($changed)
+        if ($frontendChanged) { $parts += 'public/build' }
+        if ($composerChanged) { $parts += @('vendor', 'bootstrap/cache/packages.php', 'bootstrap/cache/services.php') }
+        foreach ($rel in ($parts | Sort-Object -Unique)) {
+            if (Test-Path -LiteralPath (Join-Path $stage $rel)) { Copy-Rel $stage $pack $rel }
+        }
+    }
+
+    # Never tell the server to delete a file this tar ships
+    $deleteList = @(@($deleted) + @($removedPackages) | Where-Object { $_ } | Sort-Object -Unique |
+        Where-Object { -not (Test-Path -LiteralPath (Join-Path $pack $_.TrimEnd('/'))) })
+
+    # ------------------------------------------------------------ 6. safety check (both modes)
+    $packFiles = @(Get-ChildItem $pack -Recurse -File -Force)
+    $bad = $packFiles | Where-Object {
+        $rel = $_.FullName.Substring($pack.Length + 1) -replace '\\', '/'
+        $_.Name -like '*.sqlite*' -or $_.Name -eq 'LOGINS.private.md' -or $_.Name -eq 'hot' -or
+        ($rel -notlike 'vendor/*' -and $_.Name -like '.env*') -or
+        (($rel -like 'storage/*') -and $_.Name -ne '.gitignore')
+    }
+    if ($bad) { throw "Refusing to package: $($bad.FullName -join ', ')" }
+    if ($Full -and -not (Test-Path (Join-Path $pack '.htaccess'))) { throw 'The root .htaccess (subfolder support) is missing' }
+
+    # ------------------------------------------------------------ 7. README + DELETE list inside the tar
+    $sinceText = if ($base -and $baseKnown) { $base.Substring(0,7) } else { '-' }
+    $where = if ($AssetUrl) { "the $($AssetUrl.TrimStart('/').Split('/')[-1]) folder" } else { 'the site folder' }
+    $delHeader = @(
+        "# Contactfoot release $tarName (commit $($head.Substring(0,7)), since $sinceText)",
+        "# Delete these paths on the server, inside $where. Lines ending in / are folders.",
+        $(if ($deleteList) { $null } else { '# (nothing to delete)' })
+    ) | Where-Object { $_ }
+    $delText = (@($delHeader) + @($deleteList)) -join "`n"
+
+    $readme = @(
+        "Contactfoot $mode release $tarName",
+        "Commit $($head.Substring(0,7)), built $(Get-Date -Format 'yyyy-MM-dd HH:mm'), ASSET_URL '$AssetUrl'.",
+        $(if ($Full) { 'FULL release: the whole site (code, built JS/CSS, vendor/).' }
+          else { "UPDATE release: only the files changed since commit $sinceText. It must be applied on top of that release." }),
+        "Contains: $($packFiles.Count) files$(if ($frontendChanged) { ', public/build (new JS/CSS)' })$(if ($composerChanged) { ', vendor/' }).",
+        'It never contains .env, the database (*.sqlite) or storage/ files: those on the server stay as they are.',
+        '',
+        'HOW TO APPLY',
+        "1. Upload the tar into $where and extract it there, overwriting existing files. Delete the tar.",
+        $(if ($deleteList) { "2. Delete the $($deleteList.Count) path(s) listed in RELEASE-DELETE.txt (paths are relative to $where)." }
+          else { '2. Nothing to delete (RELEASE-DELETE.txt is empty).' }),
+        '3. Delete RELEASE-README.txt and RELEASE-DELETE.txt.',
+        '4. Open <site>/_deploy, paste the DEPLOY_TOKEN and press "Run update steps" (every step should say OK).',
+        '   Or over SSH, inside the site folder:  php artisan migrate --force  and  php artisan optimize:clear',
+        '5. Open the site and check it works.'
+    )
+    if ($deleteList) {
+        $files = @($deleteList | Where-Object { -not $_.EndsWith('/') })
+        $dirs  = @($deleteList | Where-Object { $_.EndsWith('/') })
+        $readme += @('', 'Step 2 over SSH, inside the site folder:')
+        if ($files) { $readme += '  rm -f -- ' + (($files | ForEach-Object { "'$_'" }) -join ' ') }
+        if ($dirs)  { $readme += '  rm -rf -- ' + (($dirs | ForEach-Object { "'$_'" }) -join ' ') }
+    }
+    $utf8 = New-Object System.Text.UTF8Encoding($false)
+    [IO.File]::WriteAllText((Join-Path $pack 'RELEASE-README.txt'), (($readme -join "`n") + "`n"), $utf8)
+    [IO.File]::WriteAllText((Join-Path $pack 'RELEASE-DELETE.txt'), $delText + "`n", $utf8)
+
+    # ------------------------------------------------------------ 8. pack
+    tar -czf $tarFile -C $pack .
+    if ($LASTEXITCODE -ne 0) { throw 'tar failed' }
 } finally {
-    Pop-Location
-    if ($null -eq $oldAssetUrl) { Remove-Item Env:ASSET_URL -ErrorAction SilentlyContinue } else { $env:ASSET_URL = $oldAssetUrl }
+    Remove-Item $work -Recurse -Force -ErrorAction SilentlyContinue
 }
-if (-not (Test-Path (Join-Path $stage 'public\build\manifest.json'))) { throw 'Build produced no manifest.json' }
 
-# 3. Production PHP packages only
-Push-Location $stage
-composer install --no-dev --optimize-autoloader --no-interaction --quiet
-if ($LASTEXITCODE -ne 0) { Pop-Location; throw 'composer install failed' }
-Pop-Location
+if ($deleteList) { [IO.File]::WriteAllText($delFile, $delText + "`n", $utf8) }
 
-# 4. Safety checks: refuse to ship anything that would overwrite live data or secrets
-$bad = Get-ChildItem $stage -Recurse -File -Force | Where-Object { $_.Name -eq '.env' -or $_.Name -like '*.sqlite*' -or $_.Name -eq 'hot' }
-if ($bad) { throw "Refusing to package: $($bad.FullName -join ', ')" }
-if (-not (Test-Path (Join-Path $stage '.htaccess'))) { throw 'The root .htaccess (subfolder support) is missing' }
+# ---------------------------------------------------------------- 9. record the release
+$sizeBytes = (Get-Item $tarFile).Length
+$record = [ordered]@{
+    commit     = $head
+    time       = (Get-Date).ToString('yyyy-MM-ddTHH:mm:ssK')
+    mode       = $mode
+    tar        = $tarName
+    assetUrl   = $AssetUrl
+    since      = $(if ($Full) { $null } else { $base })
+    files      = $packFiles.Count
+    sizeBytes  = $sizeBytes
+    build      = [bool]$frontendChanged
+    vendor     = [bool]$composerChanged
+    deleteList = $(if ($deleteList) { Split-Path $delFile -Leaf } else { $null })
+}
+[IO.File]::WriteAllText($lastFile, (ConvertTo-Json -InputObject $record), $utf8)
+$history = @()
+# foreach: Windows PowerShell 5.1's ConvertFrom-Json returns a JSON array as ONE object
+if (Test-Path $histFile) { foreach ($h in (Get-Content $histFile -Raw | ConvertFrom-Json)) { $history += $h } }
+$history += [pscustomobject]$record
+[IO.File]::WriteAllText($histFile, (ConvertTo-Json -InputObject @($history) -Depth 4), $utf8)
 
-# 5. Pack
-tar -czf $tarFile -C $stage .
-Remove-Item $stage -Recurse -Force
-$size = [math]::Round((Get-Item $tarFile).Length / 1MB, 1)
-Write-Host "`nRelease ready: $tarFile ($size MB), assets under '$AssetUrl/build'" -ForegroundColor Green
-Write-Host 'On the server, after extracting in the project folder, open <site>/_deploy and run the steps, or over SSH:'
-Write-Host '  php artisan migrate --force'
-Write-Host '  php artisan optimize:clear'
+# ---------------------------------------------------------------- 10. tell the owner what to do
+$size = if ($sizeBytes -ge 1MB) { "$([math]::Round($sizeBytes / 1MB, 1)) MB" } else { "$([math]::Round($sizeBytes / 1KB)) KB" }
+Write-Host "`nRelease ready ($mode): $tarFile" -ForegroundColor Green
+Write-Host "  $size, $($packFiles.Count) files$(if ($frontendChanged) { ', new JS/CSS build' } else { ', no JS/CSS build (frontend unchanged)' })$(if ($composerChanged) { ', includes vendor/' } else { ', no vendor/ (composer unchanged)' })"
+if ($deleteList) {
+    Write-Host "`nDELETE THESE ON THE SERVER (also in RELEASE-DELETE.txt and $delFile):" -ForegroundColor Yellow
+    $deleteList | ForEach-Object { Write-Host "  $_" -ForegroundColor Yellow }
+}
+Write-Host "`nHow to apply it: see RELEASE-README.txt inside the tar (extract over $where, delete listed files, run _deploy)."
+if (-not $Full) {
+    Write-Host "This update assumes the server has the release of commit $($base.Substring(0,7)). If an earlier tar was never uploaded, upload it first or use -Full." -ForegroundColor DarkGray
+}
