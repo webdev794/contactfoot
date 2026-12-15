@@ -57,11 +57,17 @@ class VideoStorage
         return ['driver' => $driver, 'php' => $php, 'effective' => $php === null ? $driver : min($driver, $php)];
     }
 
+    /** Room left in post_max_size for the form's other fields. */
+    private const POST_FIELDS_BYTES = 65536;
+
     public static function phpUploadLimit(): ?int
     {
+        // post_max_size counts the whole request (file + other fields + multipart boundaries): keep
+        // 64 KB for those, or a file just under the limit makes PHP refuse the request with a raw 413 (B37).
+        $post = self::iniBytes((string) ini_get('post_max_size'));
         $limits = array_filter([
             self::iniBytes((string) ini_get('upload_max_filesize')),
-            self::iniBytes((string) ini_get('post_max_size')),
+            $post > 0 ? max(1, $post - self::POST_FIELDS_BYTES) : 0,
         ], fn (int $b) => $b > 0);
 
         return $limits ? min($limits) : null;

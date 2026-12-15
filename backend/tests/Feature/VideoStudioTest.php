@@ -137,6 +137,12 @@ it('reports when PHP allows less than the site limit', function () {
     $props = vsProps($this, vsPlayer());
     expect($props['upload']['phpLower'])->toBe($php !== null)
         ->and($props['upload']['maxBytes'])->toBe($php ?? 100000 * 1048576);
+
+    // B37: room is left for the other form fields, so a file at the limit never makes PHP refuse the request
+    $post = VideoStorage::iniBytes((string) ini_get('post_max_size'));
+    if ($post > 0) {
+        expect($php)->toBeLessThanOrEqual($post - 65536);
+    }
 });
 
 it('lets only players and coaches upload', function () {
