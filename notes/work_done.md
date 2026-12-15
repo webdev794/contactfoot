@@ -9,9 +9,9 @@ Testing is tracked in `test.md`, not here.
 
 ## Agents working now (in series, one at a time, tester after each)
 
-- [agent: tester] test My passport (40e5a3d) + linked features · started 2026-12-15
+- [agent: G, developer] My space › My career + B33 (warning before saving an under-18 date of birth) + B34 · started 2026-12-15
 - Next tar: has a migration (video_url on player_profiles) → open /_deploy after extracting.
-- Queue: My space › My career → tester → other pages one by one (B29/B30 check on test server after next tar)
+- Queue: tester → other pages one by one (B29/B30 check on test server after next tar)
 
 ## 0. Setup
 - [x] Tools on E: — XAMPP PHP 8.4, Node 24, Composer (2026-12-11)
