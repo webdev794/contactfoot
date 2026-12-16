@@ -12,6 +12,9 @@ Status: **open** = waiting for you · **blocking** = work on that part is stoppe
 ### Q14. Video upload size on the test server (open, not blocking) — 2026-12-15
 Video studio keeps videos on the server (private folder) until the client's Cloudflare account exists. The site allows 100 MB per video, but PHP on a host often allows less (XAMPP here: 40 MB). On the test server, please set `upload_max_filesize` and `post_max_size` to at least `110M` (cPanel "MultiPHP INI Editor" or "Select PHP Version › Options"), or tell us the limit you want. The Video studio page shows the lower limit until then. Also: disk space on the host for videos (20 videos × 100 MB per player at most)?
 
+### Q15. AI features: service and budget (open, not blocking; ask the client) — 2026-12-16
+The demo shows AI in several places: scoring of virtual-trial and match videos, player ratings on My passport, the AI video edit in Video studio, the AI scouting agent and the AI assistant. None of these is built yet; the pages say "coming soon" and show no made-up scores. To build them the client must decide: (1) does he want them in the first version or later; (2) budget, since an AI service (e.g. Claude or another AI provider for text and assistant; a video-analysis service for scoring videos) is paid per use; (3) the account should be in the client's name, like the other services in `requirements.md`. Not yet asked to the client; add it to the next message to him.
+
 ---
 
 ## Answered (2026-12-14) — details
