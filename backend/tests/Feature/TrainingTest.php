@@ -16,10 +16,10 @@ function trPlayer(int $age = 21): User
     return PlayerProfile::factory()->aged($age)->create(['position' => 'striker'])->user->fresh();
 }
 
-/** Right answer of a lesson, from the shared code list. */
+/** Right answer of a lesson (server-only config, B46). */
 function trRight(string $lesson): int
 {
-    return (int) collect(Codes::entries('training_lessons'))->firstWhere('code', $lesson)['answer'];
+    return (int) config("training.answers.$lesson");
 }
 
 function trProps($test, ?User $user, string $route = 'training'): array
@@ -166,5 +166,16 @@ it('has every training and B45 text in all 8 languages', function () {
     foreach (['fr', 'en', 'es', 'pt', 'de', 'ru', 'zh', 'ar'] as $lang) {
         $messages = json_decode(file_get_contents("$dir/$lang.json"), true);
         expect(array_values(array_filter($keys, fn ($k) => ! isset($messages[$k]))))->toBe([], "$lang is missing keys");
+    }
+});
+
+it('keeps the quiz answers out of the shared code list bundled into the JavaScript (B46)', function () {
+    $json = file_get_contents(base_path('../packages/shared/src/codes/training_lessons.json'));
+    expect($json)->not->toContain('answer');
+    expect(json_decode($json, true))->toBe(Codes::list('training_lessons'));
+    // Every lesson has a valid right answer on the server, and no answer is left for a removed lesson.
+    expect(array_keys(config('training.answers')))->toEqualCanonicalizing(Codes::list('training_lessons'));
+    foreach (config('training.answers') as $answer) {
+        expect($answer)->toBeInt()->toBeGreaterThanOrEqual(0)->toBeLessThanOrEqual(2);
     }
 });

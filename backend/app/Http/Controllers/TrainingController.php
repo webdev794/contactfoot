@@ -15,7 +15,8 @@ use Inertia\Response;
  * My space › Training (myspace_training.png): six short lessons with a quiz each; all six = "Contactfoot Ready"
  * badge on the passport. Public page (guests read the lessons); answering a quiz needs an account, because the
  * progress is stored per user (training_lesson_completions). The right answer stays on the server
- * (packages/shared/src/codes/training_lessons.json), the page only gets the lesson codes.
+ * (config/training.php, B46: never in packages/shared, whose files are bundled into the JavaScript); the page
+ * only gets the lesson codes (packages/shared/src/codes/training_lessons.json).
  */
 class TrainingController extends Controller
 {
@@ -38,13 +39,14 @@ class TrainingController extends Controller
         /** @var User $user */
         $user = $request->user();
         abort_if($user->isSuspended(), 403);
-        $entry = collect(Codes::entries('training_lessons'))->firstWhere('code', $lesson);
-        abort_if($entry === null, 404);
+        abort_unless(Codes::has('training_lessons', $lesson), 404);
+        $right = config("training.answers.$lesson");
+        abort_if($right === null, 500, 'Training answer missing in config/training.php.');
 
         $data = $request->validate(['answer' => ['required', 'integer', 'min:0', 'max:2']], [
             'answer.*' => 'training.errors.answer',
         ]);
-        if ((int) $data['answer'] !== (int) $entry['answer']) {
+        if ((int) $data['answer'] !== (int) $right) {
             throw ValidationException::withMessages(['answer' => 'training.wrong']);
         }
 

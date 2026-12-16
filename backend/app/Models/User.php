@@ -121,6 +121,12 @@ class User extends Authenticatable
         return $this->hasMany(TrainingLessonCompletion::class);
     }
 
+    /** Lines of the player's private scholarship tracker (My space › Scholarships). */
+    public function scholarshipApplications(): HasMany
+    {
+        return $this->hasMany(ScholarshipApplication::class);
+    }
+
     /** All training lessons finished: the "Contactfoot Ready" badge (lesson codes still in the list only). */
     public function hasTrainingBadge(): bool
     {
@@ -350,6 +356,45 @@ class User extends Authenticatable
         }
         if ($this->isMinor() && ! $this->hasLinkedGuardian()) {
             return 'guardian_required';
+        }
+
+        return null;
+    }
+
+    /**
+     * Why this user cannot add a line to the scholarship tracker, or null. Same rules as applying
+     * (applyBlockReason / trialBlockReason): players only, a date of birth, a consented guardian for
+     * under-18s; for a listed scholarship also: still open, not tracked yet, inside its age range (Q16).
+     * Codes (scholarships.errors.*): suspended, wrong_role, scholarship_closed, already_tracked,
+     * date_of_birth_required, age_out_of_range, guardian_required, too_many.
+     */
+    public function scholarshipBlockReason(?Scholarship $scholarship = null): ?string
+    {
+        if ($this->isSuspended()) {
+            return 'suspended';
+        }
+        if (! $this->isPlayer()) {
+            return 'wrong_role';
+        }
+        if ($scholarship) {
+            if (! $scholarship->isOpen()) {
+                return 'scholarship_closed';
+            }
+            if ($this->scholarshipApplications()->where('scholarship_id', $scholarship->id)->exists()) {
+                return 'already_tracked';
+            }
+        }
+        if ($this->dateOfBirth() === null) {
+            return 'date_of_birth_required';
+        }
+        if ($scholarship && ($reason = $this->ageRangeBlockReason($scholarship->age_min, $scholarship->age_max))) {
+            return $reason;
+        }
+        if ($this->isMinor() && ! $this->hasLinkedGuardian()) {
+            return 'guardian_required';
+        }
+        if ($this->scholarshipApplications()->count() >= ScholarshipApplication::MAX_PER_USER) {
+            return 'too_many';
         }
 
         return null;

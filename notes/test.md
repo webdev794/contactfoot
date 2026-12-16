@@ -78,14 +78,15 @@ Add bugs to **Open bugs**. When fixed, move them to **Fixed bugs** with the comm
 - Actual: 301 → `/ContactFoot/vendor/` → 301 → `/ContactFoot/public/vendor` (Laravel 404). Nothing leaks. Same symptom as B19 but for folders next to `public/` (root `.htaccess`, not changed by 5112d2f).
 - Severity: cosmetic
 
+## Fixed bugs
+
 ### B46. Training quiz answers are in the website's JavaScript
 - Found: 2026-12-16 by Claude tester agent · Task: My space › Training (19b976a) · Where: web (built JS)
 - Steps: 1. `npm run build`. 2. Open `public/build/assets/index-*.js` (loaded on every page), or the browser's dev tools on /training.
 - Expected: the right answers stay on the server (page props only get the lesson codes, as the commit says).
 - Actual: page props are clean, but `packages/shared/src/index.ts` imports the whole `codes/training_lessons.json` for `TRAINING_LESSONS`, so the bundle contains `{code:"football_cv",answer:0},{code:"scouting_video",answer:1},…`. Anyone can read all six answers and get the badge without reading the lessons. Low stakes (self-quiz, badge only), but it breaks the stated rule. Fix idea: keep the answers out of `packages/shared/src` (e.g. a PHP-only file such as `backend/config/training.php`, or `training_lessons.json` without answers plus a server-only answers list), or drop the JSON import from index.ts (the page already gets the codes from the server). Not fixed by the tester (`packages/shared`).
 - Severity: minor
-
-## Fixed bugs
+- Fixed: 2026-12-16 by developer agent M (Scholarships task): `training_lessons.json` now lists only the lesson codes; the right answers are in the server-only `backend/config/training.php` (used by `TrainingController::answer`). `npm run build` → no `answer` in `public/build/assets/*.js`. Test added in `TrainingTest` (no answers in the shared JSON, one valid answer per lesson). Also: Home step "Training: x/6 lessons" now uses the menu's word in es, ru, ar (and pt, de, zh, which differed too). Re-test pending (tester).
 
 ### B45. Home tells a player outside every offer's age range to complete the passport
 - Found: 2026-12-16 by Claude tester agent · Task: Age range on offers and trials (Q16, e25f192) · Where: web (Home)

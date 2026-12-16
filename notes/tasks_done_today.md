@@ -7,6 +7,7 @@ Only what was added to the website or app, in words for the client. Newest day o
 1. Virtual trials page: verified clubs post free filmed trials; players send a video for each exercise, clubs watch them and shortlist or decline (under-18s need a linked parent). Home counts the trials sent; AI scoring of the videos will come later.
 2. Offers and virtual trials now only accept players within their age range; others still see them, with a clear message ("This offer is for players aged 18–23").
 3. Training page: six short lessons (football CV, scouting video, spotting scams, trials, contracts, recovery) with a quiz each; everyone can read them, signed-in members save their progress and earn the "Contactfoot Ready" badge on their passport. Home shows the training progress, and tells players when no open offer fits their age yet.
+4. Scholarships page: the five steps to a sports scholarship in the USA and Canada, open scholarships (demo universities for now) and a private list where players follow their applications and their status.
 
 ## 2026-12-15 (Tuesday)
 

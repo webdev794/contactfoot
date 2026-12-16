@@ -59,7 +59,8 @@ Testing is tracked in `test.md`, not here.
 - [x] Age range on offers and virtual trials (Q16): players outside the range still see them, but Apply / Send / attaching drill videos are refused with "This offer/trial is for players aged 18–23" (`User::ageRangeBlockReason`, in `applyBlockReason` and `trialBlockReason`); coach offers only when they set a range; Home "Recommended" leaves out offers outside the user's age; texts in 8 languages (2026-12-16)
 - [ ] Virtual trials: AI scoring of drill videos (shown as "coming soon"); admin moderation/report of a trial; guardians seeing their ward's trials on the page
 - [x] My space › Training (`myspace_training.png`) — /training: six lessons with a quiz each, progress stored per user (new table `training_lesson_completions`), Contactfoot Ready badge on My passport, Home step; B45 Home "Recommended" empty text (2026-12-16)
-- [ ] My space › Scholarships (`myspace_scholarship.png`) — /scholarships
+- [x] My space › Scholarships (`myspace_scholarship.png`) — /scholarships: five steps, open scholarships (three demo universities of the prototype, marked as demo; club-posted ones only while the club is verified), private tracker "My applications" (track a listed scholarship or add one by hand, set the status, remove) with the applying rules (players, date of birth, guardian for under-18s, age range, deadline); public page; texts in 8 languages; migration `2026_12_16_300001_create_scholarships_tables`, demo rows via `db:seed`; B46 quiz answers out of the JS (2026-12-16)
+- [ ] Scholarships: clubs/academies (and admin) posting scholarships; deadline reminders; real university listings from the client
 - [ ] My space › Messages (`myspace_messages.png`) — /messages
 - [ ] My space › Contactfoot Protect (`myspace_contactfootproject.png`) — /protect
 - [ ] Network › Licensed agents (`network_licensedagent.png`, Contact popup `agents_contact.png`) — /agents
@@ -189,7 +190,7 @@ Target: https://testcaresortwork.co.in/ContactFoot/ (LiteSpeed shared hosting, s
 
 ## Phase 5 — Content and tools
 - [x] Training lessons with quizzes and badge (2026-12-16)
-- [ ] Scholarships (US/Canada) with tracker
+- [x] Scholarships (US/Canada) with tracker (2026-12-16)
 - [ ] Community (posts, likes, moderation)
 - [ ] Women's football hub
 - [ ] News and scores

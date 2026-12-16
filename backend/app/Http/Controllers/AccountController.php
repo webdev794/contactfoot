@@ -21,6 +21,7 @@ class AccountController extends Controller
         'virtualTrialSubmissions' => ['videos'],
         'savedOffers' => [],
         'trainingCompletions' => [],
+        'scholarshipApplications' => [],
         'clubs' => [],
         'guardians' => [],
         'wards' => [],

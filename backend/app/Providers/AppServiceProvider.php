@@ -54,6 +54,7 @@ class AppServiceProvider extends ServiceProvider
             'trials-edit' => [120, 1200],
             'trials-review' => [120, 1200],
             'training' => [60, 600],
+            'scholarships' => [60, 600],
             'account-export' => [10, 30],
         ];
 

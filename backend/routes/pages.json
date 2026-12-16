@@ -37,7 +37,7 @@
     {
         "id": "scholarships",
         "path": "/scholarships",
-        "built": false
+        "built": true
     },
     {
         "id": "messages",

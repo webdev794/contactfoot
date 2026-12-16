@@ -12,6 +12,7 @@ use App\Models\Media;
 use App\Models\Offer;
 use App\Models\PlayerProfile;
 use App\Models\Report;
+use App\Models\Scholarship;
 use App\Models\User;
 use App\Models\VirtualTrial;
 use App\Models\VirtualTrialSubmission;
@@ -37,6 +38,7 @@ class DemoSeeder extends Seeder
         if (Club::where('name', 'FC Rivière-Nord')->exists()) {
             $this->otherRoleAccounts(); // idempotent: adds accounts for roles added later
             $this->virtualTrials();     // idempotent: adds the virtual trials demo once
+            $this->scholarships();      // idempotent: adds the demo scholarships once
             $this->command?->warn('Demo data already present; run "php artisan migrate:fresh --seed" to rebuild it.');
 
             return;
@@ -208,6 +210,7 @@ class DemoSeeder extends Seeder
 
         $this->otherRoleAccounts();
         $this->virtualTrials();
+        $this->scholarships();
 
         $this->notification($yaya, 'new_match', ['percent' => 88, 'club' => 'Kristall FK', 'country' => 'LV'], now()->subMinutes(10));
         $this->notification($yaya, 'message_reply', ['name' => 'Awa Diallo'], now()->subHour());
@@ -274,6 +277,33 @@ class DemoSeeder extends Seeder
             if ($status) {
                 $submission->review($status);
             }
+        }
+    }
+
+    /**
+     * The three demo universities of the prototype (myspace_scholarship.png), with its deadlines; the page says
+     * they are demo universities (is_demo). test@example.com tracks the first one, status "Application sent".
+     * Safe to run on a database seeded before scholarships existed (skipped when any demo scholarship exists).
+     */
+    private function scholarships(): void
+    {
+        if (Scholarship::where('is_demo', true)->exists()) {
+            return;
+        }
+        $rows = [
+            ['Lakeshore State University', 'US', 'ncaa_d2', 'partial', '2027-03-01'],
+            ['Prairie Valley College', 'US', 'njcaa', 'full', '2027-02-15'],
+            ['Northern Lakes University', 'CA', 'u_sports', 'partial', '2027-04-10'],
+        ];
+        $created = [];
+        foreach ($rows as [$institution, $country, $level, $funding, $deadline]) {
+            $created[] = Scholarship::create(['institution' => $institution, 'country' => $country, 'level' => $level,
+                'funding' => $funding, 'deadline' => $deadline, 'is_demo' => true]);
+        }
+        $yaya = User::where('email', 'test@example.com')->first();
+        if ($yaya && $yaya->scholarshipBlockReason($created[0]) === null) {
+            $yaya->scholarshipApplications()->create(['scholarship_id' => $created[0]->id, 'institution' => $created[0]->institution,
+                'level' => $created[0]->level, 'deadline' => $created[0]->deadline->toDateString(), 'status' => 'sent']);
         }
     }
 

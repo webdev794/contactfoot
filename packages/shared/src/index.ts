@@ -23,6 +23,9 @@ import positions from './codes/positions.json';
 import reportStatuses from './codes/report_statuses.json';
 import reportTypes from './codes/report_types.json';
 import roles from './codes/roles.json';
+import scholarshipFunding from './codes/scholarship_funding.json';
+import scholarshipLevels from './codes/scholarship_levels.json';
+import scholarshipStatuses from './codes/scholarship_statuses.json';
 import strongFoot from './codes/strong_foot.json';
 import trainingLessons from './codes/training_lessons.json';
 import trialSubmissionStatuses from './codes/trial_submission_statuses.json';
@@ -89,12 +92,24 @@ export const TRIAL_SUBMISSION_STATUSES = trialSubmissionStatuses as readonly Tri
 
 /**
  * My space › Training: six short lessons (3 points and a 3-option quiz each, texts in i18n training.lessons.*).
- * The right answer is checked by the server (training_lessons.json "answer"); the apps only get the codes.
+ * training_lessons.json holds the codes only: the right answers stay on the server (backend/config/training.php,
+ * B46), because everything imported here ends up in the website's JavaScript.
  */
 export type TrainingLesson = 'football_cv' | 'scouting_video' | 'spot_a_scam' | 'succeed_at_trial' | 'understand_contract' | 'recover_like_a_pro';
-export const TRAINING_LESSONS = (trainingLessons as { code: TrainingLesson }[]).map((l) => l.code) as readonly TrainingLesson[];
+export const TRAINING_LESSONS = trainingLessons as readonly TrainingLesson[];
 /** Number of answer options of each training quiz (keys training.lessons.<code>.o1 … o3). */
 export const TRAINING_QUIZ_OPTIONS = 3;
+
+/** My space › Scholarships: university sports levels in the USA (NCAA, NAIA, NJCAA) and Canada (U Sports). */
+export type ScholarshipLevel = 'ncaa_d1' | 'ncaa_d2' | 'naia' | 'njcaa' | 'u_sports';
+export const SCHOLARSHIP_LEVELS = scholarshipLevels as readonly ScholarshipLevel[];
+
+export type ScholarshipFunding = 'full' | 'partial';
+export const SCHOLARSHIP_FUNDING = scholarshipFunding as readonly ScholarshipFunding[];
+
+/** Status the player sets on a line of his own scholarship tracker. */
+export type ScholarshipStatus = 'to_prepare' | 'sent' | 'interview' | 'accepted' | 'declined';
+export const SCHOLARSHIP_STATUSES = scholarshipStatuses as readonly ScholarshipStatus[];
 
 export type VerificationLevel = 'declared' | 'trial_day' | 'club_confirmed';
 export const VERIFICATION_LEVELS = verificationLevels as readonly VerificationLevel[];

@@ -34,7 +34,19 @@
 
     "home.next_steps": "Next steps",
     "home.steps.complete_passport": "Complete your passport",
-    "home.steps.training": { "en": "Training: {0}/{1} lessons", "params": { "{0}": "{done}", "{1}": "{total}" } },
+    "home.steps.training": {
+        "// note": "Same word as the menu's nav.training in every language (es, ru, ar were different, B46 follow-up).",
+        "manual": {
+            "fr": "Formation : {done}/{total} leçons",
+            "en": "Training: {done}/{total} lessons",
+            "es": "Entrenamiento: {done}/{total} lecciones",
+            "pt": "Treino: {done}/{total} lições",
+            "de": "Training: {done}/{total} Lektionen",
+            "ru": "Тренировка: {done}/{total} уроков",
+            "zh": "训练：{done}/{total} 节课",
+            "ar": "تدريب: {done}/{total} دروس"
+        }
+    },
     "home.steps.first_trial": "Take your first virtual trial",
     "home.steps.unread": { "en": "{0} unread conversation(s)", "params": { "{0}": "{count}" } },
     "home.steps.create_account": "Create your account",

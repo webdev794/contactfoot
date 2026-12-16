@@ -9,6 +9,7 @@ use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\OfferActionsController;
 use App\Http\Controllers\OpportunitiesController;
 use App\Http\Controllers\PassportController;
+use App\Http\Controllers\ScholarshipsController;
 use App\Http\Controllers\TrainingController;
 use App\Http\Controllers\VideoStudioController;
 use App\Http\Controllers\VirtualTrialsController;
@@ -74,6 +75,15 @@ Route::middleware('auth')->prefix('virtual-trials')->name('virtual_trials.')->gr
 // My space › Training: public lessons; answering a quiz (which stores the progress) needs an account.
 Route::get('training', [TrainingController::class, 'show'])->name('training');
 Route::post('training/{lesson}/answer', [TrainingController::class, 'answer'])->middleware(['auth', 'throttle:training'])->name('training.answer');
+
+// My space › Scholarships: public steps and open scholarships; the private tracker needs an account (players).
+Route::get('scholarships', [ScholarshipsController::class, 'show'])->name('scholarships');
+Route::middleware(['auth', 'throttle:scholarships'])->prefix('scholarships')->name('scholarships.')->group(function () {
+    Route::post('applications', [ScholarshipsController::class, 'store'])->name('store');
+    Route::patch('applications/{application}', [ScholarshipsController::class, 'update'])->name('update');
+    Route::delete('applications/{application}', [ScholarshipsController::class, 'destroy'])->name('destroy');
+    Route::post('{scholarship}/track', [ScholarshipsController::class, 'track'])->name('track');
+});
 
 Route::post('locale', [LocaleController::class, 'update'])->name('locale.update');
 
