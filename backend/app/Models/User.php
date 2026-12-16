@@ -4,6 +4,9 @@ namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use App\Models\Concerns\ValidatesCodes;
+use App\Services\Codes;
+use Carbon\CarbonInterface;
+use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -13,7 +16,7 @@ use Illuminate\Notifications\Notifiable;
 
 class User extends Authenticatable
 {
-    /** @use HasFactory<\Database\Factories\UserFactory> */
+    /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable, ValidatesCodes;
 
     public const ADULT_AGE = 18;
@@ -84,10 +87,34 @@ class User extends Authenticatable
             $user->notifications()->delete();
             // One by one through the model, so uploaded files are removed from the disk too.
             $user->media()->get()->each->delete();
+            // Messages: the user's own texts stay for the other side as "Deleted user" (messages.user_id is
+            // set to null by the database); their participant rows go. Remember their conversations so that
+            // the ones nobody else takes part in any more are removed after the delete.
+            $user->conversationIdsBeforeDelete = $user->conversationParticipants()->pluck('conversation_id')->all();
+        });
+        static::deleted(function (User $user) {
+            Conversation::whereIn('id', $user->conversationIdsBeforeDelete)
+                ->whereDoesntHave('participants', fn ($q) => $q->where('role', '!=', ConversationParticipant::GUARDIAN))
+                ->get()->each->delete();
         });
     }
 
+    /** @var list<int> Set while the account is erased (see booted()). */
+    public array $conversationIdsBeforeDelete = [];
+
     // ---- Relations -------------------------------------------------------
+
+    /** The user's places in conversations (My space › Messages). */
+    public function conversationParticipants(): HasMany
+    {
+        return $this->hasMany(ConversationParticipant::class);
+    }
+
+    /** Messages the user wrote. */
+    public function messages(): HasMany
+    {
+        return $this->hasMany(Message::class);
+    }
 
     public function playerProfile(): HasOne
     {
@@ -130,7 +157,7 @@ class User extends Authenticatable
     /** All training lessons finished: the "Contactfoot Ready" badge (lesson codes still in the list only). */
     public function hasTrainingBadge(): bool
     {
-        $lessons = \App\Services\Codes::list('training_lessons');
+        $lessons = Codes::list('training_lessons');
 
         return $this->trainingCompletions()->whereIn('lesson', $lessons)->count() === count($lessons);
     }
@@ -242,7 +269,7 @@ class User extends Authenticatable
 
     // ---- Age (always computed from date of birth, never stored) ----------
 
-    public function dateOfBirth(): ?\Carbon\CarbonInterface
+    public function dateOfBirth(): ?CarbonInterface
     {
         return $this->playerProfile?->date_of_birth ?? $this->coachProfile?->date_of_birth;
     }

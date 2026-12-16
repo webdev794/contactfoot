@@ -1,0 +1,351 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Application;
+use App\Models\Conversation;
+use App\Models\ConversationParticipant;
+use App\Models\Message;
+use App\Models\Report;
+use App\Models\User;
+use App\Models\VirtualTrialSubmission;
+use App\Services\Codes;
+use App\Services\OfferBoard;
+use Illuminate\Database\Eloquent\Relations\MorphTo;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
+use Inertia\Inertia;
+use Inertia\Response;
+
+/**
+ * My space › Messages (myspace_messages.png, coaches_message.png): the protected inbox. Conversations are
+ * opened from an application, a virtual trial submission, or a "Contact" button (Network › Coaches, later
+ * other directories): POST messages/contact/{user}. Safety rules live in App\Models\Conversation. Needs an
+ * account (decisions Q13): guests see the page with a sign-in prompt. Errors are translation keys
+ * (messages.errors.*; scripts/i18n/specs/46-messages.json).
+ */
+class MessagesController extends Controller
+{
+    private const MAX_CONVERSATIONS = 100;
+
+    private const MAX_MESSAGES = 200;
+
+    public function show(Request $request): Response
+    {
+        /** @var User|null $user */
+        $user = $request->user();
+        $props = ['stats' => OfferBoard::heroStats(), 'mode' => $user ? 'member' : 'guest', 'conversations' => [], 'thread' => null];
+        if (! $user) {
+            return Inertia::render('messages/index', $props);
+        }
+
+        $rows = ConversationParticipant::where('user_id', $user->id)
+            ->with(['conversation' => fn ($q) => $q->with([
+                'club',
+                'participants.user',
+                'context' => fn (MorphTo $m) => $m->morphWith([Application::class => ['offer'], VirtualTrialSubmission::class => ['trial']]),
+            ])])
+            ->get()
+            ->filter(fn (ConversationParticipant $p) => $p->conversation !== null)
+            ->sortByDesc(fn (ConversationParticipant $p) => ($p->conversation->last_message_at ?? $p->conversation->created_at)?->getTimestamp())
+            ->take(self::MAX_CONVERSATIONS)
+            ->values();
+
+        $ids = $rows->pluck('conversation_id');
+        $unread = $this->unreadByConversation($user, $ids);
+        $last = Message::whereIn('id', Message::whereIn('conversation_id', $ids)->groupBy('conversation_id')->selectRaw('max(id)'))
+            ->get()->keyBy('conversation_id');
+        $wardIds = $user->wards()->wherePivotNotNull('consent_at')->pluck('users.id')->all();
+
+        $selected = $rows->firstWhere('conversation_id', (int) $request->query('c')) ?? $rows->first();
+        if ($selected) {
+            $selected->conversation->markReadFor($user);
+            $unread[$selected->conversation_id] = 0;
+        }
+
+        $props['conversations'] = $rows->map(fn (ConversationParticipant $p) => [
+            ...$this->header($p->conversation, $p, $wardIds),
+            'unread' => (int) ($unread[$p->conversation_id] ?? 0),
+            'last' => isset($last[$p->conversation_id]) ? Str::limit((string) $last[$p->conversation_id]->body, 80) : null,
+            'last_at' => ($p->conversation->last_message_at ?? $p->conversation->created_at)?->toIso8601String(),
+        ])->values();
+        $props['thread'] = $selected ? $this->thread($selected->conversation, $selected, $user, $wardIds) : null;
+        $props['options'] = ['maxLength' => Message::MAX_LENGTH, 'reportTypes' => Codes::list('report_types')];
+
+        return Inertia::render('messages/index', $props);
+    }
+
+    /** Polled by the bell (every ~30 s and when the tab comes back): unread conversations and notifications. */
+    public function unread(Request $request): JsonResponse
+    {
+        $user = $request->user();
+
+        return response()->json([
+            'messages' => Conversation::unreadCountFor($user),
+            'notifications' => $user->unreadNotifications()->count(),
+        ]);
+    }
+
+    /** "Contact" button (Network › Coaches and other directories): opens or reuses the conversation with $user. */
+    public function contact(Request $request, User $user): RedirectResponse
+    {
+        $me = $request->user();
+        $body = $this->validatedBody($request, false);
+        $myClub = $me->isClub() ? $me->clubs()->where('verification_status', 'verified')->first() ?? $me->clubs()->first() : null;
+        $theirClub = $user->isClub() ? $user->clubs()->first() : null;
+
+        if ($myClub) {
+            // Club staff write for their club.
+            if ($reason = Conversation::clubBlockReason($myClub, $user, $me)) {
+                return $this->refuse($reason);
+            }
+            $conversation = Conversation::openWithClub($myClub, $user, $me);
+        } elseif ($theirClub) {
+            // Writing to a club account reaches the whole club.
+            if ($reason = Conversation::clubBlockReason($theirClub, $me, $me)) {
+                return $this->refuse($reason);
+            }
+            $conversation = Conversation::openWithClub($theirClub, $me, $me);
+        } else {
+            if ($reason = Conversation::directBlockReason($me, $user)) {
+                return $this->refuse($reason);
+            }
+            $conversation = Conversation::openDirect($me, $user);
+        }
+
+        return $this->opened($conversation, $me, $body);
+    }
+
+    /** From an application: the applicant writes to the club, or a member of the club to the applicant. */
+    public function application(Request $request, Application $application): RedirectResponse
+    {
+        $me = $request->user();
+        $club = $application->offer?->club;
+        // Neither the applicant nor the club: 404, so application ids are not revealed.
+        abort_unless($club && ($application->user_id === $me->id || $me->isMemberOf($club)), 404);
+        $body = $this->validatedBody($request, false);
+        $person = $application->user;
+        if ($reason = Conversation::clubBlockReason($club, $person, $me)) {
+            return $this->refuse($reason);
+        }
+
+        return $this->opened(Conversation::openWithClub($club, $person, $me, $application), $me, $body);
+    }
+
+    /** From a sent virtual trial: the player writes to the club, or a member of the club to the player. */
+    public function trial(Request $request, VirtualTrialSubmission $submission): RedirectResponse
+    {
+        $me = $request->user();
+        $club = $submission->trial?->club;
+        abort_unless($club && $submission->status !== 'draft' && ($submission->user_id === $me->id || $me->isMemberOf($club)), 404);
+        $body = $this->validatedBody($request, false);
+        $person = $submission->user;
+        if ($reason = Conversation::clubBlockReason($club, $person, $me)) {
+            return $this->refuse($reason);
+        }
+
+        return $this->opened(Conversation::openWithClub($club, $person, $me, $submission), $me, $body);
+    }
+
+    public function send(Request $request, Conversation $conversation): RedirectResponse
+    {
+        $me = $request->user();
+        $this->participant($conversation, $me);
+        $body = $this->validatedBody($request, true);
+        if ($reason = $conversation->sendBlockReason($me)) {
+            return $this->refuse($reason);
+        }
+        $conversation->send($me, $body);
+
+        return to_route('messages', ['c' => $conversation->id]);
+    }
+
+    /** Any participant (guardians included) can block: nobody writes until they unblock. */
+    public function block(Request $request, Conversation $conversation): RedirectResponse
+    {
+        $this->participant($conversation, $request->user())->forceFill(['blocked_at' => now()])->save();
+
+        return to_route('messages', ['c' => $conversation->id]);
+    }
+
+    public function unblock(Request $request, Conversation $conversation): RedirectResponse
+    {
+        $this->participant($conversation, $request->user())->forceFill(['blocked_at' => null])->save();
+
+        return to_route('messages', ['c' => $conversation->id]);
+    }
+
+    /** Report a conversation to the moderators (Report model, admin queue). One report per reason is enough. */
+    public function report(Request $request, Conversation $conversation): RedirectResponse
+    {
+        $me = $request->user();
+        $this->participant($conversation, $me);
+        $data = $request->validate([
+            'type' => ['required', Codes::rule('report_types')],
+            'description' => ['nullable', 'string', 'max:1000'],
+        ], ['type.*' => 'messages.errors.report_type', 'description.*' => 'messages.errors.report_details']);
+
+        Report::firstOrCreate([
+            'reporter_id' => $me->id,
+            'reportable_type' => $conversation->getMorphClass(),
+            'reportable_id' => $conversation->id,
+            'type' => $data['type'],
+        ], ['description' => $data['description'] ?? null]);
+
+        return to_route('messages', ['c' => $conversation->id]);
+    }
+
+    // ---- Helpers ---------------------------------------------------------
+
+    private function participant(Conversation $conversation, User $user): ConversationParticipant
+    {
+        $me = $conversation->participants()->where('user_id', $user->id)->first();
+        // Not part of it: 404, so conversation ids are not revealed.
+        abort_unless($me !== null, 404);
+
+        return $me;
+    }
+
+    private function validatedBody(Request $request, bool $required): ?string
+    {
+        $data = $request->validate(
+            ['body' => [$required ? 'required' : 'nullable', 'string', 'max:'.Message::MAX_LENGTH]],
+            ['body.required' => 'messages.errors.body_required', 'body.*' => 'messages.errors.body_invalid'],
+        );
+        $body = trim(preg_replace("/[ \t]+/u", ' ', str_replace("\r\n", "\n", (string) ($data['body'] ?? ''))));
+        if ($required && $body === '') {
+            throw ValidationException::withMessages(['body' => 'messages.errors.body_required']);
+        }
+
+        return $body === '' ? null : $body;
+    }
+
+    /** After opening: writes the optional first message, then shows the conversation. */
+    private function opened(Conversation $conversation, User $me, ?string $body): RedirectResponse
+    {
+        if ($body !== null) {
+            $conversation->load('participants.user', 'club');
+            if ($reason = $conversation->sendBlockReason($me)) {
+                return $this->refuse($reason);
+            }
+            $conversation->send($me, $body);
+        }
+
+        return to_route('messages', ['c' => $conversation->id]);
+    }
+
+    private function refuse(string $reason): RedirectResponse
+    {
+        return back()->withErrors(['message' => 'messages.errors.'.$reason]);
+    }
+
+    /** @return array<int, int> conversation id => unread messages from others */
+    private function unreadByConversation(User $user, Collection $ids): array
+    {
+        if ($ids->isEmpty()) {
+            return [];
+        }
+
+        return DB::table('messages')
+            ->join('conversation_participants as cp', fn ($j) => $j->on('cp.conversation_id', '=', 'messages.conversation_id')->where('cp.user_id', $user->id))
+            ->whereIn('messages.conversation_id', $ids)
+            ->whereRaw('messages.id > coalesce(cp.last_read_message_id, 0)')
+            ->where(fn ($w) => $w->whereNull('messages.user_id')->orWhere('messages.user_id', '!=', $user->id))
+            ->groupBy('messages.conversation_id')
+            ->selectRaw('messages.conversation_id as id, count(*) as n')
+            ->pluck('n', 'id')->map(fn ($n) => (int) $n)->all();
+    }
+
+    /**
+     * Who the viewer talks to: the club (for the person side and guardians), the person (for club staff), or the
+     * other person. Guardians also get the ward's name. title null = the other side erased their account.
+     *
+     * @param  list<int>  $wardIds
+     * @return array<string, mixed>
+     */
+    private function header(Conversation $c, ConversationParticipant $me, array $wardIds): array
+    {
+        $persons = $c->participants->where('role', ConversationParticipant::PERSON)->filter(fn ($p) => $p->user);
+        $ward = $me->role === ConversationParticipant::GUARDIAN ? $persons->first(fn ($p) => in_array($p->user_id, $wardIds, true))?->user : null;
+
+        if ($c->club && $me->role !== ConversationParticipant::CLUB) {
+            $title = $c->club->name;
+            $kind = $c->club->isAcademy() ? 'academy' : 'club';
+            $country = $c->club->country;
+        } else {
+            $other = $persons->first(fn ($p) => $p->user_id !== $me->user_id && $p->user_id !== $ward?->id)?->user;
+            $title = $other?->name;
+            $kind = $other?->role;
+            $country = $other ? ($other->playerProfile?->residence_country ?? $other->coachProfile?->residence_country) : null;
+        }
+
+        $context = null;
+        if ($c->context instanceof Application) {
+            $context = ['type' => 'application', 'position' => $c->context->offer?->position, 'role' => $c->context->offer?->role];
+        } elseif ($c->context instanceof VirtualTrialSubmission) {
+            $context = ['type' => 'trial', 'title' => $c->context->trial?->title];
+        }
+
+        return [
+            'id' => $c->id,
+            'title' => $title,
+            'initials' => $title ? $this->initials($title) : '?',
+            'kind' => $kind,
+            'country' => $country,
+            'context' => $context,
+            'ward' => $ward?->name,
+            'blocked' => $c->participants->contains(fn ($p) => $p->blocked_at !== null),
+        ];
+    }
+
+    /**
+     * @param  list<int>  $wardIds
+     * @return array<string, mixed>
+     */
+    private function thread(Conversation $c, ConversationParticipant $me, User $user, array $wardIds): array
+    {
+        $byUser = $c->participants->keyBy('user_id');
+        $isGuardian = $me->role === ConversationParticipant::GUARDIAN;
+        $messages = $c->messages()->with('user')->orderByDesc('id')->limit(self::MAX_MESSAGES)->get()->reverse()->values();
+        // Messages come from several people when the viewer is a guardian or the other side is a club with staff.
+        $showAuthors = $isGuardian || $c->participants->where('role', ConversationParticipant::CLUB)->count() > 1;
+
+        return [
+            ...$this->header($c, $me, $wardIds),
+            'role' => $me->role,
+            'blocked_by_me' => $me->blocked_at !== null,
+            // Why the viewer can't write now (messages.errors.*), null when they can.
+            'block' => $c->sendBlockReason($user),
+            'show_authors' => $showAuthors,
+            'messages' => $messages->map(function (Message $m) use ($user, $byUser, $isGuardian, $wardIds, $c, $me) {
+                $role = $m->user_id ? $byUser->get($m->user_id)?->role : null;
+                $author = match (true) {
+                    $m->user === null => null,
+                    $role === ConversationParticipant::CLUB && $me->role !== ConversationParticipant::CLUB && $c->club => $c->club->name,
+                    default => $m->user->name,
+                };
+
+                return [
+                    'id' => $m->id,
+                    // A guardian sees their child's messages on the "own" side.
+                    'mine' => $m->user_id === $user->id || ($isGuardian && in_array($m->user_id, $wardIds, true)),
+                    'author' => $author,
+                    'body' => $m->body,
+                    'at' => $m->created_at?->toIso8601String(),
+                ];
+            })->values(),
+        ];
+    }
+
+    private function initials(string $name): string
+    {
+        $words = array_values(array_filter(preg_split('/[\s\-]+/u', $name) ?: [], fn ($w) => $w !== ''));
+
+        return Str::upper(mb_substr($words[0] ?? $name, 0, 1).mb_substr($words[1] ?? '', 0, 1));
+    }
+}

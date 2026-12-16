@@ -8,6 +8,7 @@ Only what was added to the website or app, in words for the client. Newest day o
 2. Offers and virtual trials now only accept players within their age range; others still see them, with a clear message ("This offer is for players aged 18–23").
 3. Training page: six short lessons (football CV, scouting video, spotting scams, trials, contracts, recovery) with a quiz each; everyone can read them, signed-in members save their progress and earn the "Contactfoot Ready" badge on their passport. Home shows the training progress, and tells players when no open offer fits their age yet.
 4. Scholarships page: the five steps to a sports scholarship in the USA and Canada, open scholarships (demo universities for now) and a private list where players follow their applications and their status.
+5. Messages page: a protected inbox where players talk with clubs (from an application or a virtual trial), agents, coaches and photographers; only verified clubs can write first to under-18s and their parent reads a copy; block or report a conversation, warnings on suspicious messages; Home and the bell show new messages.
 
 ## 2026-12-15 (Tuesday)
 
@@ -23,16 +24,16 @@ Open https://testcaresortwork.co.in/ContactFoot/ and click **Sign in** (top righ
 
 | Email | Account | What to try |
 |---|---|---|
-| test@example.com | Player | Opportunities: filter, save and apply to an offer. My space › My passport: edit it. My career: add a season. Video studio: upload a short video. |
+| test@example.com | Player | Opportunities: filter, save and apply to an offer. My space › My passport: edit it. My career: add a season. Video studio: upload a short video. Messages: reply to the agent and the club. |
 | coach@example.com | Coach | My passport (licence, languages), apply to coach offers. |
-| club@example.com | Verified club | Home: open offers and applications; the bell shows new applications. |
+| club@example.com | Verified club | Home: open offers and applications; the bell shows new applications. Messages: talk with applicants and players who sent a virtual trial. |
 | newclub@example.com | Club awaiting verification | Its offers are not shown to players. |
 | academy@example.com | Academy | Same Home as a club. |
 | admin@example.com | Admin | Home: clubs and reports to check. |
 | agent@example.com, scout@example.com, photographer@example.com, sponsor@example.com | Agent, Scout, Photographer, Sponsor | Home with the latest offers. |
 | minor@example.com | Player, 16, no guardian | Cannot apply; videos never public. |
 | ward@example.com | Player, 15, with guardian | Virtual trials: send the Académie Horizon trial (demo offers start at age 16). |
-| guardian@example.com | Guardian of ward@example.com | Sees the ward's name on My passport. |
+| guardian@example.com | Guardian of ward@example.com | Sees the ward's name on My passport. Messages: reads the club's conversation with the ward (cannot write, can block or report). |
 
 Tips: change the language at the top right (8 languages; Arabic reads right to left), and try it on a phone too. Pages not built yet show "Coming soon". For now, only short videos upload on the test server.
 

@@ -254,6 +254,7 @@ class VirtualTrialsController extends Controller
         if ($mode === 'player') {
             $data['block'] = $submission && $submission->status !== 'draft' ? null : $user->trialBlockReason($t);
             $data['submission'] = $submission ? [
+                'id' => $submission->id,
                 'status' => $submission->status,
                 'sent_at' => $submission->sent_at?->toDateString(),
                 'videos' => $submission->videos->mapWithKeys(fn (VirtualTrialVideo $v) => [$v->drill => $v->media ? [

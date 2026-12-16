@@ -2,6 +2,7 @@ import { duration } from '@/components/media/media-controls';
 import { btnGhost, btnPitch, btnSun } from '@/components/opportunities/offer-card';
 import { FieldError, inputClass } from '@/components/passport/fields';
 import { openAuthDialog } from '@/components/site/account-menu';
+import { MessageButton } from '@/components/site/message-button';
 import { HeroStat, SiteHero } from '@/components/site/site-hero';
 import SiteLayout from '@/layouts/site-layout';
 import { ageRangeVariant } from '@/lib/age-range';
@@ -36,7 +37,7 @@ interface Trial {
     open: boolean;
     // players
     block?: string | null;
-    submission?: { status: SubmissionStatus; sent_at: string | null; videos: Record<string, DrillVideo | null> } | null;
+    submission?: { id: number; status: SubmissionStatus; sent_at: string | null; videos: Record<string, DrillVideo | null> } | null;
     // clubs
     sent_count?: number;
     new_count?: number;
@@ -293,7 +294,8 @@ function TrialDetail(props: Props & { trial: Trial }) {
                 (sub && sub.status !== 'draft' ? (
                     <p role="status" className="bg-mint text-pitch mt-3 rounded-[10px] p-3 font-semibold">
                         {t('virtual_trials.sent_on', { club: tr.club ?? '', date: date(sub.sent_at) })}{' '}
-                        {t(`virtual_trials.status_note.${sub.status}`)}
+                        {t(`virtual_trials.status_note.${sub.status}`)}{' '}
+                        <MessageButton url={route('messages.trial', sub.id)} label={t('messages.start.club')} />
                     </p>
                 ) : (
                     draft && (
@@ -606,6 +608,7 @@ function ReviewItem({ row }: { row: ReviewRow }) {
                     </select>
                 </label>
             </div>
+            <MessageButton url={route('messages.trial', row.id)} label={t('messages.start.player', { name: p.name ?? '' })} />
             <div className="mt-2 flex flex-wrap gap-2">
                 {row.videos.map((v) => (
                     <button

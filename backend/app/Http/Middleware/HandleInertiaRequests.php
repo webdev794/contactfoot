@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\Conversation;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -54,6 +55,8 @@ class HandleInertiaRequests extends Middleware
                 ->values(),
             'notifications' => fn () => [
                 'unread' => $user ? $user->unreadNotifications()->count() : 0,
+                // Unread conversations (My space › Messages); the bell polls messages.unread for fresh numbers.
+                'messages' => $user ? Conversation::unreadCountFor($user) : 0,
             ],
         ];
     }

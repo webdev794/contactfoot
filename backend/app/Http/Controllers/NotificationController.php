@@ -25,6 +25,7 @@ class NotificationController extends Controller
                 'href' => match (true) {
                     isset($n->data['offer_id']) => route('opportunities', ['offer' => $n->data['offer_id']]),
                     isset($n->data['trial_id']) => route('virtual_trials', ['trial' => $n->data['trial_id']]),
+                    isset($n->data['conversation_id']) => route('messages', ['c' => $n->data['conversation_id']]),
                     default => null,
                 },
                 'read' => $n->read_at !== null,

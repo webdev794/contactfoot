@@ -8,8 +8,9 @@ use App\Models\User;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Tests\TestCase;
 
-uses(Tests\TestCase::class);
+uses(TestCase::class);
 
 // Runs the real command on a temporary SQLite file (RefreshDatabase's transaction forbids migrate:fresh).
 beforeEach(function () {
@@ -56,12 +57,16 @@ it('runs migrate:fresh --seed and builds the demo data', function () {
         ->toBe(['sent', 'seen', 'trial_offered']);
 
     $notes = $yaya->notifications()->orderByDesc('created_at')->get();
-    expect($notes)->toHaveCount(4)
+    // Message notifications come from the demo conversations (DemoSeeder::conversations()).
+    expect($notes)->toHaveCount(6)
         ->and($notes[0]->data)->toBe(['key' => 'notifications.new_match', 'params' => ['percent' => 88, 'club' => 'Kristall FK', 'country' => 'LV']])
-        ->and($notes[1]->data)->toBe(['key' => 'notifications.message_reply', 'params' => ['name' => 'Awa Diallo']])
-        ->and($notes[2]->data)->toBe(['key' => 'notifications.video_viewed', 'params' => ['club' => 'SK Nordvik']])
-        ->and($notes[3]->data['key'])->toBe('notifications.trial_reminder')
-        ->and($notes[3]->data['params']['city'])->toBe('Dakar');
+        ->and($notes[1]->data['key'].' '.$notes[1]->data['params']['name'])->toBe('notifications.new_message Karim Benali')
+        ->and($notes[2]->data['key'].' '.$notes[2]->data['params']['name'])->toBe('notifications.new_message FC Rivière-Nord')
+        ->and($notes[3]->data)->toBe(['key' => 'notifications.video_viewed', 'params' => ['club' => 'SK Nordvik']])
+        ->and($notes[4]->data['params']['name'])->toBe('Kwame Asante')
+        ->and($notes[4]->read_at)->not->toBeNull()
+        ->and($notes[5]->data['key'])->toBe('notifications.trial_reminder')
+        ->and($notes[5]->data['params']['city'])->toBe('Dakar');
 
     $minor = User::where('email', 'minor@example.com')->first();
     expect($minor->age())->toBe(16)->and($minor->hasLinkedGuardian())->toBeFalse();

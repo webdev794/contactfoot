@@ -2,11 +2,12 @@ import { useDismiss } from '@/hooks/use-dismiss';
 import { getJson, postJson } from '@/lib/http';
 import { useLocale, useT } from '@/lib/i18n';
 import { appUrl } from '@/lib/site';
+import { setUnread, useUnread } from '@/lib/unread';
 import type { SharedData } from '@/types';
 import { Link, usePage } from '@inertiajs/react';
 import { relativeTime } from '@shared/i18n';
 import { Bell } from 'lucide-react';
-import { useCallback, useEffect, useId, useRef, useState } from 'react';
+import { useCallback, useId, useRef, useState } from 'react';
 import { openAuthDialog } from './account-menu';
 
 interface NotificationItem {
@@ -43,16 +44,15 @@ function localiseParams(params: Record<string, string | number>, intl: string): 
 export function NotificationBell() {
     const t = useT();
     const { locale, intl, number } = useLocale();
-    const { auth, notifications } = usePage<SharedData>().props;
-    const [unread, setUnread] = useState(notifications?.unread ?? 0);
+    const { auth } = usePage<SharedData>().props;
+    // Kept fresh by polling (lib/unread.ts): a new message rings the bell without reloading the page.
+    const unread = useUnread().notifications;
     const [open, setOpen] = useState(false);
     const [items, setItems] = useState<NotificationItem[] | null>(null);
     const [failed, setFailed] = useState(false);
     const wrapper = useRef<HTMLDivElement>(null);
     const button = useRef<HTMLButtonElement>(null);
     const panelId = useId();
-
-    useEffect(() => setUnread(notifications?.unread ?? 0), [notifications?.unread]);
 
     const close = useCallback((reason: 'outside' | 'escape') => {
         setOpen(false);
@@ -70,7 +70,7 @@ export function NotificationBell() {
             setItems(data.items);
             if (data.unread > 0) {
                 await postJson(appUrl('/notifications/read'));
-                setUnread(0);
+                setUnread({ notifications: 0 });
             }
         } catch {
             setFailed(true);

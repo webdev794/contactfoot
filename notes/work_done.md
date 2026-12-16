@@ -61,7 +61,8 @@ Testing is tracked in `test.md`, not here.
 - [x] My space › Training (`myspace_training.png`) — /training: six lessons with a quiz each, progress stored per user (new table `training_lesson_completions`), Contactfoot Ready badge on My passport, Home step; B45 Home "Recommended" empty text (2026-12-16)
 - [x] My space › Scholarships (`myspace_scholarship.png`) — /scholarships: five steps, open scholarships (three demo universities of the prototype, marked as demo; club-posted ones only while the club is verified), private tracker "My applications" (track a listed scholarship or add one by hand, set the status, remove) with the applying rules (players, date of birth, guardian for under-18s, age range, deadline); public page; texts in 8 languages; migration `2026_12_16_300001_create_scholarships_tables`, demo rows via `db:seed`; B46 quiz answers out of the JS (2026-12-16)
 - [ ] Scholarships: clubs/academies (and admin) posting scholarships; deadline reminders; real university listings from the client
-- [ ] My space › Messages (`myspace_messages.png`) — /messages
+- [x] My space › Messages (`myspace_messages.png`, `coaches_message.png`) — /messages: protected inbox (tables `conversations`, `conversation_participants`, `messages`, migration `2026_12_16_400001_create_messages_tables`); conversations person ↔ club (all club staff, the person sees the club) or person ↔ person, opened from an application ("Message the club" in My applications), a sent virtual trial (player and club review) or `POST messages/contact/{user}` for the Coaches page's Contact button; safety (`Conversation`): only verified clubs/academies write first to under-18s or players without a date of birth, and only when a consented guardian exists; minors write first only with a guardian; guardians get a read-only copy; block/unblock, report (Report on the conversation, admin queue); rule-based warning under suspicious messages (offer checker + contact details/links), nothing hidden; unread conversations on Home (counter + step), shared props and the bell (new-message notification for the first unread message only), polled every 30 s and on tab focus; named limiters `messages` and `messages-poll`; export includes conversations; erased accounts show as "Deleted user"; texts in 8 languages (spec `46-messages.json`); demo conversations via `db:seed` (2026-12-16)
+- [ ] Messages: admin view of reported conversations (Administration page); guardians replying (read-only for now); Contact buttons on the directories (Coaches, Agents, Photographers) using `messages.contact`; club applicant list page with "Message" (the endpoint exists); attachments
 - [ ] My space › Contactfoot Protect (`myspace_contactfootproject.png`) — /protect
 - [ ] Network › Licensed agents (`network_licensedagent.png`, Contact popup `agents_contact.png`) — /agents
 - [ ] Network › Coaches (`network_coaches.png`; Contact opens a conversation in Messages: `coaches_message.png`) — /coaches
@@ -164,7 +165,7 @@ Target: https://testcaresortwork.co.in/ContactFoot/ (LiteSpeed shared hosting, s
 - [ ] (Business, not code) Recruit and verify first clubs, enter curated offers — from week 1
 
 ## Phase 2 — Network and trust
-- [ ] Messages (protected inbox)
+- [x] Messages (protected inbox) (2026-12-16; see My space › Messages)
 - [ ] Licensed agents directory with FIFA licence check
 - [ ] Coaches directory
 - [ ] Club talent search, shortlists, trial invitations, scouting notes, academy tracker

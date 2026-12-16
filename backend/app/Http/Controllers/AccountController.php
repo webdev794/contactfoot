@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Throwable;
@@ -50,7 +51,7 @@ class AccountController extends Controller
                         }
                     });
                 }
-                $data[$relation] = $user->{$relation}() instanceof \Illuminate\Database\Eloquent\Relations\HasOne
+                $data[$relation] = $user->{$relation}() instanceof HasOne
                     ? $value->first()?->toArray()
                     : $value->toArray();
             } catch (Throwable $e) {
@@ -61,6 +62,25 @@ class AccountController extends Controller
         $data['notifications'] = $user->notifications()->latest()->get()
             ->map(fn ($n) => ['type' => $n->type, 'data' => $n->data, 'read_at' => $n->read_at, 'created_at' => $n->created_at])
             ->all();
+
+        // My space › Messages: every conversation the user takes part in, with its messages (theirs and the
+        // other side's, as shown in the inbox). Authors are "me", a name, or null (erased account).
+        $data['conversations'] = $user->conversationParticipants()
+            ->with(['conversation.club', 'conversation.participants.user', 'conversation.messages.user'])->get()
+            ->filter(fn ($p) => $p->conversation !== null)
+            ->map(fn ($p) => [
+                'id' => $p->conversation_id,
+                'club' => $p->conversation->club?->name,
+                'participants' => $p->conversation->participants->where('user_id', '!=', $user->id)
+                    ->map(fn ($o) => ['name' => $o->user?->name, 'role' => $o->role])->values()->all(),
+                'my_role' => $p->role,
+                'blocked_by_me' => $p->blocked_at !== null,
+                'messages' => $p->conversation->messages->map(fn ($m) => [
+                    'from' => $m->user_id === $user->id ? 'me' : $m->user?->name,
+                    'body' => $m->body,
+                    'sent_at' => $m->created_at?->toIso8601String(),
+                ])->all(),
+            ])->values()->all();
 
         return response()->json($data, 200, [
             'Content-Disposition' => 'attachment; filename="contactfoot-my-data.json"',

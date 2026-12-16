@@ -1,4 +1,5 @@
 import { openAuthDialog } from '@/components/site/account-menu';
+import { MessageButton } from '@/components/site/message-button';
 import { useLocale, useT } from '@/lib/i18n';
 import { useLabels } from '@/lib/labels';
 import { initials, pagePath } from '@/lib/site';
@@ -89,6 +90,7 @@ export function ApplicationsPanel({ applications }: { applications: MyApplicatio
                                 })}
                             </ol>
                             {a.declined && <p className="text-alert mt-1 text-sm font-semibold">{t('opportunities.apps.declined')}</p>}
+                            <MessageButton url={route('messages.application', a.id)} label={t('messages.start.club')} />
                         </li>
                     ))}
                 </ul>

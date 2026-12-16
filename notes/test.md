@@ -42,6 +42,7 @@ Add bugs to **Open bugs**. When fixed, move them to **Fixed bugs** with the comm
 | Reports / admin actions | Offer hidden when reported for money, audit log, rate limit |
 | Translations (fr/en) | Both languages on changed screens, web and app |
 | Shared package (`packages/shared`) | Both web and app build and type-check |
+| Messages / conversations | Home unread counter and step, bell (new-message notification, 30 s poll), guardian copy and under-18 rules, account export and erase ("Deleted user"), Message buttons on Opportunities (My applications) and Virtual trials, report queue, rate limits |
 | Database migrations | `php artisan migrate:fresh` works; release tar still excludes `.sqlite` and `.env` |
 | Anything | Website build (`npm run build`), PHP tests (`php artisan test`), app type-check (`npx tsc --noEmit`) |
 

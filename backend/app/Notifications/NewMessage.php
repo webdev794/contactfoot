@@ -1,0 +1,37 @@
+<?php
+
+namespace App\Notifications;
+
+use App\Models\Conversation;
+use Illuminate\Notifications\Notification;
+
+/**
+ * Bell notification for a new message (My space › Messages). Sent by Conversation::send() only for the first
+ * unread message of a conversation. Guardians get "ward_message" (who wrote to their child). No message text
+ * in it: the text stays in the protected inbox. Database only; the bell links it through `conversation_id`.
+ */
+class NewMessage extends Notification
+{
+    public function __construct(public Conversation $conversation, public string $from, public ?string $ward = null) {}
+
+    /** @return list<string> */
+    public function via(object $notifiable): array
+    {
+        return ['database'];
+    }
+
+    public function databaseType(object $notifiable): string
+    {
+        return $this->ward !== null ? 'notifications.ward_message' : 'notifications.new_message';
+    }
+
+    /** @return array<string, mixed> */
+    public function toDatabase(object $notifiable): array
+    {
+        return [
+            'key' => $this->databaseType($notifiable),
+            'params' => array_filter(['name' => $this->from, 'ward' => $this->ward], fn ($v) => $v !== null),
+            'conversation_id' => $this->conversation->id,
+        ];
+    }
+}

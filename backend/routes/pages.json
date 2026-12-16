@@ -42,7 +42,7 @@
     {
         "id": "messages",
         "path": "/messages",
-        "built": false
+        "built": true
     },
     {
         "id": "protect",

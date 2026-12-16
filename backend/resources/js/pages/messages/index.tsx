@@ -1,0 +1,420 @@
+import { btnGhost, btnPitch } from '@/components/opportunities/offer-card';
+import { FieldError, inputClass } from '@/components/passport/fields';
+import { openAuthDialog } from '@/components/site/account-menu';
+import { HeroStat, SiteHero } from '@/components/site/site-hero';
+import SiteLayout from '@/layouts/site-layout';
+import { useLocale, useT } from '@/lib/i18n';
+import { useLabels } from '@/lib/labels';
+import { cn } from '@/lib/utils';
+import { Head, Link, router, useForm } from '@inertiajs/react';
+import * as Dialog from '@radix-ui/react-dialog';
+import { relativeTime } from '@shared/i18n';
+import { checkOffer } from '@shared/offerChecker';
+import { TriangleAlert } from 'lucide-react';
+import { FormEvent, useEffect, useRef, useState } from 'react';
+
+interface Header {
+    id: number;
+    /** null: the other side erased their account. */
+    title: string | null;
+    initials: string;
+    /** A role code (coach, agent...), or club/academy for a club side. */
+    kind: string | null;
+    country: string | null;
+    context: { type: 'application'; position: string | null; role: string | null } | { type: 'trial'; title: string | null } | null;
+    /** Guardians: the child whose conversation this is. */
+    ward: string | null;
+    blocked: boolean;
+}
+
+interface ListItem extends Header {
+    unread: number;
+    last: string | null;
+    last_at: string | null;
+}
+
+interface ThreadMessage {
+    id: number;
+    mine: boolean;
+    author: string | null;
+    body: string;
+    at: string | null;
+}
+
+interface Thread extends Header {
+    role: 'person' | 'club' | 'guardian';
+    blocked_by_me: boolean;
+    /** Why the viewer can't write now (messages.errors.*), null when they can. */
+    block: string | null;
+    show_authors: boolean;
+    messages: ThreadMessage[];
+}
+
+interface Props {
+    stats: { open_offers: number; countries_covered: number; new_today: number };
+    mode: 'guest' | 'member';
+    conversations: ListItem[];
+    thread: Thread | null;
+    options?: { maxLength: number; reportTypes: string[] };
+}
+
+const POLL_MS = 30_000;
+const RELOAD = ['conversations', 'thread', 'notifications'];
+const linkBtn = 'text-pitch-2 dark:text-sun min-h-10 px-1 text-sm font-semibold underline underline-offset-2';
+
+// Contact details or a link (rule-based, like the offer checker; nothing is hidden, the reader is warned).
+const OUTSIDE_CONTACT = /(?:https?:\/\/|www\.)\S+|[\w.+-]+@[\w-]+\.[\w.-]+|\+?\d[\d\s().-]{7,}\d/iu;
+
+/** Warning signs in a message from the other side: the offer checker's signs plus contact details or links. */
+function warningsOf(body: string): string[] {
+    // "Contactfoot passport" is the site's player profile, not an identity document.
+    const text = body.replace(/(?:contactfoot\s+passport|passeport\s+contactfoot)/giu, '');
+    const flags: string[] = checkOffer(text).flags.map((f) => `opportunities.checker.flags.${f}`);
+    if (OUTSIDE_CONTACT.test(text)) flags.push('messages.warn.outside_contact');
+    return flags;
+}
+
+function useSubtitle() {
+    const t = useT();
+    const labels = useLabels();
+    return (h: Header) => {
+        const who = h.kind ? t(`roles.${h.kind}`) : '';
+        const context =
+            h.context?.type === 'application'
+                ? t('messages.context.application', { what: labels.position(h.context.position) })
+                : h.context?.type === 'trial'
+                  ? t('messages.context.trial', { what: h.context.title ?? '' })
+                  : null;
+        return [who, labels.country(h.country), context].filter(Boolean).join(' · ');
+    };
+}
+
+export default function Messages({ stats, mode, conversations, thread, options }: Props) {
+    const t = useT();
+    const { number } = useLocale();
+
+    // Fresh messages without websockets (shared hosting): reload the inbox every 30 s while the tab is
+    // visible, and at once when the tab comes back. Opening the page marks the open conversation read.
+    useEffect(() => {
+        if (mode !== 'member') return;
+        const reload = () => {
+            if (document.visibilityState === 'visible') router.reload({ only: RELOAD });
+        };
+        const timer = window.setInterval(reload, POLL_MS);
+        document.addEventListener('visibilitychange', reload);
+        return () => {
+            window.clearInterval(timer);
+            document.removeEventListener('visibilitychange', reload);
+        };
+    }, [mode]);
+
+    return (
+        <SiteLayout
+            hero={
+                <SiteHero
+                    title={t('pages.messages.title')}
+                    subtitle={t('pages.messages.subtitle')}
+                    aside={
+                        <div className="flex flex-nowrap gap-4 sm:flex-wrap sm:gap-[22px]">
+                            <HeroStat value={number(stats.open_offers)} label={t('home.stats.open_offers')} />
+                            <HeroStat value={number(stats.countries_covered)} label={t('home.stats.countries_covered')} />
+                            <HeroStat value={number(stats.new_today)} label={t('home.stats.new_today')} />
+                        </div>
+                    }
+                />
+            }
+        >
+            <Head title={t('nav.messages')} />
+
+            {mode === 'guest' ? (
+                <section className="border-line bg-surface rounded-[14px] border p-[18px]">
+                    <p>{t('messages.guest')}</p>
+                    <button type="button" onClick={() => openAuthDialog('signin')} className={cn(btnPitch, 'mt-3')}>
+                        {t('messages.sign_in')}
+                    </button>
+                </section>
+            ) : (
+                <>
+                    <div className="border-line bg-surface grid min-h-[480px] overflow-hidden rounded-[14px] border md:grid-cols-[minmax(0,300px)_minmax(0,1fr)]">
+                        <ConversationList conversations={conversations} selected={thread?.id ?? null} />
+                        <div className="flex min-w-0 flex-col">
+                            {thread ? (
+                                <Conversation key={thread.id} thread={thread} options={options} />
+                            ) : (
+                                <div className="text-mute p-5">
+                                    <p>{t('messages.empty')}</p>
+                                    <p className="mt-2 text-sm">{t('messages.empty_hint')}</p>
+                                </div>
+                            )}
+                        </div>
+                    </div>
+                    <p className="text-mute mt-3 text-sm">{t('messages.note')}</p>
+                </>
+            )}
+        </SiteLayout>
+    );
+}
+
+function ConversationList({ conversations, selected }: { conversations: ListItem[]; selected: number | null }) {
+    const t = useT();
+    const { locale, number } = useLocale();
+    const subtitle = useSubtitle();
+    if (conversations.length === 0) return <div className="border-line border-b md:border-e md:border-b-0" />;
+
+    return (
+        <nav aria-label={t('messages.list')} className="border-line max-h-[220px] overflow-auto border-b md:max-h-[560px] md:border-e md:border-b-0">
+            <ul>
+                {conversations.map((c) => (
+                    <li key={c.id}>
+                        <Link
+                            href={route('messages', { c: c.id })}
+                            only={RELOAD}
+                            preserveScroll
+                            preserveState
+                            aria-current={c.id === selected ? 'true' : undefined}
+                            className={cn(
+                                'border-line hover:bg-soft flex min-h-16 w-full items-center gap-2.5 border-b p-3 text-start',
+                                c.id === selected && 'bg-mint dark:bg-soft',
+                            )}
+                        >
+                            <span
+                                aria-hidden
+                                className="bg-sun grid size-10 flex-none place-items-center rounded-full text-[15px] font-bold text-[#2b2000]"
+                            >
+                                {c.initials}
+                            </span>
+                            <span className="min-w-0 flex-1">
+                                <b className="block truncate" dir="auto">
+                                    {c.title ?? t('messages.deleted_user')}
+                                </b>
+                                <span className="text-mute block truncate text-sm">
+                                    {c.ward ? t('messages.ward_of', { name: c.ward }) : subtitle(c) || (c.last ?? '')}
+                                </span>
+                                {c.last_at && <small className="text-mute text-[13px]">{relativeTime(c.last_at, locale)}</small>}
+                            </span>
+                            {c.unread > 0 && (
+                                <i className="bg-alert rounded-full px-1.5 text-[13px] leading-[18px] font-bold text-white not-italic">
+                                    <span className="sr-only">{t('notifications.unread', { count: c.unread })}</span>
+                                    <span aria-hidden>{number(c.unread)}</span>
+                                </i>
+                            )}
+                        </Link>
+                    </li>
+                ))}
+            </ul>
+        </nav>
+    );
+}
+
+function Conversation({ thread, options }: { thread: Thread; options?: Props['options'] }) {
+    const t = useT();
+    const { locale } = useLocale();
+    const subtitle = useSubtitle();
+    const [reporting, setReporting] = useState(false);
+    const bubbles = useRef<HTMLDivElement>(null);
+    const form = useForm({ body: '' });
+    const errors = form.errors as Record<string, string | undefined>;
+    const lastId = thread.messages.at(-1)?.id;
+
+    // Newest message in view when the conversation opens or a message arrives.
+    useEffect(() => {
+        if (bubbles.current) bubbles.current.scrollTop = bubbles.current.scrollHeight;
+    }, [lastId]);
+
+    const send = (e: { preventDefault(): void }) => {
+        e.preventDefault();
+        if (!form.data.body.trim() || form.processing) return;
+        form.post(route('messages.send', thread.id), { preserveScroll: true, onSuccess: () => form.reset('body') });
+    };
+    const toggleBlock = () => {
+        const opts = { preserveScroll: true };
+        if (thread.blocked_by_me) router.delete(route('messages.unblock', thread.id), opts);
+        else if (window.confirm(t('messages.block_confirm'))) router.post(route('messages.block', thread.id), {}, opts);
+    };
+
+    const title = thread.title ?? t('messages.deleted_user');
+    const sub = subtitle(thread);
+
+    return (
+        <>
+            <div className="border-line flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b px-3.5 py-2.5">
+                <div className="min-w-0">
+                    <h2 className="font-sans text-base font-bold" dir="auto">
+                        {title}
+                    </h2>
+                    {sub && <p className="text-mute text-sm">{sub}</p>}
+                </div>
+                <div className="flex gap-3">
+                    <button type="button" onClick={toggleBlock} className={linkBtn}>
+                        {thread.blocked_by_me ? t('messages.unblock') : t('messages.block')}
+                    </button>
+                    <button type="button" onClick={() => setReporting(true)} className={linkBtn}>
+                        {t('messages.report.open')}
+                    </button>
+                </div>
+            </div>
+            <p className="bg-sun/25 px-3.5 py-2 text-sm">{t('messages.safety')}</p>
+            {thread.ward && <p className="bg-mint text-pitch px-3.5 py-2 text-sm">{t('messages.guardian_note', { name: thread.ward })}</p>}
+
+            <div ref={bubbles} className="flex max-h-[420px] min-h-[240px] flex-1 flex-col gap-2 overflow-auto p-3.5" aria-live="polite">
+                {thread.messages.length === 0 && <p className="text-mute text-sm">{t('messages.no_messages')}</p>}
+                {thread.messages.map((m) => {
+                    const warnings = m.mine ? [] : warningsOf(m.body);
+                    return (
+                        <div key={m.id} className={cn('flex max-w-[88%] flex-col', m.mine ? 'items-end self-end' : 'items-start self-start')}>
+                            <div
+                                className={cn(
+                                    'rounded-xl px-3 py-2 text-[15px] break-words whitespace-pre-line',
+                                    m.mine ? 'bg-pitch text-white' : 'bg-mint text-ink dark:bg-soft',
+                                )}
+                                dir="auto"
+                            >
+                                {(thread.show_authors || !m.author) && !(m.mine && thread.role !== 'guardian') && (
+                                    <b className="block text-[13px]">{m.author ?? t('messages.deleted_user')}</b>
+                                )}
+                                {m.body}
+                                {m.at && <small className="mt-0.5 block text-[13px] opacity-70">{relativeTime(m.at, locale)}</small>}
+                            </div>
+                            {warnings.length > 0 && (
+                                <div role="note" className="border-alert/40 bg-surface mt-1 rounded-lg border p-2 text-[13px]">
+                                    <p className="text-alert flex items-center gap-1.5 font-semibold">
+                                        <TriangleAlert className="size-4 flex-none" aria-hidden />
+                                        {t('messages.warn.title')}
+                                    </p>
+                                    <ul className="ms-5 list-disc">
+                                        {warnings.map((w) => (
+                                            <li key={w}>{t(w)}</li>
+                                        ))}
+                                    </ul>
+                                    <p className="text-mute mt-1">{t('messages.warn.advice')}</p>
+                                </div>
+                            )}
+                        </div>
+                    );
+                })}
+            </div>
+
+            {thread.block ? (
+                <p role="status" className="border-line text-mute border-t p-3 text-sm">
+                    {t(thread.block === 'blocked' && thread.blocked_by_me ? 'messages.errors.blocked_by_me' : `messages.errors.${thread.block}`)}
+                </p>
+            ) : (
+                <form onSubmit={send} className="border-line flex flex-col gap-1 border-t p-3">
+                    <div className="flex gap-2">
+                        <textarea
+                            value={form.data.body}
+                            onChange={(e) => form.setData('body', e.target.value)}
+                            onKeyDown={(e) => {
+                                if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) send(e);
+                            }}
+                            rows={1}
+                            maxLength={options?.maxLength}
+                            placeholder={t('messages.placeholder')}
+                            aria-label={t('messages.your_message')}
+                            dir="auto"
+                            className={cn(inputClass, 'min-h-11 flex-1 resize-y')}
+                        />
+                        <button type="submit" disabled={form.processing || !form.data.body.trim()} className={btnPitch}>
+                            {t('messages.send')}
+                        </button>
+                    </div>
+                    <FieldError message={errors.body ?? errors.message} />
+                </form>
+            )}
+
+            <ReportDialog open={reporting} onClose={() => setReporting(false)} thread={thread} title={title} types={options?.reportTypes ?? []} />
+        </>
+    );
+}
+
+function ReportDialog({
+    open,
+    onClose,
+    thread,
+    title,
+    types,
+}: {
+    open: boolean;
+    onClose: () => void;
+    thread: Thread;
+    title: string;
+    types: string[];
+}) {
+    const t = useT();
+    const [sent, setSent] = useState(false);
+    const form = useForm({ type: 'harassment', description: '' });
+    const errors = form.errors as Record<string, string | undefined>;
+
+    const close = () => {
+        onClose();
+        setSent(false);
+        form.reset();
+    };
+    const submit = (e: FormEvent) => {
+        e.preventDefault();
+        form.post(route('messages.report', thread.id), { preserveScroll: true, onSuccess: () => setSent(true) });
+    };
+
+    return (
+        <Dialog.Root open={open} onOpenChange={(o) => !o && close()}>
+            <Dialog.Portal>
+                <Dialog.Overlay className="fixed inset-0 z-50 bg-[rgba(5,20,12,.6)]" />
+                <Dialog.Content
+                    aria-describedby={undefined}
+                    className="bg-surface text-ink fixed top-1/2 left-1/2 z-50 max-h-[92vh] w-[min(560px,92vw)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-2xl p-[22px] shadow-xl"
+                >
+                    <Dialog.Title className="text-[clamp(22px,2.6vw,28px)]">{t('messages.report.title')}</Dialog.Title>
+                    <p className="text-mute mt-1 text-sm" dir="auto">
+                        {title}
+                    </p>
+                    {sent ? (
+                        <>
+                            <p className="mt-4" role="status">
+                                {t('messages.report.thanks')}
+                            </p>
+                            <div className="mt-5 flex justify-end">
+                                <button type="button" onClick={close} className={btnPitch}>
+                                    {t('opportunities.close')}
+                                </button>
+                            </div>
+                        </>
+                    ) : (
+                        <form onSubmit={submit} noValidate>
+                            <label className="mt-4 flex flex-col gap-1 text-sm font-semibold">
+                                {t('opportunities.report.reason')}
+                                <select value={form.data.type} onChange={(e) => form.setData('type', e.target.value)} className={inputClass}>
+                                    {types.map((type) => (
+                                        <option key={type} value={type}>
+                                            {t(`report_types.${type}`)}
+                                        </option>
+                                    ))}
+                                </select>
+                                <FieldError message={errors.type} />
+                            </label>
+                            <label className="mt-3 flex flex-col gap-1 text-sm font-semibold">
+                                {t('opportunities.report.details')}
+                                <textarea
+                                    value={form.data.description}
+                                    onChange={(e) => form.setData('description', e.target.value)}
+                                    rows={3}
+                                    maxLength={1000}
+                                    className={inputClass}
+                                />
+                                <FieldError message={errors.description} />
+                            </label>
+                            <p className="text-mute mt-2 text-sm">{t('messages.report.hint')}</p>
+                            <div className="mt-5 flex flex-wrap justify-end gap-2.5">
+                                <Dialog.Close type="button" className={btnGhost}>
+                                    {t('opportunities.apply_dialog.cancel')}
+                                </Dialog.Close>
+                                <button type="submit" disabled={form.processing} className={btnPitch}>
+                                    {t('opportunities.report.send')}
+                                </button>
+                            </div>
+                        </form>
+                    )}
+                </Dialog.Content>
+            </Dialog.Portal>
+        </Dialog.Root>
+    );
+}

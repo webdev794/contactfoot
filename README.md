@@ -48,7 +48,7 @@ Click **Sign in** (top right), then enter the email and `password`.
 
 | Email | Account type | Good for testing |
 |---|---|---|
-| test@example.com | Player | Yaya Kouamé: notifications (bell shows 4), saved offer, 2 applications |
+| test@example.com | Player | Yaya Kouamé: notifications, saved offer, 2 applications, demo conversations in Messages (agent, club, photographer) |
 | coach@example.com | Coach | Coach account |
 | club@example.com | Club | Verified club FC Rivière-Nord, with applicants |
 | newclub@example.com | Club | Club still waiting for verification |
@@ -60,7 +60,7 @@ Click **Sign in** (top right), then enter the email and `password`.
 | admin@example.com | Admin | Sees the **Administration** menu |
 | minor@example.com | Player, 16 | Under 18 without guardian: can't apply |
 | ward@example.com | Player, 15 | Under 18 with a guardian: can send the Académie Horizon virtual trial (demo offers start at 16) |
-| guardian@example.com | Guardian | Guardian of ward@example.com |
+| guardian@example.com | Guardian | Guardian of ward@example.com; reads the ward's conversation with FC Rivière-Nord in Messages |
 
 Other things to try: the language picker (top right; Arabic switches to right-to-left), the menus, and **Create my account** in the sign-in window.
 Pages not built yet show "Coming soon". Numbers on the Home page show 0 until the offers are connected (next task).

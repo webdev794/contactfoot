@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Services\Video\VideoStorage;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
@@ -15,7 +16,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        $this->app->singleton(\App\Services\Video\VideoStorage::class);
+        $this->app->singleton(VideoStorage::class);
     }
 
     /**
@@ -56,6 +57,10 @@ class AppServiceProvider extends ServiceProvider
             'training' => [60, 600],
             'scholarships' => [60, 600],
             'account-export' => [10, 30],
+            // Messages: writing, opening, blocking (a fast typist sends a few per minute) and the unread poll
+            // (every ~30 s per open tab, plus when a tab comes back).
+            'messages' => [30, 300],
+            'messages-poll' => [20, 600],
         ];
 
         foreach ($limits as $name => [$perMinute, $perHour]) {

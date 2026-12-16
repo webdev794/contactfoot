@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Conversation;
 use App\Models\Media;
 use App\Models\Offer;
 use App\Models\User;
@@ -35,8 +36,9 @@ class HomeController extends Controller
         $passport = $user && $mode === 'candidate' ? OfferBoard::passportCard($user) : null;
         $club = $mode === 'club' ? OfferBoard::clubCounters($user) : null;
         $savedOffers = ['key' => 'home.counters.saved_offers', 'value' => count(OfferBoard::savedVisibleIds($user)), 'page' => 'opportunities', 'query' => $user ? ['saved' => 1] : null];
-        // TODO(messages): unread count once the messages table exists.
-        $unread = ['key' => 'home.counters.unread_messages', 'value' => 0, 'page' => 'messages'];
+        // Unread conversations (My space › Messages); the page refreshes it with the bell's poll.
+        $unreadCount = $user ? Conversation::unreadCountFor($user) : 0;
+        $unread = ['key' => 'home.counters.unread_messages', 'value' => $unreadCount, 'page' => 'messages'];
         $stats = OfferBoard::heroStats();
 
         switch ($mode) {
@@ -99,7 +101,11 @@ class HomeController extends Controller
                 ? (($passport['completeness'] ?? 0) < 100 ? 'passport' : 'no_match')
                 : null,
             'clubOffers' => $mode === 'club' ? OfferBoard::clubOpenOffers($user) : [],
-            'nextSteps' => $this->nextSteps($user, $mode, $passport, $club, $admin ?? null),
+            // Unread conversations first (any account), then the steps of the account's kind.
+            'nextSteps' => [
+                ...($unreadCount > 0 ? [['key' => 'home.steps.unread', 'params' => ['count' => $unreadCount], 'page' => 'messages']] : []),
+                ...$this->nextSteps($user, $mode, $passport, $club, $admin ?? null),
+            ],
         ]);
     }
 
@@ -183,7 +189,6 @@ class HomeController extends Controller
         if ($doneLessons < count($lessons)) {
             $steps[] = ['key' => 'home.steps.training', 'params' => ['done' => $doneLessons, 'total' => count($lessons)], 'page' => 'training'];
         }
-        // TODO(messages): unread conversations step once messages exist.
 
         return $steps;
     }

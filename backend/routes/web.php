@@ -5,6 +5,7 @@ use App\Http\Controllers\CareerController;
 use App\Http\Controllers\ComingSoonController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\LocaleController;
+use App\Http\Controllers\MessagesController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\OfferActionsController;
 use App\Http\Controllers\OpportunitiesController;
@@ -83,6 +84,22 @@ Route::middleware(['auth', 'throttle:scholarships'])->prefix('scholarships')->na
     Route::patch('applications/{application}', [ScholarshipsController::class, 'update'])->name('update');
     Route::delete('applications/{application}', [ScholarshipsController::class, 'destroy'])->name('destroy');
     Route::post('{scholarship}/track', [ScholarshipsController::class, 'track'])->name('track');
+});
+
+// My space › Messages: the protected inbox (rules in App\Models\Conversation). Guests see a sign-in prompt.
+// Conversations open from an application, a sent virtual trial or a "Contact" button (messages.contact).
+Route::get('messages', [MessagesController::class, 'show'])->name('messages');
+Route::middleware('auth')->prefix('messages')->name('messages.')->group(function () {
+    Route::get('unread', [MessagesController::class, 'unread'])->middleware('throttle:messages-poll')->name('unread');
+    Route::middleware('throttle:messages')->group(function () {
+        Route::post('contact/{user}', [MessagesController::class, 'contact'])->name('contact');
+        Route::post('applications/{application}', [MessagesController::class, 'application'])->name('application');
+        Route::post('trials/{submission}', [MessagesController::class, 'trial'])->name('trial');
+        Route::post('{conversation}', [MessagesController::class, 'send'])->name('send');
+        Route::post('{conversation}/block', [MessagesController::class, 'block'])->name('block');
+        Route::delete('{conversation}/block', [MessagesController::class, 'unblock'])->name('unblock');
+    });
+    Route::post('{conversation}/report', [MessagesController::class, 'report'])->middleware('throttle:reports')->name('report');
 });
 
 Route::post('locale', [LocaleController::class, 'update'])->name('locale.update');

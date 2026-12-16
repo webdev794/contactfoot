@@ -4,6 +4,7 @@ import SiteLayout from '@/layouts/site-layout';
 import { useLocale, useT } from '@/lib/i18n';
 import { useLabels } from '@/lib/labels';
 import { appUrl, firstName, initials, pagePath, type PageId } from '@/lib/site';
+import { useUnread } from '@/lib/unread';
 import { cn } from '@/lib/utils';
 import { Head, Link } from '@inertiajs/react';
 import { SERVICES } from '@shared/nav';
@@ -87,6 +88,8 @@ export default function Home({ stats, profile, mode, counters, recommended, reco
     const t = useT();
     const { intl, number, percent } = useLocale();
     const label = useLabels();
+    // The unread messages counter follows the bell's poll (lib/unread.ts).
+    const unread = useUnread();
 
     const hero = (
         <SiteHero
@@ -171,7 +174,7 @@ export default function Home({ stats, profile, mode, counters, recommended, reco
                                 className="border-line bg-surface hover:border-pitch-2 flex flex-col gap-0.5 rounded-[14px] border px-4 py-3.5"
                             >
                                 <b className="font-display text-pitch-2 dark:text-sun text-4xl leading-none">
-                                    {c.percent ? percent(c.value) : number(c.value)}
+                                    {c.percent ? percent(c.value) : number(c.key === 'home.counters.unread_messages' ? unread.messages : c.value)}
                                 </b>
                                 <span className="text-mute text-sm">{t(c.key)}</span>
                             </Link>

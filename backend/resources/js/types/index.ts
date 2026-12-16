@@ -33,7 +33,8 @@ export interface SharedData {
     locale: Locale;
     dir: 'ltr' | 'rtl';
     locales: { code: Locale; name: string }[];
-    notifications: { unread: number };
+    /** unread: bell notifications · messages: unread conversations (My space › Messages). */
+    notifications: { unread: number; messages: number };
     [key: string]: unknown;
 }
 
