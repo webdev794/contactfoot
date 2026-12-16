@@ -161,7 +161,7 @@ it('has the age range texts in all 8 languages', function () {
         ->and($en['virtual_trials.errors.age_between'])->toBe('This trial is for players aged {min}–{max}.');
 });
 
-it('keeps the demo data usable: test@ can apply and send a trial, ward@ (15) is outside every range', function () {
+it('keeps the demo data usable: test@ can apply and send a trial, ward@ (15) can send the Académie Horizon trial', function () {
     $this->seed(DemoSeeder::class);
     $yaya = User::firstWhere('email', 'test@example.com');
     $applicable = Offer::publiclyVisible()->get()->filter(fn (Offer $o) => $yaya->applyBlockReason($o) === null);
@@ -171,5 +171,7 @@ it('keeps the demo data usable: test@ can apply and send a trial, ward@ (15) is 
 
     $ward = User::firstWhere('email', 'ward@example.com');
     $horizon = VirtualTrial::whereHas('club', fn ($q) => $q->where('name', 'Académie Horizon'))->sole();
-    expect($ward->trialBlockReason($horizon))->toBe('age_out_of_range');
+    // Demo offers start at 16, so ward@ tries the guardian flow on the Horizon trial (15–19).
+    expect($ward->trialBlockReason($horizon))->toBeNull()
+        ->and(Offer::publiclyVisible()->get()->every(fn (Offer $o) => $ward->applyBlockReason($o) !== null))->toBeTrue();
 });

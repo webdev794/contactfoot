@@ -239,7 +239,7 @@ class DemoSeeder extends Seeder
         }
         $club = fn (string $name) => Club::where('name', $name)->where('verification_status', 'verified')->first();
         $rows = [
-            ['Académie Horizon', 'U19 virtual trial, outfield players', null, 'PT', 16, 19, 35, ['sprint', 'slalom', 'wall_passes', 'shots']],
+            ['Académie Horizon', 'U19 virtual trial, outfield players', null, 'PT', 15, 19, 35, ['sprint', 'slalom', 'wall_passes', 'shots']],
             ['FC Rivière-Nord', 'Strikers aged 18 to 23', 'striker', 'BE', 18, 23, 20, ['sprint', 'shots', 'wall_passes', 'juggling']],
             ['Lakeshore United', 'Goalkeepers', 'goalkeeper', 'US', 18, 25, 47, ['diving_saves', 'reflexes', 'distribution', 'sprint']],
         ];

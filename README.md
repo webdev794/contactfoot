@@ -59,7 +59,7 @@ Click **Sign in** (top right), then enter the email and `password`.
 | sponsor@example.com | Sponsor | Sponsor account |
 | admin@example.com | Admin | Sees the **Administration** menu |
 | minor@example.com | Player, 16 | Under 18 without guardian: can't apply |
-| ward@example.com | Player, 15 | Under 18 with a guardian: can apply |
+| ward@example.com | Player, 15 | Under 18 with a guardian: can send the Académie Horizon virtual trial (demo offers start at 16) |
 | guardian@example.com | Guardian | Guardian of ward@example.com |
 
 Other things to try: the language picker (top right; Arabic switches to right-to-left), the menus, and **Create my account** in the sign-in window.

@@ -29,7 +29,7 @@ Open https://testcaresortwork.co.in/ContactFoot/ and click **Sign in** (top righ
 | admin@example.com | Admin | Home: clubs and reports to check. |
 | agent@example.com, scout@example.com, photographer@example.com, sponsor@example.com | Agent, Scout, Photographer, Sponsor | Home with the latest offers. |
 | minor@example.com | Player, 16, no guardian | Cannot apply; videos never public. |
-| ward@example.com | Player, 15, with guardian | Can apply. |
+| ward@example.com | Player, 15, with guardian | Virtual trials: send the Académie Horizon trial (demo offers start at age 16). |
 | guardian@example.com | Guardian of ward@example.com | Sees the ward's name on My passport. |
 
 Tips: change the language at the top right (8 languages; Arabic reads right to left), and try it on a phone too. Pages not built yet show "Coming soon". For now, only short videos upload on the test server.
