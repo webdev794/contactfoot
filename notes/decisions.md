@@ -93,3 +93,4 @@ Answer: Yes, if you want me to ask client, add in requirements.md new file.
 | 2026-12-14 | Q2 Sign-in method | Email + password now; phone SMS code later |
 | 2026-12-14 | Languages | All 8 now (fr, en, es, pt, de, ru, zh, ar with right-to-left), using the prototype's translations |
 | 2026-12-14 | Scope | Build every page of the prototype (not only version 1); owner adds screenshots to `page screenshots/` |
+| 2026-12-16 | Q16 Age range on offers and trials | Owner approved the suggestion: players outside the age range still see the offer/trial, but Apply / Send is blocked with a clear message ("This offer is for players aged 18–23"). Not asked to the client. |
