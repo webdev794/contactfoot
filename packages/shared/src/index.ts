@@ -10,6 +10,7 @@ import clubDocumentTypes from './codes/club_document_types.json';
 import clubVerificationStatuses from './codes/club_verification_statuses.json';
 import continents from './codes/continents.json';
 import countries from './codes/countries.json';
+import drills from './codes/drills.json';
 import languages from './codes/languages.json';
 import mediaCategories from './codes/media_categories.json';
 import mediaKinds from './codes/media_kinds.json';
@@ -23,8 +24,10 @@ import reportStatuses from './codes/report_statuses.json';
 import reportTypes from './codes/report_types.json';
 import roles from './codes/roles.json';
 import strongFoot from './codes/strong_foot.json';
+import trialSubmissionStatuses from './codes/trial_submission_statuses.json';
 import userStatuses from './codes/user_statuses.json';
 import verificationLevels from './codes/verification_levels.json';
+import virtualTrialStatuses from './codes/virtual_trial_statuses.json';
 
 // "I am" list of the prototype + admin (staff). academy behaves like club; agent, scout, photographer
 // and sponsor cannot apply to offers.
@@ -71,6 +74,17 @@ export const REPORT_STATUSES = reportStatuses as readonly ReportStatus[];
 
 export type CareerEntryType = 'season' | 'academy' | 'national_call_up' | 'award';
 export const CAREER_ENTRY_TYPES = careerEntryTypes as readonly CareerEntryType[];
+
+/** Filmed drills a club can ask for in a virtual trial (My space › Virtual trials). */
+export type Drill = 'sprint' | 'slalom' | 'wall_passes' | 'shots' | 'juggling' | 'diving_saves' | 'reflexes' | 'distribution';
+export const DRILLS = drills as readonly Drill[];
+
+export type VirtualTrialStatus = 'published' | 'closed';
+export const VIRTUAL_TRIAL_STATUSES = virtualTrialStatuses as readonly VirtualTrialStatus[];
+
+/** draft = the player is still adding videos; the club sees it from "sent". */
+export type TrialSubmissionStatus = 'draft' | 'sent' | 'seen' | 'shortlisted' | 'declined';
+export const TRIAL_SUBMISSION_STATUSES = trialSubmissionStatuses as readonly TrialSubmissionStatus[];
 
 export type VerificationLevel = 'declared' | 'trial_day' | 'club_confirmed';
 export const VERIFICATION_LEVELS = verificationLevels as readonly VerificationLevel[];

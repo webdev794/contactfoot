@@ -18,6 +18,7 @@ class AccountController extends Controller
         'coachProfile' => [],
         'media' => [],
         'applications' => [],
+        'virtualTrialSubmissions' => ['videos'],
         'savedOffers' => [],
         'clubs' => [],
         'guardians' => [],

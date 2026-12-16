@@ -27,7 +27,7 @@
     {
         "id": "virtual_trials",
         "path": "/virtual-trials",
-        "built": false
+        "built": true
     },
     {
         "id": "training",

@@ -9,8 +9,8 @@ Testing is tracked in `test.md`, not here.
 
 ## Agents working now (in series, one at a time, tester after each)
 
-- [agent: I, developer] My space › Virtual trials · started 2026-12-16
-- Queue: tester → Training → Scholarships → Messages → Protect → Network (6) → Football (3) → Data (5) → Plans → Administration; then the phone app. Check B29/B30 on the test server after the 2026-12-15 tar.
+- Next tar has a migration (`2026_12_16_100001_create_virtual_trials_tables`): run `/_deploy` (migrate). Demo virtual trials on the test site: `db:seed` (test site only).
+- Queue: tester (Virtual trials) → Training → Scholarships → Messages → Protect → Network (6) → Football (3) → Data (5) → Plans → Administration; then the phone app. Check B29/B30 on the test server after the 2026-12-15 tar.
 
 ## 0. Setup
 - [x] Tools on E: — XAMPP PHP 8.4, Node 24, Composer (2026-12-11)
@@ -54,7 +54,8 @@ Testing is tracked in `test.md`, not here.
 - [x] My space › My career (`myspace_mycareer.png`) — /career: players add/edit/delete own entries (year, optional end year, type incl. new `academy` code, stats, details), request a check; coaches/other roles get a message (2026-12-15)
 - [ ] Career: review of check requests and setting "trial day" / "club confirmed" by clubs or admin (only the player's request is stored now; shown as "coming soon"); career entries for coaches
 - [x] My space › Video studio (`myspace_visualstudio.png`) — /video-studio: upload, watch, rename, visibility, delete; tagging/clips/AI edit "coming soon" (2026-12-15)
-- [ ] My space › Virtual trials (`myspace_virtualtrials.png`) — /virtual-trials
+- [x] My space › Virtual trials (`myspace_virtualtrials.png`) — /virtual-trials: verified clubs/academies post free trials (2–6 drills from `drills.json`), close them and review sent trials (watch, seen/shortlisted/declined, bell to player + guardians); players answer drills with Video studio videos or a new upload and send (application rules: date of birth, guardian for under-18s); Home counter + "first trial" step; migration `2026_12_16_100001` (2026-12-16)
+- [ ] Virtual trials: AI scoring of drill videos (shown as "coming soon"); admin moderation/report of a trial; guardians seeing their ward's trials on the page
 - [ ] My space › Training (`myspace_training.png`) — /training
 - [ ] My space › Scholarships (`myspace_scholarship.png`) — /scholarships
 - [ ] My space › Messages (`myspace_messages.png`) — /messages

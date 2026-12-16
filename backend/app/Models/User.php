@@ -109,6 +109,12 @@ class User extends Authenticatable
         return $this->hasMany(Application::class);
     }
 
+    /** Virtual trials this player answered (drafts included). */
+    public function virtualTrialSubmissions(): HasMany
+    {
+        return $this->hasMany(VirtualTrialSubmission::class);
+    }
+
     public function savedOffers(): BelongsToMany
     {
         return $this->belongsToMany(Offer::class, 'saved_offers')->withTimestamps();
@@ -270,6 +276,31 @@ class User extends Authenticatable
         }
         // A player without a date of birth could be a minor: ask for it first.
         if ($this->isPlayer() && $this->dateOfBirth() === null) {
+            return 'date_of_birth_required';
+        }
+        if ($this->isMinor() && ! $this->hasLinkedGuardian()) {
+            return 'guardian_required';
+        }
+
+        return null;
+    }
+
+    /**
+     * Why this user cannot answer a virtual trial, or null. Same rules as applyBlockReason(): players
+     * only, open trial, a date of birth, a consented guardian for under-18s.
+     */
+    public function trialBlockReason(VirtualTrial $trial): ?string
+    {
+        if ($this->isSuspended()) {
+            return 'suspended';
+        }
+        if (! $this->isPlayer()) {
+            return 'wrong_role';
+        }
+        if (! $trial->isOpen()) {
+            return 'trial_closed';
+        }
+        if ($this->dateOfBirth() === null) {
             return 'date_of_birth_required';
         }
         if ($this->isMinor() && ! $this->hasLinkedGuardian()) {

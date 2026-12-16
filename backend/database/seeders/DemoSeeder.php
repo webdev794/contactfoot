@@ -13,6 +13,8 @@ use App\Models\Offer;
 use App\Models\PlayerProfile;
 use App\Models\Report;
 use App\Models\User;
+use App\Models\VirtualTrial;
+use App\Models\VirtualTrialSubmission;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -34,6 +36,7 @@ class DemoSeeder extends Seeder
 
         if (Club::where('name', 'FC Rivière-Nord')->exists()) {
             $this->otherRoleAccounts(); // idempotent: adds accounts for roles added later
+            $this->virtualTrials();     // idempotent: adds the virtual trials demo once
             $this->command?->warn('Demo data already present; run "php artisan migrate:fresh --seed" to rebuild it.');
 
             return;
@@ -204,6 +207,7 @@ class DemoSeeder extends Seeder
         }
 
         $this->otherRoleAccounts();
+        $this->virtualTrials();
 
         $this->notification($yaya, 'new_match', ['percent' => 88, 'club' => 'Kristall FK', 'country' => 'LV'], now()->subMinutes(10));
         $this->notification($yaya, 'message_reply', ['name' => 'Awa Diallo'], now()->subHour());
@@ -221,6 +225,56 @@ class DemoSeeder extends Seeder
         $this->user('scout@example.com', 'Lena Hoffmann', 'scout', 'de');
         $this->user('photographer@example.com', 'Kwame Asante', 'photographer', 'en');
         $this->user('sponsor@example.com', 'Sahel Telecom', 'sponsor');
+    }
+
+    /**
+     * Virtual trials from myspace_virtualtrials.png, posted by verified clubs; two players have sent the
+     * FC Rivière-Nord trial (club@example.com reviews them). test@example.com has none yet, to try the flow.
+     * Safe to run on a database seeded before virtual trials existed (skipped when any trial exists).
+     */
+    private function virtualTrials(): void
+    {
+        if (VirtualTrial::exists()) {
+            return;
+        }
+        $club = fn (string $name) => Club::where('name', $name)->where('verification_status', 'verified')->first();
+        $rows = [
+            ['Académie Horizon', 'U19 virtual trial, outfield players', null, 'PT', 16, 19, 35, ['sprint', 'slalom', 'wall_passes', 'shots']],
+            ['FC Rivière-Nord', 'Strikers aged 18 to 23', 'striker', 'BE', 18, 23, 20, ['sprint', 'shots', 'wall_passes', 'juggling']],
+            ['Lakeshore United', 'Goalkeepers', 'goalkeeper', 'US', 18, 25, 47, ['diving_saves', 'reflexes', 'distribution', 'sprint']],
+        ];
+        $trials = [];
+        foreach ($rows as [$name, $title, $position, $country, $min, $max, $days, $drills]) {
+            if (! $c = $club($name)) {
+                continue;
+            }
+            $trials[$name] = VirtualTrial::create([
+                'club_id' => $c->id, 'created_by' => $c->members()->first()?->id, 'title' => $title, 'position' => $position,
+                'country' => $country, 'age_min' => $min, 'age_max' => $max, 'drills' => $drills,
+                'deadline' => now()->addDays($days)->toDateString(), 'free_trial_declared' => true,
+            ]);
+        }
+        $riviere = $trials['FC Rivière-Nord'] ?? null;
+        if (! $riviere) {
+            return;
+        }
+        // [player email, status set by the club]
+        foreach ([['ousmane.camara@example.com', 'shortlisted'], ['awa.diallo@example.com', 'seen'], ['samuel.owusu@example.com', null]] as [$email, $status]) {
+            $player = User::where('email', $email)->first();
+            if (! $player || $player->trialBlockReason($riviere)) {
+                continue;
+            }
+            $submission = VirtualTrialSubmission::draftFor($player, $riviere);
+            foreach ($riviere->drills as $drill) {
+                $media = Media::create(['user_id' => $player->id, 'kind' => 'video', 'video_uid' => 'demo-trial-'.Str::slug($player->name).'-'.$drill,
+                    'category' => 'skills', 'title' => 'Virtual trial: '.str_replace('_', ' ', $drill), 'visibility' => 'verified_clubs', 'duration_seconds' => 40]);
+                $submission->attach($drill, $media);
+            }
+            $submission->send();
+            if ($status) {
+                $submission->review($status);
+            }
+        }
     }
 
     private function user(string $email, string $name, string $role, string $language = 'fr'): User

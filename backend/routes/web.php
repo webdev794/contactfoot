@@ -10,6 +10,7 @@ use App\Http\Controllers\OfferActionsController;
 use App\Http\Controllers\OpportunitiesController;
 use App\Http\Controllers\PassportController;
 use App\Http\Controllers\VideoStudioController;
+use App\Http\Controllers\VirtualTrialsController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', HomeController::class)->name('home');
@@ -56,6 +57,18 @@ Route::middleware(['auth', 'throttle:30,1'])->prefix('media/{media}')->name('med
 // Watching: short-lived link (expires + token, bound to the viewer) and MediaPolicy::view on each request.
 // No auth middleware: public videos of adults may be watched by guests. Not throttled: players send many Range requests.
 Route::get('media/{media}/stream', [VideoStudioController::class, 'stream'])->name('media.stream');
+
+// My space › Virtual trials: everyone may open the page (guests and other roles see the open trials with a
+// message); players answer drills with their own videos and send; clubs post, close and review.
+Route::get('virtual-trials', [VirtualTrialsController::class, 'show'])->name('virtual_trials');
+Route::middleware('auth')->prefix('virtual-trials')->name('virtual_trials.')->group(function () {
+    Route::post('/', [VirtualTrialsController::class, 'store'])->middleware('throttle:10,1')->name('store');
+    Route::post('{trial}/drills/{drill}', [VirtualTrialsController::class, 'attach'])->middleware('throttle:20,1')->name('attach');
+    Route::delete('{trial}/drills/{drill}', [VirtualTrialsController::class, 'detach'])->middleware('throttle:30,1')->name('detach');
+    Route::post('{trial}/send', [VirtualTrialsController::class, 'send'])->middleware('throttle:10,1')->name('send');
+    Route::post('{trial}/close', [VirtualTrialsController::class, 'close'])->middleware('throttle:10,1')->name('close');
+    Route::patch('submissions/{submission}', [VirtualTrialsController::class, 'review'])->middleware('throttle:60,1')->name('review');
+});
 
 Route::post('locale', [LocaleController::class, 'update'])->name('locale.update');
 

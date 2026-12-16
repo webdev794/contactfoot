@@ -7,11 +7,11 @@ use App\Models\User;
 use App\Services\Codes;
 use App\Services\OfferBoard;
 use App\Services\Video\VideoStorage;
+use App\Services\Video\VideoUpload;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
-use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 use Symfony\Component\HttpFoundation\Response as HttpResponse;
@@ -68,51 +68,11 @@ class VideoStudioController extends Controller
         ]);
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request, VideoUpload $upload): RedirectResponse
     {
         $user = $this->owner($request);
         Gate::authorize('create', Media::class);
-        $driver = $this->videos->driver();
-        if (! $driver->available()) {
-            throw ValidationException::withMessages(['video' => 'video_studio.errors.unavailable']);
-        }
-        if (Media::where('user_id', $user->id)->where('kind', 'video')->count() >= (int) config('video.max_per_user')) {
-            throw ValidationException::withMessages(['video' => 'video_studio.errors.too_many']);
-        }
-
-        $mimes = $this->videos->mimes();
-        $data = $request->validate([
-            // "uploaded" fails when PHP itself refused the file (bigger than upload_max_filesize).
-            'video' => ['required', 'file', 'mimetypes:'.implode(',', array_keys($mimes)), 'max:'.intdiv($this->videos->limits()['effective'], 1024)],
-            'title' => ['nullable', 'string', 'max:100'],
-            'category' => ['nullable', 'string', Rule::in(self::VIDEO_CATEGORIES)],
-            'visibility' => ['required', 'string', Codes::rule('media_visibility')],
-            'seconds' => ['nullable', 'integer', 'between:0,36000'],
-        ], $this->messages());
-        $this->checkPublic($user, $data['visibility']);
-
-        $file = $request->file('video');
-        $extension = $mimes[$file->getMimeType()] ?? null; // real type from the content, not the name
-        if ($extension === null) {
-            throw ValidationException::withMessages(['video' => 'video_studio.errors.format']);
-        }
-
-        $media = new Media([
-            'kind' => 'video',
-            'title' => filled($data['title'] ?? null) ? trim($data['title']) : null,
-            'category' => $data['category'] ?? null,
-            'visibility' => $data['visibility'],
-            'duration_seconds' => $data['seconds'] ?? null,
-        ]);
-        $media->forceFill($driver->store($file, $extension, $user));
-        $media->user_id = $user->id;
-        try {
-            $media->save();
-        } catch (\Throwable $e) {
-            $driver->delete($media); // no orphan file when the row cannot be saved
-
-            throw $e;
-        }
+        $upload->store($request, $user);
 
         return back();
     }
@@ -173,21 +133,14 @@ class VideoStudioController extends Controller
         return $user;
     }
 
-    /** Why "public" cannot be chosen: minor (never), no date of birth (not until it is added), or null. */
     private function publicBlock(User $user): ?string
     {
-        return match (true) {
-            $user->age() === null => 'no_dob',
-            $user->isMinor() => 'minor',
-            default => null,
-        };
+        return VideoUpload::publicBlock($user);
     }
 
     private function checkPublic(User $user, string $visibility): void
     {
-        if ($visibility === 'public' && ($block = $this->publicBlock($user))) {
-            throw ValidationException::withMessages(['visibility' => 'video_studio.errors.public_'.$block]);
-        }
+        VideoUpload::checkPublic($user, $visibility);
     }
 
     private function ownVideos(User $user): array
@@ -207,18 +160,6 @@ class VideoStudioController extends Controller
 
     private function messages(): array
     {
-        return [
-            'video.required' => 'video_studio.errors.no_file',
-            'video.file' => 'video_studio.errors.no_file',
-            'video.uploaded' => 'video_studio.errors.too_big',
-            'video.mimetypes' => 'video_studio.errors.format',
-            'video.max' => 'video_studio.errors.too_big',
-            'required' => 'video_studio.errors.required',
-            'string' => 'video_studio.errors.invalid',
-            'max' => 'video_studio.errors.too_long',
-            'in' => 'video_studio.errors.invalid_choice',
-            'integer' => 'video_studio.errors.invalid',
-            'between' => 'video_studio.errors.invalid',
-        ];
+        return VideoUpload::messages();
     }
 }

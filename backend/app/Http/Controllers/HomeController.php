@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\Media;
 use App\Models\Offer;
 use App\Models\User;
+use App\Models\VirtualTrial;
+use App\Models\VirtualTrialSubmission;
 use App\Services\OfferBoard;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -67,8 +69,8 @@ class HomeController extends Controller
                     ['key' => 'home.counters.applications', 'value' => $user ? $user->applications()->count() : 0, 'page' => 'opportunities'],
                     $savedOffers,
                     $unread,
-                    // TODO(virtual trials): count once the virtual trials table exists.
-                    ['key' => 'home.counters.virtual_trials_sent', 'value' => 0, 'page' => 'virtual_trials'],
+                    // Virtual trials the player has sent to a club (drafts not counted).
+                    ['key' => 'home.counters.virtual_trials_sent', 'value' => $user ? VirtualTrialSubmission::where('user_id', $user->id)->where('status', '!=', 'draft')->count() : 0, 'page' => 'virtual_trials'],
                 ];
                 // Same number as My passport (OfferBoard::completeness()).
                 $counters[] = ['key' => 'home.counters.passport_complete', 'value' => $passport['completeness'] ?? 0, 'page' => 'passport', 'percent' => true];
@@ -162,7 +164,11 @@ class HomeController extends Controller
         if (! $user->applications()->exists()) {
             $steps[] = ['key' => 'home.steps.first_application', 'page' => 'opportunities'];
         }
-        // TODO(virtual trials, training, messages): steps once those modules have data.
+        if ($user->isPlayer() && VirtualTrial::publiclyVisible()->exists()
+            && ! VirtualTrialSubmission::where('user_id', $user->id)->where('status', '!=', 'draft')->exists()) {
+            $steps[] = ['key' => 'home.steps.first_trial', 'page' => 'virtual_trials'];
+        }
+        // TODO(training, messages): steps once those modules have data.
 
         return $steps;
     }
