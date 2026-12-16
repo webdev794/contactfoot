@@ -167,7 +167,11 @@ class HomeController extends Controller
         if (! Media::where('user_id', $user->id)->where('kind', 'video')->exists()) {
             $steps[] = ['key' => 'home.steps.add_video', 'page' => 'video_studio'];
         }
-        if (! $user->applications()->exists()) {
+        // Only when at least one open offer for the user's role accepts their age (Q16): e.g. a 15-year-old when
+        // every offer starts at 16 gets no "first application" step (B45 follow-up).
+        if (! $user->applications()->exists()
+            && Offer::publiclyVisible()->where('role', $user->role)->get()
+                ->contains(fn (Offer $o) => ! $user->isOutsideAgeRange($o->age_min, $o->age_max))) {
             $steps[] = ['key' => 'home.steps.first_application', 'page' => 'opportunities'];
         }
         if ($user->isPlayer() && VirtualTrial::publiclyVisible()->exists()

@@ -133,6 +133,12 @@ it('tells a player with a complete passport that no offer fits their age, not to
     expect($props['recommended'])->toBe([])
         ->and($props['recommendedEmpty'])->toBe('no_match');
     expect(collect($props['counters'])->firstWhere('key', 'home.counters.passport_complete')['value'])->toBe(100);
+    // No open offer accepts their age: no "Send your first application" step either.
+    expect(collect($props['nextSteps'])->pluck('key'))->not->toContain('home.steps.first_application');
+
+    // An offer that accepts 15 brings the step back.
+    Offer::factory()->published()->create(['position' => 'striker', 'age_min' => 14, 'age_max' => 16]);
+    expect(collect(trProps($this, $young, 'home')['nextSteps'])->pluck('key'))->toContain('home.steps.first_application');
 });
 
 it('keeps the passport hint while the passport is incomplete (B45)', function () {
