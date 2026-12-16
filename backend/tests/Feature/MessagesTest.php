@@ -145,6 +145,16 @@ it('lets only verified clubs write first to an under-18, with the guardian copie
     $this->actingAs($staff)->post(route('messages.send', $c), ['body' => 'hi'])->assertSessionHasErrors(['message' => 'messages.errors.protected']);
 });
 
+it('tells the guardian whom the child wrote to (B49)', function () {
+    [$minor, $guardian] = msgMinorWithGuardian();
+    [, $staff] = msgClub();
+    $this->actingAs($staff)->post(route('messages.contact', $minor), ['body' => 'Hello']);
+    msgProps($this, $guardian); // reads the club's message
+    $this->actingAs($minor)->post(route('messages.send', Conversation::first()), ['body' => 'Thank you'])->assertSessionHasNoErrors();
+    expect($guardian->notifications()->count())->toBe(2)
+        ->and($guardian->notifications()->get()->pluck('data.params')->all())->toContain(['name' => $minor->name, 'ward' => 'FC Test']);
+});
+
 it('refuses under-18s without a guardian and players without a date of birth', function () {
     [, $staff] = msgClub();
     $lonelyMinor = msgPlayer(16);

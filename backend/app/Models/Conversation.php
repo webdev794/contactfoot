@@ -301,6 +301,13 @@ class Conversation extends Model
                 ->where(fn ($q) => $q->whereNull('user_id')->orWhere('user_id', '!=', $p->user_id))
                 ->exists();
             if (! $hadUnread && $p->user) {
+                if ($p->role === ConversationParticipant::GUARDIAN && $minor?->user_id === $by->id) {
+                    // The child wrote: "Kofi wrote to FC Rivière-Nord" (not "Kofi wrote to Kofi").
+                    $to = $this->club?->name ?? $participants->first(fn ($o) => $o->role === ConversationParticipant::PERSON && $o->user_id !== $by->id)?->user?->name;
+                    $p->user->notify(new NewMessage($this, $senderName, $to));
+
+                    continue;
+                }
                 $ward = $p->role === ConversationParticipant::GUARDIAN ? $minor?->user?->name : null;
                 $p->user->notify(new NewMessage($this, $senderName, $ward));
             }
