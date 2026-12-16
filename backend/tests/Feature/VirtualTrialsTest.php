@@ -314,3 +314,42 @@ it('has every virtual trials text in all 8 languages', function () {
         expect(array_values(array_filter($keys, fn ($k) => ! isset($messages[$k]))))->toBe([], "$lang is missing keys");
     }
 });
+
+it('sends one bell per club decision, not for each change of the select (B41)', function () {
+    $trial = vtTrial();
+    $minor = vtPlayer(16);
+    $guardian = User::factory()->create(['role' => 'player']);
+    Guardian::factory()->create(['guardian_user_id' => $guardian->id, 'minor_user_id' => $minor->id]);
+    vtSend($this, $minor, $trial);
+    $submission = VirtualTrialSubmission::firstWhere('user_id', $minor->id);
+    $staff = $trial->club->members()->first();
+    $review = fn (string $status) => $this->actingAs($staff)->patch(route('virtual_trials.review', $submission), ['status' => $status])->assertSessionHasNoErrors();
+    $keys = fn (User $u) => $u->notifications()->get()->pluck('data.key')->sort()->values()->all();
+
+    // "Seen" sends nothing.
+    $review('seen');
+    expect($keys($minor))->toBe([])->and($keys($guardian))->toBe([]);
+
+    // First decision: one bell each.
+    $review('shortlisted');
+    expect($keys($minor))->toBe(['notifications.trial_shortlisted'])->and($keys($guardian))->toBe(['notifications.trial_shortlisted']);
+
+    // The same decision again (through "seen"): nothing new.
+    $review('seen');
+    $review('shortlisted');
+    expect($minor->notifications()->count())->toBe(1)->and($guardian->notifications()->count())->toBe(1);
+
+    // A change while the old bell is unread (mis-click): the old bell is replaced by the update.
+    $review('declined');
+    expect($keys($minor))->toBe(['notifications.trial_declined'])->and($keys($guardian))->toBe(['notifications.trial_declined']);
+
+    // Once read, a change back adds one update and keeps the read bell.
+    $minor->unreadNotifications->markAsRead();
+    $guardian->unreadNotifications->markAsRead();
+    $review('shortlisted');
+    expect($keys($minor))->toBe(['notifications.trial_declined', 'notifications.trial_shortlisted'])
+        ->and($keys($guardian))->toBe(['notifications.trial_declined', 'notifications.trial_shortlisted'])
+        ->and($minor->unreadNotifications()->count())->toBe(1);
+    $review('shortlisted'); // unchanged status: ignored
+    expect($minor->notifications()->count())->toBe(2);
+});

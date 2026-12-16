@@ -1,4 +1,5 @@
 import { AssistantButton } from '@/components/site/assistant-button';
+import { RequestNotice } from '@/components/site/request-notice';
 import { SiteHeader } from '@/components/site/site-header';
 import { useT } from '@/lib/i18n';
 import { CONTACT } from '@/lib/site';
@@ -35,6 +36,7 @@ export default function SiteLayout({ hero, children }: { hero?: ReactNode; child
                 </div>
             </footer>
             <AssistantButton />
+            <RequestNotice />
         </div>
     );
 }

@@ -22,16 +22,16 @@ Route::get('dashboard', fn () => redirect()->route('home'))->name('dashboard');
 // Opportunities: the offers board (filters are query params) and the signed-in actions on an offer.
 Route::get('opportunities', OpportunitiesController::class)->name('opportunities');
 Route::middleware('auth')->prefix('opportunities/{offer}')->name('offers.')->group(function () {
-    Route::post('save', [OfferActionsController::class, 'save'])->name('save');
-    Route::delete('save', [OfferActionsController::class, 'unsave'])->name('unsave');
-    Route::post('apply', [OfferActionsController::class, 'apply'])->middleware('throttle:20,1')->name('apply');
-    Route::post('report', [OfferActionsController::class, 'report'])->name('report');
+    Route::post('save', [OfferActionsController::class, 'save'])->middleware('throttle:offers-actions')->name('save');
+    Route::delete('save', [OfferActionsController::class, 'unsave'])->middleware('throttle:offers-actions')->name('unsave');
+    Route::post('apply', [OfferActionsController::class, 'apply'])->middleware('throttle:offers-apply')->name('apply');
+    Route::post('report', [OfferActionsController::class, 'report'])->middleware('throttle:reports')->name('report');
 });
 
 // My space › My passport: everyone may open the page (guests and other roles get a message); only
 // players and coaches save, and only their own passport.
 Route::get('passport', [PassportController::class, 'show'])->name('passport');
-Route::middleware(['auth', 'throttle:30,1'])->group(function () {
+Route::middleware(['auth', 'throttle:passport'])->group(function () {
     Route::put('passport', [PassportController::class, 'update'])->name('passport.update');
     Route::patch('passport/countries', [PassportController::class, 'updateCountries'])->name('passport.countries');
 });
@@ -39,7 +39,7 @@ Route::middleware(['auth', 'throttle:30,1'])->group(function () {
 // My space › My career: everyone may open the page (guests, coaches and other roles get a message);
 // only players change entries, and only their own (CareerEntryPolicy).
 Route::get('career', [CareerController::class, 'show'])->name('career');
-Route::middleware(['auth', 'throttle:30,1'])->prefix('career')->name('career.')->group(function () {
+Route::middleware(['auth', 'throttle:career'])->prefix('career')->name('career.')->group(function () {
     Route::post('/', [CareerController::class, 'store'])->name('store');
     Route::put('{entry}', [CareerController::class, 'update'])->name('update');
     Route::delete('{entry}', [CareerController::class, 'destroy'])->name('destroy');
@@ -49,8 +49,8 @@ Route::middleware(['auth', 'throttle:30,1'])->prefix('career')->name('career.')-
 // My space › Video studio: everyone may open the page (guests and other roles get a message); players
 // and coaches upload, rename, change the visibility of and delete their own media (also from My passport).
 Route::get('video-studio', [VideoStudioController::class, 'show'])->name('video_studio');
-Route::post('video-studio', [VideoStudioController::class, 'store'])->middleware(['auth', 'throttle:10,1'])->name('video_studio.store');
-Route::middleware(['auth', 'throttle:30,1'])->prefix('media/{media}')->name('media.')->group(function () {
+Route::post('video-studio', [VideoStudioController::class, 'store'])->middleware(['auth', 'throttle:video-upload'])->name('video_studio.store');
+Route::middleware(['auth', 'throttle:media-edit'])->prefix('media/{media}')->name('media.')->group(function () {
     Route::patch('/', [VideoStudioController::class, 'update'])->name('update');
     Route::delete('/', [VideoStudioController::class, 'destroy'])->name('destroy');
 });
@@ -62,12 +62,12 @@ Route::get('media/{media}/stream', [VideoStudioController::class, 'stream'])->na
 // message); players answer drills with their own videos and send; clubs post, close and review.
 Route::get('virtual-trials', [VirtualTrialsController::class, 'show'])->name('virtual_trials');
 Route::middleware('auth')->prefix('virtual-trials')->name('virtual_trials.')->group(function () {
-    Route::post('/', [VirtualTrialsController::class, 'store'])->middleware('throttle:10,1')->name('store');
-    Route::post('{trial}/drills/{drill}', [VirtualTrialsController::class, 'attach'])->middleware('throttle:20,1')->name('attach');
-    Route::delete('{trial}/drills/{drill}', [VirtualTrialsController::class, 'detach'])->middleware('throttle:30,1')->name('detach');
-    Route::post('{trial}/send', [VirtualTrialsController::class, 'send'])->middleware('throttle:10,1')->name('send');
-    Route::post('{trial}/close', [VirtualTrialsController::class, 'close'])->middleware('throttle:10,1')->name('close');
-    Route::patch('submissions/{submission}', [VirtualTrialsController::class, 'review'])->middleware('throttle:60,1')->name('review');
+    Route::post('/', [VirtualTrialsController::class, 'store'])->middleware('throttle:trials-edit')->name('store');
+    Route::post('{trial}/drills/{drill}', [VirtualTrialsController::class, 'attach'])->middleware('throttle:trials-edit')->name('attach');
+    Route::delete('{trial}/drills/{drill}', [VirtualTrialsController::class, 'detach'])->middleware('throttle:trials-edit')->name('detach');
+    Route::post('{trial}/send', [VirtualTrialsController::class, 'send'])->middleware('throttle:trials-edit')->name('send');
+    Route::post('{trial}/close', [VirtualTrialsController::class, 'close'])->middleware('throttle:trials-edit')->name('close');
+    Route::patch('submissions/{submission}', [VirtualTrialsController::class, 'review'])->middleware('throttle:trials-review')->name('review');
 });
 
 Route::post('locale', [LocaleController::class, 'update'])->name('locale.update');
@@ -75,7 +75,7 @@ Route::post('locale', [LocaleController::class, 'update'])->name('locale.update'
 Route::middleware('auth')->group(function () {
     Route::get('notifications', [NotificationController::class, 'index'])->name('notifications.index');
     Route::post('notifications/read', [NotificationController::class, 'markRead'])->name('notifications.read');
-    Route::get('account/export', [AccountController::class, 'export'])->middleware('throttle:10,1')->name('account.export');
+    Route::get('account/export', [AccountController::class, 'export'])->middleware('throttle:account-export')->name('account.export');
 });
 
 // Menu pages, generated from packages/shared/src/nav.ts (see vite.config.js). Pages that are not

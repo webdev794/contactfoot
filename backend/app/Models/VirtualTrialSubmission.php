@@ -9,6 +9,7 @@ use App\Notifications\TrialSubmissionReviewed;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Notifications\DatabaseNotification;
 use Illuminate\Support\Facades\Notification;
 
 /**
@@ -134,10 +135,39 @@ class VirtualTrialSubmission extends Model
         }
         $this->forceFill(['status' => $status, 'status_changed_at' => now()])->save();
         if ($status !== 'seen') {
-            $player = $this->user;
-            // Clubs' replies about a minor go to the guardian too (requirements: players under 18).
-            Notification::send(collect([$player])->concat($player->guardians()->wherePivotNotNull('consent_at')->get()), new TrialSubmissionReviewed($this));
+            $this->notifyDecision($status);
         }
+    }
+
+    /**
+     * Bell for a club decision (B41): once per decision. Setting the same decision again (e.g. shortlisted →
+     * seen → shortlisted) sends nothing; a change (shortlisted ↔ declined) sends one update and removes the
+     * still-unread bell of the old decision, so a mis-click in the club's select leaves a single bell.
+     * Clubs' replies about a minor go to the guardian too (requirements: players under 18).
+     */
+    private function notifyDecision(string $status): void
+    {
+        $player = $this->user;
+        $types = ['notifications.trial_shortlisted', 'notifications.trial_declined'];
+        $lastType = DatabaseNotification::query()
+            ->whereMorphedTo('notifiable', $player)
+            ->whereIn('type', $types)
+            ->where('data->submission_id', $this->id)
+            ->latest()->latest('id')
+            ->value('type');
+        if ($lastType === 'notifications.trial_'.$status) {
+            return;
+        }
+
+        $recipients = collect([$player])->concat($player->guardians()->wherePivotNotNull('consent_at')->get());
+        if ($lastType !== null) {
+            DatabaseNotification::query()
+                ->whereIn('type', $types)
+                ->where('data->submission_id', $this->id)
+                ->whereNull('read_at')
+                ->delete();
+        }
+        Notification::send($recipients, new TrialSubmissionReviewed($this));
     }
 
     private function requireDraft(): void

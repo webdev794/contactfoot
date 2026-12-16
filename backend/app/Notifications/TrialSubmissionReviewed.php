@@ -33,6 +33,8 @@ class TrialSubmissionReviewed extends Notification
             'key' => 'notifications.trial_'.$this->submission->status,
             'params' => ['club' => (string) $trial?->club?->name, 'name' => (string) $this->submission->user?->name],
             'trial_id' => $trial?->id,
+            // Lets VirtualTrialSubmission::notifyDecision find the last decision bell (B41).
+            'submission_id' => $this->submission->id,
         ];
     }
 }

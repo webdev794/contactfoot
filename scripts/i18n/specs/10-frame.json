@@ -161,5 +161,15 @@
     "pages.training_rewards.title": { "head": "solidarite", "part": "title" },
     "pages.training_rewards.subtitle": { "head": "solidarite", "part": "subtitle" },
     "pages.plans.title": { "head": "abonnements", "part": "title" },
-    "pages.plans.subtitle": { "head": "abonnements", "part": "subtitle" }
+    "pages.plans.subtitle": { "head": "abonnements", "part": "subtitle" },
+
+    "errors.too_many_requests": {
+        "manual": { "fr": "Trop d'actions en peu de temps. Patientez une minute, puis réessayez.", "en": "Too many actions in a short time. Please wait a minute, then try again.", "es": "Demasiadas acciones en poco tiempo. Espera un minuto y vuelve a intentarlo.", "pt": "Demasiadas ações em pouco tempo. Aguarde um minuto e tente de novo.", "de": "Zu viele Aktionen in kurzer Zeit. Bitte warten Sie eine Minute und versuchen Sie es dann erneut.", "ru": "Слишком много действий за короткое время. Подождите минуту и попробуйте снова.", "zh": "短时间内操作过多。请等待一分钟后再试。", "ar": "إجراءات كثيرة في وقت قصير. انتظر دقيقة ثم حاول مرة أخرى." }
+    },
+    "errors.too_big": {
+        "manual": { "fr": "L'envoi est trop volumineux pour le serveur. Choisissez un fichier plus petit, puis réessayez.", "en": "What you sent is too big for the server. Choose a smaller file, then try again.", "es": "Lo que enviaste es demasiado grande para el servidor. Elige un archivo más pequeño y vuelve a intentarlo.", "pt": "O que enviou é demasiado grande para o servidor. Escolha um ficheiro mais pequeno e tente de novo.", "de": "Die Sendung ist für den Server zu groß. Wählen Sie eine kleinere Datei und versuchen Sie es erneut.", "ru": "Отправленные данные слишком велики для сервера. Выберите файл меньшего размера и попробуйте снова.", "zh": "发送的内容对服务器来说太大。请选择较小的文件后再试。", "ar": "ما أرسلته كبير جدًا على الخادم. اختر ملفًا أصغر ثم حاول مرة أخرى." }
+    },
+    "errors.close": {
+        "manual": { "fr": "Fermer le message", "en": "Close the message", "es": "Cerrar el mensaje", "pt": "Fechar a mensagem", "de": "Meldung schließen", "ru": "Закрыть сообщение", "zh": "关闭消息", "ar": "إغلاق الرسالة" }
+    }
 }

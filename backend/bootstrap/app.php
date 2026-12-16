@@ -6,6 +6,9 @@ use App\Http\Middleware\SetLocale;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\Exceptions\PostTooLargeException;
+use Illuminate\Http\Exceptions\ThrottleRequestsException;
+use Illuminate\Http\Request;
 use Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets;
 use Illuminate\Support\Facades\Route;
 
@@ -27,5 +30,16 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias(['admin' => EnsureUserIsAdmin::class]);
     })
     ->withExceptions(function (Exceptions $exceptions) {
-        //
+        // B38/B39: a request refused before the controller (rate limit, body over PHP's post_max_size).
+        // Inside the site (Inertia visit) answer with a short body that only carries the translation key:
+        // the page's RequestNotice shows the translated message and keeps the page as it was, instead of
+        // the raw error page in a modal. Plain browser requests get the error views (errors/413, 429).
+        $exceptions->render(function (ThrottleRequestsException|PostTooLargeException $e, Request $request) {
+            if (! $request->header('X-Inertia')) {
+                return null;
+            }
+            $key = $e instanceof PostTooLargeException ? 'errors.too_big' : 'errors.too_many_requests';
+
+            return response($key, $e->getStatusCode(), [...$e->getHeaders(), 'Content-Type' => 'text/plain; charset=UTF-8']);
+        });
     })->create();

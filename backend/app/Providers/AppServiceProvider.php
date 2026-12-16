@@ -30,6 +30,42 @@ class AppServiceProvider extends ServiceProvider
             Limit::perMinute(5)->by('deploy-m:'.$request->ip()),
             Limit::perHour(20)->by('deploy-h:'.$request->ip()),
         ]);
+
+        self::defineFeatureLimiters();
+    }
+
+    /**
+     * Per-feature rate limits (B39). A named limiter keeps its own counter (the throttle middleware hashes
+     * the limiter name with the key), so drill edits never use up "Send the trial" and club decisions
+     * never block "Publish". Limits sit well above normal use (a person clicking fast) but stop scripts.
+     * Keyed by user, or by IP for guests.
+     */
+    public static function defineFeatureLimiters(): void
+    {
+        $limits = [
+            // name => [per minute, per hour]
+            'passport' => [60, 600],
+            'career' => [60, 600],
+            'video-upload' => [20, 120],
+            'media-edit' => [60, 600],
+            'offers-actions' => [60, 600],
+            'offers-apply' => [20, 100],
+            'reports' => [10, 30],
+            'trials-edit' => [120, 1200],
+            'trials-review' => [120, 1200],
+            'account-export' => [10, 30],
+        ];
+
+        foreach ($limits as $name => [$perMinute, $perHour]) {
+            RateLimiter::for($name, function (Request $request) use ($name, $perMinute, $perHour) {
+                $who = $request->user()?->getAuthIdentifier() ?? 'ip:'.$request->ip();
+
+                return [
+                    Limit::perMinute($perMinute)->by($name.'-m:'.$who),
+                    Limit::perHour($perHour)->by($name.'-h:'.$who),
+                ];
+            });
+        }
     }
 
     /**

@@ -1,0 +1,72 @@
+<?php
+
+use App\Models\User;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Route;
+
+/** B39: each feature has its own named limiter, so one feature's use never blocks another. */
+it('uses a named limiter with its own counter on every throttled site route', function () {
+    $named = ['passport', 'career', 'video-upload', 'media-edit', 'offers-actions', 'offers-apply', 'reports', 'trials-edit', 'trials-review', 'account-export'];
+    foreach ($named as $name) {
+        expect(RateLimiter::limiter($name))->not->toBeNull();
+    }
+
+    $routes = collect(Route::getRoutes()->getRoutes())
+        ->filter(fn ($r) => ! str_starts_with($r->uri(), '_deploy') && ! str_starts_with($r->uri(), 'email/') && ! str_starts_with($r->uri(), 'verify-email'));
+    foreach ($routes as $route) {
+        foreach ($route->gatherMiddleware() as $m) {
+            if (is_string($m) && str_starts_with($m, 'throttle:')) {
+                // A plain "throttle:N,1" shares one counter per user across all such routes.
+                expect(substr($m, 9))->toBeIn($named, $route->uri().' uses '.$m);
+            }
+        }
+    }
+
+    foreach (['passport.update', 'career.store', 'video_studio.store', 'media.update', 'offers.save', 'offers.apply', 'offers.report', 'virtual_trials.attach', 'virtual_trials.send', 'virtual_trials.review', 'account.export'] as $name) {
+        expect(collect(Route::getRoutes()->getByName($name)->gatherMiddleware())->contains(fn ($m) => is_string($m) && str_starts_with($m, 'throttle:')))->toBeTrue($name);
+    }
+});
+
+it('keeps separate counters per feature and per user', function () {
+    $user = User::factory()->create(['role' => 'player']);
+    $other = User::factory()->create(['role' => 'player']);
+
+    // Use up the trial edit limit (120 per minute).
+    for ($i = 0; $i < 120; $i++) {
+        $this->actingAs($user)->post(route('virtual_trials.send', 999999))->assertNotFound();
+    }
+    $this->actingAs($user)->post(route('virtual_trials.send', 999999))->assertStatus(429);
+
+    // Other features and other users are not affected.
+    $this->actingAs($user)->patch(route('virtual_trials.review', 999999), ['status' => 'seen'])->assertNotFound();
+    $this->actingAs($user)->post(route('career.store'), [])->assertSessionHasErrors();
+    $this->actingAs($other)->post(route('virtual_trials.send', 999999))->assertNotFound();
+});
+
+it('answers a refused Inertia request with the translation key, not the raw error page (B38, B39)', function () {
+    $user = User::factory()->create(['role' => 'player']);
+    for ($i = 0; $i < 10; $i++) {
+        $this->actingAs($user)->post(route('offers.report', 999999));
+    }
+
+    $this->actingAs($user)->post(route('offers.report', 999999), [], ['X-Inertia' => 'true'])
+        ->assertStatus(429)
+        ->assertHeader('Retry-After')
+        ->assertSeeText('errors.too_many_requests', false);
+
+    // Plain browser request: Laravel's error page (no translation key).
+    $this->actingAs($user)->post(route('offers.report', 999999))->assertStatus(429)->assertDontSeeText('errors.too_many_requests');
+});
+
+it('answers a body over post_max_size with errors.too_big for Inertia and a 413 page otherwise (B38)', function () {
+    $user = User::factory()->create(['role' => 'player']);
+    $tooBig = ['CONTENT_LENGTH' => (string) (PHP_INT_MAX)];
+
+    $this->actingAs($user)->call('POST', route('video_studio.store'), [], [], [], $tooBig + ['HTTP_X_INERTIA' => 'true'])
+        ->assertStatus(413)
+        ->assertSeeText('errors.too_big', false);
+
+    $this->actingAs($user)->call('POST', route('video_studio.store'), [], [], [], $tooBig)
+        ->assertStatus(413)
+        ->assertSeeText('Content Too Large');
+});

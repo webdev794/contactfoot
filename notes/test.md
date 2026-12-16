@@ -78,13 +78,7 @@ Add bugs to **Open bugs**. When fixed, move them to **Fixed bugs** with the comm
 - Actual: 301 → `/ContactFoot/vendor/` → 301 → `/ContactFoot/public/vendor` (Laravel 404). Nothing leaks. Same symptom as B19 but for folders next to `public/` (root `.htaccess`, not changed by 5112d2f).
 - Severity: cosmetic
 
-### B38. An upload bigger than PHP's post_max_size gets a raw "413 Content Too Large" page
-- Found: 2026-12-15 by Claude tester agent · Task: My space › Video studio (77e4295) · Where: web / backend (all forms; PHP limit)
-- Steps: 1. Signed in as a player, send `POST /video-studio` with a 45 MB file (PHP limits 40M), by hand or from a page opened before the host lowered its limit.
-- Expected: back to the page with the translated "video_studio.errors.too_big" message (or a site-styled error page).
-- Actual: Laravel's `PostTooLargeException` → 413. With `APP_DEBUG=false` (checked under XAMPP Apache in `/ContactFoot/`) the plain English Symfony page "Oops! An Error Occurred · The server returned a 413 Content Too Large"; inside the page (Inertia request) it opens as a modal over the studio. The page itself never sends such a file (client size check, and B37 fixed the edge case), so only hand-made or stale-page requests hit it. Locally XAMPP's `display_errors=On` also prints a PHP "POST Content-Length … exceeds the limit" warning above it (not on a host with display_errors off). Fix idea: render `PostTooLargeException` in `bootstrap/app.php` as `back()->withErrors(['video' => 'video_studio.errors.too_big'])` (app-wide exception handling, so not changed by the tester).
-- Severity: minor
-- Screenshot/log: C:\Users\Caresort\AppData\Local\Temp\claude\s\808420611574\scratchpad\vt\shots\v6-413-prod.png, C:\Users\Caresort\AppData\Local\Temp\claude\s\808420611574\scratchpad\vt\shots\v3-413.png
+## Fixed bugs
 
 ### B39. "Send the trial" (and other actions) refused with a raw 429 page after about 10 clicks in a minute
 - Found: 2026-12-16 by Claude tester agent · Task: My space › Virtual trials (706d954) · Where: web / backend (routes/web.php, all `throttle:N,1` routes)
@@ -93,6 +87,16 @@ Add bugs to **Open bugs**. When fixed, move them to **Fixed bugs** with the comm
 - Actual: grey "429 TOO MANY REQUESTS" modal over the page, trial stays a draft; works again after a minute. Cause: Laravel's plain `throttle:N,1` keys the counter by user only, not by route, so **every** throttled route of the site shares one counter per user: the 12 attach/change requests count against send's limit of 10. Same for clubs: after 10 decision changes, "Publish the trial" (10/min) gets 429 (seen in the direct-request test); also Video studio upload (10), passport, career, apply share it. Fix idea: give each limit its own key (third parameter, e.g. `throttle:10,1,trial-send`, or named limiters in `AppServiceProvider`), and show a translated message for 429 instead of the raw page. Not fixed by the tester (routes).
 - Severity: major (core flow blocked for a minute with an untranslated error page)
 - Screenshot/log: C:\Users\Caresort\AppData\Local\Temp\claude\s\808420611574\scratchpad\tr\shots\r6-b39-send-429.png
+- **Fixed (2026-12-16, agent J):** named limiters in `AppServiceProvider::defineFeatureLimiters()`, each with its own counter per user (IP for guests) and a per-minute + per-hour limit: passport 60/600, career 60/600, video-upload 20/120, media-edit 60/600, offers-actions (save) 60/600, offers-apply 20/100, reports 10/30 (offer report was not throttled before), trials-edit (post/attach/remove/send/close) 120/1200, trials-review 120/1200, account-export 10/30. No plain `throttle:N,1` left in `routes/web.php`. A 429 inside the site shows the translated `errors.too_many_requests` notice instead of the raw modal (same mechanism as B38). Checked in Edge on a db copy (:8097): 61 saves → 429, clicking Save shows the notice (en desk, ar phone), passport not affected. Tests in `RateLimitTest`.
+
+### B38. An upload bigger than PHP's post_max_size gets a raw "413 Content Too Large" page
+- Found: 2026-12-15 by Claude tester agent · Task: My space › Video studio (77e4295) · Where: web / backend (all forms; PHP limit)
+- Steps: 1. Signed in as a player, send `POST /video-studio` with a 45 MB file (PHP limits 40M), by hand or from a page opened before the host lowered its limit.
+- Expected: back to the page with the translated "video_studio.errors.too_big" message (or a site-styled error page).
+- Actual: Laravel's `PostTooLargeException` → 413. With `APP_DEBUG=false` (checked under XAMPP Apache in `/ContactFoot/`) the plain English Symfony page "Oops! An Error Occurred · The server returned a 413 Content Too Large"; inside the page (Inertia request) it opens as a modal over the studio. The page itself never sends such a file (client size check, and B37 fixed the edge case), so only hand-made or stale-page requests hit it. Locally XAMPP's `display_errors=On` also prints a PHP "POST Content-Length … exceeds the limit" warning above it (not on a host with display_errors off). Fix idea: render `PostTooLargeException` in `bootstrap/app.php` as `back()->withErrors(['video' => 'video_studio.errors.too_big'])` (app-wide exception handling, so not changed by the tester).
+- Severity: minor
+- Screenshot/log: C:\Users\Caresort\AppData\Local\Temp\claude\s\808420611574\scratchpad\vt\shots\v6-413-prod.png, C:\Users\Caresort\AppData\Local\Temp\claude\s\808420611574\scratchpad\vt\shots\v3-413.png
+- **Fixed (2026-12-16, agent J):** `bootstrap/app.php` answers an Inertia request refused with `PostTooLargeException` by a short 413 body with the key `errors.too_big`; the new `RequestNotice` (in the site layout) shows the translated message (8 languages) and keeps the page, no modal. Plain requests get a site 413 page (`resources/views/errors/413.blade.php`) instead of Symfony's. Tests in `RateLimitTest`.
 
 ### B41. Every change of the club's decision sends a new bell to the player and the guardian
 - Found: 2026-12-16 by Claude tester agent · Task: Virtual trials (706d954) · Where: backend (`VirtualTrialSubmission::review`)
@@ -100,6 +104,7 @@ Add bugs to **Open bugs**. When fixed, move them to **Fixed bugs** with the comm
 - Expected: needs a decision (e.g. only the first decision, or no bell for a change within a few minutes, or "decision changed" wording).
 - Actual: 3 bells ("shortlisted", "not selected", "shortlisted") to the player and, for a minor, to each consented guardian. The select changes at once, with no confirm.
 - Severity: minor
+- **Fixed (2026-12-16, agent J):** `VirtualTrialSubmission::notifyDecision()`: no bell for seen; no bell when the decision is the same as the last one sent (e.g. shortlisted → seen → shortlisted); a change (shortlisted ↔ declined) sends one bell and deletes the still-unread bell of the old decision, so a quick mis-click leaves one bell; a read bell is kept and the change adds one. The bell data now has `submission_id` (bells sent before the fix lack it, so the first repeat after deploy may still send one bell). Test in `VirtualTrialsTest`.
 
 ### B42. Video studio delete text does not mention virtual trials
 - Found: 2026-12-16 by Claude tester agent · Task: Virtual trials (706d954) · Where: web (all languages)
@@ -107,8 +112,7 @@ Add bugs to **Open bugs**. When fixed, move them to **Fixed bugs** with the comm
 - Expected: the confirm says it is also removed from the trials it was sent with.
 - Actual: "Delete this video? It will be removed from your passport and from the applications it was attached to." The club then sees "video deleted" on those drills. Text change in 8 languages (`packages/shared`), so not fixed by the tester.
 - Severity: cosmetic
-
-## Fixed bugs
+- **Fixed (2026-12-16, agent J):** `video_studio.videos.confirm_delete` now says "…removed from your passport and from the applications and virtual trials it was sent with." (8 languages, spec 42; same text on My passport).
 
 ### B40. A video deleted after sending a trial left an empty drill on the player's trial
 - Found: 2026-12-16 by Claude tester agent · Task: Virtual trials (706d954) · Where: web
