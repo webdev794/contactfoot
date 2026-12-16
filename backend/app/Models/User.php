@@ -115,6 +115,20 @@ class User extends Authenticatable
         return $this->hasMany(VirtualTrialSubmission::class);
     }
 
+    /** Training lessons this user finished (My space › Training). */
+    public function trainingCompletions(): HasMany
+    {
+        return $this->hasMany(TrainingLessonCompletion::class);
+    }
+
+    /** All training lessons finished: the "Contactfoot Ready" badge (lesson codes still in the list only). */
+    public function hasTrainingBadge(): bool
+    {
+        $lessons = \App\Services\Codes::list('training_lessons');
+
+        return $this->trainingCompletions()->whereIn('lesson', $lessons)->count() === count($lessons);
+    }
+
     public function savedOffers(): BelongsToMany
     {
         return $this->belongsToMany(Offer::class, 'saved_offers')->withTimestamps();

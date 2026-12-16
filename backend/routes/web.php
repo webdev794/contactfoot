@@ -9,6 +9,7 @@ use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\OfferActionsController;
 use App\Http\Controllers\OpportunitiesController;
 use App\Http\Controllers\PassportController;
+use App\Http\Controllers\TrainingController;
 use App\Http\Controllers\VideoStudioController;
 use App\Http\Controllers\VirtualTrialsController;
 use Illuminate\Support\Facades\Route;
@@ -69,6 +70,10 @@ Route::middleware('auth')->prefix('virtual-trials')->name('virtual_trials.')->gr
     Route::post('{trial}/close', [VirtualTrialsController::class, 'close'])->middleware('throttle:trials-edit')->name('close');
     Route::patch('submissions/{submission}', [VirtualTrialsController::class, 'review'])->middleware('throttle:trials-review')->name('review');
 });
+
+// My space › Training: public lessons; answering a quiz (which stores the progress) needs an account.
+Route::get('training', [TrainingController::class, 'show'])->name('training');
+Route::post('training/{lesson}/answer', [TrainingController::class, 'answer'])->middleware(['auth', 'throttle:training'])->name('training.answer');
 
 Route::post('locale', [LocaleController::class, 'update'])->name('locale.update');
 

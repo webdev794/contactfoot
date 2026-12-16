@@ -58,7 +58,7 @@ Testing is tracked in `test.md`, not here.
 - [x] My space › Virtual trials (`myspace_virtualtrials.png`) — /virtual-trials: verified clubs/academies post free trials (2–6 drills from `drills.json`), close them and review sent trials (watch, seen/shortlisted/declined, bell to player + guardians); players answer drills with Video studio videos or a new upload and send (application rules: date of birth, guardian for under-18s); Home counter + "first trial" step; migration `2026_12_16_100001` (2026-12-16)
 - [x] Age range on offers and virtual trials (Q16): players outside the range still see them, but Apply / Send / attaching drill videos are refused with "This offer/trial is for players aged 18–23" (`User::ageRangeBlockReason`, in `applyBlockReason` and `trialBlockReason`); coach offers only when they set a range; Home "Recommended" leaves out offers outside the user's age; texts in 8 languages (2026-12-16)
 - [ ] Virtual trials: AI scoring of drill videos (shown as "coming soon"); admin moderation/report of a trial; guardians seeing their ward's trials on the page
-- [ ] My space › Training (`myspace_training.png`) — /training
+- [x] My space › Training (`myspace_training.png`) — /training: six lessons with a quiz each, progress stored per user (new table `training_lesson_completions`), Contactfoot Ready badge on My passport, Home step; B45 Home "Recommended" empty text (2026-12-16)
 - [ ] My space › Scholarships (`myspace_scholarship.png`) — /scholarships
 - [ ] My space › Messages (`myspace_messages.png`) — /messages
 - [ ] My space › Contactfoot Protect (`myspace_contactfootproject.png`) — /protect
@@ -188,7 +188,7 @@ Target: https://testcaresortwork.co.in/ContactFoot/ (LiteSpeed shared hosting, s
 - [ ] Compare players
 
 ## Phase 5 — Content and tools
-- [ ] Training lessons with quizzes and badge
+- [x] Training lessons with quizzes and badge (2026-12-16)
 - [ ] Scholarships (US/Canada) with tracker
 - [ ] Community (posts, likes, moderation)
 - [ ] Women's football hub

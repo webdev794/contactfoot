@@ -53,6 +53,8 @@ interface Props {
     mode: HomeMode;
     counters: Counter[];
     recommended: RecommendedOffer[];
+    /** Why "Recommended" is empty (B45): passport missing/incomplete, or no open offer fits the age/profile. */
+    recommendedEmpty: 'passport' | 'no_match' | null;
     clubOffers: ClubOffer[];
     nextSteps: NextStep[];
 }
@@ -80,7 +82,7 @@ const btn = 'inline-flex min-h-11 items-center justify-center rounded-[10px] px-
 /** Base-aware link that opens one offer on Opportunities, even outside the first page of results. */
 const offerHref = (id: number) => route('opportunities', { offer: id });
 
-export default function Home({ stats, profile, mode, counters, recommended, clubOffers, nextSteps }: Props) {
+export default function Home({ stats, profile, mode, counters, recommended, recommendedEmpty, clubOffers, nextSteps }: Props) {
     const isRecruiter = mode === 'club';
     const t = useT();
     const { intl, number, percent } = useLocale();
@@ -219,7 +221,27 @@ export default function Home({ stats, profile, mode, counters, recommended, club
                         </div>
                     ) : recommended.length === 0 ? (
                         <div className="border-line text-mute mt-3 rounded-xl border border-dashed p-[30px] text-center">
-                            {profile ? (
+                            {profile && recommendedEmpty === 'no_match' ? (
+                                <>
+                                    <p>{t('home.recommended_no_match')}</p>
+                                    <p className="mt-2 flex flex-wrap justify-center gap-x-4 gap-y-1">
+                                        {profile.role === 'player' && (
+                                            <Link
+                                                href={pagePath('virtual_trials')}
+                                                className="text-pitch-2 dark:text-sun inline-flex min-h-11 items-center font-semibold underline underline-offset-2"
+                                            >
+                                                {t('nav.virtual_trials')}
+                                            </Link>
+                                        )}
+                                        <Link
+                                            href={pagePath('opportunities')}
+                                            className="text-pitch-2 dark:text-sun inline-flex min-h-11 items-center font-semibold underline underline-offset-2"
+                                        >
+                                            {t('nav.opportunities')}
+                                        </Link>
+                                    </p>
+                                </>
+                            ) : profile ? (
                                 <Link href={pagePath('passport')} className="hover:text-pitch-2">
                                     {t('home.recommended_empty')}
                                 </Link>

@@ -21,6 +21,8 @@ interface Props {
     role: string | null;
     profile: PlayerPassport | CoachPassport | null;
     completeness: Completeness | null;
+    /** All training lessons finished: "Contactfoot Ready" badge (My space › Training). */
+    trainingBadge: boolean;
     /** Completeness items filled in the Edit popup (PassportController::FORM_ITEMS). */
     formItems: string[];
     media: MediaItem[];
@@ -92,7 +94,7 @@ function NoPassport({ mode, role }: { mode: Mode; role: string | null }) {
     );
 }
 
-function OwnPassport({ mode, profile, completeness, formItems, media, guardian, options, openEdit }: Props) {
+function OwnPassport({ mode, profile, completeness, formItems, media, guardian, options, openEdit, trainingBadge }: Props) {
     const t = useT();
     const { auth } = usePage<SharedData>().props;
     const [editing, setEditing] = useState(openEdit);
@@ -140,7 +142,7 @@ function OwnPassport({ mode, profile, completeness, formItems, media, guardian, 
                     </button>
                 </div>
                 <p className={cn('mt-2 whitespace-pre-line', !profile?.bio && 'text-mute')}>{profile?.bio || t('passport.bio_empty')}</p>
-                <PassportTags player={player} coach={coach} />
+                <PassportTags player={player} coach={coach} badge={trainingBadge} />
             </section>
 
             <MediaSection media={media} minor={!!guardian?.minor} block={guardian?.minor ? 'minor' : profile?.date_of_birth ? null : 'no_dob'} />
@@ -382,12 +384,22 @@ function CountryPickers({ profile, options }: { profile: PlayerPassport | null; 
     );
 }
 
-function PassportTags({ player, coach }: { player: PlayerPassport | null; coach: CoachPassport | null }) {
+function PassportTags({ player, coach, badge }: { player: PlayerPassport | null; coach: CoachPassport | null; badge: boolean }) {
     const t = useT();
     const label = useLabels();
     const languageName = useLanguageName();
     const p = player ?? coach;
     const items: ReactNode[] = [];
+
+    if (badge)
+        items.push(
+            <Link
+                href={pagePath('training')}
+                className="bg-sun inline-flex min-h-8 items-center rounded-full px-3 py-1 text-[13px] font-semibold text-[#3a2a00]"
+            >
+                {t('training.badge')}
+            </Link>,
+        );
 
     if (p?.residence_country)
         items.push(

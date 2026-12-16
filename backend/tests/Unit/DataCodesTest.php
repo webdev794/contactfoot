@@ -9,7 +9,7 @@ it('loads every shared code list', function () {
         'application_statuses', 'report_types', 'report_statuses', 'career_entry_types', 'verification_levels',
         'media_visibility', 'media_kinds', 'media_categories', 'roles', 'user_statuses', 'languages', 'plans',
         'club_verification_statuses', 'club_document_types', 'club_document_decisions', 'drills', 'virtual_trial_statuses',
-        'trial_submission_statuses'] as $list) {
+        'trial_submission_statuses', 'training_lessons'] as $list) {
         expect(Codes::list($list))->not->toBeEmpty();
         expect(Codes::list($list))->toBe(array_values(array_unique(Codes::list($list))));
     }
@@ -46,7 +46,7 @@ it('keeps the TypeScript union types in packages/shared/src/index.ts in step wit
         'MediaCategory' => 'media_categories', 'ClubVerificationStatus' => 'club_verification_statuses',
         'ClubDocumentType' => 'club_document_types', 'ClubDocumentDecision' => 'club_document_decisions',
         'StrongFoot' => 'strong_foot', 'Drill' => 'drills', 'VirtualTrialStatus' => 'virtual_trial_statuses',
-        'TrialSubmissionStatus' => 'trial_submission_statuses', 'Plan' => 'plans', 'Continent' => 'continents', 'Language' => 'languages',
+        'TrialSubmissionStatus' => 'trial_submission_statuses', 'TrainingLesson' => 'training_lessons', 'Plan' => 'plans', 'Continent' => 'continents', 'Language' => 'languages',
     ];
     foreach ($map as $type => $list) {
         expect(preg_match('/export type '.$type.' =([^;]+);/', $ts, $m))->toBe(1, "type $type not found");

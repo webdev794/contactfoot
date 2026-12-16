@@ -7,6 +7,7 @@ use App\Models\Offer;
 use App\Models\User;
 use App\Models\VirtualTrial;
 use App\Models\VirtualTrialSubmission;
+use App\Services\Codes;
 use App\Services\OfferBoard;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -92,6 +93,11 @@ class HomeController extends Controller
                 'club' => [],
                 default => OfferBoard::latest()->map(fn (Offer $o) => OfferBoard::recommendedItem($o))->values(),
             },
+            // Why "Recommended" is empty for a signed-in player/coach (B45): "passport" while the passport is missing
+            // or incomplete (completing it can bring matches), else "no_match" (no open offer fits their age or profile).
+            'recommendedEmpty' => $user && $mode === 'candidate'
+                ? (($passport['completeness'] ?? 0) < 100 ? 'passport' : 'no_match')
+                : null,
             'clubOffers' => $mode === 'club' ? OfferBoard::clubOpenOffers($user) : [],
             'nextSteps' => $this->nextSteps($user, $mode, $passport, $club, $admin ?? null),
         ]);
@@ -168,7 +174,12 @@ class HomeController extends Controller
             && ! VirtualTrialSubmission::where('user_id', $user->id)->where('status', '!=', 'draft')->exists()) {
             $steps[] = ['key' => 'home.steps.first_trial', 'page' => 'virtual_trials'];
         }
-        // TODO(training, messages): steps once those modules have data.
+        $lessons = Codes::list('training_lessons');
+        $doneLessons = $user->trainingCompletions()->whereIn('lesson', $lessons)->count();
+        if ($doneLessons < count($lessons)) {
+            $steps[] = ['key' => 'home.steps.training', 'params' => ['done' => $doneLessons, 'total' => count($lessons)], 'page' => 'training'];
+        }
+        // TODO(messages): unread conversations step once messages exist.
 
         return $steps;
     }

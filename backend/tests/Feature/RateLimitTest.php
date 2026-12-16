@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\Route;
 
 /** B39: each feature has its own named limiter, so one feature's use never blocks another. */
 it('uses a named limiter with its own counter on every throttled site route', function () {
-    $named = ['passport', 'career', 'video-upload', 'media-edit', 'offers-actions', 'offers-apply', 'reports', 'trials-edit', 'trials-review', 'account-export'];
+    $named = ['passport', 'career', 'video-upload', 'media-edit', 'offers-actions', 'offers-apply', 'reports', 'trials-edit', 'trials-review', 'training', 'account-export'];
     foreach ($named as $name) {
         expect(RateLimiter::limiter($name))->not->toBeNull();
     }

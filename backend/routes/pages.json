@@ -32,7 +32,7 @@
     {
         "id": "training",
         "path": "/training",
-        "built": false
+        "built": true
     },
     {
         "id": "scholarships",

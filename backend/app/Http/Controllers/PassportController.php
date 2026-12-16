@@ -56,6 +56,8 @@ class PassportController extends Controller
                 default => null,
             },
             'completeness' => $profile ? OfferBoard::completeness($profile) : null,
+            // All training lessons finished (My space › Training).
+            'trainingBadge' => $user && in_array($mode, ['player', 'coach'], true) && $user->hasTrainingBadge(),
             'formItems' => self::FORM_ITEMS,
             'media' => $profile ? $this->media($user) : [],
             'guardian' => $user && in_array($mode, ['player', 'coach'], true) ? [

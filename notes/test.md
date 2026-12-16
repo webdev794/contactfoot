@@ -78,6 +78,8 @@ Add bugs to **Open bugs**. When fixed, move them to **Fixed bugs** with the comm
 - Actual: 301 → `/ContactFoot/vendor/` → 301 → `/ContactFoot/public/vendor` (Laravel 404). Nothing leaks. Same symptom as B19 but for folders next to `public/` (root `.htaccess`, not changed by 5112d2f).
 - Severity: cosmetic
 
+## Fixed bugs
+
 ### B45. Home tells a player outside every offer's age range to complete the passport
 - Found: 2026-12-16 by Claude tester agent · Task: Age range on offers and trials (Q16, e25f192) · Where: web (Home)
 - Steps: 1. Sign in as ward@ (15; every demo offer starts at 16). 2. Open Home.
@@ -85,8 +87,7 @@ Add bugs to **Open bugs**. When fixed, move them to **Fixed bugs** with the comm
 - Actual: "No recommended offers yet. Complete your passport to receive offers that match your profile." and the next step "Send your first application", though every offer refuses ward@ (age). Completing the passport would not change it. Texts in `packages/shared`, so not fixed by the tester.
 - Severity: cosmetic
 - Screenshot/log: C:\Users\Caresort\AppData\Local\Temp\claude\s\808420611574\scratchpad\age\shots\t3-ward-home-en-desk.png
-
-## Fixed bugs
+- Fixed: 2026-12-16 by developer agent L (Training task): Home sends `recommendedEmpty` = `passport` (passport missing or under 100 %, old hint kept) or `no_match` ("No open offer matches your age or profile right now…" with links to Virtual trials (players) and Opportunities), 8 languages. Not changed: the "Send your first application" next step still shows for a player no offer accepts. Re-test pending (tester).
 
 ### B44. Demo login ward@ (15) is documented as "can apply", but no demo offer or trial fits age 15
 - Found: 2026-12-16 by Claude tester agent · Task: Age range on offers and trials (Q16, e25f192) · Where: demo data (DemoSeeder), README, tasks_done_today.md

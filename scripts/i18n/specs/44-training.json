@@ -1,0 +1,133 @@
+{
+    "// note": "My space › Training (myspace_training.png): six lessons with a quiz each (texts from the prototype), progress stored per user, Contactfoot Ready badge on the passport. Manual texts: review by native speakers.",
+    "training.correct": "Correct! Lesson complete.",
+    "training.wrong": "Not quite. Reread the three points and try again.",
+    "training.badge": "Contactfoot Ready badge",
+    "training.badge_earned": "Contactfoot Ready badge earned",
+    "training.progress_count": {
+        "manual": {
+            "fr": "Ma progression : {done}/{total}",
+            "en": "My progress: {done}/{total}",
+            "es": "Mi progreso: {done}/{total}",
+            "pt": "O meu progresso: {done}/{total}",
+            "de": "Mein Fortschritt: {done}/{total}",
+            "ru": "Мой прогресс: {done}/{total}",
+            "zh": "我的进度：{done}/{total}",
+            "ar": "تقدّمي: {done}/{total}"
+        }
+    },
+    "training.quiz_question": {
+        "manual": {
+            "fr": "Quiz : {question}",
+            "en": "Quiz: {question}",
+            "es": "Cuestionario: {question}",
+            "pt": "Questionário: {question}",
+            "de": "Quiz: {question}",
+            "ru": "Тест: {question}",
+            "zh": "测验：{question}",
+            "ar": "اختبار: {question}"
+        }
+    },
+    "training.done": {
+        "manual": {
+            "fr": "Leçon terminée.",
+            "en": "Lesson finished.",
+            "es": "Lección terminada.",
+            "pt": "Lição concluída.",
+            "de": "Lektion abgeschlossen.",
+            "ru": "Урок пройден.",
+            "zh": "本课已完成。",
+            "ar": "اكتمل الدرس."
+        }
+    },
+    "training.guest": {
+        "manual": {
+            "fr": "Les leçons sont ouvertes à tous. Connectez-vous pour répondre aux quiz, enregistrer votre progression et obtenir le badge sur votre passeport.",
+            "en": "The lessons are open to everyone. Sign in to answer the quizzes, save your progress and earn the badge on your passport.",
+            "es": "Las lecciones están abiertas a todos. Inicia sesión para responder a los cuestionarios, guardar tu progreso y obtener la insignia en tu pasaporte.",
+            "pt": "As lições estão abertas a todos. Inicie sessão para responder aos questionários, guardar o seu progresso e obter o selo no seu passaporte.",
+            "de": "Die Lektionen sind für alle offen. Melden Sie sich an, um die Quiz zu beantworten, Ihren Fortschritt zu speichern und das Abzeichen in Ihrem Pass zu erhalten.",
+            "ru": "Уроки открыты для всех. Войдите, чтобы отвечать на тесты, сохранять прогресс и получить значок в паспорте.",
+            "zh": "课程向所有人开放。登录后即可回答测验、保存进度，并在您的护照上获得徽章。",
+            "ar": "الدروس متاحة للجميع. سجّل الدخول للإجابة عن الاختبارات وحفظ تقدّمك والحصول على الشارة في جوازك."
+        }
+    },
+    "training.errors.answer": {
+        "manual": {
+            "fr": "Choisissez une réponse.",
+            "en": "Choose an answer.",
+            "es": "Elige una respuesta.",
+            "pt": "Escolha uma resposta.",
+            "de": "Wählen Sie eine Antwort.",
+            "ru": "Выберите ответ.",
+            "zh": "请选择一个答案。",
+            "ar": "اختر إجابة."
+        }
+    },
+    "training.lessons.football_cv.title": {
+        "en": "Build your football CV",
+        "fr": "Construire son CV sportif"
+    },
+    "training.lessons.football_cv.p1": "Position, strong foot, height and clubs, with dates.",
+    "training.lessons.football_cv.p2": "Verifiable stats: matches, goals, assists.",
+    "training.lessons.football_cv.p3": "Two references: a coach and a club official.",
+    "training.lessons.football_cv.question": "What should a football CV contain first?",
+    "training.lessons.football_cv.o1": "Verifiable stats and references",
+    "training.lessons.football_cv.o2": "As much text as possible",
+    "training.lessons.football_cv.o3": "Photos of famous players",
+    "training.lessons.scouting_video.title": {
+        "en": "Prepare a scouting video",
+        "fr": "Préparer une vidéo de recrutement"
+    },
+    "training.lessons.scouting_video.p1": "3 to 5 minutes, best moments first.",
+    "training.lessons.scouting_video.p2": "Show your number at the start of each clip.",
+    "training.lessons.scouting_video.p3": "Film from high up, without speeding up the video.",
+    "training.lessons.scouting_video.question": "How long should a scouting video be?",
+    "training.lessons.scouting_video.o1": "30 seconds",
+    "training.lessons.scouting_video.o2": "3 to 5 minutes",
+    "training.lessons.scouting_video.o3": "Only a full unedited match",
+    "training.lessons.spot_a_scam.title": {
+        "en": "Spot a scam",
+        "fr": "Reconnaître une arnaque"
+    },
+    "training.lessons.spot_a_scam.p1": "A real club never charges for a trial.",
+    "training.lessons.spot_a_scam.p2": "Check the agent in FIFA's official directory.",
+    "training.lessons.spot_a_scam.p3": "Beware of \"guaranteed\" visas or contracts.",
+    "training.lessons.spot_a_scam.question": "An \"agent\" asks you for 200,000 F for a trial in Europe. What do you do?",
+    "training.lessons.spot_a_scam.o1": "I pay quickly to keep my place",
+    "training.lessons.spot_a_scam.o2": "I refuse and report the offer",
+    "training.lessons.spot_a_scam.o3": "I pay half",
+    "training.lessons.succeed_at_trial.title": {
+        "en": "Succeed at a trial",
+        "fr": "Réussir un essai"
+    },
+    "training.lessons.succeed_at_trial.p1": "Arrive rested, with two pairs of boots.",
+    "training.lessons.succeed_at_trial.p2": "Talk on the pitch and call for the ball.",
+    "training.lessons.succeed_at_trial.p3": "After the trial, ask for written feedback.",
+    "training.lessons.succeed_at_trial.question": "What else do scouts watch during a trial?",
+    "training.lessons.succeed_at_trial.o1": "Only the goals scored",
+    "training.lessons.succeed_at_trial.o2": "Your attitude and communication",
+    "training.lessons.succeed_at_trial.o3": "The brand of your boots",
+    "training.lessons.understand_contract.title": {
+        "en": "Understand a contract",
+        "fr": "Comprendre un contrat"
+    },
+    "training.lessons.understand_contract.p1": "Read the length, salary and bonuses.",
+    "training.lessons.understand_contract.p2": "Check who pays for travel and housing.",
+    "training.lessons.understand_contract.p3": "Sign nothing without a translation and advice.",
+    "training.lessons.understand_contract.question": "The contract is in a language you don't understand. What do you do?",
+    "training.lessons.understand_contract.o1": "I sign so I don't lose the offer",
+    "training.lessons.understand_contract.o2": "I ask for a translation and advice",
+    "training.lessons.understand_contract.o3": "I only sign the last page",
+    "training.lessons.recover_like_a_pro.title": {
+        "en": "Recover like a pro",
+        "fr": "Récupérer comme un pro"
+    },
+    "training.lessons.recover_like_a_pro.p1": "Sleep enough, especially before a match or trial.",
+    "training.lessons.recover_like_a_pro.p2": "Drink water before, during and after exercise.",
+    "training.lessons.recover_like_a_pro.p3": "Show any lasting pain to a health professional.",
+    "training.lessons.recover_like_a_pro.question": "A pain has lasted several days. What should you do?",
+    "training.lessons.recover_like_a_pro.o1": "Play anyway",
+    "training.lessons.recover_like_a_pro.o2": "See a health professional",
+    "training.lessons.recover_like_a_pro.o3": "Double your training"
+}
