@@ -236,7 +236,8 @@ export default function Scholarships(props: Props) {
                                 </ul>
                             )}
                             <p className="text-mute mt-2 text-[13px]">{t('scholarships.private')}</p>
-                            {block ? <BlockNote reason={block} /> : <AddForm options={options} />}
+                            {/* The same reason already shown under the row the player just tried to track: show it once. */}
+                            {block ? rowError?.message === block ? null : <BlockNote reason={block} /> : <AddForm options={options} />}
                         </>
                     )}
                 </aside>
