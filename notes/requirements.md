@@ -67,6 +67,13 @@ We followed your demo. Please reply "OK" or tell us what to change:
 
 Do you have these texts, or should we prepare a first draft for you to check?
 
+## 6. AI features (asked 2026-12-16)
+
+The demo shows AI in several places: scoring of players' videos, player ratings, AI video editing, an AI scout that collects offers, and an AI assistant. These are not built yet; the site shows them as "coming later".
+
+1. Do you want them in the first version, or after launch?
+2. When we add them, the AI service account should be in your name, like the video and email accounts. It is paid per use: the AI assistant costs only a few dollars a month at the start, and video scoring costs the most.
+
 ---
 
 Thank you! Once we have these, we can put the website online and publish the apps.
