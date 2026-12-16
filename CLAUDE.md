@@ -24,7 +24,7 @@ The prototype (claude.ai artifact BuwehYBcuJWNV5ETdfR3MH) is the design referenc
 - Video: Cloudflare Stream (direct upload from phone), as in the spec.
 
 ## Working rules (from the owner)
-- `notes/questions.md`: write every question or requirement for the owner there (and mention it in chat). Mark blocking ones.
+- `notes/questions.md`: only **pending** questions and tasks for the owner (mention each in chat). Each question has a **Suggestion:** (Claude's best option) and an empty `Answer:` line below. Mark blocking ones. When answered, move it to `notes/decisions.md` with the answer and date.
 - `notes/work_done.md`: the full task list. Mark tasks `[x]` with the date when done, `[~]` when in progress; add new tasks when scope grows. No testing items here.
 - `notes/resume_notes.md`: when work stops (end of day, session limit near, user stops agents), add an entry on top: where we stopped, what is half-done, what to do first, time estimate.
 - `notes/test.md`: after **every** finished task, run a tester (a separate agent) that tests the task **and the linked features the change could affect** (use the map in test.md). Bugs go in test.md; log each test run there. The tester may fix **minor** bugs itself (rules in test.md), but never files or features a working agent is busy with: check "Agents working now" at the top of work_done.md first and list its own fix there while working.

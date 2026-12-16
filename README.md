@@ -104,7 +104,7 @@ Keep them in `LOGINS.private.md` in the project folder. Git ignores that file, s
 |---|---|---|
 | GitHub (webdev794) | Code: github.com/webdev794/contactfoot | Your GitHub account |
 | Shared host / cPanel | Live website | `LOGINS.private.md` (when set up) |
-| Expo, Cloudflare, Firebase, Google Play, Apple | See `notes/questions.md` Q7 | `LOGINS.private.md` (when created) |
+| Expo, Cloudflare, Firebase, Google Play, Apple | See `notes/decisions.md` Q7 | `LOGINS.private.md` (when created) |
 
 ---
 
@@ -226,7 +226,8 @@ Waiting for the client (domain, hosting, contact details, service accounts, lega
 |---|---|
 | `notes/tasks_done_today.md` | Tasks done each day (for the client) and agents working now |
 | `notes/work_done.md` | Full task list: done and pending |
-| `notes/questions.md` | Questions and requirements for the owner |
+| `notes/questions.md` | Pending questions and tasks for the owner (with suggestions) |
+| `notes/decisions.md` | Answered questions and decisions |
 | `notes/requirements.md` | Information and accounts needed from the client (to send to the client) |
 | `notes/resume_notes.md` | Where to continue after a break |
 | `notes/test.md` | Bugs and test runs |
