@@ -94,6 +94,7 @@ Answer: Yes, if you want me to ask client, add in requirements.md new file.
 | 2026-12-14 | Languages | All 8 now (fr, en, es, pt, de, ru, zh, ar with right-to-left), using the prototype's translations |
 | 2026-12-14 | Scope | Build every page of the prototype (not only version 1); owner adds screenshots to `page screenshots/` |
 | 2026-12-16 | Q16 Age range on offers and trials | Owner approved the suggestion: players outside the age range still see the offer/trial, but Apply / Send is blocked with a clear message ("This offer is for players aged 18–23"). Not asked to the client. |
+| 2026-12-16 | Q14 Video upload size on the test server | Already set: `upload_max_filesize` and `post_max_size` = 512M on the test server. The site limit (VIDEO_MAX_MB=100) applies. |
 
 ## Asked to the client, waiting for his answer (rules for agents meanwhile)
 

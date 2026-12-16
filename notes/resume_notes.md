@@ -17,7 +17,7 @@ How to resume: open the project and tell Claude "read notes/resume_notes.md and 
 
 **Open bugs:** B29 (folder listing at /ContactFoot/public — check on the test server; fix `Options -Indexes` only if LiteSpeed allows it), B30 (cosmetic redirect), B38 (raw 413 page for oversized direct uploads; needs app-wide error handling in `bootstrap/app.php`).
 
-**Waiting for owner:** Q14 — raise PHP `upload_max_filesize`/`post_max_size` to ~110M on the test server and tell us the disk space for videos. Change admin password before real users.
+**Waiting for owner:** change admin password before real users. (Q14 answered: test server already allows 512M uploads.)
 **Waiting for client:** everything in `requirements.md` (incl. Cloudflare Stream account).
 
 **Next, in series (tester after each):** Virtual trials → Training → Scholarships → Messages → Protect → Network pages (6) → Football (3) → Data (5) → Plans → Administration; then the phone app. ~1–2 pages per agent-hour with testing → about 3–5 working days for the remaining 19 pages.
