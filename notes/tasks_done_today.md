@@ -2,6 +2,10 @@
 
 Only what was added to the website or app, in words for the client. Newest day on top. No tests, notes, tools or agent tracking here (those are in work_done.md, test.md, resume_notes.md).
 
+## 2026-12-16 (Wednesday)
+
+_(website features finished today are added here)_
+
 ## 2026-12-15 (Tuesday)
 
 1. Opportunities page: offers from verified clubs with filters, match score, save, apply (with video), report, My applications, player card, latest offers and a scam-warning checker. Home now shows real numbers and recommended offers.
