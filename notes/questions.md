@@ -20,3 +20,10 @@ The demo shows AI in several places: scoring of virtual-trial and match videos, 
 **Suggestion:** launch without AI scoring and ratings; add them after launch, once there are real videos to test on. Start with the cheapest useful one: the AI assistant (answers users' questions, a few dollars a month at the start). Video scoring needs a research task first and has the highest cost. Add these three questions to the next message to the client.
 
 Answer:
+
+### Q16. Age range on offers and virtual trials (open, not blocking) — 2026-12-16
+Clubs set an age range (e.g. 18–23) on offers and trials, but today any player can still apply or send a trial outside it (a 15-year-old can send to an 18–23 trial).
+
+**Suggestion:** players outside the range still see the offer, but Apply / Send is blocked with a clear message ("This offer is for players aged 18–23"). Matches what clubs expect and keeps under-18s out of adult trials.
+
+Answer:
