@@ -9,9 +9,9 @@ How to resume: open the project and tell Claude "read notes/resume_notes.md and 
 
 ## 2026-12-16 (Wed, end) — paused by owner; START HERE
 
-**State:** no agents running. All committed and pushed. `php artisan test` = 319 passed. Owner's local DB migrated + demo trials/scholarships seeded (backups in the scratchpad). Update tar of today's work made for the test server (see `releases/last-release.json`); it has 3 migrations → owner extracts in `ContactFoot/`, opens `/_deploy`, and ticks "Also add the demo data" once (adds demo trials + scholarships only; idempotent).
+**State:** no agents running. All committed and pushed. `php artisan test` = 319 passed. Owner's local DB migrated + demo trials/scholarships seeded (backups in the scratchpad). Update tar of today's work made for the test server (see `releases/last-release.json`); it has 4 migrations → owner extracts in `ContactFoot/`, opens `/_deploy`, and ticks "Also add the demo data" once (adds demo trials, scholarships and conversations only; idempotent).
 
-**Done today (all tested):** Virtual trials · age-range rule (Q16) · Training (6 lessons, quiz, badge) · Scholarships (steps, open list, private tracker) · bugs B38–B47 fixed (own rate limit per feature, friendly 429/413 notice, one bell per decision, quiz answers server-only).
+**Done today (all tested):** Virtual trials · age-range rule (Q16) · Training (6 lessons, quiz, badge) · Scholarships (steps, open list, private tracker) · Messages (protected inbox, guardian copy, scam warnings, unread on Home + bell) · bugs B38–B49 fixed (own rate limit per feature, friendly 429/413 notice, one bell per decision, quiz answers server-only).
 
 **Owner rules added today (CLAUDE.md + memory):** `questions.md` = only unanswered questions, each with a Suggestion and an `Answer:` line; answered → `decisions.md`. Questions for the client: give them to the owner in chat ready to forward, and keep them in `requirements.md` until answered. Agents read `decisions.md` first.
 
@@ -19,7 +19,7 @@ How to resume: open the project and tell Claude "read notes/resume_notes.md and 
 **Waiting for client:** everything in `requirements.md` (incl. section 6 AI features, asked 2026-12-16).
 **Open questions for owner:** none.
 
-**Next, in series (tester after each):** Messages → Contactfoot Protect → Network pages (6) → Football (3) → Data (5) → Plans → Administration; then the phone app. ~1–2 pages per agent-hour with testing → about 3 working days for the remaining 17 pages.
+**Next, in series (tester after each):** first B50 (minors' safety in Messages), B51, B52 → Contactfoot Protect → Network pages (6) → Football (3) → Data (5) → Plans → Administration; then the phone app. ~1–2 pages per agent-hour with testing → about 3 working days for the remaining 16 pages.
 
 ---
 
