@@ -9,9 +9,9 @@ Testing is tracked in `test.md`, not here.
 
 ## Agents working now (in series, one at a time, tester after each)
 
-- Next tar has a migration (`2026_12_16_100001_create_virtual_trials_tables`): run `/_deploy` (migrate). Also `2026_12_16_200001_create_training_lesson_completions_table`. Demo virtual trials on the test site: `db:seed` (test site only).
-- [agent: M, developer] My space › Scholarships + B46 (quiz answers in JS) · started 2026-12-16
-- Queue: tester → Messages → Protect → Network (6) → Football (3) → Data (5) → Plans → Administration; then the phone app. Check B29/B30 on the test server after the 2026-12-15 tar.
+- Next tar has a migration (`2026_12_16_100001_create_virtual_trials_tables`): run `/_deploy` (migrate). Also `2026_12_16_200001_create_training_lesson_completions_table`, `2026_12_16_300001_create_scholarships_tables`. Demo scholarships also via `db:seed`. Demo virtual trials on the test site: `db:seed` (test site only).
+- [agent: tester] test Scholarships + B46 (999ec50) · started 2026-12-16 (owner's local DB migrated + seeded)
+- Queue: Messages → Protect → Network (6) → Football (3) → Data (5) → Plans → Administration; then the phone app. Check B29/B30 on the test server after the 2026-12-15 tar.
 
 ## 0. Setup
 - [x] Tools on E: — XAMPP PHP 8.4, Node 24, Composer (2026-12-11)
