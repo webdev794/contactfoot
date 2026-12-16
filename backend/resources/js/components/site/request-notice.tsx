@@ -39,9 +39,11 @@ export function RequestNotice() {
 
     return (
         <div className="pointer-events-none fixed inset-x-0 top-4 z-[100] flex justify-center px-4">
+            {/* B43: stop the click from reaching an open dialog (Radix closes it on a click outside, losing what was typed). */}
             <div
                 role="alert"
                 data-request-notice
+                onPointerDown={(e) => e.stopPropagation()}
                 className="border-sun bg-sun/95 text-pitch pointer-events-auto flex max-w-xl items-start gap-3 rounded-xl border-2 p-4 font-semibold shadow-lg"
             >
                 <p className="flex-1">{t(key)}</p>
