@@ -71,7 +71,8 @@ class OfferBoard
 
     /**
      * Top offers for Home's "Recommended for you" (players and coaches only, score above 0).
-     * Offers the user already applied to are left out (B25): they are in "My applications".
+     * Offers the user already applied to are left out (B25): they are in "My applications". So are offers
+     * whose age range the user is outside (Q16).
      */
     public static function recommended(?User $user, int $limit = 3): Collection
     {
@@ -82,8 +83,9 @@ class OfferBoard
         $query = Offer::publiclyVisible()->where('role', $user->role)
             ->whereNotIn('id', Application::where('user_id', $user->id)->select('offer_id'));
 
+        // Offers the user can't apply to because of age (Q16) are not recommended; they stay on the board.
         return self::ranked($query, $user)
-            ->filter(fn (Offer $o) => $o->match_score > 0)
+            ->filter(fn (Offer $o) => $o->match_score > 0 && ! $user->isOutsideAgeRange($o->age_min, $o->age_max))
             ->take($limit)
             ->values();
     }

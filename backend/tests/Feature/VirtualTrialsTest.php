@@ -193,7 +193,7 @@ it('sends guests to sign in', function () {
 });
 
 it('applies the under-18 and date of birth rules like applications', function () {
-    $trial = vtTrial();
+    $trial = vtTrial(null, ['age_min' => 16, 'age_max' => 19]);
     $minor = PlayerProfile::factory()->minor(16)->create()->user->fresh();
     $this->actingAs($minor)->post(route('virtual_trials.attach', [$trial, 'sprint']), ['media_id' => vtVideo($minor)->id])
         ->assertSessionHasErrors(['trial' => 'virtual_trials.errors.guardian_required']);
@@ -237,7 +237,7 @@ it('lets the club post, review and close its own trials only', function () {
     [$otherClub] = vtClub();
     $this->actingAs($staff)->post(route('virtual_trials.store'), [...$base, 'free_trial_declared' => true, 'club_id' => $otherClub->id])->assertSessionHasErrors('club_id');
 
-    $player = vtPlayer();
+    $player = vtPlayer(18); // inside the trial's 16-19 range
     vtSend($this, $player, $trial);
     $props = vtProps($this, $staff, ['trial' => $trial->id]);
     expect($props['mode'])->toBe('club')
@@ -316,7 +316,7 @@ it('has every virtual trials text in all 8 languages', function () {
 });
 
 it('sends one bell per club decision, not for each change of the select (B41)', function () {
-    $trial = vtTrial();
+    $trial = vtTrial(null, ['age_min' => 16, 'age_max' => 19]);
     $minor = vtPlayer(16);
     $guardian = User::factory()->create(['role' => 'player']);
     Guardian::factory()->create(['guardian_user_id' => $guardian->id, 'minor_user_id' => $minor->id]);

@@ -257,7 +257,7 @@ class User extends Authenticatable
     /**
      * Why this user cannot apply to the offer, or null when they can.
      * Codes (for translation): suspended, wrong_role, offer_closed, already_applied,
-     * date_of_birth_required, guardian_required.
+     * date_of_birth_required, age_out_of_range, guardian_required.
      */
     public function applyBlockReason(Offer $offer): ?string
     {
@@ -278,6 +278,10 @@ class User extends Authenticatable
         if ($this->isPlayer() && $this->dateOfBirth() === null) {
             return 'date_of_birth_required';
         }
+        // Age range (Q16): checked for any role, but only when the offer sets one (coach offers usually don't).
+        if ($reason = $this->ageRangeBlockReason($offer->age_min, $offer->age_max)) {
+            return $reason;
+        }
         if ($this->isMinor() && ! $this->hasLinkedGuardian()) {
             return 'guardian_required';
         }
@@ -286,8 +290,32 @@ class User extends Authenticatable
     }
 
     /**
+     * Age range rule shared by offers and virtual trials (Q16): age from the date of birth today, bounds
+     * inclusive, either bound may be missing. No range: null. A range but no date of birth:
+     * date_of_birth_required (players never get here without one). Outside: age_out_of_range.
+     */
+    public function ageRangeBlockReason(?int $min, ?int $max): ?string
+    {
+        if ($min === null && $max === null) {
+            return null;
+        }
+        $age = $this->age();
+        if ($age === null) {
+            return 'date_of_birth_required';
+        }
+
+        return ($min !== null && $age < $min) || ($max !== null && $age > $max) ? 'age_out_of_range' : null;
+    }
+
+    /** True when the user's known age is outside the range (unknown age or no range: false). */
+    public function isOutsideAgeRange(?int $min, ?int $max): bool
+    {
+        return $this->ageRangeBlockReason($min, $max) === 'age_out_of_range';
+    }
+
+    /**
      * Why this user cannot answer a virtual trial, or null. Same rules as applyBlockReason(): players
-     * only, open trial, a date of birth, a consented guardian for under-18s.
+     * only, open trial, a date of birth, inside the trial's age range, a consented guardian for under-18s.
      */
     public function trialBlockReason(VirtualTrial $trial): ?string
     {
@@ -302,6 +330,9 @@ class User extends Authenticatable
         }
         if ($this->dateOfBirth() === null) {
             return 'date_of_birth_required';
+        }
+        if ($reason = $this->ageRangeBlockReason($trial->age_min, $trial->age_max)) {
+            return $reason;
         }
         if ($this->isMinor() && ! $this->hasLinkedGuardian()) {
             return 'guardian_required';

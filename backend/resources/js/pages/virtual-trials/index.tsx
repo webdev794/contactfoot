@@ -4,6 +4,7 @@ import { FieldError, inputClass } from '@/components/passport/fields';
 import { openAuthDialog } from '@/components/site/account-menu';
 import { HeroStat, SiteHero } from '@/components/site/site-hero';
 import SiteLayout from '@/layouts/site-layout';
+import { ageRangeVariant } from '@/lib/age-range';
 import { useLocale, useT } from '@/lib/i18n';
 import { useLabels } from '@/lib/labels';
 import { pagePath } from '@/lib/site';
@@ -231,9 +232,16 @@ function TrialDetail(props: Props & { trial: Trial }) {
     const done = tr.drills.filter((d) => sub?.videos[d]).length;
     const all = done === tr.drills.length;
 
+    const ageVariant = ageRangeVariant(tr.age_min, tr.age_max);
+    const ageText = ageVariant
+        ? t({ between: 'virtual_trials.ages', from: 'opportunities.ages_from', to: 'opportunities.ages_to' }[ageVariant], {
+              min: tr.age_min ?? '',
+              max: tr.age_max ?? '',
+          })
+        : null;
     const meta = [
         tr.position ? labels.position(tr.position) : t('virtual_trials.any_position'),
-        tr.age_min || tr.age_max ? t('virtual_trials.ages', { min: tr.age_min ?? '', max: tr.age_max ?? '' }) : null,
+        ageText,
         labels.country(tr.country),
         t('virtual_trials.by', { date: date(tr.deadline) }),
     ].filter(Boolean);
@@ -259,7 +267,7 @@ function TrialDetail(props: Props & { trial: Trial }) {
             </h2>
             <p className="text-mute mt-1 text-sm">{meta.join(' · ')}</p>
 
-            {mode === 'player' && tr.block && (!sub || sub.status === 'draft') && <BlockNote reason={tr.block} />}
+            {mode === 'player' && tr.block && (!sub || sub.status === 'draft') && <BlockNote reason={tr.block} trial={tr} />}
 
             <ol className="mt-3 flex flex-col gap-2">
                 {tr.drills.map((d, i) => (
@@ -278,7 +286,8 @@ function TrialDetail(props: Props & { trial: Trial }) {
                 ))}
             </ol>
 
-            <FieldError message={error} />
+            {/* The age refusal is already explained by the block note after the reload (Q16). */}
+            <FieldError message={error === 'virtual_trials.errors.age_out_of_range' && tr.block === 'age_out_of_range' ? undefined : error} />
 
             {mode === 'player' &&
                 (sub && sub.status !== 'draft' ? (
@@ -299,12 +308,16 @@ function TrialDetail(props: Props & { trial: Trial }) {
     );
 }
 
-function BlockNote({ reason }: { reason: string }) {
+function BlockNote({ reason, trial }: { reason: string; trial: Trial }) {
     const t = useT();
     const toPassport = reason === 'date_of_birth_required' || reason === 'guardian_required';
+    // Outside the trial's age range (Q16): "This trial is for players aged 18–23".
+    const variant = reason === 'age_out_of_range' ? ageRangeVariant(trial.age_min, trial.age_max) : null;
     return (
         <p role="note" className="bg-sun/40 mt-3 rounded-[10px] p-3 text-sm">
-            {t(`virtual_trials.errors.${reason}`)}{' '}
+            {variant
+                ? t(`virtual_trials.errors.age_${variant}`, { min: trial.age_min ?? '', max: trial.age_max ?? '' })
+                : t(`virtual_trials.errors.${reason}`)}{' '}
             {toPassport && (
                 <Link href={`${pagePath('passport')}${reason === 'date_of_birth_required' ? '?edit=1' : ''}`} className={linkBtn}>
                     {t('nav.passport')}

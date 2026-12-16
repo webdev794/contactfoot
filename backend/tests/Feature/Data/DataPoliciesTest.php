@@ -58,7 +58,7 @@ it('lets a guardian see the applications of their ward', function () {
 
 it('returns the reason code when applying is refused', function () {
     $minor = PlayerProfile::factory()->minor(16)->create()->user->fresh();
-    $response = Gate::forUser($minor)->inspect('create', [Application::class, Offer::factory()->published()->create()]);
+    $response = Gate::forUser($minor)->inspect('create', [Application::class, Offer::factory()->published()->create(['age_min' => 15, 'age_max' => 18])]);
     expect($response->denied())->toBeTrue()->and($response->message())->toBe('guardian_required');
 });
 

@@ -1,4 +1,5 @@
 import InputError from '@/components/input-error';
+import { ageRangeVariant } from '@/lib/age-range';
 import { useT } from '@/lib/i18n';
 import { useLabels } from '@/lib/labels';
 import { pagePath } from '@/lib/site';
@@ -29,6 +30,16 @@ function Shell({ open, onClose, children }: { open: boolean; onClose: () => void
 
 const title = 'font-display text-[28px] leading-tight font-extrabold';
 
+/** Text for a CannotApply reason; age_out_of_range names the offer's range ("This offer is for players aged 18–23"). */
+function blockText(t: ReturnType<typeof useT>, offer: OfferCard, reason: string): string {
+    const variant = reason === 'age_out_of_range' ? ageRangeVariant(offer.age_min, offer.age_max) : null;
+    if (variant) {
+        const who = offer.role === 'coach' ? 'coaches' : 'players';
+        return t(`opportunities.block.age_${who}_${variant}`, { min: offer.age_min ?? '', max: offer.age_max ?? '' });
+    }
+    return t(`opportunities.block.${reason}`);
+}
+
 function OfferSubtitle({ offer }: { offer: OfferCard }) {
     const label = useLabels();
     return (
@@ -58,9 +69,9 @@ function Blocked({ offer }: { offer: OfferCard }) {
     const toPassport = reason === 'date_of_birth_required' || reason === 'guardian_required';
     return (
         <>
-            <Dialog.Title className={title}>{t('opportunities.block.title')}</Dialog.Title>
+            <Dialog.Title className={title}>{t(reason === 'age_out_of_range' ? 'opportunities.block.title_age' : 'opportunities.block.title')}</Dialog.Title>
             <OfferSubtitle offer={offer} />
-            <p className="mt-4">{t(`opportunities.block.${reason}`)}</p>
+            <p className="mt-4">{blockText(t, offer, reason)}</p>
             <div className="mt-5 flex flex-wrap justify-end gap-2.5">
                 <Dialog.Close className={btnGhost}>{t('opportunities.close')}</Dialog.Close>
                 {toPassport && (
@@ -117,7 +128,7 @@ function ApplyForm({ offer, name, videos, onClose }: { offer: OfferCard; name: s
                 </label>
             )}
             <p className="text-mute mt-3 text-sm">{t('opportunities.apply_dialog.free_note')}</p>
-            {errors.apply && <InputError className="mt-2" message={t(`opportunities.block.${errors.apply}`)} />}
+            {errors.apply && <InputError className="mt-2" message={blockText(t, offer, errors.apply)} />}
             <div className="mt-5 flex flex-wrap justify-end gap-2.5">
                 <Dialog.Close type="button" className={btnGhost}>
                     {t('opportunities.apply_dialog.cancel')}
