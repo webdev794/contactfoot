@@ -356,6 +356,7 @@ function DrillRow({
                 <div>
                     <b>{t(`drills.${drill}.name`)}</b>
                     <div className="text-mute text-sm">{t(`drills.${drill}.hint`)}</div>
+                    {sent && !video && <div className="text-mute mt-1 text-sm italic">{t('virtual_trials.club.deleted')}</div>}
                     {video && (
                         <div className="mt-1 flex flex-wrap items-center gap-x-3 text-sm">
                             <span dir="auto" className="font-semibold">

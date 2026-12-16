@@ -11,7 +11,6 @@ Testing is tracked in `test.md`, not here.
 
 - Next tar has a migration (`2026_12_16_100001_create_virtual_trials_tables`): run `/_deploy` (migrate). Demo virtual trials on the test site: `db:seed` (test site only).
 - [agent: tester] test Virtual trials (706d954) + linked features · started 2026-12-16 (owner's local DB migrated)
-- [tester] fixing B40 deleted video not shown on the player's sent trial (`virtual-trials/index.tsx`)
 - Queue: Training → Scholarships → Messages → Protect → Network (6) → Football (3) → Data (5) → Plans → Administration; then the phone app. Check B29/B30 on the test server after the 2026-12-15 tar.
 
 ## 0. Setup
