@@ -2,25 +2,6 @@
 
 Only what was added to the website or app, in words for the client. Newest day on top. No tests, notes, tools or agent tracking here (those are in work_done.md, test.md, resume_notes.md).
 
-## How to test (always current)
-
-Open https://testcaresortwork.co.in/ContactFoot/ and click **Sign in** (top right). The password for every account below is `password`. It is demo data, so feel free to change anything.
-
-| Email | Account | What to try |
-|---|---|---|
-| test@example.com | Player, 21 | **Opportunities:** filter, save, apply (an under-18 academy offer shows the age message). **My passport:** edit it. **My career:** add a season. **Video studio:** upload a video. **Virtual trials:** send the FC Rivière-Nord trial with a video per exercise. **Training:** answer the quizzes for the badge. **Scholarships:** track one and change its status. **Messages:** reply to the club and the agent. |
-| club@example.com | Verified club (opens in French) | **Home:** open offers and applications. **Virtual trials:** post a trial, watch the trials players sent, shortlist or decline. **Messages:** talk with applicants. |
-| academy@example.com | Academy | Same as a club; reviews ward's Académie Horizon trial. |
-| newclub@example.com | Club awaiting verification | Its offers and trials are not shown to players; it cannot post a trial. |
-| coach@example.com | Coach | **My passport** (licence, languages), apply to coach offers, **Training**. |
-| ward@example.com | Player, 15, with guardian | **Virtual trials:** send the Académie Horizon trial (offers start at 16, so Apply shows the age message). **Messages:** write to the club. |
-| guardian@example.com | Guardian of ward | **Messages:** reads the ward's conversation with the club (cannot write; can block or report). Gets a bell when the club decides on the ward's trial. |
-| minor@example.com | Player, 16, no guardian | Cannot apply, send a trial or be contacted until a guardian is linked; videos never public. |
-| admin@example.com | Admin | **Home:** clubs and reports to check. |
-| agent@example.com, scout@example.com, photographer@example.com, sponsor@example.com | Agent, Scout, Photographer, Sponsor | **Home** with the latest offers; **Messages** (agent and photographer have a conversation with the player). |
-
-Tips: change the language at the top right (8 languages; Arabic reads right to left) and try it on a phone too. Pages not built yet show "Coming soon".
-
 ## 2026-12-16 (Wednesday)
 
 1. Virtual trials page: verified clubs post free filmed trials; players send a video for each exercise, clubs watch them and shortlist or decline (under-18s need a linked parent). Home counts the trials sent; AI scoring of the videos will come later.
@@ -28,6 +9,11 @@ Tips: change the language at the top right (8 languages; Arabic reads right to l
 3. Training page: six short lessons (football CV, scouting video, spotting scams, trials, contracts, recovery) with a quiz each; everyone can read them, signed-in members save their progress and earn the "Contactfoot Ready" badge on their passport. Home shows the training progress, and tells players when no open offer fits their age yet.
 4. Scholarships page: the five steps to a sports scholarship in the USA and Canada, open scholarships (demo universities for now) and a private list where players follow their applications and their status.
 5. Messages page: a protected inbox where players talk with clubs (from an application or a virtual trial), agents, coaches and photographers; only verified clubs can write first to under-18s and their parent reads a copy; block or report a conversation, warnings on suspicious messages; Home and the bell show new messages.
+
+**To test today's pages** (password for all: `password`; full login list under 2026-12-14):
+- test@example.com (player): Virtual trials, Training, Scholarships, Messages.
+- club@example.com (verified club): Virtual trials (post a trial, review sent trials), Messages.
+- ward@example.com (player, 15) and guardian@example.com: Académie Horizon trial; the guardian reads the ward's messages.
 
 ## 2026-12-15 (Tuesday)
 
@@ -44,7 +30,20 @@ Tips: change the language at the top right (8 languages; Arabic reads right to l
 3. Home page layout.
 4. All 8 account types at sign-up; unverified clubs' offers are hidden.
 5. Language kept at sign-in; works on phones.
-6. Live on the test server: https://testcaresortwork.co.in/ContactFoot/ with test logins (see "How to test" at the top).
+6. Live on the test server: https://testcaresortwork.co.in/ContactFoot/ (**Sign in**, top right). Password for all: `password`
+   - test@example.com: Player
+   - coach@example.com: Coach
+   - club@example.com: Verified club
+   - newclub@example.com: Club awaiting verification
+   - academy@example.com: Academy
+   - agent@example.com: Agent
+   - scout@example.com: Scout
+   - photographer@example.com: Photographer
+   - sponsor@example.com: Sponsor
+   - admin@example.com: Admin
+   - minor@example.com: Player, 16, no guardian
+   - ward@example.com: Player, 15, with guardian
+   - guardian@example.com: Guardian
 
 ## 2026-12-11 (Friday)
 
