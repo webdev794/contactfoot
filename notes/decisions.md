@@ -94,3 +94,10 @@ Answer: Yes, if you want me to ask client, add in requirements.md new file.
 | 2026-12-14 | Languages | All 8 now (fr, en, es, pt, de, ru, zh, ar with right-to-left), using the prototype's translations |
 | 2026-12-14 | Scope | Build every page of the prototype (not only version 1); owner adds screenshots to `page screenshots/` |
 | 2026-12-16 | Q16 Age range on offers and trials | Owner approved the suggestion: players outside the age range still see the offer/trial, but Apply / Send is blocked with a clear message ("This offer is for players aged 18–23"). Not asked to the client. |
+
+## Asked to the client, waiting for his answer (rules for agents meanwhile)
+
+| Asked | Question | Until answered, agents do this |
+|---|---|---|
+| 2026-12-16 | Q15 AI features (video scoring, player ratings, AI video edit, AI scout, AI assistant): first version or after launch; AI account in the client's name, paid per use | Build no AI. Show these parts as "will come later", never made-up scores or ratings. Use rule-based tools where useful (like the offer checker), labelled as not AI. |
+| 2026-12-14 | Everything in `requirements.md` (domain, hosting, contact details, Cloudflare, email, Expo, Firebase, store accounts, legal texts) | Use the defaults in README "Defaults taken from the demo"; videos stay in private server storage until Cloudflare exists. |
