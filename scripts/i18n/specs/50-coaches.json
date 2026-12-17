@@ -10,7 +10,10 @@
     "coaches.filters.all_licences": "All licences",
     "coach_availability.available": "Available",
     "coach_availability.employed": "Currently employed",
-    "coaches.card.message": "Message",
+    "coaches.card.message": {
+        "// note": "From the prototype, except Arabic: a verb for the button (prototype \"الرسالة\" = \"the message\").",
+        "manual": { "fr": "Écrire", "en": "Message", "es": "Mensaje", "pt": "Mensagem", "de": "Nachricht", "ru": "Сообщение", "zh": "留言", "ar": "راسل" }
+    },
     "coaches.contact.send": "Send",
     "coaches.filters.search": {
         "manual": { "fr": "Nom, pays, spécialité, club…", "en": "Name, country, speciality, club…", "es": "Nombre, país, especialidad, club…", "pt": "Nome, país, especialidade, clube…", "de": "Name, Land, Spezialgebiet, Verein…", "ru": "Имя, страна, специализация, клуб…", "zh": "姓名、国家、专长、俱乐部…", "ar": "الاسم، البلد، التخصص، النادي…" }

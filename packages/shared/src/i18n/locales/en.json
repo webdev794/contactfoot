@@ -663,7 +663,7 @@
     "passport.edit.height": "Height (cm)",
     "passport.edit.languages": "Languages",
     "passport.edit.licence": "Coaching licence",
-    "passport.edit.licence_note": "Contactfoot checks your licence. If you change it, it must be checked again.",
+    "passport.edit.licence_note": "Clubs and players see \"Licence declared, not checked\" next to your licence until Contactfoot has checked it. Changing it removes a check.",
     "passport.edit.licence_placeholder": "e.g. CAF B, UEFA A",
     "passport.edit.listed": "Show my profile in Network › Coaches",
     "passport.edit.minor_note": "Under 18: to correct your date of birth, contact us.",

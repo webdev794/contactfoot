@@ -289,6 +289,14 @@ function ContactDialog({ agent, viewer, maxMessage, onClose }: { agent: Agent | 
     const [body, setBody] = useState('');
     const [error, setError] = useState<string | null>(null);
     const [busy, setBusy] = useState(false);
+    // A draft stays for the same agent (popup closed by mistake), never for another one (B67).
+    const [draftFor, setDraftFor] = useState<number | null>(null);
+    if (agent && agent.id !== draftFor) {
+        setDraftFor(agent.id);
+        setSubject('representation');
+        setBody('');
+        setError(null);
+    }
     // The subject goes first in the message (Messages has no subject line).
     const maxBody = Math.max(100, maxMessage - 120);
 

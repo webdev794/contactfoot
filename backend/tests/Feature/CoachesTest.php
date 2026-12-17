@@ -73,6 +73,14 @@ it('shows listed coaches to guests, never under-18s, suspended or hidden ones, a
     expect($page['built'])->toBeTrue();
 });
 
+it('shows a coach on their 18th birthday, not the day before (B66)', function () {
+    chCoach('Birthday Today', ['date_of_birth' => today()->subYears(18)->toDateString()]);
+    $tomorrow = chCoach('Birthday Tomorrow', ['date_of_birth' => today()->subYears(18)->addDay()->toDateString()]);
+    DB::table('coach_profiles')->where('user_id', $tomorrow->id)->update(['listed' => true]);
+
+    expect(collect(chProps($this, null)['coaches'])->pluck('name')->all())->toBe(['Birthday Today']);
+});
+
 it('says "checked" only after an admin checked the licence, and a changed licence clears it', function () {
     $coach = chCoach();
     $admin = User::factory()->create();

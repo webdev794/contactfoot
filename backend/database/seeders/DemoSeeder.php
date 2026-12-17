@@ -229,7 +229,6 @@ class DemoSeeder extends Seeder
         $this->notification($yaya, 'trial_reminder', ['city' => 'Dakar', 'date' => now()->addDays(3)->toDateString()], now()->subDay());
     }
 
-    /** One account per extra "I am" role; academy@ manages the verified Académie Horizon. Safe to run twice. */
     /**
      * Network › Coaches: Moussa Traoré (coach@example.com) shown in the directory, available. Done once: when the
      * availability status is already set (by this seeder or by the coach), the coach's own choices are kept.
@@ -260,6 +259,7 @@ class DemoSeeder extends Seeder
         $profile->save();
     }
 
+    /** One account per extra "I am" role; academy@ manages the verified Académie Horizon. Safe to run twice. */
     private function otherRoleAccounts(): void
     {
         $academy = $this->user('academy@example.com', 'Académie Horizon staff', 'academy', 'pt');

@@ -342,6 +342,13 @@ function MessageDialog({ coach, viewer, maxMessage, onClose }: { coach: Coach | 
     const [body, setBody] = useState('');
     const [error, setError] = useState<string | null>(null);
     const [busy, setBusy] = useState(false);
+    // A draft stays for the same coach (popup closed by mistake), never for another one (B67).
+    const [draftFor, setDraftFor] = useState<number | null>(null);
+    if (coach && coach.id !== draftFor) {
+        setDraftFor(coach.id);
+        setBody('');
+        setError(null);
+    }
 
     const close = () => {
         setError(null);

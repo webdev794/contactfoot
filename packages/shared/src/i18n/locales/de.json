@@ -663,7 +663,7 @@
     "passport.edit.height": "Größe (cm)",
     "passport.edit.languages": "Sprachen",
     "passport.edit.licence": "Trainerlizenz",
-    "passport.edit.licence_note": "Contactfoot prüft Ihre Lizenz. Wenn Sie sie ändern, muss sie erneut geprüft werden.",
+    "passport.edit.licence_note": "Vereine und Spieler sehen „Lizenz angegeben, nicht geprüft“ neben Ihrer Lizenz, bis Contactfoot sie geprüft hat. Eine Änderung hebt eine Prüfung auf.",
     "passport.edit.licence_placeholder": "z. B. CAF B, UEFA A",
     "passport.edit.listed": "Mein Profil unter Netzwerk › Trainer anzeigen",
     "passport.edit.minor_note": "Unter 18: Um Ihr Geburtsdatum zu korrigieren, kontaktieren Sie uns.",

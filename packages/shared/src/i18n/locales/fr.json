@@ -663,7 +663,7 @@
     "passport.edit.height": "Taille (cm)",
     "passport.edit.languages": "Langues",
     "passport.edit.licence": "Diplôme d'entraîneur",
-    "passport.edit.licence_note": "Contactfoot vérifie votre diplôme. Si vous le modifiez, il devra être vérifié à nouveau.",
+    "passport.edit.licence_note": "Les clubs et les joueurs voient « Licence déclarée, non vérifiée » à côté de votre diplôme tant que Contactfoot ne l'a pas vérifié. Le modifier annule une vérification.",
     "passport.edit.licence_placeholder": "ex. CAF B, UEFA A",
     "passport.edit.listed": "Afficher mon profil dans Réseau › Coachs",
     "passport.edit.minor_note": "Moins de 18 ans : pour corriger votre date de naissance, contactez-nous.",

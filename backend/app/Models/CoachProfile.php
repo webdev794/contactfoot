@@ -108,7 +108,9 @@ class CoachProfile extends Model
     public function scopeInDirectory(Builder $query): Builder
     {
         return $query->where('listed', true)
-            ->where(fn (Builder $q) => $q->whereNull('date_of_birth')->orWhere('date_of_birth', '<=', today()->subYears(User::ADULT_AGE)->toDateString()))
+            // whereDate: dates are stored with a time ("2008-12-17 00:00:00"), so a plain string compare left a coach
+            // out on their 18th birthday (B66).
+            ->where(fn (Builder $q) => $q->whereNull('date_of_birth')->orWhereDate('date_of_birth', '<=', today()->subYears(User::ADULT_AGE)->toDateString()))
             ->whereHas('user', fn (Builder $u) => $u->where('role', 'coach')->where('status', '!=', 'suspended'));
     }
 

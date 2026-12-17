@@ -663,7 +663,7 @@
     "passport.edit.height": "Рост (см)",
     "passport.edit.languages": "Языки",
     "passport.edit.licence": "Тренерская лицензия",
-    "passport.edit.licence_note": "Contactfoot проверяет вашу лицензию. Если вы её измените, потребуется новая проверка.",
+    "passport.edit.licence_note": "Клубы и игроки видят «Лицензия указана, не проверена» рядом с вашей лицензией, пока Contactfoot её не проверит. Изменение лицензии отменяет проверку.",
     "passport.edit.licence_placeholder": "напр. CAF B, UEFA A",
     "passport.edit.listed": "Показывать мой профиль в разделе Сеть › Тренеры",
     "passport.edit.minor_note": "Младше 18 лет: чтобы исправить дату рождения, свяжитесь с нами.",

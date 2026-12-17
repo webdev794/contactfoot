@@ -663,7 +663,7 @@
     "passport.edit.height": "身高（厘米）",
     "passport.edit.languages": "语言",
     "passport.edit.licence": "教练执照",
-    "passport.edit.licence_note": "Contactfoot 会核实您的执照。如有更改，需要重新核实。",
+    "passport.edit.licence_note": "在 Contactfoot 核实之前，俱乐部和球员会在您的执照旁看到“执照为自行填写，未经核实”。修改执照会取消已有的核实。",
     "passport.edit.licence_placeholder": "例如 CAF B、UEFA A",
     "passport.edit.listed": "在 人脉 › 教练 中显示我的资料",
     "passport.edit.minor_note": "未满 18 岁：如需更正出生日期，请联系我们。",
