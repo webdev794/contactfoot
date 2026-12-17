@@ -396,6 +396,12 @@ it('seeds the demo conversations once', function () {
     $this->seed(DemoSeeder::class);
     $count = Conversation::count();
     expect($count)->toBe(6)->and(Message::count())->toBeGreaterThan(6);
+    // B53: those who replied (Awa, Kofi, the photographer) have no bell left for it, already after the first seed.
+    foreach (ConversationParticipant::with('user')->get() as $p) {
+        if ((int) $p->last_read_message_id >= (int) Message::where('conversation_id', $p->conversation_id)->max('id')) {
+            expect($p->user->unreadNotifications()->where('data->conversation_id', $p->conversation_id)->count())->toBe(0);
+        }
+    }
     $this->seed(DemoSeeder::class);
     expect(Conversation::count())->toBe($count);
 

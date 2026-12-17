@@ -378,6 +378,8 @@ class DemoSeeder extends Seeder
             $say($c, $clubUser, 'Hello Kofi, our youth coach liked your skills video. We would like to talk with you and your parent about a trial.', 5 * 60);
             $say($c, $ward, 'Thank you! My mother reads our messages too.', 4 * 60);
         }
+        // Those who replied had read the conversation: no bell left for it (B53), as after a later db:seed.
+        $this->readBellsOfReadConversations();
     }
 
     /** Idempotent: a participant who read every message of a conversation has no unread bell for it (B51). */
