@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ConversationParticipant;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -64,23 +65,39 @@ class AccountController extends Controller
             ->all();
 
         // My space › Messages: every conversation the user takes part in, with its messages (theirs and the
-        // other side's, as shown in the inbox). Authors are "me", a name, or null (erased account).
+        // other side's, as shown in the inbox). Authors are "me", a name, or null (erased account). As in the
+        // inbox, the club side is the club's name for the other side (B52), never its staff members' names.
         $data['conversations'] = $user->conversationParticipants()
             ->with(['conversation.club', 'conversation.participants.user', 'conversation.messages.user'])->get()
             ->filter(fn ($p) => $p->conversation !== null)
-            ->map(fn ($p) => [
-                'id' => $p->conversation_id,
-                'club' => $p->conversation->club?->name,
-                'participants' => $p->conversation->participants->where('user_id', '!=', $user->id)
-                    ->map(fn ($o) => ['name' => $o->user?->name, 'role' => $o->role])->values()->all(),
-                'my_role' => $p->role,
-                'blocked_by_me' => $p->blocked_at !== null,
-                'messages' => $p->conversation->messages->map(fn ($m) => [
-                    'from' => $m->user_id === $user->id ? 'me' : $m->user?->name,
-                    'body' => $m->body,
-                    'sent_at' => $m->created_at?->toIso8601String(),
-                ])->all(),
-            ])->values()->all();
+            ->map(function ($p) use ($user) {
+                $c = $p->conversation;
+                $asClub = fn ($o) => $o?->role === ConversationParticipant::CLUB && $c->club && $p->role !== ConversationParticipant::CLUB;
+                $byUser = $c->participants->keyBy('user_id');
+                $others = $c->participants->where('user_id', '!=', $user->id);
+                $participants = $others->reject($asClub)->map(fn ($o) => ['name' => $o->user?->name, 'role' => $o->role])->values();
+                if ($others->contains($asClub)) {
+                    $participants->prepend(['name' => $c->club->name, 'role' => ConversationParticipant::CLUB]);
+                }
+
+                return [
+                    'id' => $p->conversation_id,
+                    'club' => $c->club?->name,
+                    'participants' => $participants->all(),
+                    'my_role' => $p->role,
+                    'blocked_by_me' => $p->blocked_at !== null,
+                    'messages' => $c->messages->map(fn ($m) => [
+                        'from' => match (true) {
+                            $m->user_id === $user->id => 'me',
+                            $m->user === null => null,
+                            $asClub($byUser->get($m->user_id)) => $c->club->name,
+                            default => $m->user->name,
+                        },
+                        'body' => $m->body,
+                        'sent_at' => $m->created_at?->toIso8601String(),
+                    ])->all(),
+                ];
+            })->values()->all();
 
         return response()->json($data, 200, [
             'Content-Disposition' => 'attachment; filename="contactfoot-my-data.json"',

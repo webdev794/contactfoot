@@ -95,6 +95,7 @@ Answer: Yes, if you want me to ask client, add in requirements.md new file.
 | 2026-12-14 | Scope | Build every page of the prototype (not only version 1); owner adds screenshots to `page screenshots/` |
 | 2026-12-16 | Q16 Age range on offers and trials | Owner approved the suggestion: players outside the age range still see the offer/trial, but Apply / Send is blocked with a clear message ("This offer is for players aged 18–23"). Not asked to the client. |
 | 2026-12-16 | Q14 Video upload size on the test server | Already set: `upload_max_filesize` and `post_max_size` = 512M on the test server. The site limit (VIDEO_MAX_MB=100) applies. |
+| 2026-12-17 | B50 Minors in Messages | Owner's rule: only verified clubs/academies (with a consented guardian, who gets a copy) ever write in a conversation with an under-18 or a player without a date of birth. No other adult (agent, scout, photographer, coach, sponsor, unverified club, adult player) writes there, even if the minor opened it; a minor can't open a direct conversation with them. Consent withdrawn or club unverified: writing stops, old messages stay readable. |
 
 ## Asked to the client, waiting for his answer (rules for agents meanwhile)
 

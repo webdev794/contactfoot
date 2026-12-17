@@ -17,13 +17,16 @@ class ConversationParticipant extends Model
 
     public const GUARDIAN = 'guardian';
 
+    /** A conversation seen this recently is open on screen (the inbox reloads it every 30 s): no bell (B51). */
+    public const ON_SCREEN_SECONDS = 45;
+
     protected $fillable = ['user_id', 'role', 'last_read_message_id', 'blocked_at'];
 
     protected $attributes = ['role' => self::PERSON];
 
     protected function casts(): array
     {
-        return ['blocked_at' => 'datetime', 'last_read_message_id' => 'integer'];
+        return ['blocked_at' => 'datetime', 'seen_at' => 'datetime', 'last_read_message_id' => 'integer'];
     }
 
     public function conversation(): BelongsTo
@@ -34,6 +37,11 @@ class ConversationParticipant extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function isOnScreen(): bool
+    {
+        return $this->seen_at !== null && $this->seen_at->gt(now()->subSeconds(self::ON_SCREEN_SECONDS));
     }
 
     public function canWrite(): bool

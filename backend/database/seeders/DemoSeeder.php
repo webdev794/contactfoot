@@ -8,6 +8,7 @@ use App\Models\Club;
 use App\Models\ClubDocument;
 use App\Models\CoachProfile;
 use App\Models\Conversation;
+use App\Models\ConversationParticipant;
 use App\Models\Guardian;
 use App\Models\Media;
 use App\Models\Offer;
@@ -17,6 +18,7 @@ use App\Models\Scholarship;
 use App\Models\User;
 use App\Models\VirtualTrial;
 use App\Models\VirtualTrialSubmission;
+use App\Notifications\NewMessage;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -313,11 +315,14 @@ class DemoSeeder extends Seeder
      * Demo conversations (myspace_messages.png), written through the same rules as the site: an agent and a
      * photographer talk with test@example.com; FC Rivière-Nord (club@example.com) writes to test@, to Awa Diallo
      * about her application, to Ousmane Camara about his virtual trial, and to Kofi (ward@example.com, 15), whose
-     * guardian@example.com gets a read-only copy. Skipped when any conversation exists.
+     * guardian@example.com gets a read-only copy. Skipped when any conversation exists (then only the bells of
+     * conversations already read are marked read: older seeds left club@'s bell for Awa's reply, B51).
      */
     private function conversations(): void
     {
         if (Conversation::exists()) {
+            $this->readBellsOfReadConversations();
+
             return;
         }
         $u = fn (string $email) => User::where('email', $email)->first();
@@ -348,8 +353,7 @@ class DemoSeeder extends Seeder
             $c = Conversation::openDirect($yaya, $photo);
             $say($c, $yaya, "Hello, I'd like my next match filmed and a 3-minute highlights video edited for my Contactfoot profile.", 26 * 60);
             $say($c, $photo, 'Yes, quote sent: 25,000 F for the full match.', 20 * 60);
-            $c->markReadFor($yaya);
-            $yaya->unreadNotifications()->where('data', 'like', '%"conversation_id":'.$c->id.'}')->update(['read_at' => now()]);
+            $c->markReadFor($yaya); // also marks its bell read
         }
         if (! Conversation::clubBlockReason($riviere, $yaya, $clubUser)) {
             $say(Conversation::openWithClub($riviere, $yaya, $clubUser), $clubUser,
@@ -373,6 +377,18 @@ class DemoSeeder extends Seeder
             $c = Conversation::openWithClub($riviere, $ward, $clubUser);
             $say($c, $clubUser, 'Hello Kofi, our youth coach liked your skills video. We would like to talk with you and your parent about a trial.', 5 * 60);
             $say($c, $ward, 'Thank you! My mother reads our messages too.', 4 * 60);
+        }
+    }
+
+    /** Idempotent: a participant who read every message of a conversation has no unread bell for it (B51). */
+    private function readBellsOfReadConversations(): void
+    {
+        foreach (ConversationParticipant::with('user', 'conversation')->get() as $p) {
+            $max = $p->conversation?->messages()->max('id');
+            if ($p->user && $max !== null && (int) $p->last_read_message_id >= (int) $max) {
+                $p->user->unreadNotifications()->whereIn('type', [NewMessage::TYPE, NewMessage::WARD_TYPE])
+                    ->where('data->conversation_id', $p->conversation_id)->update(['read_at' => now()]);
+            }
         }
     }
 

@@ -96,9 +96,38 @@ it('rings the bell only for the first unread message of a conversation', functio
         $this->actingAs($a)->post(route('messages.send', $c), ['body' => $text]);
     }
     expect($b->notifications()->count())->toBe(1);
+
+    // B51: reading the conversation also reads its bell, and while it is open new messages don't ring.
     msgProps($this, $b, ['c' => $c->id]);
+    expect($b->unreadNotifications()->count())->toBe(0);
     $this->actingAs($a)->post(route('messages.send', $c), ['body' => 'four']);
-    expect($b->notifications()->count())->toBe(2);
+    expect($b->notifications()->count())->toBe(1);
+    $this->travel(20)->seconds();
+    msgProps($this, $b, ['c' => $c->id]); // the inbox's 30-s reload
+    $this->actingAs($a)->post(route('messages.send', $c), ['body' => 'five']);
+    expect($b->notifications()->count())->toBe(1);
+
+    // Closed (not reloaded for a while): the next message rings, even though "five" is still unread.
+    $this->travel(2)->minutes();
+    $this->actingAs($a)->post(route('messages.send', $c), ['body' => 'six']);
+    $this->actingAs($a)->post(route('messages.send', $c), ['body' => 'seven']);
+    expect($b->notifications()->count())->toBe(2)->and($b->unreadNotifications()->count())->toBe(1);
+    $this->actingAs($b)->getJson(route('messages.unread'))->assertJson(['messages' => 1, 'notifications' => 1]);
+});
+
+it('clears only the bell of the conversation that is read (B51)', function () {
+    $a = User::factory()->role('agent')->create();
+    $b = msgPlayer();
+    $one = Conversation::openDirect($a, $b);
+    $one->send($a, 'one');
+    $two = Conversation::openDirect(User::factory()->role('scout')->create(), $b);
+    $two->load('participants.user')->send($two->participants->firstWhere('user_id', '!=', $b->id)->user, 'two');
+    expect($b->unreadNotifications()->count())->toBe(2);
+
+    $props = msgProps($this, $b, ['c' => $one->id]);
+    expect($b->unreadNotifications()->count())->toBe(1)
+        ->and($b->unreadNotifications()->first()->data['conversation_id'])->toBe($two->id)
+        ->and($props['notifications']['unread'])->toBe(1);
 });
 
 it('hides other people\'s conversations', function () {
@@ -150,6 +179,7 @@ it('tells the guardian whom the child wrote to (B49)', function () {
     [, $staff] = msgClub();
     $this->actingAs($staff)->post(route('messages.contact', $minor), ['body' => 'Hello']);
     msgProps($this, $guardian); // reads the club's message
+    $this->travel(1)->minutes(); // and closes it (an open conversation rings no bell, B51)
     $this->actingAs($minor)->post(route('messages.send', Conversation::first()), ['body' => 'Thank you'])->assertSessionHasNoErrors();
     expect($guardian->notifications()->count())->toBe(2)
         ->and($guardian->notifications()->get()->pluck('data.params')->all())->toContain(['name' => $minor->name, 'ward' => 'FC Test']);
@@ -162,16 +192,77 @@ it('refuses under-18s without a guardian and players without a date of birth', f
     $noDob = User::factory()->create();
     $this->actingAs($staff)->post(route('messages.contact', $noDob))->assertSessionHasErrors(['message' => 'messages.errors.no_birth_date']);
 
-    // Writing first themselves.
+    // Writing first themselves: to a verified club, and only to one (B50).
+    $this->actingAs($lonelyMinor)->post(route('messages.contact', $staff))->assertSessionHasErrors(['message' => 'messages.errors.own_guardian_required']);
+    $this->actingAs($noDob)->post(route('messages.contact', $staff))->assertSessionHasErrors(['message' => 'messages.errors.date_of_birth_required']);
     $coach = User::factory()->coach()->create();
-    $this->actingAs($lonelyMinor)->post(route('messages.contact', $coach))->assertSessionHasErrors(['message' => 'messages.errors.own_guardian_required']);
-    $this->actingAs($noDob)->post(route('messages.contact', $coach))->assertSessionHasErrors(['message' => 'messages.errors.date_of_birth_required']);
+    $this->actingAs($lonelyMinor)->post(route('messages.contact', $coach))->assertSessionHasErrors(['message' => 'messages.errors.clubs_only']);
+    $this->actingAs($noDob)->post(route('messages.contact', $coach))->assertSessionHasErrors(['message' => 'messages.errors.clubs_only']);
     [$minor] = msgMinorWithGuardian();
-    $this->actingAs($minor)->post(route('messages.contact', $coach), ['body' => 'Can you train me?'])->assertSessionHasNoErrors();
-    expect(Conversation::first()->participants()->where('role', ConversationParticipant::GUARDIAN)->count())->toBe(1);
+    $this->actingAs($minor)->post(route('messages.contact', $coach), ['body' => 'Can you train me?'])->assertSessionHasErrors(['message' => 'messages.errors.clubs_only']);
+    expect(Conversation::count())->toBe(0);
 
     $this->actingAs($coach)->post(route('messages.contact', User::factory()->admin()->create()))->assertSessionHasErrors(['message' => 'messages.errors.unavailable']);
     $this->actingAs($coach)->post(route('messages.contact', $coach))->assertSessionHasErrors(['message' => 'messages.errors.unavailable']);
+});
+
+it('keeps every adult but a verified club out of conversations with a protected player (B50)', function () {
+    [$minor, $guardian] = msgMinorWithGuardian();
+    $adults = [
+        User::factory()->role('agent')->create(), User::factory()->role('scout')->create(), User::factory()->role('photographer')->create(),
+        User::factory()->coach()->create(), User::factory()->role('sponsor')->create(), msgPlayer(25),
+    ];
+    // The minor can't open a direct conversation with any of them, nor contact an unverified club.
+    foreach ($adults as $adult) {
+        $this->actingAs($minor)->post(route('messages.contact', $adult), ['body' => 'hi'])->assertSessionHasErrors(['message' => 'messages.errors.clubs_only']);
+    }
+    [$unverified, $unverifiedStaff] = msgClub(false);
+    $this->actingAs($minor)->post(route('messages.contact', $unverifiedStaff), ['body' => 'hi'])->assertSessionHasErrors(['message' => 'messages.errors.clubs_only']);
+    expect(Conversation::count())->toBe(0);
+
+    // Conversations opened under the old rules stay readable, but nobody writes in them any more.
+    $direct = Conversation::openDirect($minor, $adults[0]);
+    $withUnverified = Conversation::openWithClub($unverified, $minor, $minor);
+    foreach ([$direct, $withUnverified] as $c) {
+        $this->actingAs($minor)->post(route('messages.send', $c), ['body' => 'hi'])->assertSessionHasErrors(['message' => 'messages.errors.clubs_only']);
+    }
+    $this->actingAs($adults[0])->post(route('messages.send', $direct), ['body' => 'hi'])->assertSessionHasErrors(['message' => 'messages.errors.protected']);
+    $this->actingAs($unverifiedStaff)->post(route('messages.send', $withUnverified), ['body' => 'hi'])->assertSessionHasErrors(['message' => 'messages.errors.protected']);
+    expect(Message::count())->toBe(0)
+        ->and(msgProps($this, $adults[0])['thread']['block'])->toBe('protected')
+        ->and(msgProps($this, $minor, ['c' => $direct->id])['thread']['block'])->toBe('clubs_only');
+
+    // A player without a date of birth is protected too, until an adult date of birth is added.
+    $noDob = User::factory()->create(['name' => 'No Dob']);
+    $old = Conversation::openDirect($adults[0], $noDob);
+    $this->actingAs($noDob)->post(route('messages.contact', $adults[1]))->assertSessionHasErrors(['message' => 'messages.errors.clubs_only']);
+    $this->actingAs($adults[0])->post(route('messages.send', $old), ['body' => 'hi'])->assertSessionHasErrors(['message' => 'messages.errors.protected']);
+    PlayerProfile::factory()->aged(20)->create(['user_id' => $noDob->id]);
+    $this->actingAs($adults[0])->post(route('messages.send', $old), ['body' => 'hi'])->assertSessionHasNoErrors();
+});
+
+it('stops writing with a minor when the guardian\'s consent is withdrawn or the club loses verification (B50)', function () {
+    [$minor, $guardian] = msgMinorWithGuardian();
+    [$club, $staff] = msgClub();
+    $this->actingAs($minor)->post(route('messages.contact', $staff), ['body' => 'Hello club'])->assertSessionHasNoErrors();
+    $c = Conversation::first();
+    expect($c->club_id)->toBe($club->id);
+    $this->actingAs($staff)->post(route('messages.send', $c), ['body' => 'Hello Kofi'])->assertSessionHasNoErrors();
+
+    Guardian::where('minor_user_id', $minor->id)->update(['consent_at' => null]);
+    $this->actingAs($staff)->post(route('messages.send', $c), ['body' => 'Still there?'])->assertSessionHasErrors(['message' => 'messages.errors.guardian_required']);
+    $this->actingAs($minor)->post(route('messages.send', $c), ['body' => 'Yes'])->assertSessionHasErrors(['message' => 'messages.errors.own_guardian_required']);
+    // What was written stays readable, for the former guardian too.
+    expect(msgProps($this, $minor)['thread']['messages'])->toHaveCount(2)
+        ->and(msgProps($this, $guardian)['thread']['messages'])->toHaveCount(2);
+
+    Guardian::where('minor_user_id', $minor->id)->update(['consent_at' => now()]);
+    $this->actingAs($staff)->post(route('messages.send', $c), ['body' => 'Welcome back'])->assertSessionHasNoErrors();
+
+    $club->forceFill(['verification_status' => 'pending'])->save();
+    $this->actingAs($staff)->post(route('messages.send', $c), ['body' => 'hi'])->assertSessionHasErrors(['message' => 'messages.errors.protected']);
+    $this->actingAs($minor)->post(route('messages.send', $c), ['body' => 'hi'])->assertSessionHasErrors(['message' => 'messages.errors.clubs_only']);
+    expect(Message::count())->toBe(3);
 });
 
 it('opens one conversation per application, from either side', function () {
@@ -250,6 +341,30 @@ it('exports the user\'s conversations with their messages', function () {
         ->and($json['conversations'][0]['messages'][0])->toMatchArray(['from' => 'Agent A', 'body' => 'Hello there']);
 });
 
+it('exports the club side as the club, like the inbox (B52)', function () {
+    [$minor, $guardian] = msgMinorWithGuardian();
+    [$club, $staff] = msgClub();
+    $colleague = User::factory()->club()->create(['name' => 'Second Staff']);
+    $club->members()->attach($colleague->id, ['member_role' => 'member']);
+    $this->actingAs($staff)->post(route('messages.contact', $minor), ['body' => 'Hello']);
+    $c = Conversation::first();
+    $c->load('participants.user', 'club')->send($minor, 'Thanks');
+    $c->load('participants.user', 'club')->send($colleague, 'See you');
+
+    foreach ([$minor, $guardian] as $viewer) {
+        $export = $this->actingAs($viewer)->get(route('account.export'))->json('conversations.0');
+        $names = collect($export['participants'])->pluck('name')->all();
+        expect($names)->toContain('FC Test')->not->toContain('Club Staff')->not->toContain('Second Staff')
+            ->and(collect($export['participants'])->where('role', 'club'))->toHaveCount(1)
+            ->and(collect($export['messages'])->pluck('from')->all())->toBe(
+                $viewer->is($minor) ? ['FC Test', 'me', 'FC Test'] : ['FC Test', $minor->name, 'FC Test']);
+    }
+    // Club staff keep their own data complete: their colleagues' names, as in their inbox.
+    $export = $this->actingAs($staff)->get(route('account.export'))->json('conversations.0');
+    expect(collect($export['participants'])->pluck('name')->all())->toContain('Second Staff', $minor->name)
+        ->and(collect($export['messages'])->pluck('from')->all())->toBe(['me', $minor->name, 'Second Staff']);
+});
+
 it('feeds the Home counter, the Home step and the shared unread numbers', function () {
     $a = User::factory()->role('agent')->create();
     $b = msgPlayer();
@@ -288,4 +403,14 @@ it('seeds the demo conversations once', function () {
     $kofi = collect(msgProps($this, $guardian)['conversations'])->firstWhere('ward', 'Kofi Mensah');
     expect($kofi['title'])->toBe('FC Rivière-Nord');
     expect(Conversation::unreadCountFor(User::where('email', 'test@example.com')->first()))->toBe(2);
+
+    // B51: club@ read Awa's reply, so no unread bell for it; an older seed's bell is cleared by the next db:seed.
+    $club = User::where('email', 'club@example.com')->first();
+    $awa = Conversation::whereNotNull('context_type')->where('context_type', (new Application)->getMorphClass())->first();
+    $bell = fn () => $club->unreadNotifications()->where('data->conversation_id', $awa->id)->count();
+    expect($bell())->toBe(0);
+    $club->notifications()->where('data->conversation_id', $awa->id)->update(['read_at' => null]);
+    expect($bell())->toBeGreaterThan(0);
+    $this->seed(DemoSeeder::class);
+    expect($bell())->toBe(0)->and(Conversation::count())->toBe($count);
 });

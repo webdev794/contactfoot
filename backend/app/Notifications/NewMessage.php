@@ -13,6 +13,10 @@ use Illuminate\Notifications\Notification;
  */
 class NewMessage extends Notification
 {
+    public const TYPE = 'notifications.new_message';
+
+    public const WARD_TYPE = 'notifications.ward_message';
+
     public function __construct(public Conversation $conversation, public string $from, public ?string $ward = null) {}
 
     /** @return list<string> */
@@ -23,7 +27,7 @@ class NewMessage extends Notification
 
     public function databaseType(object $notifiable): string
     {
-        return $this->ward !== null ? 'notifications.ward_message' : 'notifications.new_message';
+        return $this->ward !== null ? self::WARD_TYPE : self::TYPE;
     }
 
     /** @return array<string, mixed> */

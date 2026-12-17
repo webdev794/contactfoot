@@ -15,11 +15,15 @@ use Illuminate\Support\Facades\DB;
  * and a club (every member of the club takes part; the person sees the club's name). It may be about an
  * application or a virtual trial submission (context).
  *
- * Safety rules (notes/requirements.md, "Players under 18"):
- * - Nobody but a verified club/academy writes first to a protected person (under 18, or a player without a date
- *   of birth), and only when the minor has a consented guardian.
- * - A minor writes first only with a consented guardian. Consented guardians of an under-18 person get a
- *   read-only copy of the conversation (participant role "guardian"), can block and report it.
+ * Safety rules (notes/requirements.md, "Players under 18"; owner's rule for B50, 2026-12-17):
+ * - A protected person (under 18, or a player without a date of birth) talks only with verified clubs/academies.
+ *   No other adult (agent, scout, photographer, coach, sponsor, unverified club, adult player) ever writes in a
+ *   conversation with them, even one the minor opened; the minor can't open one with such adults either.
+ * - The verified club writes only while the person has a date of birth and a consented guardian; the minor
+ *   writes only with a consented guardian. If consent is withdrawn or the club loses its verification, writing
+ *   stops (checked on every message); what was written stays readable.
+ * - Consented guardians of an under-18 person get a read-only copy of the conversation (participant role
+ *   "guardian"), can block and report it.
  * - Any participant can block the conversation (nobody writes until they unblock) or report it (Report model,
  *   admin queue).
  * Open conversations only through openWithClub()/openDirect() and write only through send().
@@ -73,7 +77,7 @@ class Conversation extends Model
      * Why $by may not open a conversation between $club and $person, null when allowed. $by is either the
      * person (writing to the club) or a member of the club (writing to the person).
      * Codes (messages.errors.*): suspended, unavailable, protected, no_birth_date, guardian_required,
-     * date_of_birth_required, own_guardian_required.
+     * date_of_birth_required, own_guardian_required, clubs_only.
      */
     public static function clubBlockReason(Club $club, User $person, User $by): ?string
     {
@@ -84,7 +88,9 @@ class Conversation extends Model
             return 'unavailable';
         }
         if ($by->is($person)) {
-            return self::ownBlockReason($person);
+            // A protected person writes only to verified clubs/academies.
+            return self::ownBlockReason($person)
+                ?? (self::isProtected($person) && ! $club->isVerified() ? 'clubs_only' : null);
         }
         if (! $by->isMemberOf($club)) {
             return 'unavailable';
@@ -103,10 +109,11 @@ class Conversation extends Model
             return 'unavailable';
         }
 
-        return self::protectedBlockReason($to, false) ?? self::ownBlockReason($from);
+        // Nobody talks person to person with a protected user, whoever opens it (B50).
+        return self::protectedBlockReason($to, false) ?? (self::isProtected($from) ? 'clubs_only' : null);
     }
 
-    /** Writing first to a protected person: only a verified club/academy, with a consented guardian copied. */
+    /** Writing to a protected person: only a verified club/academy, with a consented guardian copied. */
     private static function protectedBlockReason(User $to, bool $byVerifiedClub): ?string
     {
         if (! self::isProtected($to)) {
@@ -122,7 +129,7 @@ class Conversation extends Model
         return $to->hasLinkedGuardian() ? null : 'guardian_required';
     }
 
-    /** A protected user writing first: needs a date of birth, and a consented guardian when under 18. */
+    /** A protected user writing (to a verified club): needs a date of birth, and a consented guardian when under 18. */
     private static function ownBlockReason(User $from): ?string
     {
         if (! self::isProtected($from)) {
@@ -233,7 +240,10 @@ class Conversation extends Model
 
     /**
      * Why $by may not write here now, null when allowed. Codes (messages.errors.*): unavailable, read_only,
-     * suspended, blocked, closed (the other side left), protected (the club lost its verification).
+     * suspended, blocked, closed (the other side left), and for conversations with a protected person:
+     * protected (not a verified club: an adult in a direct conversation, or the club lost its verification),
+     * clubs_only (the protected person, same cases), no_birth_date / guardian_required (club side) and
+     * date_of_birth_required / own_guardian_required (the person), e.g. after the guardian's consent is withdrawn.
      */
     public function sendBlockReason(User $by): ?string
     {
@@ -251,20 +261,16 @@ class Conversation extends Model
             return 'blocked';
         }
         $writers = $this->participants->filter(fn (ConversationParticipant $p) => $p->canWrite());
+        if ($me->role === ConversationParticipant::CLUB && (! $this->club || ! $by->isMemberOf($this->club))) {
+            return 'unavailable';
+        }
+        $protected = $writers->first(fn (ConversationParticipant $p) => $p->role === ConversationParticipant::PERSON
+            && $p->user && self::isProtected($p->user))?->user;
+        if ($protected && ($reason = $this->protectedSendReason($me, $by, $protected))) {
+            return $reason;
+        }
         if ($me->role === ConversationParticipant::CLUB) {
-            if (! $this->club || ! $by->isMemberOf($this->club)) {
-                return 'unavailable';
-            }
-            $persons = $writers->where('role', ConversationParticipant::PERSON);
-            if ($persons->isEmpty()) {
-                return 'closed';
-            }
-            // A club that lost its verification no longer writes to under-18s.
-            if (! $this->club->isVerified() && $persons->contains(fn ($p) => $p->user && self::isProtected($p->user))) {
-                return 'protected';
-            }
-
-            return null;
+            return $writers->where('role', ConversationParticipant::PERSON)->isEmpty() ? 'closed' : null;
         }
         // The other side: another person, or a club that still has members.
         $others = $writers->filter(fn (ConversationParticipant $p) => $p->user_id !== $by->id
@@ -273,7 +279,22 @@ class Conversation extends Model
         return $others->isEmpty() ? 'closed' : null;
     }
 
-    /** Stores a message (check sendBlockReason() first) and rings the bell of those who had nothing unread here. */
+    /** B50: with a protected person, only a verified club and that person write, checked again on every message. */
+    private function protectedSendReason(ConversationParticipant $me, User $by, User $person): ?string
+    {
+        if (! $this->club || ! $this->club->isVerified()) {
+            return self::isProtected($by) ? 'clubs_only' : 'protected';
+        }
+
+        return $me->role === ConversationParticipant::CLUB
+            ? self::protectedBlockReason($person, true)
+            : self::ownBlockReason($by);
+    }
+
+    /**
+     * Stores a message (check sendBlockReason() first) and rings the bell of those who had nothing unread here
+     * and don't have the conversation open on screen (B51: the inbox's next reload marks it read).
+     */
     public function send(User $by, string $body): Message
     {
         $message = DB::transaction(function () use ($by, $body) {
@@ -295,12 +316,19 @@ class Conversation extends Model
 
                 continue;
             }
-            // Only the first unread message of a conversation rings the bell (no flood while chatting).
-            $hadUnread = $this->messages()->where('id', '<', $message->id)
+            // Open on screen: no bell, the inbox's next reload shows and reads it (B51).
+            if (! $p->user || $p->isOnScreen()) {
+                continue;
+            }
+            // Only the first unread message of a conversation rings the bell (no flood while chatting); also when
+            // the earlier unread ones rang none (they came while it was open, then it was closed).
+            $alreadyRang = $this->messages()->where('id', '<', $message->id)
                 ->where('id', '>', (int) $p->last_read_message_id)
                 ->where(fn ($q) => $q->whereNull('user_id')->orWhere('user_id', '!=', $p->user_id))
-                ->exists();
-            if (! $hadUnread && $p->user) {
+                ->exists()
+                && $p->user->unreadNotifications()->whereIn('type', [NewMessage::TYPE, NewMessage::WARD_TYPE])
+                    ->where('data->conversation_id', $this->id)->exists();
+            if (! $alreadyRang) {
                 if ($p->role === ConversationParticipant::GUARDIAN && $minor?->user_id === $by->id) {
                     // The child wrote: "Kofi wrote to FC Rivière-Nord" (not "Kofi wrote to Kofi").
                     $to = $this->club?->name ?? $participants->first(fn ($o) => $o->role === ConversationParticipant::PERSON && $o->user_id !== $by->id)?->user?->name;
@@ -316,12 +344,21 @@ class Conversation extends Model
         return $message;
     }
 
-    public function markReadFor(User $user): void
+    /**
+     * $user read the conversation: its messages and its bell notifications (B51) are read. $onScreen: shown in the
+     * inbox now, so messages arriving in the next seconds don't ring the bell.
+     */
+    public function markReadFor(User $user, bool $onScreen = false): void
     {
         $max = $this->messages()->max('id');
-        if ($max !== null) {
-            $this->participants()->where('user_id', $user->id)->update(['last_read_message_id' => $max]);
+        $values = array_filter(['last_read_message_id' => $max, 'seen_at' => $onScreen ? now() : null], fn ($v) => $v !== null);
+        if ($values !== []) {
+            $this->participants()->where('user_id', $user->id)->update($values);
         }
+        $user->unreadNotifications()
+            ->whereIn('type', [NewMessage::TYPE, NewMessage::WARD_TYPE])
+            ->where('data->conversation_id', $this->id)
+            ->update(['read_at' => now()]);
     }
 
     // ---- Unread ------------------------------------------------------------

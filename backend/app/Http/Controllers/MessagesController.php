@@ -64,7 +64,8 @@ class MessagesController extends Controller
 
         $selected = $rows->firstWhere('conversation_id', (int) $request->query('c')) ?? $rows->first();
         if ($selected) {
-            $selected->conversation->markReadFor($user);
+            // Read on screen: its messages and bell notifications are read, and new ones don't ring (B51).
+            $selected->conversation->markReadFor($user, true);
             $unread[$selected->conversation_id] = 0;
         }
 

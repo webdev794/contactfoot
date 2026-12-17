@@ -50,27 +50,6 @@ Add bugs to **Open bugs**. When fixed, move them to **Fixed bugs** with the comm
 
 ## Open bugs
 
-### B50. An adult can keep writing to an under-18 in a direct conversation the minor opened, also after the guardian's consent is withdrawn
-- Found: 2026-12-16 by Claude tester agent · Task: My space › Messages (4276363) · Where: backend (`Conversation::sendBlockReason`)
-- Steps: 1. ward@ (15, consented guardian) opens a direct conversation with agent@ (`POST messages/contact/{agent}`), even with no message. 2. agent@ writes in it. 3. The guardian's consent is withdrawn (`guardians.consent_at` = null). 4. agent@ writes again.
-- Expected: needs a decision, e.g. an adult who is not a verified club answers only after the minor wrote, and nobody writes to a minor whose guardian link is no longer consented (as when opening: `guardian_required`).
-- Actual: 2 and 4 are accepted. After opening, `sendBlockReason()` only checks a club's verification; for person-to-person conversations (agent, scout, photographer, coach) nothing about the minor is checked again, and the former guardian keeps the copy. A verified club's conversation with a minor also stays open after consent is withdrawn. Opening with no message lets the adult write the first message. Opening itself is refused correctly (`own_guardian_required` once consent is gone). Access rules, so not fixed by the tester.
-- Severity: minor
-
-### B51. Reading a conversation does not clear its bell; a conversation read live rings the bell again
-- Found: 2026-12-16 by Claude tester agent · Task: My space › Messages (4276363) · Where: web / backend (`MessagesController::show`, `Conversation::send`)
-- Steps: 1. club@ writes to test@ → bell 1 "New message from FC Rivière-Nord". 2. test@ opens My space › Messages from the menu and reads it. 3. test@ keeps the conversation open; club@ writes again a minute later.
-- Expected: reading the conversation also marks its "new message" bell read, and a conversation open on screen does not ring the bell.
-- Actual: after 2 the bell still shows 1 until the bell is opened; in 3 the 30-s page reload marks the conversation read, so the next message is again a "first unread" and rings the bell (2 after two messages read live). Demo seed: club@ has an unread bell for Awa's reply in a conversation marked read. Fix idea: when `show()` marks a conversation read, mark the user's unread NewMessage notifications with that `conversation_id` read too. Not fixed by the tester (how notifications behave; decision).
-- Severity: minor
-
-### B52. Account export shows club staff names that the inbox hides
-- Found: 2026-12-16 by Claude tester agent · Task: My space › Messages (4276363) · Where: backend (`AccountController::export`)
-- Steps: guardian@ (or test@) uses Copy my data.
-- Expected: like the inbox: the club side is shown as the club ("FC Rivière-Nord").
-- Actual: `conversations[].participants[].name` and `messages[].from` give the staff member's own account name ("Rivière-Nord recruitment"). Not secret, but the inbox deliberately shows only the club's name to the other side; needs a decision.
-- Severity: cosmetic
-
 ### B21. An update tar is made even when nothing for the site changed
 - Found: 2026-12-15 by Claude tester agent · Task: Update tars (`deploy/make-release.ps1`, b0d0aab) · Where: deploy script
 - Steps: 1. Make a release. 2. Commit a change only in `notes/` (or README, mobile/...). 3. `.\deploy\make-release.ps1`.
@@ -101,6 +80,30 @@ Add bugs to **Open bugs**. When fixed, move them to **Fixed bugs** with the comm
 - Severity: cosmetic
 
 ## Fixed bugs
+
+### B50. An adult can keep writing to an under-18 in a direct conversation the minor opened, also after the guardian's consent is withdrawn
+- Found: 2026-12-16 by Claude tester agent · Task: My space › Messages (4276363) · Where: backend (`Conversation::sendBlockReason`)
+- Steps: 1. ward@ (15, consented guardian) opens a direct conversation with agent@ (`POST messages/contact/{agent}`), even with no message. 2. agent@ writes in it. 3. The guardian's consent is withdrawn (`guardians.consent_at` = null). 4. agent@ writes again.
+- Expected: needs a decision, e.g. an adult who is not a verified club answers only after the minor wrote, and nobody writes to a minor whose guardian link is no longer consented (as when opening: `guardian_required`).
+- Actual: 2 and 4 are accepted. After opening, `sendBlockReason()` only checks a club's verification; for person-to-person conversations (agent, scout, photographer, coach) nothing about the minor is checked again, and the former guardian keeps the copy. A verified club's conversation with a minor also stays open after consent is withdrawn. Opening with no message lets the adult write the first message. Opening itself is refused correctly (`own_guardian_required` once consent is gone). Access rules, so not fixed by the tester.
+- Severity: minor
+- **Fixed by agent O (2026-12-17), owner's rule:** only verified clubs/academies ever write in a conversation with an under-18 or a no-DOB player, and only while the player has a date of birth and a consented guardian (`Conversation::sendBlockReason`, checked on every message). Any other adult (agent, scout, photographer, coach, sponsor, unverified club, adult player) gets `protected`, also in conversations the minor opened; the minor gets the new `clubs_only` ("you can write only to verified clubs and academies", 8 languages) when opening a direct conversation or writing to an unverified club, and in old conversations of that kind. Consent withdrawn: club `guardian_required`, minor `own_guardian_required`; club loses verification: club `protected`, minor `clubs_only`. Old messages stay readable (former guardian too). `protected` text now says "can write to them" (not "first"). Demo conversations unchanged (all still writable). Tests in `MessagesTest`.
+
+### B51. Reading a conversation does not clear its bell; a conversation read live rings the bell again
+- Found: 2026-12-16 by Claude tester agent · Task: My space › Messages (4276363) · Where: web / backend (`MessagesController::show`, `Conversation::send`)
+- Steps: 1. club@ writes to test@ → bell 1 "New message from FC Rivière-Nord". 2. test@ opens My space › Messages from the menu and reads it. 3. test@ keeps the conversation open; club@ writes again a minute later.
+- Expected: reading the conversation also marks its "new message" bell read, and a conversation open on screen does not ring the bell.
+- Actual: after 2 the bell still shows 1 until the bell is opened; in 3 the 30-s page reload marks the conversation read, so the next message is again a "first unread" and rings the bell (2 after two messages read live). Demo seed: club@ has an unread bell for Awa's reply in a conversation marked read. Fix idea: when `show()` marks a conversation read, mark the user's unread NewMessage notifications with that `conversation_id` read too. Not fixed by the tester (how notifications behave; decision).
+- Severity: minor
+- **Fixed by agent O (2026-12-17):** reading a conversation (`MessagesController::show` → `markReadFor`) also marks its new-message bell notifications read; the inbox's 30-s reload refreshes the bell number. New column `conversation_participants.seen_at` (migration `2026_12_17_100001`, run migrate): a conversation shown in the inbox in the last 45 s is "on screen" and new messages there ring no bell (read at the next reload). A message rings when there is no unread bell for that conversation yet, so a message that arrived while it was open and was never read still lets the next one ring. Seed: club@'s bell for Awa's reply is read (a later `db:seed` clears it on old data). Tests in `MessagesTest`.
+
+### B52. Account export shows club staff names that the inbox hides
+- Found: 2026-12-16 by Claude tester agent · Task: My space › Messages (4276363) · Where: backend (`AccountController::export`)
+- Steps: guardian@ (or test@) uses Copy my data.
+- Expected: like the inbox: the club side is shown as the club ("FC Rivière-Nord").
+- Actual: `conversations[].participants[].name` and `messages[].from` give the staff member's own account name ("Rivière-Nord recruitment"). Not secret, but the inbox deliberately shows only the club's name to the other side; needs a decision.
+- Severity: cosmetic
+- **Fixed by agent O (2026-12-17):** `AccountController::export`: for a person or guardian, the club side is one participant with the club's name and club messages are "from" the club; club staff still get their colleagues' names (as in their inbox). Test in `MessagesTest`.
 
 ### B48. Dates and seasons in a message got the "Contact details or a link" warning
 - Found: 2026-12-16 by Claude tester agent · Task: My space › Messages (4276363) · Where: web (all languages)
