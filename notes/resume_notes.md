@@ -7,6 +7,23 @@ How to resume: open the project and tell Claude "read notes/resume_notes.md and 
 
 ---
 
+## 2026-12-17 (Thu) — session limit 97%; START HERE
+
+**State:** a tester for "Coaches" + B65 (commit ac94706) was running when the session limit hit. First check `git status` / `git log -3`: if the tester did not commit its run in `notes/test.md`, re-run the Coaches tester (brief: test /coaches rules, Message popup, Report → Protect "Fake profile", My passport coach fields, B65 notes in 8 languages, /agents still fine, seeds, /ContactFoot subfolder; next bug B66). `php artisan test` = 385 at ac94706. Nothing pushed today yet: push after the tester.
+
+**Owner's local DB:** migrated + seeded up to `2026_12_17_400001` (backups in the scratchpad `database.before-*-1217*.sqlite`).
+**Test server:** has the 2026-12-16 tar. Next tar needs 4 migrations (`2026_12_17_100001`–`400001`) → `/_deploy` with "Also add the demo data" ticked (also refreshes demo dates, B57).
+
+**Done today (tested):** B50–B53 (Messages minors' safety, bell, export) · "My posted offers" (club post/manage offers, applicants, status bells) · demo dates refresh (B57–B59) · "Contactfoot Protect" · "Licensed agents" (+B62–B64) · "Coaches" (built; test running).
+
+**Owner rules added today (CLAUDE.md + memory):** page names in quotes in `tasks_done_today.md`; per day only the logins needed; list of temporary "not yet" wording kept in `work_done.md` ("Temporary wording and placeholders to return to") — add each new one there.
+
+**Client (2026-12-17):** asked about AI collecting job posts; chose LinkedIn. Answer given: LinkedIn forbids automatic collection → admin pastes LinkedIn links, offer form filled (AI once the account exists); automatic AI scout for other sites with on/off switch in Administration. Noted in `requirements.md` section 6.3 and `work_done.md`.
+
+**Next, in series (tester after each):** Network › "For clubs" → "Photographers" → "Community" → "Sponsors" → Football (3) → Data (5) → "Plans" → "Administration" (incl. licence checks, reports queue, external offers / LinkedIn paste, AI scout switch); then the phone app. ~2–3 working days for the remaining 15 pages.
+
+---
+
 ## 2026-12-16 (Wed, end) — paused by owner; START HERE
 
 **State:** no agents running. All committed and pushed. `php artisan test` = 334 passed. Test server is up to date: tar `contactfoot-2026-12-16_185036-update.tar.gz` uploaded, `/_deploy` ran the 4 migrations and the demo seed (trials, scholarships, conversations). Owner's local DB is migrated and seeded too (backups in the scratchpad).
