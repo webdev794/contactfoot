@@ -69,7 +69,7 @@
     {
         "id": "coaches",
         "path": "/coaches",
-        "built": false
+        "built": true
     },
     {
         "id": "clubs",

@@ -1,0 +1,55 @@
+import { useT } from '@/lib/i18n';
+import * as Dialog from '@radix-ui/react-dialog';
+import { CircleCheck, Info } from 'lucide-react';
+import { ReactNode } from 'react';
+
+/** Shared by the Network directories (Licensed agents, Coaches). */
+export const panel = 'rounded-[14px] border border-line bg-surface p-[18px]';
+export const linkBtn = 'text-pitch-2 dark:text-sun text-sm font-semibold underline underline-offset-2';
+export const fieldLabel = 'flex flex-col gap-1 text-sm font-semibold';
+
+/** Lower case without accents, for the search boxes. */
+export const fold = (s: string) =>
+    s
+        .normalize('NFD')
+        .replace(/\p{M}/gu, '')
+        .toLowerCase();
+
+/**
+ * Licences are declared by the person: "declared, not checked" unless a Contactfoot admin checked it (never
+ * "verified"). Same wording for agents and coaches.
+ */
+export function LicenceBadge({ checked }: { checked: boolean }) {
+    const t = useT();
+    return checked ? (
+        <span className="text-pitch-2 dark:text-sun inline-flex items-center gap-1.5 text-[13px] font-bold">
+            <CircleCheck className="size-4" aria-hidden />
+            {t('agents.card.checked')}
+        </span>
+    ) : (
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#fff4d0] px-2.5 py-0.5 text-[13px] font-semibold text-[#5a4300]">
+            <Info className="size-4" aria-hidden />
+            {t('agents.card.declared')}
+        </span>
+    );
+}
+
+/** Popup frame of the directories (Contact / Message, own profile). */
+export function DirectoryDialog({ open, onClose, title, children }: { open: boolean; onClose: () => void; title: string; children: ReactNode }) {
+    return (
+        <Dialog.Root open={open} onOpenChange={(o) => !o && onClose()}>
+            <Dialog.Portal>
+                <Dialog.Overlay className="fixed inset-0 z-50 bg-[rgba(5,20,12,.6)]" />
+                <Dialog.Content
+                    aria-describedby={undefined}
+                    className="bg-surface text-ink fixed top-1/2 left-1/2 z-50 max-h-[92vh] w-[min(520px,94vw)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-2xl p-[22px] shadow-xl"
+                >
+                    <Dialog.Title className="font-display text-[28px] leading-tight font-extrabold break-words" dir="auto">
+                        {title}
+                    </Dialog.Title>
+                    {children}
+                </Dialog.Content>
+            </Dialog.Portal>
+        </Dialog.Root>
+    );
+}

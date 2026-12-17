@@ -386,14 +386,14 @@
     },
     "agents.edit.licence_hint": {
         "manual": {
-            "fr": "Contactfoot ne vérifie pas encore les licences : les joueurs voient la vôtre comme déclarée, non vérifiée.",
-            "en": "Contactfoot does not check licences yet: players see yours as declared, not checked.",
-            "es": "Contactfoot aún no verifica las licencias: los jugadores ven la tuya como declarada, no verificada.",
-            "pt": "O Contactfoot ainda não verifica as licenças: os jogadores veem a sua como declarada, não verificada.",
-            "de": "Contactfoot prüft Lizenzen noch nicht: Spieler sehen Ihre als angegeben, nicht geprüft.",
-            "ru": "Contactfoot пока не проверяет лицензии: игроки видят вашу как указанную, но не проверенную.",
-            "zh": "Contactfoot 目前尚不核实执照：球员会看到您的执照为“自行填写，未经核实”。",
-            "ar": "لا تتحقق Contactfoot من التراخيص بعد: يرى اللاعبون ترخيصك كمُصرَّح به وغير مُتحقَّق منه."
+            "fr": "Les joueurs voient votre licence comme « déclarée, non vérifiée » tant que Contactfoot ne l'a pas vérifiée. La modifier annule une vérification.",
+            "en": "Players see your licence as \"declared, not checked\" until Contactfoot has checked it. Changing it removes a check.",
+            "es": "Los jugadores ven tu licencia como «declarada, no verificada» hasta que Contactfoot la compruebe. Cambiarla anula una comprobación.",
+            "pt": "Os jogadores veem a sua licença como «declarada, não verificada» até o Contactfoot a verificar. Alterá-la anula uma verificação.",
+            "de": "Spieler sehen Ihre Lizenz als „angegeben, nicht geprüft“, bis Contactfoot sie geprüft hat. Eine Änderung hebt eine Prüfung auf.",
+            "ru": "Игроки видят вашу лицензию как «указана, не проверена», пока Contactfoot её не проверит. Изменение лицензии отменяет проверку.",
+            "zh": "在 Contactfoot 核实之前，球员看到您的执照为“自行填写，未经核实”。修改执照会取消已有的核实。",
+            "ar": "يرى اللاعبون ترخيصك «مُصرَّحًا به وغير مُتحقَّق منه» إلى أن تتحقق منه Contactfoot. تغييره يلغي أي تحقق سابق."
         }
     },
     "agents.edit.country": {

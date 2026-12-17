@@ -46,6 +46,7 @@ Add bugs to **Open bugs**. When fixed, move them to **Fixed bugs** with the comm
 | My posted offers (club offers, `closed` status, application decisions) | Opportunities board (only open offers, description/city on cards), Home club counters/offers/steps, apply flow and My applications tracker, bell to player + guardian, Messages from an application, Q11 hide/reopen after club verification changes, audit log |
 | Contactfoot Protect / reports (`subject`, no target) | Report from Opportunities and Messages still stored with their target, admin Home open-reports counter and step, My reports (own only, statuses), agent name lookup (no suspended accounts, never "verified"), Messages warnings and Opportunities checker (shared `checkMessage`), account export (`reportsMade`) and erase, rate limits |
 | Licensed agents (`agent_profiles`, /agents) | Directory only shows listed profiles of non-suspended agent accounts, never "verified"; Contact → Messages rules (minors / no date of birth `clubs_only`, guests sign in, conversation reused), Protect report prefill (`?report=`), My passport link for agents, account export (`agentProfile`) and erase, demo seed (`db:seed` twice keeps one profile), Home "All services" card text, rate limit `agents` |
+| Coaches (/coaches, `coach_profiles.listed` / `availability_status`) | Directory only shows listed passports of non-suspended adult coach accounts, never "verified"; My passport coach popup (status, "show my profile", minors), completeness unchanged; Message → Messages rules (minors / no date of birth `clubs_only`, guests sign in, clubs write as the club, conversation reused), Protect prefill (`?report=&type=fake_profile`, agents still `fake_club`), demo seed (`db:seed` twice keeps the coach's choices), rate limit `coaches`, /agents (shared badge/popup component) |
 | Database migrations | `php artisan migrate:fresh` works; release tar still excludes `.sqlite` and `.env` |
 | Anything | Website build (`npm run build`), PHP tests (`php artisan test`), app type-check (`npx tsc --noEmit`) |
 
@@ -89,6 +90,8 @@ Add bugs to **Open bugs**. When fixed, move them to **Fixed bugs** with the comm
 - Actual: "Method Not Allowed" (405, `allow: HEAD`). Every other page (`/ContactFoot/messages`, `/ContactFoot/opportunities`) is fine; `php artisan route:clear` brings Home back; at the web root (`php -S`) Home works with the cache. Likely Laravel's compiled route matcher trims the trailing slash of `/ContactFoot/` before matching. Not live: `/_deploy` runs `optimize:clear`. Don't run `optimize` / `route:cache` on the test server until fixed. Not fixed by the tester (deploy/server setup).
 - Severity: info
 
+## Fixed bugs
+
 ### B65. "Contactfoot does not check agents' licences yet" stays under a card marked "Licence checked by Contactfoot"
 - Found: 2026-12-17 by Claude tester agent · Task: Network › Licensed agents (c436cc2) · Where: web (/agents)
 - Steps: 1. An admin marks an agent's licence as checked (`AgentProfile::markLicenceChecked`; no admin screen yet, so only from code today). 2. Open /agents.
@@ -96,8 +99,7 @@ Add bugs to **Open bugs**. When fixed, move them to **Fixed bugs** with the comm
 - Actual: that card shows "Licence checked by Contactfoot" (first in the list), while the note under the list (`protect.agent.not_checked`) still says "Contactfoot does not check agents' licences yet…", and the hero says "Licences are declared by the agents". Not reachable on the site until the Administration page can check licences.
 - Fix idea: when the Administration licence check is built, give /agents its own note ("Only licences marked 'checked' were checked by Contactfoot; check the others in FIFA's directory"), in 8 languages. Not fixed by the tester (new texts, wording decision).
 - Severity: cosmetic
-
-## Fixed bugs
+- **Fixed by developer T (2026-12-17, Network › Coaches task):** reworded in 8 languages so it is true whether or not some licences were checked: `protect.agent.not_checked` (used on /agents and in Protect's agent check) now says "Agents declare their own licence. Unless it is marked "Licence checked by Contactfoot", Contactfoot has not checked it: look for their name in FIFA's official directory before any contact."; the agent's own popup hint (`agents.edit.licence_hint`) no longer says "does not check licences yet". Same wording for coaches (`coaches.note`). Test: CoachesTest "has every coaches text in all 8 languages" checks that both notes quote the "checked" badge text in each language.
 
 ### B64. `/protect?report[]=x` answered 500
 - Found: 2026-12-17 by Claude tester agent · Task: Network › Licensed agents (c436cc2), "Report" → Protect prefill · Where: web (/protect)

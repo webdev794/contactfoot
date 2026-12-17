@@ -25,7 +25,7 @@ use Inertia\Response;
 class ProtectController extends Controller
 {
     /** Report types offered on the form (prototype RTYPES), from packages/shared/src/codes/report_types.json. */
-    public const REPORT_TYPES = ['asks_for_money', 'fake_club', 'inappropriate_content', 'minor_safety', 'other'];
+    public const REPORT_TYPES = ['asks_for_money', 'fake_club', 'fake_profile', 'inappropriate_content', 'minor_safety', 'other'];
 
     public const MAX_SUBJECT = 200;
 
@@ -41,14 +41,17 @@ class ProtectController extends Controller
         /** @var User|null $user */
         $user = $request->user();
 
-        // "Report" on Network › Licensed agents: protect?report=<name> fills the report form (a hand-made
-        // ?report[]= is ignored, B64).
+        // "Report" on Network › Licensed agents / Coaches: protect?report=<name>&type=<type> fills the report form (a
+        // hand-made ?report[]= is ignored, B64; an unknown type falls back to the page's default for a name).
         $report = $request->query('report');
         $prefill = is_string($report) ? mb_substr(trim($report), 0, self::MAX_SUBJECT) : '';
+        $type = $request->query('type');
+        $prefillType = is_string($type) && in_array($type, self::REPORT_TYPES, true) ? $type : null;
 
         return Inertia::render('protect/index', [
             'stats' => OfferBoard::heroStats(),
             'prefill' => $prefill === '' ? null : $prefill,
+            'prefillType' => $prefill === '' ? null : $prefillType,
             'signedIn' => $user !== null,
             'reportTypes' => self::REPORT_TYPES,
             'myReports' => $user ? $this->myReports($user) : [],

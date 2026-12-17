@@ -319,6 +319,8 @@ type CoachForm = {
     declared_licence: string;
     languages: string[];
     availability: string;
+    availability_status: string;
+    listed: boolean;
     date_of_birth: string;
     origin_country: string;
     residence_country: string;
@@ -367,6 +369,8 @@ function CoachFormBody({
         declared_licence: profile?.declared_licence ?? '',
         languages: profile?.languages ?? [],
         availability: profile?.availability ?? '',
+        availability_status: profile?.availability_status ?? '',
+        listed: profile?.listed ?? false,
         date_of_birth: profile?.date_of_birth ?? '',
         origin_country: profile?.origin_country ?? '',
         residence_country: profile?.residence_country ?? '',
@@ -451,7 +455,23 @@ function CoachFormBody({
                     </div>
                     <FieldError message={languagesError} />
                 </fieldset>
-                <label className={`${fieldLabel} sm:col-span-2`}>
+                <label className={fieldLabel}>
+                    {t('passport.edit.availability_status')}
+                    <select
+                        value={form.data.availability_status}
+                        onChange={(e) => form.setData('availability_status', e.target.value)}
+                        className={inputClass}
+                    >
+                        <option value="">{t('passport.edit.availability_status_none')}</option>
+                        {(options.coachAvailability ?? []).map((code) => (
+                            <option key={code} value={code}>
+                                {t(`coach_availability.${code}`)}
+                            </option>
+                        ))}
+                    </select>
+                    <FieldError message={errors.availability_status} />
+                </label>
+                <label className={fieldLabel}>
                     {t('passport.edit.availability')}
                     <input
                         value={form.data.availability}
@@ -514,6 +534,21 @@ function CoachFormBody({
                     />
                     <FieldError message={errors.bio} />
                 </label>
+                {/* Network › Coaches: never for under-18s (the server refuses it too). */}
+                {profile?.is_minor ? (
+                    <p className="text-mute text-[13px] sm:col-span-2">{t('coaches.mine.minor')}</p>
+                ) : (
+                    <label className="flex min-h-11 items-center gap-3 text-[15px] sm:col-span-2">
+                        <input
+                            type="checkbox"
+                            className="size-5"
+                            checked={form.data.listed}
+                            onChange={(e) => form.setData('listed', e.target.checked)}
+                        />
+                        {t('passport.edit.listed')}
+                    </label>
+                )}
+                <FieldError message={errors.listed} />
             </div>
             {confirmAge !== null ? (
                 <MinorConfirm age={confirmAge} processing={form.processing} onBack={() => setConfirmAge(null)} />

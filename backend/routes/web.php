@@ -4,6 +4,7 @@ use App\Http\Controllers\AccountController;
 use App\Http\Controllers\CareerController;
 use App\Http\Controllers\ClubOffersController;
 use App\Http\Controllers\AgentsController;
+use App\Http\Controllers\CoachesController;
 use App\Http\Controllers\ComingSoonController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\LocaleController;
@@ -122,6 +123,11 @@ Route::patch('my-offers/applications/{application}', [ClubOffersController::clas
 // "Contact" uses messages.contact (Messages safety rules); "Report" opens Protect's report form prefilled.
 Route::get('agents', [AgentsController::class, 'show'])->name('agents');
 Route::put('agents/profile', [AgentsController::class, 'update'])->middleware(['auth', 'throttle:agents'])->name('agents.profile');
+
+// Network › Coaches: public directory of listed coach passports (licences declared, not checked); coaches show or
+// hide their own profile. "Message" uses messages.contact; "Report" opens Protect's report form prefilled.
+Route::get('coaches', [CoachesController::class, 'show'])->name('coaches');
+Route::put('coaches/listing', [CoachesController::class, 'listing'])->middleware(['auth', 'throttle:coaches'])->name('coaches.listing');
 
 // My space › Contactfoot Protect: public page (safety rules, agent check, rule-based checker); reporting needs an account.
 Route::get('protect', [ProtectController::class, 'show'])->name('protect');

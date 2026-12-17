@@ -31,6 +31,8 @@ interface Props {
     options: { maxSubject: number; maxDescription: number; agentQueryMin: number };
     /** "Report" from Network › Licensed agents (protect?report=<name>): the agent's name fills the report form. */
     prefill?: string | null;
+    /** Report type to choose with the prefilled name (protect?type=, e.g. fake_profile from Network › Coaches). */
+    prefillType?: string | null;
 }
 
 const panel = 'rounded-[14px] border border-line bg-surface p-[18px]';
@@ -39,6 +41,8 @@ const linkBtn = 'text-pitch-2 dark:text-sun text-sm font-semibold underline unde
 const RULES = ['no_fee', 'agent_licence', 'no_guarantee', 'minors'] as const;
 // A guest's report draft survives signing in (same tab only).
 const DRAFT_KEY = 'cf-protect-report-draft';
+/** Name (and report type) to fill the report form with; n changes on every "Report this agent" click. */
+type Prefill = { subject: string; type: string | null; n: number };
 
 const CHECKER_TEXTS: CheckerTexts = {
     title: 'protect.checker.title',
@@ -58,13 +62,15 @@ function readDraft(): Partial<ReportData> {
     }
 }
 
-export default function Protect({ stats, signedIn, reportTypes, myReports, options, prefill: prefillName }: Props) {
+export default function Protect({ stats, signedIn, reportTypes, myReports, options, prefill: prefillName, prefillType }: Props) {
     const t = useT();
     const { number } = useLocale();
     const reportRef = useRef<HTMLElement>(null);
-    const [prefill, setPrefill] = useState<{ subject: string; n: number } | null>(prefillName ? { subject: prefillName, n: 1 } : null);
+    const [prefill, setPrefill] = useState<Prefill | null>(
+        prefillName ? { subject: prefillName, type: prefillType ?? null, n: 1 } : null,
+    );
 
-    // Opened from "Report" on Licensed agents: bring the prefilled report form into view once.
+    // Opened from "Report" on Licensed agents or Coaches: bring the prefilled report form into view once.
     useEffect(() => {
         if (prefillName) {
             requestAnimationFrame(() => reportRef.current?.scrollIntoView({ block: 'start' }));
@@ -74,7 +80,7 @@ export default function Protect({ stats, signedIn, reportTypes, myReports, optio
 
     // "Report this agent" from the licence check: fills the report form and brings it into view.
     const reportAgent = (name: string) => {
-        setPrefill((p) => ({ subject: name, n: (p?.n ?? 0) + 1 }));
+        setPrefill((p) => ({ subject: name, type: null, n: (p?.n ?? 0) + 1 }));
         requestAnimationFrame(() => reportRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
     };
 
@@ -136,7 +142,7 @@ function ReportForm({
     signedIn: boolean;
     reportTypes: string[];
     options: Props['options'];
-    prefill: { subject: string; n: number } | null;
+    prefill: Prefill | null;
 }) {
     const t = useT();
     const [sent, setSent] = useState(false);
@@ -154,13 +160,14 @@ function ReportForm({
 
     // Only when "Report this agent" is clicked: reportTypes is a new array after every visit (sending, errors), and
     // depending on it refilled the sent form and hid "Report sent" (B61).
-    const hasFakeClub = reportTypes.includes('fake_club');
+    // A given type (Coaches: fake profile), else "Fake agent or fake club" for an agent's name. Both are strings.
+    const prefillType = prefill?.type && reportTypes.includes(prefill.type) ? prefill.type : reportTypes.includes('fake_club') ? 'fake_club' : null;
     useEffect(() => {
         if (prefill) {
-            setData((d) => ({ ...d, type: hasFakeClub ? 'fake_club' : d.type, subject: prefill.subject }));
+            setData((d) => ({ ...d, type: prefillType ?? d.type, subject: prefill.subject }));
             setSent(false);
         }
-    }, [prefill, hasFakeClub, setData]);
+    }, [prefill, prefillType, setData]);
 
     const change = <K extends keyof ReportData>(key: K, value: ReportData[K]) => {
         setSent(false);

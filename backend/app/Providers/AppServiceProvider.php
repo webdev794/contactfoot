@@ -71,6 +71,8 @@ class AppServiceProvider extends ServiceProvider
             'protect-lookup' => [30, 300],
             // Network › Licensed agents: an agent saving their directory profile.
             'agents' => [30, 300],
+            // Network › Coaches: a coach showing or hiding their profile in the directory.
+            'coaches' => [30, 300],
         ];
 
         foreach ($limits as $name => [$perMinute, $perHour]) {

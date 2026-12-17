@@ -46,6 +46,7 @@ class DemoSeeder extends Seeder
             $this->virtualTrials();     // idempotent: adds the virtual trials demo once
             $this->scholarships();      // idempotent: adds the demo scholarships once
             $this->conversations();     // idempotent: adds the demo conversations once
+            $this->coachDirectory();    // idempotent: lists coach@example.com on Network › Coaches once
             $this->command?->warn('Demo data already present; run "php artisan migrate:fresh --seed" to rebuild it.');
 
             return;
@@ -126,6 +127,7 @@ class DemoSeeder extends Seeder
             'date_of_birth' => now()->subYears(38)->toDateString(), 'origin_country' => 'ML', 'residence_country' => 'ML',
             'current_club' => 'Stade Malien (U19)', 'bio' => 'UEFA-style pressing, youth development.',
         ]);
+        $this->coachDirectory();
 
         // ---- Clubs and offers (opportunities.png) --------------------------
         // [club, country, level, league, crest1, crest2, womens, role, position, type, ageMin, ageMax, requirement]
@@ -228,6 +230,36 @@ class DemoSeeder extends Seeder
     }
 
     /** One account per extra "I am" role; academy@ manages the verified Académie Horizon. Safe to run twice. */
+    /**
+     * Network › Coaches: Moussa Traoré (coach@example.com) shown in the directory, available. Done once: when the
+     * availability status is already set (by this seeder or by the coach), the coach's own choices are kept.
+     */
+    private function coachDirectory(): void
+    {
+        $coach = User::where('email', 'coach@example.com')->first();
+        if ($coach === null) {
+            return;
+        }
+        $profile = $coach->coachProfile()->first() ?? new CoachProfile(['user_id' => $coach->id, 'name' => $coach->name]);
+        if ($profile->availability_status !== null) {
+            return;
+        }
+        // Only empty fields are filled: anything the coach wrote stays.
+        foreach ([
+            'declared_licence' => 'CAF B', 'speciality' => 'assistant_coach', 'languages' => ['fr', 'en'],
+            'availability' => 'Immediately', 'origin_country' => 'ML', 'residence_country' => 'ML',
+            'current_club' => 'Stade Malien (U19)', 'bio' => 'UEFA-style pressing, youth development.',
+        ] as $field => $value) {
+            if (blank($profile->{$field})) {
+                $profile->{$field} = $value;
+            }
+        }
+        $profile->date_of_birth ??= now()->subYears(38)->toDateString();
+        $profile->availability_status = 'available';
+        $profile->listed = true;
+        $profile->save();
+    }
+
     private function otherRoleAccounts(): void
     {
         $academy = $this->user('academy@example.com', 'Académie Horizon staff', 'academy', 'pt');

@@ -23,6 +23,10 @@ export interface CoachPassport {
     licence_checked: boolean;
     languages: string[];
     availability: string | null;
+    /** codes/coach_availability.json (available | employed), shown on Network › Coaches. */
+    availability_status: string | null;
+    /** Shown on Network › Coaches (never for under-18s). */
+    listed: boolean;
     date_of_birth: string | null;
     age: number | null;
     origin_country: string | null;
@@ -51,6 +55,8 @@ export interface PassportOptions {
     positions: string[];
     feet: string[];
     languages: string[];
+    /** Coach availability statuses (codes/coach_availability.json). */
+    coachAvailability?: string[];
     countries: { code: string; continent: string }[];
     continents: string[];
     minAge: number;

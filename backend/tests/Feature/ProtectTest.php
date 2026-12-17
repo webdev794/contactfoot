@@ -30,7 +30,7 @@ it('opens Protect for guests with the real hero numbers and no reports', functio
     $props = prProps($this, null);
     expect($props['signedIn'])->toBeFalse()
         ->and($props['myReports'])->toBe([])
-        ->and($props['reportTypes'])->toBe(['asks_for_money', 'fake_club', 'inappropriate_content', 'minor_safety', 'other'])
+        ->and($props['reportTypes'])->toBe(['asks_for_money', 'fake_club', 'fake_profile', 'inappropriate_content', 'minor_safety', 'other'])
         ->and($props['stats'])->toHaveKeys(['open_offers', 'countries_covered', 'new_today']);
 
     $page = collect(json_decode(file_get_contents(base_path('routes/pages.json')), true))->firstWhere('id', 'protect');

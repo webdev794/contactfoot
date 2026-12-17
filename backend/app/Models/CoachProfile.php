@@ -6,13 +6,17 @@ use App\Models\Concerns\ValidatesCodes;
 use App\Services\Codes;
 use Database\Factories\CoachProfileFactory;
 use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Validation\ValidationException;
 
-/** The coach passport: licence is declared by the coach and checked by an admin (licence_checked_at). */
+/**
+ * The coach passport: licence is declared by the coach and checked by an admin (licence_checked_at).
+ * Network › Coaches shows the profiles of coaches who chose to appear (listed), never under-18s.
+ */
 class CoachProfile extends Model
 {
     /** @use HasFactory<CoachProfileFactory> */
@@ -27,7 +31,7 @@ class CoachProfile extends Model
 
     protected $fillable = [
         'user_id', 'name', 'declared_licence', 'speciality', 'languages', 'availability', 'date_of_birth',
-        'origin_country', 'residence_country', 'bio', 'current_club', 'plan',
+        'origin_country', 'residence_country', 'bio', 'current_club', 'plan', 'availability_status', 'listed',
     ];
 
     protected $appends = ['age', 'licence_checked'];
@@ -38,6 +42,7 @@ class CoachProfile extends Model
         'origin_country' => 'countries',
         'residence_country' => 'countries',
         'plan' => 'plans',
+        'availability_status' => 'coach_availability',
     ];
 
     protected function casts(): array
@@ -46,6 +51,7 @@ class CoachProfile extends Model
             'languages' => 'array',
             'date_of_birth' => 'date',
             'licence_checked_at' => 'datetime',
+            'listed' => 'boolean',
         ];
     }
 
@@ -54,6 +60,10 @@ class CoachProfile extends Model
         static::saving(function (CoachProfile $profile) {
             if ($profile->speciality !== null && ! in_array($profile->speciality, Codes::positionsFor('coach'), true)) {
                 throw ValidationException::withMessages(['speciality' => 'A coach speciality must be a coach position.']);
+            }
+            // Under-18 coaches are never shown in the public directory.
+            if ($profile->listed && $profile->isMinor()) {
+                $profile->listed = false;
             }
             // An admin checked one licence: a changed licence must be checked again.
             if ($profile->exists && $profile->isDirty('declared_licence') && $profile->licence_checked_at !== null) {
@@ -89,6 +99,17 @@ class CoachProfile extends Model
     protected function licenceChecked(): Attribute
     {
         return Attribute::get(fn () => $this->licence_checked_at !== null);
+    }
+
+    /**
+     * Profiles shown on Network › Coaches: listed, by a coach account that is not suspended, not under 18 (a coach
+     * without a date of birth is shown: the under-18 rules for unknown ages apply to players).
+     */
+    public function scopeInDirectory(Builder $query): Builder
+    {
+        return $query->where('listed', true)
+            ->where(fn (Builder $q) => $q->whereNull('date_of_birth')->orWhere('date_of_birth', '<=', today()->subYears(User::ADULT_AGE)->toDateString()))
+            ->whereHas('user', fn (Builder $u) => $u->where('role', 'coach')->where('status', '!=', 'suspended'));
     }
 
     public function isMinor(): bool

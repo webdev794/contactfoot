@@ -1,0 +1,108 @@
+{
+    "// note": "Network › Coaches (network_coaches.png, coaches_message.png): directory of listed coach passports, Message popup, the coach's own listing. Licences are declared, not checked unless an admin checked them: never say \"verified\". Manual texts: review by native speakers.",
+    "coaches.hero.title": { "head": "coachs", "part": "title" },
+    "coaches.hero.subtitle": { "head": "coachs", "part": "subtitle" },
+    "coaches.join.title": "Are you a coach?",
+    "coaches.join.text": "Create your profile, declare your licence and receive coaching job offers.",
+    "coaches.join.offers": "See coaching offers",
+    "coaches.join.create": "Create my coach profile",
+    "coaches.filters.licence": "Licence",
+    "coaches.filters.all_licences": "All licences",
+    "coach_availability.available": "Available",
+    "coach_availability.employed": "Currently employed",
+    "coaches.card.message": "Message",
+    "coaches.contact.send": "Send",
+    "coaches.filters.search": {
+        "manual": { "fr": "Nom, pays, spécialité, club…", "en": "Name, country, speciality, club…", "es": "Nombre, país, especialidad, club…", "pt": "Nome, país, especialidade, clube…", "de": "Name, Land, Spezialgebiet, Verein…", "ru": "Имя, страна, специализация, клуб…", "zh": "姓名、国家、专长、俱乐部…", "ar": "الاسم، البلد، التخصص، النادي…" }
+    },
+    "coaches.filters.all_specialities": {
+        "manual": { "fr": "Toutes les spécialités", "en": "All specialities", "es": "Todas las especialidades", "pt": "Todas as especialidades", "de": "Alle Spezialgebiete", "ru": "Все специализации", "zh": "所有专长", "ar": "كل التخصصات" }
+    },
+    "coaches.filters.all_availability": {
+        "manual": { "fr": "Toutes les disponibilités", "en": "Any availability", "es": "Cualquier disponibilidad", "pt": "Qualquer disponibilidade", "de": "Jede Verfügbarkeit", "ru": "Любая доступность", "zh": "不限到岗情况", "ar": "أي توفر" }
+    },
+    "coaches.card.licence": {
+        "manual": { "fr": "Licence {licence}", "en": "Licence {licence}", "es": "Licencia {licence}", "pt": "Licença {licence}", "de": "Lizenz {licence}", "ru": "Лицензия {licence}", "zh": "执照 {licence}", "ar": "ترخيص {licence}" }
+    },
+    "coaches.card.no_licence": {
+        "manual": { "fr": "Aucune licence déclarée", "en": "No licence declared", "es": "Sin licencia declarada", "pt": "Nenhuma licença declarada", "de": "Keine Lizenz angegeben", "ru": "Лицензия не указана", "zh": "未填写执照", "ar": "لم يُصرَّح بأي ترخيص" }
+    },
+    "coaches.note": {
+        "manual": {
+            "fr": "Les coachs déclarent eux-mêmes leur licence. Sauf mention « Licence vérifiée par Contactfoot », Contactfoot ne l'a pas vérifiée : demandez une copie au coach et vérifiez-la auprès de la fédération qui l'a délivrée.",
+            "en": "Coaches declare their own licence. Unless it is marked \"Licence checked by Contactfoot\", Contactfoot has not checked it: ask the coach for a copy and check it with the federation that issued it.",
+            "es": "Los entrenadores declaran su propia licencia. Salvo que figure «Licencia comprobada por Contactfoot», Contactfoot no la ha comprobado: pide una copia al entrenador y compruébala con la federación que la expidió.",
+            "pt": "Os treinadores declaram a sua própria licença. Salvo indicação «Licença verificada pelo Contactfoot», o Contactfoot não a verificou: peça uma cópia ao treinador e confirme-a junto da federação que a emitiu.",
+            "de": "Trainer geben ihre Lizenz selbst an. Wenn nicht „Lizenz von Contactfoot geprüft“ dabeisteht, hat Contactfoot sie nicht geprüft: Bitten Sie den Trainer um eine Kopie und prüfen Sie sie beim ausstellenden Verband.",
+            "ru": "Тренеры сами указывают свою лицензию. Если нет отметки «Лицензия проверена Contactfoot», Contactfoot её не проверял: попросите у тренера копию и проверьте её в федерации, которая её выдала.",
+            "zh": "教练自行填写执照。除非标有“执照已由 Contactfoot 核实”，否则 Contactfoot 并未核实：请向教练索取副本，并向颁发执照的足协核实。",
+            "ar": "يصرّح المدربون بتراخيصهم بأنفسهم. ما لم تظهر عبارة «ترخيص تحقّقت منه Contactfoot»، فإن Contactfoot لم تتحقق منه: اطلب من المدرب نسخة منه وتحقّق منه لدى الاتحاد الذي أصدره."
+        }
+    },
+    "coaches.empty.none": {
+        "manual": { "fr": "Aucun coach n'apparaît encore dans l'annuaire.", "en": "No coach is shown in the directory yet.", "es": "Todavía no aparece ningún entrenador en el directorio.", "pt": "Ainda não aparece nenhum treinador no diretório.", "de": "Noch kein Trainer im Verzeichnis.", "ru": "В справочнике пока нет тренеров.", "zh": "名录中暂无教练。", "ar": "لا يظهر أي مدرب في الدليل بعد." }
+    },
+    "coaches.empty.filtered": {
+        "manual": { "fr": "Aucun coach ne correspond à ces filtres.", "en": "No coach matches these filters.", "es": "Ningún entrenador coincide con estos filtros.", "pt": "Nenhum treinador corresponde a estes filtros.", "de": "Kein Trainer passt zu diesen Filtern.", "ru": "Нет тренеров, подходящих под эти фильтры.", "zh": "没有符合这些筛选条件的教练。", "ar": "لا يوجد مدرب يطابق هذه الفلاتر." }
+    },
+    "coaches.mine.title": {
+        "manual": { "fr": "Mon profil de coach", "en": "My coach profile", "es": "Mi perfil de entrenador", "pt": "O meu perfil de treinador", "de": "Mein Trainerprofil", "ru": "Мой профиль тренера", "zh": "我的教练资料", "ar": "ملفي كمدرب" }
+    },
+    "coaches.mine.empty": {
+        "manual": { "fr": "Remplissez votre passeport de coach pour que les clubs vous trouvent dans l'annuaire.", "en": "Fill in your coach passport so clubs can find you in the directory.", "es": "Completa tu pasaporte de entrenador para que los clubes te encuentren en el directorio.", "pt": "Preencha o seu passaporte de treinador para que os clubes o encontrem no diretório.", "de": "Füllen Sie Ihren Trainerpass aus, damit Vereine Sie im Verzeichnis finden.", "ru": "Заполните паспорт тренера, чтобы клубы нашли вас в справочнике.", "zh": "填写您的教练护照，让俱乐部在名录中找到您。", "ar": "املأ جوازك كمدرب لكي تجدك الأندية في الدليل." }
+    },
+    "coaches.mine.listed": {
+        "manual": { "fr": "Votre profil apparaît dans l'annuaire.", "en": "Your profile is shown in the directory.", "es": "Tu perfil aparece en el directorio.", "pt": "O seu perfil aparece no diretório.", "de": "Ihr Profil wird im Verzeichnis angezeigt.", "ru": "Ваш профиль показан в справочнике.", "zh": "您的资料已在名录中显示。", "ar": "ملفك ظاهر في الدليل." }
+    },
+    "coaches.mine.hidden": {
+        "manual": { "fr": "Votre profil n'apparaît pas dans l'annuaire.", "en": "Your profile is not shown in the directory.", "es": "Tu perfil no aparece en el directorio.", "pt": "O seu perfil não aparece no diretório.", "de": "Ihr Profil wird im Verzeichnis nicht angezeigt.", "ru": "Ваш профиль не показан в справочнике.", "zh": "您的资料未在名录中显示。", "ar": "ملفك غير ظاهر في الدليل." }
+    },
+    "coaches.mine.minor": {
+        "manual": { "fr": "Les coachs de moins de 18 ans n'apparaissent pas dans l'annuaire.", "en": "Coaches under 18 are not shown in the directory.", "es": "Los entrenadores menores de 18 años no aparecen en el directorio.", "pt": "Os treinadores com menos de 18 anos não aparecem no diretório.", "de": "Trainer unter 18 Jahren werden im Verzeichnis nicht angezeigt.", "ru": "Тренеры младше 18 лет не показываются в справочнике.", "zh": "未满 18 岁的教练不会在名录中显示。", "ar": "لا يظهر المدربون دون 18 عامًا في الدليل." }
+    },
+    "coaches.mine.edit": {
+        "manual": { "fr": "Modifier mon profil", "en": "Edit my profile", "es": "Editar mi perfil", "pt": "Editar o meu perfil", "de": "Profil bearbeiten", "ru": "Изменить профиль", "zh": "编辑我的资料", "ar": "تعديل ملفي" }
+    },
+    "coaches.mine.show": {
+        "manual": { "fr": "Apparaître dans l'annuaire", "en": "Show me in the directory", "es": "Aparecer en el directorio", "pt": "Aparecer no diretório", "de": "Im Verzeichnis anzeigen", "ru": "Показать меня в справочнике", "zh": "在名录中显示我", "ar": "أظهرني في الدليل" }
+    },
+    "coaches.mine.hide": {
+        "manual": { "fr": "Me retirer de l'annuaire", "en": "Hide me from the directory", "es": "Ocultarme del directorio", "pt": "Ocultar-me do diretório", "de": "Aus dem Verzeichnis entfernen", "ru": "Скрыть меня из справочника", "zh": "从名录中隐藏我", "ar": "أخفني من الدليل" }
+    },
+    "coaches.mine.in_directory": {
+        "manual": { "fr": "Visible dans Réseau › Coachs", "en": "Shown in Network › Coaches", "es": "Visible en Red › Entrenadores", "pt": "Visível em Rede › Treinadores", "de": "Sichtbar unter Netzwerk › Trainer", "ru": "Показан в разделе Сеть › Тренеры", "zh": "已在 人脉 › 教练 中显示", "ar": "ظاهر في الشبكة › المدربون" }
+    },
+    "coaches.mine.not_in_directory": {
+        "manual": { "fr": "Apparaître dans Réseau › Coachs", "en": "Show me in Network › Coaches", "es": "Aparecer en Red › Entrenadores", "pt": "Aparecer em Rede › Treinadores", "de": "Unter Netzwerk › Trainer anzeigen", "ru": "Показать меня в разделе Сеть › Тренеры", "zh": "在 人脉 › 教练 中显示我", "ar": "أظهرني في الشبكة › المدربون" }
+    },
+    "coaches.contact.title": {
+        "manual": { "fr": "Écrire à {name}", "en": "Message {name}", "es": "Escribir a {name}", "pt": "Escrever a {name}", "de": "Nachricht an {name}", "ru": "Написать: {name}", "zh": "给 {name} 发消息", "ar": "مراسلة {name}" }
+    },
+    "coaches.contact.message": {
+        "manual": { "fr": "Votre message", "en": "Your message", "es": "Tu mensaje", "pt": "A sua mensagem", "de": "Ihre Nachricht", "ru": "Ваше сообщение", "zh": "您的消息", "ar": "رسالتك" }
+    },
+    "coaches.contact.placeholder": {
+        "manual": { "fr": "Bonjour, notre club cherche un entraîneur adjoint pour la saison prochaine.", "en": "Hello, our club is looking for an assistant coach for next season.", "es": "Hola, nuestro club busca un entrenador asistente para la próxima temporada.", "pt": "Olá, o nosso clube procura um treinador adjunto para a próxima época.", "de": "Hallo, unser Verein sucht einen Co-Trainer für die nächste Saison.", "ru": "Здравствуйте, наш клуб ищет помощника тренера на следующий сезон.", "zh": "您好，我们俱乐部正在为下赛季寻找一名助理教练。", "ar": "مرحبًا، يبحث نادينا عن مدرب مساعد للموسم المقبل." }
+    },
+    "coaches.contact.guest": {
+        "manual": { "fr": "Connectez-vous pour écrire à un coach. Vos messages restent sur Contactfoot.", "en": "Sign in to write to a coach. Your messages stay on Contactfoot.", "es": "Inicia sesión para escribir a un entrenador. Tus mensajes se quedan en Contactfoot.", "pt": "Inicie sessão para escrever a um treinador. As suas mensagens ficam no Contactfoot.", "de": "Melden Sie sich an, um einem Trainer zu schreiben. Ihre Nachrichten bleiben auf Contactfoot.", "ru": "Войдите, чтобы написать тренеру. Ваши сообщения остаются на Contactfoot.", "zh": "登录后即可给教练写信。您的消息保留在 Contactfoot 上。", "ar": "سجّل الدخول لمراسلة مدرب. تبقى رسائلك على Contactfoot." }
+    },
+    "coaches.errors.invalid": {
+        "manual": { "fr": "Valeur non valide.", "en": "Invalid value.", "es": "Valor no válido.", "pt": "Valor inválido.", "de": "Ungültiger Wert.", "ru": "Недопустимое значение.", "zh": "无效的值。", "ar": "قيمة غير صالحة." }
+    },
+    "coaches.errors.no_profile": {
+        "manual": { "fr": "Remplissez d'abord votre passeport de coach.", "en": "Fill in your coach passport first.", "es": "Completa primero tu pasaporte de entrenador.", "pt": "Preencha primeiro o seu passaporte de treinador.", "de": "Füllen Sie zuerst Ihren Trainerpass aus.", "ru": "Сначала заполните паспорт тренера.", "zh": "请先填写您的教练护照。", "ar": "املأ جوازك كمدرب أولًا." }
+    },
+    "coaches.errors.minor": {
+        "manual": { "fr": "Les coachs de moins de 18 ans n'apparaissent pas dans l'annuaire.", "en": "Coaches under 18 are not shown in the directory.", "es": "Los entrenadores menores de 18 años no aparecen en el directorio.", "pt": "Os treinadores com menos de 18 anos não aparecem no diretório.", "de": "Trainer unter 18 Jahren werden im Verzeichnis nicht angezeigt.", "ru": "Тренеры младше 18 лет не показываются в справочнике.", "zh": "未满 18 岁的教练不会在名录中显示。", "ar": "لا يظهر المدربون دون 18 عامًا في الدليل." }
+    },
+    "passport.edit.availability_status": {
+        "manual": { "fr": "Situation", "en": "Status", "es": "Situación", "pt": "Situação", "de": "Status", "ru": "Статус", "zh": "目前状态", "ar": "الوضع الحالي" }
+    },
+    "passport.edit.availability_status_none": {
+        "manual": { "fr": "Non précisé", "en": "Not said", "es": "Sin indicar", "pt": "Não indicado", "de": "Keine Angabe", "ru": "Не указано", "zh": "未说明", "ar": "غير محدد" }
+    },
+    "passport.edit.listed": {
+        "manual": { "fr": "Afficher mon profil dans Réseau › Coachs", "en": "Show my profile in Network › Coaches", "es": "Mostrar mi perfil en Red › Entrenadores", "pt": "Mostrar o meu perfil em Rede › Treinadores", "de": "Mein Profil unter Netzwerk › Trainer anzeigen", "ru": "Показывать мой профиль в разделе Сеть › Тренеры", "zh": "在 人脉 › 教练 中显示我的资料", "ar": "إظهار ملفي في الشبكة › المدربون" }
+    }
+}

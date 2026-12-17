@@ -70,6 +70,7 @@ class PassportController extends Controller
                 'positions' => Codes::positionsFor($mode === 'coach' ? 'coach' : 'player'),
                 'feet' => Codes::list('strong_foot'),
                 'languages' => Codes::list('languages'),
+                'coachAvailability' => Codes::list('coach_availability'),
                 'countries' => array_map(fn ($c) => ['code' => $c['code'], 'continent' => $c['continent']], Codes::entries('countries')),
                 'continents' => Codes::list('continents'),
                 'minAge' => self::MIN_AGE,
@@ -104,6 +105,9 @@ class PassportController extends Controller
                 'languages' => ['nullable', 'array', 'max:8'],
                 'languages.*' => ['string', 'distinct', Codes::rule('languages')],
                 'availability' => ['nullable', 'string', 'max:120'],
+                // Network › Coaches: available / currently employed, and whether to appear in the directory.
+                'availability_status' => ['nullable', 'string', Codes::rule('coach_availability')],
+                'listed' => ['sometimes', 'boolean'],
                 'origin_country' => ['nullable', 'string', Codes::rule('countries')],
                 'residence_country' => ['nullable', 'string', Codes::rule('countries')],
                 'current_club' => ['nullable', 'string', 'max:120'],
@@ -201,6 +205,7 @@ class PassportController extends Controller
             'date_of_birth.after' => 'passport.errors.too_old',
             'url' => 'passport.errors.invalid_url',
             'different' => 'passport.errors.same_country',
+            'boolean' => 'passport.errors.invalid',
         ];
     }
 
@@ -232,6 +237,8 @@ class PassportController extends Controller
             'licence_checked' => $c->licence_checked,
             'languages' => $c->languages ?? [],
             'availability' => $c->availability,
+            'availability_status' => $c->availability_status,
+            'listed' => (bool) $c->listed,
             'date_of_birth' => $c->date_of_birth?->toDateString(),
             'age' => $c->age,
             'origin_country' => $c->origin_country,

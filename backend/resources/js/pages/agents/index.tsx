@@ -1,5 +1,6 @@
 import { btnGhost, btnPitch, btnSun } from '@/components/opportunities/offer-card';
 import { CountryOptions, FieldError, inputClass, useLanguageName } from '@/components/passport/fields';
+import { DirectoryDialog as Shell, fieldLabel, fold, LicenceBadge, linkBtn, panel } from '@/components/network/directory';
 import { openAuthDialog } from '@/components/site/account-menu';
 import { HeroStat, SiteHero } from '@/components/site/site-hero';
 import SiteLayout from '@/layouts/site-layout';
@@ -9,8 +10,7 @@ import { pagePath } from '@/lib/site';
 import { cn } from '@/lib/utils';
 import { Head, Link, router, useForm } from '@inertiajs/react';
 import * as Dialog from '@radix-ui/react-dialog';
-import { CircleCheck, Info } from 'lucide-react';
-import { FormEvent, ReactNode, useMemo, useState } from 'react';
+import { FormEvent, useMemo, useState } from 'react';
 
 /** What the directory shows of an agent's profile: everything is declared by the agent. */
 interface ProfileData {
@@ -52,18 +52,8 @@ interface Props {
     openEdit: boolean;
 }
 
-const panel = 'rounded-[14px] border border-line bg-surface p-[18px]';
-const linkBtn = 'text-pitch-2 dark:text-sun text-sm font-semibold underline underline-offset-2';
-const fieldLabel = 'flex flex-col gap-1 text-sm font-semibold';
 const FIFA_DIRECTORY = 'https://legal.fifa.com/transfer-system/agents';
 const SUBJECTS = ['representation', 'offer_advice', 'general'] as const;
-
-/** Lower case without accents, for the search box. */
-const fold = (s: string) =>
-    s
-        .normalize('NFD')
-        .replace(/\p{M}/gu, '')
-        .toLowerCase();
 
 /** The agent's country, then the other countries they place players in. */
 const countriesOf = (a: ProfileData) => [a.country, ...a.work_countries];
@@ -222,21 +212,6 @@ function useCountriesLine() {
     return (a: ProfileData) => countriesOf(a).map((c) => label.country(c)).join(' · ');
 }
 
-function LicenceBadge({ checked }: { checked: boolean }) {
-    const t = useT();
-    return checked ? (
-        <span className="text-pitch-2 dark:text-sun inline-flex items-center gap-1.5 text-[13px] font-bold">
-            <CircleCheck className="size-4" aria-hidden />
-            {t('agents.card.checked')}
-        </span>
-    ) : (
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#fff4d0] px-2.5 py-0.5 text-[13px] font-semibold text-[#5a4300]">
-            <Info className="size-4" aria-hidden />
-            {t('agents.card.declared')}
-        </span>
-    );
-}
-
 function AgentCard({ agent: a, own, onContact }: { agent: Agent; own: boolean; onContact: () => void }) {
     const t = useT();
     const languageName = useLanguageName();
@@ -300,25 +275,6 @@ function MyProfilePanel({ profile, onEdit }: { profile: Props['myProfile']; onEd
                 {profile ? t('agents.mine.edit') : t('agents.mine.fill')}
             </button>
         </section>
-    );
-}
-
-function Shell({ open, onClose, title, children }: { open: boolean; onClose: () => void; title: string; children: ReactNode }) {
-    return (
-        <Dialog.Root open={open} onOpenChange={(o) => !o && onClose()}>
-            <Dialog.Portal>
-                <Dialog.Overlay className="fixed inset-0 z-50 bg-[rgba(5,20,12,.6)]" />
-                <Dialog.Content
-                    aria-describedby={undefined}
-                    className="bg-surface text-ink fixed top-1/2 left-1/2 z-50 max-h-[92vh] w-[min(520px,94vw)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-2xl p-[22px] shadow-xl"
-                >
-                    <Dialog.Title className="font-display text-[28px] leading-tight font-extrabold break-words" dir="auto">
-                        {title}
-                    </Dialog.Title>
-                    {children}
-                </Dialog.Content>
-            </Dialog.Portal>
-        </Dialog.Root>
     );
 }
 

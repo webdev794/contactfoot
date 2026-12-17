@@ -68,14 +68,14 @@
     },
     "protect.agent.not_checked": {
         "manual": {
-            "fr": "Contactfoot ne vérifie pas encore les licences des agents : cherchez son nom dans l'annuaire officiel de la FIFA avant tout échange.",
-            "en": "Contactfoot does not check agents' licences yet: look for their name in FIFA's official directory before any contact.",
-            "es": "Contactfoot aún no verifica las licencias de los agentes: busca su nombre en el directorio oficial de la FIFA antes de cualquier contacto.",
-            "pt": "O Contactfoot ainda não verifica as licenças dos agentes: procure o nome no diretório oficial da FIFA antes de qualquer contacto.",
-            "de": "Contactfoot prüft die Lizenzen von Beratern noch nicht: Suchen Sie den Namen vor jedem Kontakt im offiziellen FIFA-Verzeichnis.",
-            "ru": "Contactfoot пока не проверяет лицензии агентов: найдите имя в официальном реестре ФИФА до любого контакта.",
-            "zh": "Contactfoot 目前尚未核验经纪人执照：任何联系之前，请先在国际足联官方名录中查找其姓名。",
-            "ar": "لا يتحقق Contactfoot من رخص الوكلاء بعد: ابحث عن اسمه في الدليل الرسمي للفيفا قبل أي تواصل."
+            "fr": "Les agents déclarent eux-mêmes leur licence. Sauf mention « Licence vérifiée par Contactfoot », Contactfoot ne l'a pas vérifiée : cherchez son nom dans l'annuaire officiel de la FIFA avant tout échange.",
+            "en": "Agents declare their own licence. Unless it is marked \"Licence checked by Contactfoot\", Contactfoot has not checked it: look for their name in FIFA's official directory before any contact.",
+            "es": "Los agentes declaran su propia licencia. Salvo que figure «Licencia comprobada por Contactfoot», Contactfoot no la ha comprobado: busca su nombre en el directorio oficial de la FIFA antes de cualquier contacto.",
+            "pt": "Os agentes declaram a sua própria licença. Salvo indicação «Licença verificada pelo Contactfoot», o Contactfoot não a verificou: procure o nome no diretório oficial da FIFA antes de qualquer contacto.",
+            "de": "Berater geben ihre Lizenz selbst an. Wenn nicht „Lizenz von Contactfoot geprüft“ dabeisteht, hat Contactfoot sie nicht geprüft: Suchen Sie den Namen vor jedem Kontakt im offiziellen FIFA-Verzeichnis.",
+            "ru": "Агенты сами указывают свою лицензию. Если нет отметки «Лицензия проверена Contactfoot», Contactfoot её не проверял: найдите имя в официальном реестре ФИФА до любого контакта.",
+            "zh": "经纪人自行填写执照。除非标有“执照已由 Contactfoot 核实”，否则 Contactfoot 并未核实：任何联系之前，请先在国际足联官方名录中查找其姓名。",
+            "ar": "يصرّح الوكلاء بتراخيصهم بأنفسهم. ما لم تظهر عبارة «ترخيص تحقّقت منه Contactfoot»، فإن Contactfoot لم تتحقق منه: ابحث عن اسمه في الدليل الرسمي للفيفا قبل أي تواصل."
         }
     },
     "protect.agent.report": {

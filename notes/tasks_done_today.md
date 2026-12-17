@@ -7,6 +7,7 @@ Only what was added to the website or app, in words for the client. Newest day o
 1. "My posted offers" page for clubs and academies: post an offer (trial, contract, academy place or coaching job) with a warning if the text looks like a scam, save drafts, edit, close or reopen offers, see each offer's applicants with their match, change their status (the player and their parent get a notification) and message them. Clubs waiting for verification can prepare drafts but not publish. Players now see the club's description on Opportunities.
 2. "Contactfoot Protect" page: the four safety rules, report a scam, a fake agent or club (anonymously if wanted), check an agent's name, follow your own reports, check a suspicious message or offer (automatic rule-based check, not AI) and where to get help.
 3. "Licensed agents" page: a directory of the agents registered on Contactfoot (country, languages, specialities, licence number), with filters, a Contact button that opens a conversation in Messages (not for under-18s) and a Report button; agents fill in their own profile. Licences are shown as "declared, not checked" until the Contactfoot team checks them, with a link to FIFA's official directory.
+4. "Coaches" page: a directory of the coaches who chose to appear (country, licence, speciality, languages, available or currently employed), with filters, a Message button that opens a conversation in Messages (not for under-18s) and a Report button; coaches show or hide themselves from the page or from "My passport". Licences are shown as "declared, not checked" until the Contactfoot team checks them.
 
 **To test today's pages** (password for all: `password`; full login list under 2026-12-14):
 - club@example.com (verified club): My space › My posted offers (post, close/reopen, applicants, Message).
@@ -14,6 +15,7 @@ Only what was added to the website or app, in words for the client. Newest day o
 - awa.diallo@example.com (player): the bell after the club changes her application's status.
 - test@example.com (player): Contactfoot Protect (send a report, My reports); agent name to check: Karim Benali. Guests can open the page too.
 - agent@example.com (agent, Karim Benali): Licensed agents (edit his profile); test@example.com contacts him; ward@example.com (15) sees why she can't.
+- coach@example.com (coach, Moussa Traoré): Coaches (hide/show himself; My passport: status and "show my profile"); test@example.com or club@example.com sends him a message.
 
 ## 2026-12-16 (Wednesday)
 

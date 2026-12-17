@@ -420,8 +420,16 @@ function PassportTags({ player, coach, badge }: { player: PlayerPassport | null;
                 {t('passport.label_value', { label: t('passport.edit.languages'), value: coach.languages.map(languageName).join(', ') })}
             </span>,
         );
+    if (coach?.availability_status) items.push(<span className={tag}>{t(`coach_availability.${coach.availability_status}`)}</span>);
     if (coach?.availability)
         items.push(<span className={tag}>{t('passport.label_value', { label: t('passport.edit.availability'), value: coach.availability })}</span>);
+    // Network › Coaches: where the profile is shown, or how to show it.
+    if (coach && !coach.is_minor)
+        items.push(
+            <Link href={pagePath('coaches')} className={cn(tag, 'underline')}>
+                {coach.listed ? t('coaches.mine.in_directory') : t('coaches.mine.not_in_directory')}
+            </Link>,
+        );
     if (player?.video_url)
         items.push(
             <a href={player.video_url} target="_blank" rel="noopener noreferrer nofollow" className={cn(tag, 'underline')}>

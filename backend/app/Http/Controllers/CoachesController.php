@@ -1,0 +1,108 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\CoachProfile;
+use App\Models\Conversation;
+use App\Models\Message;
+use App\Models\User;
+use App\Services\Codes;
+use App\Services\OfferBoard;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
+use Inertia\Inertia;
+use Inertia\Response;
+
+/**
+ * Network › Coaches (network_coaches.png; "Message" opens a conversation in Messages: coaches_message.png): public
+ * directory of coach accounts whose coach passport (My passport) is listed. Licences are declared by the coaches:
+ * "declared, not checked" unless an admin checked it (CoachProfile::markLicenceChecked). "Message" opens a
+ * conversation through messages.contact (safety rules in App\Models\Conversation). Under-18 coaches are never shown.
+ * Coaches show or hide their own profile here (or in My passport). Errors are translation keys (coaches.errors.*).
+ */
+class CoachesController extends Controller
+{
+    /** Most profiles sent to the page (filtered in the browser). */
+    public const MAX_COACHES = 300;
+
+    public function show(Request $request): Response
+    {
+        /** @var User|null $user */
+        $user = $request->user();
+
+        $coaches = CoachProfile::inDirectory()->with('user:id,name')
+            ->get()
+            ->sortBy([
+                fn (CoachProfile $a, CoachProfile $b) => ($b->licence_checked_at !== null) <=> ($a->licence_checked_at !== null),
+                fn (CoachProfile $a, CoachProfile $b) => ($b->availability_status === 'available') <=> ($a->availability_status === 'available'),
+                fn (CoachProfile $a, CoachProfile $b) => strcasecmp((string) $a->name, (string) $b->name),
+            ])
+            ->take(self::MAX_COACHES)
+            ->map(fn (CoachProfile $c) => $this->cardData($c))
+            ->values();
+
+        $own = $user?->isCoach() ? $user->coachProfile()->first() : null;
+
+        return Inertia::render('coaches/index', [
+            'stats' => OfferBoard::heroStats(),
+            'coaches' => $coaches,
+            'viewer' => [
+                'id' => $user?->id,
+                'isCoach' => (bool) $user?->isCoach(),
+                // Why this account can't write to a coach at all (shown in the Message popup); the server checks again.
+                'contactBlock' => match (true) {
+                    $user === null => null,
+                    $user->isSuspended() => 'suspended',
+                    Conversation::isProtected($user) => 'clubs_only',
+                    default => null,
+                },
+            ],
+            'myProfile' => $own ? ['listed' => (bool) $own->listed, 'minor' => $own->isMinor()] : null,
+            'options' => [
+                'specialities' => Codes::positionsFor('coach'),
+                'availability' => Codes::list('coach_availability'),
+                'maxMessage' => Message::MAX_LENGTH,
+            ],
+        ]);
+    }
+
+    /** A coach shows or hides their own coach passport in the directory (also possible in My passport). */
+    public function listing(Request $request): RedirectResponse
+    {
+        /** @var User $user */
+        $user = $request->user();
+        abort_unless($user->isCoach(), 403);
+        abort_if($user->isSuspended(), 403);
+        $data = $request->validate(['listed' => ['required', 'boolean']], ['listed.*' => 'coaches.errors.invalid']);
+
+        $profile = $user->coachProfile()->first();
+        if ($profile === null) {
+            throw ValidationException::withMessages(['listed' => 'coaches.errors.no_profile']);
+        }
+        if ($data['listed'] && $profile->isMinor()) {
+            throw ValidationException::withMessages(['listed' => 'coaches.errors.minor']);
+        }
+        $profile->listed = (bool) $data['listed'];
+        $profile->save();
+
+        return to_route('coaches');
+    }
+
+    /** @return array<string, mixed> what the directory shows of a coach (all declared by the coach) */
+    private function cardData(CoachProfile $c): array
+    {
+        return [
+            'id' => $c->user_id,
+            'name' => $c->name ?: $c->user?->name,
+            'country' => $c->residence_country ?? $c->origin_country,
+            'licence' => $c->declared_licence,
+            'licence_checked' => $c->licence_checked_at !== null,
+            'speciality' => $c->speciality,
+            'languages' => $c->languages ?? [],
+            'availability_status' => $c->availability_status,
+            'availability' => $c->availability,
+            'current_club' => $c->current_club,
+        ];
+    }
+}

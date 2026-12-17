@@ -8,6 +8,7 @@ import careerEntryTypes from './codes/career_entry_types.json';
 import clubDocumentDecisions from './codes/club_document_decisions.json';
 import clubDocumentTypes from './codes/club_document_types.json';
 import clubVerificationStatuses from './codes/club_verification_statuses.json';
+import coachAvailability from './codes/coach_availability.json';
 import continents from './codes/continents.json';
 import countries from './codes/countries.json';
 import drills from './codes/drills.json';
@@ -134,6 +135,10 @@ export const CLUB_DOCUMENT_DECISIONS = clubDocumentDecisions as readonly ClubDoc
 
 export type StrongFoot = 'left' | 'right' | 'both';
 export const STRONG_FOOT = strongFoot as readonly StrongFoot[];
+
+/** Coach passport: shown on Network › Coaches (the free-text availability stays as a detail). */
+export type CoachAvailability = 'available' | 'employed';
+export const COACH_AVAILABILITY = coachAvailability as readonly CoachAvailability[];
 
 export type Plan = 'free' | 'player_pro' | 'coach_pro';
 export const PLANS = plans as readonly Plan[];
