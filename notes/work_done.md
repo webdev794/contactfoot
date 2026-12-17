@@ -10,8 +10,8 @@ Testing is tracked in `test.md`, not here.
 ## Agents working now (in series, one at a time, tester after each)
 
 - Last tar (2026-12-16) is live on the test server. Earlier note: tar had a migration (`2026_12_16_100001_create_virtual_trials_tables`): run `/_deploy` (migrate). Also `2026_12_16_200001_create_training_lesson_completions_table`, `2026_12_16_300001_create_scholarships_tables`, `2026_12_16_400001_create_messages_tables`. Demo scholarships also via `db:seed`. Demo virtual trials on the test site: `db:seed` (test site only).
-- Next tar has migration `2026_12_17_100001_add_seen_at_to_conversation_participants_table`, `2026_12_17_200001_add_subject_to_reports_table`, `2026_12_17_300001_create_agent_profiles_table`, `2026_12_17_400001_add_directory_fields_to_coach_profiles_table`, `2026_12_17_500001_create_club_recruiting_tables`, `2026_12_17_600001_add_message_id_to_trial_invitations_table` → `/_deploy` with "Also add the demo data" ticked (also refreshes demo dates).
-- [agent: developer] Network › "Photographers" + B75 (one invitation date rule) · started 2026-12-17. (Q18/B74/invite thread tested: pass, 195ace2.)
+- Next tar has migration `2026_12_17_100001_add_seen_at_to_conversation_participants_table`, `2026_12_17_200001_add_subject_to_reports_table`, `2026_12_17_300001_create_agent_profiles_table`, `2026_12_17_400001_add_directory_fields_to_coach_profiles_table`, `2026_12_17_500001_create_club_recruiting_tables`, `2026_12_17_600001_add_message_id_to_trial_invitations_table`, `2026_12_17_700001_create_photographer_tables` → `/_deploy` with "Also add the demo data" ticked (also refreshes demo dates).
+- [agent: tester] test Network › "Photographers" + B75 (8699e7f) · started 2026-12-17. Owner's local DB migrated + seeded to 700001.
 - Owner (2026-12-17): after Photographers (+ its tester) pause, make today's tar for the test server, push to GitHub.
 - Queue: Network (4 more) → Football (3) → Data (5) → Plans → Administration; then the phone app. Check B29/B30 on the test server after the 2026-12-15 tar.
 
@@ -26,6 +26,9 @@ These are honest "not yet" texts shown on the site. Each must be changed when th
 - [ ] "For clubs" cards show "passport complete %" instead of "AI potential", and "Video" / "With video" instead of "AI-analysed video". Return when: the AI decision (Q15 / `requirements.md` section 6).
 - [ ] "For clubs" page note and invite popup say minors are contacted "via their guardian" only (prototype: "guardian and authorised agent"). Return when: agents can be marked as authorised for minors.
 - [ ] Russian/Arabic counts still in one word form outside "For clubs" (B74 follow-up): `virtual_trials.club.age`, `opportunities.count`, `home.steps.training`, `virtual_trials.drills_done`, `virtual_trials.upload_all`, `passport.confirm_minor.text`. Return when: next i18n pass (plural mechanism exists now).
+- [ ] "Photographers": badge "Profile declared, not checked" and note "Contactfoot has not checked them and takes no payment". Return when: the Administration page can check photographers.
+- [ ] "No payment for now" texts on "Photographers" (banner, Photographer Pro popup intro + checkbox, own-profile "requested on {date}", Book popup). Return when: "Plans" and payments exist.
+- [ ] Six demo photo studios on "Photographers". Return when: before launch (remove demo data).
 - [ ] Scam-word checks only read French and English. Return when: word lists for es, pt, de, ru, zh, ar are added.
 
 ## 0. Setup
