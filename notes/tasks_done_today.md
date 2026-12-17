@@ -2,6 +2,10 @@
 
 Only what was added to the website or app, in words for the client. Newest day on top. No tests, notes, tools or agent tracking here (those are in work_done.md, test.md, resume_notes.md).
 
+## 2026-12-17 (Thursday)
+
+_(website features finished today are added here)_
+
 ## 2026-12-16 (Wednesday)
 
 1. Virtual trials page: verified clubs post free filmed trials; players send a video for each exercise, clubs watch them and shortlist or decline (under-18s need a linked parent). Home counts the trials sent; AI scoring of the videos will come later.
