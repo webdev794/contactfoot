@@ -43,6 +43,8 @@ interface ThreadMessage {
     mine: boolean;
     author: string | null;
     body: string;
+    /** Y-m-d: this message carried a trial invitation (Network › For clubs) for that date. */
+    invitation_date: string | null;
     at: string | null;
 }
 
@@ -75,10 +77,20 @@ function warningsOf(body: string): string[] {
     return flags;
 }
 
+/** "Trial invitation: 29 Dec 2026" in the reader's language. */
+function useInvitationText() {
+    const t = useT();
+    const { intl } = useLocale();
+    return (date: string | null) =>
+        t('messages.context.invitation', {
+            date: date ? new Intl.DateTimeFormat(intl, { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(`${date}T12:00:00`)) : '',
+        });
+}
+
 function useSubtitle() {
     const t = useT();
     const labels = useLabels();
-    const { intl } = useLocale();
+    const invitation = useInvitationText();
     return (h: Header) => {
         const who = h.kind ? t(`roles.${h.kind}`) : '';
         const context =
@@ -87,11 +99,7 @@ function useSubtitle() {
                 : h.context?.type === 'trial'
                   ? t('messages.context.trial', { what: h.context.title ?? '' })
                   : h.context?.type === 'invitation'
-                    ? t('messages.context.invitation', {
-                          date: h.context.date
-                              ? new Intl.DateTimeFormat(intl, { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(`${h.context.date}T12:00:00`))
-                              : '',
-                      })
+                    ? invitation(h.context.date)
                     : null;
         return [who, labels.country(h.country), context].filter(Boolean).join(' · ');
     };
@@ -218,6 +226,7 @@ function Conversation({ thread, options }: { thread: Thread; options?: Props['op
     const t = useT();
     const { locale } = useLocale();
     const subtitle = useSubtitle();
+    const invitation = useInvitationText();
     const [reporting, setReporting] = useState(false);
     const bubbles = useRef<HTMLDivElement>(null);
     const form = useForm({ body: '' });
@@ -280,6 +289,7 @@ function Conversation({ thread, options }: { thread: Thread; options?: Props['op
                                 {(thread.show_authors || !m.author) && !(m.mine && thread.role !== 'guardian') && (
                                     <b className="block text-[13px]">{m.author ?? t('messages.deleted_user')}</b>
                                 )}
+                                {m.invitation_date && <span className="mb-0.5 block text-[13px] font-semibold">{invitation(m.invitation_date)}</span>}
                                 {m.body}
                                 {m.at && <small className="mt-0.5 block text-[13px] opacity-70">{relativeTime(m.at, locale)}</small>}
                             </div>

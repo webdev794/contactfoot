@@ -45,7 +45,11 @@ export function initialLocale(): Locale {
 
 export type TFunction = (key: string, params?: TranslateParams) => string;
 
-/** const t = useT(); t('home.hello'); t('notifications.message_reply', { name: 'Awa' }) */
+/**
+ * const t = useT(); t('home.hello'); t('notifications.message_reply', { name: 'Awa' })
+ * Plurals: t('talent.count.profiles', { count: 22 }) picks talent.count.profiles.one / .few / .many / .other for the
+ * active language (Intl.PluralRules, see translate() in @shared/i18n); count must be a number.
+ */
 export function useT(): TFunction {
     const current = useSyncExternalStore(
         subscribe,
@@ -58,7 +62,7 @@ export function useT(): TFunction {
         if (isLocale(locale) && locale !== current.locale) void activateLocale(locale);
     }, [locale, current.locale]);
 
-    return useCallback((key: string, params?: TranslateParams) => translate(current.catalog, key, params), [current]);
+    return useCallback((key: string, params?: TranslateParams) => translate(current.catalog, key, params, current.locale), [current]);
 }
 
 /** Active locale with its Intl tag, for numbers, dates and relative times. */

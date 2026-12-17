@@ -319,7 +319,8 @@ function PlayerFormBody({
                     <span className="text-mute text-[13px] font-normal">{t('passport.edit.video_url_note')}</span>
                     <FieldError message={errors.video_url} />
                 </label>
-                {/* Network › For clubs: found by verified clubs (never without a date of birth, whatever this says). */}
+                {/* Network › For clubs: found by verified clubs (never without a date of birth, under-18s only with a
+                    consenting guardian (Q18), whatever this says). */}
                 <label className="flex min-h-11 items-center gap-3 text-[15px] sm:col-span-2">
                     <input
                         type="checkbox"
@@ -329,6 +330,9 @@ function PlayerFormBody({
                     />
                     {t('talent.mine.checkbox')}
                 </label>
+                {form.data.in_talent_search && !profile?.has_guardian && (ageFrom(form.data.date_of_birth) ?? ADULT_AGE) < ADULT_AGE && (
+                    <p className="text-mute -mt-2 text-[13px] sm:col-span-2">{t('talent.mine.needs_guardian')}</p>
+                )}
                 <FieldError message={errors.in_talent_search} />
             </div>
             {confirmAge !== null ? (

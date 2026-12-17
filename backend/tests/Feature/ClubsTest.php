@@ -48,6 +48,15 @@ function tsPlayer(string $name = 'Awa Diallo', int $age = 21, array $profile = [
     ])->user->fresh();
 }
 
+/** A consented guardian for an under-18 player (Q18: needed to be in the talent search, as in Messages). */
+function tsGuardian(User $minor, bool $consent = true): Guardian
+{
+    $guardian = User::factory()->create(['role' => 'player']);
+
+    return Guardian::create(['guardian_user_id' => $guardian->id, 'minor_user_id' => $minor->id, 'relationship' => 'parent',
+        'consent_at' => $consent ? now() : null]);
+}
+
 function tsNames(array $props): array
 {
     return collect($props['search']['players'])->pluck('name')->sort()->values()->all();
@@ -118,9 +127,18 @@ it('lists only players who chose it, with a date of birth, on active player acco
     tsPlayer('No Birth Date', 20, ['date_of_birth' => null]);
     tsPlayer('Now A Coach')->forceFill(['role' => 'coach'])->save();
     $minor = tsPlayer('Young Player', 16);
+    tsGuardian($minor);
+    // Q18: under-18s only with a guardian who gave consent.
+    tsPlayer('No Guardian', 16);
+    tsGuardian(tsPlayer('Guardian Not Consented', 17), false);
+    tsGuardian(tsPlayer('Minor Who Hid', 16, ['in_talent_search' => false]));
+    tsPlayer('Just Eighteen', 18, ['date_of_birth' => today()->subYears(18)->toDateString()]);
+    tsPlayer('Eighteen Tomorrow', 17, ['date_of_birth' => today()->subYears(18)->addDay()->toDateString()]);
 
     $props = tsProps($this, $staff);
-    expect(tsNames($props))->toBe(['Shown Player', 'Young Player']);
+    expect(tsNames($props))->toBe(['Just Eighteen', 'Shown Player', 'Young Player'])
+        ->and($props['search']['total'])->toBe(3)
+        ->and(array_sum($props['search']['regionCounts']))->toBe(3);
     $card = collect($props['search']['players'])->firstWhere('name', 'Shown Player');
     expect($card)->toMatchArray(['id' => $shown->id, 'age' => 21, 'minor' => false, 'country' => 'SN', 'position' => 'striker'])
         ->and($card)->not->toHaveKeys(['email', 'phone', 'date_of_birth', 'user'])
@@ -244,23 +262,157 @@ it('invites an under-18 only with a consented guardian, who gets a copy and the 
     $minor = tsPlayer('Kofi Mensah', 15);
     $data = ['trial_date' => now()->addDays(10)->toDateString(), 'message' => 'Trial invitation'];
 
-    $card = collect(tsProps($this, $staff)['search']['players'])->firstWhere('id', $minor->id);
-    expect($card['inviteBlock'])->toBe('messages.errors.guardian_required');
-    $this->actingAs($staff)->post(route('clubs.invite', $minor), $data)->assertSessionHasErrors(['invite' => 'messages.errors.guardian_required']);
+    // Q18: without a consented guardian the minor is not in the search at all (404 like a missing id).
+    expect(collect(tsProps($this, $staff)['search']['players'])->firstWhere('id', $minor->id))->toBeNull();
+    $this->actingAs($staff)->post(route('clubs.invite', $minor), $data)->assertNotFound();
     expect(TrialInvitation::count())->toBe(0)->and(Conversation::count())->toBe(0);
 
-    // Guardian link without consent: still refused.
-    $guardian = User::factory()->create(['role' => 'player']);
-    $link = Guardian::create(['guardian_user_id' => $guardian->id, 'minor_user_id' => $minor->id, 'relationship' => 'parent']);
-    $this->actingAs($staff)->post(route('clubs.invite', $minor), $data)->assertSessionHasErrors(['invite' => 'messages.errors.guardian_required']);
+    // Guardian link without consent: still not listed.
+    $link = tsGuardian($minor, false);
+    $guardian = User::find($link->guardian_user_id);
+    $this->actingAs($staff)->post(route('clubs.invite', $minor), $data)->assertNotFound();
 
     $link->update(['consent_at' => now()]);
-    expect(collect(tsProps($this, $staff)['search']['players'])->firstWhere('id', $minor->id)['inviteBlock'])->toBeNull();
+    $card = collect(tsProps($this, $staff)['search']['players'])->firstWhere('id', $minor->id);
+    expect($card)->toMatchArray(['minor' => true, 'inviteBlock' => null]);
     $this->actingAs($staff)->post(route('clubs.invite', $minor), $data)->assertSessionHasNoErrors();
     $conversation = Conversation::sole();
     expect($conversation->participants()->where('user_id', $guardian->id)->value('role'))->toBe(ConversationParticipant::GUARDIAN)
         ->and($guardian->unreadNotifications()->where('type', NewMessage::WARD_TYPE)->count())->toBe(1)
         ->and($minor->unreadNotifications()->count())->toBe(1);
+});
+
+it('hides an under-18 whose guardian withdraws consent everywhere, keeping the club\'s rows (Q18)', function () {
+    $staff = tsStaff();
+    $minor = tsPlayer('Kofi Mensah', 16);
+    $link = tsGuardian($minor);
+    $this->actingAs($staff)->post(route('clubs.shortlist', $minor))->assertRedirect();
+    $this->actingAs($staff)->post(route('clubs.notes.store'), ['player_id' => $minor->id, 'rating' => 4, 'body' => 'Good feet'])
+        ->assertSessionHasNoErrors();
+    $props = tsProps($this, $staff);
+    expect($props['search']['shortlistCount'])->toBe(1)
+        ->and($props['notes'][0])->toMatchArray(['available' => true, 'player' => 'Kofi Mensah'])
+        ->and(collect($props['notePlayers'])->pluck('id')->all())->toBe([$minor->id]);
+
+    $link->update(['consent_at' => null]);
+    $props = tsProps($this, $staff, ['shortlist' => 1]);
+    expect($props['search']['players'])->toBe([])
+        ->and($props['search']['total'])->toBe(0)
+        ->and($props['search']['shortlistCount'])->toBe(0)
+        ->and(array_sum($props['search']['regionCounts']))->toBe(0)
+        ->and($props['notePlayers'])->toBe([])
+        // The club's own note stays, without the player's name.
+        ->and($props['notes'][0])->toMatchArray(['available' => false, 'player' => null, 'body' => 'Good feet'])
+        ->and(json_encode($props))->not->toContain('Kofi');
+    $this->actingAs($staff)->post(route('clubs.shortlist', $minor))->assertNotFound();
+    $this->actingAs($staff)->post(route('clubs.invite', $minor), ['trial_date' => now()->addDays(5)->toDateString(), 'message' => 'Hi'])
+        ->assertNotFound();
+    $this->actingAs($staff)->post(route('clubs.notes.store'), ['player_id' => $minor->id, 'rating' => 4, 'body' => 'x'])
+        ->assertSessionHasErrors(['player_id' => 'clubs.errors.player_required']);
+    // Rows are kept (not deleted); the club can still remove them.
+    expect(ClubShortlist::count())->toBe(1)->and(ScoutingNote::count())->toBe(1);
+    $this->actingAs($staff)->delete(route('clubs.unshortlist', $minor))->assertRedirect();
+    expect(ClubShortlist::count())->toBe(0);
+
+    // Consent given again: back in the search, the note shows the name again.
+    $link->update(['consent_at' => now()]);
+    expect(tsProps($this, $staff)['notes'][0])->toMatchArray(['available' => true, 'player' => 'Kofi Mensah']);
+});
+
+it('tells an under-18 without a consenting guardian why clubs can\'t find them (Q18)', function () {
+    $minor = tsPlayer('Kofi Mensah', 16);
+    expect(tsProps($this, $minor)['myListing'])->toMatchArray(['inSearch' => true, 'minor' => true, 'hasGuardian' => false, 'shown' => false])
+        ->and(tsProps($this, $minor, [], 'passport')['profile'])->toMatchArray(['is_minor' => true, 'has_guardian' => false]);
+    tsGuardian($minor);
+    expect(tsProps($this, $minor)['myListing'])->toMatchArray(['minor' => true, 'hasGuardian' => true, 'shown' => true])
+        ->and(tsProps($this, $minor, [], 'passport')['profile'])->toMatchArray(['has_guardian' => true]);
+});
+
+it('sends every invitation to the same player in one club–player conversation', function () {
+    $staff = tsStaff();
+    $colleague = User::factory()->create(['role' => 'club']);
+    $player = tsPlayer();
+    $first = now()->addDays(10)->toDateString();
+    $second = now()->addDays(30)->toDateString();
+    $invite = fn (User $by, string $date, string $msg = 'Come') => $this->actingAs($by)->post(route('clubs.invite', $player), ['trial_date' => $date, 'message' => $msg]);
+
+    $invite($staff, $first, 'First')->assertSessionHasNoErrors();
+    // A colleague who joins the club later invites again: same conversation, and they take part in it.
+    $staff->clubs()->first()->members()->attach($colleague->id, ['member_role' => 'staff']);
+    $invite($colleague, $second, 'Second')->assertSessionHasNoErrors();
+    $invite($colleague, $second, 'Third')->assertSessionHasErrors(['invite' => 'clubs.errors.already_invited']);
+
+    $conversation = Conversation::sole();
+    $invitations = TrialInvitation::orderBy('id')->get();
+    expect($invitations)->toHaveCount(2)
+        ->and($invitations->pluck('conversation_id')->unique()->all())->toBe([$conversation->id])
+        ->and($conversation->messages()->count())->toBe(2)
+        ->and($conversation->participants()->where('user_id', $colleague->id)->value('role'))->toBe(ConversationParticipant::CLUB);
+    expect($invitations->pluck('message_id')->all())->toBe($conversation->messages()->orderBy('id')->pluck('id')->all());
+
+    // The bell rang once (the second message came while the first was still unread).
+    expect($player->unreadNotifications()->where('type', NewMessage::TYPE)->count())->toBe(1);
+    // Messages: the header shows the latest invitation, each message its own date.
+    $thread = tsProps($this, $player, ['c' => $conversation->id], 'messages')['thread'];
+    expect($thread['context'])->toBe(['type' => 'invitation', 'date' => $second])
+        ->and(collect($thread['messages'])->pluck('invitation_date')->all())->toBe([$first, $second])
+        ->and(collect($thread['messages'])->pluck('body')->all())->toBe(['First', 'Second']);
+
+    // Another club: its own conversation.
+    $other = tsStaff(true, 'Other FC');
+    $this->actingAs($other)->post(route('clubs.invite', $player), ['trial_date' => $first, 'message' => 'Hi'])->assertSessionHasNoErrors();
+    expect(Conversation::count())->toBe(2);
+});
+
+it('reuses a direct club–player conversation and refuses invitations once it is blocked', function () {
+    $staff = tsStaff();
+    $club = $staff->clubs()->first();
+    $player = tsPlayer();
+    // The player wrote to the club first (direct conversation, no context).
+    $direct = Conversation::openWithClub($club, $player, $player);
+    $direct->load('participants.user', 'club')->send($player, 'Hello club');
+    expect(TrialInvitation::conversationFor($club, $player)?->id)->toBe($direct->id);
+
+    $date = now()->addDays(8)->toDateString();
+    $this->actingAs($staff)->post(route('clubs.invite', $player), ['trial_date' => $date, 'message' => 'Trial?'])->assertSessionHasNoErrors();
+    expect(Conversation::count())->toBe(1)->and(TrialInvitation::sole()->conversation_id)->toBe($direct->id);
+    $thread = tsProps($this, $staff, ['c' => $direct->id], 'messages')['thread'];
+    expect($thread['context'])->toBe(['type' => 'invitation', 'date' => $date])
+        ->and(collect($thread['messages'])->pluck('invitation_date')->all())->toBe([null, $date]);
+
+    // The player blocks the conversation: no new invitation (existing Messages reason), on the card too.
+    $this->actingAs($player)->post(route('messages.block', $direct))->assertRedirect();
+    expect(collect(tsProps($this, $staff)['search']['players'])->firstWhere('id', $player->id)['inviteBlock'])->toBe('messages.errors.blocked');
+    $this->actingAs($staff)->post(route('clubs.invite', $player), ['trial_date' => now()->addDays(9)->toDateString(), 'message' => 'Again'])
+        ->assertSessionHasErrors(['invite' => 'messages.errors.blocked']);
+    expect(TrialInvitation::count())->toBe(1)->and(Message::count())->toBe(2)->and(Conversation::count())->toBe(1);
+
+    $this->actingAs($player)->delete(route('messages.unblock', $direct))->assertRedirect();
+    $this->actingAs($staff)->post(route('clubs.invite', $player), ['trial_date' => now()->addDays(9)->toDateString(), 'message' => 'Again'])
+        ->assertSessionHasNoErrors();
+    expect(TrialInvitation::count())->toBe(2)->and(Conversation::count())->toBe(1);
+});
+
+it('keeps Messages\' under-18 rules on a reused invitation conversation (B50)', function () {
+    $staff = tsStaff();
+    $minor = tsPlayer('Kofi Mensah', 15);
+    $link = tsGuardian($minor);
+    $guardian = User::find($link->guardian_user_id);
+    $this->actingAs($staff)->post(route('clubs.invite', $minor), ['trial_date' => now()->addDays(10)->toDateString(), 'message' => 'One'])
+        ->assertSessionHasNoErrors();
+    // A second guardian linked later gets the copy with the next invitation.
+    $second = tsGuardian($minor);
+    $this->actingAs($staff)->post(route('clubs.invite', $minor), ['trial_date' => now()->addDays(20)->toDateString(), 'message' => 'Two'])
+        ->assertSessionHasNoErrors();
+    $conversation = Conversation::sole();
+    expect($conversation->participants()->where('role', ConversationParticipant::GUARDIAN)->pluck('user_id')->sort()->values()->all())
+        ->toBe(collect([$guardian->id, $second->guardian_user_id])->sort()->values()->all());
+
+    // The guardian blocks it: refused with the Messages reason.
+    $this->actingAs($guardian)->post(route('messages.block', $conversation))->assertRedirect();
+    $this->actingAs($staff)->post(route('clubs.invite', $minor), ['trial_date' => now()->addDays(30)->toDateString(), 'message' => 'Three'])
+        ->assertSessionHasErrors(['invite' => 'messages.errors.blocked']);
+    expect(TrialInvitation::count())->toBe(2);
 });
 
 it('lets only verified clubs invite: an unverified club, or one that lost its verification, cannot', function () {
@@ -342,7 +494,8 @@ it('keeps the academy tracker private to the club', function () {
 
 it('lets a player show or hide the passport, on the page and in My passport, with men\'s or women\'s football', function () {
     $player = tsPlayer();
-    expect(tsProps($this, $player)['myListing'])->toBe(['hasProfile' => true, 'inSearch' => true, 'hasBirthDate' => true, 'suspended' => false, 'shown' => true]);
+    expect(tsProps($this, $player)['myListing'])->toBe(['hasProfile' => true, 'inSearch' => true, 'hasBirthDate' => true,
+        'minor' => false, 'hasGuardian' => false, 'suspended' => false, 'shown' => true]);
 
     $this->actingAs($player)->put(route('clubs.listing'), ['in_talent_search' => false])->assertRedirect(route('clubs'));
     expect($player->playerProfile()->first()->in_talent_search)->toBeFalse()
@@ -368,6 +521,7 @@ it('only links videos the club may watch, never public links to a minor\'s media
     $staff = tsStaff();
     $adult = tsPlayer();
     $minor = tsPlayer('Young', 16);
+    tsGuardian($minor);
     Media::factory()->create(['user_id' => $adult->id, 'kind' => 'video', 'visibility' => 'verified_clubs', 'title' => 'Highlights']);
     $minorVideo = Media::factory()->create(['user_id' => $minor->id, 'kind' => 'video', 'visibility' => 'public']);
     expect($minorVideo->fresh()->visibility)->toBe('verified_clubs');
@@ -387,7 +541,9 @@ it('seeds the demo talent search once and keeps the club\'s later changes', func
     $club = User::where('email', 'club@example.com')->first();
     $props = tsProps($this, $club);
     $names = collect($props['search']['players'])->pluck('name');
-    expect($names)->toContain('Aïcha Koné', 'Youssef El Idrissi', 'Tendai Moyo', 'Yaya Kouamé')
+    expect($names)->toContain('Aïcha Koné', 'Youssef El Idrissi', 'Tendai Moyo', 'Yaya Kouamé', 'Kofi Mensah')
+        // Q18: ward@ (consented guardian) is listed, minor@ (no guardian) is not.
+        ->and($names)->not->toContain('Ibrahima Sow')
         ->and($props['search']['shortlistCount'])->toBe(2)
         ->and($props['notes'])->toHaveCount(2)
         ->and($props['academy'])->toHaveCount(3)

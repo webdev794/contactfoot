@@ -42,8 +42,19 @@
         "manual": { "fr": "{age} et plus", "en": "{age}+", "es": "{age}+", "pt": "{age}+", "de": "{age}+", "ru": "{age}+", "zh": "{age}+", "ar": "{age}+" }
     },
 
-    "talent.count.one": "profile",
-    "talent.count.other": "profiles",
+    "talent.count.profiles": {
+        "// note": "Plural forms (B74): t('talent.count.profiles', { count }).",
+        "plural": {
+            "fr": { "one": "{count} profil", "other": "{count} profils" },
+            "en": { "one": "{count} profile", "other": "{count} profiles" },
+            "es": { "one": "{count} perfil", "other": "{count} perfiles" },
+            "pt": { "one": "{count} perfil", "other": "{count} perfis" },
+            "de": { "one": "{count} Profil", "other": "{count} Profile" },
+            "ru": { "one": "{count} профиль", "few": "{count} профиля", "many": "{count} профилей", "other": "{count} профиля" },
+            "zh": { "other": "{count} 个资料" },
+            "ar": { "zero": "لا ملفات", "one": "ملف واحد", "two": "ملفان", "few": "{count} ملفات", "many": "{count} ملفًا", "other": "{count} ملف" }
+        }
+    },
     "talent.count.shortlist": {
         "manual": { "fr": "ma shortlist : {count}", "en": "my shortlist: {count}", "es": "mi lista corta: {count}", "pt": "a minha lista curta: {count}", "de": "meine Auswahlliste: {count}", "ru": "мой шорт-лист: {count}", "zh": "我的候选名单：{count}", "ar": "قائمتي المختصرة: {count}" }
     },
@@ -68,8 +79,18 @@
         }
     },
 
-    "talent.card.years": {
-        "manual": { "fr": "{age} ans", "en": "{age} yrs", "es": "{age} años", "pt": "{age} anos", "de": "{age} J.", "ru": "{age} лет", "zh": "{age} 岁", "ar": "{age} سنة" }
+    "talent.card.age": {
+        "// note": "Plural forms (B74): t('talent.card.age', { count: age }).",
+        "plural": {
+            "fr": { "one": "{count} an", "other": "{count} ans" },
+            "en": { "one": "{count} yr", "other": "{count} yrs" },
+            "es": { "one": "{count} año", "other": "{count} años" },
+            "pt": { "one": "{count} ano", "other": "{count} anos" },
+            "de": { "other": "{count} J." },
+            "ru": { "one": "{count} год", "few": "{count} года", "many": "{count} лет", "other": "{count} года" },
+            "zh": { "other": "{count} 岁" },
+            "ar": { "one": "سنة واحدة", "two": "سنتان", "few": "{count} سنوات", "many": "{count} سنة", "other": "{count} سنة" }
+        }
     },
     "talent.card.foot": {
         "manual": { "fr": "Pied {foot}", "en": "Foot {foot}", "es": "Pie {foot}", "pt": "Pé {foot}", "de": "Fuß {foot}", "ru": "Нога: {foot}", "zh": "惯用脚：{foot}", "ar": "القدم: {foot}" }
@@ -169,6 +190,10 @@
         "manual": { "fr": "{count} candidature(s)", "en": "{count} application(s)", "es": "{count} candidatura(s)", "pt": "{count} candidatura(s)", "de": "{count} Bewerbung(en)", "ru": "Заявок: {count}", "zh": "{count} 份申请", "ar": "الطلبات: {count}" }
     },
     "talent.notes.empty": "No notes yet.",
+    "talent.notes.unavailable": {
+        "// note": "Shown instead of the player's name on a note about a player no longer in the talent search (hidden passport, or an under-18 without a consenting guardian, Q18).",
+        "manual": { "fr": "Joueur plus visible dans la recherche", "en": "Player no longer in the talent search", "es": "Jugador ya no visible en la búsqueda", "pt": "Jogador já não visível na pesquisa", "de": "Spieler nicht mehr in der Talentsuche", "ru": "Игрок больше не виден в поиске", "zh": "该球员已不在人才搜索中", "ar": "اللاعب لم يعد ظاهرًا في البحث" }
+    },
     "talent.notes.new": "New note",
     "talent.notes.player": "Player watched",
     "talent.notes.choose": {
@@ -256,6 +281,19 @@
     },
     "talent.mine.no_birth_date": {
         "manual": { "fr": "Ajoutez votre date de naissance dans Mon passeport : sans elle, votre passeport n'apparaît pas dans la recherche.", "en": "Add your date of birth in My passport: without it, your passport doesn't appear in the search.", "es": "Añade tu fecha de nacimiento en Mi pasaporte: sin ella, tu pasaporte no aparece en la búsqueda.", "pt": "Adicione a sua data de nascimento em O meu passaporte: sem ela, o passaporte não aparece na pesquisa.", "de": "Tragen Sie Ihr Geburtsdatum in Mein Pass ein: Ohne es erscheint Ihr Pass nicht in der Suche.", "ru": "Укажите дату рождения в разделе «Мой паспорт»: без неё ваш паспорт не появится в поиске.", "zh": "请在“我的护照”中填写出生日期：没有出生日期，您的护照不会出现在搜索中。", "ar": "أضف تاريخ ميلادك في جوازي: بدونه لا يظهر جوازك في البحث." }
+    },
+    "talent.mine.needs_guardian": {
+        "// note": "Q18: under-18s are in the talent search only once a guardian has given consent.",
+        "manual": {
+            "fr": "Vous avez moins de 18 ans : les clubs ne pourront vous trouver qu'une fois qu'un parent ou tuteur sera lié à votre compte et aura donné son accord.",
+            "en": "You are under 18: clubs can find you only once a parent or guardian is linked to your account and has given consent.",
+            "es": "Tienes menos de 18 años: los clubes solo podrán encontrarte cuando un padre, madre o tutor esté vinculado a tu cuenta y haya dado su consentimiento.",
+            "pt": "Tem menos de 18 anos: os clubes só o poderão encontrar quando um pai, mãe ou tutor estiver associado à sua conta e tiver dado consentimento.",
+            "de": "Sie sind unter 18: Vereine finden Sie erst, wenn ein Elternteil oder Vormund mit Ihrem Konto verknüpft ist und zugestimmt hat.",
+            "ru": "Вам нет 18: клубы смогут найти вас только после того, как родитель или опекун будет привязан к вашей учётной записи и даст согласие.",
+            "zh": "您未满18岁：只有在家长或监护人关联您的账号并表示同意后，俱乐部才能找到您。",
+            "ar": "أنت دون 18 عامًا: لن تتمكن الأندية من العثور عليك إلا بعد ربط وليّ أمرك بحسابك وموافقته."
+        }
     },
     "talent.mine.no_profile": {
         "manual": { "fr": "Créez votre passeport pour que les clubs vérifiés puissent vous trouver.", "en": "Create your passport so verified clubs can find you.", "es": "Crea tu pasaporte para que los clubes verificados puedan encontrarte.", "pt": "Crie o seu passaporte para que os clubes verificados o possam encontrar.", "de": "Erstellen Sie Ihren Pass, damit verifizierte Vereine Sie finden.", "ru": "Создайте паспорт, чтобы проверенные клубы могли вас найти.", "zh": "创建您的护照，让已认证俱乐部能够找到您。", "ar": "أنشئ جوازك حتى تتمكن الأندية الموثّقة من العثور عليك." }

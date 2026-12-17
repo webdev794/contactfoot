@@ -31,7 +31,8 @@ use Inertia\Response;
  *
  * - Only members of a verified club (Club::recruitingFor) see players and use the tools; everyone else sees an
  *   explanation (guests a sign-in), and every action answers 403.
- * - Players: PlayerProfile::inTalentSearch() (their own choice, a date of birth, active player account). Cards never
+ * - Players: PlayerProfile::inTalentSearch() (their own choice, a date of birth, active player account; under-18s
+ *   only with a consented guardian, Q18). The same scope limits the counts, shortlist, notes and invitations. Cards never
  *   carry email, phone or the date of birth: the age is computed from it. Videos only through MediaPolicy, with
  *   short-lived links bound to the viewer.
  * - Shortlist, scouting notes and the academy tracker belong to the club (all its members), never shown to the
@@ -280,6 +281,9 @@ class ClubsController extends Controller
             'hasProfile' => $profile !== null,
             'inSearch' => (bool) $profile?->in_talent_search,
             'hasBirthDate' => $profile?->date_of_birth !== null,
+            // Q18: an under-18 is found only once a guardian has given consent.
+            'minor' => (bool) $profile?->isMinor(),
+            'hasGuardian' => $user->hasLinkedGuardian(),
             'suspended' => $user->isSuspended(),
             'shown' => $profile !== null && PlayerProfile::inTalentSearch()->whereKey($profile->id)->exists(),
         ];
@@ -395,14 +399,23 @@ class ClubsController extends Controller
         })->values()->all();
     }
 
-    /** The club's notes, newest first, with the player's name (also for players who left the search since). */
+    /**
+     * The club's notes, newest first. Notes about a player who is no longer in the search (hid their passport, or an
+     * under-18 whose guardian consent is missing, Q18) are kept for the club but show no name, only "no longer in
+     * the talent search" (available false); they come back when the player is listed again.
+     */
     private function notes(Club $club): array
     {
-        return ScoutingNote::where('club_id', $club->id)->with(['player.playerProfile', 'author'])
-            ->orderByDesc('created_at')->orderByDesc('id')->limit(200)->get()
+        $notes = ScoutingNote::where('club_id', $club->id)->with(['player.playerProfile', 'author'])
+            ->orderByDesc('created_at')->orderByDesc('id')->limit(200)->get();
+        $listed = PlayerProfile::inTalentSearch()->whereIn('user_id', $notes->pluck('player_user_id')->filter()->unique())
+            ->pluck('user_id')->all();
+
+        return $notes
             ->map(fn (ScoutingNote $n) => [
                 'id' => $n->id,
-                'player' => $n->player?->playerProfile?->name ?: $n->player?->name,
+                'available' => in_array($n->player_user_id, $listed, true),
+                'player' => in_array($n->player_user_id, $listed, true) ? ($n->player?->playerProfile?->name ?: $n->player?->name) : null,
                 'rating' => $n->rating,
                 'body' => $n->body,
                 'author' => $n->author?->name,

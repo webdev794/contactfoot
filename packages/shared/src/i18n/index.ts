@@ -77,11 +77,39 @@ export function format(text: string, params?: TranslateParams): string {
     return text.replace(/\{(\w+)\}/g, (match, name: string) => (params[name] !== undefined ? String(params[name]) : match));
 }
 
-/** Looks a key up in the tables (first hit wins) and fills its params; returns the key itself when nothing matches. */
-export function translate(catalog: readonly Messages[], key: string, params?: TranslateParams): string {
+/** CLDR plural category of a number in a locale ("one", "few", "many", "other"...), "other" if Intl can't tell. */
+export function pluralCategory(locale: Locale, count: number): string {
+    try {
+        return new Intl.PluralRules(INTL_LOCALES[locale]).select(count);
+    } catch {
+        return count === 1 ? 'one' : 'other';
+    }
+}
+
+/**
+ * Looks a key up in the tables (first hit wins) and fills its params; returns the key itself when nothing matches.
+ *
+ * Plurals: when the key itself has no text and params.count is a number, the form for that number is used:
+ * `<key>.<category>` (Intl.PluralRules of the locale: zero, one, two, few, many, other), else `<key>.other`, in the
+ * locale's table first, then the fallbacks. {count} is then written with the locale's number format.
+ *   "talent.count.profiles.one": "{count} профиль", ".few": "{count} профиля", ".many": "{count} профилей", ".other": …
+ *   t('talent.count.profiles', { count: 22 }) → "22 профиля"
+ */
+export function translate(catalog: readonly Messages[], key: string, params?: TranslateParams, locale: Locale = 'en'): string {
     for (const messages of catalog) {
         const text = messages[key];
         if (text !== undefined && text !== '') return format(text, params);
+    }
+    const count = params?.count;
+    if (typeof count === 'number') {
+        const forms = [`${key}.${pluralCategory(locale, count)}`, `${key}.other`];
+        const shown = { ...params, count: new Intl.NumberFormat(INTL_LOCALES[locale]).format(count) };
+        for (const messages of catalog) {
+            for (const form of forms) {
+                const text = messages[form];
+                if (text !== undefined && text !== '') return format(text, shown);
+            }
+        }
     }
     return key;
 }

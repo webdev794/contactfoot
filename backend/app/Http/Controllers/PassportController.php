@@ -231,6 +231,8 @@ class PassportController extends Controller
             'sex' => $p->sex,
             'in_talent_search' => (bool) $p->in_talent_search,
             'is_minor' => $p->isMinor(),
+            // Q18: an under-18 appears in Network › For clubs only once a guardian has given consent.
+            'has_guardian' => (bool) $p->user?->hasLinkedGuardian(),
         ];
     }
 

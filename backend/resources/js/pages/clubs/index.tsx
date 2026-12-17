@@ -61,6 +61,9 @@ interface Search {
 
 interface Note {
     id: number;
+    /** False: the player is no longer in the talent search (hidden, or an under-18 without a consenting guardian). */
+    available: boolean;
+    /** Null when not available. */
     player: string | null;
     rating: number;
     body: string;
@@ -103,7 +106,16 @@ type Mode = 'guest' | 'player' | 'club_unverified' | 'recruiter' | 'other';
 interface Props {
     stats: { open_offers: number; countries_covered: number; new_today: number };
     mode: Mode;
-    myListing: { hasProfile: boolean; inSearch: boolean; hasBirthDate: boolean; suspended: boolean; shown: boolean } | null;
+    myListing: {
+        hasProfile: boolean;
+        inSearch: boolean;
+        hasBirthDate: boolean;
+        /** Q18: under 18, and whether a guardian has given consent (needed to be found). */
+        minor: boolean;
+        hasGuardian: boolean;
+        suspended: boolean;
+        shown: boolean;
+    } | null;
     clubName: string | null;
     filters?: Filters;
     search?: Search;
@@ -207,7 +219,9 @@ function MyListingPanel({ listing }: { listing: Props['myListing'] }) {
           ? t('talent.mine.no_birth_date')
           : listing.shown
             ? t('talent.mine.shown')
-            : t('talent.mine.hidden');
+            : listing.inSearch && listing.minor && !listing.hasGuardian
+              ? t('talent.mine.needs_guardian')
+              : t('talent.mine.hidden');
 
     const toggle = () => {
         setBusy(true);
@@ -376,7 +390,7 @@ function Recruiter({ filters, search, options, notes = [], notePlayers = [], aca
             </label>
 
             <p className="text-mute mt-3 text-sm" aria-live="polite">
-                {`${number(search.total)} ${search.total === 1 ? t('talent.count.one') : t('talent.count.other')} · ${t('talent.count.shortlist', { count: number(search.shortlistCount) })}`}
+                {`${t('talent.count.profiles', { count: search.total })} · ${t('talent.count.shortlist', { count: number(search.shortlistCount) })}`}
                 {search.total > shown && ` · ${t('talent.count.first', { shown: number(shown) })}`}
             </p>
 
@@ -409,9 +423,8 @@ function Recruiter({ filters, search, options, notes = [], notePlayers = [], aca
 function useMetaLine() {
     const t = useT();
     const label = useLabels();
-    const { number } = useLocale();
     return (p: Player) =>
-        [label.position(p.position), p.age !== null ? t('talent.card.years', { age: number(p.age) }) : '', label.country(p.country)]
+        [label.position(p.position), p.age !== null ? t('talent.card.age', { count: p.age }) : '', label.country(p.country)]
             .filter(Boolean)
             .join(' · ');
 }
@@ -796,7 +809,11 @@ function NotesTab({
                     notes.map((n) => (
                         <article key={n.id} className={panel}>
                             <div className="flex flex-wrap items-center justify-between gap-2">
-                                <b dir="auto">{n.player ?? t('messages.deleted_user')}</b>
+                                {n.available ? (
+                                    <b dir="auto">{n.player ?? t('messages.deleted_user')}</b>
+                                ) : (
+                                    <b className="text-mute">{t('talent.notes.unavailable')}</b>
+                                )}
                                 <span className="text-lg tracking-wider text-[#b38600] dark:text-sun" role="img" aria-label={t('talent.notes.stars', { count: n.rating })}>
                                     {stars(n.rating)}
                                 </span>

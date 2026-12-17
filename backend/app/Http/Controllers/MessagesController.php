@@ -36,6 +36,9 @@ class MessagesController extends Controller
 
     private const MAX_MESSAGES = 200;
 
+    /** @var array<int, string|null> conversation id => date of the latest trial invitation sent in it */
+    private array $invitationDates = [];
+
     public function show(Request $request): Response
     {
         /** @var User|null $user */
@@ -62,6 +65,9 @@ class MessagesController extends Controller
         $last = Message::whereIn('id', Message::whereIn('conversation_id', $ids)->groupBy('conversation_id')->selectRaw('max(id)'))
             ->get()->keyBy('conversation_id');
         $wardIds = $user->wards()->wherePivotNotNull('consent_at')->pluck('users.id')->all();
+        // Network › For clubs: the latest trial invitation sent in each conversation (one conversation per club and player).
+        $this->invitationDates = TrialInvitation::whereIn('conversation_id', $ids)->orderBy('id')->get(['conversation_id', 'trial_date'])
+            ->mapWithKeys(fn (TrialInvitation $i) => [$i->conversation_id => $i->trial_date?->toDateString()])->all();
 
         $selected = $rows->firstWhere('conversation_id', (int) $request->query('c')) ?? $rows->first();
         if ($selected) {
@@ -291,9 +297,9 @@ class MessagesController extends Controller
             $context = ['type' => 'application', 'position' => $c->context->offer?->position, 'role' => $c->context->offer?->role];
         } elseif ($c->context instanceof VirtualTrialSubmission) {
             $context = ['type' => 'trial', 'title' => $c->context->trial?->title];
-        } elseif ($c->context instanceof TrialInvitation) {
-            // Network › For clubs "Invite to trial": the trial date, shown in the reader's language.
-            $context = ['type' => 'invitation', 'date' => $c->context->trial_date?->toDateString()];
+        } elseif ($c->context instanceof TrialInvitation || ($c->context_type === null && array_key_exists($c->id, $this->invitationDates))) {
+            // Network › For clubs "Invite to trial": the latest invitation's trial date, shown in the reader's language.
+            $context = ['type' => 'invitation', 'date' => $this->invitationDates[$c->id] ?? $c->context?->trial_date?->toDateString()];
         }
 
         return [
@@ -317,6 +323,9 @@ class MessagesController extends Controller
         $byUser = $c->participants->keyBy('user_id');
         $isGuardian = $me->role === ConversationParticipant::GUARDIAN;
         $messages = $c->messages()->with('user')->orderByDesc('id')->limit(self::MAX_MESSAGES)->get()->reverse()->values();
+        // Messages that carried a trial invitation (Network › For clubs) show its date.
+        $invitations = TrialInvitation::where('conversation_id', $c->id)->whereIn('message_id', $messages->pluck('id'))
+            ->get(['message_id', 'trial_date'])->mapWithKeys(fn (TrialInvitation $i) => [$i->message_id => $i->trial_date?->toDateString()]);
         // Messages come from several people when the viewer is a guardian or the other side is a club with staff.
         $showAuthors = $isGuardian || $c->participants->where('role', ConversationParticipant::CLUB)->count() > 1;
 
@@ -327,7 +336,7 @@ class MessagesController extends Controller
             // Why the viewer can't write now (messages.errors.*), null when they can.
             'block' => $c->sendBlockReason($user),
             'show_authors' => $showAuthors,
-            'messages' => $messages->map(function (Message $m) use ($user, $byUser, $isGuardian, $wardIds, $c, $me) {
+            'messages' => $messages->map(function (Message $m) use ($user, $byUser, $isGuardian, $wardIds, $c, $me, $invitations) {
                 $role = $m->user_id ? $byUser->get($m->user_id)?->role : null;
                 $author = match (true) {
                     $m->user === null => null,
@@ -341,6 +350,7 @@ class MessagesController extends Controller
                     'mine' => $m->user_id === $user->id || ($isGuardian && in_array($m->user_id, $wardIds, true)),
                     'author' => $author,
                     'body' => $m->body,
+                    'invitation_date' => $invitations[$m->id] ?? null,
                     'at' => $m->created_at?->toIso8601String(),
                 ];
             })->values(),

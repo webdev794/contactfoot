@@ -94,11 +94,17 @@ class PlayerProfile extends Model
     /**
      * Network › For clubs talent search (verified clubs only): players who chose to be found (in_talent_search),
      * with a date of birth (without one they could be under 18: never listed), on an active player account.
+     * Q18 (2026-12-17): adults are in by default; under-18s only once a guardian has given consent (the same
+     * consented-guardian link Messages needs before a club may write to them, B50).
      */
     public function scopeInTalentSearch(Builder $query): Builder
     {
         return $query->where('in_talent_search', true)
             ->whereNotNull('date_of_birth')
+            ->where(fn (Builder $q) => $q
+                // 18 or older today (same as isMinor(): age from the date of birth).
+                ->whereDate('date_of_birth', '<=', today()->subYears(User::ADULT_AGE)->toDateString())
+                ->orWhereIn('user_id', Guardian::whereNotNull('consent_at')->select('minor_user_id')))
             ->whereHas('user', fn (Builder $q) => $q->where('role', 'player')->where('status', 'active'));
     }
 

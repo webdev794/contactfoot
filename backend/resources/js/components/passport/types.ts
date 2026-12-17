@@ -17,6 +17,8 @@ export interface PlayerPassport {
     /** Found by verified clubs in Network › For clubs (the player's choice; never without a date of birth). */
     in_talent_search: boolean;
     is_minor: boolean;
+    /** A guardian has given consent (Q18: an under-18 is in the talent search only then). */
+    has_guardian: boolean;
 }
 
 export interface CoachPassport {

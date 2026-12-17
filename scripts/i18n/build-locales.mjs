@@ -19,6 +19,9 @@
 //   { "service": "offres", "part": "subtitle" } -> prototype "All services" card (title | subtitle)
 //   { "same": "ContactFoot" }                   -> same text in every language
 //   { "manual": { "fr": "...", "en": "...", ... } }  -> not in the prototype: written by hand (review!)
+//   { "plural": { "en": { "one": "{count} profile", "other": "{count} profiles" }, "ru": { "one": …, "few": …,
+//                 "many": …, "other": … }, ... } }  -> by hand, one key per plural form: <key>.one, <key>.few…
+//                    (CLDR categories of each language; "other" required). Used as t('<key>', { count: n }).
 //   Options on object entries:
 //     "params": { "{0}": "{count}" }           -> rename the prototype's positional placeholders
 //     "replace": [ { "param": "club", "text": "Kristall FK", "translate": false,
@@ -104,6 +107,14 @@ for (const file of specFiles) {
     const spec = JSON.parse(fs.readFileSync(path.join(specDir, file), 'utf8'));
     for (const [key, entry] of Object.entries(spec)) {
         if (key.startsWith('//')) continue; // comment entries
+        if (typeof entry === 'object' && entry.plural) {
+            for (const l of LANGS) {
+                const forms = entry.plural[l];
+                if (!forms?.other) problems.push(`${key} [${l}]: plural without an "other" form`);
+                for (const [category, text] of Object.entries(forms ?? {})) built[l][`${key}.${category}`] = text;
+            }
+            continue;
+        }
         const t = translate(key, entry);
         for (const [l, v] of Object.entries(t)) built[l][key] = v;
     }
