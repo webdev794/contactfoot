@@ -4,9 +4,9 @@ Only what was added to the website or app, in words for the client. Newest day o
 
 ## 2026-12-17 (Thursday)
 
-1. My posted offers page for clubs and academies: post an offer (trial, contract, academy place or coaching job) with a warning if the text looks like a scam, save drafts, edit, close or reopen offers, see each offer's applicants with their match, change their status (the player and their parent get a notification) and message them. Clubs waiting for verification can prepare drafts but not publish. Players now see the club's description on Opportunities.
-2. Contactfoot Protect page: the four safety rules, report a scam, a fake agent or club (anonymously if wanted), check an agent's name, follow your own reports, check a suspicious message or offer (automatic rule-based check, not AI) and where to get help.
-3. Licensed agents page: a directory of the agents registered on Contactfoot (country, languages, specialities, licence number), with filters, a Contact button that opens a conversation in Messages (not for under-18s) and a Report button; agents fill in their own profile. Licences are shown as "declared, not checked" until the Contactfoot team checks them, with a link to FIFA's official directory.
+1. "My posted offers" page for clubs and academies: post an offer (trial, contract, academy place or coaching job) with a warning if the text looks like a scam, save drafts, edit, close or reopen offers, see each offer's applicants with their match, change their status (the player and their parent get a notification) and message them. Clubs waiting for verification can prepare drafts but not publish. Players now see the club's description on Opportunities.
+2. "Contactfoot Protect" page: the four safety rules, report a scam, a fake agent or club (anonymously if wanted), check an agent's name, follow your own reports, check a suspicious message or offer (automatic rule-based check, not AI) and where to get help.
+3. "Licensed agents" page: a directory of the agents registered on Contactfoot (country, languages, specialities, licence number), with filters, a Contact button that opens a conversation in Messages (not for under-18s) and a Report button; agents fill in their own profile. Licences are shown as "declared, not checked" until the Contactfoot team checks them, with a link to FIFA's official directory.
 
 **To test today's pages** (password for all: `password`; full login list under 2026-12-14):
 - club@example.com (verified club): My space › My posted offers (post, close/reopen, applicants, Message).
@@ -17,11 +17,11 @@ Only what was added to the website or app, in words for the client. Newest day o
 
 ## 2026-12-16 (Wednesday)
 
-1. Virtual trials page: verified clubs post free filmed trials; players send a video for each exercise, clubs watch them and shortlist or decline (under-18s need a linked parent). Home counts the trials sent; AI scoring of the videos will come later.
+1. "Virtual trials" page: verified clubs post free filmed trials; players send a video for each exercise, clubs watch them and shortlist or decline (under-18s need a linked parent). Home counts the trials sent; AI scoring of the videos will come later.
 2. Offers and virtual trials now only accept players within their age range; others still see them, with a clear message ("This offer is for players aged 18–23").
-3. Training page: six short lessons (football CV, scouting video, spotting scams, trials, contracts, recovery) with a quiz each; everyone can read them, signed-in members save their progress and earn the "Contactfoot Ready" badge on their passport. Home shows the training progress, and tells players when no open offer fits their age yet.
-4. Scholarships page: the five steps to a sports scholarship in the USA and Canada, open scholarships (demo universities for now) and a private list where players follow their applications and their status.
-5. Messages page: a protected inbox where players talk with clubs (from an application or a virtual trial), agents, coaches and photographers; only verified clubs can write first to under-18s and their parent reads a copy; block or report a conversation, warnings on suspicious messages; Home and the bell show new messages.
+3. "Training" page: six short lessons (football CV, scouting video, spotting scams, trials, contracts, recovery) with a quiz each; everyone can read them, signed-in members save their progress and earn the "Contactfoot Ready" badge on their passport. Home shows the training progress, and tells players when no open offer fits their age yet.
+4. "Scholarships" page: the five steps to a sports scholarship in the USA and Canada, open scholarships (demo universities for now) and a private list where players follow their applications and their status.
+5. "Messages" page: a protected inbox where players talk with clubs (from an application or a virtual trial), agents, coaches and photographers; only verified clubs can write first to under-18s and their parent reads a copy; block or report a conversation, warnings on suspicious messages; Home and the bell show new messages.
 
 **To test today's pages** (password for all: `password`; full login list under 2026-12-14):
 - test@example.com (player): Virtual trials, Training, Scholarships, Messages.
@@ -30,11 +30,11 @@ Only what was added to the website or app, in words for the client. Newest day o
 
 ## 2026-12-15 (Tuesday)
 
-1. Opportunities page: offers from verified clubs with filters, match score, save, apply (with video), report, My applications, player card, latest offers and a scam-warning checker. Home now shows real numbers and recommended offers.
+1. "Opportunities" page: offers from verified clubs with filters, match score, save, apply (with video), report, My applications, player card, latest offers and a scam-warning checker. Home now shows real numbers and recommended offers.
 2. Home adapted to each account: clubs and academies see their open offers and applications, admins the clubs and reports to check, agents, scouts, photographers and sponsors the latest offers. Clubs get a bell notification for each new application.
-3. My passport page: players and coaches fill in their passport (name, position, foot, date of birth, height, countries, club, introduction, video link; coaches: licence, speciality, languages, availability) and see how complete it is, with links to what is missing.
-4. My career page: players list their clubs, academies, national team call-ups and awards with matches, goals and assists, edit or delete them, and ask for a check; each entry shows if it is declared, checked at a trial day or confirmed by the club. The passport now asks for confirmation before saving a date of birth under 18.
-5. Video studio page: players and coaches upload their match videos (MP4, MOV, WebM), watch them, rename them, choose who can watch them and delete them; My passport can also change who sees each video or delete it. Videos of players under 18, or without a date of birth, are never public. Tagging, clips and the AI video edit will come later.
+3. "My passport" page: players and coaches fill in their passport (name, position, foot, date of birth, height, countries, club, introduction, video link; coaches: licence, speciality, languages, availability) and see how complete it is, with links to what is missing.
+4. "My career" page: players list their clubs, academies, national team call-ups and awards with matches, goals and assists, edit or delete them, and ask for a check; each entry shows if it is declared, checked at a trial day or confirmed by the club. The passport now asks for confirmation before saving a date of birth under 18.
+5. "Video studio" page: players and coaches upload their match videos (MP4, MOV, WebM), watch them, rename them, choose who can watch them and delete them; My passport can also change who sees each video or delete it. Videos of players under 18, or without a date of birth, are never public. Tagging, clips and the AI video edit will come later.
 
 ## 2026-12-14 (Monday)
 
