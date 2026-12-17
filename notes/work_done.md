@@ -11,8 +11,8 @@ Testing is tracked in `test.md`, not here.
 
 - Last tar (2026-12-16) is live on the test server. Earlier note: tar had a migration (`2026_12_16_100001_create_virtual_trials_tables`): run `/_deploy` (migrate). Also `2026_12_16_200001_create_training_lesson_completions_table`, `2026_12_16_300001_create_scholarships_tables`, `2026_12_16_400001_create_messages_tables`. Demo scholarships also via `db:seed`. Demo virtual trials on the test site: `db:seed` (test site only).
 - Next tar has migration `2026_12_17_100001_add_seen_at_to_conversation_participants_table`, `2026_12_17_200001_add_subject_to_reports_table` → `/_deploy` with "Also add the demo data" ticked (also refreshes demo dates).
-- [agent: tester] test Contactfoot Protect (31bf824) · started 2026-12-17 (owner's local DB migrated)
-- Queue: Network (6) → Football (3) → Data (5) → Plans → Administration; then the phone app. Check B29/B30 on the test server after the 2026-12-15 tar.
+- [agent: S, developer] Network › Licensed agents + B62 · started 2026-12-17
+- Queue: tester → Network (5 more) → Football (3) → Data (5) → Plans → Administration; then the phone app. Check B29/B30 on the test server after the 2026-12-15 tar.
 
 ## 0. Setup
 - [x] Tools on E: — XAMPP PHP 8.4, Node 24, Composer (2026-12-11)
