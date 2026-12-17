@@ -113,6 +113,22 @@ it('saves an incomplete draft but needs the free-trial declaration, a deadline a
         ->assertSessionHasErrors(['deadline' => 'club_offers.errors.deadline']);
 });
 
+it('does not publish or reopen an offer without a description through the Publish/Reopen action (B56)', function () {
+    [$club, $staff] = coClub();
+    $this->actingAs($staff)->post(route('club_offers.store'), coData($club, ['description' => '', 'publish' => false]))->assertSessionHasNoErrors();
+    $draft = Offer::firstOrFail();
+    expect(collect(coProps($this, $staff)['offers'])->firstWhere('id', $draft->id)['publish_block'])->toBe('description_required');
+
+    $this->actingAs($staff)->post(route('club_offers.publish', $draft))->assertSessionHasErrors(['offer' => 'club_offers.errors.description_required']);
+    expect($draft->fresh()->status)->toBe('draft');
+
+    // A closed offer edited without a description stays closed.
+    $closed = coOffer($club, 'closed');
+    $this->actingAs($staff)->put(route('club_offers.update', $closed), coData($club, ['description' => ' ', 'publish' => false]))->assertSessionHasNoErrors();
+    $this->actingAs($staff)->post(route('club_offers.publish', $closed))->assertSessionHasErrors(['offer' => 'club_offers.errors.description_required']);
+    expect($closed->fresh()->status)->toBe('closed');
+});
+
 it('lets an unverified club save drafts but never publish', function () {
     [$club, $staff] = coClub(false);
 

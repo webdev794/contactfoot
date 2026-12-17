@@ -176,7 +176,7 @@ class Offer extends Model
 
     /**
      * Why a member of the club may not publish (or reopen) this offer now, or null. Codes: removed,
-     * under_review (hidden by Contactfoot), already_published, then publishBlockReason()'s codes. An offer
+     * under_review (hidden by Contactfoot), already_published, then publishBlockReason()'s codes, then description_required. An offer
      * hidden only because its club lost its verification (Q11) may be republished once the club is verified again.
      */
     public function clubPublishBlockReason(): ?string
@@ -185,7 +185,9 @@ class Offer extends Model
             $this->status === 'removed' => 'removed',
             $this->status === 'hidden' && ! $this->isHiddenForClubVerification() => 'under_review',
             $this->status === 'published' => 'already_published',
-            default => $this->publishBlockReason(),
+            // The club's form asks for a description to publish; a draft saved without one, or an offer
+            // edited while closed, must not go online through Publish/Reopen either (B56).
+            default => $this->publishBlockReason() ?? (blank($this->description) ? 'description_required' : null),
         };
     }
 
