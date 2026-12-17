@@ -142,12 +142,15 @@ function ReportForm({
         }
     }, [setData]);
 
+    // Only when "Report this agent" is clicked: reportTypes is a new array after every visit (sending, errors), and
+    // depending on it refilled the sent form and hid "Report sent" (B61).
+    const hasFakeClub = reportTypes.includes('fake_club');
     useEffect(() => {
         if (prefill) {
-            setData((d) => ({ ...d, type: reportTypes.includes('fake_club') ? 'fake_club' : d.type, subject: prefill.subject }));
+            setData((d) => ({ ...d, type: hasFakeClub ? 'fake_club' : d.type, subject: prefill.subject }));
             setSent(false);
         }
-    }, [prefill, reportTypes, setData]);
+    }, [prefill, hasFakeClub, setData]);
 
     const change = <K extends keyof ReportData>(key: K, value: ReportData[K]) => {
         setSent(false);
@@ -267,8 +270,10 @@ function AgentCheck({ minLength, onReport }: { minLength: number; onReport: (nam
         try {
             const res = await getJson<{ agents: string[] }>(route('protect.agents', { name: q }));
             setResult(res.agents.length > 0 ? { kind: 'found', names: res.agents } : { kind: 'none', name: q });
-        } catch {
-            setResult({ kind: 'error', message: 'protect.errors.lookup_failed' });
+        } catch (err) {
+            // Too many checks (protect-lookup limiter, 429): the site's "too many actions" text, not "did not work" (B60).
+            const limited = err instanceof Error && err.message.endsWith(': 429');
+            setResult({ kind: 'error', message: limited ? 'errors.too_many_requests' : 'protect.errors.lookup_failed' });
         } finally {
             setBusy(false);
         }
