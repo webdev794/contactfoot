@@ -101,8 +101,10 @@ class ProtectController extends Controller
     }
 
     /**
-     * "Check an agent's licence": agent accounts on Contactfoot whose name contains the text (not suspended).
-     * Contactfoot does not check agents' licences yet: the page says so and links to FIFA's directory.
+     * "Check an agent's licence": agent accounts on Contactfoot whose name contains the text (not suspended), each
+     * with the same licence badge as Network › Licensed agents (B70): licence_checked only when an admin marked the
+     * licence (AgentProfile::markLicenceChecked), licence_declared when the agent has a profile with a licence. Never
+     * "verified": the page also links to FIFA's directory.
      */
     public function agents(Request $request): JsonResponse
     {
@@ -115,7 +117,13 @@ class ProtectController extends Controller
 
         $agents = User::where('role', 'agent')->where('status', '!=', 'suspended')
             ->whereRaw("LOWER(name) LIKE ? ESCAPE '!'", [$like])
-            ->orderBy('name')->limit(self::AGENT_RESULTS)->pluck('name');
+            ->with('agentProfile:id,user_id,licence_checked_at')
+            ->orderBy('name')->limit(self::AGENT_RESULTS)->get(['id', 'name'])
+            ->map(fn (User $u) => [
+                'name' => $u->name,
+                'licence_checked' => $u->agentProfile?->licence_checked_at !== null,
+                'licence_declared' => $u->agentProfile !== null,
+            ]);
 
         return response()->json(['agents' => $agents->values()]);
     }

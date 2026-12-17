@@ -204,6 +204,44 @@ it('lists the demo coach once and keeps the coach\'s own choices', function () {
     expect($p->listed)->toBeFalse()->and($p->availability_status)->toBe('employed');
 });
 
+it('keeps the demo coach hidden with no status after later seeds (B71)', function () {
+    $this->seed(DemoSeeder::class);
+    $moussa = User::where('email', 'coach@example.com')->first();
+    $marker = fn () => AuditLog::where('action', DemoSeeder::COACH_LISTED_ACTION)->count();
+    expect($marker())->toBe(1);
+
+    // "Not said" + hidden: the state a never-seeded profile also has.
+    $moussa->coachProfile->update(['listed' => false, 'availability_status' => null]);
+    $this->seed(DemoSeeder::class);
+    $this->seed(DemoSeeder::class);
+    $p = CoachProfile::where('user_id', $moussa->id)->sole();
+    expect($p->listed)->toBeFalse()->and($p->availability_status)->toBeNull()->and($marker())->toBe(1)
+        ->and(collect(chProps($this, null)['coaches'])->pluck('name')->all())->not->toContain('Moussa Traoré');
+});
+
+it('lists the demo coach once on a database seeded before the directory existed (B71)', function () {
+    $this->seed(DemoSeeder::class);
+    $moussa = User::where('email', 'coach@example.com')->first();
+    // As on a database seeded before Network › Coaches: no marker, profile not listed, no status.
+    AuditLog::where('action', DemoSeeder::COACH_LISTED_ACTION)->delete();
+    $moussa->coachProfile->update(['listed' => false, 'availability_status' => null]);
+
+    $this->seed(DemoSeeder::class);
+    $p = CoachProfile::where('user_id', $moussa->id)->sole();
+    expect($p->listed)->toBeTrue()->and($p->availability_status)->toBe('available');
+
+    $p->update(['listed' => false, 'availability_status' => null]);
+    $this->seed(DemoSeeder::class);
+    expect($p->fresh()->listed)->toBeFalse()->and($p->fresh()->availability_status)->toBeNull();
+
+    // A profile chosen before the marker existed is only marked, never changed.
+    AuditLog::where('action', DemoSeeder::COACH_LISTED_ACTION)->delete();
+    $p->update(['listed' => false, 'availability_status' => 'employed']);
+    $this->seed(DemoSeeder::class);
+    expect($p->fresh()->listed)->toBeFalse()->and($p->fresh()->availability_status)->toBe('employed')
+        ->and(AuditLog::where('action', DemoSeeder::COACH_LISTED_ACTION)->count())->toBe(1);
+});
+
 it('has every coaches text in all 8 languages, read from the page', function () {
     $dir = base_path('../packages/shared/src/i18n/locales');
     preg_match_all("/t\\('([a-z_]+(?:\\.[a-z_]+)+)'/", file_get_contents(resource_path('js/pages/coaches/index.tsx')), $m);

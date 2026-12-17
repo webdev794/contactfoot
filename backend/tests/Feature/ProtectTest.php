@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\AgentProfile;
 use App\Models\Conversation;
 use App\Models\Offer;
 use App\Models\Report;
@@ -125,12 +126,37 @@ it('looks up agent accounts by name without saying the licence is verified', fun
     User::factory()->suspended()->create(['role' => 'agent', 'name' => 'Karim Suspended']);
     User::factory()->create(['role' => 'player', 'name' => 'Karim Player']);
 
-    $this->getJson(route('protect.agents', ['name' => 'karim']))->assertOk()->assertExactJson(['agents' => ['Karim Benali', 'Karima Diop']]);
-    $this->getJson(route('protect.agents', ['name' => 'BENALI']))->assertOk()->assertExactJson(['agents' => ['Karim Benali']]);
+    $none = ['licence_checked' => false, 'licence_declared' => false];
+    $this->getJson(route('protect.agents', ['name' => 'karim']))->assertOk()
+        ->assertExactJson(['agents' => [['name' => 'Karim Benali'] + $none, ['name' => 'Karima Diop'] + $none]]);
+    $this->getJson(route('protect.agents', ['name' => 'BENALI']))->assertOk()->assertExactJson(['agents' => [['name' => 'Karim Benali'] + $none]]);
     $this->getJson(route('protect.agents', ['name' => 'Nobody']))->assertOk()->assertExactJson(['agents' => []]);
     // LIKE wildcards are plain text.
     $this->getJson(route('protect.agents', ['name' => '%%%']))->assertOk()->assertExactJson(['agents' => []]);
     $this->getJson(route('protect.agents', ['name' => 'Ka']))->assertStatus(422);
+});
+
+it('marks an agent whose licence an admin checked, like the directory (B70)', function () {
+    $admin = User::factory()->create(['role' => 'admin']);
+    $checked = User::factory()->create(['role' => 'agent', 'name' => 'Fatou Ndiaye']);
+    $declared = User::factory()->create(['role' => 'agent', 'name' => 'Fatou Sarr']);
+    User::factory()->create(['role' => 'agent', 'name' => 'Fatou Without Profile']);
+    foreach ([$checked, $declared] as $agent) {
+        AgentProfile::create(['user_id' => $agent->id, 'country' => 'SN', 'languages' => ['fr'], 'licence_number' => 'X-1', 'listed' => true]);
+    }
+    $checked->agentProfile->markLicenceChecked($admin);
+
+    $res = $this->getJson(route('protect.agents', ['name' => 'fatou']))->assertOk()->assertExactJson(['agents' => [
+        ['name' => 'Fatou Ndiaye', 'licence_checked' => true, 'licence_declared' => true],
+        ['name' => 'Fatou Sarr', 'licence_checked' => false, 'licence_declared' => true],
+        ['name' => 'Fatou Without Profile', 'licence_checked' => false, 'licence_declared' => false],
+    ]]);
+    expect(strtolower($res->getContent()))->not->toContain('verified');
+
+    // A changed licence loses the check, here too.
+    $checked->agentProfile->update(['licence_number' => 'X-2']);
+    $this->getJson(route('protect.agents', ['name' => 'Ndiaye']))->assertOk()
+        ->assertExactJson(['agents' => [['name' => 'Fatou Ndiaye', 'licence_checked' => false, 'licence_declared' => true]]]);
 });
 
 it('has every Protect text in all 8 languages', function () {

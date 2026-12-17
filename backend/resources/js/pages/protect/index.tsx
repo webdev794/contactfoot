@@ -1,3 +1,4 @@
+import { LicenceBadge } from '@/components/network/directory';
 import { btnGhost, btnPitch, btnSun } from '@/components/opportunities/offer-card';
 import { CheckerPanel, type CheckerTexts } from '@/components/opportunities/side-panels';
 import { FieldError, inputClass } from '@/components/passport/fields';
@@ -267,9 +268,15 @@ function ReportForm({
     );
 }
 
-type AgentResult = { kind: 'found'; names: string[] } | { kind: 'none'; name: string } | { kind: 'error'; message: string } | null;
+/** One agent account found by name; licence flags as on Network › Licensed agents (B70). */
+type AgentFound = { name: string; licence_checked: boolean; licence_declared: boolean };
 
-/** Agent accounts on Contactfoot by name. Contactfoot does not check licences yet: always points to FIFA's directory. */
+type AgentResult = { kind: 'found'; agents: AgentFound[] } | { kind: 'none'; name: string } | { kind: 'error'; message: string } | null;
+
+/**
+ * Agent accounts on Contactfoot by name, with the directory's licence badge ("Licence checked by Contactfoot" only when an
+ * admin checked it; nothing for an agent without a profile). Always points to FIFA's directory too.
+ */
 function AgentCheck({ minLength, onReport }: { minLength: number; onReport: (name: string) => void }) {
     const t = useT();
     const [name, setName] = useState('');
@@ -285,8 +292,8 @@ function AgentCheck({ minLength, onReport }: { minLength: number; onReport: (nam
         }
         setBusy(true);
         try {
-            const res = await getJson<{ agents: string[] }>(route('protect.agents', { name: q }));
-            setResult(res.agents.length > 0 ? { kind: 'found', names: res.agents } : { kind: 'none', name: q });
+            const res = await getJson<{ agents: AgentFound[] }>(route('protect.agents', { name: q }));
+            setResult(res.agents.length > 0 ? { kind: 'found', agents: res.agents } : { kind: 'none', name: q });
         } catch (err) {
             // Too many checks (protect-lookup limiter, 429): the site's "too many actions" text, not "did not work" (B60).
             const limited = err instanceof Error && err.message.endsWith(': 429');
@@ -322,10 +329,13 @@ function AgentCheck({ minLength, onReport }: { minLength: number; onReport: (nam
                     <div className="bg-sun/30 mt-3 rounded-[10px] p-3 text-sm">
                         <p className="font-semibold">{t('protect.agent.found')}</p>
                         <ul className="mt-1">
-                            {result.names.map((n) => (
-                                <li key={n} className="flex flex-wrap items-center justify-between gap-x-3">
-                                    <b dir="auto">{n}</b>
-                                    <button type="button" onClick={() => onReport(n)} className={cn(linkBtn, 'min-h-10')}>
+                            {result.agents.map((a, i) => (
+                                <li key={i} className="flex flex-wrap items-center justify-between gap-x-3">
+                                    <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                                        <b dir="auto">{a.name}</b>
+                                        {a.licence_declared && <LicenceBadge checked={a.licence_checked} />}
+                                    </span>
+                                    <button type="button" onClick={() => onReport(a.name)} className={cn(linkBtn, 'min-h-10')}>
                                         {t('protect.agent.report')}
                                     </button>
                                 </li>

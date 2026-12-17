@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\AgentProfile;
 use App\Models\Application;
+use App\Models\AuditLog;
 use App\Models\CareerEntry;
 use App\Models\Club;
 use App\Models\ClubDocument;
@@ -35,6 +36,9 @@ use Illuminate\Support\Str;
  */
 class DemoSeeder extends Seeder
 {
+    /** Audit-log action written when coachDirectory() lists the demo coach: also its "done once" marker (B71). */
+    public const COACH_LISTED_ACTION = 'demo.coach_listed';
+
     private string $password;
 
     public function run(): void
@@ -230,8 +234,10 @@ class DemoSeeder extends Seeder
     }
 
     /**
-     * Network › Coaches: Moussa Traoré (coach@example.com) shown in the directory, available. Done once: when the
-     * availability status is already set (by this seeder or by the coach), the coach's own choices are kept.
+     * Network › Coaches: Moussa Traoré (coach@example.com) shown in the directory, available. Done once per profile:
+     * the change is written to the audit log (actor "system", action COACH_LISTED_ACTION), and that row is the
+     * "seeded once" marker (B71), so a later db:seed never undoes the coach's own choices, even hidden + "Not said".
+     * A profile set before the marker existed (status chosen or already listed) only gets the marker.
      */
     private function coachDirectory(): void
     {
@@ -240,23 +246,27 @@ class DemoSeeder extends Seeder
             return;
         }
         $profile = $coach->coachProfile()->first() ?? new CoachProfile(['user_id' => $coach->id, 'name' => $coach->name]);
-        if ($profile->availability_status !== null) {
+        if ($profile->exists && AuditLog::where('action', self::COACH_LISTED_ACTION)
+            ->where('target_type', $profile->getMorphClass())->where('target_id', $profile->id)->exists()) {
             return;
         }
-        // Only empty fields are filled: anything the coach wrote stays.
-        foreach ([
-            'declared_licence' => 'CAF B', 'speciality' => 'assistant_coach', 'languages' => ['fr', 'en'],
-            'availability' => 'Immediately', 'origin_country' => 'ML', 'residence_country' => 'ML',
-            'current_club' => 'Stade Malien (U19)', 'bio' => 'UEFA-style pressing, youth development.',
-        ] as $field => $value) {
-            if (blank($profile->{$field})) {
-                $profile->{$field} = $value;
+        if (! $profile->exists || ($profile->availability_status === null && ! $profile->listed)) {
+            // Only empty fields are filled: anything the coach wrote stays.
+            foreach ([
+                'declared_licence' => 'CAF B', 'speciality' => 'assistant_coach', 'languages' => ['fr', 'en'],
+                'availability' => 'Immediately', 'origin_country' => 'ML', 'residence_country' => 'ML',
+                'current_club' => 'Stade Malien (U19)', 'bio' => 'UEFA-style pressing, youth development.',
+            ] as $field => $value) {
+                if (blank($profile->{$field})) {
+                    $profile->{$field} = $value;
+                }
             }
+            $profile->date_of_birth ??= now()->subYears(38)->toDateString();
+            $profile->availability_status = 'available';
+            $profile->listed = true;
+            $profile->save();
         }
-        $profile->date_of_birth ??= now()->subYears(38)->toDateString();
-        $profile->availability_status = 'available';
-        $profile->listed = true;
-        $profile->save();
+        AuditLog::record(null, self::COACH_LISTED_ACTION, $profile);
     }
 
     /** One account per extra "I am" role; academy@ manages the verified Académie Horizon. Safe to run twice. */
