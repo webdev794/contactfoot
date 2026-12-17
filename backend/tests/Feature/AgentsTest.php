@@ -161,6 +161,8 @@ it('fills Protect\'s report form from "Report" on an agent card', function () {
         });
     expect($out['prefill'])->toBe('Awa Diallo');
     $this->get(route('protect'))->assertInertia(fn (Assert $p) => $p->where('prefill', null));
+    // A hand-made ?report[]= is ignored, not a 500 (B64).
+    $this->get(route('protect').'?report[]=x')->assertOk()->assertInertia(fn (Assert $p) => $p->where('prefill', null));
 });
 
 it('gives the demo agent a profile once and keeps the agent\'s own edits', function () {

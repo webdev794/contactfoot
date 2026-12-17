@@ -461,16 +461,16 @@ type EditData = {
 function EditDialog({ open, profile, options, onClose }: { open: boolean; profile: Props['myProfile']; options: Options; onClose: () => void }) {
     const t = useT();
     const languageName = useLanguageName();
-    const initial = (): EditData => ({
-        country: profile?.country ?? '',
-        work_countries: Array.from({ length: options.maxWorkCountries }, (_, i) => profile?.work_countries[i] ?? ''),
-        languages: profile?.languages ?? [],
-        other_languages: profile?.other_languages ?? '',
-        licence_number: profile?.licence_number ?? '',
-        licence_body: profile?.licence_body ?? '',
-        specialities: profile?.specialities ?? '',
-        represents_minors: profile?.represents_minors ?? false,
-        listed: profile?.listed ?? true,
+    const initial = (p: Props['myProfile'] = profile): EditData => ({
+        country: p?.country ?? '',
+        work_countries: Array.from({ length: options.maxWorkCountries }, (_, i) => p?.work_countries[i] ?? ''),
+        languages: p?.languages ?? [],
+        other_languages: p?.other_languages ?? '',
+        licence_number: p?.licence_number ?? '',
+        licence_body: p?.licence_body ?? '',
+        specialities: p?.specialities ?? '',
+        represents_minors: p?.represents_minors ?? false,
+        listed: p?.listed ?? true,
     });
     const form = useForm<EditData>(initial());
     const errors = form.errors as Record<string, string | undefined>;
@@ -486,7 +486,15 @@ function EditDialog({ open, profile, options, onClose }: { open: boolean; profil
     const submit = (e: FormEvent) => {
         e.preventDefault();
         form.transform((d) => ({ ...d, work_countries: d.work_countries.filter(Boolean) }));
-        form.put(route('agents.profile'), { preserveScroll: true, onSuccess: () => onClose() });
+        form.put(route('agents.profile'), {
+            preserveScroll: true,
+            // Next time, show what was saved: the server drops the base country and repeats from the other countries,
+            // and trims the texts (B63).
+            onSuccess: (page) => {
+                form.setData(initial((page.props as unknown as Props).myProfile));
+                onClose();
+            },
+        });
     };
 
     const toggleLanguage = (code: string, on: boolean) =>
