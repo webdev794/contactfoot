@@ -7,6 +7,20 @@ How to resume: open the project and tell Claude "read notes/resume_notes.md and 
 
 ---
 
+## 2026-12-17 (Thu, end) — paused by owner; START HERE
+
+**State:** no agents running. All committed and pushed. `php artisan test` = 426. Next bug B78. Owner's local DB migrated + seeded to `2026_12_17_700001` (backups `database.before-*-1217.sqlite` in the scratchpad).
+**Tar made:** `releases/contactfoot-2026-12-17_184615-update.tar.gz` (since 350b1c2; 135 files, 583 KB; 7 migrations `2026_12_17_100001`–`700001`). Apply: extract over the ContactFoot folder, nothing to delete, `/_deploy` with "Also add the demo data" ticked. Check if the owner uploaded it.
+
+**Done today (tested):** "My posted offers", "Contactfoot Protect", "Licensed agents", "Coaches", "For clubs" (+ Q18 minors only with consenting guardian, B74 plurals, one conversation per club–player invitations), "Photographers"; bugs B50–B75.
+**Decisions today:** Q17 (coaches: no age rule, spec), Q18 (talent search: adults on by default; under-18s only with consenting guardian).
+
+**Open:** B76 (major: guardian without date of birth can't book a photographer for their ward — owner decision: suggest treating a guardian with a consented ward as an adult for booking, or let the guardian book "for my child"), B77 (studio name in Messages), B29/B30 (test server).
+
+**Next, in series (tester after each):** B76 (after owner's answer) + B77 → Network › "Community" → "Sponsors" → Football (3) → Data (5) → "Plans" → "Administration"; then the phone app. ~2–3 working days for the remaining 12 pages.
+
+---
+
 ## 2026-12-17 (Thu) — session limit 97%; START HERE
 
 **State:** no agents running. "Coaches" tested and passed (B66–B69 fixed by tester; B70, B71 open). All committed and pushed. `php artisan test` = 386. Next bug number B72.

@@ -9,10 +9,9 @@ Testing is tracked in `test.md`, not here.
 
 ## Agents working now (in series, one at a time, tester after each)
 
-- Last tar (2026-12-16) is live on the test server. Earlier note: tar had a migration (`2026_12_16_100001_create_virtual_trials_tables`): run `/_deploy` (migrate). Also `2026_12_16_200001_create_training_lesson_completions_table`, `2026_12_16_300001_create_scholarships_tables`, `2026_12_16_400001_create_messages_tables`. Demo scholarships also via `db:seed`. Demo virtual trials on the test site: `db:seed` (test site only).
+- Tar `contactfoot-2026-12-17_184615-update.tar.gz` (commit 1502160, since 350b1c2, 135 files, 583 KB) made 2026-12-17: extract in ContactFoot folder, nothing to delete, then `/_deploy` with "Also add the demo data" ticked (7 migrations below). Earlier: last tar (2026-12-16) is live on the test server. Earlier note: tar had a migration (`2026_12_16_100001_create_virtual_trials_tables`): run `/_deploy` (migrate). Also `2026_12_16_200001_create_training_lesson_completions_table`, `2026_12_16_300001_create_scholarships_tables`, `2026_12_16_400001_create_messages_tables`. Demo scholarships also via `db:seed`. Demo virtual trials on the test site: `db:seed` (test site only).
 - Next tar has migration `2026_12_17_100001_add_seen_at_to_conversation_participants_table`, `2026_12_17_200001_add_subject_to_reports_table`, `2026_12_17_300001_create_agent_profiles_table`, `2026_12_17_400001_add_directory_fields_to_coach_profiles_table`, `2026_12_17_500001_create_club_recruiting_tables`, `2026_12_17_600001_add_message_id_to_trial_invitations_table`, `2026_12_17_700001_create_photographer_tables` → `/_deploy` with "Also add the demo data" ticked (also refreshes demo dates).
-- [agent: tester] test Network › "Photographers" + B75 (8699e7f) · started 2026-12-17. Owner's local DB migrated + seeded to 700001.
-- Owner (2026-12-17): after Photographers (+ its tester) pause, make today's tar for the test server, push to GitHub.
+- _None running (paused 2026-12-17 evening, owner)._ Open: B76 (guardians can't book a photographer, needs owner decision), B77 (studio name in Messages).
 - Queue: Network (4 more) → Football (3) → Data (5) → Plans → Administration; then the phone app. Check B29/B30 on the test server after the 2026-12-15 tar.
 
 ## Temporary wording and placeholders to return to (owner asked to keep this list, 2026-12-17)

@@ -7,4 +7,7 @@ Status: **open** = waiting for you · **blocking** = work on that part is stoppe
 
 ---
 
-_No open questions._
+### Q19. Guardians booking a photographer (open, 2026-12-17, bug B76)
+Under-18s are told "ask your parent or guardian to book". But a guardian account has no date of birth, so Messages' safety rule treats it like an unknown-age player and refuses the booking.
+**Suggestion:** a guardian who has a linked child with consent given counts as an adult for booking and messaging photographers (not for the clubs' talent search). No date of birth needed.
+Answer:
