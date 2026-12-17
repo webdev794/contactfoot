@@ -74,6 +74,8 @@ The demo shows AI in several places: scoring of players' videos, player ratings,
 1. Do you want them in the first version, or after launch?
 2. When we add them, the AI service account should be in your name, like the video and email accounts. It is paid per use: the AI assistant costs only a few dollars a month at the start, and video scoring costs the most.
 
+3. **Collecting job announcements (your request, 2026-12-17):** LinkedIn does not allow automatic collection, so your team will paste LinkedIn links in the admin page and the offer is filled in for them to check. Automatic daily collection from other football job sites can be switched on once you share the AI account. Please send any job sites you know.
+
 ---
 
 Thank you! Once we have these, we can put the website online and publish the apps.
