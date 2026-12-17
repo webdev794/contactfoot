@@ -10,8 +10,8 @@ Testing is tracked in `test.md`, not here.
 ## Agents working now (in series, one at a time, tester after each)
 
 - Last tar (2026-12-16) is live on the test server. Earlier note: tar had a migration (`2026_12_16_100001_create_virtual_trials_tables`): run `/_deploy` (migrate). Also `2026_12_16_200001_create_training_lesson_completions_table`, `2026_12_16_300001_create_scholarships_tables`, `2026_12_16_400001_create_messages_tables`. Demo scholarships also via `db:seed`. Demo virtual trials on the test site: `db:seed` (test site only).
-- Next tar has migration `2026_12_17_100001_add_seen_at_to_conversation_participants_table`, `2026_12_17_200001_add_subject_to_reports_table`, `2026_12_17_300001_create_agent_profiles_table`, `2026_12_17_400001_add_directory_fields_to_coach_profiles_table`, `2026_12_17_500001_create_club_recruiting_tables` → `/_deploy` with "Also add the demo data" ticked (also refreshes demo dates).
-- [agent: developer] Q18 (under-18s in "For clubs" search only with a consenting guardian) + B74 (plurals ru/ar) + one conversation per club–player for invitations · started 2026-12-17. ("For clubs" tested: pass, 4b968eb. Owner's local DB migrated + seeded to 500001.)
+- Next tar has migration `2026_12_17_100001_add_seen_at_to_conversation_participants_table`, `2026_12_17_200001_add_subject_to_reports_table`, `2026_12_17_300001_create_agent_profiles_table`, `2026_12_17_400001_add_directory_fields_to_coach_profiles_table`, `2026_12_17_500001_create_club_recruiting_tables`, `2026_12_17_600001_add_message_id_to_trial_invitations_table` → `/_deploy` with "Also add the demo data" ticked (also refreshes demo dates).
+- [agent: tester] test Q18 + B74 + invitation thread (1f8ccda) · started 2026-12-17. Owner's local DB migrated to 600001.
 - Queue: Network (4 more) → Football (3) → Data (5) → Plans → Administration; then the phone app. Check B29/B30 on the test server after the 2026-12-15 tar.
 
 ## Temporary wording and placeholders to return to (owner asked to keep this list, 2026-12-17)
@@ -24,6 +24,7 @@ These are honest "not yet" texts shown on the site. Each must be changed when th
 - [ ] Demo universities on "Scholarships" and demo offers/trials/conversations. Return when: real data exists; remove demo data before going live.
 - [ ] "For clubs" cards show "passport complete %" instead of "AI potential", and "Video" / "With video" instead of "AI-analysed video". Return when: the AI decision (Q15 / `requirements.md` section 6).
 - [ ] "For clubs" page note and invite popup say minors are contacted "via their guardian" only (prototype: "guardian and authorised agent"). Return when: agents can be marked as authorised for minors.
+- [ ] Russian/Arabic counts still in one word form outside "For clubs" (B74 follow-up): `virtual_trials.club.age`, `opportunities.count`, `home.steps.training`, `virtual_trials.drills_done`, `virtual_trials.upload_all`, `passport.confirm_minor.text`. Return when: next i18n pass (plural mechanism exists now).
 - [ ] Scam-word checks only read French and English. Return when: word lists for es, pt, de, ru, zh, ar are added.
 
 ## 0. Setup
