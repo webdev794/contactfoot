@@ -1,0 +1,7 @@
+[
+  {"code": "west_africa", "countries": ["BJ", "BF", "CV", "CI", "GM", "GH", "GN", "GW", "LR", "ML", "MR", "NE", "NG", "SN", "SL", "TG"]},
+  {"code": "north_africa", "countries": ["DZ", "EG", "LY", "MA", "SD", "TN"]},
+  {"code": "east_africa", "countries": ["BI", "KM", "DJ", "ER", "ET", "KE", "MG", "MU", "UG", "RW", "SC", "SO", "SS", "TZ"]},
+  {"code": "central_africa", "countries": ["CM", "CF", "CG", "CD", "GA", "GQ", "ST", "TD"]},
+  {"code": "southern_africa", "countries": ["ZA", "AO", "BW", "SZ", "LS", "MW", "MZ", "NA", "ZM", "ZW"]}
+]

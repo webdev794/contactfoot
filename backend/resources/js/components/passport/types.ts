@@ -12,6 +12,10 @@ export interface PlayerPassport {
     current_club: string | null;
     bio: string | null;
     video_url: string | null;
+    /** codes/player_sexes.json: men's (male) or women's (female) football. */
+    sex: string | null;
+    /** Found by verified clubs in Network › For clubs (the player's choice; never without a date of birth). */
+    in_talent_search: boolean;
     is_minor: boolean;
 }
 
@@ -54,6 +58,8 @@ export interface MediaItem {
 export interface PassportOptions {
     positions: string[];
     feet: string[];
+    /** codes/player_sexes.json (players only). */
+    sexes?: string[];
     languages: string[];
     /** Coach availability statuses (codes/coach_availability.json). */
     coachAvailability?: string[];

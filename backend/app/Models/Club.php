@@ -3,6 +3,9 @@
 namespace App\Models;
 
 use App\Models\Concerns\ValidatesCodes;
+use App\Services\Codes;
+use Database\Factories\ClubFactory;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -18,7 +21,7 @@ use Illuminate\Support\Str;
  */
 class Club extends Model
 {
-    /** @use HasFactory<\Database\Factories\ClubFactory> */
+    /** @use HasFactory<ClubFactory> */
     use HasFactory, ValidatesCodes;
 
     protected $fillable = [
@@ -86,7 +89,7 @@ class Club extends Model
 
     protected function continent(): Attribute
     {
-        return Attribute::get(fn () => \App\Services\Codes::continentOf($this->country));
+        return Attribute::get(fn () => Codes::continentOf($this->country));
     }
 
     public function isVerified(): bool
@@ -110,6 +113,20 @@ class Club extends Model
     public function unverify(User $admin, ?string $note = null): void
     {
         $this->decide($admin, 'pending', $note);
+    }
+
+    /**
+     * The club a member recruits for on Network › For clubs (talent search, shortlist, notes, invitations): their
+     * first verified club, only for active club/academy accounts. Null: not allowed (guest, other role, suspended,
+     * no club, or no verified club yet).
+     */
+    public static function recruitingFor(?User $user): ?self
+    {
+        if (! $user || ! $user->isClub() || $user->isSuspended()) {
+            return null;
+        }
+
+        return $user->clubs()->where('verification_status', 'verified')->orderBy('clubs.id')->first();
     }
 
     public function isAcademy(): bool
@@ -138,7 +155,7 @@ class Club extends Model
     private function decide(User $admin, string $status, ?string $note = null): void
     {
         if (! $admin->isAdmin()) {
-            throw new \Illuminate\Auth\Access\AuthorizationException('Only admins verify clubs.');
+            throw new AuthorizationException('Only admins verify clubs.');
         }
         $this->forceFill([
             'verification_status' => $status,

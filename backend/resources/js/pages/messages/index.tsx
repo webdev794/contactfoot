@@ -21,7 +21,12 @@ interface Header {
     /** A role code (coach, agent...), or club/academy for a club side. */
     kind: string | null;
     country: string | null;
-    context: { type: 'application'; position: string | null; role: string | null } | { type: 'trial'; title: string | null } | null;
+    context:
+        | { type: 'application'; position: string | null; role: string | null }
+        | { type: 'trial'; title: string | null }
+        /** Network › For clubs "Invite to trial": date Y-m-d. */
+        | { type: 'invitation'; date: string | null }
+        | null;
     /** Guardians: the child whose conversation this is. */
     ward: string | null;
     blocked: boolean;
@@ -73,6 +78,7 @@ function warningsOf(body: string): string[] {
 function useSubtitle() {
     const t = useT();
     const labels = useLabels();
+    const { intl } = useLocale();
     return (h: Header) => {
         const who = h.kind ? t(`roles.${h.kind}`) : '';
         const context =
@@ -80,7 +86,13 @@ function useSubtitle() {
                 ? t('messages.context.application', { what: labels.position(h.context.position) })
                 : h.context?.type === 'trial'
                   ? t('messages.context.trial', { what: h.context.title ?? '' })
-                  : null;
+                  : h.context?.type === 'invitation'
+                    ? t('messages.context.invitation', {
+                          date: h.context.date
+                              ? new Intl.DateTimeFormat(intl, { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(`${h.context.date}T12:00:00`))
+                              : '',
+                      })
+                    : null;
         return [who, labels.country(h.country), context].filter(Boolean).join(' · ');
     };
 }

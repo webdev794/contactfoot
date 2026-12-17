@@ -1,0 +1,343 @@
+{
+    "// note": "Network › For clubs (network_forclubs.png, forclubsinvite_popup.png): talent search for verified clubs/academies, shortlist, trial invitations (sent through Messages), scouting notes, academy tracker. No AI yet (decisions Q15): no \"AI potential\" or \"AI-analysed video\"; the card shows the passport completeness and \"Video\". Manual texts: review by native speakers.",
+    "talent.hero.title": { "head": "talents", "part": "title" },
+    "talent.hero.subtitle": {
+        "// note": "Prototype subtitle mentions AI-analysed videos and verified profiles: not true yet.",
+        "manual": {
+            "fr": "Les joueurs choisissent d'être visibles des clubs vérifiés : âge calculé à partir de la date de naissance, vidéos, contact protégé par la messagerie.",
+            "en": "Players choose to be seen by verified clubs: age from the date of birth, videos, and protected contact through Messages.",
+            "es": "Los jugadores eligen ser visibles para los clubes verificados: edad calculada a partir de la fecha de nacimiento, vídeos y contacto protegido por Mensajes.",
+            "pt": "Os jogadores escolhem ser vistos pelos clubes verificados: idade calculada a partir da data de nascimento, vídeos e contacto protegido pelas Mensagens.",
+            "de": "Spieler entscheiden selbst, ob verifizierte Vereine sie sehen: Alter aus dem Geburtsdatum, Videos und geschützter Kontakt über Nachrichten.",
+            "ru": "Игроки сами решают, видят ли их проверенные клубы: возраст по дате рождения, видео и защищённая связь через «Сообщения».",
+            "zh": "球员自行选择是否让已认证俱乐部看到：年龄按出生日期计算，附视频，通过消息进行受保护的联系。",
+            "ar": "يختار اللاعبون الظهور للأندية الموثّقة: العمر محسوب من تاريخ الميلاد، مع الفيديوهات، والتواصل محمي عبر الرسائل."
+        }
+    },
+
+    "talent.filters.position": "Position",
+    "talent.filters.all_positions": "All positions",
+    "talent.filters.region": "Region",
+    "talent.filters.all_regions": "All of Africa",
+    "talent.filters.country": "Country of origin",
+    "talent.filters.all_countries": "All countries of origin",
+    "talent.filters.sex": "Men's or women's football",
+    "talent.filters.all": { "en": "All", "fr": "Tous" },
+    "talent.filters.men": {
+        "manual": { "fr": "Hommes", "en": "Men", "es": "Hombres", "pt": "Homens", "de": "Männer", "ru": "Мужчины", "zh": "男子", "ar": "رجال" }
+    },
+    "talent.filters.women": {
+        "manual": { "fr": "Femmes", "en": "Women", "es": "Mujeres", "pt": "Mulheres", "de": "Frauen", "ru": "Женщины", "zh": "女子", "ar": "نساء" }
+    },
+    "talent.filters.video": {
+        "// note": "Prototype: \"Analysed video\". No AI analysis yet (Q15): players with at least one video.",
+        "manual": { "fr": "Avec vidéo", "en": "With video", "es": "Con vídeo", "pt": "Com vídeo", "de": "Mit Video", "ru": "С видео", "zh": "有视频", "ar": "مع فيديو" }
+    },
+    "talent.filters.dual": "Dual nationality",
+    "talent.filters.shortlist": {
+        "manual": { "fr": "Ma shortlist seulement", "en": "My shortlist only", "es": "Solo mi lista corta", "pt": "Só a minha lista curta", "de": "Nur meine Auswahlliste", "ru": "Только мой шорт-лист", "zh": "仅看我的候选名单", "ar": "قائمتي المختصرة فقط" }
+    },
+    "talent.filters.max_age": "Max age",
+    "talent.filters.any_age": {
+        "manual": { "fr": "{age} et plus", "en": "{age}+", "es": "{age}+", "pt": "{age}+", "de": "{age}+", "ru": "{age}+", "zh": "{age}+", "ar": "{age}+" }
+    },
+
+    "talent.count.one": "profile",
+    "talent.count.other": "profiles",
+    "talent.count.shortlist": {
+        "manual": { "fr": "ma shortlist : {count}", "en": "my shortlist: {count}", "es": "mi lista corta: {count}", "pt": "a minha lista curta: {count}", "de": "meine Auswahlliste: {count}", "ru": "мой шорт-лист: {count}", "zh": "我的候选名单：{count}", "ar": "قائمتي المختصرة: {count}" }
+    },
+    "talent.count.first": {
+        "manual": { "fr": "Les {shown} premiers sont affichés : précisez les filtres.", "en": "Showing the first {shown}: narrow the filters.", "es": "Se muestran los {shown} primeros: afina los filtros.", "pt": "São mostrados os {shown} primeiros: afine os filtros.", "de": "Die ersten {shown} werden angezeigt: Filter eingrenzen.", "ru": "Показаны первые {shown}: уточните фильтры.", "zh": "仅显示前 {shown} 位：请缩小筛选范围。", "ar": "تُعرض أول {shown} فقط: ضيّق عوامل التصفية." }
+    },
+    "talent.empty.filtered": "No profiles match these filters.",
+    "talent.empty.none": {
+        "manual": { "fr": "Aucun joueur dans la recherche de talents pour l'instant.", "en": "No players in the talent search yet.", "es": "Todavía no hay jugadores en la búsqueda de talentos.", "pt": "Ainda não há jogadores na pesquisa de talentos.", "de": "Noch keine Spieler in der Talentsuche.", "ru": "В поиске талантов пока нет игроков.", "zh": "人才搜索中暂时还没有球员。", "ar": "لا يوجد لاعبون في البحث عن المواهب حتى الآن." }
+    },
+    "talent.note": {
+        "// note": "Prototype: \"Players shown are demo examples. Minors: contact only through their guardian and an authorised agent.\" Real players now; no authorised agents yet.",
+        "manual": {
+            "fr": "Seuls les joueurs qui l'ont choisi apparaissent ici. Mineurs : l'invitation passe par la messagerie et n'est possible qu'avec un tuteur lié, qui en reçoit une copie.",
+            "en": "Only players who chose it appear here. Minors: the invitation goes through Messages and is only possible with a linked guardian, who gets a copy.",
+            "es": "Aquí solo aparecen los jugadores que lo han elegido. Menores: la invitación pasa por Mensajes y solo es posible con un tutor vinculado, que recibe una copia.",
+            "pt": "Só aparecem aqui os jogadores que o escolheram. Menores: o convite passa pelas Mensagens e só é possível com um encarregado de educação ligado, que recebe uma cópia.",
+            "de": "Hier erscheinen nur Spieler, die das gewählt haben. Minderjährige: Die Einladung läuft über Nachrichten und ist nur mit einem verknüpften Erziehungsberechtigten möglich, der eine Kopie erhält.",
+            "ru": "Здесь показаны только игроки, которые сами это выбрали. Несовершеннолетние: приглашение идёт через «Сообщения» и возможно только при привязанном опекуне, который получает копию.",
+            "zh": "这里只显示自愿展示的球员。未成年人：邀请通过消息发送，且只有在已关联监护人时才可发送，监护人会收到副本。",
+            "ar": "لا يظهر هنا إلا اللاعبون الذين اختاروا ذلك. القاصرون: تمر الدعوة عبر الرسائل ولا تُرسل إلا بوجود وليّ أمر مرتبط يتلقى نسخة منها."
+        }
+    },
+
+    "talent.card.years": {
+        "manual": { "fr": "{age} ans", "en": "{age} yrs", "es": "{age} años", "pt": "{age} anos", "de": "{age} J.", "ru": "{age} лет", "zh": "{age} 岁", "ar": "{age} سنة" }
+    },
+    "talent.card.foot": {
+        "manual": { "fr": "Pied {foot}", "en": "Foot {foot}", "es": "Pie {foot}", "pt": "Pé {foot}", "de": "Fuß {foot}", "ru": "Нога: {foot}", "zh": "惯用脚：{foot}", "ar": "القدم: {foot}" }
+    },
+    "talent.card.height": {
+        "manual": { "fr": "{height} m", "en": "{height} m", "es": "{height} m", "pt": "{height} m", "de": "{height} m", "ru": "{height} м", "zh": "{height} 米", "ar": "{height} م" }
+    },
+    "talent.card.dual": {
+        "manual": { "fr": "Double nationalité : {country}", "en": "Dual nationality: {country}", "es": "Doble nacionalidad: {country}", "pt": "Dupla nacionalidade: {country}", "de": "Doppelte Staatsangehörigkeit: {country}", "ru": "Двойное гражданство: {country}", "zh": "双重国籍：{country}", "ar": "جنسية مزدوجة: {country}" }
+    },
+    "talent.card.video": "Video",
+    "talent.card.womens": "Women's football",
+    "talent.card.minor": "Minor: via guardian",
+    "talent.card.invite": "Invite to trial",
+    "talent.card.shortlist_add": {
+        "manual": { "fr": "Ajouter {name} à ma shortlist", "en": "Add {name} to my shortlist", "es": "Añadir a {name} a mi lista corta", "pt": "Adicionar {name} à minha lista curta", "de": "{name} zur Auswahlliste hinzufügen", "ru": "Добавить {name} в шорт-лист", "zh": "将 {name} 加入候选名单", "ar": "أضف {name} إلى قائمتي المختصرة" }
+    },
+    "talent.card.shortlist_remove": {
+        "manual": { "fr": "Retirer {name} de ma shortlist", "en": "Remove {name} from my shortlist", "es": "Quitar a {name} de mi lista corta", "pt": "Retirar {name} da minha lista curta", "de": "{name} von der Auswahlliste entfernen", "ru": "Убрать {name} из шорт-листа", "zh": "将 {name} 移出候选名单", "ar": "أزل {name} من قائمتي المختصرة" }
+    },
+    "talent.card.invited": {
+        "manual": { "fr": "Invité pour le {date}", "en": "Invited for {date}", "es": "Invitado para el {date}", "pt": "Convidado para {date}", "de": "Eingeladen für {date}", "ru": "Приглашён на {date}", "zh": "已邀请：{date}", "ar": "تمت الدعوة ليوم {date}" }
+    },
+    "talent.card.club": {
+        "manual": { "fr": "Club : {club}", "en": "Club: {club}", "es": "Club: {club}", "pt": "Clube: {club}", "de": "Verein: {club}", "ru": "Клуб: {club}", "zh": "俱乐部：{club}", "ar": "النادي: {club}" }
+    },
+
+    "talent.invite.title": {
+        "manual": { "fr": "Inviter {name}", "en": "Invite {name}", "es": "Invitar a {name}", "pt": "Convidar {name}", "de": "{name} einladen", "ru": "Пригласить: {name}", "zh": "邀请 {name}", "ar": "دعوة {name}" }
+    },
+    "talent.invite.date": "Trial date",
+    "talent.invite.message": {
+        "// note": "Prototype label \"Message\" translates as a verb in French (\"Écrire\"); here a field label.",
+        "manual": { "fr": "Message", "en": "Message", "es": "Mensaje", "pt": "Mensagem", "de": "Nachricht", "ru": "Сообщение", "zh": "留言", "ar": "الرسالة" }
+    },
+    "talent.invite.default": "Hello, our club would like to see you at a one-week trial. Travel and accommodation are paid by the club.",
+    "talent.invite.send": "Send invitation",
+    "talent.invite.how": {
+        "manual": {
+            "fr": "L'invitation est envoyée comme message dans Mon espace › Messages ; la réponse du joueur arrivera là.",
+            "en": "The invitation is sent as a message in My space › Messages; the player's answer will arrive there.",
+            "es": "La invitación se envía como mensaje en Mi espacio › Mensajes; la respuesta del jugador llegará allí.",
+            "pt": "O convite é enviado como mensagem em O meu espaço › Mensagens; a resposta do jogador chegará lá.",
+            "de": "Die Einladung wird als Nachricht unter Mein Bereich › Nachrichten gesendet; die Antwort des Spielers kommt dort an.",
+            "ru": "Приглашение отправляется сообщением в разделе «Моё пространство › Сообщения»; ответ игрока придёт туда же.",
+            "zh": "邀请会作为消息发送到“我的空间 › 消息”，球员的回复也会出现在那里。",
+            "ar": "تُرسل الدعوة كرسالة في مساحتي › الرسائل، وسيصل رد اللاعب إلى هناك."
+        }
+    },
+    "talent.invite.minor": {
+        "// note": "Prototype: \"Minor: the invitation goes to the guardian and their authorised agent.\" No authorised agents yet.",
+        "manual": {
+            "fr": "Joueur mineur : son tuteur reçoit une copie de l'invitation et de toute la conversation.",
+            "en": "Minor: their guardian gets a copy of the invitation and of the whole conversation.",
+            "es": "Menor: su tutor recibe una copia de la invitación y de toda la conversación.",
+            "pt": "Menor: o encarregado de educação recebe uma cópia do convite e de toda a conversa.",
+            "de": "Minderjährig: Der Erziehungsberechtigte erhält eine Kopie der Einladung und des ganzen Gesprächs.",
+            "ru": "Несовершеннолетний: опекун получает копию приглашения и всей переписки.",
+            "zh": "未成年人：其监护人会收到邀请及整段对话的副本。",
+            "ar": "قاصر: يتلقى وليّ أمره نسخة من الدعوة ومن المحادثة كاملة."
+        }
+    },
+    "talent.invite.blocked": {
+        "manual": { "fr": "Impossible d'inviter ce joueur pour l'instant :", "en": "You can't invite this player for now:", "es": "Por ahora no puedes invitar a este jugador:", "pt": "Por agora não pode convidar este jogador:", "de": "Sie können diesen Spieler derzeit nicht einladen:", "ru": "Пока нельзя пригласить этого игрока:", "zh": "暂时无法邀请这名球员：", "ar": "لا يمكنك دعوة هذا اللاعب حاليًا:" }
+    },
+    "talent.invite.sent": {
+        "manual": { "fr": "Invitation envoyée à {name}.", "en": "Invitation sent to {name}.", "es": "Invitación enviada a {name}.", "pt": "Convite enviado a {name}.", "de": "Einladung an {name} gesendet.", "ru": "Приглашение отправлено: {name}.", "zh": "已向 {name} 发送邀请。", "ar": "أُرسلت الدعوة إلى {name}." }
+    },
+    "talent.invite.open_messages": {
+        "manual": { "fr": "Voir dans Messages", "en": "See it in Messages", "es": "Verla en Mensajes", "pt": "Ver nas Mensagens", "de": "In Nachrichten ansehen", "ru": "Открыть в «Сообщениях»", "zh": "在消息中查看", "ar": "عرضها في الرسائل" }
+    },
+    "messages.context.invitation": {
+        "manual": { "fr": "Invitation à un essai : {date}", "en": "Trial invitation: {date}", "es": "Invitación a una prueba: {date}", "pt": "Convite para um teste: {date}", "de": "Einladung zum Probetraining: {date}", "ru": "Приглашение на просмотр: {date}", "zh": "试训邀请：{date}", "ar": "دعوة إلى تجربة: {date}" }
+    },
+
+    "talent.tools.title": "Recruiter tools",
+    "talent.tools.offers": { "en": "My posted offers", "fr": "Mes offres publiées" },
+    "talent.tools.notes": { "en": "Scouting notes", "fr": "Notes de scouting" },
+    "talent.tools.academy": { "en": "My academy", "fr": "Mon académie" },
+    "talent.tools.private": {
+        "manual": {
+            "fr": "Votre shortlist, vos notes et votre académie ne sont visibles que par l'équipe de votre club, jamais par les joueurs ni par d'autres clubs.",
+            "en": "Your shortlist, notes and academy are only visible to your club's staff, never to players or other clubs.",
+            "es": "Tu lista corta, tus notas y tu academia solo las ve el personal de tu club, nunca los jugadores ni otros clubes.",
+            "pt": "A sua lista curta, as notas e a academia só são visíveis para a equipa do seu clube, nunca para os jogadores nem para outros clubes.",
+            "de": "Ihre Auswahlliste, Notizen und Akademie sehen nur die Mitarbeiter Ihres Vereins, nie die Spieler oder andere Vereine.",
+            "ru": "Ваш шорт-лист, заметки и академию видят только сотрудники вашего клуба, но не игроки и не другие клубы.",
+            "zh": "您的候选名单、笔记和青训营仅本俱乐部工作人员可见，球员和其他俱乐部均看不到。",
+            "ar": "لا يرى قائمتك المختصرة وملاحظاتك وأكاديميتك إلا طاقم ناديك، ولا يراها اللاعبون ولا الأندية الأخرى."
+        }
+    },
+    "talent.offers.empty": "No offers posted yet. Your offer will appear in Opportunities, with the continent and country filters.",
+    "talent.offers.manage": {
+        "manual": { "fr": "Gérer mes offres", "en": "Manage my offers", "es": "Gestionar mis ofertas", "pt": "Gerir as minhas ofertas", "de": "Meine Angebote verwalten", "ru": "Управлять предложениями", "zh": "管理我的职位", "ar": "إدارة عروضي" }
+    },
+    "talent.offers.applications": {
+        "manual": { "fr": "{count} candidature(s)", "en": "{count} application(s)", "es": "{count} candidatura(s)", "pt": "{count} candidatura(s)", "de": "{count} Bewerbung(en)", "ru": "Заявок: {count}", "zh": "{count} 份申请", "ar": "الطلبات: {count}" }
+    },
+    "talent.notes.empty": "No notes yet.",
+    "talent.notes.new": "New note",
+    "talent.notes.player": "Player watched",
+    "talent.notes.choose": {
+        "manual": { "fr": "Choisir un joueur", "en": "Choose a player", "es": "Elige un jugador", "pt": "Escolha um jogador", "de": "Spieler wählen", "ru": "Выберите игрока", "zh": "选择球员", "ar": "اختر لاعبًا" }
+    },
+    "talent.notes.shortlisted": {
+        "manual": { "fr": "Ma shortlist", "en": "My shortlist", "es": "Mi lista corta", "pt": "A minha lista curta", "de": "Meine Auswahlliste", "ru": "Мой шорт-лист", "zh": "我的候选名单", "ar": "قائمتي المختصرة" }
+    },
+    "talent.notes.results": {
+        "manual": { "fr": "Résultats de la recherche", "en": "Search results", "es": "Resultados de la búsqueda", "pt": "Resultados da pesquisa", "de": "Suchergebnisse", "ru": "Результаты поиска", "zh": "搜索结果", "ar": "نتائج البحث" }
+    },
+    "talent.notes.no_players": {
+        "manual": { "fr": "Ajoutez des joueurs à votre shortlist (étoile) pour écrire des notes sur eux.", "en": "Add players to your shortlist (the star) to write notes on them.", "es": "Añade jugadores a tu lista corta (la estrella) para escribir notas sobre ellos.", "pt": "Adicione jogadores à sua lista curta (a estrela) para escrever notas sobre eles.", "de": "Fügen Sie Spieler Ihrer Auswahlliste hinzu (Stern), um Notizen zu ihnen zu schreiben.", "ru": "Добавьте игроков в шорт-лист (звёздочка), чтобы писать о них заметки.", "zh": "先将球员加入候选名单（星标），再为其撰写笔记。", "ar": "أضف لاعبين إلى قائمتك المختصرة (النجمة) لتكتب ملاحظات عنهم." }
+    },
+    "talent.notes.rating": "Rating",
+    "talent.notes.stars": {
+        "manual": { "fr": "{count} sur 5", "en": "{count} out of 5", "es": "{count} de 5", "pt": "{count} em 5", "de": "{count} von 5", "ru": "{count} из 5", "zh": "{count}/5", "ar": "{count} من 5" }
+    },
+    "talent.notes.observation": "Observation",
+    "talent.notes.save": "Save note",
+    "talent.notes.by": {
+        "manual": { "fr": "{author} · {date}", "en": "{author} · {date}", "es": "{author} · {date}", "pt": "{author} · {date}", "de": "{author} · {date}", "ru": "{author} · {date}", "zh": "{author} · {date}", "ar": "{author} · {date}" }
+    },
+    "talent.notes.delete_confirm": {
+        "manual": { "fr": "Supprimer cette note ?", "en": "Delete this note?", "es": "¿Eliminar esta nota?", "pt": "Eliminar esta nota?", "de": "Diese Notiz löschen?", "ru": "Удалить эту заметку?", "zh": "删除这条笔记？", "ar": "حذف هذه الملاحظة؟" }
+    },
+    "talent.academy.player": "Player",
+    "talent.academy.category": "Category",
+    "talent.academy.goal": "Goal",
+    "talent.academy.progress": "Progress",
+    "talent.academy.name": "Player name",
+    "talent.academy.development_goal": "Development goal",
+    "talent.academy.add": "Add",
+    "talent.academy.empty": {
+        "manual": { "fr": "Ajoutez les jeunes de votre académie pour suivre leurs objectifs de formation.", "en": "Add your academy's young players to follow their development goals.", "es": "Añade a los jóvenes de tu academia para seguir sus objetivos de formación.", "pt": "Adicione os jovens da sua academia para acompanhar os objetivos de formação.", "de": "Fügen Sie die Nachwuchsspieler Ihrer Akademie hinzu, um ihre Entwicklungsziele zu verfolgen.", "ru": "Добавьте воспитанников своей академии, чтобы следить за целями их развития.", "zh": "添加青训营的年轻球员，跟踪他们的培养目标。", "ar": "أضف لاعبي أكاديميتك الشباب لمتابعة أهداف تطويرهم." }
+    },
+    "talent.academy.remove_confirm": {
+        "manual": { "fr": "Retirer {name} de l'académie ?", "en": "Remove {name} from the academy?", "es": "¿Quitar a {name} de la academia?", "pt": "Retirar {name} da academia?", "de": "{name} aus der Akademie entfernen?", "ru": "Убрать {name} из академии?", "zh": "将 {name} 从青训营移除？", "ar": "إزالة {name} من الأكاديمية؟" }
+    },
+    "talent.academy.remove": {
+        "manual": { "fr": "Retirer {name}", "en": "Remove {name}", "es": "Quitar a {name}", "pt": "Retirar {name}", "de": "{name} entfernen", "ru": "Убрать {name}", "zh": "移除 {name}", "ar": "إزالة {name}" }
+    },
+
+    "talent.access.title": {
+        "manual": { "fr": "Réservé aux clubs et académies vérifiés", "en": "For verified clubs and academies", "es": "Reservado a clubes y academias verificados", "pt": "Reservado a clubes e academias verificados", "de": "Nur für verifizierte Vereine und Akademien", "ru": "Только для проверенных клубов и академий", "zh": "仅限已认证的俱乐部和青训营", "ar": "مخصص للأندية والأكاديميات الموثّقة" }
+    },
+    "talent.access.text": {
+        "manual": {
+            "fr": "La recherche de joueurs, la shortlist, les invitations à un essai, les notes de scouting et le suivi d'académie sont réservés aux équipes des clubs et académies vérifiés par Contactfoot auprès de leur fédération.",
+            "en": "Player search, the shortlist, trial invitations, scouting notes and the academy tracker are for staff of clubs and academies that Contactfoot has checked with their federation.",
+            "es": "La búsqueda de jugadores, la lista corta, las invitaciones a pruebas, las notas de scouting y el seguimiento de la academia son para el personal de clubes y academias que Contactfoot ha verificado con su federación.",
+            "pt": "A pesquisa de jogadores, a lista curta, os convites para testes, as notas de scouting e o acompanhamento da academia são para a equipa de clubes e academias que a Contactfoot verificou junto da sua federação.",
+            "de": "Spielersuche, Auswahlliste, Einladungen zum Probetraining, Scouting-Notizen und Akademie-Übersicht sind für Mitarbeiter von Vereinen und Akademien, die Contactfoot bei ihrem Verband geprüft hat.",
+            "ru": "Поиск игроков, шорт-лист, приглашения на просмотр, заметки скаутов и учёт академии доступны сотрудникам клубов и академий, которые Contactfoot проверил в их федерации.",
+            "zh": "球员搜索、候选名单、试训邀请、球探笔记和青训营跟踪仅向经 Contactfoot 向其足协核实过的俱乐部和青训营工作人员开放。",
+            "ar": "البحث عن اللاعبين والقائمة المختصرة ودعوات التجارب وملاحظات الكشافة ومتابعة الأكاديمية مخصصة لطاقم الأندية والأكاديميات التي تحققت منها Contactfoot لدى اتحادها."
+        }
+    },
+    "talent.access.guest": {
+        "manual": { "fr": "Connectez-vous avec le compte de votre club.", "en": "Sign in with your club's account.", "es": "Inicia sesión con la cuenta de tu club.", "pt": "Inicie sessão com a conta do seu clube.", "de": "Melden Sie sich mit dem Konto Ihres Vereins an.", "ru": "Войдите с учётной записью вашего клуба.", "zh": "请使用俱乐部账号登录。", "ar": "سجّل الدخول بحساب ناديك." }
+    },
+    "talent.access.unverified": {
+        "manual": {
+            "fr": "Votre club n'est pas encore vérifié. Contactfoot le vérifie auprès de sa fédération ; en attendant, vous pouvez préparer vos offres dans Mes offres publiées.",
+            "en": "Your club is not verified yet. Contactfoot checks it with its federation; meanwhile you can prepare your offers in My posted offers.",
+            "es": "Tu club aún no está verificado. Contactfoot lo verifica con su federación; mientras tanto, puedes preparar tus ofertas en Mis ofertas publicadas.",
+            "pt": "O seu clube ainda não está verificado. A Contactfoot verifica-o junto da federação; entretanto, pode preparar as suas ofertas em As minhas ofertas publicadas.",
+            "de": "Ihr Verein ist noch nicht verifiziert. Contactfoot prüft ihn bei seinem Verband; bis dahin können Sie Ihre Angebote unter Meine veröffentlichten Angebote vorbereiten.",
+            "ru": "Ваш клуб ещё не проверен. Contactfoot проверяет его в федерации; пока вы можете готовить предложения в разделе «Мои опубликованные предложения».",
+            "zh": "您的俱乐部尚未认证。Contactfoot 正在向其足协核实；在此期间，您可以在“我发布的职位”中准备职位。",
+            "ar": "لم يتم توثيق ناديك بعد. تتحقق Contactfoot منه لدى اتحاده؛ وفي الأثناء يمكنك تحضير عروضك في عروضي المنشورة."
+        }
+    },
+    "talent.access.other": {
+        "manual": { "fr": "Votre type de compte ne permet pas de rechercher des joueurs.", "en": "Your type of account can't search for players.", "es": "Tu tipo de cuenta no permite buscar jugadores.", "pt": "O seu tipo de conta não permite pesquisar jogadores.", "de": "Mit Ihrem Kontotyp können Sie keine Spieler suchen.", "ru": "С вашим типом учётной записи нельзя искать игроков.", "zh": "您的账号类型无法搜索球员。", "ar": "نوع حسابك لا يتيح البحث عن اللاعبين." }
+    },
+    "talent.mine.title": {
+        "manual": { "fr": "Mon passeport dans la recherche de talents", "en": "My passport in the talent search", "es": "Mi pasaporte en la búsqueda de talentos", "pt": "O meu passaporte na pesquisa de talentos", "de": "Mein Pass in der Talentsuche", "ru": "Мой паспорт в поиске талантов", "zh": "我的护照在人才搜索中", "ar": "جوازي في البحث عن المواهب" }
+    },
+    "talent.mine.shown": {
+        "manual": { "fr": "Les clubs et académies vérifiés peuvent trouver votre passeport (âge, poste, pays, vidéos) et vous inviter à un essai par la messagerie. Ils ne voient jamais votre e-mail, votre téléphone ni votre date de naissance.", "en": "Verified clubs and academies can find your passport (age, position, country, videos) and invite you to a trial through Messages. They never see your email, phone or date of birth.", "es": "Los clubes y academias verificados pueden encontrar tu pasaporte (edad, posición, país, vídeos) e invitarte a una prueba por Mensajes. Nunca ven tu correo, tu teléfono ni tu fecha de nacimiento.", "pt": "Os clubes e academias verificados podem encontrar o seu passaporte (idade, posição, país, vídeos) e convidá-lo para um teste pelas Mensagens. Nunca veem o seu e-mail, telefone ou data de nascimento.", "de": "Verifizierte Vereine und Akademien können Ihren Pass finden (Alter, Position, Land, Videos) und Sie über Nachrichten zum Probetraining einladen. E-Mail, Telefon und Geburtsdatum sehen sie nie.", "ru": "Проверенные клубы и академии могут найти ваш паспорт (возраст, позиция, страна, видео) и пригласить вас на просмотр через «Сообщения». Ваш e-mail, телефон и дату рождения они не видят.", "zh": "已认证的俱乐部和青训营可以找到您的护照（年龄、位置、国家、视频），并通过消息邀请您试训。他们永远看不到您的邮箱、电话或出生日期。", "ar": "يمكن للأندية والأكاديميات الموثّقة العثور على جوازك (العمر، المركز، البلد، الفيديوهات) ودعوتك إلى تجربة عبر الرسائل. ولا ترى أبدًا بريدك أو هاتفك أو تاريخ ميلادك." }
+    },
+    "talent.mine.hidden": {
+        "manual": { "fr": "Votre passeport est masqué : les clubs ne vous trouvent pas dans la recherche.", "en": "Your passport is hidden: clubs don't find you in the search.", "es": "Tu pasaporte está oculto: los clubes no te encuentran en la búsqueda.", "pt": "O seu passaporte está oculto: os clubes não o encontram na pesquisa.", "de": "Ihr Pass ist verborgen: Vereine finden Sie in der Suche nicht.", "ru": "Ваш паспорт скрыт: клубы не найдут вас в поиске.", "zh": "您的护照已隐藏：俱乐部在搜索中找不到您。", "ar": "جوازك مخفي: لا تجدك الأندية في البحث." }
+    },
+    "talent.mine.no_birth_date": {
+        "manual": { "fr": "Ajoutez votre date de naissance dans Mon passeport : sans elle, votre passeport n'apparaît pas dans la recherche.", "en": "Add your date of birth in My passport: without it, your passport doesn't appear in the search.", "es": "Añade tu fecha de nacimiento en Mi pasaporte: sin ella, tu pasaporte no aparece en la búsqueda.", "pt": "Adicione a sua data de nascimento em O meu passaporte: sem ela, o passaporte não aparece na pesquisa.", "de": "Tragen Sie Ihr Geburtsdatum in Mein Pass ein: Ohne es erscheint Ihr Pass nicht in der Suche.", "ru": "Укажите дату рождения в разделе «Мой паспорт»: без неё ваш паспорт не появится в поиске.", "zh": "请在“我的护照”中填写出生日期：没有出生日期，您的护照不会出现在搜索中。", "ar": "أضف تاريخ ميلادك في جوازي: بدونه لا يظهر جوازك في البحث." }
+    },
+    "talent.mine.no_profile": {
+        "manual": { "fr": "Créez votre passeport pour que les clubs vérifiés puissent vous trouver.", "en": "Create your passport so verified clubs can find you.", "es": "Crea tu pasaporte para que los clubes verificados puedan encontrarte.", "pt": "Crie o seu passaporte para que os clubes verificados o possam encontrar.", "de": "Erstellen Sie Ihren Pass, damit verifizierte Vereine Sie finden.", "ru": "Создайте паспорт, чтобы проверенные клубы могли вас найти.", "zh": "创建您的护照，让已认证俱乐部能够找到您。", "ar": "أنشئ جوازك حتى تتمكن الأندية الموثّقة من العثور عليك." }
+    },
+    "talent.mine.show": {
+        "manual": { "fr": "Être visible des clubs", "en": "Show me to clubs", "es": "Mostrarme a los clubes", "pt": "Mostrar-me aos clubes", "de": "Für Vereine sichtbar machen", "ru": "Показывать меня клубам", "zh": "向俱乐部展示我", "ar": "اعرضني للأندية" }
+    },
+    "talent.mine.hide": {
+        "manual": { "fr": "Masquer mon passeport", "en": "Hide my passport", "es": "Ocultar mi pasaporte", "pt": "Ocultar o meu passaporte", "de": "Meinen Pass verbergen", "ru": "Скрыть мой паспорт", "zh": "隐藏我的护照", "ar": "إخفاء جوازي" }
+    },
+    "talent.mine.edit": {
+        "manual": { "fr": "Modifier mon passeport", "en": "Edit my passport", "es": "Editar mi pasaporte", "pt": "Editar o meu passaporte", "de": "Meinen Pass bearbeiten", "ru": "Изменить паспорт", "zh": "编辑我的护照", "ar": "تعديل جوازي" }
+    },
+    "talent.mine.checkbox": {
+        "manual": { "fr": "Les clubs vérifiés peuvent me trouver dans Réseau › Pour les clubs", "en": "Verified clubs can find me in Network › For clubs", "es": "Los clubes verificados pueden encontrarme en Red › Para clubes", "pt": "Os clubes verificados podem encontrar-me em Rede › Para clubes", "de": "Verifizierte Vereine können mich unter Netzwerk › Für Vereine finden", "ru": "Проверенные клубы могут найти меня в разделе «Сеть › Для клубов»", "zh": "已认证俱乐部可以在“网络 › 俱乐部专区”中找到我", "ar": "يمكن للأندية الموثّقة العثور عليّ في الشبكة › للأندية" }
+    },
+
+    "player_sexes.male": {
+        "manual": { "fr": "Football masculin", "en": "Men's football", "es": "Fútbol masculino", "pt": "Futebol masculino", "de": "Männerfußball", "ru": "Мужской футбол", "zh": "男子足球", "ar": "كرة القدم للرجال" }
+    },
+    "player_sexes.female": "Women's football",
+    "african_regions.west_africa": { "en": "West Africa", "fr": "Afrique de l'Ouest" },
+    "african_regions.north_africa": { "en": "North Africa", "fr": "Afrique du Nord" },
+    "african_regions.east_africa": { "en": "East Africa", "fr": "Afrique de l'Est" },
+    "african_regions.central_africa": { "en": "Central Africa", "fr": "Afrique centrale" },
+    "african_regions.southern_africa": { "en": "Southern Africa", "fr": "Afrique australe" },
+
+    "clubs.errors.not_verified": {
+        "manual": { "fr": "Seuls les clubs et académies vérifiés peuvent faire cela.", "en": "Only verified clubs and academies can do this.", "es": "Solo los clubes y academias verificados pueden hacer esto.", "pt": "Só clubes e academias verificados podem fazer isto.", "de": "Das können nur verifizierte Vereine und Akademien.", "ru": "Это доступно только проверенным клубам и академиям.", "zh": "只有已认证的俱乐部和青训营可以执行此操作。", "ar": "لا يمكن القيام بهذا إلا للأندية والأكاديميات الموثّقة." }
+    },
+    "clubs.errors.already_invited": {
+        "manual": { "fr": "Vous avez déjà invité ce joueur pour cette date.", "en": "You have already invited this player for this date.", "es": "Ya has invitado a este jugador para esta fecha.", "pt": "Já convidou este jogador para esta data.", "de": "Sie haben diesen Spieler für dieses Datum bereits eingeladen.", "ru": "Вы уже пригласили этого игрока на эту дату.", "zh": "您已就该日期邀请过这名球员。", "ar": "لقد دعوت هذا اللاعب لهذا التاريخ من قبل." }
+    },
+    "clubs.errors.date_required": {
+        "manual": { "fr": "Choisissez la date de l'essai.", "en": "Choose the trial date.", "es": "Elige la fecha de la prueba.", "pt": "Escolha a data do teste.", "de": "Wählen Sie das Datum des Probetrainings.", "ru": "Выберите дату просмотра.", "zh": "请选择试训日期。", "ar": "اختر تاريخ التجربة." }
+    },
+    "clubs.errors.date_invalid": {
+        "manual": { "fr": "La date de l'essai doit être dans les deux prochaines années.", "en": "The trial date must be within the next two years.", "es": "La fecha de la prueba debe estar dentro de los próximos dos años.", "pt": "A data do teste deve estar nos próximos dois anos.", "de": "Das Datum muss innerhalb der nächsten zwei Jahre liegen.", "ru": "Дата просмотра должна быть в ближайшие два года.", "zh": "试训日期必须在未来两年内。", "ar": "يجب أن يكون تاريخ التجربة خلال السنتين القادمتين." }
+    },
+    "clubs.errors.message_required": {
+        "manual": { "fr": "Écrivez un message au joueur.", "en": "Write a message to the player.", "es": "Escribe un mensaje al jugador.", "pt": "Escreva uma mensagem ao jogador.", "de": "Schreiben Sie dem Spieler eine Nachricht.", "ru": "Напишите сообщение игроку.", "zh": "请给球员写一条消息。", "ar": "اكتب رسالة إلى اللاعب." }
+    },
+    "clubs.errors.message_invalid": {
+        "manual": { "fr": "Ce message est trop long.", "en": "This message is too long.", "es": "Este mensaje es demasiado largo.", "pt": "Esta mensagem é demasiado longa.", "de": "Diese Nachricht ist zu lang.", "ru": "Сообщение слишком длинное.", "zh": "消息过长。", "ar": "هذه الرسالة طويلة جدًا." }
+    },
+    "clubs.errors.player_required": {
+        "manual": { "fr": "Choisissez un joueur de la recherche.", "en": "Choose a player from the search.", "es": "Elige un jugador de la búsqueda.", "pt": "Escolha um jogador da pesquisa.", "de": "Wählen Sie einen Spieler aus der Suche.", "ru": "Выберите игрока из поиска.", "zh": "请从搜索结果中选择一名球员。", "ar": "اختر لاعبًا من البحث." }
+    },
+    "clubs.errors.rating_invalid": {
+        "manual": { "fr": "Choisissez une note de 1 à 5 étoiles.", "en": "Choose a rating from 1 to 5 stars.", "es": "Elige una valoración de 1 a 5 estrellas.", "pt": "Escolha uma avaliação de 1 a 5 estrelas.", "de": "Wählen Sie 1 bis 5 Sterne.", "ru": "Выберите оценку от 1 до 5 звёзд.", "zh": "请选择 1 到 5 星的评分。", "ar": "اختر تقييمًا من 1 إلى 5 نجوم." }
+    },
+    "clubs.errors.note_required": {
+        "manual": { "fr": "Écrivez votre observation.", "en": "Write your observation.", "es": "Escribe tu observación.", "pt": "Escreva a sua observação.", "de": "Schreiben Sie Ihre Beobachtung.", "ru": "Напишите своё наблюдение.", "zh": "请填写您的观察。", "ar": "اكتب ملاحظتك." }
+    },
+    "clubs.errors.note_invalid": {
+        "manual": { "fr": "Cette observation est trop longue (500 caractères au plus).", "en": "This observation is too long (500 characters at most).", "es": "Esta observación es demasiado larga (500 caracteres como máximo).", "pt": "Esta observação é demasiado longa (500 caracteres no máximo).", "de": "Diese Beobachtung ist zu lang (höchstens 500 Zeichen).", "ru": "Наблюдение слишком длинное (не более 500 символов).", "zh": "观察内容过长（最多 500 个字符）。", "ar": "هذه الملاحظة طويلة جدًا (500 حرف كحد أقصى)." }
+    },
+    "clubs.errors.name_required": {
+        "manual": { "fr": "Écrivez le nom du joueur.", "en": "Write the player's name.", "es": "Escribe el nombre del jugador.", "pt": "Escreva o nome do jogador.", "de": "Geben Sie den Namen des Spielers ein.", "ru": "Укажите имя игрока.", "zh": "请填写球员姓名。", "ar": "اكتب اسم اللاعب." }
+    },
+    "clubs.errors.name_invalid": {
+        "manual": { "fr": "Ce nom est trop long.", "en": "This name is too long.", "es": "Este nombre es demasiado largo.", "pt": "Este nome é demasiado longo.", "de": "Dieser Name ist zu lang.", "ru": "Имя слишком длинное.", "zh": "姓名过长。", "ar": "هذا الاسم طويل جدًا." }
+    },
+    "clubs.errors.category_invalid": {
+        "manual": { "fr": "Choisissez une catégorie.", "en": "Choose a category.", "es": "Elige una categoría.", "pt": "Escolha uma categoria.", "de": "Wählen Sie eine Kategorie.", "ru": "Выберите категорию.", "zh": "请选择组别。", "ar": "اختر فئة." }
+    },
+    "clubs.errors.goal_required": {
+        "manual": { "fr": "Écrivez l'objectif de formation.", "en": "Write the development goal.", "es": "Escribe el objetivo de formación.", "pt": "Escreva o objetivo de formação.", "de": "Geben Sie das Entwicklungsziel ein.", "ru": "Укажите цель развития.", "zh": "请填写培养目标。", "ar": "اكتب هدف التطوير." }
+    },
+    "clubs.errors.goal_invalid": {
+        "manual": { "fr": "Cet objectif est trop long (200 caractères au plus).", "en": "This goal is too long (200 characters at most).", "es": "Este objetivo es demasiado largo (200 caracteres como máximo).", "pt": "Este objetivo é demasiado longo (200 caracteres no máximo).", "de": "Dieses Ziel ist zu lang (höchstens 200 Zeichen).", "ru": "Цель слишком длинная (не более 200 символов).", "zh": "目标过长（最多 200 个字符）。", "ar": "هذا الهدف طويل جدًا (200 حرف كحد أقصى)." }
+    },
+    "clubs.errors.progress_invalid": {
+        "manual": { "fr": "La progression va de 0 à 100 %.", "en": "Progress goes from 0 to 100%.", "es": "El progreso va de 0 a 100 %.", "pt": "O progresso vai de 0 a 100 %.", "de": "Der Fortschritt reicht von 0 bis 100 %.", "ru": "Прогресс — от 0 до 100 %.", "zh": "进度范围为 0 到 100%。", "ar": "يتراوح التقدم من 0 إلى 100٪." }
+    },
+    "clubs.errors.too_many": {
+        "manual": { "fr": "Vous avez atteint le nombre maximum de lignes : supprimez-en d'anciennes.", "en": "You have reached the maximum number of rows: delete some old ones.", "es": "Has alcanzado el número máximo de filas: elimina algunas antiguas.", "pt": "Atingiu o número máximo de linhas: elimine algumas antigas.", "de": "Sie haben die Höchstzahl an Einträgen erreicht: Löschen Sie alte.", "ru": "Достигнуто максимальное число записей: удалите старые.", "zh": "已达到条目上限：请删除一些旧条目。", "ar": "وصلت إلى الحد الأقصى من الأسطر: احذف بعض الأسطر القديمة." }
+    },
+    "clubs.errors.invalid": {
+        "manual": { "fr": "Cela n'a pas fonctionné. Réessayez.", "en": "That didn't work. Please try again.", "es": "No ha funcionado. Inténtalo de nuevo.", "pt": "Não funcionou. Tente novamente.", "de": "Das hat nicht funktioniert. Bitte erneut versuchen.", "ru": "Не получилось. Попробуйте ещё раз.", "zh": "操作未成功，请重试。", "ar": "لم ينجح ذلك. حاول مرة أخرى." }
+    },
+    "clubs.errors.no_profile": {
+        "manual": { "fr": "Créez d'abord votre passeport.", "en": "Create your passport first.", "es": "Primero crea tu pasaporte.", "pt": "Crie primeiro o seu passaporte.", "de": "Erstellen Sie zuerst Ihren Pass.", "ru": "Сначала создайте паспорт.", "zh": "请先创建您的护照。", "ar": "أنشئ جوازك أولًا." }
+    }
+}

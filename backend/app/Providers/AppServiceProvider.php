@@ -73,6 +73,10 @@ class AppServiceProvider extends ServiceProvider
             'agents' => [30, 300],
             // Network › Coaches: a coach showing or hiding their profile in the directory.
             'coaches' => [30, 300],
+            // Network › For clubs: shortlist stars, scouting notes and the academy tracker (a scout clicks through many
+            // cards quickly), and trial invitations (each one is a message to a player, and to guardians of minors).
+            'talent' => [120, 1200],
+            'talent-invites' => [10, 60],
         ];
 
         foreach ($limits as $name => [$perMinute, $perHour]) {

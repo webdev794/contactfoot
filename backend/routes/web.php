@@ -1,9 +1,10 @@
 <?php
 
 use App\Http\Controllers\AccountController;
+use App\Http\Controllers\AgentsController;
 use App\Http\Controllers\CareerController;
 use App\Http\Controllers\ClubOffersController;
-use App\Http\Controllers\AgentsController;
+use App\Http\Controllers\ClubsController;
 use App\Http\Controllers\CoachesController;
 use App\Http\Controllers\ComingSoonController;
 use App\Http\Controllers\HomeController;
@@ -128,6 +129,24 @@ Route::put('agents/profile', [AgentsController::class, 'update'])->middleware(['
 // hide their own profile. "Message" uses messages.contact; "Report" opens Protect's report form prefilled.
 Route::get('coaches', [CoachesController::class, 'show'])->name('coaches');
 Route::put('coaches/listing', [CoachesController::class, 'listing'])->middleware(['auth', 'throttle:coaches'])->name('coaches.listing');
+
+// Network › For clubs: talent search, shortlist, scouting notes, academy tracker and trial invitations, for members of a
+// verified club/academy only (Club::recruitingFor; everyone else sees an explanation and gets 403). Invitations go
+// through Messages (TrialInvitation::send). Players show or hide their passport in the search.
+Route::get('clubs', [ClubsController::class, 'show'])->name('clubs');
+Route::put('clubs/listing', [ClubsController::class, 'listing'])->middleware(['auth', 'throttle:passport'])->name('clubs.listing');
+Route::middleware('auth')->prefix('clubs')->name('clubs.')->group(function () {
+    Route::post('players/{player}/invite', [ClubsController::class, 'invite'])->middleware('throttle:talent-invites')->name('invite');
+    Route::middleware('throttle:talent')->group(function () {
+        Route::post('players/{player}/shortlist', [ClubsController::class, 'shortlist'])->name('shortlist');
+        Route::delete('players/{player}/shortlist', [ClubsController::class, 'unshortlist'])->name('unshortlist');
+        Route::post('notes', [ClubsController::class, 'storeNote'])->name('notes.store');
+        Route::delete('notes/{note}', [ClubsController::class, 'destroyNote'])->name('notes.destroy');
+        Route::post('academy', [ClubsController::class, 'storeAcademy'])->name('academy.store');
+        Route::patch('academy/{academyPlayer}', [ClubsController::class, 'updateAcademy'])->name('academy.update');
+        Route::delete('academy/{academyPlayer}', [ClubsController::class, 'destroyAcademy'])->name('academy.destroy');
+    });
+});
 
 // My space › Contactfoot Protect: public page (safety rules, agent check, rule-based checker); reporting needs an account.
 Route::get('protect', [ProtectController::class, 'show'])->name('protect');

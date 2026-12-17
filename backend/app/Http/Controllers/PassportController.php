@@ -69,6 +69,7 @@ class PassportController extends Controller
             'options' => [
                 'positions' => Codes::positionsFor($mode === 'coach' ? 'coach' : 'player'),
                 'feet' => Codes::list('strong_foot'),
+                'sexes' => Codes::list('player_sexes'),
                 'languages' => Codes::list('languages'),
                 'coachAvailability' => Codes::list('coach_availability'),
                 'countries' => array_map(fn ($c) => ['code' => $c['code'], 'continent' => $c['continent']], Codes::entries('countries')),
@@ -90,6 +91,9 @@ class PassportController extends Controller
                 'name' => ['required', 'string', 'max:100'],
                 'position' => ['nullable', 'string', Rule::in(Codes::positionsFor('player'))],
                 'strong_foot' => ['nullable', 'string', Codes::rule('strong_foot')],
+                // Network › For clubs: men's or women's football (search filter), and whether verified clubs find the passport.
+                'sex' => ['nullable', 'string', Codes::rule('player_sexes')],
+                'in_talent_search' => ['sometimes', 'boolean'],
                 'height_cm' => ['nullable', 'integer', 'between:120,230'],
                 'residence_country' => ['nullable', 'string', Codes::rule('countries')],
                 'current_club' => ['nullable', 'string', 'max:120'],
@@ -224,6 +228,8 @@ class PassportController extends Controller
             'current_club' => $p->current_club,
             'bio' => $p->bio,
             'video_url' => $p->video_url,
+            'sex' => $p->sex,
+            'in_talent_search' => (bool) $p->in_talent_search,
             'is_minor' => $p->isMinor(),
         ];
     }

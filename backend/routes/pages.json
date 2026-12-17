@@ -74,7 +74,7 @@
     {
         "id": "clubs",
         "path": "/clubs",
-        "built": false
+        "built": true
     },
     {
         "id": "photographers",

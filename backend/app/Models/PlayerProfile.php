@@ -3,16 +3,20 @@
 namespace App\Models;
 
 use App\Models\Concerns\ValidatesCodes;
+use App\Services\Codes;
+use Database\Factories\PlayerProfileFactory;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Validation\ValidationException;
 
 /** The player passport. Age is computed from date_of_birth (never stored). */
 class PlayerProfile extends Model
 {
-    /** @use HasFactory<\Database\Factories\PlayerProfileFactory> */
+    /** @use HasFactory<PlayerProfileFactory> */
     use HasFactory, ValidatesCodes;
 
     /** Points per filled item; total 100. See completenessItems(). */
@@ -24,7 +28,7 @@ class PlayerProfile extends Model
 
     protected $fillable = [
         'user_id', 'name', 'position', 'strong_foot', 'date_of_birth', 'height_cm', 'origin_country',
-        'second_nationality', 'residence_country', 'bio', 'video_url', 'current_club', 'plan',
+        'second_nationality', 'residence_country', 'bio', 'video_url', 'current_club', 'plan', 'sex', 'in_talent_search',
     ];
 
     protected $appends = ['age'];
@@ -36,6 +40,7 @@ class PlayerProfile extends Model
         'second_nationality' => 'countries',
         'residence_country' => 'countries',
         'plan' => 'plans',
+        'sex' => 'player_sexes',
     ];
 
     protected function casts(): array
@@ -44,14 +49,15 @@ class PlayerProfile extends Model
             'date_of_birth' => 'date',
             'height_cm' => 'integer',
             'completeness' => 'integer',
+            'in_talent_search' => 'boolean',
         ];
     }
 
     protected static function booted(): void
     {
         static::saving(function (PlayerProfile $profile) {
-            if ($profile->position !== null && ! in_array($profile->position, \App\Services\Codes::positionsFor('player'), true)) {
-                throw \Illuminate\Validation\ValidationException::withMessages(['position' => 'A player position is required, not a coach speciality.']);
+            if ($profile->position !== null && ! in_array($profile->position, Codes::positionsFor('player'), true)) {
+                throw ValidationException::withMessages(['position' => 'A player position is required, not a coach speciality.']);
             }
             $profile->completeness = $profile->calculateCompleteness();
         });
@@ -83,6 +89,17 @@ class PlayerProfile extends Model
     public function isMinor(): bool
     {
         return $this->age !== null && $this->age < User::ADULT_AGE;
+    }
+
+    /**
+     * Network › For clubs talent search (verified clubs only): players who chose to be found (in_talent_search),
+     * with a date of birth (without one they could be under 18: never listed), on an active player account.
+     */
+    public function scopeInTalentSearch(Builder $query): Builder
+    {
+        return $query->where('in_talent_search', true)
+            ->whereNotNull('date_of_birth')
+            ->whereHas('user', fn (Builder $q) => $q->where('role', 'player')->where('status', 'active'));
     }
 
     /** @return array<string, bool> item => filled */

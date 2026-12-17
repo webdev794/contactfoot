@@ -2,12 +2,14 @@
 
 namespace Database\Seeders;
 
+use App\Models\AcademyPlayer;
 use App\Models\AgentProfile;
 use App\Models\Application;
 use App\Models\AuditLog;
 use App\Models\CareerEntry;
 use App\Models\Club;
 use App\Models\ClubDocument;
+use App\Models\ClubShortlist;
 use App\Models\CoachProfile;
 use App\Models\Conversation;
 use App\Models\ConversationParticipant;
@@ -17,6 +19,8 @@ use App\Models\Offer;
 use App\Models\PlayerProfile;
 use App\Models\Report;
 use App\Models\Scholarship;
+use App\Models\ScoutingNote;
+use App\Models\TrialInvitation;
 use App\Models\User;
 use App\Models\VirtualTrial;
 use App\Models\VirtualTrialSubmission;
@@ -39,6 +43,9 @@ class DemoSeeder extends Seeder
     /** Audit-log action written when coachDirectory() lists the demo coach: also its "done once" marker (B71). */
     public const COACH_LISTED_ACTION = 'demo.coach_listed';
 
+    /** Audit-log action written when talentSearch() fills Network › For clubs for FC Rivière-Nord: its "done once" marker. */
+    public const TALENT_SEEDED_ACTION = 'demo.talent_search';
+
     private string $password;
 
     public function run(): void
@@ -51,6 +58,7 @@ class DemoSeeder extends Seeder
             $this->scholarships();      // idempotent: adds the demo scholarships once
             $this->conversations();     // idempotent: adds the demo conversations once
             $this->coachDirectory();    // idempotent: lists coach@example.com on Network › Coaches once
+            $this->talentSearch();      // idempotent: Network › For clubs demo players and club@'s tools, once
             $this->command?->warn('Demo data already present; run "php artisan migrate:fresh --seed" to rebuild it.');
 
             return;
@@ -227,6 +235,7 @@ class DemoSeeder extends Seeder
         $this->virtualTrials();
         $this->scholarships();
         $this->conversations();
+        $this->talentSearch();
 
         $this->notification($yaya, 'new_match', ['percent' => 88, 'club' => 'Kristall FK', 'country' => 'LV'], now()->subMinutes(10));
         $this->notification($yaya, 'video_viewed', ['club' => 'SK Nordvik'], now()->subHours(3));
@@ -267,6 +276,84 @@ class DemoSeeder extends Seeder
             $profile->save();
         }
         AuditLog::record(null, self::COACH_LISTED_ACTION, $profile);
+    }
+
+    /**
+     * Network › For clubs (network_forclubs.png): seven more demo players from the prototype's talent search, men's or
+     * women's football on the earlier demo players, and for FC Rivière-Nord (club@example.com) a shortlist, two
+     * scouting notes, the prototype's three academy players and one trial invitation (sent through Messages to
+     * Youssef El Idrissi). Done once: the audit-log row (actor "system", action TALENT_SEEDED_ACTION, target the club)
+     * is the marker (as B71), so a later db:seed never undoes what the club or the players changed since.
+     */
+    private function talentSearch(): void
+    {
+        $club = Club::where('name', 'FC Rivière-Nord')->first();
+        $clubUser = User::where('email', 'club@example.com')->first();
+        if (! $club || ! $clubUser || AuditLog::where('action', self::TALENT_SEEDED_ACTION)
+            ->where('target_type', $club->getMorphClass())->where('target_id', $club->id)->exists()) {
+            return;
+        }
+
+        // [email, name, position, country of origin, age, foot, height, sex, second nationality, has a video]
+        $rows = [
+            ['aicha.kone@example.com', 'Aïcha Koné', 'striker', 'CI', 21, 'right', 168, 'female', 'FR', true],
+            ['grace.wanjiru@example.com', 'Grace Wanjiru', 'midfielder', 'KE', 19, 'right', 165, 'female', null, true],
+            ['youssef.elidrissi@example.com', 'Youssef El Idrissi', 'winger', 'MA', 20, 'left', 171, 'male', 'ES', true],
+            ['jean.mukendi@example.com', 'Jean Mukendi', 'left_back', 'CD', 18, 'left', 176, 'male', 'BE', true],
+            ['karim.haddad@example.com', 'Karim Haddad', 'winger', 'TN', 21, 'right', 175, 'male', 'FR', true],
+            ['lungile.dlamini@example.com', 'Lungile Dlamini', 'goalkeeper', 'ZA', 22, 'right', 190, 'male', null, true],
+            ['tendai.moyo@example.com', 'Tendai Moyo', 'goalkeeper', 'ZW', 24, 'right', 191, 'male', null, false],
+        ];
+        $players = [];
+        foreach ($rows as [$email, $name, $position, $country, $age, $foot, $height, $sex, $second, $video]) {
+            $u = User::where('email', $email)->first() ?? $this->user($email, $name, 'player');
+            if (! $u->playerProfile()->exists()) {
+                PlayerProfile::create([
+                    'user_id' => $u->id, 'name' => $name, 'position' => $position, 'strong_foot' => $foot,
+                    'date_of_birth' => now()->subYears($age)->subMonths(3)->toDateString(), 'height_cm' => $height,
+                    'origin_country' => $country, 'second_nationality' => $second, 'residence_country' => $country, 'sex' => $sex,
+                ]);
+                if ($video) {
+                    Media::create(['user_id' => $u->id, 'kind' => 'video', 'video_uid' => 'demo-'.Str::slug($name),
+                        'category' => 'highlights', 'title' => 'Highlights', 'visibility' => 'verified_clubs', 'duration_seconds' => 160]);
+                }
+            }
+            $players[$email] = $u;
+        }
+
+        // Men's or women's football on the earlier demo players, only where nobody chose yet (one by one, model rules).
+        foreach (['awa.diallo@example.com' => 'female', 'test@example.com' => 'male', 'minor@example.com' => 'male', 'ward@example.com' => 'male',
+            'samuel.owusu@example.com' => 'male', 'chinedu.okafor@example.com' => 'male', 'ousmane.camara@example.com' => 'male'] as $email => $sex) {
+            $profile = User::where('email', $email)->first()?->playerProfile()->first();
+            if ($profile && $profile->sex === null) {
+                $profile->sex = $sex;
+                $profile->save();
+            }
+        }
+
+        // FC Rivière-Nord's private tools (the club writes in French, like its demo offers).
+        $aicha = $players['aicha.kone@example.com'];
+        $youssef = $players['youssef.elidrissi@example.com'];
+        foreach ([$aicha, User::where('email', 'test@example.com')->first()] as $p) {
+            if ($p) {
+                ClubShortlist::firstOrCreate(['club_id' => $club->id, 'player_user_id' => $p->id], ['added_by' => $clubUser->id]);
+            }
+        }
+        ScoutingNote::create(['club_id' => $club->id, 'player_user_id' => $aicha->id, 'author_id' => $clubUser->id, 'rating' => 5,
+            'body' => 'Très explosive sur 20 mètres, finit des deux pieds. Demander la vidéo d\'un match complet.']);
+        ScoutingNote::create(['club_id' => $club->id, 'player_user_id' => $youssef->id, 'author_id' => $clubUser->id, 'rating' => 4,
+            'body' => 'Bonne première touche sous pression ; doit davantage revenir défendre.']);
+        foreach ([['Ismaël Bamba', 'U17', 'Améliorer le pied faible', 60], ['Fatoumata Sylla', 'U15', 'Placement défensif', 35],
+            ['Junior Ekane', 'U19', 'Préparation à un essai en Europe', 80]] as [$name, $category, $goal, $progress]) {
+            AcademyPlayer::create(['club_id' => $club->id, 'name' => $name, 'category' => $category, 'goal' => $goal, 'progress' => $progress, 'added_by' => $clubUser->id]);
+        }
+        $date = today()->addDays(45);
+        if ($club->isVerified() && ! TrialInvitation::blockReason($club, $youssef, $clubUser, $date)) {
+            TrialInvitation::send($club, $youssef, $clubUser, $date,
+                'Bonjour, notre club souhaite vous voir lors d\'un essai d\'une semaine. Le voyage et l\'hébergement sont pris en charge par le club.');
+        }
+
+        AuditLog::record(null, self::TALENT_SEEDED_ACTION, $club);
     }
 
     /** One account per extra "I am" role; academy@ manages the verified Académie Horizon. Safe to run twice. */

@@ -3,6 +3,7 @@
 // The JSON files in ./codes are the single source: Laravel reads the same files (backend/config/codes.php).
 // The literal union types below are checked against the JSON by backend/tests/Unit/DataCodesTest.php.
 
+import africanRegions from './codes/african_regions.json';
 import applicationStatuses from './codes/application_statuses.json';
 import careerEntryTypes from './codes/career_entry_types.json';
 import clubDocumentDecisions from './codes/club_document_decisions.json';
@@ -19,6 +20,7 @@ import mediaVisibility from './codes/media_visibility.json';
 import offerLevels from './codes/offer_levels.json';
 import offerStatuses from './codes/offer_statuses.json';
 import offerTypes from './codes/offer_types.json';
+import playerSexes from './codes/player_sexes.json';
 import plans from './codes/plans.json';
 import positions from './codes/positions.json';
 import reportStatuses from './codes/report_statuses.json';
@@ -139,6 +141,14 @@ export const STRONG_FOOT = strongFoot as readonly StrongFoot[];
 /** Coach passport: shown on Network › Coaches (the free-text availability stays as a detail). */
 export type CoachAvailability = 'available' | 'employed';
 export const COACH_AVAILABILITY = coachAvailability as readonly CoachAvailability[];
+
+/** Player passport: men's or women's football (filter of Network › For clubs). */
+export type PlayerSex = 'male' | 'female';
+export const PLAYER_SEXES = playerSexes as readonly PlayerSex[];
+
+/** Network › For clubs "Region" filter: the five regions of Africa and their countries (country of origin). */
+export type AfricanRegion = 'west_africa' | 'north_africa' | 'east_africa' | 'central_africa' | 'southern_africa';
+export const AFRICAN_REGIONS = africanRegions as readonly { code: AfricanRegion; countries: string[] }[];
 
 export type Plan = 'free' | 'player_pro' | 'coach_pro';
 export const PLANS = plans as readonly Plan[];

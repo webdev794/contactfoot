@@ -50,7 +50,7 @@ Click **Sign in** (top right), then enter the email and `password`.
 |---|---|---|
 | test@example.com | Player | Yaya Kouamé: notifications, saved offer, 2 applications, demo conversations in Messages (agent, club, photographer) |
 | coach@example.com | Coach | Coach account |
-| club@example.com | Club | Verified club FC Rivière-Nord, with applicants: My space › My posted offers (post, close/reopen, applicants) |
+| club@example.com | Club | Verified club FC Rivière-Nord, with applicants: My space › My posted offers (post, close/reopen, applicants); Network › For clubs (talent search, shortlist, scouting notes, academy, one trial invitation sent) |
 | newclub@example.com | Club | Club still waiting for verification |
 | academy@example.com | Academy | Académie Horizon |
 | agent@example.com | Agent | Agent account |
@@ -62,6 +62,7 @@ Click **Sign in** (top right), then enter the email and `password`.
 | ward@example.com | Player, 15 | Under 18 with a guardian: can send the Académie Horizon virtual trial (demo offers start at 16) |
 | guardian@example.com | Guardian | Guardian of ward@example.com; reads the ward's conversation with FC Rivière-Nord in Messages |
 | awa.diallo@example.com | Player, 20 | Applied to the FC Rivière-Nord offer: gets a bell when club@ changes her application's status (also samuel.owusu@, chinedu.okafor@, ousmane.camara@: the other demo applicants) |
+| youssef.elidrissi@example.com | Player, 20 | Invited to a trial by FC Rivière-Nord (Network › For clubs): sees it in Messages. Other talent-search demo players: aicha.kone@, grace.wanjiru@, jean.mukendi@, karim.haddad@, lungile.dlamini@, tendai.moyo@ |
 
 Other things to try: the language picker (top right; Arabic switches to right-to-left), the menus, and **Create my account** in the sign-in window.
 Pages not built yet show "Coming soon".

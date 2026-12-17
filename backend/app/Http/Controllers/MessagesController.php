@@ -7,6 +7,7 @@ use App\Models\Conversation;
 use App\Models\ConversationParticipant;
 use App\Models\Message;
 use App\Models\Report;
+use App\Models\TrialInvitation;
 use App\Models\User;
 use App\Models\VirtualTrialSubmission;
 use App\Services\Codes;
@@ -290,6 +291,9 @@ class MessagesController extends Controller
             $context = ['type' => 'application', 'position' => $c->context->offer?->position, 'role' => $c->context->offer?->role];
         } elseif ($c->context instanceof VirtualTrialSubmission) {
             $context = ['type' => 'trial', 'title' => $c->context->trial?->title];
+        } elseif ($c->context instanceof TrialInvitation) {
+            // Network › For clubs "Invite to trial": the trial date, shown in the reader's language.
+            $context = ['type' => 'invitation', 'date' => $c->context->trial_date?->toDateString()];
         }
 
         return [

@@ -126,6 +126,8 @@ type PlayerForm = {
     current_club: string;
     bio: string;
     video_url: string;
+    sex: string;
+    in_talent_search: boolean;
 };
 
 /** Edit my passport (editmypassport_popup1/2.png): one scrolling form, saved with PUT route('passport.update'). */
@@ -172,6 +174,8 @@ function PlayerFormBody({
         current_club: profile?.current_club ?? '',
         bio: profile?.bio ?? '',
         video_url: profile?.video_url ?? '',
+        sex: profile?.sex ?? '',
+        in_talent_search: profile?.in_talent_search ?? true,
     });
     const errors = form.errors as Record<string, string | undefined>;
 
@@ -230,6 +234,18 @@ function PlayerFormBody({
                         ))}
                     </select>
                     <FieldError message={errors.strong_foot} />
+                </label>
+                <label className={fieldLabel}>
+                    {t('talent.filters.sex')}
+                    <select value={form.data.sex} onChange={(e) => form.setData('sex', e.target.value)} className={inputClass}>
+                        <option value="">{t('passport.edit.choose')}</option>
+                        {(options.sexes ?? []).map((s) => (
+                            <option key={s} value={s}>
+                                {t(`player_sexes.${s}`)}
+                            </option>
+                        ))}
+                    </select>
+                    <FieldError message={errors.sex} />
                 </label>
                 <BirthDate
                     value={form.data.date_of_birth}
@@ -303,6 +319,17 @@ function PlayerFormBody({
                     <span className="text-mute text-[13px] font-normal">{t('passport.edit.video_url_note')}</span>
                     <FieldError message={errors.video_url} />
                 </label>
+                {/* Network › For clubs: found by verified clubs (never without a date of birth, whatever this says). */}
+                <label className="flex min-h-11 items-center gap-3 text-[15px] sm:col-span-2">
+                    <input
+                        type="checkbox"
+                        className="size-5"
+                        checked={form.data.in_talent_search}
+                        onChange={(e) => form.setData('in_talent_search', e.target.checked)}
+                    />
+                    {t('talent.mine.checkbox')}
+                </label>
+                <FieldError message={errors.in_talent_search} />
             </div>
             {confirmAge !== null ? (
                 <MinorConfirm age={confirmAge} processing={form.processing} onBack={() => setConfirmAge(null)} />
