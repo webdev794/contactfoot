@@ -102,3 +102,33 @@ export function checkOffer(text: string): OfferCheckResult {
     score = Math.min(100, score);
     return { score, level: offerCheckLevel(score), flags };
 }
+
+// ---- Contact details and links (My space › Messages, Contactfoot Protect) --------------------------------
+// Rule-based, like the checker above: nothing is hidden, the reader is warned.
+
+// A link or an email address.
+const LINK_OR_EMAIL = /(?:https?:\/\/|www\.)\S+|[\w.+-]+@[\w-]+\.[\w.-]+/iu;
+// A phone number: at least 8 digits, with spaces, dots, dashes or brackets between them.
+const PHONE = /\+?\d[\d\s().-]{6,}\d/gu;
+// Dates (2027-01-15, 15.01.2027, 15/01/2027) and seasons (2024-2025, 2024/25) are not phone numbers.
+// (No lookbehind: older iPhone browsers don't support it.)
+const DATES =
+    /(^|[^\d.+-])(?:\d{4}[-./]\d{1,2}[-./]\d{1,2}|\d{1,2}[-./]\d{1,2}[-./]\d{4}|(?:19|20)\d{2}\s?[-/–]\s?(?:(?:19|20)\d{2}|\d{2}))(?![\d.-]?\d)/gu;
+
+/** The text gives a phone number, an email address or a link (a way to leave Contactfoot). */
+export function hasOutsideContact(text: string): boolean {
+    if (LINK_OR_EMAIL.test(text)) return true;
+    return [...text.replace(DATES, '$1 ').matchAll(PHONE)].some((m) => m[0].replace(/\D/g, '').length >= 8);
+}
+
+export interface MessageCheckResult extends OfferCheckResult {
+    /** Phone number, email address or link found. */
+    outsideContact: boolean;
+}
+
+/** Offer checker signs plus contact details or links, for a message (or any text) received from someone. */
+export function checkMessage(text: string): MessageCheckResult {
+    // "Contactfoot passport" is the site's player profile, not an identity document.
+    const clean = text.replace(/(?:contactfoot\s+passport|passeport\s+contactfoot)/giu, '');
+    return { ...checkOffer(clean), outsideContact: hasOutsideContact(clean) };
+}

@@ -57,6 +57,8 @@ interface Props {
     /** Why "Recommended" is empty (B45): passport missing/incomplete, or no open offer fits the age/profile. */
     recommendedEmpty: 'passport' | 'no_match' | null;
     clubOffers: ClubOffer[];
+    /** The club has published before: "You have no open offers on the board." (no "yet"). */
+    clubHasPosted: boolean;
     nextSteps: NextStep[];
 }
 
@@ -83,7 +85,7 @@ const btn = 'inline-flex min-h-11 items-center justify-center rounded-[10px] px-
 /** Base-aware link that opens one offer on Opportunities, even outside the first page of results. */
 const offerHref = (id: number) => route('opportunities', { offer: id });
 
-export default function Home({ stats, profile, mode, counters, recommended, recommendedEmpty, clubOffers, nextSteps }: Props) {
+export default function Home({ stats, profile, mode, counters, recommended, recommendedEmpty, clubOffers, clubHasPosted, nextSteps }: Props) {
     const isRecruiter = mode === 'club';
     const t = useT();
     const { intl, number, percent } = useLocale();
@@ -202,7 +204,7 @@ export default function Home({ stats, profile, mode, counters, recommended, reco
                     {mode === 'club' ? (
                         clubOffers.length === 0 ? (
                             <div className="border-line text-mute mt-3 rounded-xl border border-dashed p-[30px] text-center">
-                                <p>{t('home.your_offers_empty')}</p>
+                                <p>{t(clubHasPosted ? 'home.your_offers_empty_again' : 'home.your_offers_empty')}</p>
                                 <Link href={`${pagePath('club_offers')}?new=1`} className={cn(btn, 'bg-pitch hover:bg-pitch-2 mt-3 text-white')}>
                                     {t('club_offers.new')}
                                 </Link>

@@ -303,6 +303,7 @@ it('links the club Home to the page and suggests a first offer', function () {
 
     $this->actingAs($staff)->get('/')->assertInertia(fn (Assert $p) => $p
         ->where('counters.0.page', 'club_offers')
+        ->where('clubHasPosted', false)
         ->where('nextSteps', fn ($steps) => collect($steps)->contains(fn ($s) => $s['key'] === 'home.steps.post_offer' && $s['page'] === 'club_offers')));
 
     // A draft is not a posted offer: still "first".
@@ -318,6 +319,7 @@ it('links the club Home to the page and suggests a first offer', function () {
     // Posted before, now closed (or expired): "Post an offer", no longer "first".
     $offer->closeByClub($staff);
     $this->actingAs($staff)->get('/')->assertInertia(fn (Assert $p) => $p
+        ->where('clubHasPosted', true)
         ->where('nextSteps', fn ($steps) => ! collect($steps)->contains('key', 'home.steps.post_offer')
             && collect($steps)->contains(fn ($s) => $s['key'] === 'home.steps.post_another_offer' && $s['page'] === 'club_offers' && $s['query'] === ['new' => 1])));
     $offer->publishByClub($staff);
@@ -331,7 +333,7 @@ it('links the club Home to the page and suggests a first offer', function () {
 
 it('has every My posted offers text in all 8 languages, and the B55 texts no longer say "first"', function () {
     $dir = base_path('../packages/shared/src/i18n/locales');
-    $keys = ['nav.club_offers', 'pages.club_offers.title', 'pages.club_offers.subtitle', 'home.steps.post_offer', 'home.steps.post_another_offer',
+    $keys = ['nav.club_offers', 'pages.club_offers.title', 'pages.club_offers.subtitle', 'home.steps.post_offer', 'home.steps.post_another_offer', 'home.your_offers_empty_again',
         'notifications.application_trial_offered', 'notifications.application_contract', 'notifications.application_declined'];
     foreach (['draft', 'open', 'expired', 'club_not_verified', 'closed', 'hidden_club', 'under_review', 'removed'] as $s) {
         array_push($keys, "club_offers.state.$s", "club_offers.state_note.$s");

@@ -1,0 +1,141 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Conversation;
+use App\Models\Offer;
+use App\Models\Report;
+use App\Models\User;
+use App\Services\OfferBoard;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+use Inertia\Inertia;
+use Inertia\Response;
+
+/**
+ * My space › Contactfoot Protect (myspace_contactfootproject.png): four safety rules, "Report a problem" (free-text
+ * report into the admin report queue: Report model, subject = who it is about), "Check an agent's licence"
+ * (looks for agent accounts on Contactfoot; Contactfoot does not check agents' licences yet, so it never says
+ * "verified": always check FIFA's directory), "My reports" (the user's own reports with their status), the
+ * rule-based message/offer checker (in the browser, packages/shared/src/offerChecker.ts, not AI) and where to get
+ * help. Public page: guests read it and use the checkers; reporting needs an account.
+ */
+class ProtectController extends Controller
+{
+    /** Report types offered on the form (prototype RTYPES), from packages/shared/src/codes/report_types.json. */
+    public const REPORT_TYPES = ['asks_for_money', 'fake_club', 'inappropriate_content', 'minor_safety', 'other'];
+
+    public const MAX_SUBJECT = 200;
+
+    public const MAX_DESCRIPTION = 1000;
+
+    /** Shortest name looked up in the agent check, and most names returned. */
+    public const AGENT_QUERY_MIN = 3;
+
+    public const AGENT_RESULTS = 5;
+
+    public function show(Request $request): Response
+    {
+        /** @var User|null $user */
+        $user = $request->user();
+
+        return Inertia::render('protect/index', [
+            'stats' => OfferBoard::heroStats(),
+            'signedIn' => $user !== null,
+            'reportTypes' => self::REPORT_TYPES,
+            'myReports' => $user ? $this->myReports($user) : [],
+            'options' => [
+                'maxSubject' => self::MAX_SUBJECT,
+                'maxDescription' => self::MAX_DESCRIPTION,
+                'agentQueryMin' => self::AGENT_QUERY_MIN,
+            ],
+        ]);
+    }
+
+    /** "Report a problem": one report into the admin queue. Same person, type and subject still open: not sent twice. */
+    public function report(Request $request): RedirectResponse
+    {
+        /** @var User $user */
+        $user = $request->user();
+        abort_if($user->isSuspended(), 403);
+
+        $data = $request->validate([
+            'type' => ['required', 'string', Rule::in(self::REPORT_TYPES)],
+            'subject' => ['required', 'string', 'max:'.self::MAX_SUBJECT],
+            'description' => ['required', 'string', 'max:'.self::MAX_DESCRIPTION],
+            'anonymous' => ['sometimes', 'boolean'],
+        ], [
+            'type.*' => 'protect.errors.type',
+            'subject.*' => 'protect.errors.subject',
+            'description.*' => 'protect.errors.description',
+            'anonymous.*' => 'protect.errors.type',
+        ]);
+        $subject = trim($data['subject']);
+        $description = trim($data['description']);
+
+        $already = Report::where('reporter_id', $user->id)->whereNull('reportable_type')
+            ->where('type', $data['type'])->where('subject', $subject)
+            ->whereIn('status', ['open', 'reviewing'])->exists();
+        if (! $already) {
+            Report::create([
+                'reporter_id' => $user->id,
+                'is_anonymous' => (bool) ($data['anonymous'] ?? false),
+                'type' => $data['type'],
+                'subject' => $subject,
+                'description' => $description,
+            ]);
+        }
+
+        return to_route('protect');
+    }
+
+    /**
+     * "Check an agent's licence": agent accounts on Contactfoot whose name contains the text (not suspended).
+     * Contactfoot does not check agents' licences yet: the page says so and links to FIFA's directory.
+     */
+    public function agents(Request $request): JsonResponse
+    {
+        $q = trim((string) $request->query('name', ''));
+        if (mb_strlen($q) < self::AGENT_QUERY_MIN || mb_strlen($q) > 100) {
+            return response()->json(['error' => 'protect.errors.agent_name'], 422);
+        }
+        // "!" escapes LIKE wildcards the same way on SQLite and MySQL (a backslash would not).
+        $like = '%'.str_replace(['!', '%', '_'], ['!!', '!%', '!_'], mb_strtolower($q)).'%';
+
+        $agents = User::where('role', 'agent')->where('status', '!=', 'suspended')
+            ->whereRaw("LOWER(name) LIKE ? ESCAPE '!'", [$like])
+            ->orderBy('name')->limit(self::AGENT_RESULTS)->pluck('name');
+
+        return response()->json(['agents' => $agents->values()]);
+    }
+
+    /**
+     * The user's own reports, newest first: what it is about, its type and status (open/reviewing/resolved/dismissed;
+     * the page shows received, in progress or closed). Never another person's reports.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function myReports(User $user): array
+    {
+        return $user->reportsMade()->with('reportable')->latest('id')->limit(20)->get()
+            ->map(function (Report $r) {
+                $target = $r->reportable;
+                $about = match (true) {
+                    $r->subject !== null => ['kind' => 'text', 'text' => $r->subject],
+                    $target instanceof Offer => ['kind' => 'offer', 'text' => $target->club?->name, 'position' => $target->position],
+                    $target instanceof Conversation => ['kind' => 'conversation', 'text' => null],
+                    default => ['kind' => 'other', 'text' => null],
+                };
+
+                return [
+                    'id' => $r->id,
+                    'type' => $r->type,
+                    'status' => $r->status,
+                    'about' => $about,
+                    'created_at' => $r->created_at?->toIso8601String(),
+                ];
+            })->values()->all();
+    }
+}

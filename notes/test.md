@@ -44,6 +44,7 @@ Add bugs to **Open bugs**. When fixed, move them to **Fixed bugs** with the comm
 | Shared package (`packages/shared`) | Both web and app build and type-check |
 | Messages / conversations | Home unread counter and step, bell (new-message notification, 30 s poll), guardian copy and under-18 rules, account export and erase ("Deleted user"), Message buttons on Opportunities (My applications) and Virtual trials, report queue, rate limits |
 | My posted offers (club offers, `closed` status, application decisions) | Opportunities board (only open offers, description/city on cards), Home club counters/offers/steps, apply flow and My applications tracker, bell to player + guardian, Messages from an application, Q11 hide/reopen after club verification changes, audit log |
+| Contactfoot Protect / reports (`subject`, no target) | Report from Opportunities and Messages still stored with their target, admin Home open-reports counter and step, My reports (own only, statuses), agent name lookup (no suspended accounts, never "verified"), Messages warnings and Opportunities checker (shared `checkMessage`), account export (`reportsMade`) and erase, rate limits |
 | Database migrations | `php artisan migrate:fresh` works; release tar still excludes `.sqlite` and `.env` |
 | Anything | Website build (`npm run build`), PHP tests (`php artisan test`), app type-check (`npx tsc --noEmit`) |
 

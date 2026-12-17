@@ -1,0 +1,429 @@
+import { btnGhost, btnPitch, btnSun } from '@/components/opportunities/offer-card';
+import { CheckerPanel, type CheckerTexts } from '@/components/opportunities/side-panels';
+import { FieldError, inputClass } from '@/components/passport/fields';
+import { openAuthDialog } from '@/components/site/account-menu';
+import { HeroStat, SiteHero } from '@/components/site/site-hero';
+import SiteLayout from '@/layouts/site-layout';
+import { getJson } from '@/lib/http';
+import { useLocale, useT } from '@/lib/i18n';
+import { useLabels } from '@/lib/labels';
+import { CONTACT, CONTACT_IS_DEMO, pagePath } from '@/lib/site';
+import { cn } from '@/lib/utils';
+import { Head, Link, useForm } from '@inertiajs/react';
+import { relativeTime } from '@shared/i18n';
+import { FormEvent, RefObject, useEffect, useRef, useState } from 'react';
+
+interface MyReport {
+    id: number;
+    type: string;
+    /** open | reviewing | resolved | dismissed (report_statuses) */
+    status: string;
+    about: { kind: 'text' | 'offer' | 'conversation' | 'other'; text: string | null; position?: string | null };
+    created_at: string | null;
+}
+
+interface Props {
+    stats: { open_offers: number; countries_covered: number; new_today: number };
+    signedIn: boolean;
+    /** Report types offered on the form (codes of report_types.json). */
+    reportTypes: string[];
+    myReports: MyReport[];
+    options: { maxSubject: number; maxDescription: number; agentQueryMin: number };
+}
+
+const panel = 'rounded-[14px] border border-line bg-surface p-[18px]';
+const panelTitle = 'text-[24px] leading-tight';
+const linkBtn = 'text-pitch-2 dark:text-sun text-sm font-semibold underline underline-offset-2';
+const RULES = ['no_fee', 'agent_licence', 'no_guarantee', 'minors'] as const;
+// A guest's report draft survives signing in (same tab only).
+const DRAFT_KEY = 'cf-protect-report-draft';
+
+const CHECKER_TEXTS: CheckerTexts = {
+    title: 'protect.checker.title',
+    subtitle: 'protect.checker.subtitle',
+    label: 'protect.checker.label',
+    button: 'protect.agent.check',
+    disclaimer: 'protect.checker.disclaimer',
+};
+
+type ReportData = { type: string; subject: string; description: string; anonymous: boolean };
+
+function readDraft(): Partial<ReportData> {
+    try {
+        return JSON.parse(sessionStorage.getItem(DRAFT_KEY) ?? '{}') as Partial<ReportData>;
+    } catch {
+        return {};
+    }
+}
+
+export default function Protect({ stats, signedIn, reportTypes, myReports, options }: Props) {
+    const t = useT();
+    const { number } = useLocale();
+    const reportRef = useRef<HTMLElement>(null);
+    const [prefill, setPrefill] = useState<{ subject: string; n: number } | null>(null);
+
+    // "Report this agent" from the licence check: fills the report form and brings it into view.
+    const reportAgent = (name: string) => {
+        setPrefill((p) => ({ subject: name, n: (p?.n ?? 0) + 1 }));
+        requestAnimationFrame(() => reportRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+    };
+
+    return (
+        <SiteLayout
+            hero={
+                <SiteHero
+                    title={t('pages.protect.title')}
+                    subtitle={t('pages.protect.subtitle')}
+                    aside={
+                        <div className="flex flex-nowrap gap-4 sm:flex-wrap sm:gap-[22px]">
+                            <HeroStat value={number(stats.open_offers)} label={t('home.stats.open_offers')} />
+                            <HeroStat value={number(stats.countries_covered)} label={t('home.stats.countries_covered')} />
+                            <HeroStat value={number(stats.new_today)} label={t('home.stats.new_today')} />
+                        </div>
+                    }
+                />
+            }
+        >
+            <Head title={t('nav.protect')} />
+
+            <ol className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+                {RULES.map((rule, i) => (
+                    <li key={rule} className={cn(panel, 'flex items-center gap-3')}>
+                        <span
+                            aria-hidden
+                            className="bg-pitch flex size-9 flex-none items-center justify-center rounded-full text-[15px] font-bold text-white"
+                        >
+                            {number(i + 1)}
+                        </span>
+                        <b>{t(`protect.rules.${rule}`)}</b>
+                    </li>
+                ))}
+            </ol>
+
+            <div className="mt-4 grid items-start gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+                <div className="flex min-w-0 flex-col gap-4">
+                    <ReportForm sectionRef={reportRef} signedIn={signedIn} reportTypes={reportTypes} options={options} prefill={prefill} />
+                    <CheckerPanel texts={CHECKER_TEXTS} withContact />
+                </div>
+                <aside className="flex min-w-0 flex-col gap-4">
+                    <AgentCheck minLength={options.agentQueryMin} onReport={reportAgent} />
+                    <MyReports signedIn={signedIn} reports={myReports} />
+                    <HelpPanel />
+                </aside>
+            </div>
+        </SiteLayout>
+    );
+}
+
+function ReportForm({
+    sectionRef,
+    signedIn,
+    reportTypes,
+    options,
+    prefill,
+}: {
+    sectionRef: RefObject<HTMLElement | null>;
+    signedIn: boolean;
+    reportTypes: string[];
+    options: Props['options'];
+    prefill: { subject: string; n: number } | null;
+}) {
+    const t = useT();
+    const [sent, setSent] = useState(false);
+    const form = useForm<ReportData>({ type: reportTypes[0] ?? 'other', subject: '', description: '', anonymous: false });
+    const errors = form.errors as Record<string, string | undefined>;
+    const { setData } = form;
+
+    // Restore a guest's draft once (e.g. after signing in from this form).
+    useEffect(() => {
+        const draft = readDraft();
+        if (draft.subject || draft.description) {
+            setData((d) => ({ ...d, ...draft }));
+        }
+    }, [setData]);
+
+    useEffect(() => {
+        if (prefill) {
+            setData((d) => ({ ...d, type: reportTypes.includes('fake_club') ? 'fake_club' : d.type, subject: prefill.subject }));
+            setSent(false);
+        }
+    }, [prefill, reportTypes, setData]);
+
+    const change = <K extends keyof ReportData>(key: K, value: ReportData[K]) => {
+        setSent(false);
+        form.setData(key, value);
+        if (!signedIn) {
+            sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ ...form.data, [key]: value }));
+        }
+    };
+
+    const submit = (e: FormEvent) => {
+        e.preventDefault();
+        if (!signedIn) {
+            sessionStorage.setItem(DRAFT_KEY, JSON.stringify(form.data));
+            openAuthDialog('signin');
+            return;
+        }
+        form.post(route('protect.report'), {
+            preserveScroll: true,
+            onSuccess: () => {
+                sessionStorage.removeItem(DRAFT_KEY);
+                form.reset();
+                setSent(true);
+            },
+        });
+    };
+
+    return (
+        <section ref={sectionRef} className={cn(panel, 'scroll-mt-4')}>
+            <h2 className={panelTitle}>{t('protect.report.title')}</h2>
+            {sent && (
+                <p role="status" className="bg-mint text-pitch mt-3 rounded-[10px] px-3 py-2 text-sm font-semibold">
+                    {t('protect.report.sent')}
+                </p>
+            )}
+            <form onSubmit={submit} className="mt-3 flex flex-col gap-3" noValidate>
+                <label className="flex flex-col gap-1 text-sm font-semibold">
+                    {t('protect.report.type')}
+                    <select
+                        className={inputClass}
+                        value={form.data.type}
+                        onChange={(e) => change('type', e.target.value)}
+                        aria-invalid={!!errors.type}
+                    >
+                        {reportTypes.map((code) => (
+                            <option key={code} value={code}>
+                                {t(`report_types.${code}`)}
+                            </option>
+                        ))}
+                    </select>
+                    <FieldError message={errors.type} />
+                </label>
+                <label className="flex flex-col gap-1 text-sm font-semibold">
+                    {t('protect.report.subject')}
+                    <input
+                        className={inputClass}
+                        value={form.data.subject}
+                        onChange={(e) => change('subject', e.target.value)}
+                        maxLength={options.maxSubject}
+                        required
+                        dir="auto"
+                        aria-invalid={!!errors.subject}
+                    />
+                    <FieldError message={errors.subject} />
+                </label>
+                <label className="flex flex-col gap-1 text-sm font-semibold">
+                    {t('protect.report.description')}
+                    <textarea
+                        className={cn(inputClass, 'min-h-28')}
+                        value={form.data.description}
+                        onChange={(e) => change('description', e.target.value)}
+                        maxLength={options.maxDescription}
+                        rows={4}
+                        required
+                        dir="auto"
+                        aria-invalid={!!errors.description}
+                    />
+                    <FieldError message={errors.description} />
+                </label>
+                <label className="flex min-h-11 items-center gap-3 text-[15px]">
+                    <input
+                        type="checkbox"
+                        className="accent-pitch size-5"
+                        checked={form.data.anonymous}
+                        onChange={(e) => change('anonymous', e.target.checked)}
+                    />
+                    <span>
+                        {t('protect.report.anonymous')}
+                        <small className="text-mute block text-[13px]">{t('protect.report.anonymous_hint')}</small>
+                    </span>
+                </label>
+                <button type="submit" disabled={form.processing} className={cn(btnSun, 'w-full')}>
+                    {signedIn ? t('protect.report.send') : t('protect.report.sign_in')}
+                </button>
+            </form>
+            <p className="text-mute mt-3 text-[13px]">{t('protect.report.emergency')}</p>
+        </section>
+    );
+}
+
+type AgentResult = { kind: 'found'; names: string[] } | { kind: 'none'; name: string } | { kind: 'error'; message: string } | null;
+
+/** Agent accounts on Contactfoot by name. Contactfoot does not check licences yet: always points to FIFA's directory. */
+function AgentCheck({ minLength, onReport }: { minLength: number; onReport: (name: string) => void }) {
+    const t = useT();
+    const [name, setName] = useState('');
+    const [busy, setBusy] = useState(false);
+    const [result, setResult] = useState<AgentResult>(null);
+
+    const check = async (e: FormEvent) => {
+        e.preventDefault();
+        const q = name.trim();
+        if (q.length < minLength) {
+            setResult({ kind: 'error', message: 'protect.errors.agent_name' });
+            return;
+        }
+        setBusy(true);
+        try {
+            const res = await getJson<{ agents: string[] }>(route('protect.agents', { name: q }));
+            setResult(res.agents.length > 0 ? { kind: 'found', names: res.agents } : { kind: 'none', name: q });
+        } catch {
+            setResult({ kind: 'error', message: 'protect.errors.lookup_failed' });
+        } finally {
+            setBusy(false);
+        }
+    };
+
+    return (
+        <section className={panel}>
+            <h2 className={panelTitle}>{t('protect.agent.title')}</h2>
+            <form onSubmit={check} className="mt-3 flex gap-2">
+                <input
+                    className={cn(inputClass, 'min-w-0 flex-1')}
+                    value={name}
+                    onChange={(e) => {
+                        setName(e.target.value);
+                        setResult(null);
+                    }}
+                    maxLength={100}
+                    placeholder={t('protect.agent.placeholder')}
+                    aria-label={t('protect.agent.placeholder')}
+                    dir="auto"
+                />
+                <button type="submit" disabled={busy} className={btnPitch}>
+                    {t('protect.agent.check')}
+                </button>
+            </form>
+            <div aria-live="polite">
+                {result?.kind === 'error' && <FieldError message={result.message} />}
+                {result?.kind === 'found' && (
+                    <div className="bg-sun/30 mt-3 rounded-[10px] p-3 text-sm">
+                        <p className="font-semibold">{t('protect.agent.found')}</p>
+                        <ul className="mt-1">
+                            {result.names.map((n) => (
+                                <li key={n} className="flex flex-wrap items-center justify-between gap-x-3">
+                                    <b dir="auto">{n}</b>
+                                    <button type="button" onClick={() => onReport(n)} className={cn(linkBtn, 'min-h-10')}>
+                                        {t('protect.agent.report')}
+                                    </button>
+                                </li>
+                            ))}
+                        </ul>
+                        <p className="mt-1">{t('protect.agent.not_checked')}</p>
+                    </div>
+                )}
+                {result?.kind === 'none' && (
+                    <div className="bg-sun/30 mt-3 rounded-[10px] p-3 text-sm">
+                        <p>{t('protect.agent.not_found')}</p>
+                        <button type="button" onClick={() => onReport(result.name)} className={cn(linkBtn, 'min-h-10')}>
+                            {t('protect.agent.report')}
+                        </button>
+                    </div>
+                )}
+            </div>
+            <a
+                href="https://legal.fifa.com/transfer-system/agents"
+                target="_blank"
+                rel="noopener noreferrer"
+                className={cn(linkBtn, 'mt-3 inline-flex min-h-10 items-center')}
+            >
+                {t('protect.agent.fifa')}
+            </a>
+        </section>
+    );
+}
+
+const STATUS_KEY: Record<string, string> = {
+    open: 'protect.status.received',
+    reviewing: 'protect.status.in_progress',
+    resolved: 'protect.status.closed',
+    dismissed: 'protect.status.closed',
+};
+
+function MyReports({ signedIn, reports }: { signedIn: boolean; reports: MyReport[] }) {
+    const t = useT();
+    const { locale } = useLocale();
+    const label = useLabels();
+
+    const about = (r: MyReport) => {
+        switch (r.about.kind) {
+            case 'text':
+                return r.about.text ?? '';
+            case 'offer':
+                return t('protect.mine.offer', {
+                    what: [r.about.text, r.about.position ? label.position(r.about.position) : null].filter(Boolean).join(' · '),
+                });
+            case 'conversation':
+                return t('protect.mine.conversation');
+            default:
+                return '';
+        }
+    };
+
+    return (
+        <section className={panel}>
+            <h2 className={panelTitle}>{t('protect.mine.title')}</h2>
+            {!signedIn ? (
+                <>
+                    <p className="text-mute mt-2 text-sm">{t('protect.mine.guest')}</p>
+                    <button type="button" onClick={() => openAuthDialog('signin')} className={cn(btnGhost, 'mt-3 w-full')}>
+                        {t('opportunities.card.sign_in')}
+                    </button>
+                </>
+            ) : reports.length === 0 ? (
+                <p className="text-mute mt-2 text-sm">{t('protect.mine.none')}</p>
+            ) : (
+                <ul className="mt-2">
+                    {reports.map((r) => {
+                        const closed = r.status === 'resolved' || r.status === 'dismissed';
+                        return (
+                            <li key={r.id} className="border-line flex items-start gap-3 border-t py-2 first:border-t-0">
+                                <span className="min-w-0 flex-1 text-sm">
+                                    <b className="block">{t(`report_types.${r.type}`)}</b>
+                                    <span className="text-mute block break-words" dir="auto">
+                                        {[about(r), r.created_at ? relativeTime(r.created_at, locale) : null].filter(Boolean).join(' · ')}
+                                    </span>
+                                </span>
+                                <span
+                                    className={cn(
+                                        'flex-none rounded-full px-2.5 py-0.5 text-[13px] font-semibold',
+                                        closed ? 'bg-soft text-mute' : 'bg-sun text-[#3a2a00]',
+                                    )}
+                                >
+                                    {t(STATUS_KEY[r.status] ?? 'protect.status.received')}
+                                </span>
+                            </li>
+                        );
+                    })}
+                </ul>
+            )}
+        </section>
+    );
+}
+
+function HelpPanel() {
+    const t = useT();
+    return (
+        <section className={panel}>
+            <h2 className={panelTitle}>{t('protect.help.title')}</h2>
+            <p className="mt-2 text-sm">{t('protect.help.minors')}</p>
+            <p className="mt-3 text-sm">{t('protect.help.team')}</p>
+            <ul className="mt-1 text-sm">
+                <li>
+                    <a href={`mailto:${CONTACT.email}`} className={cn(linkBtn, 'inline-flex min-h-10 items-center')}>
+                        {CONTACT.email}
+                    </a>
+                </li>
+                <li>
+                    <a href={`tel:${CONTACT.phone.replace(/\s/g, '')}`} dir="ltr" className={cn(linkBtn, 'inline-flex min-h-10 items-center')}>
+                        {CONTACT.phone}
+                    </a>
+                </li>
+            </ul>
+            {CONTACT_IS_DEMO && <p className="text-mute text-[13px]">{t('protect.help.demo_contact')}</p>}
+            <Link href={pagePath('training')} className={cn(linkBtn, 'mt-3 inline-flex min-h-10 items-center')}>
+                {t('protect.help.lesson', { title: t('training.lessons.spot_a_scam.title') })}
+            </Link>
+        </section>
+    );
+}

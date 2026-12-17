@@ -154,6 +154,12 @@ class User extends Authenticatable
         return $this->hasMany(ScholarshipApplication::class);
     }
 
+    /** Reports this user sent (Contactfoot Protect "My reports", offers, conversations), anonymous ones included. */
+    public function reportsMade(): HasMany
+    {
+        return $this->hasMany(Report::class, 'reporter_id');
+    }
+
     /** All training lessons finished: the "Contactfoot Ready" badge (lesson codes still in the list only). */
     public function hasTrainingBadge(): bool
     {

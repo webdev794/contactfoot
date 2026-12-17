@@ -24,6 +24,7 @@ class AccountController extends Controller
         'savedOffers' => [],
         'trainingCompletions' => [],
         'scholarshipApplications' => [],
+        'reportsMade' => [],
         'clubs' => [],
         'guardians' => [],
         'wards' => [],

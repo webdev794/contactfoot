@@ -6,7 +6,7 @@ import { initials, pagePath } from '@/lib/site';
 import { cn } from '@/lib/utils';
 import { Link } from '@inertiajs/react';
 import { relativeTime } from '@shared/i18n';
-import { checkOffer, type OfferCheckResult } from '@shared/offerChecker';
+import { checkMessage, checkOffer, type MessageCheckResult } from '@shared/offerChecker';
 import { FormEvent, useState } from 'react';
 import { btnGhost, btnPitch } from './offer-card';
 import type { Activity, MyApplication, Passport } from './types';
@@ -99,17 +99,39 @@ export function ApplicationsPanel({ applications }: { applications: MyApplicatio
     );
 }
 
-/** Rule-based scam warning signs (packages/shared/src/offerChecker.ts). Runs in the browser; nothing is sent. */
-export function CheckerPanel() {
+export interface CheckerTexts {
+    title: string;
+    subtitle: string;
+    label: string;
+    button: string;
+    disclaimer: string;
+}
+
+const OFFER_CHECKER_TEXTS: CheckerTexts = {
+    title: 'opportunities.checker.title',
+    subtitle: 'opportunities.checker.subtitle',
+    label: 'opportunities.checker.label',
+    button: 'opportunities.checker.button',
+    disclaimer: 'opportunities.checker.disclaimer',
+};
+
+/**
+ * Rule-based scam warning signs (packages/shared/src/offerChecker.ts). Runs in the browser; nothing is sent.
+ * withContact (Contactfoot Protect): also flags phone numbers, email addresses and links, like Messages.
+ */
+export function CheckerPanel({ texts = OFFER_CHECKER_TEXTS, withContact = false }: { texts?: CheckerTexts; withContact?: boolean }) {
     const t = useT();
     const { locale } = useLocale();
     const [text, setText] = useState('');
-    const [result, setResult] = useState<OfferCheckResult | null>(null);
+    const [result, setResult] = useState<MessageCheckResult | null>(null);
 
     const check = (e: FormEvent) => {
         e.preventDefault();
-        setResult(text.trim() ? checkOffer(text) : null);
+        setResult(text.trim() ? (withContact ? checkMessage(text) : { ...checkOffer(text), outsideContact: false }) : null);
     };
+    const flagKeys = result
+        ? [...result.flags.map((f) => `opportunities.checker.flags.${f}`), ...(result.outsideContact ? ['messages.warn.outside_contact'] : [])]
+        : [];
     // The rules read French and English: other languages get the English example so it shows the signals.
     const example = () => {
         const sample = locale === 'fr' || locale === 'en' ? t('opportunities.checker.sample') : SAMPLE_EN;
@@ -125,11 +147,11 @@ export function CheckerPanel() {
 
     return (
         <section className={panel}>
-            <h2 className={panelTitle}>{t('opportunities.checker.title')}</h2>
-            <p className="text-mute mt-1 text-sm">{t('opportunities.checker.subtitle')}</p>
+            <h2 className={panelTitle}>{t(texts.title)}</h2>
+            <p className="text-mute mt-1 text-sm">{t(texts.subtitle)}</p>
             <form onSubmit={check} className="mt-3">
                 <label className="flex flex-col gap-1 text-sm font-semibold">
-                    {t('opportunities.checker.label')}
+                    {t(texts.label)}
                     <textarea
                         value={text}
                         onChange={(e) => {
@@ -143,7 +165,7 @@ export function CheckerPanel() {
                 </label>
                 <div className="mt-2.5 flex flex-wrap gap-2">
                     <button type="submit" className={cn(btnPitch, 'flex-1')}>
-                        {t('opportunities.checker.button')}
+                        {t(texts.button)}
                     </button>
                     <button type="button" onClick={example} className={btnGhost}>
                         {t('opportunities.checker.example')}
@@ -155,19 +177,19 @@ export function CheckerPanel() {
                     <h3 className="text-[22px]">
                         {t(`opportunities.checker.level.${result.level}`)} · {result.score}/100
                     </h3>
-                    {result.flags.length === 0 ? (
+                    {flagKeys.length === 0 ? (
                         <p className="mt-1 text-sm">{t('opportunities.checker.none')}</p>
                     ) : (
                         <ul className="mt-1 list-disc ps-5 text-sm">
-                            {result.flags.map((f) => (
-                                <li key={f}>{t(`opportunities.checker.flags.${f}`)}</li>
+                            {flagKeys.map((f) => (
+                                <li key={f}>{t(f)}</li>
                             ))}
                         </ul>
                     )}
                     {result.level === 'high' && <p className="mt-2 text-sm font-semibold">{t('opportunities.checker.high_advice')}</p>}
                 </div>
             )}
-            <p className="text-mute mt-3 text-[13px]">{t('opportunities.checker.disclaimer')}</p>
+            <p className="text-mute mt-3 text-[13px]">{t(texts.disclaimer)}</p>
         </section>
     );
 }

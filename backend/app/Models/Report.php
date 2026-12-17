@@ -9,7 +9,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 
 /**
- * A problem raised about any target (offer, user, club, media, player profile...).
+ * A problem raised about any target (offer, user, club, media, player profile, conversation...), or, from
+ * Contactfoot Protect, about someone named in free text (subject, no target row).
  * reporter_id is kept for signed-in users (rate limit per account) but is never shown when
  * is_anonymous; use visibleReporter(). An offer reported for asking money is hidden at once.
  */
@@ -18,7 +19,7 @@ class Report extends Model
     /** @use HasFactory<\Database\Factories\ReportFactory> */
     use HasFactory, ValidatesCodes;
 
-    protected $fillable = ['reporter_id', 'is_anonymous', 'type', 'reportable_type', 'reportable_id', 'description'];
+    protected $fillable = ['reporter_id', 'is_anonymous', 'type', 'reportable_type', 'reportable_id', 'subject', 'description'];
 
     protected $hidden = ['reporter_id'];
 

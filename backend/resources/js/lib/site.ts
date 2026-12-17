@@ -5,8 +5,10 @@ import { MENU, PAGES, appUrl, getBasePath, pageById, pagePath, setBasePath, stri
 export { MENU, PAGES, appUrl, getBasePath, pageById, pagePath, setBasePath, stripBasePath };
 export type { MenuEntry, PageId };
 
-// TODO(owner): real contact details (these are the prototype's).
+// TODO(owner): real contact details (these are the prototype's). Set CONTACT_IS_DEMO to false with the real ones:
+// Contactfoot Protect then stops saying they are demo details.
 export const CONTACT = { email: 'contact@contactfoot.app', phone: '+225 07 00 00 00 00' };
+export const CONTACT_IS_DEMO = true;
 
 /** Path part of an Inertia page URL without the subfolder ("/ContactFoot/news?x=1" -> "/news"). */
 export const pathOf = (url: string) => {

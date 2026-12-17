@@ -101,6 +101,8 @@ class HomeController extends Controller
                 ? (($passport['completeness'] ?? 0) < 100 ? 'passport' : 'no_match')
                 : null,
             'clubOffers' => $mode === 'club' ? OfferBoard::clubOpenOffers($user) : [],
+            // Published before (now all closed or expired): the empty box drops "yet".
+            'clubHasPosted' => (bool) ($club['has_posted'] ?? false),
             // Unread conversations first (any account), then the steps of the account's kind.
             'nextSteps' => [
                 ...($unreadCount > 0 ? [['key' => 'home.steps.unread', 'params' => ['count' => $unreadCount], 'page' => 'messages']] : []),

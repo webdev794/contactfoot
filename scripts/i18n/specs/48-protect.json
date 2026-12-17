@@ -1,0 +1,306 @@
+{
+    "// note": "My space › Contactfoot Protect (myspace_contactfootproject.png): safety rules, report a problem, agent check, my reports, rule-based checker, help. Manual texts: review by native speakers.",
+    "protect.rules.no_fee": "Never pay for a trial",
+    "protect.rules.agent_licence": "Agent: check their FIFA licence",
+    "protect.rules.no_guarantee": "No \"guaranteed\" visas or contracts",
+    "protect.rules.minors": "Minors: always through the guardian",
+
+    "protect.report.title": "Report a problem",
+    "protect.report.type": "Type of problem",
+    "protect.report.subject": "Person, club or offer involved",
+    "protect.report.description": "What happened?",
+    "protect.report.anonymous": "Stay anonymous",
+    "protect.report.send": "Send the report",
+    "protect.report.emergency": "If someone is in immediate danger, contact the police or emergency services in your country.",
+    "protect.report.anonymous_hint": {
+        "manual": {
+            "fr": "Votre nom n'apparaît pas avec le signalement.",
+            "en": "Your name is not shown with the report.",
+            "es": "Tu nombre no aparece con la denuncia.",
+            "pt": "O seu nome não aparece com a denúncia.",
+            "de": "Ihr Name wird mit der Meldung nicht angezeigt.",
+            "ru": "Ваше имя не показывается вместе с жалобой.",
+            "zh": "举报中不会显示您的姓名。",
+            "ar": "لا يظهر اسمك مع البلاغ."
+        }
+    },
+    "protect.report.sent": {
+        "manual": {
+            "fr": "Signalement envoyé. L'équipe Contactfoot va l'examiner.",
+            "en": "Report sent. The Contactfoot team will look into it.",
+            "es": "Denuncia enviada. El equipo de Contactfoot la revisará.",
+            "pt": "Denúncia enviada. A equipa Contactfoot vai analisá-la.",
+            "de": "Meldung gesendet. Das Contactfoot-Team prüft sie.",
+            "ru": "Жалоба отправлена. Команда Contactfoot её рассмотрит.",
+            "zh": "举报已发送。Contactfoot 团队会进行核查。",
+            "ar": "تم إرسال البلاغ. سيتولى فريق Contactfoot مراجعته."
+        }
+    },
+    "protect.report.sign_in": {
+        "manual": {
+            "fr": "Se connecter pour envoyer le signalement",
+            "en": "Sign in to send the report",
+            "es": "Inicia sesión para enviar la denuncia",
+            "pt": "Inicie sessão para enviar a denúncia",
+            "de": "Anmelden, um die Meldung zu senden",
+            "ru": "Войдите, чтобы отправить жалобу",
+            "zh": "登录后发送举报",
+            "ar": "سجّل الدخول لإرسال البلاغ"
+        }
+    },
+
+    "protect.agent.title": "Check an agent's licence",
+    "protect.agent.placeholder": "Agent's name",
+    "protect.agent.check": "Check",
+    "protect.agent.fifa": "Official FIFA agents directory",
+    "protect.agent.not_found": "Not found on Contactfoot. Check FIFA's official directory before any contact.",
+    "protect.agent.found": {
+        "manual": {
+            "fr": "Compte d'agent sur Contactfoot :",
+            "en": "Agent account on Contactfoot:",
+            "es": "Cuenta de agente en Contactfoot:",
+            "pt": "Conta de agente no Contactfoot:",
+            "de": "Beraterkonto auf Contactfoot:",
+            "ru": "Аккаунт агента на Contactfoot:",
+            "zh": "Contactfoot 上的经纪人账户：",
+            "ar": "حساب وكيل على Contactfoot:"
+        }
+    },
+    "protect.agent.not_checked": {
+        "manual": {
+            "fr": "Contactfoot ne vérifie pas encore les licences des agents : cherchez son nom dans l'annuaire officiel de la FIFA avant tout échange.",
+            "en": "Contactfoot does not check agents' licences yet: look for their name in FIFA's official directory before any contact.",
+            "es": "Contactfoot aún no verifica las licencias de los agentes: busca su nombre en el directorio oficial de la FIFA antes de cualquier contacto.",
+            "pt": "O Contactfoot ainda não verifica as licenças dos agentes: procure o nome no diretório oficial da FIFA antes de qualquer contacto.",
+            "de": "Contactfoot prüft die Lizenzen von Beratern noch nicht: Suchen Sie den Namen vor jedem Kontakt im offiziellen FIFA-Verzeichnis.",
+            "ru": "Contactfoot пока не проверяет лицензии агентов: найдите имя в официальном реестре ФИФА до любого контакта.",
+            "zh": "Contactfoot 目前尚未核验经纪人执照：任何联系之前，请先在国际足联官方名录中查找其姓名。",
+            "ar": "لا يتحقق Contactfoot من رخص الوكلاء بعد: ابحث عن اسمه في الدليل الرسمي للفيفا قبل أي تواصل."
+        }
+    },
+    "protect.agent.report": {
+        "manual": {
+            "fr": "Signaler cet agent",
+            "en": "Report this agent",
+            "es": "Denunciar a este agente",
+            "pt": "Denunciar este agente",
+            "de": "Diesen Berater melden",
+            "ru": "Пожаловаться на агента",
+            "zh": "举报此经纪人",
+            "ar": "الإبلاغ عن هذا الوكيل"
+        }
+    },
+
+    "protect.mine.title": "My reports",
+    "protect.mine.none": "No reports.",
+    "protect.mine.guest": {
+        "manual": {
+            "fr": "Connectez-vous pour envoyer un signalement et suivre son traitement.",
+            "en": "Sign in to send a report and follow what happens to it.",
+            "es": "Inicia sesión para enviar una denuncia y seguir su tramitación.",
+            "pt": "Inicie sessão para enviar uma denúncia e acompanhar o seu tratamento.",
+            "de": "Melden Sie sich an, um eine Meldung zu senden und ihre Bearbeitung zu verfolgen.",
+            "ru": "Войдите, чтобы отправить жалобу и следить за её рассмотрением.",
+            "zh": "登录后即可发送举报并跟进处理进度。",
+            "ar": "سجّل الدخول لإرسال بلاغ ومتابعة معالجته."
+        }
+    },
+    "protect.mine.offer": {
+        "manual": {
+            "fr": "Offre : {what}",
+            "en": "Offer: {what}",
+            "es": "Oferta: {what}",
+            "pt": "Oferta: {what}",
+            "de": "Angebot: {what}",
+            "ru": "Предложение: {what}",
+            "zh": "机会：{what}",
+            "ar": "عرض: {what}"
+        }
+    },
+    "protect.mine.conversation": {
+        "manual": {
+            "fr": "Une conversation dans Messages",
+            "en": "A conversation in Messages",
+            "es": "Una conversación en Mensajes",
+            "pt": "Uma conversa em Mensagens",
+            "de": "Eine Unterhaltung in Nachrichten",
+            "ru": "Переписка в «Сообщениях»",
+            "zh": "消息中的一段对话",
+            "ar": "محادثة في الرسائل"
+        }
+    },
+    "protect.status.received": "Received",
+    "protect.status.in_progress": "In progress",
+    "protect.status.closed": "Closed",
+
+    "protect.checker.title": {
+        "manual": {
+            "fr": "Vérifier un message ou une offre",
+            "en": "Check a message or an offer",
+            "es": "Verificar un mensaje o una oferta",
+            "pt": "Verificar uma mensagem ou uma oferta",
+            "de": "Nachricht oder Angebot prüfen",
+            "ru": "Проверить сообщение или предложение",
+            "zh": "检查一条消息或一个机会",
+            "ar": "تحقّق من رسالة أو عرض"
+        }
+    },
+    "protect.checker.subtitle": {
+        "manual": {
+            "fr": "Collez un message ou une offre reçus : nous cherchons les signes connus d'arnaque et les coordonnées qui vous font quitter Contactfoot.",
+            "en": "Paste a message or an offer you received: we look for known signs of a scam and for contact details that take you off Contactfoot.",
+            "es": "Pega un mensaje o una oferta que hayas recibido: buscamos señales conocidas de estafa y datos de contacto que te saquen de Contactfoot.",
+            "pt": "Cole uma mensagem ou uma oferta que recebeu: procuramos sinais conhecidos de burla e contactos que o levem para fora do Contactfoot.",
+            "de": "Fügen Sie eine erhaltene Nachricht oder ein Angebot ein: Wir suchen nach bekannten Betrugsanzeichen und Kontaktdaten, die Sie von Contactfoot wegführen.",
+            "ru": "Вставьте полученное сообщение или предложение: мы ищем известные признаки мошенничества и контакты, уводящие вас с Contactfoot.",
+            "zh": "粘贴您收到的消息或机会：我们会查找已知的诈骗迹象，以及让您离开 Contactfoot 的联系方式。",
+            "ar": "الصق رسالة أو عرضًا وصلك: نبحث عن علامات الاحتيال المعروفة وعن بيانات اتصال تُخرجك من Contactfoot."
+        }
+    },
+    "protect.checker.label": {
+        "manual": {
+            "fr": "Texte du message ou de l'offre",
+            "en": "Message or offer text",
+            "es": "Texto del mensaje o de la oferta",
+            "pt": "Texto da mensagem ou da oferta",
+            "de": "Text der Nachricht oder des Angebots",
+            "ru": "Текст сообщения или предложения",
+            "zh": "消息或机会的文字",
+            "ar": "نص الرسالة أو العرض"
+        }
+    },
+    "protect.checker.disclaimer": {
+        "manual": {
+            "fr": "Vérification automatique selon des règles fixes (pas une IA), sans garantie. Le texte n'est envoyé nulle part.",
+            "en": "Automatic check against fixed rules (not AI), not a guarantee. The text is not sent anywhere.",
+            "es": "Verificación automática con reglas fijas (no es IA), sin garantía. El texto no se envía a ningún sitio.",
+            "pt": "Verificação automática com regras fixas (não é IA), sem garantia. O texto não é enviado para lado nenhum.",
+            "de": "Automatische Prüfung nach festen Regeln (keine KI), ohne Gewähr. Der Text wird nirgendwohin gesendet.",
+            "ru": "Автоматическая проверка по фиксированным правилам (не ИИ), без гарантий. Текст никуда не отправляется.",
+            "zh": "按固定规则自动检查（非人工智能），不作保证。文字不会发送到任何地方。",
+            "ar": "فحص تلقائي وفق قواعد ثابتة (ليس ذكاءً اصطناعيًا) ولا يُعد ضمانًا. لا يُرسل النص إلى أي مكان."
+        }
+    },
+
+    "protect.help.title": {
+        "manual": {
+            "fr": "Besoin d'aide ?",
+            "en": "Need help?",
+            "es": "¿Necesitas ayuda?",
+            "pt": "Precisa de ajuda?",
+            "de": "Brauchen Sie Hilfe?",
+            "ru": "Нужна помощь?",
+            "zh": "需要帮助？",
+            "ar": "هل تحتاج إلى مساعدة؟"
+        }
+    },
+    "protect.help.minors": {
+        "manual": {
+            "fr": "Moins de 18 ans : seuls les clubs vérifiés peuvent vous écrire, et votre parent ou tuteur reçoit une copie des messages.",
+            "en": "Under 18: only verified clubs can write to you, and your parent or guardian gets a copy of the messages.",
+            "es": "Menores de 18 años: solo los clubes verificados pueden escribirte, y tu padre, madre o tutor recibe una copia de los mensajes.",
+            "pt": "Menores de 18 anos: só clubes verificados lhe podem escrever, e o seu pai, mãe ou tutor recebe uma cópia das mensagens.",
+            "de": "Unter 18: Nur verifizierte Vereine können Ihnen schreiben, und Ihr Elternteil oder Vormund erhält eine Kopie der Nachrichten.",
+            "ru": "До 18 лет: писать вам могут только проверенные клубы, а ваш родитель или опекун получает копию сообщений.",
+            "zh": "未满 18 岁：只有经过认证的俱乐部可以给您发消息，您的父母或监护人会收到消息副本。",
+            "ar": "دون 18 عامًا: لا يراسلك إلا الأندية الموثّقة، ويتلقى وليّ أمرك نسخة من الرسائل."
+        }
+    },
+    "protect.help.team": {
+        "manual": {
+            "fr": "Écrire à l'équipe Contactfoot :",
+            "en": "Write to the Contactfoot team:",
+            "es": "Escribe al equipo de Contactfoot:",
+            "pt": "Escreva à equipa Contactfoot:",
+            "de": "Schreiben Sie dem Contactfoot-Team:",
+            "ru": "Написать команде Contactfoot:",
+            "zh": "联系 Contactfoot 团队：",
+            "ar": "راسل فريق Contactfoot:"
+        }
+    },
+    "protect.help.demo_contact": {
+        "manual": {
+            "fr": "Coordonnées de démonstration : les vraies seront ajoutées avant le lancement.",
+            "en": "Demo contact details: the real ones will be added before launch.",
+            "es": "Datos de contacto de demostración: los reales se añadirán antes del lanzamiento.",
+            "pt": "Contactos de demonstração: os verdadeiros serão adicionados antes do lançamento.",
+            "de": "Demo-Kontaktdaten: Die echten werden vor dem Start ergänzt.",
+            "ru": "Демонстрационные контакты: настоящие будут добавлены до запуска.",
+            "zh": "演示联系方式：正式上线前将添加真实信息。",
+            "ar": "بيانات اتصال تجريبية: ستُضاف البيانات الحقيقية قبل الإطلاق."
+        }
+    },
+    "protect.help.lesson": {
+        "manual": {
+            "fr": "Leçon : {title}",
+            "en": "Lesson: {title}",
+            "es": "Lección: {title}",
+            "pt": "Lição: {title}",
+            "de": "Lektion: {title}",
+            "ru": "Урок: {title}",
+            "zh": "课程：{title}",
+            "ar": "درس: {title}"
+        }
+    },
+
+    "protect.errors.type": {
+        "manual": {
+            "fr": "Choisissez le type de problème.",
+            "en": "Choose the type of problem.",
+            "es": "Elige el tipo de problema.",
+            "pt": "Escolha o tipo de problema.",
+            "de": "Wählen Sie die Art des Problems.",
+            "ru": "Выберите тип проблемы.",
+            "zh": "请选择问题类型。",
+            "ar": "اختر نوع المشكلة."
+        }
+    },
+    "protect.errors.subject": {
+        "manual": {
+            "fr": "Indiquez la personne, le club ou l'offre concernés (200 caractères maximum).",
+            "en": "Name the person, club or offer involved (200 characters max).",
+            "es": "Indica la persona, el club o la oferta en cuestión (200 caracteres como máximo).",
+            "pt": "Indique a pessoa, o clube ou a oferta em causa (máximo 200 caracteres).",
+            "de": "Nennen Sie die betroffene Person, den Verein oder das Angebot (höchstens 200 Zeichen).",
+            "ru": "Укажите человека, клуб или предложение (не более 200 символов).",
+            "zh": "请填写涉及的人、俱乐部或机会（最多 200 个字符）。",
+            "ar": "اذكر الشخص أو النادي أو العرض المعني (200 حرف كحد أقصى)."
+        }
+    },
+    "protect.errors.description": {
+        "manual": {
+            "fr": "Décrivez ce qui s'est passé (1 000 caractères maximum).",
+            "en": "Describe what happened (1,000 characters max).",
+            "es": "Describe lo que pasó (1000 caracteres como máximo).",
+            "pt": "Descreva o que aconteceu (máximo 1000 caracteres).",
+            "de": "Beschreiben Sie, was passiert ist (höchstens 1.000 Zeichen).",
+            "ru": "Опишите, что произошло (не более 1000 символов).",
+            "zh": "请描述发生了什么（最多 1000 个字符）。",
+            "ar": "صف ما حدث (1000 حرف كحد أقصى)."
+        }
+    },
+    "protect.errors.agent_name": {
+        "manual": {
+            "fr": "Tapez au moins 3 lettres du nom.",
+            "en": "Type at least 3 letters of the name.",
+            "es": "Escribe al menos 3 letras del nombre.",
+            "pt": "Escreva pelo menos 3 letras do nome.",
+            "de": "Geben Sie mindestens 3 Buchstaben des Namens ein.",
+            "ru": "Введите не менее 3 букв имени.",
+            "zh": "请至少输入姓名中的 3 个字母。",
+            "ar": "اكتب 3 أحرف على الأقل من الاسم."
+        }
+    },
+    "protect.errors.lookup_failed": {
+        "manual": {
+            "fr": "La vérification n'a pas abouti. Réessayez dans un instant.",
+            "en": "The check did not work. Try again in a moment.",
+            "es": "La verificación no ha funcionado. Inténtalo de nuevo en un momento.",
+            "pt": "A verificação não funcionou. Tente novamente daqui a pouco.",
+            "de": "Die Prüfung hat nicht funktioniert. Versuchen Sie es gleich noch einmal.",
+            "ru": "Проверка не удалась. Попробуйте ещё раз чуть позже.",
+            "zh": "检查未成功，请稍后再试。",
+            "ar": "لم ينجح الفحص. حاول مرة أخرى بعد قليل."
+        }
+    }
+}

@@ -53,7 +53,7 @@
     {
         "id": "protect",
         "path": "/protect",
-        "built": false
+        "built": true
     },
     {
         "id": "admin",

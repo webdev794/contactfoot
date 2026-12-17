@@ -11,6 +11,7 @@ use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\OfferActionsController;
 use App\Http\Controllers\OpportunitiesController;
 use App\Http\Controllers\PassportController;
+use App\Http\Controllers\ProtectController;
 use App\Http\Controllers\ScholarshipsController;
 use App\Http\Controllers\TrainingController;
 use App\Http\Controllers\VideoStudioController;
@@ -115,6 +116,11 @@ Route::middleware(['auth', 'throttle:club-offers'])->prefix('my-offers')->name('
 });
 Route::patch('my-offers/applications/{application}', [ClubOffersController::class, 'decide'])
     ->middleware(['auth', 'throttle:club-applications'])->name('club_offers.decide');
+
+// My space › Contactfoot Protect: public page (safety rules, agent check, rule-based checker); reporting needs an account.
+Route::get('protect', [ProtectController::class, 'show'])->name('protect');
+Route::get('protect/agents', [ProtectController::class, 'agents'])->middleware('throttle:protect-lookup')->name('protect.agents');
+Route::post('protect/reports', [ProtectController::class, 'report'])->middleware(['auth', 'throttle:protect-report'])->name('protect.report');
 
 Route::post('locale', [LocaleController::class, 'update'])->name('locale.update');
 

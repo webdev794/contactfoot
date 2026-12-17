@@ -9,7 +9,7 @@ import { cn } from '@/lib/utils';
 import { Head, Link, router, useForm } from '@inertiajs/react';
 import * as Dialog from '@radix-ui/react-dialog';
 import { relativeTime } from '@shared/i18n';
-import { checkOffer } from '@shared/offerChecker';
+import { checkMessage } from '@shared/offerChecker';
 import { TriangleAlert } from 'lucide-react';
 import { FormEvent, useEffect, useRef, useState } from 'react';
 
@@ -62,26 +62,11 @@ const POLL_MS = 30_000;
 const RELOAD = ['conversations', 'thread', 'notifications'];
 const linkBtn = 'text-pitch-2 dark:text-sun min-h-10 px-1 text-sm font-semibold underline underline-offset-2';
 
-// Contact details or a link (rule-based, like the offer checker; nothing is hidden, the reader is warned).
-const LINK_OR_EMAIL = /(?:https?:\/\/|www\.)\S+|[\w.+-]+@[\w-]+\.[\w.-]+/iu;
-// A phone number: at least 8 digits, with spaces, dots, dashes or brackets between them.
-const PHONE = /\+?\d[\d\s().-]{6,}\d/gu;
-// Dates (2027-01-15, 15.01.2027, 15/01/2027) and seasons (2024-2025, 2024/25) are not phone numbers.
-// (No lookbehind: older iPhone browsers don't support it.)
-const DATES =
-    /(^|[^\d.+-])(?:\d{4}[-./]\d{1,2}[-./]\d{1,2}|\d{1,2}[-./]\d{1,2}[-./]\d{4}|(?:19|20)\d{2}\s?[-/–]\s?(?:(?:19|20)\d{2}|\d{2}))(?![\d.-]?\d)/gu;
-
-function hasOutsideContact(text: string): boolean {
-    if (LINK_OR_EMAIL.test(text)) return true;
-    return [...text.replace(DATES, '$1 ').matchAll(PHONE)].some((m) => m[0].replace(/\D/g, '').length >= 8);
-}
-
-/** Warning signs in a message from the other side: the offer checker's signs plus contact details or links. */
+/** Warning signs in a message from the other side: the offer checker's signs plus contact details or links (shared rules). */
 function warningsOf(body: string): string[] {
-    // "Contactfoot passport" is the site's player profile, not an identity document.
-    const text = body.replace(/(?:contactfoot\s+passport|passeport\s+contactfoot)/giu, '');
-    const flags: string[] = checkOffer(text).flags.map((f) => `opportunities.checker.flags.${f}`);
-    if (hasOutsideContact(text)) flags.push('messages.warn.outside_contact');
+    const result = checkMessage(body);
+    const flags: string[] = result.flags.map((f) => `opportunities.checker.flags.${f}`);
+    if (result.outsideContact) flags.push('messages.warn.outside_contact');
     return flags;
 }
 

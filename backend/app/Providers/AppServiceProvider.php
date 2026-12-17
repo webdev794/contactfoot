@@ -65,6 +65,10 @@ class AppServiceProvider extends ServiceProvider
             // through a long list quickly).
             'club-offers' => [30, 300],
             'club-applications' => [120, 1200],
+            // Contactfoot Protect: "Report a problem" (each report is read by a person) and the agent name lookup
+            // (guests too, by IP).
+            'protect-report' => [5, 20],
+            'protect-lookup' => [30, 300],
         ];
 
         foreach ($limits as $name => [$perMinute, $perHour]) {

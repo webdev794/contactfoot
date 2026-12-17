@@ -1,7 +1,7 @@
 // Run: node --test packages/shared/src/offerChecker.test.ts   (Node 23.6+ runs TypeScript directly)
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { checkOffer } from './offerChecker.ts';
+import { checkMessage, checkOffer, hasOutsideContact } from './offerChecker.ts';
 
 test("prototype sample (English) is high risk with every signal but ID", () => {
     const r = checkOffer(
@@ -46,4 +46,19 @@ test('medium risk between 20 and 49', () => {
     const r = checkOffer('Guaranteed contract, contact us on WhatsApp');
     assert.equal(r.score, 30);
     assert.equal(r.level, 'medium');
+});
+
+test('contact details and links are found, dates and seasons are not phone numbers', () => {
+    assert.equal(hasOutsideContact('Call me on +225 07 12 34 56 78'), true);
+    assert.equal(hasOutsideContact('Write to coach@club-example.com'), true);
+    assert.equal(hasOutsideContact('See www.example.com/trial'), true);
+    assert.equal(hasOutsideContact('Trial on 2027-01-15, season 2024-2025, 15/01/2027'), false);
+    assert.equal(hasOutsideContact('We scored 3 goals'), false);
+});
+
+test('checkMessage adds contact details and ignores "Contactfoot passport"', () => {
+    const r = checkMessage('Please update your Contactfoot passport, then call +225 07 12 34 56 78');
+    assert.deepEqual(r.flags, []);
+    assert.equal(r.outsideContact, true);
+    assert.equal(checkMessage('Send your passport and pay the fee').flags.join(','), 'asks_for_money,identity_documents');
 });
