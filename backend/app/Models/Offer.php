@@ -17,13 +17,13 @@ use Illuminate\Validation\ValidationException;
 
 /**
  * Trial, pro contract, academy place or coaching job posted by a club.
- * status: draft | published | hidden (pending review) | removed.
+ * status: draft | published | closed (by the club) | hidden (pending review) | removed.
  * Rule: cannot become "published" unless the club is verified, free_trial_declared is true and a
  * deadline is set (checked on every Eloquent save).
  *
  * NEVER mass-update offers.status (or code columns) with Offer::query()->update() or DB::table():
  * builder updates skip model events, so the rules above would not run. Change offers one by one
- * through the model (publish(), hide(), remove()). As a second line of defence every public listing
+ * through the model (publish(), publishByClub(), closeByClub(), hide(), remove()). As a second line of defence every public listing
  * must use scopePubliclyVisible(), which re-checks the rules at read time.
  */
 class Offer extends Model
@@ -168,6 +168,82 @@ class Offer extends Model
     {
         $this->status = 'published';
         $this->save();
+    }
+
+    // ---- Club actions (My posted offers, ClubOffersController) -------------
+    // A member of the offer's club publishes, closes, reopens and deletes drafts only through these methods:
+    // they re-check membership and the publishing rules, and leave a row in audit_log (actor = the member).
+
+    /**
+     * Why a member of the club may not publish (or reopen) this offer now, or null. Codes: removed,
+     * under_review (hidden by Contactfoot), already_published, then publishBlockReason()'s codes. An offer
+     * hidden only because its club lost its verification (Q11) may be republished once the club is verified again.
+     */
+    public function clubPublishBlockReason(): ?string
+    {
+        return match (true) {
+            $this->status === 'removed' => 'removed',
+            $this->status === 'hidden' && ! $this->isHiddenForClubVerification() => 'under_review',
+            $this->status === 'published' => 'already_published',
+            default => $this->publishBlockReason(),
+        };
+    }
+
+    /**
+     * Publishes a draft, or reopens a closed offer (or one hidden while the club was not verified).
+     *
+     * @throws OfferNotPublishable
+     */
+    public function publishByClub(User $member): void
+    {
+        self::requireMember($member, $this);
+        if ($reason = $this->clubPublishBlockReason()) {
+            throw new OfferNotPublishable($reason);
+        }
+        $from = $this->status;
+        $this->publish();
+        AuditLog::record($member, $from === 'draft' ? 'offer.published' : 'offer.reopened', $this, ['by' => 'club']);
+    }
+
+    /** The club stops taking applications (applications already sent stay). Only a published offer closes. */
+    public function closeByClub(User $member): void
+    {
+        self::requireMember($member, $this);
+        if ($this->status !== 'published') {
+            throw new OfferNotPublishable('not_published');
+        }
+        $this->forceFill(['status' => 'closed'])->save();
+        AuditLog::record($member, 'offer.closed', $this, ['by' => 'club']);
+    }
+
+    /** Deletes a draft (never published, so no application points to it). Other offers are closed instead. */
+    public function deleteDraftByClub(User $member): void
+    {
+        self::requireMember($member, $this);
+        if ($this->status !== 'draft' || $this->applications()->exists()) {
+            throw new OfferNotPublishable('not_a_draft');
+        }
+        $this->delete();
+    }
+
+    /** Hidden by the system when the club lost its verification (Q11), not by a moderator. */
+    public function isHiddenForClubVerification(): bool
+    {
+        if ($this->status !== 'hidden') {
+            return false;
+        }
+        $last = AuditLog::where('action', 'offer.hidden')
+            ->where('target_type', $this->getMorphClass())->where('target_id', $this->id)
+            ->latest('created_at')->latest('id')->first();
+
+        return ($last?->meta['reason'] ?? null) === 'club_not_verified';
+    }
+
+    private static function requireMember(User $user, Offer $offer): void
+    {
+        if ($user->isSuspended() || ! $user->isMemberOf($offer->club_id)) {
+            throw new \Illuminate\Auth\Access\AuthorizationException('Only the club\'s members manage its offers.');
+        }
     }
 
     /** Admin hides the offer pending review. */

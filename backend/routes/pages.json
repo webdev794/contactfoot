@@ -45,6 +45,12 @@
         "built": true
     },
     {
+        "id": "club_offers",
+        "path": "/my-offers",
+        "built": true,
+        "clubOnly": true
+    },
+    {
         "id": "protect",
         "path": "/protect",
         "built": false

@@ -43,7 +43,7 @@ export function useLanguageName() {
 }
 
 /** <option>s of every country, grouped by continent (Africa first), names in the page language. */
-export function CountryOptions({ options }: { options: PassportOptions }) {
+export function CountryOptions({ options }: { options: Pick<PassportOptions, 'countries' | 'continents'> }) {
     const label = useLabels();
     const { intl } = useLocale();
     const groups = useMemo(() => {

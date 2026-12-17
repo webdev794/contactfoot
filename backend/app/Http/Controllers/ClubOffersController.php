@@ -1,0 +1,391 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Exceptions\OfferNotPublishable;
+use App\Models\Application;
+use App\Models\Club;
+use App\Models\Offer;
+use App\Models\User;
+use App\Services\Codes;
+use App\Services\MatchScore;
+use App\Services\OfferBoard;
+use App\Services\Video\VideoStorage;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\Rule;
+use Inertia\Inertia;
+use Inertia\Response;
+
+/**
+ * My space › My posted offers (/my-offers; the prototype's "Recruiter tools › My posted offers" with its
+ * "Post an offer" form, network_forclubs.png). Club and academy accounts (and their staff) write offers for
+ * the clubs they belong to, publish them (verified club, free-trial declaration and deadline: Offer rules),
+ * edit, close, reopen and delete drafts, and handle the applications of each offer (status with history,
+ * bell to the applicant, "Message" through messages.application).
+ * Publishing, closing and deleting go only through the Offer model methods (publishByClub, closeByClub,
+ * deleteDraftByClub). Unverified clubs save drafts and see why they can't publish.
+ * Guests see a sign-in prompt, other roles a message. Errors are translation keys (club_offers.errors.*;
+ * scripts/i18n/specs/47-club-offers.json).
+ * Later: admin "external offers" (pasted link, "Found on the web, not verified") get their own admin form;
+ * nothing here assumes every offer was written on this page.
+ */
+class ClubOffersController extends Controller
+{
+    public const MAX_DESCRIPTION = 2000;
+
+    public const MAX_SHORT = 120;
+
+    public const MIN_AGE = 14;
+
+    public const MAX_AGE = 65;
+
+    public function __construct(private VideoStorage $videos) {}
+
+    public function show(Request $request): Response
+    {
+        /** @var User|null $user */
+        $user = $request->user();
+        $mode = match (true) {
+            ! $user => 'guest',
+            $user->isClub() => 'club',
+            default => 'other',
+        };
+
+        $offers = $mode === 'club' ? $this->clubOffers($user) : new Collection;
+        $selected = $offers->firstWhere('id', (int) $request->query('offer')) ?? $offers->first();
+
+        return Inertia::render('club-offers/index', [
+            'stats' => OfferBoard::heroStats(),
+            'mode' => $mode,
+            'role' => $user?->role,
+            'clubs' => $mode === 'club' ? $user->clubs()->orderBy('name')->get()
+                ->map(fn (Club $c) => [
+                    'id' => $c->id, 'name' => $c->name, 'country' => $c->country, 'city' => $c->city,
+                    'level' => $c->level, 'league' => $c->league, 'is_womens' => (bool) $c->is_womens,
+                    'verified' => $c->isVerified(), 'verification' => $c->verification_status,
+                ])->values() : [],
+            'offers' => $offers->map(fn (Offer $o) => $this->offerData($o))->values(),
+            'selectedId' => $selected?->id,
+            'applicants' => $mode === 'club' && $selected ? $this->applicants($selected, $user) : null,
+            'startNew' => $request->boolean('new'),
+            'options' => [
+                'types' => Codes::list('offer_types'),
+                'levels' => Codes::list('offer_levels'),
+                'positions' => ['player' => Codes::positionsFor('player'), 'coach' => Codes::positionsFor('coach')],
+                'countries' => array_map(fn ($c) => ['code' => $c['code'], 'continent' => $c['continent']], Codes::entries('countries')),
+                'continents' => Codes::list('continents'),
+                'statuses' => Application::CLUB_STATUSES,
+                'minAge' => self::MIN_AGE,
+                'maxAge' => self::MAX_AGE,
+                'maxDescription' => self::MAX_DESCRIPTION,
+                'maxShort' => self::MAX_SHORT,
+                'today' => today()->toDateString(),
+                'maxDeadline' => today()->addYear()->toDateString(),
+            ],
+        ]);
+    }
+
+    public function store(Request $request): RedirectResponse
+    {
+        $user = $this->clubUser($request);
+        $publish = $request->boolean('publish');
+        $data = $this->validated($request, $user, null, $publish);
+
+        $offer = new Offer($data);
+        $offer->created_by = $user->id;
+
+        return $this->refusable(function () use ($offer, $user, $publish) {
+            DB::transaction(function () use ($offer, $user, $publish) {
+                $offer->save(); // draft
+                if ($publish) {
+                    $offer->publishByClub($user);
+                }
+            });
+        }, fn () => $offer->id);
+    }
+
+    public function update(Request $request, Offer $offer): RedirectResponse
+    {
+        $user = $this->clubUser($request);
+        $this->member($user, $offer);
+        if (! $this->editable($offer)) {
+            return back()->withErrors(['offer' => 'club_offers.errors.'.($offer->status === 'removed' ? 'removed' : 'under_review')]);
+        }
+        $publish = $request->boolean('publish') && $offer->status !== 'published';
+        $data = $this->validated($request, $user, $offer, $publish || $offer->status === 'published');
+        unset($data['club_id']); // an offer stays with its club (its applications go there)
+
+        return $this->refusable(function () use ($offer, $data, $user, $publish) {
+            DB::transaction(function () use ($offer, $data, $user, $publish) {
+                $offer->fill($data)->save();
+                if ($publish) {
+                    $offer->publishByClub($user);
+                }
+            });
+        }, fn () => $offer->id);
+    }
+
+    public function publish(Request $request, Offer $offer): RedirectResponse
+    {
+        $user = $this->clubUser($request);
+        $this->member($user, $offer);
+
+        return $this->refusable(fn () => $offer->publishByClub($user), fn () => $offer->id);
+    }
+
+    public function close(Request $request, Offer $offer): RedirectResponse
+    {
+        $user = $this->clubUser($request);
+        $this->member($user, $offer);
+
+        return $this->refusable(fn () => $offer->closeByClub($user), fn () => $offer->id);
+    }
+
+    public function destroy(Request $request, Offer $offer): RedirectResponse
+    {
+        $user = $this->clubUser($request);
+        $this->member($user, $offer);
+
+        return $this->refusable(fn () => $offer->deleteDraftByClub($user), fn () => null);
+    }
+
+    /** Club decision on an application: seen, trial offered, contract, declined (Application::decideByClub). */
+    public function decide(Request $request, Application $application): RedirectResponse
+    {
+        $user = $this->clubUser($request);
+        $offer = $application->offer;
+        abort_unless($offer && $user->isMemberOf($offer->club_id), 404);
+        Gate::authorize('updateStatus', $application);
+        if (! $offer->club?->isVerified()) {
+            return back()->withErrors(['application' => 'club_offers.errors.club_not_verified']);
+        }
+        $data = $request->validate(
+            ['status' => ['required', 'string', Rule::in(Application::CLUB_STATUSES)]],
+            ['required' => 'club_offers.errors.invalid', 'string' => 'club_offers.errors.invalid', 'in' => 'club_offers.errors.invalid'],
+        );
+        $application->decideByClub($user, $data['status']);
+
+        return to_route('club_offers', ['offer' => $offer->id]);
+    }
+
+    // ---- Validation ----------------------------------------------------------
+
+    /** Drafts need only role, type and country; publishing (or editing a published offer) needs the rest. */
+    private function validated(Request $request, User $user, ?Offer $offer, bool $publishing): array
+    {
+        $role = $request->input('role') === 'coach' ? 'coach' : 'player';
+        $types = $role === 'coach' ? ['coaching_job'] : array_values(array_diff(Codes::list('offer_types'), ['coaching_job']));
+
+        $data = $request->validate([
+            'club_id' => $offer ? ['nullable'] : ['required', 'integer', Rule::in($user->clubs()->pluck('clubs.id')->all())],
+            'role' => ['required', 'string', Rule::in(['player', 'coach'])],
+            'type' => ['required', 'string', Rule::in($types)],
+            'position' => ['nullable', 'string', Rule::in(Codes::positionsFor($role))],
+            'country' => ['required', 'string', Codes::rule('countries')],
+            'city' => ['nullable', 'string', 'max:'.self::MAX_SHORT],
+            'level' => ['nullable', 'string', Codes::rule('offer_levels')],
+            'league' => ['nullable', 'string', 'max:'.self::MAX_SHORT],
+            'age_min' => ['nullable', 'integer', 'between:'.self::MIN_AGE.','.self::MAX_AGE],
+            'age_max' => ['nullable', 'integer', 'between:'.self::MIN_AGE.','.self::MAX_AGE, 'gte:age_min'],
+            'requirement' => ['nullable', 'string', 'max:'.self::MAX_SHORT],
+            'description' => [Rule::requiredIf($publishing), 'nullable', 'string', 'max:'.self::MAX_DESCRIPTION],
+            'deadline' => [Rule::requiredIf($publishing), 'nullable', 'date_format:Y-m-d', 'after_or_equal:today', 'before_or_equal:'.today()->addYear()->toDateString()],
+            'free_trial_declared' => $publishing ? ['accepted'] : ['boolean'],
+            'is_womens' => ['boolean'],
+        ], [
+            'required' => 'club_offers.errors.required',
+            'description.required' => 'club_offers.errors.description_required',
+            'deadline.required' => 'club_offers.errors.deadline_missing',
+            'type.in' => 'club_offers.errors.type_role',
+            'position.in' => 'club_offers.errors.type_role',
+            'club_id.in' => 'club_offers.errors.invalid',
+            'max' => 'club_offers.errors.too_long',
+            'age_max.gte' => 'club_offers.errors.age_range',
+            'between' => 'club_offers.errors.age_range',
+            'after_or_equal' => 'club_offers.errors.deadline',
+            'before_or_equal' => 'club_offers.errors.deadline',
+            'date_format' => 'club_offers.errors.deadline',
+            'accepted' => 'club_offers.errors.free_trial',
+            'string' => 'club_offers.errors.invalid',
+            'integer' => 'club_offers.errors.invalid',
+            'boolean' => 'club_offers.errors.invalid',
+            'in' => 'club_offers.errors.invalid',
+        ]);
+
+        // Once someone applied, the offer stays for the same role (their applications were for it).
+        if ($offer && $offer->role !== $data['role'] && $offer->applications()->exists()) {
+            throw \Illuminate\Validation\ValidationException::withMessages(['role' => 'club_offers.errors.role_locked']);
+        }
+
+        $trim = fn ($v) => is_string($v) && trim($v) !== '' ? trim($v) : null;
+
+        return [
+            'club_id' => $data['club_id'] ?? null,
+            'role' => $data['role'],
+            'type' => $data['type'],
+            'position' => $data['position'] ?? null,
+            'country' => $data['country'],
+            'city' => $trim($data['city'] ?? null),
+            'level' => $data['level'] ?? null,
+            'league' => $trim($data['league'] ?? null),
+            'age_min' => $data['age_min'] ?? null,
+            'age_max' => $data['age_max'] ?? null,
+            'requirement' => $trim($data['requirement'] ?? null),
+            'description' => $trim($data['description'] ?? null),
+            'deadline' => $data['deadline'] ?? null,
+            'free_trial_declared' => (bool) ($data['free_trial_declared'] ?? false),
+            'is_womens' => (bool) ($data['is_womens'] ?? false),
+        ];
+    }
+
+    // ---- Data ----------------------------------------------------------------
+
+    /** Every offer of the user's clubs, whatever its status: open first, then drafts, then the rest; newest first. @return Collection<int, Offer> */
+    private function clubOffers(User $user): Collection
+    {
+        return Offer::with('club')
+            ->withCount([
+                'applications',
+                'applications as new_count' => fn ($q) => $q->where('status', 'sent'),
+            ])
+            ->whereIn('club_id', OfferBoard::memberClubIds($user))
+            ->orderByRaw("case status when 'published' then 0 when 'draft' then 1 when 'closed' then 2 else 3 end")
+            ->orderByDesc('updated_at')->orderByDesc('id')
+            ->get();
+    }
+
+    /**
+     * draft | open | expired (deadline passed) | club_not_verified (published, but the club is not verified)
+     * | closed | hidden_club (hidden while the club lost its verification) | under_review | removed.
+     */
+    private function state(Offer $o): string
+    {
+        $verified = (bool) $o->club?->isVerified();
+
+        return match (true) {
+            $o->status === 'draft' => 'draft',
+            $o->status === 'published' && ! $verified => 'club_not_verified',
+            $o->status === 'published' => $o->isOpen() ? 'open' : 'expired',
+            $o->status === 'closed' => 'closed',
+            $o->status === 'hidden' => $o->isHiddenForClubVerification() ? 'hidden_club' : 'under_review',
+            default => 'removed',
+        };
+    }
+
+    private function editable(Offer $o): bool
+    {
+        return in_array($o->status, ['draft', 'published', 'closed'], true)
+            || ($o->status === 'hidden' && $o->isHiddenForClubVerification());
+    }
+
+    private function offerData(Offer $o): array
+    {
+        $state = $this->state($o);
+        $canPublish = in_array($state, ['draft', 'closed', 'hidden_club'], true);
+
+        return [
+            'id' => $o->id,
+            'club_id' => $o->club_id,
+            'club' => $o->club?->name,
+            'club_verified' => (bool) $o->club?->isVerified(),
+            'role' => $o->role,
+            'type' => $o->type,
+            'position' => $o->position,
+            'country' => $o->country,
+            'city' => $o->city,
+            'level' => $o->level,
+            'league' => $o->league,
+            'age_min' => $o->age_min,
+            'age_max' => $o->age_max,
+            'requirement' => $o->requirement,
+            'description' => $o->description,
+            'deadline' => $o->deadline?->toDateString(),
+            'free_trial_declared' => (bool) $o->free_trial_declared,
+            'is_womens' => (bool) $o->is_womens,
+            'status' => $o->status,
+            'state' => $state,
+            'published_at' => $o->published_at?->toDateString(),
+            'applications' => (int) $o->applications_count,
+            'new_applications' => (int) $o->new_count,
+            'can_edit' => $this->editable($o),
+            'can_publish' => $canPublish,
+            // Why "Publish"/"Reopen" would be refused now (e.g. club_not_verified, deadline_passed), or null.
+            'publish_block' => $canPublish ? $o->clubPublishBlockReason() : null,
+            'can_close' => $o->status === 'published',
+            'can_delete' => $o->status === 'draft' && (int) $o->applications_count === 0,
+        ];
+    }
+
+    /** Applications to one offer, for its club's members (only while the club is verified, like virtual trials). */
+    private function applicants(Offer $offer, User $user): array
+    {
+        if (! Gate::forUser($user)->allows('viewApplications', $offer) || ! $offer->club?->isVerified()) {
+            return ['allowed' => false, 'rows' => []];
+        }
+        $rows = $offer->applications()->with(['user.playerProfile', 'user.coachProfile', 'media'])
+            ->orderByRaw("case status when 'sent' then 0 else 1 end")->orderByDesc('created_at')->orderByDesc('id')
+            ->get()
+            ->map(function (Application $a) use ($offer, $user) {
+                $u = $a->user;
+                $profile = $u?->isCoach() ? $u->coachProfile : $u?->playerProfile;
+                $media = $a->media;
+                $visible = $media && Gate::forUser($user)->allows('view', $media);
+
+                return [
+                    'id' => $a->id,
+                    'status' => $a->status,
+                    'sent_at' => $a->created_at?->toDateString(),
+                    'changed_at' => $a->status_changed_at?->toDateString(),
+                    'message' => $a->message,
+                    'applicant' => [
+                        'name' => $profile?->name ?: $u?->name,
+                        'role' => $u?->role,
+                        'age' => $u?->age(),
+                        'minor' => (bool) $u?->isMinor(),
+                        'position' => $u?->isCoach() ? $u->coachProfile?->speciality : $u?->playerProfile?->position,
+                        'country' => $profile?->residence_country ?? $profile?->origin_country,
+                    ],
+                    'match' => $u && $u->role === $offer->role ? MatchScore::forUserAndOffer($u, $offer) : null,
+                    'video' => $visible ? ['title' => $media->title, 'url' => $this->videos->watchUrl($media, $user)] : null,
+                    'video_hidden' => $a->media_id !== null && ! $visible,
+                ];
+            })->values()->all();
+
+        return ['allowed' => true, 'rows' => $rows];
+    }
+
+    // ---- Helpers -------------------------------------------------------------
+
+    private function clubUser(Request $request): User
+    {
+        /** @var User $user */
+        $user = $request->user();
+        abort_unless($user->isClub(), 403);
+        abort_if($user->isSuspended(), 403);
+
+        return $user;
+    }
+
+    /** Offers of other clubs answer 404, so drafts' ids are not revealed. */
+    private function member(User $user, Offer $offer): void
+    {
+        abort_unless($user->isMemberOf($offer->club_id), 404);
+    }
+
+    /** Runs an action; a refused rule becomes a form error under "offer". Success goes back to the page (?offer=<id>). */
+    private function refusable(callable $action, callable $selected): RedirectResponse
+    {
+        try {
+            $action();
+        } catch (OfferNotPublishable $e) {
+            return back()->withErrors(['offer' => 'club_offers.errors.'.$e->reason]);
+        }
+        $id = $selected();
+
+        return to_route('club_offers', $id ? ['offer' => $id] : []);
+    }
+}

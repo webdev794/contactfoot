@@ -156,6 +156,7 @@ class OfferBoard
             'age_min' => $offer->age_min,
             'age_max' => $offer->age_max,
             'requirement' => $offer->requirement,
+            'description' => $offer->description,
             'deadline' => $offer->deadline?->toDateString(),
             'is_new' => $offer->is_new,
             'is_womens' => $offer->is_womens,

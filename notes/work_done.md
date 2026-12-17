@@ -10,7 +10,6 @@ Testing is tracked in `test.md`, not here.
 ## Agents working now (in series, one at a time, tester after each)
 
 - Last tar (2026-12-16) is live on the test server. Earlier note: tar had a migration (`2026_12_16_100001_create_virtual_trials_tables`): run `/_deploy` (migrate). Also `2026_12_16_200001_create_training_lesson_completions_table`, `2026_12_16_300001_create_scholarships_tables`, `2026_12_16_400001_create_messages_tables`. Demo scholarships also via `db:seed`. Demo virtual trials on the test site: `db:seed` (test site only).
-- [agent: P, developer] club "post offer" page (post + manage offers) + B55 · started 2026-12-17
 - Next tar has migration `2026_12_17_100001_add_seen_at_to_conversation_participants_table` → `/_deploy`.
 - Queue: tester → Protect → Network (6) → Football (3) → Data (5) → Plans → Administration; then the phone app. Check B29/B30 on the test server after the 2026-12-15 tar.
 
@@ -146,10 +145,10 @@ Target: https://testcaresortwork.co.in/ContactFoot/ (LiteSpeed shared hosting, s
 ### Weeks 11–12: clubs, admin, reporting
 - [ ] Club sign-up with federation proof documents
 - [ ] "Pending verification" state until approved
-- [~] Club dashboard: post offer (free-trial declaration + deadline required), manage offers
+- [x] Club dashboard: My space › My posted offers (/my-offers, `ClubOffersController`, menu for club/academy accounts only): post an offer (player/coach, type, position, country/city, level/league, ages, requirement, description, deadline, women's, free-offer declaration), save drafts (unverified clubs too, with the reason they can't publish), publish/close/reopen/delete draft only through `Offer::publishByClub`/`closeByClub`/`deleteDraftByClub` (audit rows `offer.published|closed|reopened`), new offer status `closed`; offers hidden by a lost verification can be reopened once verified again, moderated ones stay locked; rule-based offer checker on the texts before publishing; applicants per offer (match %, age, under-18 tag, message, video, status select via `Application::decideByClub` with history and one bell per decision to the player + guardians, "Message" via `messages.application`); Home club counters/offers link there, "Post your first offer" step; Opportunities cards show city and the club's description; limiters `club-offers`, `club-applications`; texts in 8 languages (spec `47-club-offers.json`); no migration (2026-12-17)
 - [ ] Admin: external offers (client request 2026-12-17): admin pastes a job link (e.g. LinkedIn) → offer form pre-filled (AI fills it once the client's AI account exists; manual until then), marked "Found on the web, not verified", links to the original; apply on the original site
 - [ ] AI scout: daily automatic collection from allowed football job sites (not LinkedIn: its terms forbid it), scam check, admin approval; on/off switch in Administration, off until the client shares the AI account
-- [ ] Applicant list: watch videos, change status; replies to minors go to guardian
+- [x] Applicant list: watch videos, change status; replies to minors go to guardian (in My posted offers) (2026-12-17)
 - [ ] Report button on any offer/profile (2 taps, anonymous option, rate-limited)
 - [ ] Admin console: club verification queue, report queue, remove offer, suspend account, enter curated offers
 - [ ] Admin/support screen to correct a minor's date of birth (B33: users can't change it after saving an under-18 date)

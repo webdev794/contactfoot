@@ -13,6 +13,8 @@ export interface OfferCard {
     age_min: number | null;
     age_max: number | null;
     requirement: string | null;
+    /** Written by the club (My posted offers); shown as it is. */
+    description: string | null;
     deadline: string | null;
     is_new: boolean;
     is_womens: boolean;

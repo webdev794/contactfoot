@@ -5,11 +5,14 @@ namespace App\Models;
 use App\Exceptions\CannotApply;
 use App\Models\Concerns\ValidatesCodes;
 use App\Notifications\ApplicationReceived;
+use App\Notifications\ApplicationStatusChanged;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Notifications\DatabaseNotification;
 use Illuminate\Support\Facades\Notification;
 
 /**
@@ -20,6 +23,12 @@ class Application extends Model
 {
     /** @use HasFactory<\Database\Factories\ApplicationFactory> */
     use HasFactory, ValidatesCodes;
+
+    /** Statuses a member of the offer's club may set (My posted offers). */
+    public const CLUB_STATUSES = ['seen', 'trial_offered', 'contract', 'declined'];
+
+    /** Decisions that send a bell to the applicant and their guardians. */
+    public const NOTIFIED_STATUSES = ['trial_offered', 'contract', 'declined'];
 
     protected $fillable = ['user_id', 'offer_id', 'message', 'media_id'];
 
@@ -116,6 +125,55 @@ class Application extends Model
             'changed_by' => $by?->id,
             'note' => $note,
         ]);
+    }
+
+    /**
+     * A member of the offer's club moves the application (history kept by moveTo()). Trial offered, contract
+     * and declined send one bell per decision to the applicant and their consented guardians (replies about a
+     * minor go to the guardian too); setting the same decision again sends nothing.
+     *
+     * @throws AuthorizationException
+     */
+    public function decideByClub(User $member, string $status): void
+    {
+        if ($member->isSuspended() || ! $this->offer || ! $member->isMemberOf($this->offer->club_id)) {
+            throw new AuthorizationException('Only the club\'s members decide on its applications.');
+        }
+        if (! in_array($status, self::CLUB_STATUSES, true) || $this->status === $status) {
+            return;
+        }
+        $this->moveTo($status, $member);
+        if (in_array($status, self::NOTIFIED_STATUSES, true)) {
+            $this->notifyDecision($status);
+        }
+    }
+
+    private function notifyDecision(string $status): void
+    {
+        $player = $this->user;
+        if (! $player) {
+            return;
+        }
+        $types = array_map(fn (string $s) => 'notifications.application_'.$s, self::NOTIFIED_STATUSES);
+        $lastType = DatabaseNotification::query()
+            ->whereMorphedTo('notifiable', $player)
+            ->whereIn('type', $types)
+            ->where('data->application_id', $this->id)
+            ->latest()->latest('id')
+            ->value('type');
+        if ($lastType === 'notifications.application_'.$status) {
+            return;
+        }
+        if ($lastType !== null) {
+            // A change of mind (e.g. declined -> trial offered) leaves one bell: the old unread ones go.
+            DatabaseNotification::query()
+                ->whereIn('type', $types)
+                ->where('data->application_id', $this->id)
+                ->whereNull('read_at')
+                ->delete();
+        }
+        $recipients = collect([$player])->concat($player->guardians()->wherePivotNotNull('consent_at')->get());
+        Notification::send($recipients, new ApplicationStatusChanged($this));
     }
 
     /** Applications a user may see: their own, their wards', their clubs' offers'; admins see all. */

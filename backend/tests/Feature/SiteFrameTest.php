@@ -52,7 +52,7 @@ test('every menu page returns 200', function () {
     $admin = User::factory()->create();
     $admin->forceFill(['role' => 'admin'])->save();
 
-    expect(sitePages())->toHaveCount(26);
+    expect(sitePages())->toHaveCount(27);
 
     foreach (sitePages() as $page) {
         $response = $this->actingAs($admin)->get($page['path']);

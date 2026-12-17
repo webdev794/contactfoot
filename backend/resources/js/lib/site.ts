@@ -16,11 +16,18 @@ export const pathOf = (url: string) => {
 
 export const isActivePage = (url: string, id: PageId) => pathOf(url) === pageById(id).path;
 
-/** Menu entries visible to this user (admin-only pages hidden for others). */
-export function visibleMenu(isAdmin: boolean): MenuEntry[] {
-    return MENU.map((entry) =>
-        entry.type === 'group' ? { ...entry, pages: entry.pages.filter((p) => isAdmin || !pageById(p).adminOnly) } : entry,
-    ).filter((entry) => entry.type === 'link' || entry.pages.length > 0);
+/** Club and academy accounts (and their staff) manage offers: My space › My posted offers. */
+export const isClubRole = (role: string | null | undefined) => role === 'club' || role === 'academy';
+
+/** Menu entries visible to this user (admin-only pages hidden for others, club-only pages for non-clubs). */
+export function visibleMenu(isAdmin: boolean, role?: string | null): MenuEntry[] {
+    const shown = (id: PageId) => {
+        const page = pageById(id);
+        return (isAdmin || !page.adminOnly) && (!page.clubOnly || isClubRole(role));
+    };
+    return MENU.map((entry) => (entry.type === 'group' ? { ...entry, pages: entry.pages.filter(shown) } : entry)).filter(
+        (entry) => entry.type === 'link' || entry.pages.length > 0,
+    );
 }
 
 /** "Yaya Kouamé" -> "YK" (first letters of the first two words). */

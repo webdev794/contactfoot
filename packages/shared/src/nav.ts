@@ -18,6 +18,7 @@ export type PageId =
     | 'training'
     | 'scholarships'
     | 'messages'
+    | 'club_offers'
     | 'protect'
     | 'admin'
     | 'agents'
@@ -42,6 +43,8 @@ export interface Page {
     built: boolean;
     /** Only users with role "admin" see the link and can open the page. */
     adminOnly?: boolean;
+    /** Only club and academy accounts see the link (others opening it get a message). */
+    clubOnly?: boolean;
 }
 
 export const PAGES: readonly Page[] = [
@@ -54,6 +57,7 @@ export const PAGES: readonly Page[] = [
     { id: 'training', path: '/training', built: true },
     { id: 'scholarships', path: '/scholarships', built: true },
     { id: 'messages', path: '/messages', built: true },
+    { id: 'club_offers', path: '/my-offers', built: true, clubOnly: true },
     { id: 'protect', path: '/protect', built: false },
     { id: 'admin', path: '/admin', built: false, adminOnly: true },
     { id: 'agents', path: '/agents', built: false },
@@ -127,7 +131,7 @@ export const MENU: readonly MenuEntry[] = [
     {
         type: 'group',
         id: 'my_space',
-        pages: ['passport', 'career', 'video_studio', 'virtual_trials', 'training', 'scholarships', 'messages', 'protect', 'admin'],
+        pages: ['club_offers', 'passport', 'career', 'video_studio', 'virtual_trials', 'training', 'scholarships', 'messages', 'protect', 'admin'],
     },
     { type: 'group', id: 'network', pages: ['agents', 'coaches', 'clubs', 'photographers', 'community', 'sponsors'] },
     { type: 'group', id: 'football', pages: ['news', 'trial_days', 'womens_football'] },

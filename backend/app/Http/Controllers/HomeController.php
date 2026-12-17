@@ -44,9 +44,9 @@ class HomeController extends Controller
         switch ($mode) {
             case 'club':
                 $counters = [
-                    ['key' => 'home.counters.open_offers', 'value' => $club['open_offers'], 'page' => 'clubs'],
-                    ['key' => 'home.counters.applications_received', 'value' => $club['applications_received'], 'page' => 'clubs'],
-                    ['key' => 'home.counters.new_applications', 'value' => $club['new_applications'], 'page' => 'clubs'],
+                    ['key' => 'home.counters.open_offers', 'value' => $club['open_offers'], 'page' => 'club_offers'],
+                    ['key' => 'home.counters.applications_received', 'value' => $club['applications_received'], 'page' => 'club_offers'],
+                    ['key' => 'home.counters.new_applications', 'value' => $club['new_applications'], 'page' => 'club_offers'],
                     $unread,
                 ];
                 break;
@@ -143,13 +143,17 @@ class HomeController extends Controller
         }
         if ($club !== null) {
             if ($club['new_applications'] > 0) {
-                $steps[] = ['key' => 'home.steps.review_applications', 'params' => ['count' => $club['new_applications']], 'page' => 'clubs'];
+                $steps[] = ['key' => 'home.steps.review_applications', 'params' => ['count' => $club['new_applications']], 'page' => 'club_offers'];
             }
             if ($club['clubs_pending'] > 0) {
                 $steps[] = ['key' => 'home.steps.club_verification', 'page' => 'clubs'];
             }
 
-            // TODO(club dashboard): "post an offer" step once clubs can publish from the site.
+            // No offer on the board yet: post one (My posted offers opens its form with ?new=1).
+            if ($club['has_club'] && $club['open_offers'] === 0) {
+                $steps[] = ['key' => 'home.steps.post_offer', 'page' => 'club_offers', 'query' => ['new' => 1]];
+            }
+
             return $steps;
         }
 

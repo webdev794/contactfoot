@@ -43,6 +43,7 @@ Add bugs to **Open bugs**. When fixed, move them to **Fixed bugs** with the comm
 | Translations (fr/en) | Both languages on changed screens, web and app |
 | Shared package (`packages/shared`) | Both web and app build and type-check |
 | Messages / conversations | Home unread counter and step, bell (new-message notification, 30 s poll), guardian copy and under-18 rules, account export and erase ("Deleted user"), Message buttons on Opportunities (My applications) and Virtual trials, report queue, rate limits |
+| My posted offers (club offers, `closed` status, application decisions) | Opportunities board (only open offers, description/city on cards), Home club counters/offers/steps, apply flow and My applications tracker, bell to player + guardian, Messages from an application, Q11 hide/reopen after club verification changes, audit log |
 | Database migrations | `php artisan migrate:fresh` works; release tar still excludes `.sqlite` and `.env` |
 | Anything | Website build (`npm run build`), PHP tests (`php artisan test`), app type-check (`npx tsc --noEmit`) |
 
@@ -86,14 +87,17 @@ Add bugs to **Open bugs**. When fixed, move them to **Fixed bugs** with the comm
 - Actual: "Method Not Allowed" (405, `allow: HEAD`). Every other page (`/ContactFoot/messages`, `/ContactFoot/opportunities`) is fine; `php artisan route:clear` brings Home back; at the web root (`php -S`) Home works with the cache. Likely Laravel's compiled route matcher trims the trailing slash of `/ContactFoot/` before matching. Not live: `/_deploy` runs `optimize:clear`. Don't run `optimize` / `route:cache` on the test server until fixed. Not fixed by the tester (deploy/server setup).
 - Severity: info
 
+
+## Fixed bugs
+
 ### B55. Two Messages texts still say "first" after the B50 rule
 - Found: 2026-12-17 by Claude tester agent · Task: B50 re-test (6619527) · Where: web, all languages
 - Steps: 1. Any inbox: read the note under the conversation box. 2. test@ (adult, verified-club conversation) removes the date of birth from My passport, opens the FC Rivière-Nord conversation.
 - Expected: texts that match the owner's rule: under-18s talk only with verified clubs; the composer reason for a conversation that already exists does not say "write first".
 - Actual: 1. `messages.note`: "Protected inbox: under-18s only get first messages from verified clubs…" (now nobody else writes to them at all). 2. `messages.errors.date_of_birth_required`: "Add your date of birth in My passport to write first." shown in an existing conversation. Same in the 8 languages (`scripts/i18n/specs/46-messages.json`). Not fixed by the tester (`packages/shared`).
 - Severity: cosmetic
+- Fixed: 2026-12-17 by agent P (club post-offer commit): `messages.note` now "under-18s talk only with verified clubs and academies…", `messages.errors.date_of_birth_required` now "Add your date of birth in My passport to send messages." in the 8 languages. Re-test: pending (tester).
 
-## Fixed bugs
 
 ### B53. Demo seed leaves the bell of conversations the player answered unread
 - Found: 2026-12-17 by Claude tester agent · Task: B51 re-test (6619527) · Where: backend (`DemoSeeder::conversations`)

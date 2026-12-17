@@ -61,6 +61,10 @@ class AppServiceProvider extends ServiceProvider
             // (every ~30 s per open tab, plus when a tab comes back).
             'messages' => [30, 300],
             'messages-poll' => [20, 600],
+            // My posted offers: writing/publishing offers, and decisions on applications (a club may go
+            // through a long list quickly).
+            'club-offers' => [30, 300],
+            'club-applications' => [120, 1200],
         ];
 
         foreach ($limits as $name => [$perMinute, $perHour]) {

@@ -18,7 +18,7 @@ export function SiteHeader() {
     const t = useT();
     const page = usePage<SharedData>();
     const { auth } = page.props;
-    const menu = visibleMenu(auth.isAdmin);
+    const menu = visibleMenu(auth.isAdmin, auth.user?.role);
     const [openGroup, setOpenGroup] = useState<string | null>(null);
     const [mobileOpen, setMobileOpen] = useState(false);
 

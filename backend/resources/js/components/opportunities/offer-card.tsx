@@ -48,7 +48,8 @@ export function OfferCardItem({ offer: o, highlighted, readOnly, onSave, onApply
     const closes = o.deadline
         ? `${t('opportunities.closes')} ${new Date(`${o.deadline}T12:00:00`).toLocaleDateString(intl, { day: 'numeric', month: 'short' })}`
         : null;
-    const meta = [label.country(o.country), o.league || label.level(o.level), ages, o.requirement, closes].filter(Boolean) as string[];
+    const place = [o.city, label.country(o.country)].filter(Boolean).join(', ');
+    const meta = [place, o.league || label.level(o.level), ages, o.requirement, closes].filter(Boolean) as string[];
     const title = [o.position ? label.position(o.position) : label.offerType(o.type), o.club.name].filter(Boolean).join(' · ');
     const underAge = o.apply_block === 'guardian_required' || (o.role === 'player' && o.age_min !== null && o.age_min < 18);
 
@@ -68,6 +69,11 @@ export function OfferCardItem({ offer: o, highlighted, readOnly, onSave, onApply
                         <span key={i}>{m}</span>
                     ))}
                 </p>
+                {o.description && (
+                    <p className="mt-1.5 line-clamp-3 text-sm whitespace-pre-line" dir="auto" title={o.description}>
+                        {o.description}
+                    </p>
+                )}
                 <div className="mt-2 flex flex-wrap items-center gap-1.5">
                     {o.is_new && <span className={cn(tag, 'bg-sun text-[#2b2000]')}>{t('opportunities.tag.new')}</span>}
                     <span className={tag}>{label.offerType(o.type)}</span>

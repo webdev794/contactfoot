@@ -56,7 +56,7 @@ export const OFFER_TYPES = offerTypes as readonly OfferType[];
 export type OfferLevel = 'first_tier' | 'second_tier' | 'third_tier' | 'fourth_tier' | 'amateur' | 'academy';
 export const OFFER_LEVELS = offerLevels as readonly OfferLevel[];
 
-export type OfferStatus = 'draft' | 'published' | 'hidden' | 'removed';
+export type OfferStatus = 'draft' | 'published' | 'closed' | 'hidden' | 'removed';
 export const OFFER_STATUSES = offerStatuses as readonly OfferStatus[];
 
 export type ApplicationStatus = 'sent' | 'seen' | 'trial_offered' | 'contract' | 'declined';

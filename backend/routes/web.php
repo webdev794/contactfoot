@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\CareerController;
+use App\Http\Controllers\ClubOffersController;
 use App\Http\Controllers\ComingSoonController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\LocaleController;
@@ -101,6 +102,19 @@ Route::middleware('auth')->prefix('messages')->name('messages.')->group(function
     });
     Route::post('{conversation}/report', [MessagesController::class, 'report'])->middleware('throttle:reports')->name('report');
 });
+
+// My space › My posted offers (clubs and academies): post, edit, close/reopen offers, delete drafts and handle
+// applications. Publishing only through the Offer model methods. Guests see a sign-in prompt, other roles a message.
+Route::get('my-offers', [ClubOffersController::class, 'show'])->name('club_offers');
+Route::middleware(['auth', 'throttle:club-offers'])->prefix('my-offers')->name('club_offers.')->group(function () {
+    Route::post('/', [ClubOffersController::class, 'store'])->name('store');
+    Route::put('{offer}', [ClubOffersController::class, 'update'])->name('update');
+    Route::post('{offer}/publish', [ClubOffersController::class, 'publish'])->name('publish');
+    Route::post('{offer}/close', [ClubOffersController::class, 'close'])->name('close');
+    Route::delete('{offer}', [ClubOffersController::class, 'destroy'])->name('destroy');
+});
+Route::patch('my-offers/applications/{application}', [ClubOffersController::class, 'decide'])
+    ->middleware(['auth', 'throttle:club-applications'])->name('club_offers.decide');
 
 Route::post('locale', [LocaleController::class, 'update'])->name('locale.update');
 

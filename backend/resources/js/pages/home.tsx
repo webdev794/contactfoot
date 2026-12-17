@@ -186,19 +186,35 @@ export default function Home({ stats, profile, mode, counters, recommended, reco
             <div className="mt-[22px] grid items-start gap-[22px] min-[860px]:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
                 {/* Recommended offers (players, coaches, guests) · latest offers (admins, agents, scouts...) · a club's own offers */}
                 <section className={panel}>
-                    <h2 className="text-2xl">
-                        {mode === 'club' ? t('home.your_offers') : mode === 'candidate' ? t('home.recommended') : t('home.latest_offers')}
-                    </h2>
+                    <div className="flex flex-wrap items-center justify-between gap-x-3">
+                        <h2 className="text-2xl">
+                            {mode === 'club' ? t('home.your_offers') : mode === 'candidate' ? t('home.recommended') : t('home.latest_offers')}
+                        </h2>
+                        {mode === 'club' && (
+                            <Link
+                                href={pagePath('club_offers')}
+                                className="text-pitch-2 dark:text-sun inline-flex min-h-11 items-center text-sm font-semibold underline underline-offset-2"
+                            >
+                                {t('club_offers.manage')}
+                            </Link>
+                        )}
+                    </div>
                     {mode === 'club' ? (
                         clubOffers.length === 0 ? (
                             <div className="border-line text-mute mt-3 rounded-xl border border-dashed p-[30px] text-center">
-                                {t('home.your_offers_empty')}
+                                <p>{t('home.your_offers_empty')}</p>
+                                <Link href={`${pagePath('club_offers')}?new=1`} className={cn(btn, 'bg-pitch hover:bg-pitch-2 mt-3 text-white')}>
+                                    {t('club_offers.new')}
+                                </Link>
                             </div>
                         ) : (
                             <ul>
                                 {clubOffers.map((o) => (
                                     <li key={o.id} className="border-line border-t first:border-t-0">
-                                        <Link href={offerHref(o.id)} className="group flex items-center justify-between gap-3 py-2.5">
+                                        <Link
+                                            href={route('club_offers', { offer: o.id })}
+                                            className="group flex items-center justify-between gap-3 py-2.5"
+                                        >
                                             <span>
                                                 <b className="group-hover:text-pitch-2">
                                                     {o.position ? label.position(o.position) : label.offerType(o.type)}
