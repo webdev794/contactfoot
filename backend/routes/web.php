@@ -3,6 +3,7 @@
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\CareerController;
 use App\Http\Controllers\ClubOffersController;
+use App\Http\Controllers\AgentsController;
 use App\Http\Controllers\ComingSoonController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\LocaleController;
@@ -116,6 +117,11 @@ Route::middleware(['auth', 'throttle:club-offers'])->prefix('my-offers')->name('
 });
 Route::patch('my-offers/applications/{application}', [ClubOffersController::class, 'decide'])
     ->middleware(['auth', 'throttle:club-applications'])->name('club_offers.decide');
+
+// Network › Licensed agents: public directory (licences declared, not checked); agent accounts edit their profile.
+// "Contact" uses messages.contact (Messages safety rules); "Report" opens Protect's report form prefilled.
+Route::get('agents', [AgentsController::class, 'show'])->name('agents');
+Route::put('agents/profile', [AgentsController::class, 'update'])->middleware(['auth', 'throttle:agents'])->name('agents.profile');
 
 // My space › Contactfoot Protect: public page (safety rules, agent check, rule-based checker); reporting needs an account.
 Route::get('protect', [ProtectController::class, 'show'])->name('protect');

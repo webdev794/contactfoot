@@ -126,6 +126,12 @@ class User extends Authenticatable
         return $this->hasOne(CoachProfile::class);
     }
 
+    /** Network › Licensed agents directory profile (agent accounts). */
+    public function agentProfile(): HasOne
+    {
+        return $this->hasOne(AgentProfile::class);
+    }
+
     public function media(): HasMany
     {
         return $this->hasMany(Media::class);

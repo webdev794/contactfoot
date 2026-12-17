@@ -1,0 +1,675 @@
+{
+    "// note": "Network › Licensed agents (network_licensedagent.png, agents_contact.png): directory of agent accounts, Contact popup, the agent's own profile. Licences are declared, not checked: never say \"verified\". Manual texts: review by native speakers.",
+    "agents.hero.title": {
+        "manual": {
+            "fr": "Les agents de football sur Contactfoot",
+            "en": "Football agents on Contactfoot",
+            "es": "Agentes de fútbol en Contactfoot",
+            "pt": "Agentes de futebol no Contactfoot",
+            "de": "Fußballberater auf Contactfoot",
+            "ru": "Футбольные агенты на Contactfoot",
+            "zh": "Contactfoot 上的足球经纪人",
+            "ar": "وكلاء كرة القدم على Contactfoot"
+        }
+    },
+    "agents.hero.subtitle": {
+        "manual": {
+            "fr": "Trouvez un agent qui connaît votre pays et parle votre langue. Les licences sont déclarées par les agents : vérifiez-les dans l'annuaire de la FIFA.",
+            "en": "Find an agent who knows your country and speaks your language. Licences are declared by the agents: check them in FIFA's directory.",
+            "es": "Encuentra un agente que conozca tu país y hable tu idioma. Las licencias las declaran los agentes: compruébalas en el directorio de la FIFA.",
+            "pt": "Encontre um agente que conheça o seu país e fale a sua língua. As licenças são declaradas pelos agentes: verifique-as no diretório da FIFA.",
+            "de": "Finden Sie einen Berater, der Ihr Land kennt und Ihre Sprache spricht. Lizenzen werden von den Beratern angegeben: Prüfen Sie sie im FIFA-Verzeichnis.",
+            "ru": "Найдите агента, который знает вашу страну и говорит на вашем языке. Лицензии указывают сами агенты: проверяйте их в справочнике ФИФА.",
+            "zh": "找到了解您的国家、会说您的语言的经纪人。执照由经纪人自行填写：请在国际足联名录中核实。",
+            "ar": "ابحث عن وكيل يعرف بلدك ويتحدث لغتك. التراخيص يصرّح بها الوكلاء أنفسهم: تحقّق منها في دليل الفيفا."
+        }
+    },
+    "agents.unsure.title": "Unsure about an agent?",
+    "agents.unsure.text": "Check their name in FIFA's official directory or with the Contactfoot Protect tool.",
+    "agents.unsure.fifa": "FIFA directory",
+    "agents.unsure.check": "Check a licence",
+    "agents.filters.search": {
+        "manual": {
+            "fr": "Nom, pays, langue, spécialité…",
+            "en": "Name, country, language, speciality…",
+            "es": "Nombre, país, idioma, especialidad…",
+            "pt": "Nome, país, língua, especialidade…",
+            "de": "Name, Land, Sprache, Spezialgebiet…",
+            "ru": "Имя, страна, язык, специализация…",
+            "zh": "姓名、国家、语言、专长…",
+            "ar": "الاسم، البلد، اللغة، التخصص…"
+        }
+    },
+    "agents.filters.country": {
+        "manual": {
+            "fr": "Pays",
+            "en": "Country",
+            "es": "País",
+            "pt": "País",
+            "de": "Land",
+            "ru": "Страна",
+            "zh": "国家",
+            "ar": "البلد"
+        }
+    },
+    "agents.filters.language": {
+        "manual": {
+            "fr": "Langue",
+            "en": "Language",
+            "es": "Idioma",
+            "pt": "Língua",
+            "de": "Sprache",
+            "ru": "Язык",
+            "zh": "语言",
+            "ar": "اللغة"
+        }
+    },
+    "agents.filters.all_countries": {
+        "manual": {
+            "fr": "Tous les pays",
+            "en": "All countries",
+            "es": "Todos los países",
+            "pt": "Todos os países",
+            "de": "Alle Länder",
+            "ru": "Все страны",
+            "zh": "所有国家",
+            "ar": "كل البلدان"
+        }
+    },
+    "agents.filters.all_languages": {
+        "manual": {
+            "fr": "Toutes les langues",
+            "en": "All languages",
+            "es": "Todos los idiomas",
+            "pt": "Todas as línguas",
+            "de": "Alle Sprachen",
+            "ru": "Все языки",
+            "zh": "所有语言",
+            "ar": "كل اللغات"
+        }
+    },
+    "agents.filters.all_agents": {
+        "manual": {
+            "fr": "Tous les agents",
+            "en": "All agents",
+            "es": "Todos los agentes",
+            "pt": "Todos os agentes",
+            "de": "Alle Berater",
+            "ru": "Все агенты",
+            "zh": "所有经纪人",
+            "ar": "كل الوكلاء"
+        }
+    },
+    "agents.filters.minors_label": {
+        "manual": {
+            "fr": "Mineurs",
+            "en": "Minors",
+            "es": "Menores",
+            "pt": "Menores",
+            "de": "Minderjährige",
+            "ru": "Несовершеннолетние",
+            "zh": "未成年人",
+            "ar": "القاصرون"
+        }
+    },
+    "agents.filters.minors": {
+        "manual": {
+            "fr": "Déclarent pouvoir représenter des mineurs",
+            "en": "Say they may represent minors",
+            "es": "Declaran poder representar a menores",
+            "pt": "Declaram poder representar menores",
+            "de": "Geben an, Minderjährige vertreten zu dürfen",
+            "ru": "Указали, что могут представлять несовершеннолетних",
+            "zh": "自称可代理未成年人",
+            "ar": "يصرّحون بأنهم يمثّلون القاصرين"
+        }
+    },
+    "agents.card.declared": {
+        "manual": {
+            "fr": "Licence déclarée, non vérifiée",
+            "en": "Licence declared, not checked",
+            "es": "Licencia declarada, no verificada",
+            "pt": "Licença declarada, não verificada",
+            "de": "Lizenz angegeben, nicht geprüft",
+            "ru": "Лицензия указана, не проверена",
+            "zh": "执照为自行填写，未经核实",
+            "ar": "ترخيص مُصرَّح به، غير مُتحقَّق منه"
+        }
+    },
+    "agents.card.checked": {
+        "manual": {
+            "fr": "Licence vérifiée par Contactfoot",
+            "en": "Licence checked by Contactfoot",
+            "es": "Licencia comprobada por Contactfoot",
+            "pt": "Licença verificada pelo Contactfoot",
+            "de": "Lizenz von Contactfoot geprüft",
+            "ru": "Лицензия проверена Contactfoot",
+            "zh": "执照已由 Contactfoot 核实",
+            "ar": "ترخيص تحقّقت منه Contactfoot"
+        }
+    },
+    "agents.card.languages": {
+        "manual": {
+            "fr": "Langues :",
+            "en": "Languages:",
+            "es": "Idiomas:",
+            "pt": "Línguas:",
+            "de": "Sprachen:",
+            "ru": "Языки:",
+            "zh": "语言：",
+            "ar": "اللغات:"
+        }
+    },
+    "agents.card.licence": {
+        "manual": {
+            "fr": "Licence :",
+            "en": "Licence:",
+            "es": "Licencia:",
+            "pt": "Licença:",
+            "de": "Lizenz:",
+            "ru": "Лицензия:",
+            "zh": "执照：",
+            "ar": "الترخيص:"
+        }
+    },
+    "agents.card.minors": {
+        "manual": {
+            "fr": "Déclare pouvoir représenter des mineurs",
+            "en": "Says they may represent minors",
+            "es": "Declara poder representar a menores",
+            "pt": "Declara poder representar menores",
+            "de": "Gibt an, Minderjährige vertreten zu dürfen",
+            "ru": "Указывает, что может представлять несовершеннолетних",
+            "zh": "自称可代理未成年人",
+            "ar": "يصرّح بأنه يمثّل القاصرين"
+        }
+    },
+    "agents.card.contact": "Contact",
+    "agents.card.report": {
+        "manual": {
+            "fr": "Signaler",
+            "en": "Report",
+            "es": "Denunciar",
+            "pt": "Denunciar",
+            "de": "Melden",
+            "ru": "Пожаловаться",
+            "zh": "举报",
+            "ar": "إبلاغ"
+        }
+    },
+    "agents.card.you": {
+        "manual": {
+            "fr": "C'est votre profil.",
+            "en": "This is your profile.",
+            "es": "Este es tu perfil.",
+            "pt": "Este é o seu perfil.",
+            "de": "Das ist Ihr Profil.",
+            "ru": "Это ваш профиль.",
+            "zh": "这是您的资料。",
+            "ar": "هذا ملفك الشخصي."
+        }
+    },
+    "agents.empty.none": {
+        "manual": {
+            "fr": "Aucun agent n'a encore rempli son profil.",
+            "en": "No agent has filled in a profile yet.",
+            "es": "Ningún agente ha completado su perfil todavía.",
+            "pt": "Nenhum agente preencheu o perfil ainda.",
+            "de": "Noch hat kein Berater ein Profil ausgefüllt.",
+            "ru": "Пока ни один агент не заполнил профиль.",
+            "zh": "还没有经纪人填写资料。",
+            "ar": "لم يملأ أي وكيل ملفه بعد."
+        }
+    },
+    "agents.empty.filtered": "No agents found.",
+    "agents.contact.title": {
+        "manual": {
+            "fr": "Contacter {name}",
+            "en": "Contact {name}",
+            "es": "Contactar con {name}",
+            "pt": "Contactar {name}",
+            "de": "{name} kontaktieren",
+            "ru": "Написать: {name}",
+            "zh": "联系 {name}",
+            "ar": "مراسلة {name}"
+        }
+    },
+    "agents.contact.subject": "Subject",
+    "agents.contact.subjects.representation": "Representation request",
+    "agents.contact.subjects.offer_advice": "Advice on an offer I received",
+    "agents.contact.subjects.general": "General question",
+    "agents.contact.message": {
+        "manual": {
+            "fr": "Message",
+            "en": "Message",
+            "es": "Mensaje",
+            "pt": "Mensagem",
+            "de": "Nachricht",
+            "ru": "Сообщение",
+            "zh": "消息",
+            "ar": "الرسالة"
+        }
+    },
+    "agents.contact.placeholder": {
+        "manual": {
+            "fr": "Bonjour, je cherche un agent pour m'accompagner vers un essai en Europe.",
+            "en": "Hello, I'm looking for an agent to help me get a trial in Europe.",
+            "es": "Hola, busco un agente que me ayude a conseguir una prueba en Europa.",
+            "pt": "Olá, procuro um agente que me ajude a conseguir um teste na Europa.",
+            "de": "Hallo, ich suche einen Berater, der mir zu einem Probetraining in Europa verhilft.",
+            "ru": "Здравствуйте, я ищу агента, который поможет мне попасть на просмотр в Европе.",
+            "zh": "您好，我在寻找一位能帮我争取欧洲试训机会的经纪人。",
+            "ar": "مرحبًا، أبحث عن وكيل يساعدني في الحصول على اختبار في أوروبا."
+        }
+    },
+    "agents.contact.reminder": "Reminder: a licensed agent signs a written representation contract. Never pay anything before signing.",
+    "agents.contact.send": "Send",
+    "agents.contact.close": {
+        "manual": {
+            "fr": "Fermer",
+            "en": "Close",
+            "es": "Cerrar",
+            "pt": "Fechar",
+            "de": "Schließen",
+            "ru": "Закрыть",
+            "zh": "关闭",
+            "ar": "إغلاق"
+        }
+    },
+    "agents.contact.guest": {
+        "manual": {
+            "fr": "Connectez-vous pour contacter un agent. Vos messages restent sur Contactfoot.",
+            "en": "Sign in to contact an agent. Your messages stay on Contactfoot.",
+            "es": "Inicia sesión para contactar con un agente. Tus mensajes se quedan en Contactfoot.",
+            "pt": "Inicie sessão para contactar um agente. As suas mensagens ficam no Contactfoot.",
+            "de": "Melden Sie sich an, um einen Berater zu kontaktieren. Ihre Nachrichten bleiben auf Contactfoot.",
+            "ru": "Войдите, чтобы написать агенту. Ваши сообщения остаются на Contactfoot.",
+            "zh": "登录后即可联系经纪人。您的消息保留在 Contactfoot 上。",
+            "ar": "سجّل الدخول لمراسلة وكيل. تبقى رسائلك على Contactfoot."
+        }
+    },
+    "agents.mine.title": {
+        "manual": {
+            "fr": "Mon profil d'agent",
+            "en": "My agent profile",
+            "es": "Mi perfil de agente",
+            "pt": "O meu perfil de agente",
+            "de": "Mein Beraterprofil",
+            "ru": "Мой профиль агента",
+            "zh": "我的经纪人资料",
+            "ar": "ملفي كوكيل"
+        }
+    },
+    "agents.mine.empty": {
+        "manual": {
+            "fr": "Remplissez votre profil pour que les joueurs et les clubs vous trouvent dans l'annuaire.",
+            "en": "Fill in your profile so players and clubs can find you in the directory.",
+            "es": "Completa tu perfil para que los jugadores y los clubes te encuentren en el directorio.",
+            "pt": "Preencha o seu perfil para que os jogadores e os clubes o encontrem no diretório.",
+            "de": "Füllen Sie Ihr Profil aus, damit Spieler und Vereine Sie im Verzeichnis finden.",
+            "ru": "Заполните профиль, чтобы игроки и клубы нашли вас в справочнике.",
+            "zh": "填写资料，让球员和俱乐部在名录中找到您。",
+            "ar": "املأ ملفك ليجدك اللاعبون والأندية في الدليل."
+        }
+    },
+    "agents.mine.listed": {
+        "manual": {
+            "fr": "Votre profil apparaît dans l'annuaire.",
+            "en": "Your profile is shown in the directory.",
+            "es": "Tu perfil aparece en el directorio.",
+            "pt": "O seu perfil aparece no diretório.",
+            "de": "Ihr Profil wird im Verzeichnis angezeigt.",
+            "ru": "Ваш профиль показан в справочнике.",
+            "zh": "您的资料已显示在名录中。",
+            "ar": "ملفك ظاهر في الدليل."
+        }
+    },
+    "agents.mine.hidden": {
+        "manual": {
+            "fr": "Votre profil est masqué de l'annuaire.",
+            "en": "Your profile is hidden from the directory.",
+            "es": "Tu perfil está oculto en el directorio.",
+            "pt": "O seu perfil está oculto no diretório.",
+            "de": "Ihr Profil ist im Verzeichnis ausgeblendet.",
+            "ru": "Ваш профиль скрыт из справочника.",
+            "zh": "您的资料未在名录中显示。",
+            "ar": "ملفك مخفي من الدليل."
+        }
+    },
+    "agents.mine.fill": {
+        "manual": {
+            "fr": "Remplir mon profil",
+            "en": "Fill in my profile",
+            "es": "Completar mi perfil",
+            "pt": "Preencher o meu perfil",
+            "de": "Profil ausfüllen",
+            "ru": "Заполнить профиль",
+            "zh": "填写我的资料",
+            "ar": "املأ ملفي"
+        }
+    },
+    "agents.mine.edit": {
+        "manual": {
+            "fr": "Modifier mon profil",
+            "en": "Edit my profile",
+            "es": "Editar mi perfil",
+            "pt": "Editar o meu perfil",
+            "de": "Profil bearbeiten",
+            "ru": "Изменить профиль",
+            "zh": "编辑我的资料",
+            "ar": "تعديل ملفي"
+        }
+    },
+    "agents.mine.from_passport": {
+        "manual": {
+            "fr": "Remplir mon profil d'agent",
+            "en": "Fill in my agent profile",
+            "es": "Completar mi perfil de agente",
+            "pt": "Preencher o meu perfil de agente",
+            "de": "Mein Beraterprofil ausfüllen",
+            "ru": "Заполнить профиль агента",
+            "zh": "填写我的经纪人资料",
+            "ar": "املأ ملفي كوكيل"
+        }
+    },
+    "agents.edit.title": {
+        "manual": {
+            "fr": "Mon profil d'agent",
+            "en": "My agent profile",
+            "es": "Mi perfil de agente",
+            "pt": "O meu perfil de agente",
+            "de": "Mein Beraterprofil",
+            "ru": "Мой профиль агента",
+            "zh": "我的经纪人资料",
+            "ar": "ملفي كوكيل"
+        }
+    },
+    "agents.edit.licence_hint": {
+        "manual": {
+            "fr": "Contactfoot ne vérifie pas encore les licences : les joueurs voient la vôtre comme déclarée, non vérifiée.",
+            "en": "Contactfoot does not check licences yet: players see yours as declared, not checked.",
+            "es": "Contactfoot aún no verifica las licencias: los jugadores ven la tuya como declarada, no verificada.",
+            "pt": "O Contactfoot ainda não verifica as licenças: os jogadores veem a sua como declarada, não verificada.",
+            "de": "Contactfoot prüft Lizenzen noch nicht: Spieler sehen Ihre als angegeben, nicht geprüft.",
+            "ru": "Contactfoot пока не проверяет лицензии: игроки видят вашу как указанную, но не проверенную.",
+            "zh": "Contactfoot 目前尚不核实执照：球员会看到您的执照为“自行填写，未经核实”。",
+            "ar": "لا تتحقق Contactfoot من التراخيص بعد: يرى اللاعبون ترخيصك كمُصرَّح به وغير مُتحقَّق منه."
+        }
+    },
+    "agents.edit.country": {
+        "manual": {
+            "fr": "Pays où vous êtes basé",
+            "en": "Country where you are based",
+            "es": "País donde estás establecido",
+            "pt": "País onde está sediado",
+            "de": "Land, in dem Sie ansässig sind",
+            "ru": "Страна, где вы работаете",
+            "zh": "您所在的国家",
+            "ar": "البلد الذي تقيم فيه"
+        }
+    },
+    "agents.edit.choose": {
+        "manual": {
+            "fr": "Choisir…",
+            "en": "Choose…",
+            "es": "Elegir…",
+            "pt": "Escolher…",
+            "de": "Auswählen…",
+            "ru": "Выберите…",
+            "zh": "请选择…",
+            "ar": "اختر…"
+        }
+    },
+    "agents.edit.work_countries": {
+        "manual": {
+            "fr": "Autres pays où vous placez des joueurs (jusqu'à {count})",
+            "en": "Other countries where you place players (up to {count})",
+            "es": "Otros países donde colocas jugadores (hasta {count})",
+            "pt": "Outros países onde coloca jogadores (até {count})",
+            "de": "Weitere Länder, in die Sie Spieler vermitteln (bis zu {count})",
+            "ru": "Другие страны, куда вы устраиваете игроков (до {count})",
+            "zh": "您为球员安排去向的其他国家（最多 {count} 个）",
+            "ar": "بلدان أخرى توجّه إليها اللاعبين (حتى {count})"
+        }
+    },
+    "agents.edit.none": {
+        "manual": {
+            "fr": "Aucun",
+            "en": "None",
+            "es": "Ninguno",
+            "pt": "Nenhum",
+            "de": "Keines",
+            "ru": "Нет",
+            "zh": "无",
+            "ar": "لا شيء"
+        }
+    },
+    "agents.edit.languages": {
+        "manual": {
+            "fr": "Langues parlées",
+            "en": "Languages you speak",
+            "es": "Idiomas que hablas",
+            "pt": "Línguas que fala",
+            "de": "Sprachen, die Sie sprechen",
+            "ru": "Языки, на которых вы говорите",
+            "zh": "您会说的语言",
+            "ar": "اللغات التي تتحدثها"
+        }
+    },
+    "agents.edit.other_languages": {
+        "manual": {
+            "fr": "Autres langues",
+            "en": "Other languages",
+            "es": "Otros idiomas",
+            "pt": "Outras línguas",
+            "de": "Weitere Sprachen",
+            "ru": "Другие языки",
+            "zh": "其他语言",
+            "ar": "لغات أخرى"
+        }
+    },
+    "agents.edit.other_languages_hint": {
+        "manual": {
+            "fr": "Par exemple : wolof, twi",
+            "en": "For example: Wolof, Twi",
+            "es": "Por ejemplo: wólof, twi",
+            "pt": "Por exemplo: wolof, twi",
+            "de": "Zum Beispiel: Wolof, Twi",
+            "ru": "Например: волоф, тви",
+            "zh": "例如：沃洛夫语、契维语",
+            "ar": "مثلًا: الولوف، التوي"
+        }
+    },
+    "agents.edit.licence_number": {
+        "manual": {
+            "fr": "Numéro de licence",
+            "en": "Licence number",
+            "es": "Número de licencia",
+            "pt": "Número da licença",
+            "de": "Lizenznummer",
+            "ru": "Номер лицензии",
+            "zh": "执照编号",
+            "ar": "رقم الترخيص"
+        }
+    },
+    "agents.edit.licence_body": {
+        "manual": {
+            "fr": "Délivrée par",
+            "en": "Issued by",
+            "es": "Expedida por",
+            "pt": "Emitida por",
+            "de": "Ausgestellt von",
+            "ru": "Кем выдана",
+            "zh": "颁发机构",
+            "ar": "الجهة المانحة"
+        }
+    },
+    "agents.edit.licence_body_hint": {
+        "manual": {
+            "fr": "FIFA ou votre fédération",
+            "en": "FIFA or your federation",
+            "es": "FIFA o tu federación",
+            "pt": "FIFA ou a sua federação",
+            "de": "FIFA oder Ihr Verband",
+            "ru": "ФИФА или ваша федерация",
+            "zh": "国际足联或您所在的足协",
+            "ar": "الفيفا أو اتحادك"
+        }
+    },
+    "agents.edit.specialities": {
+        "manual": {
+            "fr": "Spécialités",
+            "en": "Specialities",
+            "es": "Especialidades",
+            "pt": "Especialidades",
+            "de": "Spezialgebiete",
+            "ru": "Специализация",
+            "zh": "专长",
+            "ar": "التخصصات"
+        }
+    },
+    "agents.edit.specialities_hint": {
+        "manual": {
+            "fr": "Par exemple : jeunes talents vers la Ligue 2 et la Belgique",
+            "en": "For example: young talent into Ligue 2 and Belgium",
+            "es": "Por ejemplo: jóvenes talentos hacia la Ligue 2 y Bélgica",
+            "pt": "Por exemplo: jovens talentos para a Ligue 2 e a Bélgica",
+            "de": "Zum Beispiel: junge Talente in die Ligue 2 und nach Belgien",
+            "ru": "Например: молодые таланты в Лигу 2 и Бельгию",
+            "zh": "例如：将年轻球员引荐至法乙和比利时",
+            "ar": "مثلًا: المواهب الشابة نحو الدرجة الثانية الفرنسية وبلجيكا"
+        }
+    },
+    "agents.edit.minors": {
+        "manual": {
+            "fr": "Je suis autorisé(e) à représenter des mineurs",
+            "en": "I am authorised to represent minors",
+            "es": "Estoy autorizado/a a representar a menores",
+            "pt": "Estou autorizado/a a representar menores",
+            "de": "Ich darf Minderjährige vertreten",
+            "ru": "Я имею право представлять несовершеннолетних",
+            "zh": "我有资格代理未成年人",
+            "ar": "أنا مخوَّل بتمثيل القاصرين"
+        }
+    },
+    "agents.edit.listed": {
+        "manual": {
+            "fr": "Afficher mon profil dans l'annuaire",
+            "en": "Show my profile in the directory",
+            "es": "Mostrar mi perfil en el directorio",
+            "pt": "Mostrar o meu perfil no diretório",
+            "de": "Mein Profil im Verzeichnis anzeigen",
+            "ru": "Показывать мой профиль в справочнике",
+            "zh": "在名录中显示我的资料",
+            "ar": "إظهار ملفي في الدليل"
+        }
+    },
+    "agents.errors.country": {
+        "manual": {
+            "fr": "Choisissez votre pays.",
+            "en": "Choose your country.",
+            "es": "Elige tu país.",
+            "pt": "Escolha o seu país.",
+            "de": "Wählen Sie Ihr Land.",
+            "ru": "Выберите страну.",
+            "zh": "请选择您的国家。",
+            "ar": "اختر بلدك."
+        }
+    },
+    "agents.errors.work_countries": {
+        "manual": {
+            "fr": "Choisissez des pays de la liste.",
+            "en": "Choose countries from the list.",
+            "es": "Elige países de la lista.",
+            "pt": "Escolha países da lista.",
+            "de": "Wählen Sie Länder aus der Liste.",
+            "ru": "Выберите страны из списка.",
+            "zh": "请从列表中选择国家。",
+            "ar": "اختر بلدانًا من القائمة."
+        }
+    },
+    "agents.errors.work_countries_max": {
+        "manual": {
+            "fr": "Trois autres pays au maximum.",
+            "en": "Three other countries at most.",
+            "es": "Tres países más como máximo.",
+            "pt": "No máximo três outros países.",
+            "de": "Höchstens drei weitere Länder.",
+            "ru": "Не больше трёх других стран.",
+            "zh": "其他国家最多三个。",
+            "ar": "ثلاثة بلدان أخرى كحد أقصى."
+        }
+    },
+    "agents.errors.languages": {
+        "manual": {
+            "fr": "Choisissez des langues de la liste.",
+            "en": "Choose languages from the list.",
+            "es": "Elige idiomas de la lista.",
+            "pt": "Escolha línguas da lista.",
+            "de": "Wählen Sie Sprachen aus der Liste.",
+            "ru": "Выберите языки из списка.",
+            "zh": "请从列表中选择语言。",
+            "ar": "اختر لغات من القائمة."
+        }
+    },
+    "agents.errors.other_languages": {
+        "manual": {
+            "fr": "Texte trop long.",
+            "en": "Text too long.",
+            "es": "Texto demasiado largo.",
+            "pt": "Texto demasiado longo.",
+            "de": "Text zu lang.",
+            "ru": "Слишком длинный текст.",
+            "zh": "文字过长。",
+            "ar": "النص طويل جدًا."
+        }
+    },
+    "agents.errors.licence_number": {
+        "manual": {
+            "fr": "Indiquez votre numéro de licence (40 caractères maximum).",
+            "en": "Enter your licence number (40 characters at most).",
+            "es": "Indica tu número de licencia (40 caracteres como máximo).",
+            "pt": "Indique o número da sua licença (40 caracteres no máximo).",
+            "de": "Geben Sie Ihre Lizenznummer ein (höchstens 40 Zeichen).",
+            "ru": "Укажите номер лицензии (не более 40 символов).",
+            "zh": "请填写您的执照编号（最多 40 个字符）。",
+            "ar": "أدخل رقم ترخيصك (40 حرفًا كحد أقصى)."
+        }
+    },
+    "agents.errors.licence_body": {
+        "manual": {
+            "fr": "Texte trop long.",
+            "en": "Text too long.",
+            "es": "Texto demasiado largo.",
+            "pt": "Texto demasiado longo.",
+            "de": "Text zu lang.",
+            "ru": "Слишком длинный текст.",
+            "zh": "文字过长。",
+            "ar": "النص طويل جدًا."
+        }
+    },
+    "agents.errors.specialities": {
+        "manual": {
+            "fr": "Texte trop long.",
+            "en": "Text too long.",
+            "es": "Texto demasiado largo.",
+            "pt": "Texto demasiado longo.",
+            "de": "Text zu lang.",
+            "ru": "Слишком длинный текст.",
+            "zh": "文字过长。",
+            "ar": "النص طويل جدًا."
+        }
+    },
+    "agents.errors.invalid": {
+        "manual": {
+            "fr": "Valeur non valide.",
+            "en": "Invalid value.",
+            "es": "Valor no válido.",
+            "pt": "Valor inválido.",
+            "de": "Ungültiger Wert.",
+            "ru": "Недопустимое значение.",
+            "zh": "无效的值。",
+            "ar": "قيمة غير صالحة."
+        }
+    }
+}

@@ -29,6 +29,8 @@ interface Props {
     reportTypes: string[];
     myReports: MyReport[];
     options: { maxSubject: number; maxDescription: number; agentQueryMin: number };
+    /** "Report" from Network › Licensed agents (protect?report=<name>): the agent's name fills the report form. */
+    prefill?: string | null;
 }
 
 const panel = 'rounded-[14px] border border-line bg-surface p-[18px]';
@@ -56,11 +58,19 @@ function readDraft(): Partial<ReportData> {
     }
 }
 
-export default function Protect({ stats, signedIn, reportTypes, myReports, options }: Props) {
+export default function Protect({ stats, signedIn, reportTypes, myReports, options, prefill: prefillName }: Props) {
     const t = useT();
     const { number } = useLocale();
     const reportRef = useRef<HTMLElement>(null);
-    const [prefill, setPrefill] = useState<{ subject: string; n: number } | null>(null);
+    const [prefill, setPrefill] = useState<{ subject: string; n: number } | null>(prefillName ? { subject: prefillName, n: 1 } : null);
+
+    // Opened from "Report" on Licensed agents: bring the prefilled report form into view once.
+    useEffect(() => {
+        if (prefillName) {
+            requestAnimationFrame(() => reportRef.current?.scrollIntoView({ block: 'start' }));
+        }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
 
     // "Report this agent" from the licence check: fills the report form and brings it into view.
     const reportAgent = (name: string) => {

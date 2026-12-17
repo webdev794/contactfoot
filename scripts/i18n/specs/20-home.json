@@ -72,7 +72,7 @@
     "services.training": { "service": "formation", "part": "subtitle" },
     "services.scholarships": { "service": "bourses", "part": "subtitle" },
     "services.messages": { "service": "messages", "part": "subtitle" },
-    "services.agents": { "service": "agents", "part": "subtitle" },
+    "services.agents": { "manual": { "fr": "Par pays et par langue", "en": "By country and language", "es": "Por país e idioma", "pt": "Por país e idioma", "de": "Nach Land und Sprache", "ru": "По странам и языкам", "zh": "按国家和语言查找", "ar": "حسب البلد واللغة" } },
     "services.coaches": { "service": "coachs", "part": "subtitle" },
     "services.clubs": { "service": "talents", "part": "subtitle" },
     "services.photographers": { "service": "videastes", "part": "subtitle" },

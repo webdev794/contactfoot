@@ -69,6 +69,8 @@ class AppServiceProvider extends ServiceProvider
             // (guests too, by IP).
             'protect-report' => [5, 20],
             'protect-lookup' => [30, 300],
+            // Network › Licensed agents: an agent saving their directory profile.
+            'agents' => [30, 300],
         ];
 
         foreach ($limits as $name => [$perMinute, $perHour]) {

@@ -85,9 +85,16 @@ function NoPassport({ mode, role }: { mode: Mode; role: string | null }) {
             ) : (
                 <>
                     <p className="text-mute mx-auto mt-2 max-w-[52ch]">{t('passport.other_role', { role: role ? t(`roles.${role}`) : '' })}</p>
-                    <Link href={pagePath('home')} className={cn(btnPitch, 'mt-4')}>
-                        {t('coming_soon.back')}
-                    </Link>
+                    {role === 'agent' ? (
+                        // Agents fill in their directory profile on Network › Licensed agents.
+                        <Link href={`${pagePath('agents')}?edit=1`} className={cn(btnPitch, 'mt-4')}>
+                            {t('agents.mine.from_passport')}
+                        </Link>
+                    ) : (
+                        <Link href={pagePath('home')} className={cn(btnPitch, 'mt-4')}>
+                            {t('coming_soon.back')}
+                        </Link>
+                    )}
                 </>
             )}
         </section>

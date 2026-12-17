@@ -18,6 +18,7 @@ class AccountController extends Controller
     private const RELATIONS = [
         'playerProfile' => ['careerEntries'],
         'coachProfile' => [],
+        'agentProfile' => [],
         'media' => [],
         'applications' => [],
         'virtualTrialSubmissions' => ['videos'],

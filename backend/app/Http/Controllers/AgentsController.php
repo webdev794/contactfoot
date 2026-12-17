@@ -1,0 +1,158 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\AgentProfile;
+use App\Models\Conversation;
+use App\Models\Message;
+use App\Models\User;
+use App\Services\Codes;
+use App\Services\OfferBoard;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Inertia\Inertia;
+use Inertia\Response;
+
+/**
+ * Network › Licensed agents (network_licensedagent.png, Contact popup agents_contact.png): public directory of
+ * agent accounts that filled in their directory profile. Licences are declared by the agents and not checked by
+ * Contactfoot yet: the page says "licence declared, not checked" and links to FIFA's directory (same wording as
+ * Contactfoot Protect); "checked" only when an admin set licence_checked_at. "Contact" opens a conversation through
+ * messages.contact (safety rules in App\Models\Conversation: under-18s and players without a date of birth can't
+ * write to agents). Agent accounts edit their own profile here. Errors are translation keys (agents.errors.*).
+ */
+class AgentsController extends Controller
+{
+    /** Most profiles sent to the page (filtered in the browser). */
+    public const MAX_AGENTS = 300;
+
+    public const MAX_OTHER_LANGUAGES = 100;
+
+    public const MAX_LICENCE_NUMBER = 40;
+
+    public const MAX_LICENCE_BODY = 80;
+
+    public const MAX_SPECIALITIES = 160;
+
+    public function show(Request $request): Response
+    {
+        /** @var User|null $user */
+        $user = $request->user();
+
+        $agents = AgentProfile::inDirectory()->with('user:id,name')
+            ->get()
+            ->sortBy([
+                fn (AgentProfile $a, AgentProfile $b) => ($b->licence_checked_at !== null) <=> ($a->licence_checked_at !== null),
+                fn (AgentProfile $a, AgentProfile $b) => strcasecmp((string) $a->user?->name, (string) $b->user?->name),
+            ])
+            ->take(self::MAX_AGENTS)
+            ->map(fn (AgentProfile $a) => [
+                'id' => $a->user_id,
+                'name' => $a->user?->name,
+                ...$this->profileData($a),
+            ])->values();
+
+        $own = $user?->isAgent() ? $user->agentProfile()->first() : null;
+
+        return Inertia::render('agents/index', [
+            'stats' => OfferBoard::heroStats(),
+            'agents' => $agents,
+            'viewer' => [
+                'id' => $user?->id,
+                'isAgent' => (bool) $user?->isAgent(),
+                // Why this account can't contact an agent at all (shown in the Contact popup); the server checks again.
+                'contactBlock' => match (true) {
+                    $user === null => null,
+                    $user->isSuspended() => 'suspended',
+                    Conversation::isProtected($user) => 'clubs_only',
+                    default => null,
+                },
+            ],
+            'myProfile' => $own ? $this->profileData($own) + ['listed' => $own->listed] : null,
+            'options' => [
+                'countries' => array_map(fn ($c) => ['code' => $c['code'], 'continent' => $c['continent']], Codes::entries('countries')),
+                'continents' => Codes::list('continents'),
+                'languages' => Codes::list('languages'),
+                'maxWorkCountries' => AgentProfile::MAX_WORK_COUNTRIES,
+                'maxOtherLanguages' => self::MAX_OTHER_LANGUAGES,
+                'maxLicenceNumber' => self::MAX_LICENCE_NUMBER,
+                'maxLicenceBody' => self::MAX_LICENCE_BODY,
+                'maxSpecialities' => self::MAX_SPECIALITIES,
+                'maxMessage' => Message::MAX_LENGTH,
+            ],
+            'openEdit' => $request->boolean('edit'),
+        ]);
+    }
+
+    /** An agent account saves its own directory profile (created on first save). */
+    public function update(Request $request): RedirectResponse
+    {
+        /** @var User $user */
+        $user = $request->user();
+        abort_unless($user->isAgent(), 403);
+        abort_if($user->isSuspended(), 403);
+
+        $data = $request->validate([
+            'country' => ['required', 'string', Codes::rule('countries')],
+            'work_countries' => ['nullable', 'array', 'max:'.AgentProfile::MAX_WORK_COUNTRIES],
+            'work_countries.*' => ['string', Codes::rule('countries')],
+            'languages' => ['nullable', 'array'],
+            'languages.*' => ['string', Codes::rule('languages')],
+            'other_languages' => ['nullable', 'string', 'max:'.self::MAX_OTHER_LANGUAGES],
+            'licence_number' => ['required', 'string', 'max:'.self::MAX_LICENCE_NUMBER],
+            'licence_body' => ['nullable', 'string', 'max:'.self::MAX_LICENCE_BODY],
+            'specialities' => ['nullable', 'string', 'max:'.self::MAX_SPECIALITIES],
+            'represents_minors' => ['sometimes', 'boolean'],
+            'listed' => ['sometimes', 'boolean'],
+        ], [
+            'country.*' => 'agents.errors.country',
+            'work_countries.max' => 'agents.errors.work_countries_max',
+            'work_countries.*' => 'agents.errors.work_countries',
+            'languages.*' => 'agents.errors.languages',
+            'other_languages.*' => 'agents.errors.other_languages',
+            'licence_number.*' => 'agents.errors.licence_number',
+            'licence_body.*' => 'agents.errors.licence_body',
+            'specialities.*' => 'agents.errors.specialities',
+            'represents_minors.*' => 'agents.errors.invalid',
+            'listed.*' => 'agents.errors.invalid',
+        ]);
+
+        $text = fn (?string $v) => ($v = trim(preg_replace('/\s+/u', ' ', (string) $v))) === '' ? null : $v;
+        $licence = $text($data['licence_number']);
+        if ($licence === null) {
+            return back()->withErrors(['licence_number' => 'agents.errors.licence_number']);
+        }
+        // Work countries: other than the base country, without repeats.
+        $work = array_values(array_unique(array_diff($data['work_countries'] ?? [], [$data['country']])));
+
+        AgentProfile::updateOrCreate(['user_id' => $user->id], [
+            'country' => $data['country'],
+            'work_countries' => $work ?: null,
+            'languages' => array_values(array_unique($data['languages'] ?? [])) ?: null,
+            'other_languages' => $text($data['other_languages'] ?? null),
+            'licence_number' => $licence,
+            'licence_body' => $text($data['licence_body'] ?? null),
+            'specialities' => $text($data['specialities'] ?? null),
+            'represents_minors' => (bool) ($data['represents_minors'] ?? false),
+            'listed' => (bool) ($data['listed'] ?? true),
+        ]);
+
+        return to_route('agents');
+    }
+
+    /** @return array<string, mixed> what the directory shows of a profile (all declared by the agent) */
+    private function profileData(AgentProfile $a): array
+    {
+        return [
+            'country' => $a->country,
+            'work_countries' => $a->work_countries ?? [],
+            'languages' => $a->languages ?? [],
+            'other_languages' => $a->other_languages,
+            'licence_number' => $a->licence_number,
+            'licence_body' => $a->licence_body,
+            'specialities' => $a->specialities,
+            'represents_minors' => $a->represents_minors,
+            'licence_checked' => $a->licence_checked_at !== null,
+        ];
+    }
+}

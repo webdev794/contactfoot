@@ -60,7 +60,7 @@ export const PAGES: readonly Page[] = [
     { id: 'club_offers', path: '/my-offers', built: true, clubOnly: true },
     { id: 'protect', path: '/protect', built: true },
     { id: 'admin', path: '/admin', built: false, adminOnly: true },
-    { id: 'agents', path: '/agents', built: false },
+    { id: 'agents', path: '/agents', built: true },
     { id: 'coaches', path: '/coaches', built: false },
     { id: 'clubs', path: '/clubs', built: false },
     { id: 'photographers', path: '/photographers', built: false },

@@ -56,6 +56,26 @@ test('contact details and links are found, dates and seasons are not phone numbe
     assert.equal(hasOutsideContact('We scored 3 goals'), false);
 });
 
+test('amounts written in thousands are not phone numbers (B62), phone numbers still are', () => {
+    // Amounts: currency after or before, or a round number.
+    assert.equal(hasOutsideContact('Salary 12 000 000 FCFA per year'), false);
+    assert.equal(hasOutsideContact('Amount: 12 345 678 francs'), false);
+    assert.equal(hasOutsideContact('Salaire 12\u00a0500\u00a0000 F CFA'), false);
+    assert.equal(hasOutsideContact('Budget € 1.500.000,00 for the season'), false);
+    assert.equal(hasOutsideContact('Bonus of $ 25 000 000'), false);
+    assert.equal(hasOutsideContact('Salary 15 000 000 per year'), false);
+    assert.equal(hasOutsideContact('12 345 678 XOF'), false);
+    assert.equal(checkMessage('Salary 12 000 000 FCFA per year').outsideContact, false);
+    // Phone numbers: pairs, "+", leading 0, grouped in threes without currency, or next to a currency-like word.
+    assert.equal(hasOutsideContact('Call me on +225 07 12 34 56 78'), true);
+    assert.equal(hasOutsideContact('Call 07 12 34 56 78 for the 12 000 000 F offer'), true);
+    assert.equal(hasOutsideContact('My number: 612 345 678'), true);
+    assert.equal(hasOutsideContact('WhatsApp +234 803 123 4567'), true);
+    assert.equal(hasOutsideContact('+33 612 345 000'), true);
+    assert.equal(hasOutsideContact('Call 0803 123 4567 for 1 000 000 F'), true);
+    assert.equal(hasOutsideContact('Fax 612 345 678 France'), true);
+});
+
 test('checkMessage adds contact details and ignores "Contactfoot passport"', () => {
     const r = checkMessage('Please update your Contactfoot passport, then call +225 07 12 34 56 78');
     assert.deepEqual(r.flags, []);

@@ -41,8 +41,12 @@ class ProtectController extends Controller
         /** @var User|null $user */
         $user = $request->user();
 
+        // "Report" on Network › Licensed agents: protect?report=<name> fills the report form.
+        $prefill = mb_substr(trim((string) $request->query('report', '')), 0, self::MAX_SUBJECT);
+
         return Inertia::render('protect/index', [
             'stats' => OfferBoard::heroStats(),
+            'prefill' => $prefill === '' ? null : $prefill,
             'signedIn' => $user !== null,
             'reportTypes' => self::REPORT_TYPES,
             'myReports' => $user ? $this->myReports($user) : [],

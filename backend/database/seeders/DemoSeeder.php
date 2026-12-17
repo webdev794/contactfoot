@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\AgentProfile;
 use App\Models\Application;
 use App\Models\CareerEntry;
 use App\Models\Club;
@@ -232,7 +233,18 @@ class DemoSeeder extends Seeder
         $academy = $this->user('academy@example.com', 'Académie Horizon staff', 'academy', 'pt');
         Club::where('name', 'Académie Horizon')->first()?->members()->syncWithoutDetaching([$academy->id => ['member_role' => 'owner']]);
 
-        $this->user('agent@example.com', 'Karim Benali', 'agent');
+        $agent = $this->user('agent@example.com', 'Karim Benali', 'agent');
+        // Network › Licensed agents: Karim's directory profile (declared, licence not checked). Created once, so the
+        // agent's own later edits are kept.
+        AgentProfile::firstOrCreate(['user_id' => $agent->id], [
+            'country' => 'MA',
+            'work_countries' => ['ES'],
+            'languages' => ['ar', 'fr', 'es'],
+            'licence_number' => 'DEMO-0001', // demo account: not a real licence number
+            'licence_body' => 'FIFA',
+            'specialities' => 'LaLiga, Segunda and Gulf clubs',
+            'represents_minors' => true,
+        ]);
         $this->user('scout@example.com', 'Lena Hoffmann', 'scout', 'de');
         $this->user('photographer@example.com', 'Kwame Asante', 'photographer', 'en');
         $this->user('sponsor@example.com', 'Sahel Telecom', 'sponsor');

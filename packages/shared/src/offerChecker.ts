@@ -115,10 +115,29 @@ const PHONE = /\+?\d[\d\s().-]{6,}\d/gu;
 const DATES =
     /(^|[^\d.+-])(?:\d{4}[-./]\d{1,2}[-./]\d{1,2}|\d{1,2}[-./]\d{1,2}[-./]\d{4}|(?:19|20)\d{2}\s?[-/–]\s?(?:(?:19|20)\d{2}|\d{2}))(?![\d.-]?\d)/gu;
 
+// Amounts are not phone numbers either (B62): "12 000 000 FCFA", "€ 1.500.000", "Salary 15 000 000 per year".
+// A run of digits is an amount when it is written in thousands (first group 1-3 digits not starting with 0, then
+// groups of exactly three, optional cents) and either has a currency next to it or ends in "000". Phone numbers
+// written in pairs (07 12 34 56 78), with "+" or with a leading 0 stay phone numbers.
+const THOUSANDS = /^[1-9]\d{0,2}(?:[\s.]\d{3})+(?:[.,]\d{1,2})?$/u;
+const CURRENCY = String.raw`(?:f\s?cfa|cfa|xof|xaf|francs?|fr|f|eur|euros?|€|usd|us\$|\$|dollars?|gbp|£|pounds?|livres?|mad|dirhams?|dh|ngn|naira|₦|ghs|cedis?|₵|kes|zar|rands?)`;
+const CURRENCY_AFTER = new RegExp(String.raw`^\s?${CURRENCY}(?![\p{L}\p{N}])`, 'iu');
+const CURRENCY_BEFORE = new RegExp(String.raw`(?:^|[^\p{L}\p{N}])${CURRENCY}\s?$`, 'iu');
+
+function isAmount(run: string, before: string, after: string): boolean {
+    if (!THOUSANDS.test(run) || /\+\s?$/u.test(before)) return false;
+    return CURRENCY_AFTER.test(after) || CURRENCY_BEFORE.test(before) || /\d[\s.]000$/u.test(run);
+}
+
 /** The text gives a phone number, an email address or a link (a way to leave Contactfoot). */
 export function hasOutsideContact(text: string): boolean {
     if (LINK_OR_EMAIL.test(text)) return true;
-    return [...text.replace(DATES, '$1 ').matchAll(PHONE)].some((m) => m[0].replace(/\D/g, '').length >= 8);
+    const clean = text.replace(DATES, '$1 ');
+    return [...clean.matchAll(PHONE)].some((m) => {
+        const start = m.index ?? 0;
+        const end = start + m[0].length;
+        return m[0].replace(/\D/g, '').length >= 8 && !isAmount(m[0], clean.slice(Math.max(0, start - 12), start), clean.slice(end, end + 12));
+    });
 }
 
 export interface MessageCheckResult extends OfferCheckResult {

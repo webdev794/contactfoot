@@ -45,6 +45,7 @@ Add bugs to **Open bugs**. When fixed, move them to **Fixed bugs** with the comm
 | Messages / conversations | Home unread counter and step, bell (new-message notification, 30 s poll), guardian copy and under-18 rules, account export and erase ("Deleted user"), Message buttons on Opportunities (My applications) and Virtual trials, report queue, rate limits |
 | My posted offers (club offers, `closed` status, application decisions) | Opportunities board (only open offers, description/city on cards), Home club counters/offers/steps, apply flow and My applications tracker, bell to player + guardian, Messages from an application, Q11 hide/reopen after club verification changes, audit log |
 | Contactfoot Protect / reports (`subject`, no target) | Report from Opportunities and Messages still stored with their target, admin Home open-reports counter and step, My reports (own only, statuses), agent name lookup (no suspended accounts, never "verified"), Messages warnings and Opportunities checker (shared `checkMessage`), account export (`reportsMade`) and erase, rate limits |
+| Licensed agents (`agent_profiles`, /agents) | Directory only shows listed profiles of non-suspended agent accounts, never "verified"; Contact → Messages rules (minors / no date of birth `clubs_only`, guests sign in, conversation reused), Protect report prefill (`?report=`), My passport link for agents, account export (`agentProfile`) and erase, demo seed (`db:seed` twice keeps one profile), Home "All services" card text, rate limit `agents` |
 | Database migrations | `php artisan migrate:fresh` works; release tar still excludes `.sqlite` and `.env` |
 | Anything | Website build (`npm run build`), PHP tests (`php artisan test`), app type-check (`npx tsc --noEmit`) |
 
@@ -88,6 +89,8 @@ Add bugs to **Open bugs**. When fixed, move them to **Fixed bugs** with the comm
 - Actual: "Method Not Allowed" (405, `allow: HEAD`). Every other page (`/ContactFoot/messages`, `/ContactFoot/opportunities`) is fine; `php artisan route:clear` brings Home back; at the web root (`php -S`) Home works with the cache. Likely Laravel's compiled route matcher trims the trailing slash of `/ContactFoot/` before matching. Not live: `/_deploy` runs `optimize:clear`. Don't run `optimize` / `route:cache` on the test server until fixed. Not fixed by the tester (deploy/server setup).
 - Severity: info
 
+## Fixed bugs
+
 ### B62. A large amount written with spaces gets the "Contact details or a link" warning
 - Found: 2026-12-17 by Claude tester agent · Task: My space › Contactfoot Protect (31bf824) · Where: web (Protect checker, Messages warnings)
 - Steps: 1. Paste "Salary 12 000 000 FCFA per year" (or "Amount: 12 345 678 francs") into Protect's "Check a message or an offer", or receive it in Messages.
@@ -95,8 +98,8 @@ Add bugs to **Open bugs**. When fixed, move them to **Fixed bugs** with the comm
 - Actual: "Contact details or a link: keep talking on Contactfoot…" — the phone rule counts any 8+ digits joined by spaces. Amounts up to 7 digits ("1 000 000 F", B48) and amounts with commas ("1,500,000 CFA") are fine; dates and seasons are fine. Same rule as before the move to `packages/shared` (not a regression), but CFA salaries of 10 million and more are plausible in club messages.
 - Severity: minor
 - Fix idea: in `hasOutsideContact`, skip a number followed by a currency word (F, FCFA, CFA, francs, €, euros, $…) or written in groups of exactly three digits after the first group (12 000 000). Not fixed by the tester (`packages/shared`).
+- Fixed: 2026-12-17 by agent S (with Network › Licensed agents): `hasOutsideContact` skips a number written in thousands (first group 1–3 digits not starting with 0, then groups of three, optional cents) when a currency is next to it (F, FCFA, CFA, XOF, francs, €, $, USD, MAD, naira, cedis…) or it ends in "000"; numbers with "+", a leading 0, pairs (07 12 34 56 78) or groups of three without currency (612 345 678) stay phone numbers. Node tests in `offerChecker.test.ts`. Re-test pending (tester).
 
-## Fixed bugs
 
 ### B61. After "Report this agent", sending the report refilled the form and hid "Report sent"
 - Found: 2026-12-17 by Claude tester agent · Task: My space › Contactfoot Protect (31bf824) · Where: web
