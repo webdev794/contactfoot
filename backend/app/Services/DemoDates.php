@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Exceptions\OfferNotPublishable;
+use App\Exceptions\TrialActionRefused;
 use App\Models\Club;
 use App\Models\Offer;
 use App\Models\Scholarship;
@@ -24,7 +25,7 @@ use RuntimeException;
  * Demo rows only, found by what the seeder creates:
  * - offers: a demo club (name + country below, and every member is a demo account) with created_by null
  *   (the seeder's offers), same role/type/position; the Étoile de Kribi draft by newclub@example.com;
- * - virtual trials: a demo club with the demo title, created by nobody or a demo account;
+ * - virtual trials: the first trial with the demo title in a demo club, created by nobody or a demo account;
  * - scholarships: is_demo, no club; demo accounts' tracker rows that still carry the copied deadline.
  * Offers posted through the site, even by club@example.com, are never touched.
  *
@@ -118,8 +119,11 @@ class DemoDates
 
         $trials = ['moved' => 0, 'unchanged' => 0, 'kept' => 0];
         foreach (self::TRIALS as $name => [$country, $title, $days]) {
-            $trialRows = VirtualTrial::whereIn('club_id', self::demoClubIds($name, $country))->where('title', $title)
-                ->where(fn ($q) => $q->whereNull('created_by')->orWhereIn('created_by', self::demoUserIds()))->get();
+            // Only the seeded trial: the first one with the demo title in each demo club. A trial the club posts later
+            // through the site, even by club@example.com with the same title, keeps its own deadline (B59).
+            $trialRows = collect(self::demoClubIds($name, $country))->map(fn (int $clubId) => VirtualTrial::where('club_id', $clubId)
+                ->where('title', $title)->orderBy('id')->first())
+                ->filter(fn (?VirtualTrial $t) => $t !== null && ($t->created_by === null || in_array((int) $t->created_by, self::demoUserIds(), true)));
             foreach ($trialRows as $trial) {
                 $target = self::deadline($days);
                 if ($trial->deadline !== null && $trial->deadline->gte($target)) {
@@ -131,7 +135,7 @@ class DemoDates
                     $trial->deadline = $target;
                     $trial->save(); // a published trial re-checks the publishing rules
                     $trials['moved']++;
-                } catch (OfferNotPublishable|ValidationException $e) {
+                } catch (TrialActionRefused|ValidationException $e) { // e.g. club no longer verified (B58)
                     $trials['kept']++;
                     $notes[] = "Virtual trial #{$trial->id} ($name) kept: ".self::reason($e);
                 }
@@ -248,6 +252,6 @@ class DemoDates
 
     private static function reason(\Throwable $e): string
     {
-        return $e instanceof OfferNotPublishable ? $e->reason : $e->getMessage();
+        return $e instanceof OfferNotPublishable || $e instanceof TrialActionRefused ? $e->reason : $e->getMessage();
     }
 }

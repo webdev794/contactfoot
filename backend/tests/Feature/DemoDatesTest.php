@@ -164,3 +164,36 @@ it('refuses to run on the live site and changes nothing', function () {
 
     expect(ddSnapshot())->toBe($before)->and(Offer::open()->count())->toBe(0);
 });
+
+it('keeps a demo trial whose club lost its verification, and finishes the run (B58)', function () {
+    $this->seed(DemoSeeder::class);
+    $admin = User::firstWhere('email', 'admin@example.com');
+    $lakeshore = Club::firstWhere('name', 'Lakeshore United');
+    $lakeshore->unverify($admin, 'test'); // hides its offers; its virtual trial stays "published" (hidden by the club check)
+    $trial = VirtualTrial::where('club_id', $lakeshore->id)->sole();
+    $before = $trial->deadline->toDateString();
+
+    $this->travel(400)->days();
+    expect(Artisan::call('demo:refresh-dates'))->toBe(0);
+    $output = Artisan::output();
+
+    expect($output)->toContain('Demo virtual trials: 2 moved, 0 already fine, 1 left as they are')
+        ->and($output)->toContain("Virtual trial #{$trial->id} (Lakeshore United) kept: club_not_verified")
+        ->and($output)->toContain('Demo scholarships: 3 moved')
+        ->and($trial->fresh()->deadline->toDateString())->toBe($before);
+});
+
+it('leaves a trial the club posts later with the demo title alone (B59)', function () {
+    $this->seed(DemoSeeder::class);
+    $riviere = Club::firstWhere('name', 'FC Rivière-Nord');
+    $posted = VirtualTrial::create(['club_id' => $riviere->id, 'created_by' => User::firstWhere('email', 'club@example.com')->id,
+        'title' => 'Strikers aged 18 to 23', 'country' => 'BE', 'age_min' => 18, 'age_max' => 23, 'drills' => ['sprint', 'shots'],
+        'deadline' => today()->addDays(10), 'free_trial_declared' => true]);
+
+    $this->travel(400)->days();
+    expect(Artisan::call('demo:refresh-dates'))->toBe(0)
+        ->and(Artisan::output())->toContain('Demo virtual trials: 3 moved');
+
+    expect($posted->fresh()->deadline->toDateString())->toBe(today()->subDays(390)->toDateString())
+        ->and(VirtualTrial::where('club_id', $riviere->id)->orderBy('id')->first()->isOpen())->toBeTrue();
+});
