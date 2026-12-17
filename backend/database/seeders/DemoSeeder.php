@@ -16,6 +16,8 @@ use App\Models\ConversationParticipant;
 use App\Models\Guardian;
 use App\Models\Media;
 use App\Models\Offer;
+use App\Models\PhotoBooking;
+use App\Models\PhotographerProfile;
 use App\Models\PlayerProfile;
 use App\Models\Report;
 use App\Models\Scholarship;
@@ -46,6 +48,9 @@ class DemoSeeder extends Seeder
     /** Audit-log action written when talentSearch() fills Network › For clubs for FC Rivière-Nord: its "done once" marker. */
     public const TALENT_SEEDED_ACTION = 'demo.talent_search';
 
+    /** Audit-log action written when photographerDirectory() fills Network › Photographers: its "done once" marker. */
+    public const PHOTOGRAPHERS_SEEDED_ACTION = 'demo.photographers';
+
     private string $password;
 
     public function run(): void
@@ -59,6 +64,7 @@ class DemoSeeder extends Seeder
             $this->conversations();     // idempotent: adds the demo conversations once
             $this->coachDirectory();    // idempotent: lists coach@example.com on Network › Coaches once
             $this->talentSearch();      // idempotent: Network › For clubs demo players and club@'s tools, once
+            $this->photographerDirectory(); // idempotent: Network › Photographers demo profiles, once
             $this->command?->warn('Demo data already present; run "php artisan migrate:fresh --seed" to rebuild it.');
 
             return;
@@ -236,6 +242,7 @@ class DemoSeeder extends Seeder
         $this->scholarships();
         $this->conversations();
         $this->talentSearch();
+        $this->photographerDirectory();
 
         $this->notification($yaya, 'new_match', ['percent' => 88, 'club' => 'Kristall FK', 'country' => 'LV'], now()->subMinutes(10));
         $this->notification($yaya, 'video_viewed', ['club' => 'SK Nordvik'], now()->subHours(3));
@@ -354,6 +361,53 @@ class DemoSeeder extends Seeder
         }
 
         AuditLog::record(null, self::TALENT_SEEDED_ACTION, $club);
+    }
+
+    /**
+     * Network › Photographers (network_photographers.png): the prototype's six studios, all declared (not checked), with
+     * their starting rates; photographer@example.com is Studio Lagune Sport (his demo conversation with Yaya becomes a
+     * booking request). Done once: the audit-log row (actor "system", action PHOTOGRAPHERS_SEEDED_ACTION) is the marker
+     * (as B71), so a later db:seed never undoes what the photographers changed since (hidden, edited, erased).
+     * A photographer who already filled in a profile keeps it.
+     */
+    private function photographerDirectory(): void
+    {
+        $main = User::where('email', 'photographer@example.com')->first();
+        if ($main === null || AuditLog::where('action', self::PHOTOGRAPHERS_SEEDED_ACTION)->exists()) {
+            return;
+        }
+        $studios = [
+            ['photographer@example.com', 'Kwame Asante', 'en', 'Studio Lagune Sport', 'Abidjan', 'CI', ['full_match', 'highlights', 'photo_shoot'], 25000, 'XOF', 48],
+            ['moussa.films@example.com', 'Moussa Ndiaye', 'fr', 'Moussa Films', 'Dakar', 'SN', ['full_match', 'highlights', 'drone'], 30000, 'XOF', 72],
+            ['douala.pix@example.com', 'Jean-Paul Mbarga', 'fr', 'Douala Action Pix', 'Douala', 'CM', ['highlights', 'photo_shoot'], 20000, 'XAF', 48],
+            ['kofi.lens@example.com', 'Kofi Boateng', 'en', 'Kofi Lens', 'Accra', 'GH', ['full_match', 'highlights'], 35000, 'XOF', 48],
+            ['lagos.pitch@example.com', 'Chidi Eze', 'en', 'Lagos Pitch Media', 'Lagos', 'NG', ['full_match', 'highlights', 'drone'], 40000, 'XOF', 72],
+            ['atlas.vision@example.com', 'Yassine Alaoui', 'fr', 'Atlas Sport Vision', 'Casablanca', 'MA', ['full_match', 'highlights', 'photo_shoot', 'drone'], 45000, 'XOF', 48],
+        ];
+        foreach ($studios as [$email, $person, $language, $studio, $city, $country, $services, $rate, $currency, $hours]) {
+            $user = User::where('email', $email)->first() ?? $this->user($email, $person, 'photographer', $language);
+            if (! $user->isPhotographer()) {
+                continue;
+            }
+            PhotographerProfile::firstOrCreate(['user_id' => $user->id], [
+                'name' => $studio, 'city' => $city, 'country' => $country, 'services' => $services,
+                'rate_from' => $rate, 'rate_currency' => $currency, 'delivery_hours' => $hours, 'listed' => true,
+            ]);
+        }
+
+        // Yaya's first message to the photographer (conversations()) is a booking request for a match in two weeks.
+        $yaya = User::where('email', 'test@example.com')->first();
+        $conversation = $yaya ? PhotoBooking::conversationFor($yaya, $main) : null;
+        $first = $conversation?->messages()->where('user_id', $yaya->id)->orderBy('id')->first();
+        if ($first && ! PhotoBooking::where('message_id', $first->id)->exists()) {
+            PhotoBooking::create([
+                'photographer_user_id' => $main->id, 'requester_user_id' => $yaya->id, 'service' => 'full_match',
+                'match_date' => now()->addDays(14)->toDateString(), 'venue' => 'Abidjan',
+                'conversation_id' => $conversation->id, 'message_id' => $first->id,
+            ]);
+        }
+
+        AuditLog::record(null, self::PHOTOGRAPHERS_SEEDED_ACTION, $main);
     }
 
     /** One account per extra "I am" role; academy@ manages the verified Académie Horizon. Safe to run twice. */

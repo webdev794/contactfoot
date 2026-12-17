@@ -14,6 +14,7 @@ use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\OfferActionsController;
 use App\Http\Controllers\OpportunitiesController;
 use App\Http\Controllers\PassportController;
+use App\Http\Controllers\PhotographersController;
 use App\Http\Controllers\ProtectController;
 use App\Http\Controllers\ScholarshipsController;
 use App\Http\Controllers\TrainingController;
@@ -129,6 +130,13 @@ Route::put('agents/profile', [AgentsController::class, 'update'])->middleware(['
 // hide their own profile. "Message" uses messages.contact; "Report" opens Protect's report form prefilled.
 Route::get('coaches', [CoachesController::class, 'show'])->name('coaches');
 Route::put('coaches/listing', [CoachesController::class, 'listing'])->middleware(['auth', 'throttle:coaches'])->name('coaches.listing');
+
+// Network › Photographers: public directory of listed photographer profiles (declared, not checked; rates are the
+// photographer's own). Photographer accounts edit their profile (and ask for Photographer Pro: no payment yet);
+// "Book" sends a booking request through Messages (PhotoBooking: Messages safety rules); "Report" opens Protect.
+Route::get('photographers', [PhotographersController::class, 'show'])->name('photographers');
+Route::put('photographers/profile', [PhotographersController::class, 'update'])->middleware(['auth', 'throttle:photographers'])->name('photographers.profile');
+Route::post('photographers/{user}/book', [PhotographersController::class, 'book'])->middleware(['auth', 'throttle:photographer-bookings'])->name('photographers.book');
 
 // Network › For clubs: talent search, shortlist, scouting notes, academy tracker and trial invitations, for members of a
 // verified club/academy only (Club::recruitingFor; everyone else sees an explanation and gets 403). Invitations go

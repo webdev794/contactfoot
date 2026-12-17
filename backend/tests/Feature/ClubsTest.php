@@ -241,6 +241,24 @@ it('invites an adult through Messages, with the trial date as context and a bell
     expect(TrialInvitation::count())->toBe(2);
 });
 
+it('shows the date of the invitation sent last on the card and in Messages (B75)', function () {
+    $staff = tsStaff();
+    $player = tsPlayer();
+    $later = now()->addDays(60)->toDateString();
+    $earlier = now()->addDays(30)->toDateString();
+    // Invited for a far date, then again for an earlier one (the trial was moved forward).
+    $this->actingAs($staff)->post(route('clubs.invite', $player), ['trial_date' => $later, 'message' => 'First'])->assertSessionHasNoErrors();
+    $this->actingAs($staff)->post(route('clubs.invite', $player), ['trial_date' => $earlier, 'message' => 'Moved'])->assertSessionHasNoErrors();
+
+    $card = collect(tsProps($this, $staff)['search']['players'])->firstWhere('id', $player->id);
+    $conversation = Conversation::sole();
+    $staffHeader = collect(tsProps($this, $staff, [], 'messages')['conversations'])->firstWhere('id', $conversation->id);
+    $playerThread = tsProps($this, $player, ['c' => $conversation->id], 'messages')['thread'];
+    expect($card['invited_for'])->toBe($earlier)
+        ->and($staffHeader['context'])->toBe(['type' => 'invitation', 'date' => $earlier])
+        ->and($playerThread['context'])->toBe(['type' => 'invitation', 'date' => $earlier]);
+});
+
 it('validates the trial date and the message', function () {
     $staff = tsStaff();
     $player = tsPlayer();

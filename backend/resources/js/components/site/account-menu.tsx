@@ -17,10 +17,11 @@ type AuthMode = 'signin' | 'create';
 // The JSON is imported directly (not the @shared index) so the header doesn't pull in every code list.
 const SELF_SERVICE_ROLES = (roles as Role[]).filter((r) => r !== 'admin');
 
-// Lets other parts of the page (e.g. Home's "Create my account") open the sign-in dialog.
-const openListeners = new Set<(mode: AuthMode) => void>();
-export function openAuthDialog(mode: AuthMode) {
-    openListeners.forEach((l) => l(mode));
+// Lets other parts of the page (e.g. Home's "Create my account") open the sign-in dialog; `role` preselects the
+// account type of "Create my account" (e.g. Network › Photographers "Sign up as a photographer").
+const openListeners = new Set<(mode: AuthMode, role?: Role) => void>();
+export function openAuthDialog(mode: AuthMode, role?: Role) {
+    openListeners.forEach((l) => l(mode, role));
 }
 
 const headerButton =
@@ -37,10 +38,12 @@ export function AccountMenu() {
     const { auth } = usePage<SharedData>().props;
     const [open, setOpen] = useState(false);
     const [mode, setMode] = useState<AuthMode>('signin');
+    const [presetRole, setPresetRole] = useState<Role | undefined>(undefined);
 
     useEffect(() => {
-        const listener = (m: AuthMode) => {
+        const listener = (m: AuthMode, role?: Role) => {
             setMode(m);
+            setPresetRole(role && role !== 'admin' ? role : undefined);
             setOpen(true);
         };
         openListeners.add(listener);
@@ -66,7 +69,10 @@ export function AccountMenu() {
                     <button
                         type="button"
                         className={cn(headerButton, 'max-sm:min-w-11 max-sm:justify-center max-sm:px-0 sm:whitespace-nowrap')}
-                        onClick={() => setMode('signin')}
+                        onClick={() => {
+                            setMode('signin');
+                            setPresetRole(undefined);
+                        }}
                         aria-label={t('header.sign_in')}
                         title={t('header.sign_in')}
                     >
@@ -84,7 +90,7 @@ export function AccountMenu() {
                     {user ? (
                         <AccountPanel user={user} onClose={() => setOpen(false)} />
                     ) : (
-                        <AuthForms mode={mode} setMode={setMode} onDone={() => setOpen(false)} />
+                        <AuthForms mode={mode} setMode={setMode} role={presetRole} onDone={() => setOpen(false)} />
                     )}
                 </Dialog.Content>
             </Dialog.Portal>
@@ -104,10 +110,18 @@ function Field({ label, error, children }: { label: ReactNode; error?: string; c
 
 /* ---------- guest: sign in / create my account ---------- */
 
-function AuthForms({ mode, setMode, onDone }: { mode: AuthMode; setMode: (m: AuthMode) => void; onDone: () => void }) {
+function AuthForms({ mode, setMode, role, onDone }: { mode: AuthMode; setMode: (m: AuthMode) => void; role?: Role; onDone: () => void }) {
     const t = useT();
     const signin = useForm({ email: '', password: '', remember: false as boolean, stay: true });
-    const create = useForm({ name: '', email: '', phone: '', role: 'player', password: '', password_confirmation: '', stay: true });
+    const create = useForm({
+        name: '',
+        email: '',
+        phone: '',
+        role: (role ?? 'player') as string,
+        password: '',
+        password_confirmation: '',
+        stay: true,
+    });
 
     const submitSignin = (e: FormEvent) => {
         e.preventDefault();

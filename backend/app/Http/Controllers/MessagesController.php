@@ -6,6 +6,7 @@ use App\Models\Application;
 use App\Models\Conversation;
 use App\Models\ConversationParticipant;
 use App\Models\Message;
+use App\Models\PhotoBooking;
 use App\Models\Report;
 use App\Models\TrialInvitation;
 use App\Models\User;
@@ -39,6 +40,9 @@ class MessagesController extends Controller
     /** @var array<int, string|null> conversation id => date of the latest trial invitation sent in it */
     private array $invitationDates = [];
 
+    /** @var array<int, array{service: string, date: string|null}> conversation id => latest photographer booking request in it */
+    private array $bookings = [];
+
     public function show(Request $request): Response
     {
         /** @var User|null $user */
@@ -68,6 +72,9 @@ class MessagesController extends Controller
         // Network › For clubs: the latest trial invitation sent in each conversation (one conversation per club and player).
         $this->invitationDates = TrialInvitation::whereIn('conversation_id', $ids)->orderBy('id')->get(['conversation_id', 'trial_date'])
             ->mapWithKeys(fn (TrialInvitation $i) => [$i->conversation_id => $i->trial_date?->toDateString()])->all();
+        // Network › Photographers: the latest booking request sent in each conversation (same rule: sent last).
+        $this->bookings = PhotoBooking::whereIn('conversation_id', $ids)->orderBy('id')->get(['conversation_id', 'service', 'match_date'])
+            ->mapWithKeys(fn (PhotoBooking $b) => [$b->conversation_id => ['service' => $b->service, 'date' => $b->match_date?->toDateString()]])->all();
 
         $selected = $rows->firstWhere('conversation_id', (int) $request->query('c')) ?? $rows->first();
         if ($selected) {
@@ -289,7 +296,7 @@ class MessagesController extends Controller
             $other = $persons->first(fn ($p) => $p->user_id !== $me->user_id && $p->user_id !== $ward?->id)?->user;
             $title = $other?->name;
             $kind = $other?->role;
-            $country = $other ? ($other->playerProfile?->residence_country ?? $other->coachProfile?->residence_country) : null;
+            $country = $other ? ($other->playerProfile?->residence_country ?? $other->coachProfile?->residence_country ?? $other->photographerProfile?->country) : null;
         }
 
         $context = null;
@@ -300,6 +307,9 @@ class MessagesController extends Controller
         } elseif ($c->context instanceof TrialInvitation || ($c->context_type === null && array_key_exists($c->id, $this->invitationDates))) {
             // Network › For clubs "Invite to trial": the latest invitation's trial date, shown in the reader's language.
             $context = ['type' => 'invitation', 'date' => $this->invitationDates[$c->id] ?? $c->context?->trial_date?->toDateString()];
+        } elseif ($c->context_type === null && isset($this->bookings[$c->id])) {
+            // Network › Photographers "Book": the latest booking request's service and match date.
+            $context = ['type' => 'booking', ...$this->bookings[$c->id]];
         }
 
         return [
@@ -326,6 +336,10 @@ class MessagesController extends Controller
         // Messages that carried a trial invitation (Network › For clubs) show its date.
         $invitations = TrialInvitation::where('conversation_id', $c->id)->whereIn('message_id', $messages->pluck('id'))
             ->get(['message_id', 'trial_date'])->mapWithKeys(fn (TrialInvitation $i) => [$i->message_id => $i->trial_date?->toDateString()]);
+        // Messages that carried a photographer booking request show its service, match date and venue.
+        $bookings = PhotoBooking::where('conversation_id', $c->id)->whereIn('message_id', $messages->pluck('id'))
+            ->get(['message_id', 'service', 'match_date', 'venue'])
+            ->mapWithKeys(fn (PhotoBooking $b) => [$b->message_id => ['service' => $b->service, 'date' => $b->match_date?->toDateString(), 'venue' => $b->venue]]);
         // Messages come from several people when the viewer is a guardian or the other side is a club with staff.
         $showAuthors = $isGuardian || $c->participants->where('role', ConversationParticipant::CLUB)->count() > 1;
 
@@ -336,7 +350,7 @@ class MessagesController extends Controller
             // Why the viewer can't write now (messages.errors.*), null when they can.
             'block' => $c->sendBlockReason($user),
             'show_authors' => $showAuthors,
-            'messages' => $messages->map(function (Message $m) use ($user, $byUser, $isGuardian, $wardIds, $c, $me, $invitations) {
+            'messages' => $messages->map(function (Message $m) use ($user, $byUser, $isGuardian, $wardIds, $c, $me, $invitations, $bookings) {
                 $role = $m->user_id ? $byUser->get($m->user_id)?->role : null;
                 $author = match (true) {
                     $m->user === null => null,
@@ -351,6 +365,7 @@ class MessagesController extends Controller
                     'author' => $author,
                     'body' => $m->body,
                     'invitation_date' => $invitations[$m->id] ?? null,
+                    'booking' => $bookings[$m->id] ?? null,
                     'at' => $m->created_at?->toIso8601String(),
                 ];
             })->values(),

@@ -3,7 +3,7 @@ import * as Dialog from '@radix-ui/react-dialog';
 import { CircleCheck, Info } from 'lucide-react';
 import { ReactNode } from 'react';
 
-/** Shared by the Network directories (Licensed agents, Coaches). */
+/** Shared by the Network directories (Licensed agents, Coaches, Photographers). */
 export const panel = 'rounded-[14px] border border-line bg-surface p-[18px]';
 export const linkBtn = 'text-pitch-2 dark:text-sun text-sm font-semibold underline underline-offset-2';
 export const fieldLabel = 'flex flex-col gap-1 text-sm font-semibold';
@@ -17,19 +17,27 @@ export const fold = (s: string) =>
 
 /**
  * Licences are declared by the person: "declared, not checked" unless a Contactfoot admin checked it (never
- * "verified"). Same wording for agents and coaches.
+ * "verified"). Same wording for agents and coaches; photographers pass their own texts (profile, not licence).
  */
-export function LicenceBadge({ checked }: { checked: boolean }) {
+export function LicenceBadge({
+    checked,
+    checkedKey = 'agents.card.checked',
+    declaredKey = 'agents.card.declared',
+}: {
+    checked: boolean;
+    checkedKey?: string;
+    declaredKey?: string;
+}) {
     const t = useT();
     return checked ? (
         <span className="text-pitch-2 dark:text-sun inline-flex items-center gap-1.5 text-[13px] font-bold">
             <CircleCheck className="size-4" aria-hidden />
-            {t('agents.card.checked')}
+            {t(checkedKey)}
         </span>
     ) : (
         <span className="inline-flex items-center gap-1.5 rounded-full bg-[#fff4d0] px-2.5 py-0.5 text-[13px] font-semibold text-[#5a4300]">
             <Info className="size-4" aria-hidden />
-            {t('agents.card.declared')}
+            {t(declaredKey)}
         </span>
     );
 }

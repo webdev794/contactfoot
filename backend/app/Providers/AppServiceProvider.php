@@ -77,6 +77,10 @@ class AppServiceProvider extends ServiceProvider
             // cards quickly), and trial invitations (each one is a message to a player, and to guardians of minors).
             'talent' => [120, 1200],
             'talent-invites' => [10, 60],
+            // Network › Photographers: a photographer saving their profile, and booking requests (each one is a message
+            // to a photographer).
+            'photographers' => [30, 300],
+            'photographer-bookings' => [10, 60],
         ];
 
         foreach ($limits as $name => [$perMinute, $perHour]) {

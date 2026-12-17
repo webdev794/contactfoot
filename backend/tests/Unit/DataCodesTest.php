@@ -10,7 +10,7 @@ it('loads every shared code list', function () {
         'application_statuses', 'report_types', 'report_statuses', 'career_entry_types', 'verification_levels',
         'media_visibility', 'media_kinds', 'media_categories', 'roles', 'user_statuses', 'languages', 'plans',
         'club_verification_statuses', 'club_document_types', 'club_document_decisions', 'drills', 'virtual_trial_statuses',
-        'trial_submission_statuses', 'training_lessons', 'scholarship_levels', 'scholarship_funding', 'scholarship_statuses', 'coach_availability', 'player_sexes', 'african_regions'] as $list) {
+        'trial_submission_statuses', 'training_lessons', 'scholarship_levels', 'scholarship_funding', 'scholarship_statuses', 'coach_availability', 'player_sexes', 'african_regions', 'photo_services', 'currencies'] as $list) {
         expect(Codes::list($list))->not->toBeEmpty();
         expect(Codes::list($list))->toBe(array_values(array_unique(Codes::list($list))));
     }
@@ -54,13 +54,13 @@ it('keeps the TypeScript union types in packages/shared/src/index.ts in step wit
         'VerificationLevel' => 'verification_levels', 'MediaVisibility' => 'media_visibility', 'MediaKind' => 'media_kinds',
         'MediaCategory' => 'media_categories', 'ClubVerificationStatus' => 'club_verification_statuses',
         'ClubDocumentType' => 'club_document_types', 'ClubDocumentDecision' => 'club_document_decisions',
-        'StrongFoot' => 'strong_foot', 'CoachAvailability' => 'coach_availability', 'PlayerSex' => 'player_sexes', 'AfricanRegion' => 'african_regions', 'Drill' => 'drills', 'VirtualTrialStatus' => 'virtual_trial_statuses',
+        'StrongFoot' => 'strong_foot', 'CoachAvailability' => 'coach_availability', 'PlayerSex' => 'player_sexes', 'PhotoService' => 'photo_services', 'Currency' => 'currencies', 'AfricanRegion' => 'african_regions', 'Drill' => 'drills', 'VirtualTrialStatus' => 'virtual_trial_statuses',
         'TrialSubmissionStatus' => 'trial_submission_statuses', 'TrainingLesson' => 'training_lessons', 'ScholarshipLevel' => 'scholarship_levels',
         'ScholarshipFunding' => 'scholarship_funding', 'ScholarshipStatus' => 'scholarship_statuses', 'Plan' => 'plans', 'Continent' => 'continents', 'Language' => 'languages',
     ];
     foreach ($map as $type => $list) {
         expect(preg_match('/export type '.$type.' =([^;]+);/', $ts, $m))->toBe(1, "type $type not found");
-        preg_match_all("/'([a-z0-9_]+)'/", $m[1], $values);
+        preg_match_all("/'([A-Za-z0-9_]+)'/", $m[1], $values);
         expect($values[1])->toEqualCanonicalizing(Codes::list($list), "type $type differs from $list.json");
     }
 });

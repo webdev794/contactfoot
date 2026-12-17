@@ -12,6 +12,7 @@ import clubVerificationStatuses from './codes/club_verification_statuses.json';
 import coachAvailability from './codes/coach_availability.json';
 import continents from './codes/continents.json';
 import countries from './codes/countries.json';
+import currencies from './codes/currencies.json';
 import drills from './codes/drills.json';
 import languages from './codes/languages.json';
 import mediaCategories from './codes/media_categories.json';
@@ -20,6 +21,7 @@ import mediaVisibility from './codes/media_visibility.json';
 import offerLevels from './codes/offer_levels.json';
 import offerStatuses from './codes/offer_statuses.json';
 import offerTypes from './codes/offer_types.json';
+import photoServices from './codes/photo_services.json';
 import playerSexes from './codes/player_sexes.json';
 import plans from './codes/plans.json';
 import positions from './codes/positions.json';
@@ -145,6 +147,14 @@ export const COACH_AVAILABILITY = coachAvailability as readonly CoachAvailabilit
 /** Player passport: men's or women's football (filter of Network › For clubs). */
 export type PlayerSex = 'male' | 'female';
 export const PLAYER_SEXES = playerSexes as readonly PlayerSex[];
+
+/** Network › Photographers: services a photographer offers (and a booking request asks for). */
+export type PhotoService = 'full_match' | 'highlights' | 'photo_shoot' | 'drone';
+export const PHOTO_SERVICES = photoServices as readonly PhotoService[];
+
+/** Currencies of declared rates (ISO 4217; XOF/XAF = CFA francs). Shown with Intl.NumberFormat, no translation. */
+export type Currency = 'XOF' | 'XAF' | 'GHS' | 'NGN' | 'MAD' | 'DZD' | 'TND' | 'EGP' | 'KES' | 'ZAR' | 'GNF' | 'CDF' | 'EUR' | 'USD' | 'GBP';
+export const CURRENCIES = currencies as readonly Currency[];
 
 /** Network › For clubs "Region" filter: the five regions of Africa and their countries (country of origin). */
 export type AfricanRegion = 'west_africa' | 'north_africa' | 'east_africa' | 'central_africa' | 'southern_africa';

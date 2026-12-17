@@ -132,6 +132,24 @@ class User extends Authenticatable
         return $this->hasOne(AgentProfile::class);
     }
 
+    /** Network › Photographers directory profile (photographer accounts). */
+    public function photographerProfile(): HasOne
+    {
+        return $this->hasOne(PhotographerProfile::class);
+    }
+
+    /** Booking requests this user sent to photographers (Network › Photographers). */
+    public function photoBookingsMade(): HasMany
+    {
+        return $this->hasMany(PhotoBooking::class, 'requester_user_id');
+    }
+
+    /** Booking requests this photographer received. */
+    public function photoBookingsReceived(): HasMany
+    {
+        return $this->hasMany(PhotoBooking::class, 'photographer_user_id');
+    }
+
     public function media(): HasMany
     {
         return $this->hasMany(Media::class);

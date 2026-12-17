@@ -368,12 +368,13 @@ class ClubsController extends Controller
         $videos = Media::whereIn('user_id', $ids)->where('kind', 'video')->with('user.playerProfile')
             ->orderByDesc('id')->get()->groupBy('user_id');
         $invited = TrialInvitation::where('club_id', $club->id)->whereIn('player_user_id', $ids)
-            ->orderByDesc('trial_date')->get()->groupBy('player_user_id');
+            ->orderByDesc('id')->get()->groupBy('player_user_id');
 
         return $profiles->map(function (PlayerProfile $p) use ($videos, $invited, $club, $viewer, $shortlisted) {
             $player = $p->user;
             $player->setRelation('playerProfile', $p);
             $video = $videos->get($p->user_id)?->first(fn (Media $m) => Gate::forUser($viewer)->allows('view', $m));
+            // B75: the invitation sent last (same rule as the Messages header), not the furthest date.
             $lastInvite = $invited->get($p->user_id)?->first();
 
             return [

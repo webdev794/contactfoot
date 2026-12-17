@@ -26,6 +26,8 @@ interface Header {
         | { type: 'trial'; title: string | null }
         /** Network › For clubs "Invite to trial": date Y-m-d. */
         | { type: 'invitation'; date: string | null }
+        /** Network › Photographers "Book": the latest booking request (service code, match date Y-m-d). */
+        | { type: 'booking'; service: string; date: string | null }
         | null;
     /** Guardians: the child whose conversation this is. */
     ward: string | null;
@@ -45,6 +47,8 @@ interface ThreadMessage {
     body: string;
     /** Y-m-d: this message carried a trial invitation (Network › For clubs) for that date. */
     invitation_date: string | null;
+    /** This message carried a photographer booking request (Network › Photographers). */
+    booking: { service: string; date: string | null; venue: string } | null;
     at: string | null;
 }
 
@@ -87,10 +91,29 @@ function useInvitationText() {
         });
 }
 
+/** "Booking request: Full match video · 20 Dec 2026" (+ " · venue") in the reader's language. */
+function useBookingText() {
+    const t = useT();
+    const { intl } = useLocale();
+    return (b: { service: string; date: string | null; venue?: string }) =>
+        [
+            t('messages.context.booking', {
+                service: t(`photo_services.${b.service}`),
+                date: b.date
+                    ? new Intl.DateTimeFormat(intl, { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(`${b.date}T12:00:00`))
+                    : '',
+            }),
+            b.venue,
+        ]
+            .filter(Boolean)
+            .join(' · ');
+}
+
 function useSubtitle() {
     const t = useT();
     const labels = useLabels();
     const invitation = useInvitationText();
+    const booking = useBookingText();
     return (h: Header) => {
         const who = h.kind ? t(`roles.${h.kind}`) : '';
         const context =
@@ -100,7 +123,9 @@ function useSubtitle() {
                   ? t('messages.context.trial', { what: h.context.title ?? '' })
                   : h.context?.type === 'invitation'
                     ? invitation(h.context.date)
-                    : null;
+                    : h.context?.type === 'booking'
+                      ? booking(h.context)
+                      : null;
         return [who, labels.country(h.country), context].filter(Boolean).join(' · ');
     };
 }
@@ -227,6 +252,7 @@ function Conversation({ thread, options }: { thread: Thread; options?: Props['op
     const { locale } = useLocale();
     const subtitle = useSubtitle();
     const invitation = useInvitationText();
+    const booking = useBookingText();
     const [reporting, setReporting] = useState(false);
     const bubbles = useRef<HTMLDivElement>(null);
     const form = useForm({ body: '' });
@@ -290,6 +316,11 @@ function Conversation({ thread, options }: { thread: Thread; options?: Props['op
                                     <b className="block text-[13px]">{m.author ?? t('messages.deleted_user')}</b>
                                 )}
                                 {m.invitation_date && <span className="mb-0.5 block text-[13px] font-semibold">{invitation(m.invitation_date)}</span>}
+                                {m.booking && (
+                                    <span className="mb-0.5 block text-[13px] font-semibold" dir="auto">
+                                        {booking(m.booking)}
+                                    </span>
+                                )}
                                 {m.body}
                                 {m.at && <small className="mt-0.5 block text-[13px] opacity-70">{relativeTime(m.at, locale)}</small>}
                             </div>

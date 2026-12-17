@@ -1,0 +1,303 @@
+{
+    "// note": "Network › Photographers (network_photographers.png, photographer_popup1/2.png, becomeaphotographerpro_popup1/2.png): directory of listed photographer profiles, Book popup (request sent in Messages), the photographer's own profile / Photographer Pro request. Profiles are declared, never \"verified\"; rates are the photographer's own; no payment is taken. Manual texts: review by native speakers.",
+    "photographers.hero.title": { "head": "videastes", "part": "title" },
+    "photographers.hero.subtitle": {
+        "// note": "Prototype text without \"verified\" (profiles are not checked).",
+        "manual": {
+            "fr": "Trouvez un photographe ou vidéaste sportif près de chez vous : vidéo de match, highlights montés, photos officielles.",
+            "en": "Find a sports photographer or videographer near you: match video, edited highlights, official photos.",
+            "es": "Encuentra un fotógrafo o videógrafo deportivo cerca de ti: vídeo del partido, resúmenes editados, fotos oficiales.",
+            "pt": "Encontre um fotógrafo ou videógrafo desportivo perto de si: vídeo do jogo, resumos editados, fotos oficiais.",
+            "de": "Finden Sie einen Sportfotografen oder Videografen in Ihrer Nähe: Spielvideo, geschnittene Highlights, offizielle Fotos.",
+            "ru": "Найдите спортивного фотографа или видеографа рядом с вами: видео матча, смонтированные лучшие моменты, официальные фото.",
+            "zh": "在您附近找到体育摄影师或摄像师：比赛视频、剪辑集锦、官方照片。",
+            "ar": "اعثر على مصور أو مصور فيديو رياضي بالقرب منك: فيديو المباراة، لقطات مُمنتجة، صور رسمية."
+        }
+    },
+    "photographers.join.title": "Are you a sports photographer or videographer?",
+    "photographers.join.text": {
+        "// note": "Prototype text without the paid plan price (no payment system yet).",
+        "manual": {
+            "fr": "Rejoignez Contactfoot gratuitement : joueurs et clubs vous envoient leurs demandes de réservation dans Messages. Aucun paiement pour l'instant.",
+            "en": "Join Contactfoot for free: players and clubs send you booking requests in Messages. No payment for now.",
+            "es": "Únete a Contactfoot gratis: jugadores y clubes te envían sus solicitudes de reserva por Mensajes. Sin pagos por ahora.",
+            "pt": "Junte-se à Contactfoot gratuitamente: jogadores e clubes enviam-lhe pedidos de reserva nas Mensagens. Sem pagamentos por agora.",
+            "de": "Machen Sie kostenlos mit bei Contactfoot: Spieler und Vereine schicken Ihnen Buchungsanfragen über Nachrichten. Vorerst keine Zahlung.",
+            "ru": "Присоединяйтесь к Contactfoot бесплатно: игроки и клубы присылают вам запросы на бронирование в «Сообщениях». Пока без оплаты.",
+            "zh": "免费加入 Contactfoot：球员和俱乐部通过消息向您发送预约请求。目前无需付款。",
+            "ar": "انضم إلى Contactfoot مجانًا: يرسل إليك اللاعبون والأندية طلبات الحجز عبر الرسائل. لا دفع حاليًا."
+        }
+    },
+    "photographers.join.signup": "Sign up as a photographer",
+    "photographers.join.other_role": {
+        "manual": {
+            "fr": "Pour apparaître ici, il faut un compte Photographe (une autre adresse e-mail).",
+            "en": "To appear here you need a Photographer account (another email address).",
+            "es": "Para aparecer aquí necesitas una cuenta de Fotógrafo (otro correo electrónico).",
+            "pt": "Para aparecer aqui precisa de uma conta de Fotógrafo (outro endereço de e-mail).",
+            "de": "Um hier zu erscheinen, brauchen Sie ein Fotografen-Konto (eine andere E-Mail-Adresse).",
+            "ru": "Чтобы появиться здесь, нужен аккаунт фотографа (другой адрес эл. почты).",
+            "zh": "要出现在这里，您需要一个摄影师账户（使用另一个电子邮箱）。",
+            "ar": "لتظهر هنا تحتاج إلى حساب مصور (بعنوان بريد إلكتروني آخر)."
+        }
+    },
+    "photographers.filters.all_services": "All services",
+    "photographers.filters.service": "Service",
+    "photographers.count": {
+        "plural": {
+            "fr": { "one": "{count} photographe", "other": "{count} photographes" },
+            "en": { "one": "{count} photographer", "other": "{count} photographers" },
+            "es": { "one": "{count} fotógrafo", "other": "{count} fotógrafos" },
+            "pt": { "one": "{count} fotógrafo", "other": "{count} fotógrafos" },
+            "de": { "one": "{count} Fotograf", "other": "{count} Fotografen" },
+            "ru": { "one": "{count} фотограф", "few": "{count} фотографа", "many": "{count} фотографов", "other": "{count} фотографа" },
+            "zh": { "other": "{count} 位摄影师" },
+            "ar": { "zero": "لا مصورين", "one": "مصور واحد", "two": "مصوران", "few": "{count} مصورين", "many": "{count} مصورًا", "other": "{count} مصور" }
+        }
+    },
+    "photo_services.full_match": { "en": "Full match video", "fr": "Vidéo de match complet" },
+    "photo_services.highlights": { "en": "Edited highlights", "fr": "Highlights montés" },
+    "photo_services.photo_shoot": { "en": "Photo shoot", "fr": "Séance photo" },
+    "photo_services.drone": { "en": "Drone footage", "fr": "Images de drone" },
+    "photographers.card.delivery": {
+        "en": "Delivery in 48 h",
+        "replace": [{ "param": "hours", "text": "48", "translate": false }]
+    },
+    "photographers.card.from": "from",
+    "photographers.card.per_match": "per match",
+    "photographers.card.book": "Book",
+    "photographers.card.on_request": {
+        "manual": { "fr": "Tarif sur demande", "en": "Rate on request", "es": "Precio a consultar", "pt": "Preço sob consulta", "de": "Preis auf Anfrage", "ru": "Цена по запросу", "zh": "价格面议", "ar": "السعر عند الطلب" }
+    },
+    "photographers.card.checked": {
+        "manual": { "fr": "Profil vérifié par Contactfoot", "en": "Profile checked by Contactfoot", "es": "Perfil comprobado por Contactfoot", "pt": "Perfil verificado pelo Contactfoot", "de": "Profil von Contactfoot geprüft", "ru": "Профиль проверен Contactfoot", "zh": "资料已由 Contactfoot 核实", "ar": "ملف تحقق منه Contactfoot" }
+    },
+    "photographers.card.not_checked": {
+        "manual": { "fr": "Profil déclaré, non vérifié", "en": "Profile declared, not checked", "es": "Perfil declarado, sin comprobar", "pt": "Perfil declarado, não verificado", "de": "Profil angegeben, nicht geprüft", "ru": "Профиль заявлен, не проверен", "zh": "资料为自行填写，未经核实", "ar": "ملف مُصرَّح به، غير مُتحقَّق منه" }
+    },
+    "photographers.note": {
+        "manual": {
+            "fr": "Chaque photographe déclare lui-même son profil, ses prestations et son tarif de départ par match. Contactfoot ne les a pas vérifiés et ne prend aucun paiement : convenez du prix avec le photographe dans Messages.",
+            "en": "Each photographer declares their own profile, services and starting rate per match. Contactfoot has not checked them and takes no payment: agree the price with the photographer in Messages.",
+            "es": "Cada fotógrafo declara su propio perfil, sus servicios y su precio de partida por partido. Contactfoot no los ha comprobado y no cobra ningún pago: acuerda el precio con el fotógrafo en Mensajes.",
+            "pt": "Cada fotógrafo declara o seu próprio perfil, serviços e preço inicial por jogo. O Contactfoot não os verificou e não recebe qualquer pagamento: combine o preço com o fotógrafo nas Mensagens.",
+            "de": "Jeder Fotograf gibt sein Profil, seine Leistungen und seinen Einstiegspreis pro Spiel selbst an. Contactfoot hat sie nicht geprüft und nimmt keine Zahlungen an: Vereinbaren Sie den Preis mit dem Fotografen über Nachrichten.",
+            "ru": "Каждый фотограф сам указывает свой профиль, услуги и начальную цену за матч. Contactfoot их не проверял и не принимает оплату: договоритесь о цене с фотографом в «Сообщениях».",
+            "zh": "每位摄影师自行填写资料、服务和每场起价。Contactfoot 未核实这些信息，也不收取任何款项：请在消息中与摄影师商定价格。",
+            "ar": "يُصرّح كل مصور بنفسه عن ملفه وخدماته وسعره الابتدائي لكل مباراة. لم يتحقق Contactfoot منها ولا يتلقى أي دفعة: اتفق على السعر مع المصور في الرسائل."
+        }
+    },
+    "photographers.empty.none": {
+        "manual": { "fr": "Aucun photographe pour l'instant.", "en": "No photographers listed yet.", "es": "Todavía no hay fotógrafos.", "pt": "Ainda não há fotógrafos.", "de": "Noch keine Fotografen eingetragen.", "ru": "Фотографов пока нет.", "zh": "暂无摄影师。", "ar": "لا يوجد مصورون بعد." }
+    },
+    "photographers.empty.filtered": {
+        "manual": { "fr": "Aucun profil avec ces critères.", "en": "No profiles match these filters.", "es": "Ningún perfil coincide con estos filtros.", "pt": "Nenhum perfil corresponde a estes filtros.", "de": "Keine Profile für diese Filter.", "ru": "Нет профилей по этим фильтрам.", "zh": "没有符合这些条件的资料。", "ar": "لا توجد ملفات تطابق هذه المرشحات." }
+    },
+    "photographers.book.title": {
+        "manual": { "fr": "Réserver {name}", "en": "Book {name}", "es": "Reservar a {name}", "pt": "Reservar {name}", "de": "{name} buchen", "ru": "Забронировать: {name}", "zh": "预约 {name}", "ar": "احجز {name}" }
+    },
+    "photographers.book.service": "Service",
+    "photographers.book.date": "Match date",
+    "photographers.book.venue": "Venue",
+    "photographers.book.message": "Message",
+    "photographers.book.default_message": "Hello, I'd like my next match filmed and a 3-minute highlights video edited for my Contactfoot profile.",
+    "photographers.book.send": "Send request",
+    "photographers.book.reminder": {
+        "manual": {
+            "fr": "Votre demande est envoyée dans Messages. Le photographe vous y répond avec un devis. Aucun paiement ne passe par Contactfoot pour l'instant.",
+            "en": "Your request is sent in Messages. The photographer replies there with a quote. No payment goes through Contactfoot for now.",
+            "es": "Tu solicitud se envía por Mensajes. El fotógrafo te responde allí con un presupuesto. Por ahora ningún pago pasa por Contactfoot.",
+            "pt": "O seu pedido é enviado nas Mensagens. O fotógrafo responde-lhe lá com um orçamento. Por agora nenhum pagamento passa pelo Contactfoot.",
+            "de": "Ihre Anfrage wird über Nachrichten gesendet. Der Fotograf antwortet dort mit einem Angebot. Vorerst laufen keine Zahlungen über Contactfoot.",
+            "ru": "Ваш запрос отправляется в «Сообщения». Фотограф ответит там с ценой. Пока никакие платежи через Contactfoot не проходят.",
+            "zh": "您的请求将通过消息发送。摄影师会在那里回复报价。目前不通过 Contactfoot 付款。",
+            "ar": "يُرسل طلبك عبر الرسائل، ويرد عليك المصور هناك بعرض سعر. لا يمر أي دفع عبر Contactfoot حاليًا."
+        }
+    },
+    "photographers.book.as_club": {
+        "manual": {
+            "fr": "Vous envoyez cette demande pour {club} : le personnel du club voit la conversation.",
+            "en": "You send this request for {club}: your club's staff see the conversation.",
+            "es": "Envías esta solicitud en nombre de {club}: el personal del club ve la conversación.",
+            "pt": "Envia este pedido em nome de {club}: a equipa do clube vê a conversa.",
+            "de": "Sie senden diese Anfrage für {club}: Die Mitarbeiter des Vereins sehen das Gespräch.",
+            "ru": "Вы отправляете запрос от имени {club}: сотрудники клуба видят переписку.",
+            "zh": "您以 {club} 的名义发送此请求：俱乐部工作人员可以看到该对话。",
+            "ar": "ترسل هذا الطلب باسم {club}: يرى طاقم النادي المحادثة."
+        }
+    },
+    "photographers.book.guest": {
+        "manual": {
+            "fr": "Connectez-vous pour envoyer une demande de réservation. Vos coordonnées ne sont jamais montrées au photographe : vous échangez dans Messages.",
+            "en": "Sign in to send a booking request. Your contact details are never shown to the photographer: you talk in Messages.",
+            "es": "Inicia sesión para enviar una solicitud de reserva. Tus datos de contacto nunca se muestran al fotógrafo: habláis por Mensajes.",
+            "pt": "Inicie sessão para enviar um pedido de reserva. Os seus contactos nunca são mostrados ao fotógrafo: falam nas Mensagens.",
+            "de": "Melden Sie sich an, um eine Buchungsanfrage zu senden. Ihre Kontaktdaten werden dem Fotografen nie angezeigt: Sie schreiben über Nachrichten.",
+            "ru": "Войдите, чтобы отправить запрос на бронирование. Ваши контакты никогда не показываются фотографу: вы общаетесь в «Сообщениях».",
+            "zh": "请登录后发送预约请求。您的联系方式不会显示给摄影师：双方通过消息沟通。",
+            "ar": "سجّل الدخول لإرسال طلب حجز. لا تظهر بيانات اتصالك للمصور أبدًا: تتواصلان عبر الرسائل."
+        }
+    },
+    "photographers.book.minor": {
+        "manual": {
+            "fr": "Les moins de 18 ans ne peuvent pas réserver un photographe eux-mêmes. Demandez à votre parent ou tuteur : il peut envoyer la demande depuis son propre compte Contactfoot et échanger avec le photographe.",
+            "en": "Under-18s can't book a photographer themselves. Ask your parent or guardian: they can send the request from their own Contactfoot account and talk with the photographer.",
+            "es": "Los menores de 18 años no pueden reservar un fotógrafo por sí mismos. Pídeselo a tu padre, madre o tutor: puede enviar la solicitud desde su propia cuenta de Contactfoot y hablar con el fotógrafo.",
+            "pt": "Os menores de 18 anos não podem reservar um fotógrafo sozinhos. Peça ao seu pai, mãe ou tutor: pode enviar o pedido a partir da sua própria conta Contactfoot e falar com o fotógrafo.",
+            "de": "Unter 18-Jährige können keinen Fotografen selbst buchen. Fragen Sie Ihre Eltern oder Ihren Vormund: Sie können die Anfrage von ihrem eigenen Contactfoot-Konto senden und mit dem Fotografen schreiben.",
+            "ru": "Лица младше 18 лет не могут сами забронировать фотографа. Попросите родителя или опекуна: он может отправить запрос со своего аккаунта Contactfoot и общаться с фотографом.",
+            "zh": "未满 18 岁者不能自行预约摄影师。请让您的父母或监护人用他们自己的 Contactfoot 账户发送请求，并与摄影师沟通。",
+            "ar": "لا يمكن لمن هم دون 18 عامًا حجز مصور بأنفسهم. اطلب من والدك أو وليّ أمرك: يمكنه إرسال الطلب من حسابه الخاص على Contactfoot والتواصل مع المصور."
+        }
+    },
+    "photographers.mine.title": {
+        "manual": { "fr": "Mon profil de photographe", "en": "My photographer profile", "es": "Mi perfil de fotógrafo", "pt": "O meu perfil de fotógrafo", "de": "Mein Fotografenprofil", "ru": "Мой профиль фотографа", "zh": "我的摄影师资料", "ar": "ملفي كمصور" }
+    },
+    "photographers.mine.empty": {
+        "manual": { "fr": "Vous n'avez pas encore de profil : remplissez-le pour apparaître dans l'annuaire. C'est gratuit.", "en": "You have no profile yet: fill it in to appear in the directory. It's free.", "es": "Aún no tienes perfil: rellénalo para aparecer en el directorio. Es gratis.", "pt": "Ainda não tem perfil: preencha-o para aparecer no diretório. É gratuito.", "de": "Sie haben noch kein Profil: Füllen Sie es aus, um im Verzeichnis zu erscheinen. Es ist kostenlos.", "ru": "У вас ещё нет профиля: заполните его, чтобы появиться в каталоге. Это бесплатно.", "zh": "您还没有资料：填写后即可出现在目录中，免费。", "ar": "ليس لديك ملف بعد: املأه لتظهر في الدليل. إنه مجاني." }
+    },
+    "photographers.mine.listed": {
+        "manual": { "fr": "Votre profil est affiché dans l'annuaire.", "en": "Your profile is shown in the directory.", "es": "Tu perfil se muestra en el directorio.", "pt": "O seu perfil é mostrado no diretório.", "de": "Ihr Profil wird im Verzeichnis angezeigt.", "ru": "Ваш профиль показан в каталоге.", "zh": "您的资料已在目录中显示。", "ar": "ملفك ظاهر في الدليل." }
+    },
+    "photographers.mine.hidden": {
+        "manual": { "fr": "Votre profil est masqué : vous seul le voyez.", "en": "Your profile is hidden: only you see it.", "es": "Tu perfil está oculto: solo tú lo ves.", "pt": "O seu perfil está oculto: só você o vê.", "de": "Ihr Profil ist verborgen: Nur Sie sehen es.", "ru": "Ваш профиль скрыт: его видите только вы.", "zh": "您的资料已隐藏：只有您能看到。", "ar": "ملفك مخفي: أنت فقط تراه." }
+    },
+    "photographers.mine.pro": {
+        "manual": {
+            "fr": "Photographe Pro : demandé le {date}. Nous vous contacterons à l'ouverture de l'abonnement (aucun paiement pour l'instant).",
+            "en": "Photographer Pro: requested on {date}. We will contact you when the plan opens (no payment for now).",
+            "es": "Fotógrafo Pro: solicitado el {date}. Te contactaremos cuando se abra el plan (sin pagos por ahora).",
+            "pt": "Fotógrafo Pro: pedido em {date}. Vamos contactá-lo quando o plano abrir (sem pagamentos por agora).",
+            "de": "Fotograf Pro: angefragt am {date}. Wir melden uns, wenn der Tarif startet (vorerst keine Zahlung).",
+            "ru": "«Фотограф Про»: запрос от {date}. Мы свяжемся с вами, когда тариф откроется (пока без оплаты).",
+            "zh": "摄影师专业版：已于 {date} 申请。该方案开放时我们会联系您（目前无需付款）。",
+            "ar": "«مصور برو»: طُلب في {date}. سنتواصل معك عند فتح الاشتراك (لا دفع حاليًا)."
+        }
+    },
+    "photographers.mine.fill": {
+        "manual": { "fr": "Remplir mon profil", "en": "Fill in my profile", "es": "Rellenar mi perfil", "pt": "Preencher o meu perfil", "de": "Mein Profil ausfüllen", "ru": "Заполнить профиль", "zh": "填写我的资料", "ar": "املأ ملفي" }
+    },
+    "photographers.mine.edit": {
+        "manual": { "fr": "Modifier mon profil", "en": "Edit my profile", "es": "Editar mi perfil", "pt": "Editar o meu perfil", "de": "Mein Profil bearbeiten", "ru": "Изменить профиль", "zh": "编辑我的资料", "ar": "عدّل ملفي" }
+    },
+    "photographers.edit.title": "Photographer Pro",
+    "photographers.edit.intro": {
+        "// note": "Replaces the prototype's \"Step 1: your profile and payment\" (no payment system yet).",
+        "manual": {
+            "fr": "Étape 1 : votre profil. Aucun paiement n'est pris : votre profil et les demandes de réservation sont gratuits pour l'instant. L'abonnement Photographe Pro viendra plus tard.",
+            "en": "Step 1: your profile. No payment is taken: your profile and booking requests are free for now. The Photographer Pro plan comes later.",
+            "es": "Paso 1: tu perfil. No se cobra nada: tu perfil y las solicitudes de reserva son gratis por ahora. El plan Fotógrafo Pro llegará más adelante.",
+            "pt": "Passo 1: o seu perfil. Nenhum pagamento é cobrado: o seu perfil e os pedidos de reserva são gratuitos por agora. O plano Fotógrafo Pro chega mais tarde.",
+            "de": "Schritt 1: Ihr Profil. Es wird nichts abgebucht: Profil und Buchungsanfragen sind vorerst kostenlos. Der Tarif Fotograf Pro kommt später.",
+            "ru": "Шаг 1: ваш профиль. Деньги не списываются: профиль и запросы на бронирование пока бесплатны. Тариф «Фотограф Про» появится позже.",
+            "zh": "第 1 步：您的资料。不会扣款：您的资料和预约请求目前免费。摄影师专业版稍后推出。",
+            "ar": "الخطوة 1: ملفك. لا يتم أي دفع: ملفك وطلبات الحجز مجانية حاليًا. اشتراك «مصور برو» يأتي لاحقًا."
+        }
+    },
+    "photographers.edit.name": "Name or studio",
+    "photographers.edit.city": "City",
+    "photographers.edit.country": "Country",
+    "photographers.edit.services": "Services offered",
+    "photographers.edit.rate": {
+        "manual": { "fr": "Tarif de départ par match (facultatif)", "en": "Starting rate per match (optional)", "es": "Precio de partida por partido (opcional)", "pt": "Preço inicial por jogo (opcional)", "de": "Einstiegspreis pro Spiel (optional)", "ru": "Начальная цена за матч (необязательно)", "zh": "每场起价（可选）", "ar": "السعر الابتدائي لكل مباراة (اختياري)" }
+    },
+    "photographers.edit.currency": {
+        "manual": { "fr": "Devise", "en": "Currency", "es": "Moneda", "pt": "Moeda", "de": "Währung", "ru": "Валюта", "zh": "货币", "ar": "العملة" }
+    },
+    "photographers.edit.delivery": {
+        "manual": { "fr": "Délai de livraison", "en": "Delivery time", "es": "Plazo de entrega", "pt": "Prazo de entrega", "de": "Lieferzeit", "ru": "Срок готовности", "zh": "交付时间", "ar": "مدة التسليم" }
+    },
+    "photographers.edit.delivery_none": {
+        "manual": { "fr": "Non précisé", "en": "Not said", "es": "Sin indicar", "pt": "Não indicado", "de": "Keine Angabe", "ru": "Не указано", "zh": "未说明", "ar": "غير محدد" }
+    },
+    "photographers.edit.listed": {
+        "manual": { "fr": "Afficher mon profil dans Réseau › Photographes", "en": "Show my profile in Network › Photographers", "es": "Mostrar mi perfil en Red › Fotógrafos", "pt": "Mostrar o meu perfil em Rede › Fotógrafos", "de": "Mein Profil unter Netzwerk › Fotografen zeigen", "ru": "Показывать мой профиль в разделе «Сеть › Фотографы»", "zh": "在“网络 › 摄影师”中显示我的资料", "ar": "اعرض ملفي في الشبكة › المصورون" }
+    },
+    "photographers.edit.pro": {
+        "manual": {
+            "fr": "L'abonnement Photographe Pro m'intéresse (aucun paiement maintenant : nous vous contacterons à son ouverture)",
+            "en": "I'm interested in the Photographer Pro plan (no payment now: we will contact you when it opens)",
+            "es": "Me interesa el plan Fotógrafo Pro (sin pago ahora: te contactaremos cuando se abra)",
+            "pt": "Tenho interesse no plano Fotógrafo Pro (sem pagamento agora: vamos contactá-lo quando abrir)",
+            "de": "Ich interessiere mich für den Tarif Fotograf Pro (jetzt keine Zahlung: Wir melden uns, wenn er startet)",
+            "ru": "Меня интересует тариф «Фотограф Про» (сейчас без оплаты: мы свяжемся с вами, когда он откроется)",
+            "zh": "我对摄影师专业版感兴趣（现在无需付款：开放时我们会联系您）",
+            "ar": "أنا مهتم باشتراك «مصور برو» (لا دفع الآن: سنتواصل معك عند فتحه)"
+        }
+    },
+    "photographers.edit.private": {
+        "manual": {
+            "fr": "Votre e-mail et votre téléphone ne sont jamais affichés : joueurs et clubs vous écrivent dans Messages.",
+            "en": "Your email and phone are never shown: players and clubs write to you in Messages.",
+            "es": "Tu correo y tu teléfono nunca se muestran: jugadores y clubes te escriben por Mensajes.",
+            "pt": "O seu e-mail e telefone nunca são mostrados: jogadores e clubes escrevem-lhe nas Mensagens.",
+            "de": "Ihre E-Mail und Telefonnummer werden nie angezeigt: Spieler und Vereine schreiben Ihnen über Nachrichten.",
+            "ru": "Ваши эл. почта и телефон никогда не показываются: игроки и клубы пишут вам в «Сообщениях».",
+            "zh": "您的电子邮箱和电话永远不会显示：球员和俱乐部通过消息联系您。",
+            "ar": "لا يظهر بريدك الإلكتروني ولا هاتفك أبدًا: يكتب إليك اللاعبون والأندية عبر الرسائل."
+        }
+    },
+    "photographers.errors.name": {
+        "manual": { "fr": "Indiquez votre nom ou celui de votre studio (80 caractères max.).", "en": "Enter your name or studio (80 characters max).", "es": "Indica tu nombre o el de tu estudio (máx. 80 caracteres).", "pt": "Indique o seu nome ou estúdio (máx. 80 caracteres).", "de": "Geben Sie Ihren Namen oder Ihr Studio an (max. 80 Zeichen).", "ru": "Укажите имя или название студии (не более 80 символов).", "zh": "请填写姓名或工作室名称（最多 80 个字符）。", "ar": "أدخل اسمك أو اسم الاستوديو (80 حرفًا كحد أقصى)." }
+    },
+    "photographers.errors.city": {
+        "manual": { "fr": "Indiquez votre ville (80 caractères max.).", "en": "Enter your city (80 characters max).", "es": "Indica tu ciudad (máx. 80 caracteres).", "pt": "Indique a sua cidade (máx. 80 caracteres).", "de": "Geben Sie Ihre Stadt an (max. 80 Zeichen).", "ru": "Укажите город (не более 80 символов).", "zh": "请填写城市（最多 80 个字符）。", "ar": "أدخل مدينتك (80 حرفًا كحد أقصى)." }
+    },
+    "photographers.errors.country": {
+        "manual": { "fr": "Choisissez votre pays.", "en": "Choose your country.", "es": "Elige tu país.", "pt": "Escolha o seu país.", "de": "Wählen Sie Ihr Land.", "ru": "Выберите страну.", "zh": "请选择国家。", "ar": "اختر بلدك." }
+    },
+    "photographers.errors.services": {
+        "manual": { "fr": "Cochez au moins une prestation.", "en": "Tick at least one service.", "es": "Marca al menos un servicio.", "pt": "Assinale pelo menos um serviço.", "de": "Wählen Sie mindestens eine Leistung.", "ru": "Отметьте хотя бы одну услугу.", "zh": "请至少勾选一项服务。", "ar": "اختر خدمة واحدة على الأقل." }
+    },
+    "photographers.errors.rate": {
+        "manual": { "fr": "Le tarif doit être un nombre entier positif.", "en": "The rate must be a whole positive number.", "es": "El precio debe ser un número entero positivo.", "pt": "O preço deve ser um número inteiro positivo.", "de": "Der Preis muss eine positive ganze Zahl sein.", "ru": "Цена должна быть целым положительным числом.", "zh": "价格必须是正整数。", "ar": "يجب أن يكون السعر عددًا صحيحًا موجبًا." }
+    },
+    "photographers.errors.currency": {
+        "manual": { "fr": "Choisissez la devise du tarif.", "en": "Choose the rate's currency.", "es": "Elige la moneda del precio.", "pt": "Escolha a moeda do preço.", "de": "Wählen Sie die Währung des Preises.", "ru": "Выберите валюту цены.", "zh": "请选择价格的货币。", "ar": "اختر عملة السعر." }
+    },
+    "photographers.errors.delivery": {
+        "manual": { "fr": "Choisissez un délai de la liste.", "en": "Choose a delivery time from the list.", "es": "Elige un plazo de la lista.", "pt": "Escolha um prazo da lista.", "de": "Wählen Sie eine Lieferzeit aus der Liste.", "ru": "Выберите срок из списка.", "zh": "请从列表中选择交付时间。", "ar": "اختر مدة تسليم من القائمة." }
+    },
+    "photographers.errors.invalid": {
+        "manual": { "fr": "Valeur non valide.", "en": "Invalid value.", "es": "Valor no válido.", "pt": "Valor inválido.", "de": "Ungültiger Wert.", "ru": "Недопустимое значение.", "zh": "无效的值。", "ar": "قيمة غير صالحة." }
+    },
+    "photographers.errors.own": {
+        "manual": { "fr": "Vous ne pouvez pas vous réserver vous-même.", "en": "You can't book yourself.", "es": "No puedes reservarte a ti mismo.", "pt": "Não se pode reservar a si próprio.", "de": "Sie können sich nicht selbst buchen.", "ru": "Нельзя забронировать самого себя.", "zh": "您不能预约自己。", "ar": "لا يمكنك حجز نفسك." }
+    },
+    "photographers.errors.minor": {
+        "manual": {
+            "fr": "Moins de 18 ans : demandez à votre parent ou tuteur d'envoyer la demande depuis son propre compte.",
+            "en": "Under 18: ask your parent or guardian to send the request from their own account.",
+            "es": "Menor de 18 años: pide a tu padre, madre o tutor que envíe la solicitud desde su propia cuenta.",
+            "pt": "Menor de 18 anos: peça ao seu pai, mãe ou tutor que envie o pedido a partir da própria conta.",
+            "de": "Unter 18: Bitten Sie Ihre Eltern oder Ihren Vormund, die Anfrage von ihrem eigenen Konto zu senden.",
+            "ru": "Младше 18 лет: попросите родителя или опекуна отправить запрос со своего аккаунта.",
+            "zh": "未满 18 岁：请让父母或监护人用他们自己的账户发送请求。",
+            "ar": "دون 18 عامًا: اطلب من والدك أو وليّ أمرك إرسال الطلب من حسابه الخاص."
+        }
+    },
+    "photographers.errors.already_requested": {
+        "manual": { "fr": "Vous avez déjà envoyé cette demande (même prestation, même date). Écrivez au photographe dans Messages.", "en": "You already sent this request (same service, same date). Write to the photographer in Messages.", "es": "Ya enviaste esta solicitud (mismo servicio, misma fecha). Escribe al fotógrafo por Mensajes.", "pt": "Já enviou este pedido (mesmo serviço, mesma data). Escreva ao fotógrafo nas Mensagens.", "de": "Sie haben diese Anfrage schon gesendet (gleiche Leistung, gleiches Datum). Schreiben Sie dem Fotografen über Nachrichten.", "ru": "Вы уже отправили этот запрос (та же услуга, та же дата). Напишите фотографу в «Сообщениях».", "zh": "您已发送过此请求（相同服务、相同日期）。请在消息中联系摄影师。", "ar": "سبق أن أرسلت هذا الطلب (الخدمة نفسها والتاريخ نفسه). اكتب إلى المصور في الرسائل." }
+    },
+    "photographers.errors.service": {
+        "manual": { "fr": "Choisissez une prestation proposée par ce photographe.", "en": "Choose a service this photographer offers.", "es": "Elige un servicio que ofrezca este fotógrafo.", "pt": "Escolha um serviço oferecido por este fotógrafo.", "de": "Wählen Sie eine Leistung, die dieser Fotograf anbietet.", "ru": "Выберите услугу, которую предлагает этот фотограф.", "zh": "请选择该摄影师提供的服务。", "ar": "اختر خدمة يقدمها هذا المصور." }
+    },
+    "photographers.errors.date_required": {
+        "manual": { "fr": "Choisissez la date du match.", "en": "Choose the match date.", "es": "Elige la fecha del partido.", "pt": "Escolha a data do jogo.", "de": "Wählen Sie das Spieldatum.", "ru": "Выберите дату матча.", "zh": "请选择比赛日期。", "ar": "اختر تاريخ المباراة." }
+    },
+    "photographers.errors.date_invalid": {
+        "manual": { "fr": "La date du match doit être entre demain et dans un an.", "en": "The match date must be between tomorrow and one year from now.", "es": "La fecha del partido debe estar entre mañana y dentro de un año.", "pt": "A data do jogo deve ser entre amanhã e daqui a um ano.", "de": "Das Spieldatum muss zwischen morgen und in einem Jahr liegen.", "ru": "Дата матча должна быть не раньше завтрашнего дня и не позже чем через год.", "zh": "比赛日期必须在明天到一年之内。", "ar": "يجب أن يكون تاريخ المباراة بين الغد وسنة من الآن." }
+    },
+    "photographers.errors.venue": {
+        "manual": { "fr": "Indiquez le lieu (120 caractères max.).", "en": "Enter the venue (120 characters max).", "es": "Indica el lugar (máx. 120 caracteres).", "pt": "Indique o local (máx. 120 caracteres).", "de": "Geben Sie den Ort an (max. 120 Zeichen).", "ru": "Укажите место (не более 120 символов).", "zh": "请填写地点（最多 120 个字符）。", "ar": "أدخل المكان (120 حرفًا كحد أقصى)." }
+    },
+    "photographers.errors.message_required": {
+        "manual": { "fr": "Écrivez un message au photographe.", "en": "Write a message to the photographer.", "es": "Escribe un mensaje al fotógrafo.", "pt": "Escreva uma mensagem ao fotógrafo.", "de": "Schreiben Sie dem Fotografen eine Nachricht.", "ru": "Напишите сообщение фотографу.", "zh": "请给摄影师写一条留言。", "ar": "اكتب رسالة إلى المصور." }
+    },
+    "photographers.errors.message_invalid": {
+        "manual": { "fr": "Message trop long.", "en": "The message is too long.", "es": "El mensaje es demasiado largo.", "pt": "A mensagem é demasiado longa.", "de": "Die Nachricht ist zu lang.", "ru": "Сообщение слишком длинное.", "zh": "留言过长。", "ar": "الرسالة طويلة جدًا." }
+    },
+    "messages.context.booking": {
+        "manual": { "fr": "Demande de réservation : {service} · {date}", "en": "Booking request: {service} · {date}", "es": "Solicitud de reserva: {service} · {date}", "pt": "Pedido de reserva: {service} · {date}", "de": "Buchungsanfrage: {service} · {date}", "ru": "Запрос на бронирование: {service} · {date}", "zh": "预约请求：{service} · {date}", "ar": "طلب حجز: {service} · {date}" }
+    }
+}

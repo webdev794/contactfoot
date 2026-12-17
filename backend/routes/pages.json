@@ -79,7 +79,7 @@
     {
         "id": "photographers",
         "path": "/photographers",
-        "built": false
+        "built": true
     },
     {
         "id": "community",
