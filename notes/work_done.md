@@ -11,8 +11,8 @@ Testing is tracked in `test.md`, not here.
 
 - Last tar (2026-12-16) is live on the test server. Earlier note: tar had a migration (`2026_12_16_100001_create_virtual_trials_tables`): run `/_deploy` (migrate). Also `2026_12_16_200001_create_training_lesson_completions_table`, `2026_12_16_300001_create_scholarships_tables`, `2026_12_16_400001_create_messages_tables`. Demo scholarships also via `db:seed`. Demo virtual trials on the test site: `db:seed` (test site only).
 - Next tar has migration `2026_12_17_100001_add_seen_at_to_conversation_participants_table` → `/_deploy`.
-- [agent: tester] test club offers page /my-offers + B55 (7290902) · started 2026-12-17
-- Queue: Protect → Network (6) → Football (3) → Data (5) → Plans → Administration; then the phone app. Check B29/B30 on the test server after the 2026-12-15 tar.
+- [agent: Q, developer] B57 demo data going stale (refresh demo dates on the test site) + "Post your first offer" wording · started 2026-12-17
+- Queue: tester → Protect → Network (6) → Football (3) → Data (5) → Plans → Administration; then the phone app. Check B29/B30 on the test server after the 2026-12-15 tar.
 
 ## 0. Setup
 - [x] Tools on E: — XAMPP PHP 8.4, Node 24, Composer (2026-12-11)
