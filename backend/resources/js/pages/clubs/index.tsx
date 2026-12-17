@@ -556,6 +556,11 @@ function InviteDialog({ player, options, onClose }: { player: Player | null; opt
         setError(null);
         setSentTo(null);
     }
+    // Closed after a sent invitation: the next opening (same player too) starts a new invitation (B73).
+    if (!player && sentTo !== null) {
+        setSentTo(null);
+        setFormFor(null);
+    }
 
     const send = (e: FormEvent) => {
         e.preventDefault();
