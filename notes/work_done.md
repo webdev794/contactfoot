@@ -14,6 +14,16 @@ Testing is tracked in `test.md`, not here.
 - [agent: T, developer] Network › Coaches + B65 · started 2026-12-17
 - Queue: tester → Network (4 more) → Football (3) → Data (5) → Plans → Administration; then the phone app. Check B29/B30 on the test server after the 2026-12-15 tar.
 
+## Temporary wording and placeholders to return to (owner asked to keep this list, 2026-12-17)
+
+These are honest "not yet" texts shown on the site. Each must be changed when the missing piece is built or arrives.
+- [ ] "Contactfoot does not check licences yet" / "Licence declared, not checked" — agents ("Licensed agents", "Contactfoot Protect" agent check) and coaches ("Coaches", "My passport"). Return when: the Administration page can check licences (model methods exist for agents and coaches).
+- [ ] Team contact details on "Contactfoot Protect" and the footer are the demo ones (`CONTACT_IS_DEMO` in `resources/js/lib/site.ts`). Return when: the client sends the real email/phone (`requirements.md` section 2).
+- [ ] AI parts shown as "will come later": video scoring ("Virtual trials"), player ratings ("My passport"), AI video edit ("Video studio"), AI scout and assistant. Return when: the client answers `requirements.md` section 6 (AI account).
+- [ ] Videos stored on our server instead of Cloudflare. Return when: the client's Cloudflare account exists (`requirements.md` section 3).
+- [ ] Demo universities on "Scholarships" and demo offers/trials/conversations. Return when: real data exists; remove demo data before going live.
+- [ ] Scam-word checks only read French and English. Return when: word lists for es, pt, de, ru, zh, ar are added.
+
 ## 0. Setup
 - [x] Tools on E: — XAMPP PHP 8.4, Node 24, Composer (2026-12-11)
 - [x] Laravel 12 + Inertia + React + TS starter kit in `backend/` (2026-12-11)
