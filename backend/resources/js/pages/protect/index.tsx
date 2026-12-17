@@ -335,7 +335,8 @@ function AgentCheck({ minLength, onReport }: { minLength: number; onReport: (nam
                                         <b dir="auto">{a.name}</b>
                                         {a.licence_declared && <LicenceBadge checked={a.licence_checked} />}
                                     </span>
-                                    <button type="button" onClick={() => onReport(a.name)} className={cn(linkBtn, 'min-h-10')}>
+                                    {/* ms-auto: stays at the end side when the badge wraps it to its own line (B72). */}
+                                    <button type="button" onClick={() => onReport(a.name)} className={cn(linkBtn, 'ms-auto min-h-10')}>
                                         {t('protect.agent.report')}
                                     </button>
                                 </li>
