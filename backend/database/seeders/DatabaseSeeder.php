@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 // use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use App\Services\DemoDates;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
@@ -13,7 +14,7 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         // Local test logins and demo data only (listed in README.md). Never seed these on the live site.
-        if (app()->environment('production')) {
+        if (! DemoDates::allowed()) {
             $this->command?->warn('Skipping test users and demo data in production.');
 
             return;

@@ -19,6 +19,7 @@ use App\Models\User;
 use App\Models\VirtualTrial;
 use App\Models\VirtualTrialSubmission;
 use App\Notifications\NewMessage;
+use App\Services\DemoDates;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -27,7 +28,8 @@ use Illuminate\Support\Str;
 
 /**
  * Local demo data matching the prototype (page screenshots/opportunities.png).
- * All test accounts use the password "password". Dates are relative to today so deadlines stay ahead.
+ * All test accounts use the password "password". Deadlines are today + DemoDates' days (6 to 12 months ahead);
+ * on the test site `php artisan demo:refresh-dates` (or /_deploy with the demo data ticked) moves them ahead again (B57).
  * Run with: php artisan migrate:fresh --seed
  */
 class DemoSeeder extends Seeder
@@ -125,32 +127,34 @@ class DemoSeeder extends Seeder
         ]);
 
         // ---- Clubs and offers (opportunities.png) --------------------------
-        // [club, country, level, league, crest1, crest2, womens, role, position, type, ageMin, ageMax, closes in days, requirement, new]
+        // [club, country, level, league, crest1, crest2, womens, role, position, type, ageMin, ageMax, requirement]
+        // Deadline and "New" (published days ago) come from DemoDates::OFFERS, shared with demo:refresh-dates.
         $rows = [
-            ['FC Rivière-Nord', 'BE', 'second_tier', null, '#c8102e', '#ffffff', false, 'player', 'attacking_midfielder', 'trial', 18, 23, 1, null, true],
-            ['Atlas Union FC', 'MA', 'second_tier', 'Botola 2', '#065f46', '#dc2626', false, 'player', 'attacking_midfielder', 'pro_contract', 19, 25, 14, null, false],
-            ['Académie Horizon', 'PT', 'academy', null, '#1d4ed8', '#ffc531', false, 'player', 'striker', 'academy_place', 16, 18, 27, null, false],
-            ['SK Nordvik', 'NO', 'third_tier', '2. divisjon', '#0f172a', '#e11d48', false, 'player', 'centre_back', 'pro_contract', 20, 26, 6, null, false],
-            ['EC Litoral', 'BR', 'third_tier', 'Série C', '#facc15', '#15803d', false, 'player', 'winger', 'trial', 18, 22, 23, null, false],
-            ['Union Saint-Clair', 'FR', 'fourth_tier', 'National 2', '#0b5d3b', '#ffffff', false, 'coach', 'assistant_coach', 'coaching_job', null, null, 22, 'CAF B licence min.', true],
-            ['FC Lysa Féminines', 'FR', 'second_tier', null, '#7c3aed', '#ffffff', true, 'player', 'striker', 'trial', 18, 25, 42, null, false],
-            ['Al-Sahel SC', 'QA', 'second_tier', 'Qatari Second Division', '#7c2d12', '#fde68a', false, 'player', 'winger', 'pro_contract', 21, 28, 16, null, false],
-            ['Académie Horizon Féminine', 'PT', 'academy', null, '#1d4ed8', '#ffc531', true, 'player', 'midfielder', 'academy_place', 16, 18, 58, null, false],
-            ['Lakeshore United', 'US', 'third_tier', 'USL League One', '#0369a1', '#ffffff', false, 'player', 'goalkeeper', 'trial', 19, 25, 29, null, false],
-            ['Harbour City FC', 'AU', 'second_tier', 'NPL', '#1e3a8a', '#38bdf8', false, 'player', 'centre_back', 'pro_contract', 20, 28, 31, null, false],
-            ['Atlético Mareval', 'ES', 'fourth_tier', 'Segunda Federación', '#b91c1c', '#1e3a8a', false, 'coach', 'fitness_coach', 'coaching_job', null, null, 4, 'Sports science degree or equiv.', false],
-            ['Simba Nova SC', 'TZ', 'second_tier', 'Championship', '#b91c1c', '#ffffff', false, 'coach', 'goalkeeping_coach', 'coaching_job', null, null, 5, 'CAF C licence min.', false],
+            ['FC Rivière-Nord', 'BE', 'second_tier', null, '#c8102e', '#ffffff', false, 'player', 'attacking_midfielder', 'trial', 18, 23, null],
+            ['Atlas Union FC', 'MA', 'second_tier', 'Botola 2', '#065f46', '#dc2626', false, 'player', 'attacking_midfielder', 'pro_contract', 19, 25, null],
+            ['Académie Horizon', 'PT', 'academy', null, '#1d4ed8', '#ffc531', false, 'player', 'striker', 'academy_place', 16, 18, null],
+            ['SK Nordvik', 'NO', 'third_tier', '2. divisjon', '#0f172a', '#e11d48', false, 'player', 'centre_back', 'pro_contract', 20, 26, null],
+            ['EC Litoral', 'BR', 'third_tier', 'Série C', '#facc15', '#15803d', false, 'player', 'winger', 'trial', 18, 22, null],
+            ['Union Saint-Clair', 'FR', 'fourth_tier', 'National 2', '#0b5d3b', '#ffffff', false, 'coach', 'assistant_coach', 'coaching_job', null, null, 'CAF B licence min.'],
+            ['FC Lysa Féminines', 'FR', 'second_tier', null, '#7c3aed', '#ffffff', true, 'player', 'striker', 'trial', 18, 25, null],
+            ['Al-Sahel SC', 'QA', 'second_tier', 'Qatari Second Division', '#7c2d12', '#fde68a', false, 'player', 'winger', 'pro_contract', 21, 28, null],
+            ['Académie Horizon Féminine', 'PT', 'academy', null, '#1d4ed8', '#ffc531', true, 'player', 'midfielder', 'academy_place', 16, 18, null],
+            ['Lakeshore United', 'US', 'third_tier', 'USL League One', '#0369a1', '#ffffff', false, 'player', 'goalkeeper', 'trial', 19, 25, null],
+            ['Harbour City FC', 'AU', 'second_tier', 'NPL', '#1e3a8a', '#38bdf8', false, 'player', 'centre_back', 'pro_contract', 20, 28, null],
+            ['Atlético Mareval', 'ES', 'fourth_tier', 'Segunda Federación', '#b91c1c', '#1e3a8a', false, 'coach', 'fitness_coach', 'coaching_job', null, null, 'Sports science degree or equiv.'],
+            ['Simba Nova SC', 'TZ', 'second_tier', 'Championship', '#b91c1c', '#ffffff', false, 'coach', 'goalkeeping_coach', 'coaching_job', null, null, 'CAF C licence min.'],
         ];
 
         $offers = [];
-        foreach ($rows as $i => [$name, $country, $level, $league, $c1, $c2, $womens, $role, $position, $type, $min, $max, $days, $req, $new]) {
+        foreach ($rows as $i => [$name, $country, $level, $league, $c1, $c2, $womens, $role, $position, $type, $min, $max, $req]) {
+            [, , , , $days, $newDaysAgo] = DemoDates::OFFERS[$name];
             $club = $this->verifiedClub($admin, $name, $country, $level, $league, $c1, $c2, $womens);
             $offers[$name] = $this->publishedOffer($club, [
                 'role' => $role, 'position' => $position, 'type' => $type, 'country' => $country,
                 'level' => $level, 'league' => $league, 'age_min' => $min, 'age_max' => $max,
-                'requirement' => $req, 'is_womens' => $womens, 'deadline' => now()->addDays($days)->toDateString(),
+                'requirement' => $req, 'is_womens' => $womens, 'deadline' => DemoDates::deadline($days)->toDateString(),
                 'description' => $this->description($type, $name),
-            ], $new ? now()->subDays($i === 0 ? 1 : 2) : now()->subDays(10 + $i * 2));
+            ], $newDaysAgo !== null ? now()->subDays($newDaysAgo) : now()->subDays(10 + $i * 2));
         }
 
         // A verified club with no offer yet (mentioned in the notifications).
@@ -181,7 +185,7 @@ class DemoSeeder extends Seeder
         Offer::create([
             'club_id' => $pending->id, 'created_by' => $pendingUser->id, 'role' => 'player', 'position' => 'right_back',
             'type' => 'trial', 'country' => 'CM', 'level' => 'second_tier', 'league' => 'Elite Two', 'age_min' => 17, 'age_max' => 21,
-            'deadline' => now()->addDays(40)->toDateString(), 'free_trial_declared' => true,
+            'deadline' => DemoDates::deadline(DemoDates::DRAFT[5])->toDateString(), 'free_trial_declared' => true,
             'description' => 'Open trial for right-backs, Kribi stadium.',
         ]); // stays "draft"
 
@@ -189,7 +193,7 @@ class DemoSeeder extends Seeder
         $scamClub = $this->verifiedClub($admin, 'Golden Coast Academy', 'GH', 'academy', null, '#ca8a04', '#14532d', false);
         $scamOffer = $this->publishedOffer($scamClub, [
             'role' => 'player', 'position' => 'striker', 'type' => 'trial', 'country' => 'GH', 'level' => 'academy',
-            'age_min' => 16, 'age_max' => 20, 'deadline' => now()->addDays(12)->toDateString(),
+            'age_min' => 16, 'age_max' => 20, 'deadline' => DemoDates::deadline(DemoDates::REPORTED_OFFER_DAYS)->toDateString(),
             'description' => 'European trial tour, visa guaranteed.',
         ], now()->subDays(3));
         Report::create([
@@ -246,19 +250,20 @@ class DemoSeeder extends Seeder
         }
         $club = fn (string $name) => Club::where('name', $name)->where('verification_status', 'verified')->first();
         $rows = [
-            ['Académie Horizon', 'U19 virtual trial, outfield players', null, 'PT', 15, 19, 35, ['sprint', 'slalom', 'wall_passes', 'shots']],
-            ['FC Rivière-Nord', 'Strikers aged 18 to 23', 'striker', 'BE', 18, 23, 20, ['sprint', 'shots', 'wall_passes', 'juggling']],
-            ['Lakeshore United', 'Goalkeepers', 'goalkeeper', 'US', 18, 25, 47, ['diving_saves', 'reflexes', 'distribution', 'sprint']],
+            ['Académie Horizon', null, 15, 19, ['sprint', 'slalom', 'wall_passes', 'shots']],
+            ['FC Rivière-Nord', 'striker', 18, 23, ['sprint', 'shots', 'wall_passes', 'juggling']],
+            ['Lakeshore United', 'goalkeeper', 18, 25, ['diving_saves', 'reflexes', 'distribution', 'sprint']],
         ];
         $trials = [];
-        foreach ($rows as [$name, $title, $position, $country, $min, $max, $days, $drills]) {
+        foreach ($rows as [$name, $position, $min, $max, $drills]) {
+            [$country, $title, $days] = DemoDates::TRIALS[$name]; // shared with demo:refresh-dates
             if (! $c = $club($name)) {
                 continue;
             }
             $trials[$name] = VirtualTrial::create([
                 'club_id' => $c->id, 'created_by' => $c->members()->first()?->id, 'title' => $title, 'position' => $position,
                 'country' => $country, 'age_min' => $min, 'age_max' => $max, 'drills' => $drills,
-                'deadline' => now()->addDays($days)->toDateString(), 'free_trial_declared' => true,
+                'deadline' => DemoDates::deadline($days)->toDateString(), 'free_trial_declared' => true,
             ]);
         }
         $riviere = $trials['FC Rivière-Nord'] ?? null;
@@ -285,7 +290,7 @@ class DemoSeeder extends Seeder
     }
 
     /**
-     * The three demo universities of the prototype (myspace_scholarship.png), with its deadlines; the page says
+     * The three demo universities of the prototype (myspace_scholarship.png), deadlines from DemoDates; the page says
      * they are demo universities (is_demo). test@example.com tracks the first one, status "Application sent".
      * Safe to run on a database seeded before scholarships existed (skipped when any demo scholarship exists).
      */
@@ -295,12 +300,13 @@ class DemoSeeder extends Seeder
             return;
         }
         $rows = [
-            ['Lakeshore State University', 'US', 'ncaa_d2', 'partial', '2027-03-01'],
-            ['Prairie Valley College', 'US', 'njcaa', 'full', '2027-02-15'],
-            ['Northern Lakes University', 'CA', 'u_sports', 'partial', '2027-04-10'],
+            ['Lakeshore State University', 'US', 'ncaa_d2', 'partial'],
+            ['Prairie Valley College', 'US', 'njcaa', 'full'],
+            ['Northern Lakes University', 'CA', 'u_sports', 'partial'],
         ];
         $created = [];
-        foreach ($rows as [$institution, $country, $level, $funding, $deadline]) {
+        foreach ($rows as [$institution, $country, $level, $funding]) {
+            $deadline = DemoDates::deadline(DemoDates::SCHOLARSHIPS[$institution])->toDateString(); // shared with demo:refresh-dates
             $created[] = Scholarship::create(['institution' => $institution, 'country' => $country, 'level' => $level,
                 'funding' => $funding, 'deadline' => $deadline, 'is_demo' => true]);
         }

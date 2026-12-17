@@ -35,7 +35,7 @@
         <label for="token">Deploy token (DEPLOY_TOKEN from the server's .env file)</label>
         <input id="token" name="token" type="password" required autocomplete="current-password">
         @if ($canSeed)
-            <label><input type="checkbox" name="seed" value="1"> Also add the demo data (db:seed; test site only, never on the live site)</label>
+            <label><input type="checkbox" name="seed" value="1"> Also add the demo data and move its deadlines ahead (db:seed + demo:refresh-dates; test site only, never on the live site)</label>
         @endif
         <button type="submit">Run update steps</button>
     </form>

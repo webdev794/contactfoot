@@ -95,7 +95,7 @@ Website and Android/iPhone app that help African football players and coaches re
 
 ### Local test accounts (your PC only)
 See **Test logins** at the top of this file. They never exist on the live site.
-Reset all demo data at any time: `php artisan migrate:fresh --seed` (inside `backend`).
+Reset all demo data at any time: `php artisan migrate:fresh --seed` (inside `backend`). Demo deadlines expired? `php artisan demo:refresh-dates` moves them months ahead again, keeping everything else.
 
 ### Real logins (hosting, live admin, Cloudflare, stores…)
 **Never write real passwords in this README:** the GitHub repo is public.
@@ -198,6 +198,8 @@ The tar never contains `.env` or the database, so live data is safe.
 2. Upload the tar into `ContactFoot`, extract over the old files (your `.env`, database and uploads stay), delete the tar.
 3. Delete the files listed in `RELEASE-DELETE.txt` (if any), then `RELEASE-README.txt` and `RELEASE-DELETE.txt`.
 4. Open `/ContactFoot/_deploy`, paste the token, press the button. (With SSH instead: `php artisan migrate --force` then `php artisan optimize:clear`.)
+
+**Keep the demo data fresh (test server only):** demo offers, virtual trials and scholarships have deadlines a few months ahead. On `/_deploy`, tick **"Also add the demo data"** before pressing the button: after `db:seed` it runs `demo:refresh-dates`, which moves the deadlines of the demo rows (only those the demo seeder made, never offers posted on the site or real clubs) back to 6–12 months ahead and puts the expired demo offers back on the board. Hidden, removed or reported offers stay as they are. Safe to tick on every update; it never runs on a live site (`APP_ENV=production`). With SSH: `php artisan demo:refresh-dates`. On this PC too: `php artisan demo:refresh-dates` (inside `backend`).
 
 The first page load after an update can take a few seconds while caches warm up.
 

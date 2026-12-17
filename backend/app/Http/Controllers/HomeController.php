@@ -149,9 +149,11 @@ class HomeController extends Controller
                 $steps[] = ['key' => 'home.steps.club_verification', 'page' => 'clubs'];
             }
 
-            // No offer on the board yet: post one (My posted offers opens its form with ?new=1).
+            // No offer on the board: post one (My posted offers opens its form with ?new=1). "Post your first offer"
+            // only until the club has published once; after that (all closed or expired) "Post an offer".
             if ($club['has_club'] && $club['open_offers'] === 0) {
-                $steps[] = ['key' => 'home.steps.post_offer', 'page' => 'club_offers', 'query' => ['new' => 1]];
+                $key = $club['has_posted'] ? 'home.steps.post_another_offer' : 'home.steps.post_offer';
+                $steps[] = ['key' => $key, 'page' => 'club_offers', 'query' => ['new' => 1]];
             }
 
             return $steps;

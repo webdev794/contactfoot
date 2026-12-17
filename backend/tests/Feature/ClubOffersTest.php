@@ -305,9 +305,25 @@ it('links the club Home to the page and suggests a first offer', function () {
         ->where('counters.0.page', 'club_offers')
         ->where('nextSteps', fn ($steps) => collect($steps)->contains(fn ($s) => $s['key'] === 'home.steps.post_offer' && $s['page'] === 'club_offers')));
 
-    coOffer($club);
+    // A draft is not a posted offer: still "first".
+    coOffer($club, 'draft');
     $this->actingAs($staff)->get('/')->assertInertia(fn (Assert $p) => $p
-        ->where('nextSteps', fn ($steps) => ! collect($steps)->contains('key', 'home.steps.post_offer')));
+        ->where('nextSteps', fn ($steps) => collect($steps)->contains('key', 'home.steps.post_offer')));
+
+    $offer = coOffer($club);
+    $this->actingAs($staff)->get('/')->assertInertia(fn (Assert $p) => $p
+        ->where('nextSteps', fn ($steps) => ! collect($steps)->contains('key', 'home.steps.post_offer')
+            && ! collect($steps)->contains('key', 'home.steps.post_another_offer')));
+
+    // Posted before, now closed (or expired): "Post an offer", no longer "first".
+    $offer->closeByClub($staff);
+    $this->actingAs($staff)->get('/')->assertInertia(fn (Assert $p) => $p
+        ->where('nextSteps', fn ($steps) => ! collect($steps)->contains('key', 'home.steps.post_offer')
+            && collect($steps)->contains(fn ($s) => $s['key'] === 'home.steps.post_another_offer' && $s['page'] === 'club_offers' && $s['query'] === ['new' => 1])));
+    $offer->publishByClub($staff);
+    $offer->forceFill(['deadline' => today()->subDay()])->saveQuietly(); // expired by date, still "published"
+    $this->actingAs($staff)->get('/')->assertInertia(fn (Assert $p) => $p
+        ->where('nextSteps', fn ($steps) => collect($steps)->contains('key', 'home.steps.post_another_offer')));
 
     $page = collect(json_decode(file_get_contents(base_path('routes/pages.json')), true))->firstWhere('id', 'club_offers');
     expect($page)->toMatchArray(['path' => '/my-offers', 'built' => true, 'clubOnly' => true]);
@@ -315,7 +331,7 @@ it('links the club Home to the page and suggests a first offer', function () {
 
 it('has every My posted offers text in all 8 languages, and the B55 texts no longer say "first"', function () {
     $dir = base_path('../packages/shared/src/i18n/locales');
-    $keys = ['nav.club_offers', 'pages.club_offers.title', 'pages.club_offers.subtitle', 'home.steps.post_offer',
+    $keys = ['nav.club_offers', 'pages.club_offers.title', 'pages.club_offers.subtitle', 'home.steps.post_offer', 'home.steps.post_another_offer',
         'notifications.application_trial_offered', 'notifications.application_contract', 'notifications.application_declined'];
     foreach (['draft', 'open', 'expired', 'club_not_verified', 'closed', 'hidden_club', 'under_review', 'removed'] as $s) {
         array_push($keys, "club_offers.state.$s", "club_offers.state_note.$s");

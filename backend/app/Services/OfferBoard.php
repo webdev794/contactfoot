@@ -352,6 +352,8 @@ class OfferBoard
             'new_applications' => Application::whereIn('offer_id', $offerIds)->where('status', 'sent')->count(),
             'clubs_pending' => Club::whereIn('id', $clubIds)->where('verification_status', '!=', 'verified')->count(),
             'has_club' => $clubIds !== [],
+            // Published at least once (now open, closed, expired or hidden): Home then says "Post an offer", not "first".
+            'has_posted' => Offer::whereIn('club_id', $clubIds)->whereNotNull('published_at')->exists(),
         ];
     }
 }

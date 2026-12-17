@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\DemoDates;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Log;
@@ -11,8 +12,8 @@ use Throwable;
 /**
  * Maintenance page for shared hosting without SSH: after uploading a release, open {APP_URL}/_deploy,
  * paste DEPLOY_TOKEN and press the button. It runs what the README tells SSH users to type:
- * migrate --force, storage:link (if missing), optionally db:seed (demo data, never in production),
- * then optimize:clear.
+ * migrate --force, storage:link (if missing), optionally db:seed + demo:refresh-dates (demo data and its deadlines,
+ * never in production: DemoDates::allowed()), then optimize:clear.
  *
  * - Off (404) unless DEPLOY_TOKEN in .env is at least 32 characters.
  * - Wrong token: 403, logged with the IP. The token is never shown, logged or echoed back.
@@ -29,7 +30,7 @@ class DeployController extends Controller
 
         return response()->view('deploy.form', [
             'action' => url('_deploy/run'),
-            'canSeed' => ! app()->environment('production'),
+            'canSeed' => DemoDates::allowed(),
             'steps' => null,
             'ok' => null,
         ])->header('Cache-Control', 'no-store')->header('X-Robots-Tag', 'noindex');
@@ -46,13 +47,15 @@ class DeployController extends Controller
             abort(403);
         }
 
-        $seed = $request->boolean('seed') && ! app()->environment('production');
+        $seed = $request->boolean('seed') && DemoDates::allowed();
         $steps = [];
         $ok = true;
 
         $ok = $ok && $this->step($steps, 'migrate --force', fn () => Artisan::call('migrate', ['--force' => true]));
         if ($ok && $seed) {
             $ok = $this->step($steps, 'db:seed --force', fn () => Artisan::call('db:seed', ['--force' => true]));
+            // Demo deadlines move forward again, so the demo offers and trials stay open on the test site (B57).
+            $ok = $ok && $this->step($steps, 'demo:refresh-dates', fn () => Artisan::call('demo:refresh-dates'));
         }
         if ($ok) {
             $this->step($steps, 'storage:link', function () {
@@ -80,7 +83,7 @@ class DeployController extends Controller
 
         return response()->view('deploy.form', [
             'action' => url('_deploy/run'),
-            'canSeed' => ! app()->environment('production'),
+            'canSeed' => DemoDates::allowed(),
             'steps' => $steps,
             'ok' => $ok,
         ], $ok ? 200 : 500)->header('Cache-Control', 'no-store')->header('X-Robots-Tag', 'noindex');

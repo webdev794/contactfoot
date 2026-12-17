@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\HandleInertiaRequests;
+use App\Models\Offer;
 use App\Models\User;
 use App\Providers\AppServiceProvider;
 use Illuminate\Http\Request;
@@ -128,12 +129,22 @@ test('demo data is seeded only when asked and never in production', function () 
     expect(User::where('email', 'test@example.com')->exists())->toBeFalse();
 
     app()->detectEnvironment(fn () => 'production');
-    $this->post('/_deploy/run', ['token' => TEST_DEPLOY_TOKEN, 'seed' => '1'])->assertOk()->assertDontSee('php artisan db:seed');
+    $this->post('/_deploy/run', ['token' => TEST_DEPLOY_TOKEN, 'seed' => '1'])->assertOk()->assertDontSee('php artisan db:seed')
+        ->assertDontSee('demo:refresh-dates');
     expect(User::where('email', 'test@example.com')->exists())->toBeFalse();
 
     app()->detectEnvironment(fn () => 'staging');
-    $this->post('/_deploy/run', ['token' => TEST_DEPLOY_TOKEN, 'seed' => '1'])->assertOk()->assertSee('php artisan db:seed --force');
+    // After db:seed, the demo deadlines move ahead again (B57), with the command's output shown like the other steps.
+    $this->post('/_deploy/run', ['token' => TEST_DEPLOY_TOKEN, 'seed' => '1'])->assertOk()->assertSee('php artisan db:seed --force')
+        ->assertSee('php artisan demo:refresh-dates')->assertSee('Demo offers: 0 moved');
     expect(User::where('email', 'test@example.com')->exists())->toBeTrue();
+    $this->travel(400)->days();
+    $this->withHeader('X-Deploy-Token', TEST_DEPLOY_TOKEN)->postJson('/_deploy/run', ['seed' => '1'])->assertOk()
+        ->assertJsonPath('steps.2.command', 'demo:refresh-dates')
+        ->assertJsonPath('steps.2.ok', true)
+        ->assertJsonPath('steps.2.output', fn (string $out) => str_contains($out, 'Demo offers: 14 moved (13 back on the board)'));
+    expect(Offer::open()->count())->toBe(13);
+    $this->get('/_deploy')->assertSee('demo:refresh-dates');
 });
 
 test('the deploy page is rate limited', function () {
