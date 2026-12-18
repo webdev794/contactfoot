@@ -14,7 +14,7 @@ Only what was added to the website or app, in words for the client. Newest day o
 - academy@example.com: posts as Académie Horizon.
 - minor@example.com (under 18): reads and likes, can't post.
 - guardian@example.com (parent of a 15-year-old): book a photographer, post in Community, apply to a sponsor for the child.
-- sponsor@example.com (Sahel Telecom): Sponsors (own profile, applications received, Message).
+- sponsor@example.com (Sahel Telecom): Sponsors (own profile, applications received); press "Message" on an application to start the conversation, which then appears in Messages.
 
 ## 2026-12-17 (Thursday)
 
