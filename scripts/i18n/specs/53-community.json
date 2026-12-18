@@ -1,0 +1,135 @@
+{
+    "// note": "Network › Community (network_community.png): feed of posts (categories Question / Tip / Result / Announcement), likes, Report popup, Post form. Under-18s and players without a date of birth read, like and report but don't post; club staff post for their verified club. Manual texts: review by native speakers.",
+    "community.tabs.all": "All",
+    "community_categories.question": "Question",
+    "community_categories.tip": "Tip",
+    "community_categories.result": "Result",
+    "community_categories.announcement": "Announcement",
+    "community.form.title": "Post",
+    "community.form.category": "Category",
+    "community.form.message": "Your message",
+    "community.form.submit": "Post",
+    "community.form.rules": "Rules: be respectful, no requests for money, no contact details of minors. Posts are moderated.",
+    "community.form.as": {
+        "manual": {
+            "fr": "Visible par tous avec votre message : {who}",
+            "en": "Shown to everyone with your post: {who}",
+            "es": "Visible para todos con tu publicación: {who}",
+            "pt": "Visível para todos com a sua publicação: {who}",
+            "de": "Für alle sichtbar mit Ihrem Beitrag: {who}",
+            "ru": "Видно всем рядом с вашей публикацией: {who}",
+            "zh": "随您的帖子向所有人显示：{who}",
+            "ar": "يظهر للجميع مع منشورك: {who}"
+        }
+    },
+    "community.form.guest": {
+        "manual": {
+            "fr": "Tout le monde peut lire les messages. Connectez-vous pour publier, aimer ou signaler.",
+            "en": "Everyone can read the posts. Sign in to post, like or report.",
+            "es": "Todos pueden leer las publicaciones. Inicia sesión para publicar, dar me gusta o denunciar.",
+            "pt": "Todos podem ler as publicações. Inicie sessão para publicar, gostar ou denunciar.",
+            "de": "Alle können die Beiträge lesen. Melden Sie sich an, um zu posten, zu liken oder zu melden.",
+            "ru": "Публикации может читать каждый. Войдите, чтобы публиковать, ставить отметки «нравится» или жаловаться.",
+            "zh": "所有人都可以阅读帖子。登录后即可发帖、点赞或举报。",
+            "ar": "يمكن للجميع قراءة المنشورات. سجّل الدخول للنشر أو الإعجاب أو الإبلاغ."
+        }
+    },
+    "community.form.warning": {
+        "manual": {
+            "fr": "Signaux d'alerte dans votre message : l'équipe Contactfoot le vérifiera. Ne demandez jamais d'argent et ne donnez pas de coordonnées.",
+            "en": "Warning signs in your post: the Contactfoot team will check it. Never ask for money or give contact details.",
+            "es": "Señales de alerta en tu publicación: el equipo de Contactfoot la revisará. Nunca pidas dinero ni des datos de contacto.",
+            "pt": "Sinais de alerta na sua publicação: a equipa Contactfoot vai verificá-la. Nunca peça dinheiro nem dê contactos.",
+            "de": "Warnzeichen in Ihrem Beitrag: Das Contactfoot-Team wird ihn prüfen. Verlangen Sie nie Geld und geben Sie keine Kontaktdaten an.",
+            "ru": "В вашей публикации есть тревожные признаки: команда Contactfoot её проверит. Никогда не просите денег и не указывайте контакты.",
+            "zh": "您的帖子中有警示信号：Contactfoot 团队将进行审核。切勿索要钱款或留下联系方式。",
+            "ar": "في منشورك علامات تحذير: سيتحقق منه فريق Contactfoot. لا تطلب المال أبدًا ولا تضع بيانات اتصال."
+        }
+    },
+    "community.errors.suspended": {"manual": {"fr": "Votre compte est suspendu.", "en": "Your account is suspended.", "es": "Tu cuenta está suspendida.", "pt": "A sua conta está suspensa.", "de": "Ihr Konto ist gesperrt.", "ru": "Ваш аккаунт приостановлен.", "zh": "您的账户已被暂停。", "ar": "حسابك موقوف."}},
+    "community.errors.minor": {
+        "manual": {
+            "fr": "Les moins de 18 ans peuvent lire, aimer et signaler les messages, mais pas publier. C'est une règle de protection des jeunes joueurs.",
+            "en": "Under-18s can read, like and report posts, but not post. This rule protects young players.",
+            "es": "Los menores de 18 años pueden leer, dar me gusta y denunciar publicaciones, pero no publicar. Esta regla protege a los jugadores jóvenes.",
+            "pt": "Os menores de 18 anos podem ler, gostar e denunciar publicações, mas não publicar. Esta regra protege os jovens jogadores.",
+            "de": "Unter 18-Jährige können Beiträge lesen, liken und melden, aber nicht posten. Diese Regel schützt junge Spieler.",
+            "ru": "Игроки младше 18 лет могут читать публикации, отмечать их и жаловаться, но не публиковать. Это правило защищает юных игроков.",
+            "zh": "未满18岁的用户可以阅读、点赞和举报帖子，但不能发帖。此规则用于保护年轻球员。",
+            "ar": "يمكن لمن هم دون 18 عامًا قراءة المنشورات والإعجاب بها والإبلاغ عنها، لكن لا يمكنهم النشر. هذه القاعدة تحمي اللاعبين الصغار."
+        }
+    },
+    "community.errors.no_birth_date": {
+        "manual": {
+            "fr": "Ajoutez votre date de naissance dans « Mon passeport » pour publier. Les moins de 18 ans peuvent lire, aimer et signaler les messages, mais pas publier.",
+            "en": "Add your date of birth in \"My passport\" to post. Under-18s can read, like and report posts, but not post.",
+            "es": "Añade tu fecha de nacimiento en «Mi pasaporte» para publicar. Los menores de 18 años pueden leer, dar me gusta y denunciar publicaciones, pero no publicar.",
+            "pt": "Adicione a sua data de nascimento em «O meu passaporte» para publicar. Os menores de 18 anos podem ler, gostar e denunciar publicações, mas não publicar.",
+            "de": "Geben Sie Ihr Geburtsdatum in „Mein Pass“ an, um zu posten. Unter 18-Jährige können Beiträge lesen, liken und melden, aber nicht posten.",
+            "ru": "Укажите дату рождения в «Моём паспорте», чтобы публиковать. Игроки младше 18 лет могут читать публикации, отмечать их и жаловаться, но не публиковать.",
+            "zh": "请在“我的护照”中填写出生日期后再发帖。未满18岁的用户可以阅读、点赞和举报帖子，但不能发帖。",
+            "ar": "أضف تاريخ ميلادك في «جوازي الرياضي» لتتمكن من النشر. يمكن لمن هم دون 18 عامًا قراءة المنشورات والإعجاب بها والإبلاغ عنها، لكن لا يمكنهم النشر."
+        }
+    },
+    "community.errors.club_unverified": {
+        "manual": {
+            "fr": "Votre club pourra publier dès que Contactfoot l'aura vérifié.",
+            "en": "Your club can post once Contactfoot has verified it.",
+            "es": "Tu club podrá publicar cuando Contactfoot lo haya verificado.",
+            "pt": "O seu clube poderá publicar assim que a Contactfoot o tiver verificado.",
+            "de": "Ihr Verein kann posten, sobald Contactfoot ihn verifiziert hat.",
+            "ru": "Ваш клуб сможет публиковать после проверки Contactfoot.",
+            "zh": "您的俱乐部通过 Contactfoot 认证后即可发帖。",
+            "ar": "يمكن لناديك النشر بعد أن يوثّقه Contactfoot."
+        }
+    },
+    "community.errors.category": {"manual": {"fr": "Choisissez une catégorie.", "en": "Choose a category.", "es": "Elige una categoría.", "pt": "Escolha uma categoria.", "de": "Wählen Sie eine Kategorie.", "ru": "Выберите категорию.", "zh": "请选择一个类别。", "ar": "اختر فئة."}},
+    "community.errors.body_required": {"manual": {"fr": "Écrivez votre message.", "en": "Write your message.", "es": "Escribe tu mensaje.", "pt": "Escreva a sua mensagem.", "de": "Schreiben Sie Ihre Nachricht.", "ru": "Напишите сообщение.", "zh": "请填写您的内容。", "ar": "اكتب رسالتك."}},
+    "community.errors.body_invalid": {"manual": {"fr": "Message trop long (1 000 caractères au maximum).", "en": "Message too long (1,000 characters at most).", "es": "Mensaje demasiado largo (1000 caracteres como máximo).", "pt": "Mensagem demasiado longa (1000 caracteres no máximo).", "de": "Nachricht zu lang (höchstens 1.000 Zeichen).", "ru": "Сообщение слишком длинное (не более 1000 символов).", "zh": "内容过长（最多 1000 个字符）。", "ar": "الرسالة طويلة جدًا (1000 حرف كحد أقصى)."}},
+    "community.errors.report_type": {"manual": {"fr": "Choisissez un motif.", "en": "Choose a reason.", "es": "Elige un motivo.", "pt": "Escolha um motivo.", "de": "Wählen Sie einen Grund.", "ru": "Выберите причину.", "zh": "请选择原因。", "ar": "اختر سببًا."}},
+    "community.errors.report_details": {"manual": {"fr": "Détails trop longs (1 000 caractères au maximum).", "en": "Details too long (1,000 characters at most).", "es": "Detalles demasiado largos (1000 caracteres como máximo).", "pt": "Detalhes demasiado longos (1000 caracteres no máximo).", "de": "Details zu lang (höchstens 1.000 Zeichen).", "ru": "Слишком подробно (не более 1000 символов).", "zh": "详情过长（最多 1000 个字符）。", "ar": "التفاصيل طويلة جدًا (1000 حرف كحد أقصى)."}},
+    "community.card.report": "Report",
+    "community.card.like": {"manual": {"fr": "J'aime", "en": "Like", "es": "Me gusta", "pt": "Gosto", "de": "Gefällt mir", "ru": "Нравится", "zh": "点赞", "ar": "إعجاب"}},
+    "community.card.delete": {"manual": {"fr": "Supprimer", "en": "Delete", "es": "Eliminar", "pt": "Eliminar", "de": "Löschen", "ru": "Удалить", "zh": "删除", "ar": "حذف"}},
+    "community.card.delete_confirm": {"manual": {"fr": "Supprimer ce message ?", "en": "Delete this post?", "es": "¿Eliminar esta publicación?", "pt": "Eliminar esta publicação?", "de": "Diesen Beitrag löschen?", "ru": "Удалить эту публикацию?", "zh": "删除此帖子？", "ar": "حذف هذا المنشور؟"}},
+    "community.card.hidden": {
+        "manual": {
+            "fr": "Masqué en attendant la vérification de l'équipe Contactfoot. Vous seul le voyez.",
+            "en": "Hidden until the Contactfoot team has checked it. Only you can see it.",
+            "es": "Oculta hasta que el equipo de Contactfoot la revise. Solo tú puedes verla.",
+            "pt": "Oculta até a equipa Contactfoot a verificar. Só você a pode ver.",
+            "de": "Ausgeblendet, bis das Contactfoot-Team ihn geprüft hat. Nur Sie sehen ihn.",
+            "ru": "Скрыто до проверки командой Contactfoot. Видите только вы.",
+            "zh": "已隐藏，等待 Contactfoot 团队审核。只有您能看到。",
+            "ar": "مخفي حتى يتحقق منه فريق Contactfoot. أنت فقط من يراه."
+        }
+    },
+    "community.empty.none": {"manual": {"fr": "Aucun message pour l'instant.", "en": "No posts yet.", "es": "Aún no hay publicaciones.", "pt": "Ainda não há publicações.", "de": "Noch keine Beiträge.", "ru": "Публикаций пока нет.", "zh": "暂无帖子。", "ar": "لا توجد منشورات بعد."}},
+    "community.empty.filtered": {"manual": {"fr": "Aucun message dans cette catégorie.", "en": "No posts in this category.", "es": "No hay publicaciones en esta categoría.", "pt": "Não há publicações nesta categoria.", "de": "Keine Beiträge in dieser Kategorie.", "ru": "В этой категории нет публикаций.", "zh": "此类别中没有帖子。", "ar": "لا توجد منشورات في هذه الفئة."}},
+    "community.report.title": {"manual": {"fr": "Signaler ce message", "en": "Report this post", "es": "Denunciar esta publicación", "pt": "Denunciar esta publicação", "de": "Diesen Beitrag melden", "ru": "Пожаловаться на публикацию", "zh": "举报此帖子", "ar": "الإبلاغ عن هذا المنشور"}},
+    "community.report.thanks": {
+        "manual": {
+            "fr": "Merci. Notre équipe va vérifier ce message. S'il demande de l'argent ou met un mineur en danger, il est masqué en attendant.",
+            "en": "Thank you. Our team will check this post. If it asks for money or puts a minor at risk, it is hidden meanwhile.",
+            "es": "Gracias. Nuestro equipo revisará esta publicación. Si pide dinero o pone en riesgo a un menor, queda oculta mientras tanto.",
+            "pt": "Obrigado. A nossa equipa vai verificar esta publicação. Se pedir dinheiro ou puser um menor em risco, fica oculta entretanto.",
+            "de": "Danke. Unser Team prüft diesen Beitrag. Verlangt er Geld oder gefährdet er Minderjährige, wird er bis dahin ausgeblendet.",
+            "ru": "Спасибо. Наша команда проверит публикацию. Если в ней просят денег или она угрожает несовершеннолетнему, она будет скрыта до проверки.",
+            "zh": "谢谢。我们的团队将审核此帖子。如果它索要钱款或危及未成年人，在审核前将被隐藏。",
+            "ar": "شكرًا. سيتحقق فريقنا من هذا المنشور. إذا كان يطلب المال أو يعرّض قاصرًا للخطر فسيُخفى في الأثناء."
+        }
+    },
+    "notifications.community_post_hidden": {
+        "manual": {
+            "fr": "Votre message dans Communauté est masqué en attendant la vérification de l'équipe Contactfoot.",
+            "en": "Your Community post is hidden until the Contactfoot team has checked it.",
+            "es": "Tu publicación en Comunidad está oculta hasta que el equipo de Contactfoot la revise.",
+            "pt": "A sua publicação na Comunidade está oculta até a equipa Contactfoot a verificar.",
+            "de": "Ihr Community-Beitrag ist ausgeblendet, bis das Contactfoot-Team ihn geprüft hat.",
+            "ru": "Ваша публикация в «Сообществе» скрыта до проверки командой Contactfoot.",
+            "zh": "您在社区的帖子已隐藏，等待 Contactfoot 团队审核。",
+            "ar": "منشورك في المجتمع مخفي حتى يتحقق منه فريق Contactfoot."
+        }
+    },
+    "protect.mine.community_post": {"manual": {"fr": "Un message de Communauté", "en": "A Community post", "es": "Una publicación de Comunidad", "pt": "Uma publicação da Comunidade", "de": "Ein Community-Beitrag", "ru": "Публикация в «Сообществе»", "zh": "一条社区帖子", "ar": "منشور في المجتمع"}}
+}

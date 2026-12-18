@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\CommunityPost;
 use App\Models\Conversation;
 use App\Models\Offer;
 use App\Models\Report;
@@ -143,6 +144,7 @@ class ProtectController extends Controller
                     $r->subject !== null => ['kind' => 'text', 'text' => $r->subject],
                     $target instanceof Offer => ['kind' => 'offer', 'text' => $target->club?->name, 'position' => $target->position],
                     $target instanceof Conversation => ['kind' => 'conversation', 'text' => null],
+                    $target instanceof CommunityPost => ['kind' => 'community_post', 'text' => null],
                     default => ['kind' => 'other', 'text' => null],
                 };
 

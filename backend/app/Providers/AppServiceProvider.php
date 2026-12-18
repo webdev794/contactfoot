@@ -81,6 +81,11 @@ class AppServiceProvider extends ServiceProvider
             // to a photographer).
             'photographers' => [30, 300],
             'photographer-bookings' => [10, 60],
+            // Network › Community: writing and deleting posts (each one is read by everyone), likes (quick clicks),
+            // and reports of posts (each one is read by a person).
+            'community-posts' => [5, 30],
+            'community-likes' => [60, 600],
+            'community-reports' => [10, 30],
         ];
 
         foreach ($limits as $name => [$perMinute, $perHour]) {

@@ -3,6 +3,8 @@
 namespace App\Models;
 
 use App\Models\Concerns\ValidatesCodes;
+use Database\Factories\ReportFactory;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -12,11 +14,12 @@ use Illuminate\Database\Eloquent\Relations\MorphTo;
  * A problem raised about any target (offer, user, club, media, player profile, conversation...), or, from
  * Contactfoot Protect, about someone named in free text (subject, no target row).
  * reporter_id is kept for signed-in users (rate limit per account) but is never shown when
- * is_anonymous; use visibleReporter(). An offer reported for asking money is hidden at once.
+ * is_anonymous; use visibleReporter(). An offer reported for asking money is hidden at once; Community posts: see
+ * CommunityPost::reported().
  */
 class Report extends Model
 {
-    /** @use HasFactory<\Database\Factories\ReportFactory> */
+    /** @use HasFactory<ReportFactory> */
     use HasFactory, ValidatesCodes;
 
     protected $fillable = ['reporter_id', 'is_anonymous', 'type', 'reportable_type', 'reportable_id', 'subject', 'description'];
@@ -44,6 +47,10 @@ class Report extends Model
             $target = $report->reportable;
             if ($report->type === 'asks_for_money' && $target instanceof Offer && $target->status === 'published') {
                 $target->hideBySystem('reported_asks_for_money');
+            }
+            // Network › Community: money / minor at risk, or several people → hidden pending review.
+            if ($target instanceof CommunityPost) {
+                $target->reported($report);
             }
         });
     }
@@ -73,7 +80,7 @@ class Report extends Model
     public function resolve(User $admin, string $status, ?string $note = null): void
     {
         if (! $admin->isAdmin()) {
-            throw new \Illuminate\Auth\Access\AuthorizationException('Only admins moderate reports.');
+            throw new AuthorizationException('Only admins moderate reports.');
         }
         $this->forceFill([
             'status' => $status,

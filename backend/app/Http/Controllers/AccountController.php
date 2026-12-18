@@ -22,6 +22,8 @@ class AccountController extends Controller
         'photographerProfile' => [],
         'photoBookingsMade' => [],
         'photoBookingsReceived' => [],
+        'communityPosts' => [],
+        'communityPostLikes' => [],
         'media' => [],
         'applications' => [],
         'virtualTrialSubmissions' => ['videos'],

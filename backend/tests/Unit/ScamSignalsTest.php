@@ -1,0 +1,20 @@
+<?php
+
+use App\Services\ScamSignals;
+
+// Same fixture as packages/shared/src/offerChecker.ts (checkMessage) must satisfy: the server copy used to flag
+// Network › Community posts for moderators gives the same warning signs as the browser.
+dataset('offer checker fixtures', function () {
+    $cases = json_decode(file_get_contents(__DIR__.'/../../../packages/shared/src/offerChecker.fixtures.json'), true, flags: JSON_THROW_ON_ERROR);
+
+    return collect($cases)->mapWithKeys(fn ($c) => [mb_substr($c['text'], 0, 60) => [$c['text'], $c]])->all();
+});
+
+it('finds the same warning signs as the shared checker', function (string $text, array $expected) {
+    expect(ScamSignals::check($text))->toBe([
+        'flags' => $expected['flags'],
+        'score' => $expected['score'],
+        'level' => $expected['level'],
+        'outsideContact' => $expected['outsideContact'],
+    ]);
+})->with('offer checker fixtures');

@@ -12,6 +12,8 @@ import clubVerificationStatuses from './codes/club_verification_statuses.json';
 import coachAvailability from './codes/coach_availability.json';
 import continents from './codes/continents.json';
 import countries from './codes/countries.json';
+import communityCategories from './codes/community_categories.json';
+import communityPostStatuses from './codes/community_post_statuses.json';
 import currencies from './codes/currencies.json';
 import drills from './codes/drills.json';
 import languages from './codes/languages.json';
@@ -151,6 +153,14 @@ export const PLAYER_SEXES = playerSexes as readonly PlayerSex[];
 /** Network › Photographers: services a photographer offers (and a booking request asks for). */
 export type PhotoService = 'full_match' | 'highlights' | 'photo_shoot' | 'drone';
 export const PHOTO_SERVICES = photoServices as readonly PhotoService[];
+
+/** Network › Community: category of a post (tabs of the feed). */
+export type CommunityCategory = 'question' | 'tip' | 'result' | 'announcement';
+export const COMMUNITY_CATEGORIES = communityCategories as readonly CommunityCategory[];
+
+/** Network › Community: published, hidden pending review (report or moderator), removed by a moderator, deleted by its author. */
+export type CommunityPostStatus = 'published' | 'hidden' | 'removed' | 'deleted';
+export const COMMUNITY_POST_STATUSES = communityPostStatuses as readonly CommunityPostStatus[];
 
 /** Currencies of declared rates (ISO 4217; XOF/XAF = CFA francs). Shown with Intl.NumberFormat, no translation. */
 export type Currency = 'XOF' | 'XAF' | 'GHS' | 'NGN' | 'MAD' | 'DZD' | 'TND' | 'EGP' | 'KES' | 'ZAR' | 'GNF' | 'CDF' | 'EUR' | 'USD' | 'GBP';

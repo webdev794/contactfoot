@@ -84,7 +84,7 @@
     {
         "id": "community",
         "path": "/community",
-        "built": false
+        "built": true
     },
     {
         "id": "sponsors",

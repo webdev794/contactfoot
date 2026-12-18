@@ -1,0 +1,21 @@
+[
+  {"text":"Hello, European club FC Atlantique invites you to a trial. Guaranteed contract and guaranteed visa. Send a 150,000 CFA application fee by Western Union by Friday, limited places. WhatsApp contact only.","flags":["asks_for_money","guaranteed_visa","guaranteed_contract","private_contact","urgency"],"score":100,"level":"high","outsideContact":false},
+  {"text":"Bonjour, le club européen FC Atlantique vous invite à un essai. Contrat garanti et visa garanti. Envoyez 150 000 FCFA de frais de dossier par Western Union avant vendredi, places limitées. Contact WhatsApp uniquement.","flags":["asks_for_money","guaranteed_visa","guaranteed_contract","private_contact","urgency"],"score":100,"level":"high","outsideContact":false},
+  {"text":"Envoyez la caution par Orange Money","flags":["asks_for_money"],"score":35,"level":"medium","outsideContact":false},
+  {"text":"Pay via M-Pesa","flags":["asks_for_money"],"score":35,"level":"medium","outsideContact":false},
+  {"text":"Send us a scan of your passport","flags":["identity_documents"],"score":10,"level":"low","outsideContact":false},
+  {"text":"Envoyez une copie de votre pièce d'identité","flags":["identity_documents"],"score":10,"level":"low","outsideContact":false},
+  {"text":"Le club FC Rivière-Nord organise un essai gratuit pour milieux offensifs nés entre 2003 et 2008, dans tout le pays.","flags":[],"score":0,"level":"low","outsideContact":false},
+  {"text":"Before a trial, sleep well for the two nights before, not just the last one. Freshness shows on the pitch.","flags":[],"score":0,"level":"low","outsideContact":false},
+  {"text":"Our U19 virtual trial is open until 20 January, in the Virtual trials tab.","flags":[],"score":0,"level":"low","outsideContact":false},
+  {"text":"Has anyone done a trial in Norway? How do you train there in winter?","flags":[],"score":0,"level":"low","outsideContact":false},
+  {"text":"Trial in Europe: pay 100 000 FCFA, call me on +225 07 12 34 56 78","flags":["asks_for_money"],"score":35,"level":"medium","outsideContact":true},
+  {"text":"Write to coach.diallo@example.com for the camp","flags":[],"score":0,"level":"low","outsideContact":true},
+  {"text":"See www.fake-trials.example for details","flags":[],"score":0,"level":"low","outsideContact":true},
+  {"text":"Salary 15 000 000 FCFA per year, season 2024-2025, trial on 15/01/2027.","flags":["asks_for_money"],"score":35,"level":"medium","outsideContact":false},
+  {"text":"Complete your Contactfoot passport before applying","flags":[],"score":0,"level":"low","outsideContact":false},
+  {"text":"We won 3-1 today, great match!","flags":["urgency"],"score":10,"level":"low","outsideContact":false},
+  {"text":"Mon numéro : 07 12 34 56 78","flags":[],"score":0,"level":"low","outsideContact":true},
+  {"text":"Le pays organise un tournoi, inscription gratuite.","flags":[],"score":0,"level":"low","outsideContact":false},
+  {"text":"Dépôt de garantie demandé, 100% sûr","flags":["asks_for_money","guaranteed_contract"],"score":55,"level":"high","outsideContact":false}
+]

@@ -11,6 +11,7 @@ use App\Models\Club;
 use App\Models\ClubDocument;
 use App\Models\ClubShortlist;
 use App\Models\CoachProfile;
+use App\Models\CommunityPost;
 use App\Models\Conversation;
 use App\Models\ConversationParticipant;
 use App\Models\Guardian;
@@ -51,6 +52,9 @@ class DemoSeeder extends Seeder
     /** Audit-log action written when photographerDirectory() fills Network › Photographers: its "done once" marker. */
     public const PHOTOGRAPHERS_SEEDED_ACTION = 'demo.photographers';
 
+    /** Audit-log action written when communityPosts() fills Network › Community: its "done once" marker. */
+    public const COMMUNITY_SEEDED_ACTION = 'demo.community';
+
     private string $password;
 
     public function run(): void
@@ -65,6 +69,7 @@ class DemoSeeder extends Seeder
             $this->coachDirectory();    // idempotent: lists coach@example.com on Network › Coaches once
             $this->talentSearch();      // idempotent: Network › For clubs demo players and club@'s tools, once
             $this->photographerDirectory(); // idempotent: Network › Photographers demo profiles, once
+            $this->communityPosts();    // idempotent: Network › Community demo posts and likes, once
             $this->command?->warn('Demo data already present; run "php artisan migrate:fresh --seed" to rebuild it.');
 
             return;
@@ -243,6 +248,7 @@ class DemoSeeder extends Seeder
         $this->conversations();
         $this->talentSearch();
         $this->photographerDirectory();
+        $this->communityPosts();
 
         $this->notification($yaya, 'new_match', ['percent' => 88, 'club' => 'Kristall FK', 'country' => 'LV'], now()->subMinutes(10));
         $this->notification($yaya, 'video_viewed', ['club' => 'SK Nordvik'], now()->subHours(3));
@@ -408,6 +414,44 @@ class DemoSeeder extends Seeder
         }
 
         AuditLog::record(null, self::PHOTOGRAPHERS_SEEDED_ACTION, $main);
+    }
+
+    /**
+     * Network › Community (network_community.png): the prototype's four posts, by demo accounts (a coach, Académie
+     * Horizon through academy@, two adult players), with a few likes from other demo accounts (real likes, so the
+     * counts are smaller than in the design). Done once: the audit-log row (actor "system", action
+     * COMMUNITY_SEEDED_ACTION) is the marker (as B71), so a later db:seed never brings back deleted posts or likes.
+     */
+    private function communityPosts(): void
+    {
+        if (AuditLog::where('action', self::COMMUNITY_SEEDED_ACTION)->exists()) {
+            return;
+        }
+        $posts = [
+            ['coach@example.com', 'tip', 'Before a trial, sleep well for the two nights before, not just the last one. Freshness shows on the pitch.', now()->subHours(2),
+                ['test@example.com', 'awa.diallo@example.com', 'samuel.owusu@example.com', 'chinedu.okafor@example.com', 'scout@example.com']],
+            ['academy@example.com', 'announcement', 'Our U19 virtual trial is open until 20 January, in the Virtual trials tab.', now()->subHours(5),
+                ['test@example.com', 'awa.diallo@example.com', 'samuel.owusu@example.com', 'chinedu.okafor@example.com', 'ousmane.camara@example.com', 'coach@example.com', 'agent@example.com']],
+            ['awa.diallo@example.com', 'result', "First start in the women's top flight this weekend. Thanks to my coach for the trust!", now()->subDays(5),
+                ['test@example.com', 'samuel.owusu@example.com', 'chinedu.okafor@example.com', 'ousmane.camara@example.com', 'coach@example.com', 'club@example.com', 'photographer@example.com', 'scout@example.com']],
+            ['samuel.owusu@example.com', 'question', 'Has anyone done a trial in Norway? How do you train there in winter?', now()->subDays(5)->subHours(3),
+                ['test@example.com', 'coach@example.com']],
+        ];
+        $first = null;
+        foreach ($posts as [$email, $category, $body, $at, $likers]) {
+            $author = User::where('email', $email)->first();
+            if ($author === null || CommunityPost::postBlockReason($author) !== null) {
+                continue;
+            }
+            $post = CommunityPost::publish($author, $category, $body);
+            $post->forceFill(['created_at' => $at, 'updated_at' => $at])->save();
+            foreach (User::whereIn('email', $likers)->where('status', 'active')->get() as $liker) {
+                $post->like($liker);
+            }
+            $first ??= $post;
+        }
+
+        AuditLog::record(null, self::COMMUNITY_SEEDED_ACTION, $first);
     }
 
     /** One account per extra "I am" role; academy@ manages the verified Académie Horizon. Safe to run twice. */

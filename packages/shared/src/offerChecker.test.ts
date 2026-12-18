@@ -82,3 +82,25 @@ test('checkMessage adds contact details and ignores "Contactfoot passport"', () 
     assert.equal(r.outsideContact, true);
     assert.equal(checkMessage('Send your passport and pay the fee').flags.join(','), 'asks_for_money,identity_documents');
 });
+
+// The server copy (backend/app/Services/ScamSignals.php, Network › Community moderation flag) is checked against the
+// same fixture file: change both together.
+test('matches the shared fixture also used by the PHP copy', async () => {
+    const { readFileSync } = await import('node:fs');
+    const cases = JSON.parse(readFileSync(new URL('./offerChecker.fixtures.json', import.meta.url), 'utf8')) as {
+        text: string;
+        flags: string[];
+        score: number;
+        level: string;
+        outsideContact: boolean;
+    }[];
+    for (const c of cases) {
+        const r = checkMessage(c.text);
+        assert.deepEqual({ flags: r.flags, score: r.score, level: r.level, outsideContact: r.outsideContact }, {
+            flags: c.flags,
+            score: c.score,
+            level: c.level,
+            outsideContact: c.outsideContact,
+        }, c.text);
+    }
+});

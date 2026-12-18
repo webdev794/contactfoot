@@ -19,7 +19,7 @@ interface MyReport {
     type: string;
     /** open | reviewing | resolved | dismissed (report_statuses) */
     status: string;
-    about: { kind: 'text' | 'offer' | 'conversation' | 'other'; text: string | null; position?: string | null };
+    about: { kind: 'text' | 'offer' | 'conversation' | 'community_post' | 'other'; text: string | null; position?: string | null };
     created_at: string | null;
 }
 
@@ -67,9 +67,7 @@ export default function Protect({ stats, signedIn, reportTypes, myReports, optio
     const t = useT();
     const { number } = useLocale();
     const reportRef = useRef<HTMLElement>(null);
-    const [prefill, setPrefill] = useState<Prefill | null>(
-        prefillName ? { subject: prefillName, type: prefillType ?? null, n: 1 } : null,
-    );
+    const [prefill, setPrefill] = useState<Prefill | null>(prefillName ? { subject: prefillName, type: prefillType ?? null, n: 1 } : null);
 
     // Opened from "Report" on Licensed agents or Coaches: bring the prefilled report form into view once.
     useEffect(() => {
@@ -388,6 +386,8 @@ function MyReports({ signedIn, reports }: { signedIn: boolean; reports: MyReport
                 });
             case 'conversation':
                 return t('protect.mine.conversation');
+            case 'community_post':
+                return t('protect.mine.community_post');
             default:
                 return '';
         }

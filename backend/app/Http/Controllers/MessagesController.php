@@ -287,6 +287,7 @@ class MessagesController extends Controller
     {
         $persons = $c->participants->where('role', ConversationParticipant::PERSON)->filter(fn ($p) => $p->user);
         $ward = $me->role === ConversationParticipant::GUARDIAN ? $persons->first(fn ($p) => in_array($p->user_id, $wardIds, true))?->user : null;
+        $studio = null;
 
         if ($c->club && $me->role !== ConversationParticipant::CLUB) {
             $title = $c->club->name;
@@ -297,6 +298,12 @@ class MessagesController extends Controller
             $title = $other?->name;
             $kind = $other?->role;
             $country = $other ? ($other->playerProfile?->residence_country ?? $other->coachProfile?->residence_country ?? $other->photographerProfile?->country) : null;
+            // B77: a photographer is found in the directory by their studio name. Shown next to the account name when
+            // the profile is public (listed) or this conversation holds a booking request (the booker saw the name).
+            $profile = $other?->isPhotographer() ? $other->photographerProfile : null;
+            if ($profile && ($profile->listed || isset($this->bookings[$c->id])) && $profile->name !== $title) {
+                $studio = $profile->name;
+            }
         }
 
         $context = null;
@@ -315,6 +322,8 @@ class MessagesController extends Controller
         return [
             'id' => $c->id,
             'title' => $title,
+            // Network › Photographers: the studio name of a photographer (B77), null otherwise.
+            'studio' => $studio,
             'initials' => $title ? $this->initials($title) : '?',
             'kind' => $kind,
             'country' => $country,

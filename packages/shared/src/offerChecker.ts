@@ -3,6 +3,7 @@
 // guarantee: the UI must say so. Signals come from the prototype's checker, plus mobile money and ID requests.
 // Texts are translated in the apps: offer_checker.flags.<id>, offer_checker.level.<level>.
 // Self-contained (no imports) so `node --test` can run offerChecker.test.ts directly.
+// Server copy: backend/app/Services/ScamSignals.php (flags Community posts); both pass offerChecker.fixtures.json.
 
 export type OfferCheckFlag =
     | 'asks_for_money'

@@ -7,6 +7,7 @@ use App\Http\Controllers\ClubOffersController;
 use App\Http\Controllers\ClubsController;
 use App\Http\Controllers\CoachesController;
 use App\Http\Controllers\ComingSoonController;
+use App\Http\Controllers\CommunityController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\MessagesController;
@@ -137,6 +138,16 @@ Route::put('coaches/listing', [CoachesController::class, 'listing'])->middleware
 Route::get('photographers', [PhotographersController::class, 'show'])->name('photographers');
 Route::put('photographers/profile', [PhotographersController::class, 'update'])->middleware(['auth', 'throttle:photographers'])->name('photographers.profile');
 Route::post('photographers/{user}/book', [PhotographersController::class, 'book'])->middleware(['auth', 'throttle:photographer-bookings'])->name('photographers.book');
+
+// Network › Community: public feed (guests read). Signed-in adults post (club staff for their verified club; under-18s
+// and players without a date of birth read, like and report only: CommunityPost::postBlockReason). No contact button:
+// no conversation starts from a post. Reports for money / a minor at risk hide the post pending review.
+Route::get('community', [CommunityController::class, 'show'])->name('community');
+Route::post('community', [CommunityController::class, 'store'])->middleware(['auth', 'throttle:community-posts'])->name('community.store');
+Route::delete('community/{post}', [CommunityController::class, 'destroy'])->middleware(['auth', 'throttle:community-posts'])->name('community.destroy');
+Route::post('community/{post}/like', [CommunityController::class, 'like'])->middleware(['auth', 'throttle:community-likes'])->name('community.like');
+Route::delete('community/{post}/like', [CommunityController::class, 'unlike'])->middleware(['auth', 'throttle:community-likes'])->name('community.unlike');
+Route::post('community/{post}/report', [CommunityController::class, 'report'])->middleware(['auth', 'throttle:community-reports'])->name('community.report');
 
 // Network › For clubs: talent search, shortlist, scouting notes, academy tracker and trial invitations, for members of a
 // verified club/academy only (Club::recruitingFor; everyone else sees an explanation and gets 403). Invitations go

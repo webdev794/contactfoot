@@ -191,6 +191,33 @@ it('sends a booking request as a message in Messages, with its details on the me
     expect($header['context'])->toBe(['type' => 'booking', 'service' => 'highlights', 'date' => now()->addDays(5)->toDateString()]);
 });
 
+it('shows the booked studio name next to the photographer\'s account name in Messages (B77)', function () {
+    $photographer = phPhotographer('Moussa Films');
+    $player = phPlayer();
+    $this->actingAs($player)->post(route('photographers.book', $photographer), phBooking())->assertSessionHasNoErrors();
+    $conversation = Conversation::sole();
+
+    $thread = $this->actingAs($player)->get(route('messages', ['c' => $conversation->id]))->inertiaProps('thread');
+    $item = collect($this->actingAs($player)->get(route('messages'))->inertiaProps('conversations'))->firstWhere('id', $conversation->id);
+    expect($thread)->toMatchArray(['title' => $photographer->name, 'studio' => 'Moussa Films', 'kind' => 'photographer'])
+        ->and($item['studio'])->toBe('Moussa Films')
+        // No private data added: no email or phone of the photographer.
+        ->and(json_encode($thread))->not->toContain($photographer->email)->not->toContain(substr($photographer->phone, 5));
+    // The photographer's own side shows the booker, without a studio.
+    expect($this->actingAs($photographer)->get(route('messages', ['c' => $conversation->id]))->inertiaProps('thread.studio'))->toBeNull();
+    // Booked once: still shown after the photographer hides the profile from the directory.
+    $photographer->photographerProfile->update(['listed' => false]);
+    expect($this->actingAs($player)->get(route('messages', ['c' => $conversation->id]))->inertiaProps('thread.studio'))->toBe('Moussa Films');
+
+    // A hidden profile is not named in a conversation without a booking request (e.g. Coaches/Agents-style contact).
+    $other = phPhotographer('Hidden Studio', ['listed' => false]);
+    $coach = User::factory()->create(['role' => 'coach']);
+    $direct = Conversation::openDirect($coach, $other);
+    expect($this->actingAs($coach)->get(route('messages', ['c' => $direct->id]))->inertiaProps('thread.studio'))->toBeNull();
+    $other->photographerProfile->update(['listed' => true]);
+    expect($this->actingAs($coach)->get(route('messages', ['c' => $direct->id]))->inertiaProps('thread.studio'))->toBe('Hidden Studio');
+});
+
 it('validates the booking request with translation keys', function () {
     $photographer = phPhotographer();
     $player = phPlayer();

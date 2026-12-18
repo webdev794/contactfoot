@@ -150,6 +150,18 @@ class User extends Authenticatable
         return $this->hasMany(PhotoBooking::class, 'photographer_user_id');
     }
 
+    /** Network › Community posts written by this account (also those posted for its club). */
+    public function communityPosts(): HasMany
+    {
+        return $this->hasMany(CommunityPost::class);
+    }
+
+    /** Network › Community likes given by this account. */
+    public function communityPostLikes(): HasMany
+    {
+        return $this->hasMany(CommunityPostLike::class);
+    }
+
     public function media(): HasMany
     {
         return $this->hasMany(Media::class);

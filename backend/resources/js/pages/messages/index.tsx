@@ -17,6 +17,8 @@ interface Header {
     id: number;
     /** null: the other side erased their account. */
     title: string | null;
+    /** A photographer's studio name from Network › Photographers (B77), shown before the account name. */
+    studio: string | null;
     initials: string;
     /** A role code (coach, agent...), or club/academy for a club side. */
     kind: string | null;
@@ -70,6 +72,10 @@ interface Props {
 }
 
 const POLL_MS = 30_000;
+
+/** "Moussa Films · Moussa Ndiaye" for a photographer's studio (B77), else the name; null = erased account. */
+const headerName = (h: Pick<Header, 'title' | 'studio'>, deleted: string) =>
+    h.title === null ? deleted : h.studio ? `${h.studio} · ${h.title}` : h.title;
 const RELOAD = ['conversations', 'thread', 'notifications'];
 const linkBtn = 'text-pitch-2 dark:text-sun min-h-10 px-1 text-sm font-semibold underline underline-offset-2';
 
@@ -226,7 +232,7 @@ function ConversationList({ conversations, selected }: { conversations: ListItem
                             </span>
                             <span className="min-w-0 flex-1">
                                 <b className="block truncate" dir="auto">
-                                    {c.title ?? t('messages.deleted_user')}
+                                    {headerName(c, t('messages.deleted_user'))}
                                 </b>
                                 <span className="text-mute block truncate text-sm">
                                     {c.ward ? t('messages.ward_of', { name: c.ward }) : subtitle(c) || (c.last ?? '')}
@@ -275,7 +281,7 @@ function Conversation({ thread, options }: { thread: Thread; options?: Props['op
         else if (window.confirm(t('messages.block_confirm'))) router.post(route('messages.block', thread.id), {}, opts);
     };
 
-    const title = thread.title ?? t('messages.deleted_user');
+    const title = headerName(thread, t('messages.deleted_user'));
     const sub = subtitle(thread);
 
     return (
