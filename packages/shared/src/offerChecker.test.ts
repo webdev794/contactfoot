@@ -219,3 +219,52 @@ test("phone numbers are also read in words, Chinese numerals and with letters fo
   assert.equal(hasOutsideContact("Goals: 12 15 9 21 7 3"), false);
   assert.equal(hasOutsideContact("Call 7 7 1 2 3 4 5 6 7"), true);
 });
+
+// B92: every rule takes linear time. The tester's pathological texts (5,000 characters) are checked in well under 20 ms
+// (best of 3 runs, so a busy machine does not fail the test); a longer text is read as its first and last 5,000.
+test("long pathological texts are checked quickly (B92)", () => {
+  const zh =
+    "我是一名来自塞内加尔的中场球员今年十九岁速度快传球准确曾在达喀尔青年队效力两个赛季希望获得试训机会";
+  const fill = (unit: string, n = 5000) =>
+    unit.repeat(Math.ceil(n / unit.length)).slice(0, n);
+  const cases: [string, string][] = [
+    ["digits", fill("7")],
+    ["spaced digits", fill("7 ")],
+    ["separators", fill("7.-/_, ")],
+    ["dashes", fill("7–")],
+    ["letters", fill("a")],
+    ["spaced letters", fill("a ")],
+    ["dotted letters", fill("a.")],
+    ["a@a.", fill("a@a.")],
+    ["handles", fill("@ab_")],
+    ["amounts", fill("1 000 ")],
+    ["Chinese numerals", fill("七一二")],
+    ["Chinese numerals with commas", fill("七、")],
+    ["Chinese without punctuation", fill(zh)],
+    ["Arabic number words", fill("واحد ")],
+    ["Arabic digits", fill("٧")],
+    ["Russian look-alikes", fill("мне ")],
+    ["emoji between digits", fill("7⚽")],
+    ["arobase", fill("a arobase a point ")],
+    ["spaces", `a${" ".repeat(4998)}b`],
+    ["20,000 characters", fill("Normal football text about training. ", 20000)],
+  ];
+  for (const [name, text] of cases) {
+    checkMessage(text);
+    let best = Infinity;
+    for (let i = 0; i < 3; i++) {
+      const start = performance.now();
+      checkMessage(text);
+      checkOffer(text);
+      best = Math.min(best, performance.now() - start);
+    }
+    assert.ok(best < 20, `${name}: ${best.toFixed(1)} ms`);
+  }
+});
+
+test("a text longer than MAX_CHECKED is read at both ends (B92)", () => {
+  const filler = "Training report. ".repeat(1000);
+  assert.equal(hasOutsideContact(`Call +225 07 12 34 56 78. ${filler}`), true);
+  assert.equal(hasOutsideContact(`${filler} Call +225 07 12 34 56 78`), true);
+  assert.equal(hasOutsideContact(filler), false);
+});

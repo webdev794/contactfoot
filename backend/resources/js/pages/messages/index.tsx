@@ -79,11 +79,19 @@ const headerName = (h: Pick<Header, 'title' | 'studio'>, deleted: string) =>
 const RELOAD = ['conversations', 'thread', 'notifications'];
 const linkBtn = 'text-pitch-2 dark:text-sun min-h-10 px-1 text-sm font-semibold underline underline-offset-2';
 
+// Warnings of each message text already checked: the thread re-renders on every keystroke and every 30 s poll, and a
+// message is checked once, not on every render (B92). Cleared when it grows large.
+const warningCache = new Map<string, string[]>();
+
 /** Warning signs in a message from the other side: the offer checker's signs plus contact details or links (shared rules). */
 function warningsOf(body: string): string[] {
+    const cached = warningCache.get(body);
+    if (cached) return cached;
     const result = checkMessage(body);
     const flags: string[] = result.flags.map((f) => `opportunities.checker.flags.${f}`);
     if (result.outsideContact) flags.push('messages.warn.outside_contact');
+    if (warningCache.size >= 500) warningCache.clear();
+    warningCache.set(body, flags);
     return flags;
 }
 

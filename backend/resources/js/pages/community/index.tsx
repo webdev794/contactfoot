@@ -52,15 +52,21 @@ interface Props {
 const chip = 'inline-flex items-center rounded-full bg-soft px-2.5 py-0.5 text-[13px] font-semibold';
 const reload = { preserveScroll: true, only: ['posts'] };
 
+// Warnings of each post text already checked (B92: the list re-renders on every keystroke in the form).
+const warningCache = new Map<string, string[]>();
+
 /**
  * Warning signs of a post (shared rule-based checker, as in Messages; not AI). Shown when the server would flag it
  * for the moderators too (CommunityPost::needsReview: medium/high risk or contact details).
  */
 function warningsOf(body: string): string[] {
+    const cached = warningCache.get(body);
+    if (cached) return cached;
     const r = checkMessage(body);
-    if (r.score < 20 && !r.outsideContact) return [];
-    const out = r.flags.map((f) => `opportunities.checker.flags.${f}`);
+    const out = r.score < 20 && !r.outsideContact ? [] : r.flags.map((f) => `opportunities.checker.flags.${f}`);
     if (r.outsideContact) out.push('messages.warn.outside_contact');
+    if (warningCache.size >= 500) warningCache.clear();
+    warningCache.set(body, out);
     return out;
 }
 

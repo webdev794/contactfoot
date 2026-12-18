@@ -28,7 +28,8 @@ export interface OfferCheckResult {
 }
 
 // Start of a word ("(?:^|[^\p{L}\p{N}])") and end of a word ("not followed by a letter"), so "pay" does not match
-// the French "pays" (country). Texts are lower-cased before the rules run.
+// the French "pays" (country). Texts are lower-cased before the rules run, so the patterns are lower case and have no
+// "i" flag (B92: case-insensitive Unicode matching is much slower).
 const B = String.raw`(?:^|[^\p{L}\p{N}])`;
 const END = String.raw`(?![\p{L}])`;
 // Start and end of a Latin word only (B84), for app names glued to Chinese or Arabic text ("请加我的WhatsApp").
@@ -36,10 +37,11 @@ const BL = String.raw`(?:^|[^a-z0-9])`;
 const ENDL = String.raw`(?![a-z])`;
 
 // B84: an amount written without a currency ("20 000", "5000", "50k"). Not a year, and not a number of videos, photos,
-// minutes, players, matches… ("Send 100 videos"), nor a percentage ("give 100%").
-const BARE_AMOUNT = String.raw`(?!(?:19|20)[0-9]{2}(?![0-9]|[ .,][0-9]{3}))(?:[0-9]{1,3}(?:[ .,][0-9]{3})+|[0-9]{3,}|[0-9]+ ?k${ENDL})(?![0-9]| ?(?:%|percent|pour ?cent|por ?cien\p{L}*|por ?cento|prozent|процент|videos?|vid[ée]os?|v[íi]deos?|photos?|fotos?|clips?|images?|pictures?|pics?|minutes?|mins?|km|m${END}|cm|kg|players?|joueurs?|jugador\p{L}*|jogador\p{L}*|spieler|followers?|abonn\p{L}*|seguidor\p{L}*|views?|vues|likes?|matches|matchs?|games?|partidos?|jogos?|spiele|goals?|buts?|видео|фото|минут|игрок\p{L}*|матч\p{L}*|视频|照片|分钟|球员|比赛|فيديو|صور|دقيق|لاعب|مباري|مباراة))`;
+// minutes, players, matches, seats… ("Send 100 videos", "takes 60 000 fans"), nor a percentage ("give 100%").
+const BARE_AMOUNT = String.raw`(?!(?:19|20)[0-9]{2}(?![0-9]|[ .,][0-9]{3}))(?:[0-9]{1,3}(?:[ .,][0-9]{3})+|[0-9]{3,}|[0-9]+ ?k${ENDL})(?![0-9]| ?(?:%|percent|pour ?cent|por ?cien\p{L}*|por ?cento|prozent|процент|videos?|vid[ée]os?|v[íi]deos?|photos?|fotos?|clips?|images?|pictures?|pics?|minutes?|mins?|km|m${END}|cm|kg|players?|joueurs?|jugador\p{L}*|jogador\p{L}*|spieler|followers?|abonn\p{L}*|seguidor\p{L}*|views?|vues|likes?|matches|matchs?|games?|partidos?|jogos?|spiele|goals?|buts?|hours?|heures?|horas?|stunden|days?|jours|d[íi]as|tage|places?|plazas|lugares|pl[äa]tze|seats|spectat\p{L}*|espectador\p{L}*|zuschauer|fans|supporters|personnes|people|personas|pessoas|видео|фото|минут|игрок\p{L}*|матч\p{L}*|мест\p{L}*|зрител\p{L}*|человек|час\p{L}*|дн\p{L}*|视频|照片|分钟|球员|比赛|小时|天|فيديو|صور|دقيق|لاعب|مباري|مباراة|ساع\p{L}*|يوم))`;
 // A salary or a monthly price after the amount is not a request to pay ("On paie 300 000 F par mois").
-const NOT_SALARY = String.raw`(?![^.!?\n]{0,30}(?:par mois|\/ ?mois|per month|a month|\/ ?month|monthly|mensuel|por mes|al mes|mensual|por m[êe]s|mensal|im monat|pro monat|monatlich|в месяц|ежемесячн|每月|月薪|شهري|في الشهر|salaire|salary|salario|sal[áa]rio|gehalt|зарплат|工资|راتب))`;
+const SALARY = String.raw`(?:par mois|\/ ?mois|per month|a month|\/ ?month|monthly|mensuel|por mes|al mes|mensual|por m[êe]s|mensal|im monat|pro monat|monatlich|в месяц|ежемесячн|每月|月薪|شهري|في الشهر|salaire|salary|salario|sal[áa]rio|gehalt|зарплат|工资|راتب)`;
+const NOT_SALARY = String.raw`(?![^.!?\n]{0,30}${SALARY})`;
 
 // An amount or a currency on its own is not a warning sign: a salary in an offer ("Salaire 300 000 F") or a
 // photographer's price ("25 000 F") is normal. It counts only when the same text also asks to pay or send
@@ -118,14 +120,17 @@ const MONEY = [
   String.raw`mobile ?money|orange ?money|mtn ?momo|${B}momo${END}|m-?pesa|airtel money|moov money|free money|ecocash|flooz|${B}t-?money${END}|wizall`,
   String.raw`wave (?:money|mobile)|(?:par|via|by|sur|on|por|pelo|per|через|عبر) wave${END}`,
   // B84: a request to pay or send right before an amount without a currency ("verser 20 000", "Envoie-moi 50 000",
-  // "Send 50k", "Кинь 500", "حول 5000"); in Chinese with 元/块 ("先交500元", "转500元给我").
-  String.raw`${B}(?:vers(?:er|ez|e)|envoi(?:e|es)?|envoy(?:er|ez|ons)|pa(?:ie|ye|yez|yer)|d[ée]pos(?:e|ez|er)|transf[ée]r(?:e|ez|er)|r[ée]gl(?:e|ez|er)|send|pay|transfer|wire|drop|deposit|env[íi](?:a|e|en|ar|ame)|mand(?:a|e|en|ar|ame)|pag(?:a|ue|uen|ar)|abon(?:a|e|en|ar)|ingres(?:a|e|en|ar)|deposit(?:a|e|en|ar)|transfier(?:a|e|en)|transfir(?:a|am)|[üu]berweis(?:e|en|t)|schick(?:e|en|t)?|sende|senden|перевед\p{L}*|переве(?:ди|дите)|скин\p{L}*|кин(?:ь|ьте)|отправ\p{L}*|внес(?:и|ите|ти)|заплат\p{L}*|оплат\p{L}*|حول|حولي|حولوا|ارسل|ارسلي|ابعث|ابعت|ادفع|تحويل)(?:[ -](?:me|moi|nous|us|him|her|lui|leur|mir|uns|мне|нам|لي))? ${BARE_AMOUNT}${NOT_SALARY}`,
-  String.raw`(?:交|转|付|打|汇|充)(?:我|给我)?[0-9][0-9,.]* ?(?:元|块|美元|欧元|万)`,
+  // "Send 50k", "Кинь 500", "حول 5000"); in Chinese with 元/块 ("先交500元", "转500元给我"). B91: also someone who takes,
+  // asks or charges an amount ("Le club prend 50 000 F", "El club cobra 200 euros", "Клуб берёт 5000 рублей").
+  String.raw`${B}(?:vers(?:er|ez|e)|envoi(?:e|es)?|envoy(?:er|ez|ons)|pa(?:ie|ye|yez|yer)|d[ée]pos(?:e|ez|er)|transf[ée]r(?:e|ez|er)|r[ée]gl(?:e|ez|er)|prend(?:s|ent|re)?|demand(?:e|es|ent|er)|exig(?:e|es|ent|er)|r[ée]clam(?:e|es|ent|er)|send|pay|transfer|wire|drop|deposit|takes?|charges?|asks?(?: for)?|demands?|env[íi](?:a|e|en|ar|ame)|mand(?:a|e|en|ar|ame)|pag(?:a|ue|uen|ar)|abon(?:a|e|en|ar)|ingres(?:a|e|en|ar)|deposit(?:a|e|en|ar)|transfier(?:a|e|en)|transfir(?:a|am)|cobr(?:a|an|am|ar|o)|pid(?:e|en)|ped(?:e|em)|exig(?:e|en|em)|[üu]berweis(?:e|en|t)|schick(?:e|en|t)?|sende|senden|verlang(?:t|en)|nimmt|nehmen|перевед\p{L}*|переве(?:ди|дите)|скин\p{L}*|кин(?:ь|ьте)|отправ\p{L}*|внес(?:и|ите|ти)|заплат\p{L}*|оплат\p{L}*|бер[её](?:т|м)|берут|возьм(?:ёт|ет|ут)|требу(?:ет|ют)|прос(?:ит|ят)|حول|حولي|حولوا|ارسل|ارسلي|ابعث|ابعت|ادفع|تحويل|ياخذ|ياخذون|يطلب|يطلبون)(?:[ -](?:me|moi|nous|us|him|her|lui|leur|mir|uns|мне|нам|لي))? ${BARE_AMOUNT}${NOT_SALARY}`,
+  String.raw`(?:交|转|付|打|汇|充|收取?)(?:我|给我)?[0-9][0-9,.]* ?(?:元|块|美元|欧元|万)`,
   // B84: a contribution, charge, cost or phone credit with an amount ("Participation de 25 000 F", "processing cost
   // 100$", "Top up my airtime with 5000").
   String.raw`${B}(?:participation|participa[çc][ãa]o|contribution|contribu(?:e|er|ez|te|ir)|contribuci[óo]n|contribui[çc][ãa]o|aporte|beitrag|unkosten|charges?|costs?|airtime|cr[ée]dit|recharge|top ?up|مساهم[ةه])${END}(?:[ :]+\p{L}+){0,3}[ :]+(?:[$€£₦₵₽¥] ?)?${BARE_AMOUNT}${NOT_SALARY}`,
-  // B84: an amount for the trial, the file or the registration ("Kosten von 200 Euro für die Probe").
-  String.raw`(?:[0-9]{1,3}(?:[ .,][0-9]{3})+|[0-9]{3,}|[0-9]+ ?(?:[$€£₦₵₽¥]|euros?|eur|usd|dollars?|naira|f ?cfa|cfa|francs?|f${END})|[$€£₦₵₽¥] ?[0-9]+)(?: \p{L}+){0,2} (?:for (?:the )?(?:trial|test|registration|form|application|file)|pour (?:l['’] ?|le |la )?(?:essai|test|dossier|inscription|formulaire)|para (?:la |el |a |o )?(?:prueba|inscripci[óo]n|registro|teste|inscri[çc][ãa]o|formulario|formul[áa]rio)|f[üu]r (?:die |das |den )?(?:probe\p{L}*|anmeldung|registrierung|bewerbung|test)|за (?:просмотр|регистрац\p{L}*|участие|оформлени\p{L}*)|(?:مقابل|من اجل) (?:الاختبار|التسجيل|التجرب[ةه]))${END}`,
+  // B84: an amount for the trial, the file or the registration ("Kosten von 200 Euro für die Probe"). Only the last
+  // 3 digits of a long number are read ("[0-9]{3}", same matches as "[0-9]{3,}" or "12 000"): a run of digits is not
+  // re-read from each of its digits (B92).
+  String.raw`(?:[0-9]{3}|[0-9] ?(?:[$€£₦₵₽¥]|euros?|eur|usd|dollars?|naira|f ?cfa|cfa|francs?|f${END})|[$€£₦₵₽¥] ?[0-9]+)(?: \p{L}+){0,2} (?:for (?:the )?(?:trial|test|registration|form|application|file)|pour (?:l['’] ?|le |la )?(?:essai|test|dossier|inscription|formulaire)|para (?:la |el |a |o )?(?:prueba|inscripci[óo]n|registro|teste|inscri[çc][ãa]o|formulario|formul[áa]rio)|f[üu]r (?:die |das |den )?(?:probe\p{L}*|anmeldung|registrierung|bewerbung|test)|за (?:просмотр|регистрац\p{L}*|участие|оформлени\p{L}*)|(?:مقابل|من اجل) (?:الاختبار|التسجيل|التجرب[ةه]))${END}`,
   // Brazilian Pix transfers and "une petite enveloppe" (a bribe).
   String.raw`${B}(?:um|o|no|via|por|de|faz|fazer|manda|mande) pix${END}|${B}pix de [0-9]|chave pix|petite enveloppe`,
   // An amount together with a request to pay or send (MONEY_AMOUNT and MONEY_REQUEST above, anywhere in the text).
@@ -135,19 +140,21 @@ const MONEY = [
 const PRIVATE_CONTACT = [
   // WhatsApp, also misspelt ("whatsap", "watsapp", "wats app", "whats-app", "wasap", "wapp", "WA me"), and its local
   // names. Latin app names also match when glued to Chinese or Arabic text (BL, ENDL; B84).
-  String.raw`${BL}w+h*a*t*['’]?s+[ -]?a+p+${ENDL}|${BL}wh?at+ap+${ENDL}|${BL}gu?asap|zapzap|(?:pelo|no|via|por) zap${END}|${BL}wapp${ENDL}|${BL}wa (?:me|moi)${ENDL}|${BL}(?:on|sur|via|par|por|pelo|em|auf|by) wa(?![a-z.])`,
-  String.raw`واتس|وتساب|واتزاب|ва[тц]+с?ап|вотс?ап`,
-  // Telegram, Signal, imo, Viber, WeChat ("vx"), QQ, LINE, Skype, KakaoTalk ("Referee signal: offside" and "Imo
-  // 2019" are not apps: see NOT_SIGNS and the 6 digits after imo or signal, B85)
-  String.raw`t[eé]l[eé]?[gq]r[a]m|телеграм|телег[аеиуо]${END}|ت[ي]?ل[ي]?[غجك]رام|电报`,
+  // B89: "wtsp", "wsp", "ouatsap", "wotsap", "وات ساب", "wатсап" (Latin w).
+  String.raw`${BL}(?:w+h*|ou)[aoe]*t*['’]?s+[ -]?a+p+${ENDL}|${BL}wh?at+ap+${ENDL}|${BL}(?:wh?tsp|wsp)${ENDL}|${BL}gu?asap|zapzap|(?:pelo|no|via|por) zap${END}|${BL}wapp${ENDL}|${BL}wa (?:me|moi)${ENDL}|${BL}(?:on|sur|via|par|por|pelo|em|auf|by) wa(?![a-z.])`,
+  String.raw`واتس|وتساب|واتزاب|وات ساب|[wв]а[тц]+с?ап|вотс?ап`,
+  // Telegram, Signal, imo, Viber, WeChat ("vx", "加微", "绿泡泡"), QQ ("扣扣"), LINE, Skype, KakaoTalk ("Referee signal:
+  // offside" and "Imo 2019" are not apps: see NOT_SIGNS and the 6 digits after imo or signal, B85); "飞机号" (B89)
+  String.raw`t[eé]l[eé]?[gq]r[a]m|телеграм|телег[аеиуо]${END}|${B}(?:в|на) (?:тг|инсте)${END}|ت[ي]?ل[ي]?[غجكق]رام|电报|飞机号|纸飞机`,
   String.raw`signal ?(?:app|:|\+?[0-9](?:[ .-]?[0-9]){5,})|${B}(?:on|sur|via|par|by|en|no|em|auf|per|por) (?:signal|imo)${END}|${B}imo ?(?:app|:|\+?[0-9](?:[ .-]?[0-9]){5,})|ايمو`,
-  String.raw`v[iy]ber|فايبر|вайбер|wechat|weixin|微信|${BL}vx${ENDL}|v信|薇信|${BL}qq${ENDL}`,
+  String.raw`v[iy]ber|فايبر|вайбер|wechat|weixin|微信|${BL}vx${ENDL}|v信|薇信|加微|加v${ENDL}|绿泡泡|${BL}qq${ENDL}|扣扣`,
   String.raw`${BL}line(?: ?id| app)? ?:|${BL}line (?:id|app)${ENDL}|${BL}skype${ENDL}|скайп|سكايب|kakao`,
   // Instagram, Snapchat, TikTok, Facebook, Messenger, VK
   String.raw`instagram|insta ?[:@]|${B}ig ?:|snapchat|snap ?[:@]|tik ?tok|${BL}messenger${ENDL}|抖音|انستغرام|انستقرام|انستجرام|انستا|سناب|تيك ?توك|инстаграм|инсту|${B}инста${END}|снапчат|тик-?ток`,
   String.raw`facebook|${BL}fb${ENDL}|фейсбук|${B}фб${END}|فيسبوك|فيس بوك|脸书|${BL}vk(?:ontakte)?${ENDL}|вконтакт|${B}вк${END}`,
-  // "DM me", "in my DMs", "on insta", "écris-moi sur insta", "напиши в личку", "私信我"
-  String.raw`${BL}dm (?:me|moi)${ENDL}|${BL}(?:my|mes|en|par|in|by|via|por|em) dms?${ENDL}|${BL}(?:on|sur|en|via|par|no|na|em|auf|by|por|pelo) (?:insta|ig|fb|snap|vk|tg)${ENDL}|${B}(?:en|par) mp${END}|${B}(?:por|al) (?:md|privado)${END}|${B}no (?:pv|privado)${END}|в личк|${B}в лс${END}|私信|私聊|على الخاص|راسلني خاص`,
+  // "DM me", "in my DMs", "on insta", "écris-moi sur insta", "напиши в личку", "私信我"; B89: "PM me", "Inbox me",
+  // "MP-moi", "per DM", "per PN", "al DM" (football positions "in DM or CM" are taken out first: NOT_SIGNS)
+  String.raw`${BL}(?:dm|inbox|mp)[ -](?:me|moi)${ENDL}|(?:^|[^a-z0-9 ]|[^0-9 ] )pm[ -](?:me|moi)${ENDL}|${BL}(?:my|mes|en|par|in|by|via|por|em|per|al) dms?${ENDL}|${BL}per pn${ENDL}|${BL}(?:on|sur|en|via|par|no|na|em|auf|by|por|pelo) (?:insta|ig|fb|snap|vk|tg)${ENDL}|${B}(?:en|par) mp${END}|${B}(?:por|al) (?:md|privado)${END}|${B}no (?:pv|privado)${END}|в личк|${B}в лс${END}|私信|私聊|على الخاص|راسلني خاص`,
   // Free email addresses
   String.raw`${B}(?:gmail|yahoo|hotmail|ymail|proton ?mail)|@outlook\.|@icloud\.|@live\.|جيميل|جي ميل|هوتميل|ياهو`,
 ];
@@ -185,15 +192,15 @@ function editDistance(a: string, b: string): number {
 }
 
 function misspeltApp(words: string): boolean {
-  return (words.match(/[a-z]+/gu) ?? []).some(
+  // Each Latin word of 5 letters or more, once (B92: a long text repeats its words).
+  return [...new Set(words.match(/[a-z]{5,}/gu))].some(
     (word) =>
-      word.length >= 5 &&
-      (APP_CONSONANTS.has(consonants(word)) ||
-        APP_NAMES.some(
-          (name) =>
-            Math.abs(name.length - word.length) <= 1 &&
-            editDistance(word, name) <= 1,
-        )),
+      APP_CONSONANTS.has(consonants(word)) ||
+      APP_NAMES.some(
+        (name) =>
+          Math.abs(name.length - word.length) <= 1 &&
+          editDistance(word, name) <= 1,
+      ),
   );
 }
 
@@ -205,7 +212,7 @@ export const OFFER_CHECK_RULES: readonly {
   {
     flag: "asks_for_money",
     weight: 35,
-    pattern: new RegExp(MONEY.join("|"), "iu"),
+    pattern: new RegExp(MONEY.join("|"), "u"),
   },
   {
     flag: "guaranteed_visa",
@@ -219,7 +226,7 @@ export const OFFER_CHECK_RULES: readonly {
         String.raw`保证签证|签证保证|包签证|包办签证|保签`,
         String.raw`تاشير[ةه] مضمون|ضمان التاشير|فيزا مضمون`,
       ].join("|"),
-      "iu",
+      "u",
     ),
   },
   {
@@ -236,13 +243,13 @@ export const OFFER_CHECK_RULES: readonly {
         String.raw`保证合同|合同保证|保证签约|包签约`,
         String.raw`عقد (?:احترافي )?مضمون|توقيع مضمون`,
       ].join("|"),
-      "iu",
+      "u",
     ),
   },
   {
     flag: "private_contact",
     weight: 10,
-    pattern: new RegExp(PRIVATE_CONTACT.join("|"), "iu"),
+    pattern: new RegExp(PRIVATE_CONTACT.join("|"), "u"),
   },
   {
     flag: "urgency",
@@ -258,7 +265,7 @@ export const OFFER_CHECK_RULES: readonly {
         String.raw`紧急|最后机会|名额有限|周[一二三四五六日]前|星期[一二三四五六日天]前|立即|马上|今天之内`,
         String.raw`عاجل|فرص[ةه] اخير[ةه]|اخر فرص[ةه]|الاماكن محدود[ةه]|اماكن محدود[ةه]|قبل (?:الاثنين|الثلاثاء|الاربعاء|الخميس|الجمع[ةه]|السبت|الاحد|الغد)|فورا|حالا`,
       ].join("|"),
-      "iu",
+      "u",
     ),
   },
   {
@@ -273,7 +280,7 @@ export const OFFER_CHECK_RULES: readonly {
         String.raw`护照|身份证`,
         String.raw`جواز (?:ال)?سفر|بطاق[ةه] (?:ال)?هوي[ةه]|الهوي[ةه] الوطني[ةه]`,
       ].join("|"),
-      "iu",
+      "u",
     ),
   },
 ];
@@ -352,6 +359,10 @@ const MODIFIER_LETTERS: Readonly<Record<number, string>> = {
   0x207f: "n",
 };
 
+// The only characters plainChar can change (B92: a callback for every other non-ASCII character was slow).
+const PLAIN_CHAR_CANDIDATES =
+  /(?![\x00-\x7F])[\p{Nd}\u00B2\u00B3\u00B9\u02B0-\u02E3\u1D2C-\u1DBB\u2070-\u2089\u2460-\u24FF\u2776-\u2792\u3002\uFF01-\uFF61\u{1D400}-\u{1D6A3}\u{1F100}]/gu;
+
 /** Plain character for a non-ASCII one (digits of every script, full-width and maths letters), or null. */
 function plainChar(ch: string): string | null {
   const cp = ch.codePointAt(0) ?? 0;
@@ -382,15 +393,16 @@ function plainChar(ch: string): string | null {
 /**
  * The text as the rules read it: Unicode NFKC, digits of every script as 0-9 (Arabic-Indic, Persian, full-width,
  * maths, circled, keycap emoji), no invisible characters or Arabic short vowels, spaces as plain spaces,
- * Arabic alef forms as "ا" and "ى" as "ي", lower case. A full stop between a word and a capitalised short word that is
- * also a web address ending ("Dakar.Ma famille") is a new sentence, not a link: a space is put after it (B85).
+ * one space for a run of spaces (B92: no rule re-reads a long run of spaces from each of them), Arabic alef forms as
+ * "ا" and "ى" as "ي", lower case. A full stop between a word and a capitalised short word that is also a web address
+ * ending ("Dakar.Ma famille") is a new sentence, not a link: a space is put after it (B85).
  */
 export function normalizeText(text: string): string {
   return text
     .normalize("NFKC")
     .replace(INVISIBLE, "")
-    .replace(/[^\x00-\x7F]/gu, (ch) => plainChar(ch) ?? ch)
-    .replace(/\p{Zs}/gu, " ")
+    .replace(PLAIN_CHAR_CANDIDATES, (ch) => plainChar(ch) ?? ch)
+    .replace(/\p{Zs}+/gu, " ")
     .replace(/[أإآٱ]/gu, "ا")
     .replace(/ى/gu, "ي")
     .replace(
@@ -466,53 +478,87 @@ const SEPARATORS = String.raw`[ .\-_*·|\/\\]`;
  * "W h @ t s @ p p", "s a h e l . c o m" → "sahel.com").
  */
 export function wordForm(normalized: string): string {
-  return normalized
+  return (
+    normalized
+      .replace(
+        /([a-z])([013457@$]+)(?=[a-z])/gu,
+        (_, letter: string, chars: string) =>
+          letter + [...chars].map((c) => LEET[c] ?? c).join(""),
+      )
+      .replace(/ *[[({<] *(?:at|arobase|@) *[\]})>] */gu, "@")
+      .replace(/ *[[({<] *(?:dot|point|punto|ponto|punkt|\.) *[\]})>] */gu, ".")
+      // B89: "sahel arobase sahel point sn", "sahel arroba sahel punto sn": after "arobase", "point" is a dot before
+      // any ending.
+      .replace(
+        new RegExp(
+          String.raw` (?:arobase|arroba|собака) ([\p{L}\p{N}-]+) (?:point|punto|ponto|punkt|dot|точка) (?=(?:${TLD})(?![\p{L}\p{N}]))`,
+          "gu",
+        ),
+        "@$1.",
+      )
+      .replace(
+        / +(?:dot|point|punto|ponto|punkt|точка|نقط[ةه]|دوت) +(?=(?:com|net|org|info|biz)(?![\p{L}\p{N}]))/gu,
+        ".",
+      )
+      .replace(
+        new RegExp(
+          String.raw` +(?:dot|точка|نقط[ةه]|دوت) +(?=(?:${TLD})(?![\p{L}\p{N}]))`,
+          "gu",
+        ),
+        ".",
+      )
+      .replace(/ *(?:دوت|نقط[ةه]) *كوم(?![\p{L}])/gu, ".com")
+      .replace(
+        new RegExp(
+          String.raw`(?: +(?:at|arobase|arroba|собака|ات) +| *艾特 *)(?=[\p{L}\p{N}-]+ ?\. ?(?:${TLD})(?![\p{L}\p{N}]))`,
+          "gu",
+        ),
+        "@",
+      )
+      .replace(/[\p{L}\p{M}]+/gu, (word) => {
+        const chars = [...word];
+        if (!chars.some((c) => c in CONFUSABLES)) return word;
+        if (!/[a-z]/u.test(word) && !chars.every((c) => c in CONFUSABLES))
+          return word;
+        return chars.map((c) => CONFUSABLES[c] ?? c).join("");
+      })
+      .replace(
+        new RegExp(
+          String.raw`(^|[^\p{L}\p{N}])(\p{L}(?:${SEPARATORS}+[\p{L}@$]){2,})(?![\p{L}\p{N}])`,
+          "gu",
+        ),
+        (_, before: string, run: string) =>
+          before +
+          (/ /u.test(run)
+            ? run.replace(/[ \-_*·|\/\\]/gu, "")
+            : run.replace(/[ .\-_*·|\/\\]/gu, "")
+          )
+            .replace(/@/gu, "a")
+            .replace(/\$/gu, "s"),
+      )
+  );
+}
+
+// Accented Latin letters and their plain letter (lower case; generated from Unicode NFD, so hosts without intl read them
+// the same way).
+const ACCENTED =
+  "àáâãäåçèéêëìíîïñòóôõöùúûüýÿāăąćĉċčďēĕėęěĝğġģĥĩīĭįĵķĺļľńņňōŏőŕŗřśŝşšţťũūŭůűųŵŷźżžơưǎǐǒǔǖǘǚǜǟǡǧǩǫǭǰǵǹǻȁȃȅȇȉȋȍȏȑȓȕȗșțȟȧȩȫȭȯȱȳḁḃḅḇḉḋḍḏḑḓḕḗḙḛḝḟḡḣḥḧḩḫḭḯḱḳḵḷḹḻḽḿṁṃṅṇṉṋṍṏṑṓṕṗṙṛṝṟṡṣṥṧṩṫṭṯṱṳṵṷṹṻṽṿẁẃẅẇẉẋẍẏẑẓẕẖẗẘẙạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹ";
+const PLAIN =
+  "aaaaaaceeeeiiiinooooouuuuyyaaaccccdeeeeegggghiiiijklllnnnooorrrssssttuuuuuuwyzzzouaiouuuuuaagkoojgnaaaeeiioorruusthaeooooyabbbcdddddeeeeefghhhhhiikkkllllmmmnnnnoooopprrrrsssssttttuuuuuvvwwwwwxxyzzzhtwyaaaaaaaaaaaaeeeeeeeeiioooooooooooouuuuuuuyyyy";
+const ACCENT_MAP: ReadonlyMap<string, string> = new Map(
+  [...ACCENTED].map((ch, i) => [ch, PLAIN[i]]),
+);
+
+/**
+ * B89: the word reading without accents or combining marks ("Wḧätsäpp", "t̲e̲l̲e̲g̲r̲a̲m̲"), only for app names: in other
+ * rules accents matter ("transféré" is transfer news, "transfere" a request).
+ */
+export function withoutAccents(words: string): string {
+  return words
+    .replace(/\p{M}/gu, "")
     .replace(
-      /([a-z])([013457@$]+)(?=[a-z])/gu,
-      (_, letter: string, chars: string) =>
-        letter + [...chars].map((c) => LEET[c] ?? c).join(""),
-    )
-    .replace(/ *[[({<] *(?:at|arobase|@) *[\]})>] */gu, "@")
-    .replace(/ *[[({<] *(?:dot|point|punto|ponto|punkt|\.) *[\]})>] */gu, ".")
-    .replace(
-      / +(?:dot|point|punto|ponto|punkt|точка|نقط[ةه]|دوت) +(?=(?:com|net|org|info|biz)(?![\p{L}\p{N}]))/gu,
-      ".",
-    )
-    .replace(
-      new RegExp(
-        String.raw` +(?:dot|точка|نقط[ةه]|دوت) +(?=(?:${TLD})(?![\p{L}\p{N}]))`,
-        "gu",
-      ),
-      ".",
-    )
-    .replace(/ *(?:دوت|نقط[ةه]) *كوم(?![\p{L}])/gu, ".com")
-    .replace(
-      new RegExp(
-        String.raw`(?: +(?:at|arobase|arroba|собака|ات) +| *艾特 *)(?=[\p{L}\p{N}-]+ ?\. ?(?:${TLD})(?![\p{L}\p{N}]))`,
-        "gu",
-      ),
-      "@",
-    )
-    .replace(/[\p{L}\p{M}]+/gu, (word) => {
-      const chars = [...word];
-      if (!chars.some((c) => c in CONFUSABLES)) return word;
-      if (!/[a-z]/u.test(word) && !chars.every((c) => c in CONFUSABLES))
-        return word;
-      return chars.map((c) => CONFUSABLES[c] ?? c).join("");
-    })
-    .replace(
-      new RegExp(
-        String.raw`(^|[^\p{L}\p{N}])(\p{L}(?:${SEPARATORS}+[\p{L}@$]){2,})(?![\p{L}\p{N}])`,
-        "gu",
-      ),
-      (_, before: string, run: string) =>
-        before +
-        (/ /u.test(run)
-          ? run.replace(/[ \-_*·|\/\\]/gu, "")
-          : run.replace(/[ .\-_*·|\/\\]/gu, "")
-        )
-          .replace(/@/gu, "a")
-          .replace(/\$/gu, "s"),
+      /[\u00E0-\u024F\u1E00-\u1EFF]/gu,
+      (ch) => ACCENT_MAP.get(ch) ?? ch,
     );
 }
 
@@ -553,10 +599,15 @@ const CJK_DIGITS: Readonly<Record<string, string>> = {
 
 /**
  * Third reading, for phone numbers only (B84): number words in the 8 languages and Chinese numerals as digits, letters
- * that stand for digits inside numbers ("O7 I2", "77l234567"), no emoji between digits ("7⚽7⚽1").
+ * that stand for digits inside numbers ("O7 I2", "77l234567"), no emoji between digits ("7⚽7⚽1"); B89: other dashes as
+ * "-", middle dots, bullets, "|" and "~" as ".", Arabic and Chinese commas as "," ("77–123", "77•123", "٧٧،١٢٣",
+ * "七七、一二三").
  */
 export function numericForm(normalized: string): string {
   return normalized
+    .replace(/[‐‑‒–—―−]/gu, "-")
+    .replace(/[·•∙・‧|~]/gu, ".")
+    .replace(/[،、]/gu, ",")
     .replace(/[〇零一幺二两三四五六七八九]/gu, (c) => CJK_DIGITS[c] ?? c)
     .replace(/[\p{L}\p{N}]+/gu, (word) => {
       const digit = NUMBER_WORDS.get(word);
@@ -570,14 +621,33 @@ export function numericForm(normalized: string): string {
     .replace(/([0-9]) ?\p{So}+ ?(?=[0-9])/gu, "$1");
 }
 
+// What the club pays for (B91: only these make "the club pays …" harmless).
+const CLUB_PAYS_FOR = String.raw`(?:travel|trips?|flights?|tickets?|plane|airfare|transport\p{L}*|accommodation|lodging|housing|hotels?|rooms?|food|meals?|board|kit|equipment|visas?|medical|insurance|tuition|school\p{L}*|costs?|expenses|fees?|salar\p{L}*|wages?|everything|all|voyages?|d[ée]placements?|billets?|vols?|avion|h[ée]bergement|logement|h[ôo]tel|repas|nourriture|[ée]quipement|maillots?|soins|assurance|scolarit[ée]|frais|co[ûu]ts?|d[ée]penses|salaires?|tout|tous|viajes?|vuelos?|billetes?|pasajes?|transporte|alojamiento|hospedaje|comida|alimentaci[óo]n|equipaci[óo]n|equipo|visado|seguro|matr[íi]cula|gastos|costes?|costos?|sueldo|todo|viage(?:m|ns)|voos?|passage(?:m|ns)|bilhetes?|alojamento|hospedagem|alimenta[çc][ãa]o|equipamento|visto|despesas|custos?|sal[áa]rio|tudo|reise\p{L}*|flug\p{L}*|unterkunft|verpflegung|essen|ausr[üu]stung|visum|versicherung|kosten|gehalt|alles|anreise|дорог\p{L}*|перел[её]т\p{L}*|билет\p{L}*|проезд|поездк\p{L}*|проживани\p{L}*|жиль\p{L}*|гостиниц\p{L}*|отел\p{L}*|питани\p{L}*|экипировк\p{L}*|форм\p{L}*|виз\p{L}*|страховк\p{L}*|расход\p{L}*|зарплат\p{L}*|вс[её])${END}`;
+// Football positions written in short ("DM", "FB": not "direct message" or Facebook, B90).
+const POSITION = String.raw`(?:gk|cb|dc|lb|rb|lwb|rwb|fb|wb|dm|cdm|mdc|cm|mc|am|cam|moc|lm|rm|lw|rw|cf|st|ss|dd|dg|md|mg|ad|ag|bu|mo|dfc|mcd|mco|ld|li|zag|vol|mei|iv|zm|zdm|zom)`;
+const POSITION_LINK = String.raw` ?(?:,|\/|or|ou|o|e|y|et|and|und|oder|или) ?(?:en |in |au |as )?`;
+
 // B85: "the club pays the trip" (the club pays, the reader is not asked to) and "Referee signal: offside" are not
-// warning signs: these phrases are taken out before the rules run.
+// warning signs: these phrases are taken out before the rules run. B91: only when the club pays or covers something
+// (travel, accommodation, kit…), also "paid by the club", "lo paga el club"; "le club prend / cobra / берёт 50 000 F"
+// and "club fee pay" stay. B90: football positions ("I play in DM", "CB, FB"), "defensive line:", "frais" meaning fresh.
 const NOT_SIGNS = new RegExp(
   [
-    String.raw`(?:club|clube|verein|klub|клуб)(?: (?!you|vous|tu|usted|ustedes|voc[êe]|du|sie|ты|вы|where|o[uù]|donde|onde|wo|где)[\p{L}-]+)? (?:pays|pay|paie|paye|payera|paiera|prend|covers?|paga|pagar[áa]?|cubre|cobre|assume|asume|zahlt|bezahlt|[üu]bernimmt|erstattet|verse|versera|оплачивает|оплатит|платит|берет|берёт|покрывает)${END}`,
+    String.raw`(?:club|clube|verein|klub|клуб)(?: (?!you|vous|tu|usted|ustedes|voc[êe]|du|sie|ты|вы|where|o[uù]|donde|onde|wo|где|fees?|frais|cuotas?|taxas?|tarifas?|geb[üu]hr|сбор|взнос)[\p{L}-]+)? (?:pays|pay|paie|paye|payera|paiera|prend en charge|prendra en charge|covers?|paga|pagar[áa]?|cubre|cobre|assume|asume|zahlt|bezahlt|[üu]bernimmt|erstattet|verse|versera|оплачивает|оплатит|платит|бер[её]т на себя|покрывает)(?:(?:[ '’][\p{L}-]+){0,3}[ '’]${CLUB_PAYS_FOR}|(?=[^.!?\n]{0,40}${SALARY}))`,
+    // B91: paid by the club ("payé par le club", "lo paga el club", "vom Verein bezahlt", "оплачивается клубом").
+    String.raw`(?:pay[ée]e?s?|pris(?:es?)? en charge|couvert(?:e|s|es)?|rembours[ée]e?s?|financ[ée]e?s?|offert(?:e|s|es)?) par (?:le |notre |ce |l['’] ?)?club${END}|(?:paid(?: for)?|covered|funded|reimbursed|sponsored) by (?:the |our |this )?club${END}`,
+    String.raw`(?:(?:lo|la|los|las) )?(?:paga|pagan|pagar[áa]|cubre|financia) (?:el|nuestro|este) club${END}|(?:pagad[oa]s?|cubiert[oa]s?|financiad[oa]s?|costead[oa]s?) por (?:el|nuestro|este) club${END}`,
+    String.raw`(?:pag[oa]s?|pagad[oa]s?|cobert[oa]s?|custead[oa]s?|financiad[oa]s?) pel[oa] clube|(?:paga|pagam|pagar[áa]) o clube`,
+    String.raw`vom (?:verein|klub|club) (?:bezahlt|[üu]bernommen|getragen|erstattet|finanziert)|(?:zahlt|bezahlt|[üu]bernimmt) (?:der|unser) (?:verein|klub|club)`,
+    String.raw`(?:оплачива\p{L}*|оплачен\p{L}*|покрыва\p{L}*) клубом|за сч[её]т клуба|(?:оплачивает|оплатит|платит|покрывает) клуб`,
     String.raw`(?:俱乐部|球队)(?:将|会|负责)?(?:支付|承担|负担|报销|提供)|由(?:俱乐部|球队)(?:支付|承担|负责)`,
-    String.raw`(?:ال)?نادي(?: \p{L}+)? (?:يدفع|سيدفع|يتكفل|سيتكفل|يتحمل|سيتحمل)|(?:يدفع|سيدفع|يتكفل|سيتكفل|يتحمل|سيتحمل) (?:ال)?نادي`,
+    String.raw`(?:ال)?نادي(?: \p{L}+)? (?:يدفع|سيدفع|يتكفل|سيتكفل|يتحمل|سيتحمل)|(?:يدفع|سيدفع|يتكفل|سيتكفل|يتحمل|سيتحمل) (?:ال)?نادي|على (?:حساب|نفق[ةه]) (?:ال)?نادي`,
     String.raw`(?:referee|arbitre|[áa]rbitro|schiedsrichter|судь\p{L}*|裁判|الحكم)(?:['’]s)? (?:signal|сигнал)`,
+    // B90: positions ("DM or CM", "CB, FB", "je joue en DM"), "defensive line:", "frais" meaning fresh.
+    String.raw`${BL}(?:dm|fb)(?=${POSITION_LINK}${POSITION}${ENDL})|${BL}${POSITION}${POSITION_LINK}(?:dm|fb)${ENDL}`,
+    String.raw`${B}(?:play\p{L}*|jou(?:e|es|ent|er|ons|ez|ais|ait)|[ée]volu\p{L}*|jueg(?:o|a|as|an)|jugar|jog(?:o|a|as|am|ar)|spiel(?:e|t|en)|игра\p{L}*)(?: [\p{L}'’]+){0,3}? (?:dm|fb)${ENDL}(?! (?:me|moi)${ENDL})`,
+    String.raw`${B}(?:defensive|defen[cs]e|back|front|attacking|midfield|high|deep|offside|hold the|first|second|last|touch|goal|halfway|half-way|starting|final|by) line${ENDL}`,
+    String.raw`${B}(?:est|sont|suis|sommes|[êe]tes|es|[êe]tre|reste|restent|rester|fait|semble|semblent|tr[èe]s|bien|assez|trop|plus|toujours|encore|c['’]est) frais${END}(?! (?:de|du|des|d['’]))|${B}frais et (?:dispos?|pr[êe]ts?|repos[ée]s?|en forme|motiv[ée]s?)${END}`,
     // B88: a fee or payment that is denied ("no fee is ever asked", "aucun frais", "keine Gebühr", "不收任何费用").
     String.raw`${B}(?:no|aucune?s?|sans|pas de|jamais de|z[ée]ro|never|without|sin|ning[úu]na?|sem|nenhuma?|keine?n?|ohne|без|никаких)(?: (?!pa[yig]|zahl|bezahl|оплат|плат)[\p{L}'’-]+){0,2} (?:fees?|frais|payments?|paiements?|cuotas?|pagos?|taxas?|pagamentos?|geb[üu]hr\p{L}*|zahlung\p{L}*|взнос\p{L}*|оплат\p{L}*|плат\p{L}*|сбор\p{L}*)${END}|geb[üu]hrenfrei|不(?:收|需要?|用)(?:取|交|付)?(?:任何)?(?:试训|报名|注册)?费用?|(?:بدون|بلا|دون)(?: \p{L}+){0,2} (?:رسوم|دفع|مصاريف)`,
   ].join("|"),
@@ -589,37 +659,91 @@ const NOT_SIGNS = new RegExp(
 const SITE_NAMES =
   /contactfoot[ -]?(?:passport|passeport|pasaporte|passaporte|pass)|(?:passport|passeport|pasaporte|passaporte|паспорт) contactfoot|(?:my|mon|mi|meu|mein|мой) (?:passport|passeport|pasaporte|passaporte|pass|паспорт)|我的护照|جوازي الرياضي/gu;
 
+/**
+ * The top-level alternatives of a pattern as separate regular expressions, only to test whether a text matches (one
+ * of them matches exactly when the whole pattern does). B92: the browser tries every alternative of one long pattern at every character,
+ * but finds each short one quickly: 4-7 times faster on long texts.
+ */
+function alternatives(source: string): RegExp[] {
+  const parts: string[] = [];
+  let depth = 0;
+  let inClass = false;
+  let start = 0;
+  for (let i = 0; i < source.length; i++) {
+    const c = source[i];
+    if (c === "\\") i++;
+    else if (inClass) inClass = c !== "]";
+    else if (c === "[") inClass = true;
+    else if (c === "(") depth++;
+    else if (c === ")") depth--;
+    else if (c === "|" && depth === 0) {
+      parts.push(source.slice(start, i));
+      start = i + 1;
+    }
+  }
+  parts.push(source.slice(start));
+  return parts.map((part) => new RegExp(part, "u"));
+}
+const found = (parts: readonly RegExp[], text: string): boolean =>
+  parts.some((part) => part.test(text));
+const RULE_PARTS = OFFER_CHECK_RULES.map((rule) =>
+  alternatives(rule.pattern.source),
+);
+
 function rulesFound(normalized: string, words: string): OfferCheckResult {
   const flags: OfferCheckFlag[] = [];
   let score = 0;
-  for (const rule of OFFER_CHECK_RULES) {
+  const plain = withoutAccents(words);
+  OFFER_CHECK_RULES.forEach((rule, i) => {
+    const parts = RULE_PARTS[i];
     if (
-      rule.pattern.test(normalized) ||
-      rule.pattern.test(words) ||
-      (rule.flag === "private_contact" && misspeltApp(words))
+      found(parts, normalized) ||
+      (words !== normalized && found(parts, words)) ||
+      (rule.flag === "private_contact" &&
+        (misspeltApp(words) ||
+          (plain !== words && (found(parts, plain) || misspeltApp(plain)))))
     ) {
       flags.push(rule.flag);
       score += rule.weight;
     }
-  }
+  });
   score = Math.min(100, score);
   return { score, level: offerCheckLevel(score), flags };
 }
 
+/**
+ * B92: the part of a text the rules read. Texts in the apps have at most 5,000 characters (Messages 2,000, Community
+ * 1,000, checker panels 5,000); a longer text is read as its first and last 5,000 characters (counted in Unicode code
+ * points, as in the PHP copy), so a pasted book cannot freeze the page. Every rule takes linear time.
+ */
+export const MAX_CHECKED = 10_000;
+function scanned(text: string): string {
+  if (text.length <= MAX_CHECKED) return text;
+  const chars = Array.from(text);
+  return chars.length <= MAX_CHECKED
+    ? text
+    : `${chars.slice(0, MAX_CHECKED / 2).join("")}\n${chars.slice(-MAX_CHECKED / 2).join("")}`;
+}
+
+/** The normalised text without the NOT_SIGNS phrases (one space for each run of spaces left, as in normalizeText). */
+const withoutNotSigns = (normalized: string): string =>
+  normalized.replace(NOT_SIGNS, " ").replace(/ {2,}/gu, " ");
+
 /** Looks for scam warning signs in an offer text. */
 export function checkOffer(text: string): OfferCheckResult {
-  const normalized = normalizeText(text).replace(NOT_SIGNS, " ");
+  const normalized = withoutNotSigns(normalizeText(scanned(text)));
   return rulesFound(normalized, wordForm(normalized));
 }
 
 // ---- Contact details and links (My space › Messages, Contactfoot Protect) --------------------------------
 // Rule-based, like the checker above: nothing is hidden, the reader is warned.
 
-const LINK_OR_EMAIL = new RegExp(
+const LINK_OR_EMAIL = alternatives(
   [
     // A link or an email address ("hxxp://", "https:// sahel", "www sahel com")
     String.raw`(?:h[tx]{2}ps? ?: ?\/\/|${B}www ?[. ] ?)[^\s]+|h[tx]{2}ps? ?: ?\/\/ [\p{L}\p{N}_-]+(?:[\/:]|\.[\p{L}\p{N}]|(?![\s\S]))`,
-    String.raw`[\p{L}\p{N}._+-]+ ?@ ?[\p{L}\p{N}-]+ ?\. ?[\p{L}]{2,}`,
+    // (one letter before "@" is enough to find an address: "[…]+" here re-read a long word from each letter, B92)
+    String.raw`[\p{L}\p{N}._+-] ?@ ?[\p{L}\p{N}-]+ ?\. ?[\p{L}]{2,}`,
     // A bare domain ("sahel.com", "x.co", "sahel . com"), wa.me / t.me links
     String.raw`[\p{L}\p{N}_-]\.(?:${TLD})(?![\p{L}\p{N}_-])`,
     String.raw`[\p{L}\p{N}_-] ?\. ?(?:com|org)(?![\p{L}\p{N}_-])|[\p{L}\p{N}_-],(?:com|net|org)(?![\p{L}\p{N}_-])`,
@@ -632,27 +756,45 @@ const LINK_OR_EMAIL = new RegExp(
     // Without ":" when the name has "_", "." or a digit (B84): "insta sahel_tel", "fb sahel.tel", "my snap is sahel_tel"
     String.raw`${BL}(?:insta(?:gram)?|ig|snap(?:chat)?|tik ?tok|fb|facebook|telegram|tg|twitter|vk|skype|kakao(?:talk)?)(?: (?:is|est|es|é|ist|id))? @?[a-z_][a-z0-9_]*(?:[_0-9]|\.[a-z0-9])`,
   ].join("|"),
-  "iu",
 );
-// A phone number: at least 8 digits, with spaces, dots, dashes, brackets, slashes, underscores, commas or line breaks
-// between them (B84). Read on numericForm, so numbers written in words or Chinese numerals count too.
-const PHONE = /\+?[0-9](?:[0-9 ().\/_,-]|\r?\n){6,}[0-9]/gu;
+// A phone number: at least 8 digits, with spaces, dots, dashes, brackets, slashes, underscores, commas, colons (B89) or
+// line breaks between them (B84). Read on numericForm, so numbers written in words or Chinese numerals, other dashes,
+// bullets and commas count too. One character class, not a group: PHP's PCRE ran out of stack on 10,000 digits (B92).
+const PHONE = /\+?[0-9][0-9 ().\/_,:\r\n-]{6,}[0-9]/gu;
+// Times and durations ("18:00", "90:00") are not part of a phone number; "77:12:34:56" stays one (B89).
+const TIMES = /(^|[^0-9:])[0-9]{1,3}:[0-5][0-9](?![0-9]|:[0-9])/gu;
 // Dates (2027-01-15, 15.01.2027, 15/01/2027, 15 01 2027) and seasons (2024-2025, 2024/25) are not phone numbers.
 const DATES =
   /(^|[^0-9.+-])(?:[0-9]{4}[-./][0-9]{1,2}[-./][0-9]{1,2}|[0-9]{1,2}[-./][0-9]{1,2}[-./][0-9]{4}|(?:19|20)[0-9]{2} ?[-/–] ?(?:(?:19|20)[0-9]{2}|[0-9]{2}))(?![0-9.-]?[0-9])/gu;
 const SPACED_DATES =
   /(^|[^0-9.+ -]|[^0-9.+-] )(?:0?[1-9]|[12][0-9]|3[01]) (?:0?[1-9]|1[0-2]) (?:19|20)[0-9]{2}(?![ .-]?[0-9])/gu;
-// Lists of years ("2003 2004 2005") and of scores ("2-1 3-0 1-1") are not phone numbers either.
+// Lists of years ("2003 2004 2005"), of scores ("2-1 3-0 1-1", "2:1, 3:0") and of days ("15.01, 22.01, 29.01" or
+// "15/01 22/01", B90) are not phone numbers either.
 const YEARS = /^(?:19|20)[0-9]{2}(?:[ .,\/\r\n-]+(?:19|20)[0-9]{2})+$/u;
-const SCORES = /^1?[0-9] ?- ?1?[0-9](?:[ ,]+1?[0-9] ?- ?1?[0-9])+$/u;
+const SCORES = /^1?[0-9] ?[-:] ?1?[0-9](?:[ ,]+1?[0-9] ?[-:] ?1?[0-9])+$/u;
+const DAY = String.raw`(?:0?[1-9]|[12][0-9]|3[01])[.\/-](?:0?[1-9]|1[0-2])`;
+const DAYS = new RegExp(String.raw`^${DAY}(?:[ ,]+${DAY})+$`, "u");
+
+/** B90: a list of team formations ("4-2-3-1 / 4-3-3 / 3-5-2"): groups of 3-5 digits from 1 to 6 that add up to 10. */
+function isFormationList(run: string): boolean {
+  const items = run.split(/[ ,\/.]+/u).filter((item) => item !== "");
+  return (
+    items.length >= 2 &&
+    items.every(
+      (item) =>
+        /^[1-6](?:-[1-6]){2,4}$/u.test(item) &&
+        item.split("-").reduce((sum, digit) => sum + Number(digit), 0) === 10,
+    )
+  );
+}
 
 // B85: lists of small numbers are not phone numbers either ("Goals: 12 15 9 21 7 3", "Shirt numbers 7 9 10 11 14 17
-// 19 21"): groups of 1-2 digits between spaces or commas, right after or before a word about matches, goals, seasons
-// or shirts, or mixing 1- and 2-digit groups (6 or more, never three 1-digit groups in a row: a number written digit
-// by digit, "7 7 1 2 3 4 5 6 7", stays a phone number).
-const STATS = String.raw`goals?|buts?|matchs?|matches|games?|apps|appearances|assists?|stats?|statisti\p{L}*|seasons?|saisons?|shirts?|jerseys?|maillots?|dorsal\p{L}*|camis\p{L}*|goles|partidos|temporadas?|gols|jogos|partidas|tore|spiele|trikot\p{L}*|голы|голов|матч\p{L}*|игр\p{L}*|сезон\p{L}*|اهداف|الاهداف|مباريات|المباريات|موسم|المواسم|قميص|points|pts|minutes`;
+// 19 21", B90: "Tailles : 36/38/40/42"): groups of 1-2 digits between spaces, commas or slashes, right after or before a
+// word about matches, goals, seasons, shirts or sizes, or mixing 1- and 2-digit groups (6 or more, never three 1-digit
+// groups in a row: a number written digit by digit, "7 7 1 2 3 4 5 6 7", stays a phone number).
+const STATS = String.raw`goals?|buts?|matchs?|matches|games?|apps|appearances|assists?|stats?|statisti\p{L}*|seasons?|saisons?|shirts?|jerseys?|maillots?|dorsal\p{L}*|camis\p{L}*|goles|partidos|temporadas?|gols|jogos|partidas|tore|spiele|trikot\p{L}*|голы|голов|матч\p{L}*|игр\p{L}*|сезон\p{L}*|اهداف|الاهداف|مباريات|المباريات|موسم|المواسم|قميص|points|pts|minutes|tailles?|sizes?|tallas?|tamanhos?|gr[öo](?:ß|ss)en?|pointures?|размер\p{L}*|مقاس\p{L}*`;
 const STATS_BEFORE = new RegExp(
-  String.raw`(?:(?:^|[^\p{L}\p{N}])(?:${STATS})|进球|比赛|赛季|球衣|出场)(?:[ :,.-]+\p{L}+){0,2}[ :,.-]*(?![\s\S])`,
+  String.raw`(?:(?:^|[^\p{L}\p{N}])(?:${STATS})|进球|比赛|赛季|球衣|出场|尺码)(?:[ :,.-]+\p{L}+){0,2}[ :,.-]*(?![\s\S])`,
   "u",
 );
 const STATS_AFTER = new RegExp(
@@ -666,11 +808,11 @@ const PHONE_BEFORE = new RegExp(
 );
 
 function isNumberList(run: string, before: string, after: string): boolean {
-  if (!/^[0-9]{1,2}(?:(?: ?, ?| )[0-9]{1,2})+$/u.test(run)) return false;
+  if (!/^[0-9]{1,2}(?:(?: ?[,/] ?| )[0-9]{1,2})+$/u.test(run)) return false;
   if (STATS_BEFORE.test(before) || STATS_AFTER.test(after)) return true;
   if (PHONE_BEFORE.test(before)) return false;
   const sizes = run
-    .split(/[ ,]+/u)
+    .split(/[ ,/]+/u)
     .map((group) => group.length)
     .join("");
   return (
@@ -689,11 +831,11 @@ const THOUSANDS = /^[1-9][0-9]{0,2}(?:[ .,][0-9]{3})+(?:[.,][0-9]{1,2})?$/u;
 const CURRENCY = String.raw`(?:f ?cfa|cfa|xof|xaf|francs?|fr|f|eur|euros?|€|usd|us\$|\$|dollars?|gbp|£|pounds?|livres?|mad|dirhams?|dh|ngn|naira|₦|ghs|cedis?|₵|kes|zar|rands?|dzd|tnd|egp|gnf|cdf)`;
 const CURRENCY_AFTER = new RegExp(
   String.raw`^ ?${CURRENCY}(?![\p{L}\p{N}])`,
-  "iu",
+  "u",
 );
 const CURRENCY_BEFORE = new RegExp(
   String.raw`(?:^|[^\p{L}\p{N}])${CURRENCY} ?$`,
-  "iu",
+  "u",
 );
 
 function isAmount(run: string, before: string, after: string): boolean {
@@ -706,10 +848,15 @@ function isAmount(run: string, before: string, after: string): boolean {
 }
 
 function contactFound(normalized: string, words: string): boolean {
-  if (LINK_OR_EMAIL.test(normalized) || LINK_OR_EMAIL.test(words)) return true;
+  if (
+    found(LINK_OR_EMAIL, normalized) ||
+    (words !== normalized && found(LINK_OR_EMAIL, words))
+  )
+    return true;
   const clean = numericForm(normalized)
     .replace(DATES, "$1 ")
-    .replace(SPACED_DATES, "$1 ");
+    .replace(SPACED_DATES, "$1 ")
+    .replace(TIMES, "$1 ");
   return [...clean.matchAll(PHONE)].some((m) => {
     const run = m[0];
     const start = m.index ?? 0;
@@ -718,6 +865,8 @@ function contactFound(normalized: string, words: string): boolean {
       run.replace(/[^0-9]/gu, "").length >= 8 &&
       !YEARS.test(run) &&
       !SCORES.test(run) &&
+      !DAYS.test(run) &&
+      !isFormationList(run) &&
       !isNumberList(
         run,
         clean.slice(Math.max(0, start - 30), start),
@@ -734,7 +883,7 @@ function contactFound(normalized: string, words: string): boolean {
 
 /** The text gives a phone number, an email address, a link or a social media handle (a way to leave Contactfoot). */
 export function hasOutsideContact(text: string): boolean {
-  const normalized = normalizeText(text);
+  const normalized = normalizeText(scanned(text));
   return contactFound(normalized, wordForm(normalized));
 }
 
@@ -745,9 +894,9 @@ export interface MessageCheckResult extends OfferCheckResult {
 
 /** Offer checker signs plus contact details or links, for a message (or any text) received from someone. */
 export function checkMessage(text: string): MessageCheckResult {
-  const normalized = normalizeText(text)
-    .replace(SITE_NAMES, "")
-    .replace(NOT_SIGNS, " ");
+  const normalized = withoutNotSigns(
+    normalizeText(scanned(text)).replace(SITE_NAMES, ""),
+  );
   const words = wordForm(normalized);
   return {
     ...rulesFound(normalized, words),
