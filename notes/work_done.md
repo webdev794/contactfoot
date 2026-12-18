@@ -12,7 +12,7 @@ Testing is tracked in `test.md`, not here.
 - Tar `contactfoot-2026-12-17_184615-update.tar.gz` (commit 1502160, since 350b1c2, 135 files, 583 KB) made 2026-12-17: extract in ContactFoot folder, nothing to delete, then `/_deploy` with "Also add the demo data" ticked (7 migrations below). Earlier: last tar (2026-12-16) is live on the test server. Earlier note: tar had a migration (`2026_12_16_100001_create_virtual_trials_tables`): run `/_deploy` (migrate). Also `2026_12_16_200001_create_training_lesson_completions_table`, `2026_12_16_300001_create_scholarships_tables`, `2026_12_16_400001_create_messages_tables`. Demo scholarships also via `db:seed`. Demo virtual trials on the test site: `db:seed` (test site only).
 - Next tar has migration `2026_12_18_100001_create_community_tables`, `2026_12_18_200001_keep_reported_community_posts_on_erase`, `2026_12_18_300001_create_sponsor_tables`, `2026_12_18_400001_add_for_user_id_to_sponsor_applications_table` → `/_deploy` with "Also add the demo data" ticked.
 - (Done in the 2026-12-17 tar:) migration `2026_12_17_100001_add_seen_at_to_conversation_participants_table`, `2026_12_17_200001_add_subject_to_reports_table`, `2026_12_17_300001_create_agent_profiles_table`, `2026_12_17_400001_add_directory_fields_to_coach_profiles_table`, `2026_12_17_500001_create_club_recruiting_tables`, `2026_12_17_600001_add_message_id_to_trial_invitations_table`, `2026_12_17_700001_create_photographer_tables` → `/_deploy` with "Also add the demo data" ticked (also refreshes demo dates).
-- [agent: tester] test B81 + B83 (bcfb335) + demo sponsor conversation + amount rule (b32f61f) · started 2026-12-18. Owner's local DB seeded (sponsor conversation). Next: guardian link page (Q20).
+- [agent: developer] B84 (checker misses, 2nd round) + B85 (checker false positives) + B86 (child turning 18 and parent's sponsor application) · started 2026-12-18. (B81/B83/demo conversation tested: pass, f332af6.) Next: guardian link page (Q20).
 - Queue: Network (4 more) → Football (3) → Data (5) → Plans → Administration; then the phone app. Check B29/B30 on the test server after the 2026-12-15 tar.
 
 ## Temporary wording and placeholders to return to (owner asked to keep this list, 2026-12-17)
@@ -33,7 +33,7 @@ These are honest "not yet" texts shown on the site. Each must be changed when th
 - [ ] "Sponsors": badge "Profile declared, not checked" and note "Sponsor profiles are declared by the sponsors and not checked by Contactfoot yet…". Return when: the Administration page can check sponsors.
 - [ ] "Sponsors" pack prices ("from 500,000 F", "490,000 F a year", "on request") with "Indicative prices. No payment on Contactfoot for now…"; sponsor panel "Pack requested… (no payment for now)"; profile form "No payment for now…". Return when: "Plans"/payments exist and the client confirms the prices.
 - [ ] Three demo sponsors and 2 demo applications on "Sponsors". Return when: before launch (remove demo data).
-- [ ] Sponsor profiles: a person from Contactfoot should review them (Administration page).
+- [ ] Sponsor profiles: new or changed profile texts held for review by a Contactfoot admin before they are public (B84: a word list never catches everything). Build with the Administration page; demo sponsors pre-approved.
 - [x] Scam-word checks only read French and English (offers, Messages and "Community"). Done 2026-12-18 (B81): the shared checker reads all 8 languages, other digit styles, spaced/misspelt/look-alike contact words, bare domains, wa.me/t.me, social handles and money amounts.
 
 ## 0. Setup
