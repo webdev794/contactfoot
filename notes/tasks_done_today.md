@@ -2,6 +2,10 @@
 
 Only what was added to the website or app, in words for the client. Newest day on top. No tests, notes, tools or agent tracking here (those are in work_done.md, test.md, resume_notes.md).
 
+## 2026-12-18 (Friday)
+
+_Nothing finished yet today._
+
 ## 2026-12-17 (Thursday)
 
 1. "My posted offers" page for clubs and academies: post an offer (trial, contract, academy place or coaching job) with a warning if the text looks like a scam, save drafts, edit, close or reopen offers, see each offer's applicants with their match, change their status (the player and their parent get a notification) and message them. Clubs waiting for verification can prepare drafts but not publish. Players now see the club's description on Opportunities.
