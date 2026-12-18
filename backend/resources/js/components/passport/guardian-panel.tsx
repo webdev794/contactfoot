@@ -182,7 +182,7 @@ function ReceivedInvitation({ invitation }: { invitation: GuardianPanelData['rec
     return (
         <li className="border-line border-t py-3 first:border-t-0">
             <p>
-                {t('guardian.received.text', { name: invitation.child })} <span className="text-mute text-sm">{date(invitation.sent_at)}</span>
+                {t('guardian.received.text', { name: invitation.child })} <bdi className="text-mute text-sm">{date(invitation.sent_at)}</bdi>
             </p>
             {invitation.block ? (
                 <p className="bg-sun/40 mt-2 rounded-[10px] p-3 text-sm">{t(`guardian.errors.${invitation.block}`)}</p>

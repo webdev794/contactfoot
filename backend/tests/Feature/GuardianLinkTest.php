@@ -365,6 +365,25 @@ it('exports the links and invitations, and erasing either account removes the li
         ->and($kid->notifications()->pluck('type')->all())->toBe(['notifications.guardian_removed']);
 });
 
+it('removes the guardian copy and the bells naming the child when the child erases the account (B98)', function () {
+    $child = glChild();
+    $parent = glParent();
+    glLink($this, $child, $parent);
+    $club = Club::factory()->verified()->create(['name' => 'FC Test']);
+    $staff = User::factory()->club()->create();
+    $club->members()->attach($staff->id, ['member_role' => 'owner']);
+    $this->actingAs($child)->post(route('messages.contact', $staff), ['body' => 'Hello club'])->assertSessionHasNoErrors();
+    $c = Conversation::sole();
+    $this->actingAs($staff)->post(route('messages.send', $c), ['body' => 'Welcome'])->assertSessionHasNoErrors();
+    expect($parent->notifications()->where('data->conversation_id', $c->id)->exists())->toBeTrue();
+
+    $child->delete();
+    expect(Conversation::whereKey($c->id)->exists())->toBeTrue() // the club keeps it ("Deleted user")
+        ->and($c->participants()->where('user_id', $parent->id)->exists())->toBeFalse()
+        ->and($parent->notifications()->pluck('type')->all())->toBe(['notifications.guardian_removed'])
+        ->and(json_encode($parent->notifications()->pluck('data')))->not->toContain('Kofi');
+});
+
 it('shows the panel to children and to invited or linked adults only', function () {
     $child = glChild();
     $adult = glChild(30, 'Adult Player');

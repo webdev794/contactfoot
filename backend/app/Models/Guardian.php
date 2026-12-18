@@ -110,18 +110,26 @@ class Guardian extends Model
         $other = $by->id === $this->guardian_user_id ? $this->minor : ($by->id === $this->minor_user_id ? $this->guardian : null);
         DB::transaction(function () use ($by) {
             AuditLog::record($by, 'guardian.ended', $this, ['minor_user_id' => $this->minor_user_id, 'guardian_user_id' => $this->guardian_user_id]);
-            // The guardian's copy of the child's conversations goes, with its bells (they name the child).
-            $conversationIds = ConversationParticipant::where('user_id', $this->minor_user_id)
-                ->where('role', ConversationParticipant::PERSON)->pluck('conversation_id')->all();
-            ConversationParticipant::where('user_id', $this->guardian_user_id)->where('role', ConversationParticipant::GUARDIAN)
-                ->whereIn('conversation_id', $conversationIds)->delete();
-            foreach ($conversationIds as $id) {
-                DatabaseNotification::where('notifiable_type', (new User)->getMorphClass())->where('notifiable_id', $this->guardian_user_id)
-                    ->whereIn('type', [NewMessage::TYPE, NewMessage::WARD_TYPE])->where('data->conversation_id', $id)->delete();
-            }
+            $this->removeGuardianCopy();
             $this->delete();
         });
         $other?->notify(new GuardianNotice('guardian_ended', ['name' => $by->name], $this->minor_user_id, $this->guardian_user_id));
+    }
+
+    /**
+     * The guardian's copy of the child's conversations goes, with its bells (they name the child). Used when the link
+     * ends and when the child's account is erased (B98).
+     */
+    public function removeGuardianCopy(): void
+    {
+        $conversationIds = ConversationParticipant::where('user_id', $this->minor_user_id)
+            ->where('role', ConversationParticipant::PERSON)->pluck('conversation_id')->all();
+        ConversationParticipant::where('user_id', $this->guardian_user_id)->where('role', ConversationParticipant::GUARDIAN)
+            ->whereIn('conversation_id', $conversationIds)->delete();
+        foreach ($conversationIds as $id) {
+            DatabaseNotification::where('notifiable_type', (new User)->getMorphClass())->where('notifiable_id', $this->guardian_user_id)
+                ->whereIn('type', [NewMessage::TYPE, NewMessage::WARD_TYPE])->where('data->conversation_id', $id)->delete();
+        }
     }
 
     /** A report about the guardian (Report::created): on hold until an admin checks it. No bell (the guardian is not told who). */

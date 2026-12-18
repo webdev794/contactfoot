@@ -103,6 +103,9 @@ class User extends Authenticatable
             // invitations go one by one (their bells name the child), and bells naming this account are removed.
             $others = Guardian::where('guardian_user_id', $user->id)->pluck('minor_user_id')
                 ->merge(Guardian::where('minor_user_id', $user->id)->pluck('guardian_user_id'))->unique();
+            // B98: an erased child's guardians lose their copy of the child's conversations and its bells (they name
+            // the child), as when the link ends.
+            Guardian::where('minor_user_id', $user->id)->get()->each->removeGuardianCopy();
             $user->guardianInvitationsSent()->get()->each->delete();
             DatabaseNotification::whereIn('type', GuardianNotice::types())
                 ->where(fn ($q) => $q->where('data->guardian_child_id', $user->id)->orWhere('data->guardian_user_id', $user->id))
