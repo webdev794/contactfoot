@@ -10,14 +10,24 @@ How to resume: open the project and tell Claude "read notes/resume_notes.md and 
 ## 2026-12-18 (Fri, end) — paused by owner; START HERE
 
 **State:** no agents running. All committed and pushed. `php artisan test` = 1124 (serial and `--parallel`). Next bug B104. Owner's local DB migrated + seeded to `2026_12_18_500001` (backups `database.before-*-1218.sqlite` in the scratchpad).
-**Tar made:** `releases/contactfoot-2026-12-18_175822-update.tar.gz` (since 1502160; 123 files, 636 KB; 5 migrations `2026_12_18_100001`–`500001`). Apply: extract over the ContactFoot folder, nothing to delete, `/_deploy` with "Also add the demo data" ticked. Needs the 2026-12-17 tar applied first. Check if the owner uploaded both.
+**Tar made:** `releases/contactfoot-2026-12-18_175822-update.tar.gz` (since 1502160; 123 files, 636 KB; 5 migrations `2026_12_18_100001`–`500001`). Apply: extract over the ContactFoot folder, nothing to delete, `/_deploy` with "Also add the demo data" ticked. Needs the 2026-12-17 tar applied first. Uploaded by the owner on 2026-12-18 and `/_deploy` run OK (all 12 migrations of 17–18 Dec, demo data, dates moved).
 
 **Done today (tested):** "Community" (+B77, B78), guardians with a consented child count as adults (Q19, B76), erase keeps reported posts anonymised (B79), "Sponsors" (+B82, B83, B86, demo conversation), scam checker in 8 languages (B81, B84–B94), guardian link page (Q20, B96–B101).
 **Decisions today:** Q19, Q20, Q21 (mail settings entered by an admin in Administration), safety defaults B79, B84–B86, B96/B97/B99 (decisions.md).
 
 **Open:** B102 (major: anyone can hold a guardian link by opening a conversation with the guardian and reporting it — fix: hold only if the guardian wrote in it; admin release), B99 rest (email check, comes with mail settings), B95/B89/B90 (checker, minor), B103 (Settings pages English only), B29/B30.
 
-**Next, in series (tester after each):** B102 → B103 → Football (3) → Data (5) → "Plans" → "Administration" (licence checks, reports queue, sponsor profile review, guardian holds, mail settings Q21, LinkedIn paste, AI switch); then the phone app. ~2–3 working days for the website.
+**Next steps, in series (one developer, then a tester each):**
+1. B102 (major): a report holds a guardian link only if the guardian wrote in that conversation; admin can release (model method).
+2. B103: translate the Settings pages (8 languages, incl. Laravel's own validation errors).
+3. Football › "News and scores" → "Trial days" → "Women's football".
+4. Data › "My estimated value" → "Compare players" → "Free agents" → "Compare offers" → "FIFA training rewards".
+5. "Plans" (prices only, no payment).
+6. "Administration": licence checks (agents, coaches, photographers, sponsors), reports queue (incl. Protect free text, Community, guardian holds), sponsor profile review, mail settings + test email (Q21; then guardian invitations by email and email confirmation, closes B99), external offers / LinkedIn paste, AI scout on/off switch.
+7. Then the phone app.
+Minor, when time allows: B95, B89, B90 (checker), B29, B30 (test server).
+Estimate: ~2–3 working days for the website, then several days for the app.
+At the start of the day: add the date heading in `tasks_done_today.md`; tar + push only when the owner asks.
 
 ---
 
