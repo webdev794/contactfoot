@@ -141,7 +141,7 @@ Target: https://testcaresortwork.co.in/ContactFoot/ (LiteSpeed shared hosting, s
 
 ### Weeks 3–6: accounts, passport, career, media
 - [ ] Sign-up / sign-in (method per Q2) on web and app; role choice
-- [ ] Guardian link for under-18s (age from date of birth, never an editable age) — no page creates links yet (only demo data); rules per Q20 / B80
+- [ ] Guardian link for under-18s (age from date of birth, never an editable age) — no page creates links yet (only demo data); rules decided in Q20 (decisions.md); build after Sponsors
 - [x] Player passport: identity, position, foot, height, origin, second nationality, residence, bio (+ video link) (2026-12-15)
 - [x] Coach passport: licence (admin-checked; changing it clears the check), speciality, languages, availability (2026-12-15)
 - [x] Completeness score that updates live (players and coaches; same numbers on Home, Opportunities card, My passport) (2026-12-15)
