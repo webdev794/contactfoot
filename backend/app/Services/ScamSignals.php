@@ -70,6 +70,35 @@ class ScamSignals
         }
         $b = self::B;
         $end = self::END;
+        // An amount or a currency on its own is not a warning sign: a salary in an offer ("Salaire 300 000 F") or a
+        // photographer's price ("25 000 F") is normal. It counts only when the same text also asks to pay or send
+        // ($request); the $money words (fee, pay, frais, mobile money…) count on their own, with or without an amount.
+        $amount = [
+            // "$500", "500 €", "50 000 F", "1 500 000 GNF", "200 naira", "1000 рублей", "500元", "150 000 FCFA"
+            '(?:[$€£₦₵₽¥]|us\$|r\$) ?[0-9]',
+            '[0-9] ?(?:[$€£₦₵₽¥]|euros?|eur|usd|dollars?|d[óo]lar(?:es)?|francs?|xof|xaf|ghs|ngn|kes|ksh|shillings?|zar|rands?|mad|dzd|tnd|egp|gnf|cdf|gbp|dirhams?|dinars?|reais|kwanzas?|naira|cedis?|руб\p{L}*|долл\p{L}*|евро|франк\p{L}*|دولار|يورو|فرنك|درهم|دينار|جنيه|نايرا)'.$end,
+            '[0-9] ?(?:元|美元|欧元|块钱)',
+            $b.'(?:[0-9]{1,3}(?:[ .,][0-9]{3})+|[0-9]{3,}) ?f(?![\p{L}\p{N}])',
+            'f ?cfa|'.$b.'cfa'.$end.'|'.$b.'кфа'.$end.'|'.$b.'(?:naira|cedis?)'.$end.'|فرنك افريقي|مبلغ|非洲法郎',
+        ];
+        // Words asking to pay or send, that count only together with an amount ("send", "envoyez", "cuota", "переведите"…).
+        $request = [
+            // French
+            $b.'envo[yi]\p{L}*|transf[ée]r\p{L}*|'.$b.'vers(?:er|ez|e|ement)'.$end.'|'.$b.'r[ée]gl(?:er|ez)'.$end,
+            // English
+            $b.'(?:send|transfer|wire|bring)'.$end,
+            // Spanish and Portuguese
+            $b.'(?:env[íi](?:a|e|en|em|ar|ad|as|ame|anos)|mand(?:a|e|en|em|ar|ad|ame)|transfier(?:a|e|en)|transfir(?:a|am)|transferir|deposit(?:a|e|en|em|ar))'.$end,
+            $b.'(?:cuota|tarifa|comisi[óo]n|matr[íi]cula|taxa|comiss[ãa]o)'.$end,
+            // German
+            $b.'(?:send(?:en|e|et)|schick(?:en|e|t))'.$end,
+            // Russian
+            '(?:отправ|перевед|переве|перечисл|скин|вышл|пришл)\p{L}*|'.$b.'(?:сбор|комисси)\p{L}*',
+            // Chinese
+            '发给|转给|汇给|寄给|打给|转到|打到|费用',
+            // Arabic
+            'ارسل|ابعث|ابعت|حولوا|عمول[ةه]',
+        ];
         $money = [
             // French
             'frais',
@@ -78,8 +107,6 @@ class ScamSignals
             'd[ée]p[ôo]t',
             'cotisation',
             'caution',
-            'f ?cfa',
-            $b.'cfa'.$end,
             'envoy(?:er|ez|e) (?:de l[\'’]argent|l[\'’]argent|[0-9])',
             'virement',
             'transf[ée]r(?:er|ez|e)? (?:de l[\'’]argent|d[\'’]argent|l[\'’]argent)',
@@ -106,23 +133,19 @@ class ScamSignals
             'geld (?:senden|schicken)|(?:senden|schicken) sie (?:\p{L}+ )?geld',
             // Russian
             'оплат|заплат|плат[её]ж|взнос|залог|депозит|наличн',
-            'регистрационн\p{L}* сбор|'.$b.'кфа'.$end,
+            'регистрационн\p{L}* сбор',
             '(?:отправ|перевед|переве|скин|вышл|пришл)\p{L}* (?:\p{L}+ )?(?:деньг|денег|сумм)|денежн\p{L}* перевод|перевод\p{L}* денег',
             // Arabic (alef forms are written "ا": see normalizeText)
             'ادفع|تدفع|يدفع|الدفع|دفع (?:رسوم|مبلغ|المال)|رسوم|حوال[ةه]|تحويل (?:مالي|الاموال|المال|الفلوس|مبلغ)',
-            'فلوس|اموال|مبلغ|عربون|كاش|ويسترن|موني ?جرام|اورنج موني|اورانج موني|فرنك افريقي',
+            'فلوس|اموال|عربون|كاش|ويسترن|موني ?جرام|اورنج موني|اورانج موني',
             // Chinese
-            '付款|支付|缴费|缴纳|交费|报名费|手续费|中介费|押金|保证金|定金|订金|转账|汇款|打款|打钱|西联|现金|奖金|速汇金|非洲法郎',
+            '付款|支付|缴费|缴纳|交费|报名费|手续费|中介费|押金|保证金|定金|订金|转账|汇款|打款|打钱|西联|现金|奖金|速汇金',
             // Transfer services and mobile money
             'western ?union|money ?gram|ria money|world ?remit|remitly|taptap ?send|lemfi|express union',
             'mobile ?money|orange ?money|mtn ?momo|'.$b.'momo'.$end.'|m-?pesa|airtel money|moov money|free money|ecocash|flooz|'.$b.'t-?money'.$end.'|wizall',
             'wave (?:money|mobile)|(?:par|via|by|sur|on|por|pelo|per|через|عبر) wave'.$end,
-            // Amounts: "$500", "500 €", "50 000 F", "1 500 000 GNF", "200 naira", "1000 рублей", "500元"
-            '(?:[$€£₦₵₽¥]|us\$|r\$) ?[0-9]',
-            '[0-9] ?(?:[$€£₦₵₽¥]|euros?|eur|usd|dollars?|d[óo]lar(?:es)?|francs?|xof|xaf|ghs|ngn|kes|ksh|shillings?|zar|rands?|mad|dzd|tnd|egp|gnf|cdf|gbp|dirhams?|dinars?|reais|kwanzas?|naira|cedis?|руб\p{L}*|долл\p{L}*|евро|франк\p{L}*|دولار|يورو|فرنك|درهم|دينار|جنيه|نايرا)'.$end,
-            '[0-9] ?(?:元|美元|欧元|块钱)',
-            $b.'(?:[0-9]{1,3}(?:[ .,][0-9]{3})+|[0-9]{3,}) ?f(?![\p{L}\p{N}])',
-            $b.'(?:naira|cedis?)'.$end,
+            // An amount together with a request to pay or send ($amount and $request above, anywhere in the text).
+            '^(?=[\s\S]*(?:'.implode('|', $amount).'))(?=[\s\S]*(?:'.implode('|', $request).'))',
         ];
         $privateContact = [
             // WhatsApp, also misspelt ("whatsap", "watsapp", "wats app", "wasap"), and its local names

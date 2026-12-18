@@ -60,6 +60,9 @@ class DemoSeeder extends Seeder
     /** Audit-log action written when sponsorProgrammes() fills Network › Sponsors: its "done once" marker. */
     public const SPONSORS_SEEDED_ACTION = 'demo.sponsors';
 
+    /** Audit-log action written when sponsorConversation() adds Sahel Telecom's conversation with Yaya: its "done once" marker. */
+    public const SPONSOR_CONVERSATION_ACTION = 'demo.sponsor_conversation';
+
     private string $password;
 
     public function run(): void
@@ -76,6 +79,7 @@ class DemoSeeder extends Seeder
             $this->photographerDirectory(); // idempotent: Network › Photographers demo profiles, once
             $this->communityPosts();    // idempotent: Network › Community demo posts and likes, once
             $this->sponsorProgrammes(); // idempotent: Network › Sponsors demo programmes and applications, once
+            $this->sponsorConversation(); // idempotent: Sahel Telecom's Messages conversation with Yaya, once
             $this->command?->warn('Demo data already present; run "php artisan migrate:fresh --seed" to rebuild it.');
 
             return;
@@ -256,6 +260,7 @@ class DemoSeeder extends Seeder
         $this->photographerDirectory();
         $this->communityPosts();
         $this->sponsorProgrammes();
+        $this->sponsorConversation();
 
         $this->notification($yaya, 'new_match', ['percent' => 88, 'club' => 'Kristall FK', 'country' => 'LV'], now()->subMinutes(10));
         $this->notification($yaya, 'video_viewed', ['club' => 'SK Nordvik'], now()->subHours(3));
@@ -626,54 +631,88 @@ class DemoSeeder extends Seeder
         if (! $yaya || ! $riviere || ! $clubUser) {
             return;
         }
-        $say = function (Conversation $c, User $by, string $body, int $minutesAgo): void {
-            $c->load('participants.user', 'club');
-            if ($c->sendBlockReason($by) !== null) {
-                return;
-            }
-            $m = $c->send($by, $body);
-            $at = now()->subMinutes($minutesAgo);
-            $m->forceFill(['created_at' => $at, 'updated_at' => $at])->saveQuietly();
-            $c->forceFill(['last_message_at' => $at])->saveQuietly();
-            // The bell notification it rang carries the same time.
-            DB::table('notifications')->where('data', 'like', '%"conversation_id":'.$c->id.'}')->where('created_at', '>=', now()->subMinute())
-                ->update(['created_at' => $at, 'updated_at' => $at]);
-        };
 
         if (($agent = $u('agent@example.com')) && ! Conversation::directBlockReason($agent, $yaya)) {
-            $say(Conversation::openDirect($agent, $yaya), $agent, 'Hello Yaya, I watched your video. Could you send me your season stats?', 60);
+            $this->say(Conversation::openDirect($agent, $yaya), $agent, 'Hello Yaya, I watched your video. Could you send me your season stats?', 60);
         }
         if (($photo = $u('photographer@example.com')) && ! Conversation::directBlockReason($yaya, $photo)) {
             $c = Conversation::openDirect($yaya, $photo);
-            $say($c, $yaya, "Hello, I'd like my next match filmed and a 3-minute highlights video edited for my Contactfoot profile.", 26 * 60);
-            $say($c, $photo, 'Yes, quote sent: 25,000 F for the full match.', 20 * 60);
+            $this->say($c, $yaya, "Hello, I'd like my next match filmed and a 3-minute highlights video edited for my Contactfoot profile.", 26 * 60);
+            $this->say($c, $photo, 'Yes, quote sent: 25,000 F for the full match.', 20 * 60);
             $c->markReadFor($yaya); // also marks its bell read
         }
         if (! Conversation::clubBlockReason($riviere, $yaya, $clubUser)) {
-            $say(Conversation::openWithClub($riviere, $yaya, $clubUser), $clubUser,
+            $this->say(Conversation::openWithClub($riviere, $yaya, $clubUser), $clubUser,
                 'Hello Yaya, we saw your Contactfoot passport. Our trial for attacking midfielders closes soon: you can apply on the Opportunities page.', 150);
         }
         $awa = $u('awa.diallo@example.com');
         $application = $awa ? Application::where('user_id', $awa->id)->whereHas('offer', fn ($q) => $q->where('club_id', $riviere->id))->first() : null;
         if ($application && ! Conversation::clubBlockReason($riviere, $awa, $clubUser)) {
             $c = Conversation::openWithClub($riviere, $awa, $clubUser, $application);
-            $say($c, $clubUser, 'Hello Awa, thank you for your application. Which dates would suit you for the trial?', 3 * 24 * 60);
-            $say($c, $awa, 'Hello, any date after the 10th works for me. Thank you!', 2 * 24 * 60);
+            $this->say($c, $clubUser, 'Hello Awa, thank you for your application. Which dates would suit you for the trial?', 3 * 24 * 60);
+            $this->say($c, $awa, 'Hello, any date after the 10th works for me. Thank you!', 2 * 24 * 60);
             $c->markReadFor($clubUser);
         }
         $ousmane = $u('ousmane.camara@example.com');
         $submission = $ousmane ? VirtualTrialSubmission::where('user_id', $ousmane->id)->where('status', '!=', 'draft')->first() : null;
         if ($submission && $submission->trial?->club_id === $riviere->id && ! Conversation::clubBlockReason($riviere, $ousmane, $clubUser)) {
-            $say(Conversation::openWithClub($riviere, $ousmane, $clubUser, $submission), $clubUser,
+            $this->say(Conversation::openWithClub($riviere, $ousmane, $clubUser, $submission), $clubUser,
                 'Well done Ousmane, you are on our shortlist. Our coach will call you this week through Contactfoot.', 24 * 60);
         }
         if (($ward = $u('ward@example.com')) && ! Conversation::clubBlockReason($riviere, $ward, $clubUser)) {
             $c = Conversation::openWithClub($riviere, $ward, $clubUser);
-            $say($c, $clubUser, 'Hello Kofi, our youth coach liked your skills video. We would like to talk with you and your parent about a trial.', 5 * 60);
-            $say($c, $ward, 'Thank you! My mother reads our messages too.', 4 * 60);
+            $this->say($c, $clubUser, 'Hello Kofi, our youth coach liked your skills video. We would like to talk with you and your parent about a trial.', 5 * 60);
+            $this->say($c, $ward, 'Thank you! My mother reads our messages too.', 4 * 60);
         }
         // Those who replied had read the conversation: no bell left for it (B53), as after a later db:seed.
         $this->readBellsOfReadConversations();
+    }
+
+    /**
+     * Network › Sponsors: Sahel Telecom (sponsor@example.com) answers Yaya's (test@example.com) application for himself
+     * through the sponsor's "Message" button (messages.contact: directBlockReason + openDirect, so all Messages rules
+     * apply), and Yaya replies. Never with guardian@ or her child. Done once: the audit-log row (actor "system", action
+     * SPONSOR_CONVERSATION_ACTION) is the marker (as B71), also on databases where demo.sponsors already exists, so a
+     * later db:seed never brings back a withdrawn application's conversation or adds to one the users started.
+     */
+    private function sponsorConversation(): void
+    {
+        $sponsor = User::where('email', 'sponsor@example.com')->first();
+        $yaya = User::where('email', 'test@example.com')->first();
+        if ($sponsor === null || $yaya === null || AuditLog::where('action', self::SPONSOR_CONVERSATION_ACTION)->exists()) {
+            return;
+        }
+        $profile = $sponsor->isSponsor() ? $sponsor->sponsorProfile()->first() : null;
+        $application = $profile?->applications()->where('user_id', $yaya->id)->where('for_child', false)->first();
+        $alreadyTalking = Conversation::whereNull('club_id')->whereNull('context_type')
+            ->whereHas('participants', fn ($q) => $q->where('user_id', $sponsor->id))
+            ->whereHas('participants', fn ($q) => $q->where('user_id', $yaya->id))->exists();
+        if ($application !== null && ! $alreadyTalking && Conversation::directBlockReason($sponsor, $yaya) === null) {
+            $c = Conversation::openDirect($sponsor, $yaya);
+            $this->say($c, $sponsor, 'Hello Yaya, thank you for applying to our programme. We liked your highlights video. Which club do you play for this season?', 2 * 24 * 60);
+            $c->markReadFor($yaya); // he read it before replying: no bell left for it (B53)
+            $this->say($c, $yaya, 'Hello, thank you! I play for ASC Bouaké in the Ivorian Ligue 2. The data bundle would help me upload a video after every match.', 2 * 24 * 60 - 90);
+            $this->say($c, $sponsor, 'Great. We are adding you to the January group of the programme and will confirm here on Contactfoot.', 6 * 60);
+            $c->markReadFor($sponsor); // also marks its bell read
+        }
+
+        AuditLog::record(null, self::SPONSOR_CONVERSATION_ACTION, $application ?? $sponsor);
+    }
+
+    /** Sends $body as $by through the site's rules (skipped when blocked), dated $minutesAgo with its bell. */
+    private function say(Conversation $c, User $by, string $body, int $minutesAgo): void
+    {
+        $c->load('participants.user', 'club');
+        if ($c->sendBlockReason($by) !== null) {
+            return;
+        }
+        $m = $c->send($by, $body);
+        $at = now()->subMinutes($minutesAgo);
+        $m->forceFill(['created_at' => $at, 'updated_at' => $at])->saveQuietly();
+        $c->forceFill(['last_message_at' => $at])->saveQuietly();
+        // The bell notification it rang carries the same time.
+        DB::table('notifications')->where('data', 'like', '%"conversation_id":'.$c->id.'}')->where('created_at', '>=', now()->subMinute())
+            ->update(['created_at' => $at, 'updated_at' => $at]);
     }
 
     /** Idempotent: a participant who read every message of a conversation has no unread bell for it (B51). */

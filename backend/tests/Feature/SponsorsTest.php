@@ -7,6 +7,7 @@ use App\Models\PlayerProfile;
 use App\Models\SponsorApplication;
 use App\Models\SponsorProfile;
 use App\Models\User;
+use App\Services\ScamSignals;
 use Database\Seeders\DemoSeeder;
 use Illuminate\Auth\Access\AuthorizationException;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -399,6 +400,58 @@ it('seeds the demo programmes once and keeps the sponsors\' and players\' own ch
         ->and(User::where('email', 'atlas.sportswear@example.com')->exists())->toBeFalse()
         ->and(SponsorProfile::count())->toBe(2)
         ->and(SponsorApplication::count())->toBe(1);
+});
+
+it('seeds Sahel Telecom\'s conversation with Yaya once, through the Messages rules, also on older demo databases', function () {
+    $this->seed(DemoSeeder::class);
+    $sponsor = User::where('email', 'sponsor@example.com')->first();
+    $yaya = User::where('email', 'test@example.com')->first();
+    $between = fn () => Conversation::whereNull('club_id')
+        ->whereHas('participants', fn ($q) => $q->where('user_id', $sponsor->id))
+        ->whereHas('participants', fn ($q) => $q->where('user_id', $yaya->id));
+    expect($between()->count())->toBe(1)
+        ->and(AuditLog::where('action', DemoSeeder::SPONSOR_CONVERSATION_ACTION)->count())->toBe(1);
+    $c = $between()->first();
+    expect($c->participants()->pluck('user_id')->sort()->values()->all())->toBe(collect([$sponsor->id, $yaya->id])->sort()->values()->all())
+        ->and($c->messages()->pluck('user_id')->all())->toBe([$sponsor->id, $yaya->id, $sponsor->id]);
+    // No money or contact warning on any demo message.
+    foreach ($c->messages as $m) {
+        expect(ScamSignals::check($m->body))->toMatchArray(['flags' => [], 'outsideContact' => false]);
+    }
+    // Both see it in Messages; the sponsor has no conversation with guardian@ or her child.
+    expect(collect(msgProps($this, $sponsor)['conversations'])->pluck('id')->all())->toBe([$c->id])
+        ->and(collect(msgProps($this, $yaya)['conversations'])->pluck('id'))->toContain($c->id);
+
+    // Seeded again: nothing added.
+    $this->seed(DemoSeeder::class);
+    expect($between()->count())->toBe(1)->and($c->messages()->count())->toBe(3);
+
+    // A database seeded before this demo conversation (demo.sponsors already there): added once.
+    $c->delete();
+    AuditLog::where('action', DemoSeeder::SPONSOR_CONVERSATION_ACTION)->delete();
+    $this->seed(DemoSeeder::class);
+    $this->seed(DemoSeeder::class);
+    expect($between()->count())->toBe(1)->and($between()->first()->messages()->count())->toBe(3)
+        ->and(AuditLog::where('action', DemoSeeder::SPONSOR_CONVERSATION_ACTION)->count())->toBe(1);
+
+    // Users' own changes are kept: a deleted conversation does not come back.
+    $between()->first()->delete();
+    $this->seed(DemoSeeder::class);
+    expect($between()->count())->toBe(0);
+
+    // Before the marker: a conversation the users started themselves gets no demo messages; a withdrawn
+    // application gets no conversation.
+    AuditLog::where('action', DemoSeeder::SPONSOR_CONVERSATION_ACTION)->delete();
+    $own = Conversation::openDirect($sponsor, $yaya);
+    $own->send($sponsor, 'Hello Yaya.');
+    $this->seed(DemoSeeder::class);
+    expect($between()->count())->toBe(1)->and($own->messages()->count())->toBe(1);
+    $own->delete();
+    AuditLog::where('action', DemoSeeder::SPONSOR_CONVERSATION_ACTION)->delete();
+    SponsorApplication::where('user_id', $yaya->id)->delete();
+    $this->seed(DemoSeeder::class);
+    expect($between()->count())->toBe(0)
+        ->and(AuditLog::where('action', DemoSeeder::SPONSOR_CONVERSATION_ACTION)->count())->toBe(1);
 });
 
 it('exports the programme and applications with the account data, and erases them with the account', function () {

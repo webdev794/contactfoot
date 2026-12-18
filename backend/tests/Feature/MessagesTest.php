@@ -430,8 +430,9 @@ it('rate-limits sending with its own limiter', function () {
 it('seeds the demo conversations once', function () {
     $this->seed(DemoSeeder::class);
     $count = Conversation::count();
-    // Six demo conversations, plus FC Rivière-Nord's demo trial invitation to Youssef El Idrissi (Network › For clubs).
-    expect($count)->toBe(7)->and(Message::count())->toBeGreaterThan(7);
+    // Six demo conversations, FC Rivière-Nord's demo trial invitation to Youssef El Idrissi (Network › For clubs) and
+    // Sahel Telecom's answer to Yaya's sponsor application (Network › Sponsors).
+    expect($count)->toBe(8)->and(Message::count())->toBeGreaterThan(7);
     // B53: those who replied (Awa, Kofi, the photographer) have no bell left for it, already after the first seed.
     foreach (ConversationParticipant::with('user')->get() as $p) {
         if ((int) $p->last_read_message_id >= (int) Message::where('conversation_id', $p->conversation_id)->max('id')) {
@@ -444,7 +445,7 @@ it('seeds the demo conversations once', function () {
     $guardian = User::where('email', 'guardian@example.com')->first();
     $kofi = collect(msgProps($this, $guardian)['conversations'])->firstWhere('ward', 'Kofi Mensah');
     expect($kofi['title'])->toBe('FC Rivière-Nord');
-    expect(Conversation::unreadCountFor(User::where('email', 'test@example.com')->first()))->toBe(2);
+    expect(Conversation::unreadCountFor(User::where('email', 'test@example.com')->first()))->toBe(3);
 
     // B51: club@ read Awa's reply, so no unread bell for it; an older seed's bell is cleared by the next db:seed.
     $club = User::where('email', 'club@example.com')->first();

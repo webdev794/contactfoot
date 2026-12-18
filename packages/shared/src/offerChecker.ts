@@ -32,6 +32,37 @@ export interface OfferCheckResult {
 const B = String.raw`(?:^|[^\p{L}\p{N}])`;
 const END = String.raw`(?![\p{L}])`;
 
+// An amount or a currency on its own is not a warning sign: a salary in an offer ("Salaire 300 000 F") or a
+// photographer's price ("25 000 F") is normal. It counts only when the same text also asks to pay or send
+// (MONEY_REQUEST); the MONEY words below (fee, pay, frais, mobile money…) count on their own, with or without an amount.
+const MONEY_AMOUNT = [
+  // "$500", "500 €", "50 000 F", "1 500 000 GNF", "200 naira", "1000 рублей", "500元", "150 000 FCFA"
+  String.raw`(?:[$€£₦₵₽¥]|us\$|r\$) ?[0-9]`,
+  String.raw`[0-9] ?(?:[$€£₦₵₽¥]|euros?|eur|usd|dollars?|d[óo]lar(?:es)?|francs?|xof|xaf|ghs|ngn|kes|ksh|shillings?|zar|rands?|mad|dzd|tnd|egp|gnf|cdf|gbp|dirhams?|dinars?|reais|kwanzas?|naira|cedis?|руб\p{L}*|долл\p{L}*|евро|франк\p{L}*|دولار|يورو|فرنك|درهم|دينار|جنيه|نايرا)${END}`,
+  String.raw`[0-9] ?(?:元|美元|欧元|块钱)`,
+  String.raw`${B}(?:[0-9]{1,3}(?:[ .,][0-9]{3})+|[0-9]{3,}) ?f(?![\p{L}\p{N}])`,
+  String.raw`f ?cfa|${B}cfa${END}|${B}кфа${END}|${B}(?:naira|cedis?)${END}|فرنك افريقي|مبلغ|非洲法郎`,
+];
+
+// Words asking to pay or send, that count only together with an amount ("send", "envoyez", "cuota", "переведите"…).
+const MONEY_REQUEST = [
+  // French
+  String.raw`${B}envo[yi]\p{L}*|transf[ée]r\p{L}*|${B}vers(?:er|ez|e|ement)${END}|${B}r[ée]gl(?:er|ez)${END}`,
+  // English
+  String.raw`${B}(?:send|transfer|wire|bring)${END}`,
+  // Spanish and Portuguese
+  String.raw`${B}(?:env[íi](?:a|e|en|em|ar|ad|as|ame|anos)|mand(?:a|e|en|em|ar|ad|ame)|transfier(?:a|e|en)|transfir(?:a|am)|transferir|deposit(?:a|e|en|em|ar))${END}`,
+  String.raw`${B}(?:cuota|tarifa|comisi[óo]n|matr[íi]cula|taxa|comiss[ãa]o)${END}`,
+  // German
+  String.raw`${B}(?:send(?:en|e|et)|schick(?:en|e|t))${END}`,
+  // Russian
+  String.raw`(?:отправ|перевед|переве|перечисл|скин|вышл|пришл)\p{L}*|${B}(?:сбор|комисси)\p{L}*`,
+  // Chinese
+  String.raw`发给|转给|汇给|寄给|打给|转到|打到|费用`,
+  // Arabic
+  String.raw`ارسل|ابعث|ابعت|حولوا|عمول[ةه]`,
+];
+
 const MONEY = [
   // French
   String.raw`frais`,
@@ -40,8 +71,6 @@ const MONEY = [
   String.raw`d[ée]p[ôo]t`,
   String.raw`cotisation`,
   String.raw`caution`,
-  String.raw`f ?cfa`,
-  String.raw`${B}cfa${END}`,
   String.raw`envoy(?:er|ez|e) (?:de l['’]argent|l['’]argent|[0-9])`,
   String.raw`virement`,
   String.raw`transf[ée]r(?:er|ez|e)? (?:de l['’]argent|d['’]argent|l['’]argent)`,
@@ -68,23 +97,19 @@ const MONEY = [
   String.raw`geld (?:senden|schicken)|(?:senden|schicken) sie (?:\p{L}+ )?geld`,
   // Russian
   String.raw`оплат|заплат|плат[её]ж|взнос|залог|депозит|наличн`,
-  String.raw`регистрационн\p{L}* сбор|${B}кфа${END}`,
+  String.raw`регистрационн\p{L}* сбор`,
   String.raw`(?:отправ|перевед|переве|скин|вышл|пришл)\p{L}* (?:\p{L}+ )?(?:деньг|денег|сумм)|денежн\p{L}* перевод|перевод\p{L}* денег`,
   // Arabic (alef forms are written "ا": see normalizeText)
   String.raw`ادفع|تدفع|يدفع|الدفع|دفع (?:رسوم|مبلغ|المال)|رسوم|حوال[ةه]|تحويل (?:مالي|الاموال|المال|الفلوس|مبلغ)`,
-  String.raw`فلوس|اموال|مبلغ|عربون|كاش|ويسترن|موني ?جرام|اورنج موني|اورانج موني|فرنك افريقي`,
+  String.raw`فلوس|اموال|عربون|كاش|ويسترن|موني ?جرام|اورنج موني|اورانج موني`,
   // Chinese
-  String.raw`付款|支付|缴费|缴纳|交费|报名费|手续费|中介费|押金|保证金|定金|订金|转账|汇款|打款|打钱|西联|现金|奖金|速汇金|非洲法郎`,
+  String.raw`付款|支付|缴费|缴纳|交费|报名费|手续费|中介费|押金|保证金|定金|订金|转账|汇款|打款|打钱|西联|现金|奖金|速汇金`,
   // Transfer services and mobile money
   String.raw`western ?union|money ?gram|ria money|world ?remit|remitly|taptap ?send|lemfi|express union`,
   String.raw`mobile ?money|orange ?money|mtn ?momo|${B}momo${END}|m-?pesa|airtel money|moov money|free money|ecocash|flooz|${B}t-?money${END}|wizall`,
   String.raw`wave (?:money|mobile)|(?:par|via|by|sur|on|por|pelo|per|через|عبر) wave${END}`,
-  // Amounts: "$500", "500 €", "50 000 F", "1 500 000 GNF", "200 naira", "1000 рублей", "500元"
-  String.raw`(?:[$€£₦₵₽¥]|us\$|r\$) ?[0-9]`,
-  String.raw`[0-9] ?(?:[$€£₦₵₽¥]|euros?|eur|usd|dollars?|d[óo]lar(?:es)?|francs?|xof|xaf|ghs|ngn|kes|ksh|shillings?|zar|rands?|mad|dzd|tnd|egp|gnf|cdf|gbp|dirhams?|dinars?|reais|kwanzas?|naira|cedis?|руб\p{L}*|долл\p{L}*|евро|франк\p{L}*|دولار|يورو|فرنك|درهم|دينار|جنيه|نايرا)${END}`,
-  String.raw`[0-9] ?(?:元|美元|欧元|块钱)`,
-  String.raw`${B}(?:[0-9]{1,3}(?:[ .,][0-9]{3})+|[0-9]{3,}) ?f(?![\p{L}\p{N}])`,
-  String.raw`${B}(?:naira|cedis?)${END}`,
+  // An amount together with a request to pay or send (MONEY_AMOUNT and MONEY_REQUEST above, anywhere in the text).
+  String.raw`^(?=[\s\S]*(?:${MONEY_AMOUNT.join("|")}))(?=[\s\S]*(?:${MONEY_REQUEST.join("|")}))`,
 ];
 
 const PRIVATE_CONTACT = [

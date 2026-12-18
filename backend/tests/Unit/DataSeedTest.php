@@ -57,16 +57,21 @@ it('runs migrate:fresh --seed and builds the demo data', function () {
         ->toBe(['sent', 'seen', 'trial_offered']);
 
     $notes = $yaya->notifications()->orderByDesc('created_at')->get();
-    // Message notifications come from the demo conversations (DemoSeeder::conversations()).
-    expect($notes)->toHaveCount(6)
+    // Message notifications come from the demo conversations (DemoSeeder::conversations() and sponsorConversation():
+    // Sahel Telecom's first message, which Yaya answered, is read; its latest one is not).
+    expect($notes)->toHaveCount(8)
         ->and($notes[0]->data)->toBe(['key' => 'notifications.new_match', 'params' => ['percent' => 88, 'club' => 'Kristall FK', 'country' => 'LV']])
         ->and($notes[1]->data['key'].' '.$notes[1]->data['params']['name'])->toBe('notifications.new_message Karim Benali')
         ->and($notes[2]->data['key'].' '.$notes[2]->data['params']['name'])->toBe('notifications.new_message FC Rivière-Nord')
         ->and($notes[3]->data)->toBe(['key' => 'notifications.video_viewed', 'params' => ['club' => 'SK Nordvik']])
-        ->and($notes[4]->data['params']['name'])->toBe('Kwame Asante')
-        ->and($notes[4]->read_at)->not->toBeNull()
-        ->and($notes[5]->data['key'])->toBe('notifications.trial_reminder')
-        ->and($notes[5]->data['params']['city'])->toBe('Dakar');
+        ->and($notes[4]->data['key'].' '.$notes[4]->data['params']['name'])->toBe('notifications.new_message Sahel Telecom')
+        ->and($notes[4]->read_at)->toBeNull()
+        ->and($notes[5]->data['params']['name'])->toBe('Kwame Asante')
+        ->and($notes[5]->read_at)->not->toBeNull()
+        ->and($notes[6]->data['key'])->toBe('notifications.trial_reminder')
+        ->and($notes[6]->data['params']['city'])->toBe('Dakar')
+        ->and($notes[7]->data['params']['name'])->toBe('Sahel Telecom')
+        ->and($notes[7]->read_at)->not->toBeNull();
 
     $minor = User::where('email', 'minor@example.com')->first();
     expect($minor->age())->toBe(16)->and($minor->hasLinkedGuardian())->toBeFalse();
