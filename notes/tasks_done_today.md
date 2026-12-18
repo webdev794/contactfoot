@@ -4,7 +4,13 @@ Only what was added to the website or app, in words for the client. Newest day o
 
 ## 2026-12-18 (Friday)
 
-_Nothing finished yet today._
+1. "Community" page: a feed of tips, questions, results and announcements with category tabs, likes and a Report button. Anyone can read it; signed-in members post (verified clubs post under the club's name). Under-18s can read and like but not post, and nobody can contact anyone from a post. Posts that look like a scam show a warning, and posts reported for asking money or putting a minor at risk are hidden until the Contactfoot team checks them.
+2. "Messages" now shows the photo studio's name in booking conversations.
+
+**To test today's pages** (password for all: `password`; full login list under 2026-12-14):
+- test@example.com (player): Community (post, like, report).
+- academy@example.com: posts as Académie Horizon.
+- minor@example.com (under 18): reads and likes, can't post.
 
 ## 2026-12-17 (Thursday)
 
