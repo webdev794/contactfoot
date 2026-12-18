@@ -4,7 +4,7 @@ Only what was added to the website or app, in words for the client. Newest day o
 
 ## 2026-12-18 (Friday)
 
-1. "Community" page: posts, likes and reports; under-18s read only; scam posts warned or hidden.
+1. "Community" page: posts, likes and reports; under-18s can't post; scam posts warned or hidden.
 2. "Messages": shows the photo studio's name in bookings.
 3. Parents with a linked child can book photographers, message and post without a date of birth.
 4. "Sponsors" page: sponsor programmes, apply (parents for under-18s), sponsor profiles, pack requests (no payment yet).
