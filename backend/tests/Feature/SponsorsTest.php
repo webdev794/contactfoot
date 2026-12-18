@@ -71,9 +71,9 @@ it('shows listed programmes to guests, without private data, never as checked, a
     expect(collect($props['sponsors'])->pluck('name')->all())->toBe(['Atlas Sportswear'])
         ->and($props['sponsors'][0])->toBe([
             'id' => $shown->id, 'name' => 'Atlas Sportswear', 'kind' => 'kit_supplier', 'country' => 'MA',
-            'offer' => 'Full kit for 20 young players each season.', 'checked' => false, 'applied' => false,
+            'offer' => 'Full kit for 20 young players each season.', 'checked' => false, 'applications' => [],
         ])
-        ->and($props['viewer'])->toBe(['id' => null, 'isSponsor' => false, 'canSelf' => false, 'canChild' => false, 'applyBlock' => null])
+        ->and($props['viewer'])->toBe(['id' => null, 'isSponsor' => false, 'canSelf' => false, 'canChild' => false, 'children' => [], 'applyBlock' => null])
         ->and($props['myProfile'])->toBeNull()
         ->and($props['received'])->toBe([])
         ->and($props['options']['packs'])->toBe(['trial_day', 'gifted_plans', 'visibility']);
@@ -118,7 +118,8 @@ it('lets an adult player apply once, rings the sponsor\'s bell, and withdraw', f
     $this->actingAs($sponsor)->getJson(route('notifications.index'))->assertOk()
         ->assertJsonPath('items.0.key', 'notifications.sponsor_application')
         ->assertJsonPath('items.0.href', route('sponsors'));
-    expect(collect(spProps($this, $player)['sponsors'])->firstWhere('id', $sponsor->id)['applied'])->toBeTrue();
+    expect(collect(spProps($this, $player)['sponsors'])->firstWhere('id', $sponsor->id)['applications'])
+        ->toBe([['id' => $application->id, 'for_child' => false, 'child_id' => null, 'child_name' => null]]);
 
     $this->actingAs($player)->post(route('sponsors.apply', $sponsor))->assertSessionHasErrors(['apply' => 'sponsors.errors.already_applied']);
     expect(SponsorApplication::count())->toBe(1)->and($sponsor->notifications()->count())->toBe(1);
@@ -206,6 +207,76 @@ it('never lets an under-18 "guardian" apply for a child, so the sponsor never se
     // An application stored earlier (e.g. before the date of birth was filled in) is not shown to the sponsor.
     SponsorApplication::create(['sponsor_profile_id' => $sponsor->sponsorProfile->id, 'user_id' => $young->id, 'for_child' => true]);
     expect(spProps($this, $sponsor)['received'])->toBe([]);
+});
+
+it('lets a parent who is also an adult player apply for themselves and for each child, once each (B83)', function () {
+    $sponsor = spSponsor();
+    [$parent, $kofi] = spGuardian();
+    PlayerProfile::factory()->aged(40)->create(['user_id' => $parent->id, 'position' => 'goalkeeper', 'origin_country' => 'GH']);
+    $ama = PlayerProfile::factory()->aged(12)->create()->user;
+    $ama->forceFill(['name' => 'Ama Mensah'])->save();
+    Guardian::create(['guardian_user_id' => $parent->id, 'minor_user_id' => $ama->id, 'relationship' => 'parent', 'consent_at' => now()]);
+    // Not the parent's children for applying: no consent, turned 18, suspended, or someone else's child.
+    $noConsent = spPlayer(10);
+    Guardian::create(['guardian_user_id' => $parent->id, 'minor_user_id' => $noConsent->id, 'relationship' => 'parent', 'consent_at' => null]);
+    $grownUp = spPlayer(19);
+    Guardian::create(['guardian_user_id' => $parent->id, 'minor_user_id' => $grownUp->id, 'relationship' => 'parent', 'consent_at' => now()]);
+    [, $otherChild] = spGuardian();
+    $parent = $parent->fresh();
+
+    expect(spProps($this, $parent)['viewer'])->toMatchArray([
+        'canSelf' => true, 'canChild' => true, 'applyBlock' => null,
+        'children' => [['id' => $kofi->id, 'name' => 'Kofi'], ['id' => $ama->id, 'name' => 'Ama']],
+    ]);
+
+    // Two children: the parent must say which one.
+    $this->actingAs($parent)->post(route('sponsors.apply', $sponsor), ['for_child' => true])->assertSessionHasErrors(['apply' => 'sponsors.errors.choose_child']);
+    foreach ([$noConsent, $grownUp, $otherChild] as $notMine) {
+        $this->actingAs($parent)->post(route('sponsors.apply', $sponsor), ['for_child' => true, 'child_id' => $notMine->id])
+            ->assertSessionHasErrors(['apply' => 'sponsors.errors.not_guardian']);
+    }
+    $this->actingAs($parent)->post(route('sponsors.apply', $sponsor))->assertSessionHasNoErrors();
+    $this->actingAs($parent)->post(route('sponsors.apply', $sponsor), ['for_child' => true, 'child_id' => $kofi->id])->assertSessionHasNoErrors();
+    $this->actingAs($parent)->post(route('sponsors.apply', $sponsor), ['for_child' => true, 'child_id' => $ama->id])->assertSessionHasNoErrors();
+    // Once per person applied for.
+    $this->actingAs($parent)->post(route('sponsors.apply', $sponsor))->assertSessionHasErrors(['apply' => 'sponsors.errors.already_applied']);
+    $this->actingAs($parent)->post(route('sponsors.apply', $sponsor), ['for_child' => true, 'child_id' => $kofi->id])
+        ->assertSessionHasErrors(['apply' => 'sponsors.errors.already_applied_child']);
+    expect(SponsorApplication::count())->toBe(3)->and($sponsor->notifications()->count())->toBe(3);
+    // The child's other parent can't apply for the same child a second time either.
+    $second = User::factory()->create(['role' => 'player']);
+    Guardian::create(['guardian_user_id' => $second->id, 'minor_user_id' => $kofi->id, 'relationship' => 'parent', 'consent_at' => now()]);
+    $this->actingAs($second)->post(route('sponsors.apply', $sponsor), ['for_child' => true])
+        ->assertSessionHasErrors(['apply' => 'sponsors.errors.already_applied_child']);
+
+    // The parent's own card says for whom each application is (the parent sees their children's first names).
+    $mine = collect(spProps($this, $parent)['sponsors'])->firstWhere('id', $sponsor->id)['applications'];
+    expect(collect($mine)->map(fn ($a) => [$a['for_child'], $a['child_name']])->all())->toBe([[false, null], [true, 'Kofi'], [true, 'Ama']]);
+
+    // The sponsor sees three applications by the parent, which ones are for a child, never a child's name or id.
+    $received = spProps($this, $sponsor)['received'];
+    expect(collect($received)->map(fn ($r) => [$r['user_id'], $r['for_child'], $r['position']])->all())
+        ->toBe([[$parent->id, true, null], [$parent->id, true, null], [$parent->id, false, 'goalkeeper']]);
+    $json = json_encode($received);
+    expect($json)->not->toContain('Kofi')->not->toContain('Ama')->not->toContain('"child')->not->toContain('for_user_id');
+    $export = $this->actingAs($sponsor)->getJson(route('account.export'))->assertOk()->json('sponsorApplicationsReceived');
+    expect(json_encode($export))->not->toContain('for_user_id')->not->toContain('Kofi');
+
+    // Consent withdrawn for one child: only that child's application disappears for the sponsor.
+    Guardian::where('guardian_user_id', $parent->id)->where('minor_user_id', $ama->id)->update(['consent_at' => null]);
+    expect(spProps($this, $sponsor)['received'])->toHaveCount(2);
+
+    // Withdraw one application: the others stay.
+    $kofiApplication = SponsorApplication::where('for_user_id', $kofi->id)->sole();
+    $this->actingAs($parent)->delete(route('sponsors.withdraw', ['user' => $sponsor, 'application' => $kofiApplication->id]))->assertRedirect(route('sponsors'));
+    expect(SponsorApplication::pluck('for_user_id')->sort()->values()->all())->toBe(collect([$parent->id, $ama->id])->sort()->values()->all());
+    // Someone else's application id withdraws nothing.
+    $this->actingAs(spPlayer())->delete(route('sponsors.withdraw', ['user' => $sponsor, 'application' => SponsorApplication::first()->id]));
+    expect(SponsorApplication::count())->toBe(2);
+
+    // Erasing a child removes the applications made for them.
+    $ama->delete();
+    expect(SponsorApplication::pluck('for_user_id')->all())->toBe([$parent->id]);
 });
 
 it('lets a sponsor fill in its programme, hide it and ask for a pack (no payment)', function () {
@@ -358,7 +429,7 @@ it('has every sponsors text in all 8 languages, read from the page', function ()
         ...array_map(fn ($c) => "sponsor_kinds.$c", ['kit_supplier', 'mobile_operator', 'diaspora_fund', 'brand', 'foundation', 'other']),
         ...array_map(fn ($c) => "sponsor_packs.$c", ['trial_day', 'gifted_plans', 'visibility']),
         ...array_map(fn ($c) => "sponsors.price.$c", ['trial_day', 'gifted_plans', 'visibility']),
-        ...array_map(fn ($c) => "sponsors.errors.$c", ['suspended', 'wrong_role', 'minor', 'date_of_birth_required', 'not_guardian', 'already_applied', 'money', 'contact'])]);
+        ...array_map(fn ($c) => "sponsors.errors.$c", ['suspended', 'wrong_role', 'minor', 'date_of_birth_required', 'not_guardian', 'already_applied', 'already_applied_child', 'choose_child', 'money', 'contact'])]);
     expect(count($keys))->toBeGreaterThan(50);
     foreach (['fr', 'en', 'es', 'pt', 'de', 'ru', 'zh', 'ar'] as $lang) {
         $messages = json_decode(file_get_contents("$dir/$lang.json"), true);

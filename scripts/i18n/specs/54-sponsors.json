@@ -57,6 +57,97 @@
             "ar": "سحب طلبي"
         }
     },
+    "sponsors.card.applied_self": {
+        "// note": "B83: a parent applies for themselves and for each child.",
+        "manual": {
+            "fr": "Candidature envoyée pour vous",
+            "en": "Application sent for yourself",
+            "es": "Solicitud enviada para ti",
+            "pt": "Candidatura enviada para si",
+            "de": "Bewerbung für Sie gesendet",
+            "ru": "Заявка отправлена для вас",
+            "zh": "已为您本人提交申请",
+            "ar": "تم إرسال الطلب لنفسك"
+        }
+    },
+    "sponsors.card.applied_child": {
+        "// note": "B83: a parent applies for themselves and for each child.",
+        "manual": {
+            "fr": "Candidature envoyée pour votre enfant {name}",
+            "en": "Application sent for your child {name}",
+            "es": "Solicitud enviada para tu hijo o hija {name}",
+            "pt": "Candidatura enviada para o seu filho ou filha {name}",
+            "de": "Bewerbung für Ihr Kind {name} gesendet",
+            "ru": "Заявка отправлена для вашего ребёнка ({name})",
+            "zh": "已为您的孩子{name}提交申请",
+            "ar": "تم إرسال الطلب لطفلك {name}"
+        }
+    },
+    "sponsors.card.applied_child_unnamed": {
+        "// note": "B83: a parent applies for themselves and for each child.",
+        "manual": {
+            "fr": "Candidature envoyée pour votre enfant",
+            "en": "Application sent for your child",
+            "es": "Solicitud enviada para tu hijo o hija",
+            "pt": "Candidatura enviada para o seu filho ou filha",
+            "de": "Bewerbung für Ihr Kind gesendet",
+            "ru": "Заявка отправлена для вашего ребёнка",
+            "zh": "已为您的孩子提交申请",
+            "ar": "تم إرسال الطلب لطفلك"
+        }
+    },
+    "sponsors.apply.for_child_named": {
+        "// note": "B83: a parent applies for themselves and for each child.",
+        "manual": {
+            "fr": "Pour mon enfant {name} (moins de 18 ans)",
+            "en": "For my child {name} (under 18)",
+            "es": "Para mi hijo o hija {name} (menor de 18 años)",
+            "pt": "Para o meu filho ou filha {name} (menos de 18 anos)",
+            "de": "Für mein Kind {name} (unter 18)",
+            "ru": "Для моего ребёнка: {name} (младше 18 лет)",
+            "zh": "为我的孩子{name}（未满 18 岁）",
+            "ar": "لطفلي {name} (دون 18 عامًا)"
+        }
+    },
+    "sponsors.received.self": {
+        "// note": "B83: a parent applies for themselves and for each child.",
+        "manual": {
+            "fr": "Candidature pour lui-même ou elle-même",
+            "en": "Applied for themselves",
+            "es": "Solicitud para sí mismo o misma",
+            "pt": "Candidatura para si próprio ou própria",
+            "de": "Bewerbung für sich selbst",
+            "ru": "Заявка для себя",
+            "zh": "为本人申请",
+            "ar": "تقدّم لنفسه"
+        }
+    },
+    "sponsors.errors.choose_child": {
+        "// note": "B83: a parent applies for themselves and for each child.",
+        "manual": {
+            "fr": "Choisissez l'enfant pour qui vous candidatez.",
+            "en": "Choose the child you apply for.",
+            "es": "Elige el menor para quien presentas la solicitud.",
+            "pt": "Escolha a criança para quem se candidata.",
+            "de": "Wählen Sie das Kind, für das Sie sich bewerben.",
+            "ru": "Выберите ребёнка, за которого подаёте заявку.",
+            "zh": "请选择您要为哪个孩子申请。",
+            "ar": "اختر الطفل الذي تتقدم من أجله."
+        }
+    },
+    "sponsors.errors.already_applied_child": {
+        "// note": "B83: a parent applies for themselves and for each child.",
+        "manual": {
+            "fr": "Vous avez déjà candidaté auprès de ce sponsor pour cet enfant.",
+            "en": "You have already applied to this sponsor for this child.",
+            "es": "Ya has enviado una solicitud a este patrocinador para este menor.",
+            "pt": "Já se candidatou junto deste patrocinador para esta criança.",
+            "de": "Sie haben sich bei diesem Sponsor bereits für dieses Kind beworben.",
+            "ru": "Вы уже подали заявку этому спонсору за этого ребёнка.",
+            "zh": "您已为这个孩子向该赞助商提交过申请。",
+            "ar": "لقد تقدمت بالفعل إلى هذا الراعي من أجل هذا الطفل."
+        }
+    },
     "sponsors.empty": {
         "manual": {
             "fr": "Aucun programme de sponsor pour l'instant.",

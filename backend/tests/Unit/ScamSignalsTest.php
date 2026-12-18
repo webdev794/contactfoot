@@ -18,3 +18,18 @@ it('finds the same warning signs as the shared checker', function (string $text,
         'outsideContact' => $expected['outsideContact'],
     ]);
 })->with('offer checker fixtures');
+
+// Shared hosts may lack the intl extension (no Normalizer): the character map must still read every fixture the same.
+it('gives the same results without the intl extension', function (string $text, array $expected) {
+    ScamSignals::$useNfkc = false;
+    try {
+        expect(ScamSignals::check($text))->toBe([
+            'flags' => $expected['flags'],
+            'score' => $expected['score'],
+            'level' => $expected['level'],
+            'outsideContact' => $expected['outsideContact'],
+        ]);
+    } finally {
+        ScamSignals::$useNfkc = true;
+    }
+})->with('offer checker fixtures');

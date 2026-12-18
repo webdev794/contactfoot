@@ -42,8 +42,10 @@ class SponsorsController extends Controller
         /** @var User|null $user */
         $user = $request->user();
 
-        // The viewer's own applications: sponsor_profile_id => for_child.
-        $mine = $user ? $user->sponsorApplicationsMade()->pluck('for_child', 'sponsor_profile_id')->all() : [];
+        // B83: the viewer's own applications, per sponsor: for themselves and/or for each child (the parent's own view:
+        // the child's first name is shown to the parent only, never to the sponsor).
+        $mine = $user ? $user->sponsorApplicationsMade()->with('forUser:id,name')->get()->groupBy('sponsor_profile_id') : collect();
+        $children = $user ? SponsorApplication::childrenOf($user) : collect();
 
         $sponsors = SponsorProfile::inDirectory()
             ->get()
@@ -55,12 +57,17 @@ class SponsorsController extends Controller
             ->map(fn (SponsorProfile $p) => [
                 'id' => $p->user_id,
                 ...$this->profileData($p),
-                'applied' => array_key_exists($p->id, $mine),
+                'applications' => ($mine[$p->id] ?? collect())->map(fn (SponsorApplication $a) => [
+                    'id' => $a->id,
+                    'for_child' => $a->for_child,
+                    'child_id' => $a->for_child ? $a->for_user_id : null,
+                    'child_name' => $a->for_child ? $this->firstName($a->forUser?->name) : null,
+                ])->values()->all(),
             ])
             ->values();
 
         $canSelf = $user !== null && SponsorApplication::blockReason($user, false) === null;
-        $canChild = $user !== null && SponsorApplication::blockReason($user, true) === null;
+        $canChild = $children->isNotEmpty();
         $own = $user?->isSponsor() ? $user->sponsorProfile()->first() : null;
 
         return Inertia::render('sponsors/index', [
@@ -71,6 +78,8 @@ class SponsorsController extends Controller
                 'isSponsor' => (bool) $user?->isSponsor(),
                 'canSelf' => $canSelf,
                 'canChild' => $canChild,
+                // The parent's own children they may apply for (first names: shown to the parent only).
+                'children' => $children->map(fn (User $c) => ['id' => $c->id, 'name' => $this->firstName($c->name)])->all(),
                 // Why this account can't apply at all (shown in the Apply popup); the server checks again.
                 'applyBlock' => $user !== null && ! $canSelf && ! $canChild ? SponsorApplication::blockReason($user, false) : null,
             ],
@@ -147,33 +156,59 @@ class SponsorsController extends Controller
         return to_route('sponsors');
     }
 
-    /** "Apply": an adult player for themselves, or a consented parent for their child (for_child). No message, no money. */
+    /**
+     * "Apply": an adult player for themselves, or a consented parent for their child (for_child + child_id; without
+     * child_id, a parent with a single child applies for that child). One application per person applied for (B83).
+     * No message, no money.
+     */
     public function apply(Request $request, User $user): RedirectResponse
     {
         /** @var User $me */
         $me = $request->user();
         $profile = $this->listedProfileOf($user);
 
-        $data = $request->validate(['for_child' => ['sometimes', 'boolean']], ['for_child.*' => 'sponsors.errors.invalid']);
+        $data = $request->validate([
+            'for_child' => ['sometimes', 'boolean'],
+            'child_id' => ['nullable', 'integer'],
+        ], ['for_child.*' => 'sponsors.errors.invalid', 'child_id.*' => 'sponsors.errors.invalid']);
         $forChild = (bool) ($data['for_child'] ?? false);
         if ($reason = SponsorApplication::blockReason($me, $forChild)) {
             throw ValidationException::withMessages(['apply' => 'sponsors.errors.'.$reason]);
         }
-        if ($profile->applications()->where('user_id', $me->id)->exists()) {
-            throw ValidationException::withMessages(['apply' => 'sponsors.errors.already_applied']);
+        $child = null;
+        if ($forChild) {
+            $children = SponsorApplication::childrenOf($me);
+            $child = isset($data['child_id'])
+                ? $children->firstWhere('id', (int) $data['child_id'])
+                : ($children->count() === 1 ? $children->first() : null);
+            if ($child === null) {
+                throw ValidationException::withMessages([
+                    'apply' => $children->isEmpty() || isset($data['child_id']) ? 'sponsors.errors.not_guardian' : 'sponsors.errors.choose_child',
+                ]);
+            }
+        }
+        if ($profile->applications()->where('for_user_id', $child?->id ?? $me->id)->exists()) {
+            throw ValidationException::withMessages(['apply' => $child ? 'sponsors.errors.already_applied_child' : 'sponsors.errors.already_applied']);
         }
 
-        SponsorApplication::submit($profile, $me, $forChild);
+        SponsorApplication::submit($profile, $me, $forChild, $child);
 
         return to_route('sponsors');
     }
 
-    /** Withdraws the signed-in user's application to this sponsor (nothing happens when there is none). */
+    /**
+     * Withdraws one of the signed-in user's applications to this sponsor (application = its id; B83: a parent may have
+     * one for themselves and one per child), or all of them when no id is given. Nothing happens when there is none.
+     */
     public function withdraw(Request $request, User $user): RedirectResponse
     {
         $profile = $user->isSponsor() ? $user->sponsorProfile()->first() : null;
         abort_if($profile === null, 404);
-        $profile->applications()->where('user_id', $request->user()->id)->delete();
+        $data = $request->validate(['application' => ['nullable', 'integer']], ['application.*' => 'sponsors.errors.invalid']);
+        $profile->applications()
+            ->where('user_id', $request->user()->id)
+            ->when(isset($data['application']), fn ($q) => $q->whereKey((int) $data['application']))
+            ->delete();
 
         return to_route('sponsors');
     }
@@ -211,7 +246,7 @@ class SponsorsController extends Controller
     private function received(SponsorProfile $profile): array
     {
         return $profile->applications()
-            ->with('user.playerProfile', 'user.coachProfile')
+            ->with('user.playerProfile', 'user.coachProfile', 'forUser')
             ->latest('id')
             ->limit(self::MAX_RECEIVED)
             ->get()
@@ -227,6 +262,14 @@ class SponsorsController extends Controller
             ])
             ->values()
             ->all();
+    }
+
+    /** First name of a child, for the parent's own view ("for your child Kofi"). */
+    private function firstName(?string $name): ?string
+    {
+        $name = trim((string) $name);
+
+        return $name === '' ? null : explode(' ', $name)[0];
     }
 
     /** @return array<string, mixed> what the page shows of a programme (all declared by the sponsor) */

@@ -25,11 +25,23 @@ interface ProfileData {
     checked: boolean;
 }
 
+/** One of the viewer's own applications (B83: one for themselves and/or one per child). */
+interface MyApplication {
+    id: number;
+    for_child: boolean;
+    /** The viewer's child (parent's own view only; the sponsor never gets the child's name or id). */
+    child_id: number | null;
+    child_name: string | null;
+}
+
 interface Sponsor extends ProfileData {
     id: number;
-    /** The viewer already applied (for themselves or for their child). */
-    applied: boolean;
+    /** The viewer's applications to this sponsor. */
+    applications: MyApplication[];
 }
+
+/** Who an application is for: "self" or "child:<id>". */
+type ApplyChoice = string;
 
 interface Received {
     id: number;
@@ -62,6 +74,8 @@ interface Props {
         canSelf: boolean;
         /** A parent or guardian of a linked child (consent given) applies for the child. */
         canChild: boolean;
+        /** The children the viewer may apply for (first names, the parent's own view). */
+        children: { id: number; name: string }[];
         /** Why this account can't apply at all: suspended | wrong_role | minor | date_of_birth_required. */
         applyBlock: string | null;
     };
@@ -132,7 +146,7 @@ export default function Sponsors({ stats, sponsors, viewer, myProfile, received,
                 <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                     {sponsors.map((s) => (
                         <li key={s.id}>
-                            <SponsorCard sponsor={s} own={s.id === viewer.id} onApply={() => setApplying(s)} />
+                            <SponsorCard sponsor={s} viewer={viewer} own={s.id === viewer.id} onApply={() => setApplying(s)} />
                         </li>
                     ))}
                 </ul>
@@ -173,15 +187,25 @@ export default function Sponsors({ stats, sponsors, viewer, myProfile, received,
     );
 }
 
-function SponsorCard({ sponsor: s, own, onApply }: { sponsor: Sponsor; own: boolean; onApply: () => void }) {
+/** Who the viewer can still apply for at this sponsor (B83): themselves, and each child without an application yet. */
+function applyChoices(s: Sponsor, viewer: Props['viewer']): ApplyChoice[] {
+    const choices: ApplyChoice[] = [];
+    if (viewer.canSelf && !s.applications.some((a) => !a.for_child)) choices.push('self');
+    for (const c of viewer.children) if (!s.applications.some((a) => a.child_id === c.id)) choices.push(`child:${c.id}`);
+    return choices;
+}
+
+function SponsorCard({ sponsor: s, viewer, own, onApply }: { sponsor: Sponsor; viewer: Props['viewer']; own: boolean; onApply: () => void }) {
     const t = useT();
     const label = useLabels();
     const [busy, setBusy] = useState(false);
     const report = `${pagePath('protect')}?report=${encodeURIComponent(s.name)}&type=fake_profile`;
+    // Apply stays for whom the viewer can still apply; guests and blocked accounts get the popup's explanation.
+    const canApplyMore = s.applications.length === 0 || applyChoices(s, viewer).length > 0;
 
-    const withdraw = () => {
+    const withdraw = (application: number) => {
         setBusy(true);
-        router.delete(route('sponsors.withdraw', s.id), { preserveScroll: true, onFinish: () => setBusy(false) });
+        router.delete(route('sponsors.withdraw', { user: s.id, application }), { preserveScroll: true, onFinish: () => setBusy(false) });
     };
 
     return (
@@ -212,14 +236,30 @@ function SponsorCard({ sponsor: s, own, onApply }: { sponsor: Sponsor; own: bool
                 <p className="bg-soft mt-3 rounded-[10px] px-3 py-2 text-sm font-semibold">{t('agents.card.you')}</p>
             ) : (
                 <>
-                    {s.applied ? (
-                        <div className="mt-3 flex flex-wrap items-center gap-3">
-                            <span className={cn(btnGhost, 'cursor-default opacity-80')}>{t('sponsors.card.applied')}</span>
-                            <button type="button" onClick={withdraw} disabled={busy} className={cn(linkBtn, 'min-h-10 disabled:opacity-60')}>
-                                {t('sponsors.card.withdraw')}
-                            </button>
-                        </div>
-                    ) : (
+                    {s.applications.length > 0 && (
+                        <ul className="mt-3 flex flex-col gap-1.5">
+                            {s.applications.map((a) => (
+                                <li key={a.id} className="flex flex-wrap items-center gap-x-3">
+                                    <span className="bg-soft rounded-[10px] px-3 py-1.5 text-sm font-semibold">
+                                        {a.for_child
+                                            ? a.child_name
+                                                ? t('sponsors.card.applied_child', { name: a.child_name })
+                                                : t('sponsors.card.applied_child_unnamed')
+                                            : t('sponsors.card.applied_self')}
+                                    </span>
+                                    <button
+                                        type="button"
+                                        onClick={() => withdraw(a.id)}
+                                        disabled={busy}
+                                        className={cn(linkBtn, 'min-h-10 disabled:opacity-60')}
+                                    >
+                                        {t('sponsors.card.withdraw')}
+                                    </button>
+                                </li>
+                            ))}
+                        </ul>
+                    )}
+                    {canApplyMore && (
                         <button type="button" onClick={onApply} className={cn(btnPitch, 'mt-3 self-start')}>
                             {t('sponsors.card.apply')}
                         </button>
@@ -240,15 +280,18 @@ function SponsorCard({ sponsor: s, own, onApply }: { sponsor: Sponsor; own: bool
 function ApplyDialog({ sponsor: s, viewer, onClose }: { sponsor: Sponsor | null; viewer: Props['viewer']; onClose: () => void }) {
     const t = useT();
     const label = useLabels();
-    const [forChild, setForChild] = useState(false);
+    const [choice, setChoice] = useState<ApplyChoice>('self');
     const [error, setError] = useState<string | undefined>(undefined);
     const [busy, setBusy] = useState(false);
     const [shownFor, setShownFor] = useState<number | null>(null);
+    const choices = s ? applyChoices(s, viewer) : [];
     if (s && s.id !== shownFor) {
         setShownFor(s.id);
-        setForChild(!viewer.canSelf);
+        setChoice(choices[0] ?? 'self');
         setError(undefined);
     }
+    const forChild = choice.startsWith('child:');
+    const childName = (c: ApplyChoice) => viewer.children.find((x) => `child:${x.id}` === c)?.name ?? '';
 
     const close = () => {
         setShownFor(null);
@@ -262,7 +305,7 @@ function ApplyDialog({ sponsor: s, viewer, onClose }: { sponsor: Sponsor | null;
         setError(undefined);
         router.post(
             route('sponsors.apply', s.id),
-            { for_child: forChild },
+            { for_child: forChild, child_id: forChild ? Number(choice.slice(6)) : null },
             {
                 preserveScroll: true,
                 onSuccess: () => close(),
@@ -272,10 +315,11 @@ function ApplyDialog({ sponsor: s, viewer, onClose }: { sponsor: Sponsor | null;
         );
     };
 
-    const radio = (value: boolean, text: string) => (
-        <label className="flex min-h-11 items-center gap-3 text-[15px]">
-            <input type="radio" name="for_child" className="accent-pitch size-5" checked={forChild === value} onChange={() => setForChild(value)} />
-            {text}
+    const choiceText = (c: ApplyChoice) => (c === 'self' ? t('sponsors.apply.for_me') : t('sponsors.apply.for_child_named', { name: childName(c) }));
+    const radio = (value: ApplyChoice) => (
+        <label key={value} className="flex min-h-11 items-center gap-3 text-[15px]">
+            <input type="radio" name="apply_for" className="accent-pitch size-5" checked={choice === value} onChange={() => setChoice(value)} />
+            <span dir="auto">{choiceText(value)}</span>
         </label>
     );
 
@@ -321,13 +365,14 @@ function ApplyDialog({ sponsor: s, viewer, onClose }: { sponsor: Sponsor | null;
                             <p className="break-words" dir="auto">
                                 {s.offer}
                             </p>
-                            {viewer.canSelf && viewer.canChild ? (
-                                <fieldset>
-                                    {radio(false, t('sponsors.apply.for_me'))}
-                                    {radio(true, t('sponsors.apply.for_child'))}
-                                </fieldset>
+                            {choices.length > 1 ? (
+                                <fieldset>{choices.map(radio)}</fieldset>
                             ) : (
-                                viewer.canChild && <p className="text-sm font-semibold">{t('sponsors.apply.as_guardian')}</p>
+                                forChild && (
+                                    <p className="text-sm font-semibold" dir="auto">
+                                        {t('sponsors.apply.as_guardian')} {choiceText(choice)}
+                                    </p>
+                                )
                             )}
                             <p className="text-mute text-[13px]">{forChild ? t('sponsors.apply.shared_child') : t('sponsors.apply.shared_self')}</p>
                             <p className="text-mute text-[13px]">{t('sponsors.apply.reminder')}</p>
@@ -394,7 +439,7 @@ function ReceivedList({ received }: { received: Received[] }) {
                                 </p>
                                 <p className="text-mute text-sm break-words">
                                     {[
-                                        r.for_child ? t('sponsors.received.child') : null,
+                                        r.for_child ? t('sponsors.received.child') : t('sponsors.received.self'),
                                         r.position ? label.position(r.position) : null,
                                         r.country ? label.country(r.country) : null,
                                         r.applied_at ? t('sponsors.received.on', { date: date(r.applied_at) }) : null,

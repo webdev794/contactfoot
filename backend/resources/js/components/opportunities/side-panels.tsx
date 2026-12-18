@@ -121,7 +121,6 @@ const OFFER_CHECKER_TEXTS: CheckerTexts = {
  */
 export function CheckerPanel({ texts = OFFER_CHECKER_TEXTS, withContact = false }: { texts?: CheckerTexts; withContact?: boolean }) {
     const t = useT();
-    const { locale } = useLocale();
     const [text, setText] = useState('');
     const [result, setResult] = useState<MessageCheckResult | null>(null);
 
@@ -132,10 +131,9 @@ export function CheckerPanel({ texts = OFFER_CHECKER_TEXTS, withContact = false 
     const flagKeys = result
         ? [...result.flags.map((f) => `opportunities.checker.flags.${f}`), ...(result.outsideContact ? ['messages.warn.outside_contact'] : [])]
         : [];
-    // The rules read French and English: other languages get the English example so it shows the signals.
+    // The rules read the 8 site languages (B81): the example is in the reader's language and shows every sign.
     const example = () => {
-        const sample = locale === 'fr' || locale === 'en' ? t('opportunities.checker.sample') : SAMPLE_EN;
-        setText(sample);
+        setText(t('opportunities.checker.sample'));
         setResult(null);
     };
 
@@ -193,9 +191,6 @@ export function CheckerPanel({ texts = OFFER_CHECKER_TEXTS, withContact = false 
         </section>
     );
 }
-
-const SAMPLE_EN =
-    'Hello, European club FC Atlantique invites you to a trial. Guaranteed contract and guaranteed visa. Send a 150,000 CFA application fee by Western Union by Friday, limited places. WhatsApp contact only.';
 
 /** Side card with the viewer's passport summary (OfferBoard::passportCard()). */
 export function PlayerCard({ passport, signedIn }: { passport: Passport | null; signedIn: boolean }) {
