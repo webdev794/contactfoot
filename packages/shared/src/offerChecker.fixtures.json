@@ -215,5 +215,20 @@
   {"text":"I gave 100% in training","flags":[],"score":0,"level":"low","outsideContact":false},
   {"text":"imo: 77 123 45 67","flags":["private_contact"],"score":10,"level":"low","outsideContact":true},
   {"text":"Numéro : 77 12 3 45 67 89","flags":[],"score":0,"level":"low","outsideContact":true},
-  {"text":"Visit sahel.ma","flags":[],"score":0,"level":"low","outsideContact":true}
+  {"text":"Visit sahel.ma","flags":[],"score":0,"level":"low","outsideContact":true},
+  {"text":"Free trial week with FC Rivière-Nord's first team. Travel advice provided; no fee is ever asked.","flags":[],"score":0,"level":"low","outsideContact":false},
+  {"text":"No fees: the trial is free.","flags":[],"score":0,"level":"low","outsideContact":false},
+  {"text":"Real clubs never charge trial fees.","flags":[],"score":0,"level":"low","outsideContact":false},
+  {"text":"Aucun frais : l'essai est gratuit.","flags":[],"score":0,"level":"low","outsideContact":false},
+  {"text":"Sin cuota de inscripción, la prueba es gratis.","flags":[],"score":0,"level":"low","outsideContact":false},
+  {"text":"Sem taxa de inscrição, o teste é gratuito.","flags":[],"score":0,"level":"low","outsideContact":false},
+  {"text":"Keine Gebühr, das Probetraining ist kostenlos.","flags":[],"score":0,"level":"low","outsideContact":false},
+  {"text":"Без взносов, просмотр бесплатный.","flags":[],"score":0,"level":"low","outsideContact":false},
+  {"text":"正规俱乐部从不收取试训费用。","flags":[],"score":0,"level":"low","outsideContact":false},
+  {"text":"التجربة مجانية، بدون أي رسوم.","flags":[],"score":0,"level":"low","outsideContact":false},
+  {"text":"No fees, but send 50 000 F before Friday","flags":["asks_for_money"],"score":35,"level":"medium","outsideContact":false},
+  {"text":"Aucun frais. Payez 10 000 F","flags":["asks_for_money"],"score":35,"level":"medium","outsideContact":false},
+  {"text":"No trial without paying the fee","flags":["asks_for_money"],"score":35,"level":"medium","outsideContact":false},
+  {"text":"不收费用，先交500元","flags":["asks_for_money"],"score":35,"level":"medium","outsideContact":false},
+  {"text":"بدون رسوم، فقط ادفع 100 دولار","flags":["asks_for_money"],"score":35,"level":"medium","outsideContact":false}
 ]
