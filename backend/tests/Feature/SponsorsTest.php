@@ -173,7 +173,7 @@ it('lets a consented parent apply for a child: the sponsor sees and writes to th
     $this->actingAs($adult)->post(route('sponsors.apply', $sponsor))->assertSessionHasNoErrors();
     expect(SponsorApplication::where('user_id', $guardian->id)->sole()->for_child)->toBeTrue();
     // The child never applies, even through the parent's form value.
-    $this->actingAs($child)->post(route('sponsors.apply', $sponsor), ['for_child' => true])->assertSessionHasErrors(['apply' => 'sponsors.errors.not_guardian']);
+    $this->actingAs($child)->post(route('sponsors.apply', $sponsor), ['for_child' => true])->assertSessionHasErrors(['apply' => 'sponsors.errors.minor']);
 
     $props = spProps($this, $sponsor);
     expect($props['received'])->toHaveCount(2)
@@ -191,6 +191,21 @@ it('lets a consented parent apply for a child: the sponsor sees and writes to th
     // Consent withdrawn: the parent's application is no longer shown to the sponsor.
     Guardian::where('guardian_user_id', $guardian->id)->update(['consent_at' => null]);
     expect(collect(spProps($this, $sponsor)['received'])->pluck('user_id')->all())->toBe([$adult->id]);
+});
+
+it('never lets an under-18 "guardian" apply for a child, so the sponsor never sees a minor\'s name (B82)', function () {
+    $sponsor = spSponsor();
+    $young = spPlayer(16);
+    $kid = spPlayer(14);
+    Guardian::create(['guardian_user_id' => $young->id, 'minor_user_id' => $kid->id, 'relationship' => 'sibling', 'consent_at' => now()]);
+
+    expect(spProps($this, $young)['viewer'])->toMatchArray(['canSelf' => false, 'canChild' => false, 'applyBlock' => 'minor']);
+    $this->actingAs($young)->post(route('sponsors.apply', $sponsor), ['for_child' => true])->assertSessionHasErrors(['apply' => 'sponsors.errors.minor']);
+    expect(SponsorApplication::count())->toBe(0);
+
+    // An application stored earlier (e.g. before the date of birth was filled in) is not shown to the sponsor.
+    SponsorApplication::create(['sponsor_profile_id' => $sponsor->sponsorProfile->id, 'user_id' => $young->id, 'for_child' => true]);
+    expect(spProps($this, $sponsor)['received'])->toBe([]);
 });
 
 it('lets a sponsor fill in its programme, hide it and ask for a pack (no payment)', function () {

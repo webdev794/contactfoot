@@ -49,14 +49,16 @@ class SponsorApplication extends Model
         if ($user->isSponsor()) {
             return 'wrong_role';
         }
+        // B82: an account with a date of birth under 18 never applies, also not "for a child" (the sponsor would see
+        // a minor's name). Q20: a guardian link counts for adults only.
+        if ($user->isMinor()) {
+            return 'minor';
+        }
         if ($forChild) {
             return $user->isConsentedGuardian() ? null : 'not_guardian';
         }
         if (! $user->isPlayer()) {
             return 'wrong_role';
-        }
-        if ($user->isMinor()) {
-            return 'minor';
         }
 
         return $user->dateOfBirth() === null ? 'date_of_birth_required' : null;
@@ -83,6 +85,6 @@ class SponsorApplication extends Model
             return false;
         }
 
-        return $this->for_child ? $user->isConsentedGuardian() : self::blockReason($user, false) === null;
+        return self::blockReason($user, $this->for_child) === null;
     }
 }
