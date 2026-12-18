@@ -70,16 +70,28 @@ class ScamSignals
     /** App names matched also with one letter wrong, missing or extra, or without vowels (offerChecker.ts APP_NAMES). */
     private const APP_NAMES = ['whatsapp', 'telegram', 'instagram', 'snapchat', 'facebook', 'wechat', 'tiktok', 'kakaotalk'];
 
-    /** What the club pays for (B91: only these make "the club pays …" harmless; offerChecker.ts CLUB_PAYS_FOR). */
-    private const CLUB_PAYS_FOR = '(?:travel|trips?|flights?|tickets?|plane|airfare|transport\p{L}*|accommodation|lodging|housing|hotels?|rooms?|food|meals?|board|kit|equipment|visas?|medical|insurance|tuition|school\p{L}*|costs?|expenses|fees?|salar\p{L}*|wages?|everything|all|voyages?|d[ée]placements?|billets?|vols?|avion|h[ée]bergement|logement|h[ôo]tel|repas|nourriture|[ée]quipement|maillots?|soins|assurance|scolarit[ée]|frais|co[ûu]ts?|d[ée]penses|salaires?|tout|tous|viajes?|vuelos?|billetes?|pasajes?|transporte|alojamiento|hospedaje|comida|alimentaci[óo]n|equipaci[óo]n|equipo|visado|seguro|matr[íi]cula|gastos|costes?|costos?|sueldo|todo|viage(?:m|ns)|voos?|passage(?:m|ns)|bilhetes?|alojamento|hospedagem|alimenta[çc][ãa]o|equipamento|visto|despesas|custos?|sal[áa]rio|tudo|reise\p{L}*|flug\p{L}*|unterkunft|verpflegung|essen|ausr[üu]stung|visum|versicherung|kosten|gehalt|alles|anreise|дорог\p{L}*|перел[её]т\p{L}*|билет\p{L}*|проезд|поездк\p{L}*|проживани\p{L}*|жиль\p{L}*|гостиниц\p{L}*|отел\p{L}*|питани\p{L}*|экипировк\p{L}*|форм\p{L}*|виз\p{L}*|страховк\p{L}*|расход\p{L}*|зарплат\p{L}*|вс[её])'.self::END.'';
+    /**
+     * What the club pays for (B91: only these make "the club pays …" harmless; offerChecker.ts CLUB_PAYS_FOR). B93: costs,
+     * fees or "everything" followed by an amount ("To join the club pay the fees: 20 000 F") is a request to pay, not
+     * something the club pays (a salary after the amount still is).
+     */
+    private const CLUB_PAYS_FOR = '(?:(?:travel|trips?|flights?|tickets?|plane|airfare|transport\p{L}*|accommodation|lodging|housing|hotels?|rooms?|food|meals?|board|kit|equipment|visas?|medical|insurance|school\p{L}*|salar\p{L}*|wages?|voyages?|d[ée]placements?|billets?|vols?|avion|h[ée]bergement|logement|h[ôo]tel|repas|nourriture|[ée]quipement|maillots?|soins|assurance|salaires?|viajes?|vuelos?|billetes?|pasajes?|transporte|alojamiento|hospedaje|comida|alimentaci[óo]n|equipaci[óo]n|equipo|visado|seguro|sueldo|viage(?:m|ns)|voos?|passage(?:m|ns)|bilhetes?|alojamento|hospedagem|alimenta[çc][ãa]o|equipamento|visto|sal[áa]rio|reise\p{L}*|flug\p{L}*|unterkunft|verpflegung|essen|ausr[üu]stung|visum|versicherung|gehalt|anreise|дорог\p{L}*|перел[её]т\p{L}*|билет\p{L}*|проезд|поездк\p{L}*|проживани\p{L}*|жиль\p{L}*|гостиниц\p{L}*|отел\p{L}*|питани\p{L}*|экипировк\p{L}*|форм\p{L}*|виз\p{L}*|страховк\p{L}*|зарплат\p{L}*)'.self::END.'|(?:tuition|costs?|expenses|fees?|everything|all|scolarit[ée]|frais|co[ûu]ts?|d[ée]penses|tout|tous|matr[íi]cula|gastos|costes?|costos?|todo|despesas|custos?|tudo|kosten|alles|расход\p{L}*|вс[её])'.self::END.'(?!'.self::CLUB_FEE_AMOUNT.'))';
+
+    private const CLUB_FEE_AMOUNT = '[^.!?\n0-9]{0,20}(?!(?:19|20)[0-9]{2}(?![0-9]|[ .,][0-9]{3}))(?:[0-9]{1,3}(?:[ .,][0-9]{3})+|[0-9]{3,}|[0-9]+ ?(?:k|[$€£₦₵₽¥]|euros?|eur|usd|dollars?|francs?|f|f ?cfa|cfa|reais|naira|cedis?|руб\p{L}*)'.self::END.')(?![^.!?\n]{0,30}'.self::SALARY.')|[^.!?\n0-9]{0,20}(?:[$€£₦₵₽¥]|us\$|r\$) ?[0-9]';
 
     /** Football positions written in short ("DM", "FB": not "direct message" or Facebook, B90). */
     private const POSITION = '(?:gk|cb|dc|lb|rb|lwb|rwb|fb|wb|dm|cdm|mdc|cm|mc|am|cam|moc|lm|rm|lw|rw|cf|st|ss|dd|dg|md|mg|ad|ag|bu|mo|dfc|mcd|mco|ld|li|zag|vol|mei|iv|zm|zdm|zom)';
 
     private const POSITION_LINK = ' ?(?:,|\/|or|ou|o|e|y|et|and|und|oder|или) ?(?:en |in |au |as )?';
 
+    /** B93: a handle after "FB", "DM" or "line" ("FB: sahel_tel", "by line: sahel77"): the exemptions never hide it. */
+    private const HANDLE_AFTER = '(?: ?[:=] ?| )@?[a-z][a-z0-9_.]{0,29}(?:[0-9_]|\.[a-z0-9])';
+
     /** A salary or a monthly price ("par mois", "salary", "月薪"…): an amount before it is not a request to pay. */
     private const SALARY = '(?:par mois|\/ ?mois|per month|a month|\/ ?month|monthly|mensuel|por mes|al mes|mensual|por m[êe]s|mensal|im monat|pro monat|monatlich|в месяц|ежемесячн|每月|月薪|شهري|في الشهر|salaire|salary|salario|sal[áa]rio|gehalt|зарплат|工资|راتب)';
+
+    /** Words about goals, matches, seasons, shirts or sizes before or after a list of small numbers (offerChecker.ts STATS). */
+    private const STATS = 'goals?|buts?|matchs?|matches|games?|apps|appearances|assists?|stats?|statisti\p{L}*|seasons?|saisons?|shirts?|jerseys?|maillots?|dorsal\p{L}*|camis\p{L}*|goles|partidos|temporadas?|gols|jogos|partidas|tore|spiele|trikot\p{L}*|голы|голов|матч\p{L}*|игр\p{L}*|сезон\p{L}*|اهداف|الاهداف|مباريات|المباريات|موسم|المواسم|قميص|points|pts|minutes|tailles?|sizes?|tallas?|tamanhos?|gr[öo](?:ß|ss)en?|pointures?|размер\p{L}*|مقاس\p{L}*';
 
     private const CURRENCY = '(?:f ?cfa|cfa|xof|xaf|francs?|fr|f|eur|euros?|€|usd|us\$|\$|dollars?|gbp|£|pounds?|livres?|mad|dirhams?|dh|ngn|naira|₦|ghs|cedis?|₵|kes|zar|rands?|dzd|tnd|egp|gnf|cdf)';
 
@@ -151,8 +163,8 @@ class ScamSignals
             // Spanish and Portuguese ("transferido": transfer news, not a request; "tarifa": a photographer's price, B85)
             $b.'(?:env[íi](?:a|e|en|em|ar|ad|as|ame|anos)|mand(?:a|e|en|em|ar|ad|ame)|transfier(?:a|e|en)|transfir(?:a|am)|transferir|deposit(?:a|e|en|em|ar))'.$end,
             $b.'(?:cuota|comisi[óo]n|matr[íi]cula|taxa|comiss[ãa]o)'.$end,
-            // German
-            $b.'(?:send(?:en|e|et)|schick(?:en|e|t))'.$end,
+            // German ("du zahlst vorher 100 €", B93)
+            $b.'(?:send(?:en|e|et)|schick(?:en|e|t)|zahlst)'.$end,
             // Russian
             '(?:отправ|перевед|переве|перечисл|скин|вышл|пришл)\p{L}*|'.$b.'(?:сбор|комисси|внес|внест)\p{L}*',
             // Chinese ("费用" alone is a price, B85)
@@ -364,20 +376,24 @@ class ScamSignals
         $end = self::END;
 
         return '~'.implode('|', [
-            '(?:club|clube|verein|klub|клуб)(?: (?!you|vous|tu|usted|ustedes|voc[êe]|du|sie|ты|вы|where|o[uù]|donde|onde|wo|где|fees?|frais|cuotas?|taxas?|tarifas?|geb[üu]hr|сбор|взнос)[\p{L}-]+)? (?:pays|pay|paie|paye|payera|paiera|prend en charge|prendra en charge|covers?|paga|pagar[áa]?|cubre|cobre|assume|asume|zahlt|bezahlt|[üu]bernimmt|erstattet|verse|versera|оплачивает|оплатит|платит|бер[её]т на себя|покрывает)(?:(?:[ \'’][\p{L}-]+){0,3}[ \'’]'.self::CLUB_PAYS_FOR.'|(?=[^.!?\n]{0,40}'.self::SALARY.'))',
+            // B93: "to join the club", "pour rejoindre le club", "para entrar al club" are taken out first, so a request to pay
+            // that follows ("To join the club pay the fees") is not read as "the club pays".
+            self::B.'(?:to join|join(?:ing)?|rejoindre|rejoins|rejoignez|int[ée]grer|entrer (?:au|dans)|entrar (?:al|en|no|na|ao|para)|unir(?:te|se) a|ingresar (?:al|en)|ingressar (?:no|em))(?: (?:the|our|this|a|le|notre|ce|el|nuestro|este|un|o|nosso|esse|um))? (?:club|clube|verein|klub|клуб)'.$end,
+            '(?:club|clube|verein|klub|клуб)(?: (?!you|vous|tu|usted|ustedes|voc[êe]|du|sie|ты|вы|where|o[uù]|donde|onde|wo|где|fees?|frais|cuotas?|taxas?|tarifas?|geb[üu]hr|сбор|взнос)[\p{L}-]+)? (?:pays|(?:will|would|shall|can|could|must|should|may|might|to|does|did|also|always) pay|paie|paye|payera|paiera|prend en charge|prendra en charge|covers?|paga|pagar[áa]?|cubre|cobre|assume|asume|zahlt|bezahlt|[üu]bernimmt|erstattet|verse|versera|оплачивает|оплатит|платит|бер[её]т на себя|покрывает)(?:(?:[ \'’][\p{L}-]+){0,3}[ \'’]'.self::CLUB_PAYS_FOR.'|(?=[^.!?\n]{0,40}'.self::SALARY.'))',
             // B91: paid by the club ("payé par le club", "lo paga el club", "vom Verein bezahlt", "оплачивается клубом").
             '(?:pay[ée]e?s?|pris(?:es?)? en charge|couvert(?:e|s|es)?|rembours[ée]e?s?|financ[ée]e?s?|offert(?:e|s|es)?) par (?:le |notre |ce |l[\'’] ?)?club'.$end.'|(?:paid(?: for)?|covered|funded|reimbursed|sponsored) by (?:the |our |this )?club'.$end,
             '(?:(?:lo|la|los|las) )?(?:paga|pagan|pagar[áa]|cubre|financia) (?:el|nuestro|este) club'.$end.'|(?:pagad[oa]s?|cubiert[oa]s?|financiad[oa]s?|costead[oa]s?) por (?:el|nuestro|este) club'.$end,
             '(?:pag[oa]s?|pagad[oa]s?|cobert[oa]s?|custead[oa]s?|financiad[oa]s?) pel[oa] clube|(?:paga|pagam|pagar[áa]) o clube',
             'vom (?:verein|klub|club) (?:bezahlt|[üu]bernommen|getragen|erstattet|finanziert)|(?:zahlt|bezahlt|[üu]bernimmt) (?:der|unser) (?:verein|klub|club)',
             '(?:оплачива\p{L}*|оплачен\p{L}*|покрыва\p{L}*) клубом|за сч[её]т клуба|(?:оплачивает|оплатит|платит|покрывает) клуб',
-            '(?:俱乐部|球队)(?:将|会|负责)?(?:支付|承担|负担|报销|提供)|由(?:俱乐部|球队)(?:支付|承担|负责)',
+            // B93: not when an amount follows ("加入俱乐部支付500元"); a monthly salary may ("支付每月5000元工资").
+            '(?:俱乐部|球队)(?:将|会|负责)?(?:支付|承担|负担|报销|提供)(?![^。，,！？!?\n月薪资]{0,8}[0-9][0-9,.]* ?(?:元|块|美元|欧元|万)(?!工资|薪))|由(?:俱乐部|球队)(?:支付|承担|负责)',
             '(?:ال)?نادي(?: \p{L}+)? (?:يدفع|سيدفع|يتكفل|سيتكفل|يتحمل|سيتحمل)|(?:يدفع|سيدفع|يتكفل|سيتكفل|يتحمل|سيتحمل) (?:ال)?نادي|على (?:حساب|نفق[ةه]) (?:ال)?نادي',
             '(?:referee|arbitre|[áa]rbitro|schiedsrichter|судь\p{L}*|裁判|الحكم)(?:[\'’]s)? (?:signal|сигнал)',
             // B90: positions ("DM or CM", "CB, FB", "je joue en DM"), "defensive line:", "frais" meaning fresh.
-            self::BL.'(?:dm|fb)(?='.self::POSITION_LINK.self::POSITION.self::ENDL.')|'.self::BL.self::POSITION.self::POSITION_LINK.'(?:dm|fb)'.self::ENDL,
-            self::B.'(?:play\p{L}*|jou(?:e|es|ent|er|ons|ez|ais|ait)|[ée]volu\p{L}*|jueg(?:o|a|as|an)|jugar|jog(?:o|a|as|am|ar)|spiel(?:e|t|en)|игра\p{L}*)(?: [\p{L}\'’]+){0,3}? (?:dm|fb)'.self::ENDL.'(?! (?:me|moi)'.self::ENDL.')',
-            self::B.'(?:defensive|defen[cs]e|back|front|attacking|midfield|high|deep|offside|hold the|first|second|last|touch|goal|halfway|half-way|starting|final|by) line'.self::ENDL,
+            self::BL.'(?:dm|fb)(?='.self::POSITION_LINK.self::POSITION.self::ENDL.')|'.self::BL.self::POSITION.self::POSITION_LINK.'(?:dm|fb)'.self::ENDL.'(?!'.self::HANDLE_AFTER.')',
+            self::B.'(?:play\p{L}*|jou(?:e|es|ent|er|ons|ez|ais|ait)|[ée]volu\p{L}*|jueg(?:o|a|as|an)|jugar|jog(?:o|a|as|am|ar)|spiel(?:e|t|en)|игра\p{L}*)(?: [\p{L}\'’]+){0,3}? (?:dm|fb)'.self::ENDL.'(?! (?:me|moi)'.self::ENDL.'|'.self::HANDLE_AFTER.')',
+            self::B.'(?:defensive|defen[cs]e|back|front|attacking|midfield|high|deep|offside|hold the|first|second|last|touch|goal|halfway|half-way|starting|final|by) line'.self::ENDL.'(?!'.self::HANDLE_AFTER.'| ?(?:id|app)'.self::ENDL.')',
             self::B.'(?:est|sont|suis|sommes|[êe]tes|es|[êe]tre|reste|restent|rester|fait|semble|semblent|tr[èe]s|bien|assez|trop|plus|toujours|encore|c[\'’]est) frais'.$end.'(?! (?:de|du|des|d[\'’]))|'.self::B.'frais et (?:dispos?|pr[êe]ts?|repos[ée]s?|en forme|motiv[ée]s?)'.$end,
             // B88: a fee or payment that is denied ("no fee is ever asked", "aucun frais", "keine Gebühr", "不收任何费用").
             self::B.'(?:no|aucune?s?|sans|pas de|jamais de|z[ée]ro|never|without|sin|ning[úu]na?|sem|nenhuma?|keine?n?|ohne|без|никаких)(?: (?!pa[yig]|zahl|bezahl|оплат|плат)[\p{L}\'’-]+){0,2} (?:fees?|frais|payments?|paiements?|cuotas?|pagos?|taxas?|pagamentos?|geb[üu]hr\p{L}*|zahlung\p{L}*|взнос\p{L}*|оплат\p{L}*|плат\p{L}*|сбор\p{L}*)'.$end.'|geb[üu]hrenfrei|不(?:收|需要?|用)(?:取|交|付)?(?:任何)?(?:试训|报名|注册)?费用?|(?:بدون|بلا|دون)(?: \p{L}+){0,2} (?:رسوم|دفع|مصاريف)',
@@ -588,7 +604,14 @@ class ScamSignals
         // Dates (2027-01-15, 15.01.2027, 15/01/2027, 15 01 2027) and seasons (2024-2025, 2024/25) are not phone numbers.
         $dates = '~(^|[^0-9.+-])(?:[0-9]{4}[-./][0-9]{1,2}[-./][0-9]{1,2}|[0-9]{1,2}[-./][0-9]{1,2}[-./][0-9]{4}|(?:19|20)[0-9]{2} ?[-/–] ?(?:(?:19|20)[0-9]{2}|[0-9]{2}))(?![0-9.-]?[0-9])~u';
         $spacedDates = '~(^|[^0-9.+ -]|[^0-9.+-] )(?:0?[1-9]|[12][0-9]|3[01]) (?:0?[1-9]|1[0-2]) (?:19|20)[0-9]{2}(?![ .-]?[0-9])~u';
-        $clean = (string) preg_replace($spacedDates, '$1 ', (string) preg_replace($dates, '$1 ', self::numericForm($normalized)));
+        $numeric = self::numericForm($normalized);
+        // B93: right after a phone word ("Appelle-moi :", "Call me on", "Tel"), 8 digits or more are a phone number even if
+        // they read as days, scores, sizes or a time ("Appelle-moi : 07.12, 23.04, 05.06", "Call 77-123-45:56"); not years,
+        // formations, amounts or lists after a word about goals, shirts or sizes (offerChecker.ts contactFound).
+        if (self::phoneAfterPhoneWord($numeric)) {
+            return true;
+        }
+        $clean = (string) preg_replace($spacedDates, '$1 ', (string) preg_replace($dates, '$1 ', $numeric));
         // Times and durations ("18:00", "90:00") are not part of a phone number; "77:12:34:56" stays one (B89).
         $clean = (string) preg_replace('~(^|[^0-9:])[0-9]{1,3}:[0-5][0-9](?![0-9]|:[0-9])~u', '$1 ', $clean);
         // A phone number: at least 8 digits, with spaces, dots, dashes, brackets, slashes, underscores, commas, colons
@@ -615,6 +638,28 @@ class ScamSignals
             $after = mb_substr($clean, $end, 12);
             $listBefore = mb_substr($clean, max(0, $start - 30), $start - max(0, $start - 30));
             if (! self::isNumberList($run, $listBefore, mb_substr($clean, $end, 15)) && ! self::isAmount($run, $before, $after)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static function phoneAfterPhoneWord(string $numeric): bool
+    {
+        preg_match_all('~\+?[0-9][0-9 ().\/_,:\r\n-]{6,}[0-9]~u', $numeric, $matches, PREG_OFFSET_CAPTURE);
+        foreach ($matches[0] as [$run, $byteOffset]) {
+            if (strlen((string) preg_replace('~[^0-9]~', '', $run)) < 8) {
+                continue;
+            }
+            $start = mb_strlen(substr($numeric, 0, $byteOffset));
+            $end = $start + mb_strlen($run);
+            $before = mb_substr($numeric, max(0, $start - 30), $start - max(0, $start - 30));
+            if (preg_match('~(?:(?:^|[^\p{L}])(?:num[ée]ro|n[úu]mero|numbers?|nummer|n[°º]|tel|t[ée]l[ée]phone|telefone?|phone|call|appel\p{L}*|contact\p{L}*|номер|телефон|رقم|هاتف|whatsapp|wa)(?:[ -](?:me|moi|nous|us|mich|мне))?(?: (?:on|at|au|sur|al|no|unter|по))?|电话|手机)[ :.,-]*(?![\s\S])~u', $before)
+                && ! preg_match('~(?:(?:^|[^\p{L}\p{N}])(?:'.self::STATS.')|进球|比赛|赛季|球衣|出场|尺码)(?:[ :,.-]+\p{L}+){0,2}[ :,.-]*(?![\s\S])~u', $before)
+                && ! preg_match('~^(?:19|20)[0-9]{2}(?:[ .,\/\r\n-]+(?:19|20)[0-9]{2})+$~u', $run)
+                && ! self::isFormationList($run)
+                && ! self::isAmount($run, mb_substr($numeric, max(0, $start - 12), $start - max(0, $start - 12)), mb_substr($numeric, $end, 12))) {
                 return true;
             }
         }
@@ -650,7 +695,11 @@ class ScamSignals
         if (! preg_match('~^[0-9]{1,2}(?:(?: ?[,/] ?| )[0-9]{1,2})+$~u', $run)) {
             return false;
         }
-        $stats = 'goals?|buts?|matchs?|matches|games?|apps|appearances|assists?|stats?|statisti\p{L}*|seasons?|saisons?|shirts?|jerseys?|maillots?|dorsal\p{L}*|camis\p{L}*|goles|partidos|temporadas?|gols|jogos|partidas|tore|spiele|trikot\p{L}*|голы|голов|матч\p{L}*|игр\p{L}*|сезон\p{L}*|اهداف|الاهداف|مباريات|المباريات|موسم|المواسم|قميص|points|pts|minutes|tailles?|sizes?|tallas?|tamanhos?|gr[öo](?:ß|ss)en?|pointures?|размер\p{L}*|مقاس\p{L}*';
+        // B93: pairs starting with 0 ("Tailles : 07 71 23 45 67") are a phone number written in pairs, not sizes or shirts.
+        if (preg_match('~^0[1-9](?:[ ,/]+[0-9]{2}){3,}$~u', $run)) {
+            return false;
+        }
+        $stats = self::STATS;
         if (preg_match('~(?:(?:^|[^\p{L}\p{N}])(?:'.$stats.')|进球|比赛|赛季|球衣|出场|尺码)(?:[ :,.-]+\p{L}+){0,2}[ :,.-]*(?![\s\S])~u', $before)
             || preg_match('~^[ :,.-]*(?:(?:'.$stats.')(?![\p{L}])|进球|比赛|赛季|球衣|出场)~u', $after)) {
             return true;

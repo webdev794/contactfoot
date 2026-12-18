@@ -64,8 +64,8 @@ const MONEY_REQUEST = [
   // Spanish and Portuguese ("transferido": transfer news, not a request; "tarifa": a photographer's price, B85)
   String.raw`${B}(?:env[íi](?:a|e|en|em|ar|ad|as|ame|anos)|mand(?:a|e|en|em|ar|ad|ame)|transfier(?:a|e|en)|transfir(?:a|am)|transferir|deposit(?:a|e|en|em|ar))${END}`,
   String.raw`${B}(?:cuota|comisi[óo]n|matr[íi]cula|taxa|comiss[ãa]o)${END}`,
-  // German
-  String.raw`${B}(?:send(?:en|e|et)|schick(?:en|e|t))${END}`,
+  // German ("du zahlst vorher 100 €", B93)
+  String.raw`${B}(?:send(?:en|e|et)|schick(?:en|e|t)|zahlst)${END}`,
   // Russian
   String.raw`(?:отправ|перевед|переве|перечисл|скин|вышл|пришл)\p{L}*|${B}(?:сбор|комисси|внес|внест)\p{L}*`,
   // Chinese ("费用" alone is a price, B85)
@@ -621,11 +621,17 @@ export function numericForm(normalized: string): string {
     .replace(/([0-9]) ?\p{So}+ ?(?=[0-9])/gu, "$1");
 }
 
-// What the club pays for (B91: only these make "the club pays …" harmless).
-const CLUB_PAYS_FOR = String.raw`(?:travel|trips?|flights?|tickets?|plane|airfare|transport\p{L}*|accommodation|lodging|housing|hotels?|rooms?|food|meals?|board|kit|equipment|visas?|medical|insurance|tuition|school\p{L}*|costs?|expenses|fees?|salar\p{L}*|wages?|everything|all|voyages?|d[ée]placements?|billets?|vols?|avion|h[ée]bergement|logement|h[ôo]tel|repas|nourriture|[ée]quipement|maillots?|soins|assurance|scolarit[ée]|frais|co[ûu]ts?|d[ée]penses|salaires?|tout|tous|viajes?|vuelos?|billetes?|pasajes?|transporte|alojamiento|hospedaje|comida|alimentaci[óo]n|equipaci[óo]n|equipo|visado|seguro|matr[íi]cula|gastos|costes?|costos?|sueldo|todo|viage(?:m|ns)|voos?|passage(?:m|ns)|bilhetes?|alojamento|hospedagem|alimenta[çc][ãa]o|equipamento|visto|despesas|custos?|sal[áa]rio|tudo|reise\p{L}*|flug\p{L}*|unterkunft|verpflegung|essen|ausr[üu]stung|visum|versicherung|kosten|gehalt|alles|anreise|дорог\p{L}*|перел[её]т\p{L}*|билет\p{L}*|проезд|поездк\p{L}*|проживани\p{L}*|жиль\p{L}*|гостиниц\p{L}*|отел\p{L}*|питани\p{L}*|экипировк\p{L}*|форм\p{L}*|виз\p{L}*|страховк\p{L}*|расход\p{L}*|зарплат\p{L}*|вс[её])${END}`;
+// What the club pays for (B91: only these make "the club pays …" harmless). B93: costs, fees or "everything" followed by
+// an amount ("To join the club pay the fees: 20 000 F", "paye les frais : 25 000 F", "paga la matrícula: 200 euros")
+// is a request to pay, not something the club pays (a salary after the amount still is).
+const CLUB_FEE_AMOUNT = String.raw`[^.!?\n0-9]{0,20}(?!(?:19|20)[0-9]{2}(?![0-9]|[ .,][0-9]{3}))(?:[0-9]{1,3}(?:[ .,][0-9]{3})+|[0-9]{3,}|[0-9]+ ?(?:k|[$€£₦₵₽¥]|euros?|eur|usd|dollars?|francs?|f|f ?cfa|cfa|reais|naira|cedis?|руб\p{L}*)${END})(?![^.!?\n]{0,30}${SALARY})|[^.!?\n0-9]{0,20}(?:[$€£₦₵₽¥]|us\$|r\$) ?[0-9]`;
+const CLUB_PAYS_FOR = String.raw`(?:(?:travel|trips?|flights?|tickets?|plane|airfare|transport\p{L}*|accommodation|lodging|housing|hotels?|rooms?|food|meals?|board|kit|equipment|visas?|medical|insurance|school\p{L}*|salar\p{L}*|wages?|voyages?|d[ée]placements?|billets?|vols?|avion|h[ée]bergement|logement|h[ôo]tel|repas|nourriture|[ée]quipement|maillots?|soins|assurance|salaires?|viajes?|vuelos?|billetes?|pasajes?|transporte|alojamiento|hospedaje|comida|alimentaci[óo]n|equipaci[óo]n|equipo|visado|seguro|sueldo|viage(?:m|ns)|voos?|passage(?:m|ns)|bilhetes?|alojamento|hospedagem|alimenta[çc][ãa]o|equipamento|visto|sal[áa]rio|reise\p{L}*|flug\p{L}*|unterkunft|verpflegung|essen|ausr[üu]stung|visum|versicherung|gehalt|anreise|дорог\p{L}*|перел[её]т\p{L}*|билет\p{L}*|проезд|поездк\p{L}*|проживани\p{L}*|жиль\p{L}*|гостиниц\p{L}*|отел\p{L}*|питани\p{L}*|экипировк\p{L}*|форм\p{L}*|виз\p{L}*|страховк\p{L}*|зарплат\p{L}*)${END}|(?:tuition|costs?|expenses|fees?|everything|all|scolarit[ée]|frais|co[ûu]ts?|d[ée]penses|tout|tous|matr[íi]cula|gastos|costes?|costos?|todo|despesas|custos?|tudo|kosten|alles|расход\p{L}*|вс[её])${END}(?!${CLUB_FEE_AMOUNT}))`;
 // Football positions written in short ("DM", "FB": not "direct message" or Facebook, B90).
 const POSITION = String.raw`(?:gk|cb|dc|lb|rb|lwb|rwb|fb|wb|dm|cdm|mdc|cm|mc|am|cam|moc|lm|rm|lw|rw|cf|st|ss|dd|dg|md|mg|ad|ag|bu|mo|dfc|mcd|mco|ld|li|zag|vol|mei|iv|zm|zdm|zom)`;
 const POSITION_LINK = String.raw` ?(?:,|\/|or|ou|o|e|y|et|and|und|oder|или) ?(?:en |in |au |as )?`;
+// B93: a handle after "FB", "DM" or "line" ("FB: sahel_tel", "by line: sahel77", "FB sahel.tel"): letters with a digit, "_" or
+// ".", so the exemptions below never hide it.
+const HANDLE_AFTER = String.raw`(?: ?[:=] ?| )@?[a-z][a-z0-9_.]{0,29}(?:[0-9_]|\.[a-z0-9])`;
 
 // B85: "the club pays the trip" (the club pays, the reader is not asked to) and "Referee signal: offside" are not
 // warning signs: these phrases are taken out before the rules run. B91: only when the club pays or covers something
@@ -633,20 +639,24 @@ const POSITION_LINK = String.raw` ?(?:,|\/|or|ou|o|e|y|et|and|und|oder|или) ?
 // and "club fee pay" stay. B90: football positions ("I play in DM", "CB, FB"), "defensive line:", "frais" meaning fresh.
 const NOT_SIGNS = new RegExp(
   [
-    String.raw`(?:club|clube|verein|klub|клуб)(?: (?!you|vous|tu|usted|ustedes|voc[êe]|du|sie|ты|вы|where|o[uù]|donde|onde|wo|где|fees?|frais|cuotas?|taxas?|tarifas?|geb[üu]hr|сбор|взнос)[\p{L}-]+)? (?:pays|pay|paie|paye|payera|paiera|prend en charge|prendra en charge|covers?|paga|pagar[áa]?|cubre|cobre|assume|asume|zahlt|bezahlt|[üu]bernimmt|erstattet|verse|versera|оплачивает|оплатит|платит|бер[её]т на себя|покрывает)(?:(?:[ '’][\p{L}-]+){0,3}[ '’]${CLUB_PAYS_FOR}|(?=[^.!?\n]{0,40}${SALARY}))`,
+    // B93: "to join the club", "pour rejoindre le club", "para entrar al club" are taken out first, so a request to pay that
+    // follows ("To join the club pay the fees", "Pour rejoindre le club paye les frais") is not read as "the club pays".
+    String.raw`${B}(?:to join|join(?:ing)?|rejoindre|rejoins|rejoignez|int[ée]grer|entrer (?:au|dans)|entrar (?:al|en|no|na|ao|para)|unir(?:te|se) a|ingresar (?:al|en)|ingressar (?:no|em))(?: (?:the|our|this|a|le|notre|ce|el|nuestro|este|un|o|nosso|esse|um))? (?:club|clube|verein|klub|клуб)${END}`,
+    String.raw`(?:club|clube|verein|klub|клуб)(?: (?!you|vous|tu|usted|ustedes|voc[êe]|du|sie|ты|вы|where|o[uù]|donde|onde|wo|где|fees?|frais|cuotas?|taxas?|tarifas?|geb[üu]hr|сбор|взнос)[\p{L}-]+)? (?:pays|(?:will|would|shall|can|could|must|should|may|might|to|does|did|also|always) pay|paie|paye|payera|paiera|prend en charge|prendra en charge|covers?|paga|pagar[áa]?|cubre|cobre|assume|asume|zahlt|bezahlt|[üu]bernimmt|erstattet|verse|versera|оплачивает|оплатит|платит|бер[её]т на себя|покрывает)(?:(?:[ '’][\p{L}-]+){0,3}[ '’]${CLUB_PAYS_FOR}|(?=[^.!?\n]{0,40}${SALARY}))`,
     // B91: paid by the club ("payé par le club", "lo paga el club", "vom Verein bezahlt", "оплачивается клубом").
     String.raw`(?:pay[ée]e?s?|pris(?:es?)? en charge|couvert(?:e|s|es)?|rembours[ée]e?s?|financ[ée]e?s?|offert(?:e|s|es)?) par (?:le |notre |ce |l['’] ?)?club${END}|(?:paid(?: for)?|covered|funded|reimbursed|sponsored) by (?:the |our |this )?club${END}`,
     String.raw`(?:(?:lo|la|los|las) )?(?:paga|pagan|pagar[áa]|cubre|financia) (?:el|nuestro|este) club${END}|(?:pagad[oa]s?|cubiert[oa]s?|financiad[oa]s?|costead[oa]s?) por (?:el|nuestro|este) club${END}`,
     String.raw`(?:pag[oa]s?|pagad[oa]s?|cobert[oa]s?|custead[oa]s?|financiad[oa]s?) pel[oa] clube|(?:paga|pagam|pagar[áa]) o clube`,
     String.raw`vom (?:verein|klub|club) (?:bezahlt|[üu]bernommen|getragen|erstattet|finanziert)|(?:zahlt|bezahlt|[üu]bernimmt) (?:der|unser) (?:verein|klub|club)`,
     String.raw`(?:оплачива\p{L}*|оплачен\p{L}*|покрыва\p{L}*) клубом|за сч[её]т клуба|(?:оплачивает|оплатит|платит|покрывает) клуб`,
-    String.raw`(?:俱乐部|球队)(?:将|会|负责)?(?:支付|承担|负担|报销|提供)|由(?:俱乐部|球队)(?:支付|承担|负责)`,
+    // B93: not when an amount follows ("加入俱乐部支付500元"); a monthly salary may ("支付每月5000元工资").
+    String.raw`(?:俱乐部|球队)(?:将|会|负责)?(?:支付|承担|负担|报销|提供)(?![^。，,！？!?\n月薪资]{0,8}[0-9][0-9,.]* ?(?:元|块|美元|欧元|万)(?!工资|薪))|由(?:俱乐部|球队)(?:支付|承担|负责)`,
     String.raw`(?:ال)?نادي(?: \p{L}+)? (?:يدفع|سيدفع|يتكفل|سيتكفل|يتحمل|سيتحمل)|(?:يدفع|سيدفع|يتكفل|سيتكفل|يتحمل|سيتحمل) (?:ال)?نادي|على (?:حساب|نفق[ةه]) (?:ال)?نادي`,
     String.raw`(?:referee|arbitre|[áa]rbitro|schiedsrichter|судь\p{L}*|裁判|الحكم)(?:['’]s)? (?:signal|сигнал)`,
     // B90: positions ("DM or CM", "CB, FB", "je joue en DM"), "defensive line:", "frais" meaning fresh.
-    String.raw`${BL}(?:dm|fb)(?=${POSITION_LINK}${POSITION}${ENDL})|${BL}${POSITION}${POSITION_LINK}(?:dm|fb)${ENDL}`,
-    String.raw`${B}(?:play\p{L}*|jou(?:e|es|ent|er|ons|ez|ais|ait)|[ée]volu\p{L}*|jueg(?:o|a|as|an)|jugar|jog(?:o|a|as|am|ar)|spiel(?:e|t|en)|игра\p{L}*)(?: [\p{L}'’]+){0,3}? (?:dm|fb)${ENDL}(?! (?:me|moi)${ENDL})`,
-    String.raw`${B}(?:defensive|defen[cs]e|back|front|attacking|midfield|high|deep|offside|hold the|first|second|last|touch|goal|halfway|half-way|starting|final|by) line${ENDL}`,
+    String.raw`${BL}(?:dm|fb)(?=${POSITION_LINK}${POSITION}${ENDL})|${BL}${POSITION}${POSITION_LINK}(?:dm|fb)${ENDL}(?!${HANDLE_AFTER})`,
+    String.raw`${B}(?:play\p{L}*|jou(?:e|es|ent|er|ons|ez|ais|ait)|[ée]volu\p{L}*|jueg(?:o|a|as|an)|jugar|jog(?:o|a|as|am|ar)|spiel(?:e|t|en)|игра\p{L}*)(?: [\p{L}'’]+){0,3}? (?:dm|fb)${ENDL}(?! (?:me|moi)${ENDL}|${HANDLE_AFTER})`,
+    String.raw`${B}(?:defensive|defen[cs]e|back|front|attacking|midfield|high|deep|offside|hold the|first|second|last|touch|goal|halfway|half-way|starting|final|by) line${ENDL}(?!${HANDLE_AFTER}| ?(?:id|app)${ENDL})`,
     String.raw`${B}(?:est|sont|suis|sommes|[êe]tes|es|[êe]tre|reste|restent|rester|fait|semble|semblent|tr[èe]s|bien|assez|trop|plus|toujours|encore|c['’]est) frais${END}(?! (?:de|du|des|d['’]))|${B}frais et (?:dispos?|pr[êe]ts?|repos[ée]s?|en forme|motiv[ée]s?)${END}`,
     // B88: a fee or payment that is denied ("no fee is ever asked", "aucun frais", "keine Gebühr", "不收任何费用").
     String.raw`${B}(?:no|aucune?s?|sans|pas de|jamais de|z[ée]ro|never|without|sin|ning[úu]na?|sem|nenhuma?|keine?n?|ohne|без|никаких)(?: (?!pa[yig]|zahl|bezahl|оплат|плат)[\p{L}'’-]+){0,2} (?:fees?|frais|payments?|paiements?|cuotas?|pagos?|taxas?|pagamentos?|geb[üu]hr\p{L}*|zahlung\p{L}*|взнос\p{L}*|оплат\p{L}*|плат\p{L}*|сбор\p{L}*)${END}|geb[üu]hrenfrei|不(?:收|需要?|用)(?:取|交|付)?(?:任何)?(?:试训|报名|注册)?费用?|(?:بدون|بلا|دون)(?: \p{L}+){0,2} (?:رسوم|دفع|مصاريف)`,
@@ -802,6 +812,11 @@ const STATS_AFTER = new RegExp(
   "u",
 );
 // "Numéro : 77 12 3 45 67 89": after a word about phones the run stays a phone number.
+// B93: a phone word right before ("Appelle-moi :", "Call me on", "Tel") also wins over days, scores, sizes and times.
+const PHONE_WORD_RIGHT_BEFORE = new RegExp(
+  String.raw`(?:(?:^|[^\p{L}])(?:num[ée]ro|n[úu]mero|numbers?|nummer|n[°º]|tel|t[ée]l[ée]phone|telefone?|phone|call|appel\p{L}*|contact\p{L}*|номер|телефон|رقم|هاتف|whatsapp|wa)(?:[ -](?:me|moi|nous|us|mich|мне))?(?: (?:on|at|au|sur|al|no|unter|по))?|电话|手机)[ :.,-]*(?![\s\S])`,
+  "u",
+);
 const PHONE_BEFORE = new RegExp(
   String.raw`(?:num[ée]ro|n[úu]mero|numbers?|nummer|n[°º]|tel|t[ée]l[ée]phone|telefone?|phone|call|appel\p{L}*|contact\p{L}*|номер|телефон|电话|手机|رقم|هاتف|whatsapp|wa)[^0-9]{0,12}(?![\s\S])`,
   "u",
@@ -809,6 +824,8 @@ const PHONE_BEFORE = new RegExp(
 
 function isNumberList(run: string, before: string, after: string): boolean {
   if (!/^[0-9]{1,2}(?:(?: ?[,/] ?| )[0-9]{1,2})+$/u.test(run)) return false;
+  // B93: pairs starting with 0 ("Tailles : 07 71 23 45 67") are a phone number written in pairs, not sizes or shirts.
+  if (/^0[1-9](?:[ ,/]+[0-9]{2}){3,}$/u.test(run)) return false;
   if (STATS_BEFORE.test(before) || STATS_AFTER.test(after)) return true;
   if (PHONE_BEFORE.test(before)) return false;
   const sizes = run
@@ -853,10 +870,33 @@ function contactFound(normalized: string, words: string): boolean {
     (words !== normalized && found(LINK_OR_EMAIL, words))
   )
     return true;
-  const clean = numericForm(normalized)
+  const numeric = numericForm(normalized);
+  const clean = numeric
     .replace(DATES, "$1 ")
     .replace(SPACED_DATES, "$1 ")
     .replace(TIMES, "$1 ");
+  // B93: right after a phone word, 8 digits or more are a phone number even if they read as days, scores, sizes or a time
+  // ("Appelle-moi : 07.12, 23.04, 05.06", "Call 0-7 7-1 2-3 4-5 6-7", "Call 77-123-45:56"); not years, formations, amounts or
+  // lists after a word about goals, shirts or sizes ("Shirt numbers 7 9 10 11 14 17 19 21").
+  const afterPhoneWord = [...numeric.matchAll(PHONE)].some((m) => {
+    const run = m[0];
+    const start = m.index ?? 0;
+    const end = start + run.length;
+    const before = numeric.slice(Math.max(0, start - 30), start);
+    return (
+      run.replace(/[^0-9]/gu, "").length >= 8 &&
+      PHONE_WORD_RIGHT_BEFORE.test(before) &&
+      !STATS_BEFORE.test(before) &&
+      !YEARS.test(run) &&
+      !isFormationList(run) &&
+      !isAmount(
+        run,
+        numeric.slice(Math.max(0, start - 12), start),
+        numeric.slice(end, end + 12),
+      )
+    );
+  });
+  if (afterPhoneWord) return true;
   return [...clean.matchAll(PHONE)].some((m) => {
     const run = m[0];
     const start = m.index ?? 0;
