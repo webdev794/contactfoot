@@ -1,0 +1,574 @@
+import { fieldLabel, LicenceBadge, linkBtn, panel, DirectoryDialog as Shell } from '@/components/network/directory';
+import { btnGhost, btnPitch, btnSun } from '@/components/opportunities/offer-card';
+import { CountryOptions, FieldError, inputClass } from '@/components/passport/fields';
+import { openAuthDialog } from '@/components/site/account-menu';
+import { MessageButton } from '@/components/site/message-button';
+import { HeroStat, SiteHero } from '@/components/site/site-hero';
+import SiteLayout from '@/layouts/site-layout';
+import { useLocale, useT } from '@/lib/i18n';
+import { useLabels } from '@/lib/labels';
+import { initials, pagePath } from '@/lib/site';
+import { cn } from '@/lib/utils';
+import { Head, Link, router, useForm } from '@inertiajs/react';
+import * as Dialog from '@radix-ui/react-dialog';
+import { FormEvent, useState } from 'react';
+
+/** What the page shows of a sponsor's programme: everything is declared by the sponsor. */
+interface ProfileData {
+    name: string;
+    /** codes/sponsor_kinds.json */
+    kind: string;
+    country: string;
+    /** What players get (kit, data, plans…); never money (checked on save). */
+    offer: string;
+    /** A Contactfoot admin checked the profile (none yet: Administration page later). */
+    checked: boolean;
+}
+
+interface Sponsor extends ProfileData {
+    id: number;
+    /** The viewer already applied (for themselves or for their child). */
+    applied: boolean;
+}
+
+interface Received {
+    id: number;
+    user_id: number;
+    name: string;
+    /** A parent or guardian applied for a child under 18: only the parent is shown. */
+    for_child: boolean;
+    position: string | null;
+    country: string | null;
+    applied_at: string | null;
+}
+
+interface Options {
+    countries: { code: string; continent: string }[];
+    continents: string[];
+    kinds: string[];
+    /** codes/sponsor_packs.json */
+    packs: string[];
+    maxName: number;
+    maxOffer: number;
+}
+
+interface Props {
+    stats: { open_offers: number; countries_covered: number; new_today: number };
+    sponsors: Sponsor[];
+    viewer: {
+        id: number | null;
+        isSponsor: boolean;
+        /** An adult player with a date of birth applies for themselves. */
+        canSelf: boolean;
+        /** A parent or guardian of a linked child (consent given) applies for the child. */
+        canChild: boolean;
+        /** Why this account can't apply at all: suspended | wrong_role | minor | date_of_birth_required. */
+        applyBlock: string | null;
+    };
+    myProfile: (ProfileData & { listed: boolean; pack: string | null; pack_requested_at: string | null }) | null;
+    received: Received[];
+    options: Options;
+    openEdit: boolean;
+}
+
+function useShortDate() {
+    const { intl } = useLocale();
+    return (iso: string) => new Intl.DateTimeFormat(intl, { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(iso));
+}
+
+export default function Sponsors({ stats, sponsors, viewer, myProfile, received, options, openEdit }: Props) {
+    const t = useT();
+    const { number } = useLocale();
+    const [applying, setApplying] = useState<Sponsor | null>(null);
+    const [editing, setEditing] = useState(openEdit && viewer.isSponsor);
+    const [presetPack, setPresetPack] = useState<string | null>(null);
+    const [askOther, setAskOther] = useState(false);
+
+    // "Become a sponsor": guests create a Sponsor account, sponsors ask for the pack in their profile, others are told
+    // that packs are for Sponsor accounts.
+    const become = (pack: string) => {
+        if (viewer.id === null) openAuthDialog('create', 'sponsor');
+        else if (viewer.isSponsor) {
+            setPresetPack(pack);
+            setEditing(true);
+        } else setAskOther(true);
+    };
+
+    return (
+        <SiteLayout
+            hero={
+                <SiteHero
+                    title={t('sponsors.hero.title')}
+                    subtitle={t('sponsors.hero.subtitle')}
+                    aside={
+                        <div className="flex flex-nowrap gap-4 sm:flex-wrap sm:gap-[22px]">
+                            <HeroStat value={number(stats.open_offers)} label={t('home.stats.open_offers')} />
+                            <HeroStat value={number(stats.countries_covered)} label={t('home.stats.countries_covered')} />
+                            <HeroStat value={number(stats.new_today)} label={t('home.stats.new_today')} />
+                        </div>
+                    }
+                />
+            }
+        >
+            <Head title={t('nav.sponsors')} />
+
+            {viewer.isSponsor && (
+                <>
+                    <MyProfilePanel
+                        profile={myProfile}
+                        onEdit={() => {
+                            setPresetPack(null);
+                            setEditing(true);
+                        }}
+                    />
+                    {myProfile && <ReceivedList received={received} />}
+                </>
+            )}
+
+            <h2 className="mt-6 mb-3 text-[26px] leading-tight">{t('sponsors.players.title')}</h2>
+            {sponsors.length === 0 ? (
+                <p className={cn(panel, 'text-mute text-center')}>{t('sponsors.empty')}</p>
+            ) : (
+                <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                    {sponsors.map((s) => (
+                        <li key={s.id}>
+                            <SponsorCard sponsor={s} own={s.id === viewer.id} onApply={() => setApplying(s)} />
+                        </li>
+                    ))}
+                </ul>
+            )}
+
+            <h2 className="mt-8 mb-3 text-[26px] leading-tight">{t('sponsors.brands.title')}</h2>
+            <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {options.packs.map((code) => (
+                    <li key={code}>
+                        <article className={cn(panel, 'flex h-full flex-col')}>
+                            <h3 className="text-[21px] leading-tight break-words">{t(`sponsor_packs.${code}`)}</h3>
+                            <p className="font-display text-pitch-2 dark:text-sun my-2 flex-1 text-[28px] leading-tight font-extrabold break-words">
+                                {t(`sponsors.price.${code}`)}
+                            </p>
+                            <button type="button" onClick={() => become(code)} className={cn(btnSun, 'self-start')}>
+                                {t('sponsors.brands.become')}
+                            </button>
+                        </article>
+                    </li>
+                ))}
+            </ul>
+            <p className="text-mute mt-3 text-[13px]">{t('sponsors.brands.note')}</p>
+            <p className="text-mute mt-2 text-[13px]">{t('sponsors.note')}</p>
+
+            <ApplyDialog sponsor={applying} viewer={viewer} onClose={() => setApplying(null)} />
+            <Shell open={askOther} onClose={() => setAskOther(false)} title={t('sponsors.brands.become')}>
+                <p className="mt-4">{t('sponsors.become.other')}</p>
+                <div className="mt-5 flex justify-end">
+                    <Dialog.Close type="button" className={btnGhost}>
+                        {t('agents.contact.close')}
+                    </Dialog.Close>
+                </div>
+            </Shell>
+            {viewer.isSponsor && (
+                <EditDialog open={editing} profile={myProfile} presetPack={presetPack} options={options} onClose={() => setEditing(false)} />
+            )}
+        </SiteLayout>
+    );
+}
+
+function SponsorCard({ sponsor: s, own, onApply }: { sponsor: Sponsor; own: boolean; onApply: () => void }) {
+    const t = useT();
+    const label = useLabels();
+    const [busy, setBusy] = useState(false);
+    const report = `${pagePath('protect')}?report=${encodeURIComponent(s.name)}&type=fake_profile`;
+
+    const withdraw = () => {
+        setBusy(true);
+        router.delete(route('sponsors.withdraw', s.id), { preserveScroll: true, onFinish: () => setBusy(false) });
+    };
+
+    return (
+        <article className={cn(panel, 'flex h-full flex-col')}>
+            <div className="flex items-center gap-3">
+                <span
+                    aria-hidden
+                    className="bg-sun font-display flex size-14 shrink-0 items-center justify-center rounded-full text-[22px] font-extrabold text-[#2b2000]"
+                >
+                    {initials(s.name)}
+                </span>
+                <div className="min-w-0">
+                    <h3 className="text-[21px] leading-tight break-words" dir="auto">
+                        {s.name}
+                    </h3>
+                    <p className="text-mute text-sm break-words">
+                        {t(`sponsor_kinds.${s.kind}`)} · {label.country(s.country)}
+                    </p>
+                </div>
+            </div>
+            <div className="mt-2.5">
+                <LicenceBadge checked={s.checked} checkedKey="photographers.card.checked" declaredKey="photographers.card.not_checked" />
+            </div>
+            <p className="mt-2.5 flex-1 break-words" dir="auto">
+                {s.offer}
+            </p>
+            {own ? (
+                <p className="bg-soft mt-3 rounded-[10px] px-3 py-2 text-sm font-semibold">{t('agents.card.you')}</p>
+            ) : (
+                <>
+                    {s.applied ? (
+                        <div className="mt-3 flex flex-wrap items-center gap-3">
+                            <span className={cn(btnGhost, 'cursor-default opacity-80')}>{t('sponsors.card.applied')}</span>
+                            <button type="button" onClick={withdraw} disabled={busy} className={cn(linkBtn, 'min-h-10 disabled:opacity-60')}>
+                                {t('sponsors.card.withdraw')}
+                            </button>
+                        </div>
+                    ) : (
+                        <button type="button" onClick={onApply} className={cn(btnPitch, 'mt-3 self-start')}>
+                            {t('sponsors.card.apply')}
+                        </button>
+                    )}
+                    <Link href={report} className={cn(linkBtn, 'mt-1 inline-flex min-h-10 items-center self-start')}>
+                        {t('agents.card.report')}
+                    </Link>
+                </>
+            )}
+        </article>
+    );
+}
+
+/**
+ * "Apply": no message and no money, only "I am interested"; the sponsor may answer in Messages (safety rules there).
+ * Under-18s never apply: a consented parent applies for them and is the only one the sponsor sees and writes to.
+ */
+function ApplyDialog({ sponsor: s, viewer, onClose }: { sponsor: Sponsor | null; viewer: Props['viewer']; onClose: () => void }) {
+    const t = useT();
+    const label = useLabels();
+    const [forChild, setForChild] = useState(false);
+    const [error, setError] = useState<string | undefined>(undefined);
+    const [busy, setBusy] = useState(false);
+    const [shownFor, setShownFor] = useState<number | null>(null);
+    if (s && s.id !== shownFor) {
+        setShownFor(s.id);
+        setForChild(!viewer.canSelf);
+        setError(undefined);
+    }
+
+    const close = () => {
+        setShownFor(null);
+        onClose();
+    };
+
+    const send = (e: FormEvent) => {
+        e.preventDefault();
+        if (!s) return;
+        setBusy(true);
+        setError(undefined);
+        router.post(
+            route('sponsors.apply', s.id),
+            { for_child: forChild },
+            {
+                preserveScroll: true,
+                onSuccess: () => close(),
+                onError: (errs) => setError(errs.apply ?? Object.values(errs)[0]),
+                onFinish: () => setBusy(false),
+            },
+        );
+    };
+
+    const radio = (value: boolean, text: string) => (
+        <label className="flex min-h-11 items-center gap-3 text-[15px]">
+            <input type="radio" name="for_child" className="accent-pitch size-5" checked={forChild === value} onChange={() => setForChild(value)} />
+            {text}
+        </label>
+    );
+
+    return (
+        <Shell open={s !== null} onClose={close} title={s ? t('sponsors.apply.title', { name: s.name }) : ''}>
+            {s && (
+                <>
+                    <p className="text-mute mt-1.5 text-sm" dir="auto">
+                        {t(`sponsor_kinds.${s.kind}`)} · {label.country(s.country)}
+                    </p>
+                    {viewer.id === null ? (
+                        <>
+                            <p className="mt-4">{t('sponsors.apply.guest')}</p>
+                            <div className="mt-5 flex flex-wrap justify-end gap-2.5">
+                                <Dialog.Close type="button" className={btnGhost}>
+                                    {t('passport.edit.cancel')}
+                                </Dialog.Close>
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        close();
+                                        openAuthDialog('signin');
+                                    }}
+                                    className={btnPitch}
+                                >
+                                    {t('opportunities.card.sign_in')}
+                                </button>
+                            </div>
+                        </>
+                    ) : viewer.applyBlock ? (
+                        <>
+                            <p role="alert" className="bg-sun/30 mt-4 rounded-[10px] p-3 text-sm">
+                                {t(`sponsors.errors.${viewer.applyBlock}`)}
+                            </p>
+                            <div className="mt-5 flex justify-end">
+                                <Dialog.Close type="button" className={btnGhost}>
+                                    {t('agents.contact.close')}
+                                </Dialog.Close>
+                            </div>
+                        </>
+                    ) : (
+                        <form onSubmit={send} className="mt-4 flex flex-col gap-3" noValidate>
+                            <p className="break-words" dir="auto">
+                                {s.offer}
+                            </p>
+                            {viewer.canSelf && viewer.canChild ? (
+                                <fieldset>
+                                    {radio(false, t('sponsors.apply.for_me'))}
+                                    {radio(true, t('sponsors.apply.for_child'))}
+                                </fieldset>
+                            ) : (
+                                viewer.canChild && <p className="text-sm font-semibold">{t('sponsors.apply.as_guardian')}</p>
+                            )}
+                            <p className="text-mute text-[13px]">{forChild ? t('sponsors.apply.shared_child') : t('sponsors.apply.shared_self')}</p>
+                            <p className="text-mute text-[13px]">{t('sponsors.apply.reminder')}</p>
+                            <FieldError message={error} />
+                            <div className="mt-2 flex flex-wrap justify-end gap-2.5">
+                                <Dialog.Close type="button" className={btnGhost}>
+                                    {t('passport.edit.cancel')}
+                                </Dialog.Close>
+                                <button type="submit" disabled={busy} className={btnPitch}>
+                                    {t('sponsors.apply.send')}
+                                </button>
+                            </div>
+                        </form>
+                    )}
+                </>
+            )}
+        </Shell>
+    );
+}
+
+/** A sponsor's own profile: shown / hidden, the pack asked for, and the form to fill it in. */
+function MyProfilePanel({ profile, onEdit }: { profile: Props['myProfile']; onEdit: () => void }) {
+    const t = useT();
+    const date = useShortDate();
+    const text = !profile ? t('sponsors.mine.empty') : profile.listed ? t('sponsors.mine.listed') : t('sponsors.mine.hidden');
+    return (
+        <section className="border-line bg-mint/60 flex flex-wrap items-center justify-between gap-4 rounded-[14px] border p-[18px] dark:bg-transparent">
+            <div className="min-w-0">
+                <h2 className="text-[22px] leading-tight">{t('sponsors.mine.title')}</h2>
+                <p className="text-mute mt-1 text-sm">{text}</p>
+                {profile?.pack && profile.pack_requested_at && (
+                    <p className="text-mute mt-1 text-sm">
+                        {t('sponsors.mine.pack', { pack: t(`sponsor_packs.${profile.pack}`), date: date(profile.pack_requested_at) })}
+                    </p>
+                )}
+            </div>
+            <button type="button" onClick={onEdit} className={profile ? btnGhost : btnSun}>
+                {profile ? t('sponsors.mine.edit') : t('sponsors.mine.fill')}
+            </button>
+        </section>
+    );
+}
+
+/** Applications to the sponsor's programme; "Message" opens Messages (the B50 rules decide who can be written to). */
+function ReceivedList({ received }: { received: Received[] }) {
+    const t = useT();
+    const label = useLabels();
+    const date = useShortDate();
+    return (
+        <section className={cn(panel, 'mt-4')}>
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <h2 className="text-[22px] leading-tight">{t('sponsors.received.title')}</h2>
+                <span className="text-mute text-sm">{t('sponsors.received.count', { count: received.length })}</span>
+            </div>
+            {received.length === 0 ? (
+                <p className="text-mute mt-2 text-sm">{t('sponsors.received.empty')}</p>
+            ) : (
+                <ul className="divide-line mt-2 divide-y">
+                    {received.map((r) => (
+                        <li key={r.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-2.5">
+                            <div className="min-w-0">
+                                <p className="font-semibold break-words" dir="auto">
+                                    {r.name}
+                                </p>
+                                <p className="text-mute text-sm break-words">
+                                    {[
+                                        r.for_child ? t('sponsors.received.child') : null,
+                                        r.position ? label.position(r.position) : null,
+                                        r.country ? label.country(r.country) : null,
+                                        r.applied_at ? t('sponsors.received.on', { date: date(r.applied_at) }) : null,
+                                    ]
+                                        .filter(Boolean)
+                                        .join(' · ')}
+                                </p>
+                            </div>
+                            <MessageButton url={route('messages.contact', r.user_id)} label={t('sponsors.received.message')} />
+                        </li>
+                    ))}
+                </ul>
+            )}
+            <p className="text-mute mt-2 text-[13px]">{t('sponsors.received.note')}</p>
+        </section>
+    );
+}
+
+type EditData = { name: string; kind: string; country: string; offer: string; listed: boolean; pack: string };
+
+/** The sponsor fills in their programme and may ask for a pack (a request only: no payment step). */
+function EditDialog({
+    open,
+    profile,
+    presetPack,
+    options,
+    onClose,
+}: {
+    open: boolean;
+    profile: Props['myProfile'];
+    presetPack: string | null;
+    options: Options;
+    onClose: () => void;
+}) {
+    const t = useT();
+    const initial = (p: Props['myProfile'] = profile): EditData => ({
+        name: p?.name ?? '',
+        kind: p?.kind ?? '',
+        country: p?.country ?? '',
+        offer: p?.offer ?? '',
+        listed: p?.listed ?? true,
+        pack: p?.pack ?? '',
+    });
+    const form = useForm<EditData>(initial());
+    const errors = form.errors as Record<string, string | undefined>;
+    // "Become a sponsor" on a pack card opens the form with that pack chosen.
+    const [presetFor, setPresetFor] = useState<string | null>(null);
+    if (open && presetPack && presetPack !== presetFor) {
+        setPresetFor(presetPack);
+        form.setData('pack', presetPack);
+    }
+
+    const close = () => {
+        form.clearErrors();
+        form.setData(initial());
+        setPresetFor(null);
+        onClose();
+    };
+
+    const submit = (e: FormEvent) => {
+        e.preventDefault();
+        form.transform((d) => ({ ...d, pack: d.pack === '' ? null : d.pack }));
+        form.put(route('sponsors.profile'), {
+            preserveScroll: true,
+            // Next time, show what was saved (the server trims the texts).
+            onSuccess: (page) => {
+                form.setData(initial((page.props as unknown as Props).myProfile));
+                setPresetFor(null);
+                onClose();
+            },
+        });
+    };
+
+    return (
+        <Shell open={open} onClose={close} title={t('sponsors.mine.title')}>
+            <p className="text-mute mt-1.5 text-sm">{t('sponsors.edit.intro')}</p>
+            <form onSubmit={submit} className="mt-4 flex flex-col gap-3" noValidate>
+                <label className={fieldLabel}>
+                    {t('sponsors.edit.name')}
+                    <input
+                        className={inputClass}
+                        value={form.data.name}
+                        onChange={(e) => form.setData('name', e.target.value)}
+                        maxLength={options.maxName}
+                        required
+                        dir="auto"
+                        aria-invalid={!!errors.name}
+                    />
+                    <FieldError message={errors.name} />
+                </label>
+                <label className={fieldLabel}>
+                    {t('sponsors.edit.kind')}
+                    <select
+                        className={inputClass}
+                        value={form.data.kind}
+                        onChange={(e) => form.setData('kind', e.target.value)}
+                        required
+                        aria-invalid={!!errors.kind}
+                    >
+                        <option value="">{t('agents.edit.choose')}</option>
+                        {options.kinds.map((k) => (
+                            <option key={k} value={k}>
+                                {t(`sponsor_kinds.${k}`)}
+                            </option>
+                        ))}
+                    </select>
+                    <FieldError message={errors.kind} />
+                </label>
+                <label className={fieldLabel}>
+                    {t('sponsors.edit.country')}
+                    <select
+                        className={inputClass}
+                        value={form.data.country}
+                        onChange={(e) => form.setData('country', e.target.value)}
+                        required
+                        aria-invalid={!!errors.country}
+                    >
+                        <option value="">{t('agents.edit.choose')}</option>
+                        <CountryOptions options={options} />
+                    </select>
+                    <FieldError message={errors.country} />
+                </label>
+                <label className={fieldLabel}>
+                    {t('sponsors.edit.offer')}
+                    <textarea
+                        className={cn(inputClass, 'min-h-24')}
+                        value={form.data.offer}
+                        onChange={(e) => form.setData('offer', e.target.value)}
+                        maxLength={options.maxOffer}
+                        rows={3}
+                        required
+                        dir="auto"
+                        aria-invalid={!!errors.offer}
+                    />
+                    <FieldError message={errors.offer} />
+                </label>
+                <label className="flex min-h-11 items-center gap-3 text-[15px]">
+                    <input
+                        type="checkbox"
+                        className="accent-pitch size-5"
+                        checked={form.data.listed}
+                        onChange={(e) => form.setData('listed', e.target.checked)}
+                    />
+                    {t('sponsors.edit.listed')}
+                </label>
+                <FieldError message={errors.listed} />
+                <label className={fieldLabel}>
+                    {t('sponsors.edit.pack')}
+                    <select
+                        className={inputClass}
+                        value={form.data.pack}
+                        onChange={(e) => form.setData('pack', e.target.value)}
+                        aria-invalid={!!errors.pack}
+                    >
+                        <option value="">{t('sponsors.edit.pack_none')}</option>
+                        {options.packs.map((p) => (
+                            <option key={p} value={p}>
+                                {`${t(`sponsor_packs.${p}`)} · ${t(`sponsors.price.${p}`)}`}
+                            </option>
+                        ))}
+                    </select>
+                    <FieldError message={errors.pack} />
+                </label>
+                <p className="text-mute text-[13px]">{t('sponsors.edit.pack_note')}</p>
+                <p className="text-mute text-[13px]">{t('sponsors.edit.private')}</p>
+                <div className="mt-2 flex flex-wrap justify-end gap-2.5">
+                    <Dialog.Close type="button" className={btnGhost}>
+                        {t('passport.edit.cancel')}
+                    </Dialog.Close>
+                    <button type="submit" disabled={form.processing} className={btnSun}>
+                        {t('passport.edit.save')}
+                    </button>
+                </div>
+            </form>
+        </Shell>
+    );
+}

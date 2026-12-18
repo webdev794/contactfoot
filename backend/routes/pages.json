@@ -89,7 +89,7 @@
     {
         "id": "sponsors",
         "path": "/sponsors",
-        "built": false
+        "built": true
     },
     {
         "id": "news",

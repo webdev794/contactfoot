@@ -33,6 +33,8 @@ import roles from './codes/roles.json';
 import scholarshipFunding from './codes/scholarship_funding.json';
 import scholarshipLevels from './codes/scholarship_levels.json';
 import scholarshipStatuses from './codes/scholarship_statuses.json';
+import sponsorKinds from './codes/sponsor_kinds.json';
+import sponsorPacks from './codes/sponsor_packs.json';
 import strongFoot from './codes/strong_foot.json';
 import trainingLessons from './codes/training_lessons.json';
 import trialSubmissionStatuses from './codes/trial_submission_statuses.json';
@@ -153,6 +155,14 @@ export const PLAYER_SEXES = playerSexes as readonly PlayerSex[];
 /** Network › Photographers: services a photographer offers (and a booking request asks for). */
 export type PhotoService = 'full_match' | 'highlights' | 'photo_shoot' | 'drone';
 export const PHOTO_SERVICES = photoServices as readonly PhotoService[];
+
+/** Network › Sponsors: what kind of sponsor a programme comes from. */
+export type SponsorKind = 'kit_supplier' | 'mobile_operator' | 'diaspora_fund' | 'brand' | 'foundation' | 'other';
+export const SPONSOR_KINDS = sponsorKinds as readonly SponsorKind[];
+
+/** Network › Sponsors "For brands and the diaspora": packs a sponsor account can ask for (a request only, no payment yet). */
+export type SponsorPack = 'trial_day' | 'gifted_plans' | 'visibility';
+export const SPONSOR_PACKS = sponsorPacks as readonly SponsorPack[];
 
 /** Network › Community: category of a post (tabs of the feed). */
 export type CommunityCategory = 'question' | 'tip' | 'result' | 'announcement';

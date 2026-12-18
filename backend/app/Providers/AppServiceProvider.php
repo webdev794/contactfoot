@@ -86,6 +86,10 @@ class AppServiceProvider extends ServiceProvider
             'community-posts' => [5, 30],
             'community-likes' => [60, 600],
             'community-reports' => [10, 30],
+            // Network › Sponsors: a sponsor saving their profile (or asking for a pack), and players applying to or
+            // withdrawing from a programme (each application rings the sponsor's bell).
+            'sponsors' => [30, 300],
+            'sponsor-applications' => [10, 60],
         ];
 
         foreach ($limits as $name => [$perMinute, $perHour]) {

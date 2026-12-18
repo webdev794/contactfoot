@@ -18,6 +18,7 @@ use App\Http\Controllers\PassportController;
 use App\Http\Controllers\PhotographersController;
 use App\Http\Controllers\ProtectController;
 use App\Http\Controllers\ScholarshipsController;
+use App\Http\Controllers\SponsorsController;
 use App\Http\Controllers\TrainingController;
 use App\Http\Controllers\VideoStudioController;
 use App\Http\Controllers\VirtualTrialsController;
@@ -148,6 +149,14 @@ Route::delete('community/{post}', [CommunityController::class, 'destroy'])->midd
 Route::post('community/{post}/like', [CommunityController::class, 'like'])->middleware(['auth', 'throttle:community-likes'])->name('community.like');
 Route::delete('community/{post}/like', [CommunityController::class, 'unlike'])->middleware(['auth', 'throttle:community-likes'])->name('community.unlike');
 Route::post('community/{post}/report', [CommunityController::class, 'report'])->middleware(['auth', 'throttle:community-reports'])->name('community.report');
+
+// Network › Sponsors: public page of listed sponsor programmes (declared, not checked) and sponsor packs. Sponsor
+// accounts edit their programme (and ask for a pack: no payment yet); adult players apply, under-18s only through a
+// consented parent who applies for them (SponsorApplication). Sponsors answer in Messages (messages.contact, B50 rules).
+Route::get('sponsors', [SponsorsController::class, 'show'])->name('sponsors');
+Route::put('sponsors/profile', [SponsorsController::class, 'update'])->middleware(['auth', 'throttle:sponsors'])->name('sponsors.profile');
+Route::post('sponsors/{user}/apply', [SponsorsController::class, 'apply'])->middleware(['auth', 'throttle:sponsor-applications'])->name('sponsors.apply');
+Route::delete('sponsors/{user}/apply', [SponsorsController::class, 'withdraw'])->middleware(['auth', 'throttle:sponsor-applications'])->name('sponsors.withdraw');
 
 // Network › For clubs: talent search, shortlist, scouting notes, academy tracker and trial invitations, for members of a
 // verified club/academy only (Club::recruitingFor; everyone else sees an explanation and gets 403). Invitations go

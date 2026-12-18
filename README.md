@@ -56,7 +56,7 @@ Click **Sign in** (top right), then enter the email and `password`.
 | agent@example.com | Agent | Agent account |
 | scout@example.com | Scout | Scout account (site opens in German) |
 | photographer@example.com | Photographer | Studio Lagune Sport on Network › Photographers: edit the profile, Photographer Pro request (no payment); receives Yaya's booking request in Messages (site opens in English). Other demo photographers: moussa.films@, douala.pix@, kofi.lens@, lagos.pitch@, atlas.vision@ |
-| sponsor@example.com | Sponsor | Sponsor account |
+| sponsor@example.com | Sponsor | Sahel Telecom on Network › Sponsors: edit the programme, ask for a pack (no payment), sees 2 applications (Yaya, and Akosua Mensah for her child) with a Message button. Other demo sponsors: atlas.sportswear@, club100.diaspora@ |
 | admin@example.com | Admin | Sees the **Administration** menu |
 | minor@example.com | Player, 16 | Under 18 without guardian: can't apply |
 | ward@example.com | Player, 15 | Under 18 with a guardian: can send the Académie Horizon virtual trial (demo offers start at 16) |

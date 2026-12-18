@@ -1,0 +1,655 @@
+{
+    "// note": "Network › Sponsors (network_sponsors.png): sponsor programmes for players (Apply: no message, no money; under-18s only through a consented parent), sponsor packs for brands (indicative prices from the design; a request only, no payment), the sponsor's own profile and the applications it received. Profiles are declared, never \"verified\". Manual texts: review by native speakers.",
+    "sponsors.hero.title": { "head": "sponsors", "part": "title" },
+    "sponsors.hero.subtitle": { "head": "sponsors", "part": "subtitle" },
+    "sponsors.players.title": "For players",
+    "sponsors.brands.title": "For brands and the diaspora",
+    "sponsors.brands.become": "Become a sponsor",
+    "sponsors.card.apply": "Apply",
+    "sponsors.card.applied": "Application sent",
+    "sponsors.received.message": "Message",
+    "sponsors.edit.country": "Country",
+    "sponsor_kinds.kit_supplier": "Kit supplier",
+    "sponsor_kinds.mobile_operator": "Mobile operator",
+    "sponsor_kinds.diaspora_fund": "Diaspora fund",
+    "sponsor_kinds.brand": {
+        "manual": {
+            "fr": "Marque ou entreprise",
+            "en": "Brand or company",
+            "es": "Marca o empresa",
+            "pt": "Marca ou empresa",
+            "de": "Marke oder Unternehmen",
+            "ru": "Бренд или компания",
+            "zh": "品牌或企业",
+            "ar": "علامة تجارية أو شركة"
+        }
+    },
+    "sponsor_kinds.foundation": {
+        "manual": {
+            "fr": "Fondation ou association",
+            "en": "Foundation or association",
+            "es": "Fundación o asociación",
+            "pt": "Fundação ou associação",
+            "de": "Stiftung oder Verein",
+            "ru": "Фонд или ассоциация",
+            "zh": "基金会或协会",
+            "ar": "مؤسسة أو جمعية"
+        }
+    },
+    "sponsor_kinds.other": {
+        "manual": { "fr": "Autre", "en": "Other", "es": "Otro", "pt": "Outro", "de": "Sonstiges", "ru": "Другое", "zh": "其他", "ar": "أخرى" }
+    },
+    "sponsor_packs.trial_day": { "en": "Trial-day sponsor", "fr": "Sponsor d'une détection" },
+    "sponsor_packs.gifted_plans": { "en": "10 gifted Player Pro plans", "fr": "10 abonnements Joueur Pro offerts" },
+    "sponsor_packs.visibility": { "en": "In-app visibility", "fr": "Visibilité dans l'application" },
+    "sponsors.price.trial_day": { "// note": "Indicative price from the design (temporary).", "en": "from 500,000 F", "fr": "à partir de 500 000 F" },
+    "sponsors.price.gifted_plans": { "// note": "Indicative price from the design (temporary).", "en": "490,000 F a year", "fr": "490 000 F par an" },
+    "sponsors.price.visibility": { "en": "on request", "fr": "sur devis" },
+    "sponsors.card.withdraw": {
+        "manual": {
+            "fr": "Retirer ma candidature",
+            "en": "Withdraw my application",
+            "es": "Retirar mi solicitud",
+            "pt": "Retirar a minha candidatura",
+            "de": "Bewerbung zurückziehen",
+            "ru": "Отозвать заявку",
+            "zh": "撤回我的申请",
+            "ar": "سحب طلبي"
+        }
+    },
+    "sponsors.empty": {
+        "manual": {
+            "fr": "Aucun programme de sponsor pour l'instant.",
+            "en": "No sponsor programme yet.",
+            "es": "Todavía no hay ningún programa de patrocinio.",
+            "pt": "Ainda não há nenhum programa de patrocínio.",
+            "de": "Noch kein Sponsorenprogramm.",
+            "ru": "Пока нет ни одной спонсорской программы.",
+            "zh": "暂无赞助计划。",
+            "ar": "لا يوجد أي برنامج رعاية بعد."
+        }
+    },
+    "sponsors.note": {
+        "// note": "Replaces the prototype's \"Every sponsor is checked\" (sponsors are not checked yet: temporary wording).",
+        "manual": {
+            "fr": "Les profils des sponsors sont déclarés par les sponsors et ne sont pas encore vérifiés par Contactfoot. Un sponsor ne demande jamais d'argent aux joueurs et aucun argent ne passe par Contactfoot : signalez toute demande.",
+            "en": "Sponsor profiles are declared by the sponsors and not checked by Contactfoot yet. A sponsor never asks players for money and no money goes through Contactfoot: report any request.",
+            "es": "Los perfiles de los patrocinadores los declaran ellos mismos y Contactfoot aún no los ha comprobado. Un patrocinador nunca pide dinero a los jugadores y ningún dinero pasa por Contactfoot: denuncia cualquier petición.",
+            "pt": "Os perfis dos patrocinadores são declarados por eles e ainda não foram verificados pela Contactfoot. Um patrocinador nunca pede dinheiro aos jogadores e nenhum dinheiro passa pela Contactfoot: denuncie qualquer pedido.",
+            "de": "Sponsorenprofile werden von den Sponsoren selbst angegeben und sind noch nicht von Contactfoot geprüft. Ein Sponsor verlangt nie Geld von Spielern, und über Contactfoot fließt kein Geld: Melden Sie jede solche Forderung.",
+            "ru": "Профили спонсоров заполняют сами спонсоры, Contactfoot их пока не проверял. Спонсор никогда не просит денег у игроков, и никакие деньги не проходят через Contactfoot: сообщайте о любой такой просьбе.",
+            "zh": "赞助商资料由赞助商自行填写，Contactfoot 尚未核实。赞助商绝不会向球员要钱，也没有任何钱款经过 Contactfoot：如有此类要求请举报。",
+            "ar": "ملفات الرعاة يصرّح بها الرعاة أنفسهم ولم تتحقق منها Contactfoot بعد. الراعي لا يطلب المال من اللاعبين أبدًا ولا يمرّ أي مال عبر Contactfoot: أبلغ عن أي طلب."
+        }
+    },
+    "sponsors.brands.note": {
+        "// note": "Temporary wording until Plans and payments exist.",
+        "manual": {
+            "fr": "Prix indicatifs. Aucun paiement sur Contactfoot pour l'instant : un compte Sponsor peut demander une offre et nous le contacterons à l'ouverture des offres.",
+            "en": "Indicative prices. No payment on Contactfoot for now: a Sponsor account can ask for a pack and we will contact it when packs open.",
+            "es": "Precios orientativos. De momento no hay pagos en Contactfoot: una cuenta de Patrocinador puede solicitar un paquete y la contactaremos cuando se abran los paquetes.",
+            "pt": "Preços indicativos. Por agora não há pagamentos na Contactfoot: uma conta de Patrocinador pode pedir um pacote e contactá-la-emos quando os pacotes abrirem.",
+            "de": "Richtpreise. Vorerst keine Zahlung über Contactfoot: Ein Sponsorenkonto kann ein Paket anfragen, und wir melden uns, sobald die Pakete verfügbar sind.",
+            "ru": "Ориентировочные цены. Пока никаких платежей на Contactfoot: аккаунт спонсора может запросить пакет, и мы свяжемся с ним, когда пакеты откроются.",
+            "zh": "参考价格。Contactfoot 目前不收取任何款项：赞助商账户可以申请套餐，套餐开放时我们会联系您。",
+            "ar": "أسعار تقريبية. لا دفع على Contactfoot حاليًا: يمكن لحساب الراعي طلب باقة وسنتواصل معه عند فتح الباقات."
+        }
+    },
+    "sponsors.apply.title": {
+        "manual": {
+            "fr": "Candidater : {name}",
+            "en": "Apply: {name}",
+            "es": "Solicitar: {name}",
+            "pt": "Candidatar-se: {name}",
+            "de": "Bewerben: {name}",
+            "ru": "Подать заявку: {name}",
+            "zh": "申请：{name}",
+            "ar": "التقديم: {name}"
+        }
+    },
+    "sponsors.apply.guest": {
+        "manual": {
+            "fr": "Connectez-vous pour candidater.",
+            "en": "Sign in to apply.",
+            "es": "Inicia sesión para solicitar.",
+            "pt": "Inicie sessão para se candidatar.",
+            "de": "Melden Sie sich an, um sich zu bewerben.",
+            "ru": "Войдите, чтобы подать заявку.",
+            "zh": "登录后即可申请。",
+            "ar": "سجّل الدخول للتقديم."
+        }
+    },
+    "sponsors.apply.for_me": {
+        "manual": { "fr": "Pour moi", "en": "For me", "es": "Para mí", "pt": "Para mim", "de": "Für mich", "ru": "Для себя", "zh": "为我自己", "ar": "لنفسي" }
+    },
+    "sponsors.apply.for_child": {
+        "manual": {
+            "fr": "Pour mon enfant (moins de 18 ans)",
+            "en": "For my child (under 18)",
+            "es": "Para mi hijo o hija (menor de 18 años)",
+            "pt": "Para o meu filho ou filha (menos de 18 anos)",
+            "de": "Für mein Kind (unter 18)",
+            "ru": "Для моего ребёнка (младше 18 лет)",
+            "zh": "为我的孩子（未满 18 岁）",
+            "ar": "لطفلي (دون 18 عامًا)"
+        }
+    },
+    "sponsors.apply.as_guardian": {
+        "manual": {
+            "fr": "Vous candidatez en tant que parent ou tuteur d'un enfant de moins de 18 ans.",
+            "en": "You apply as the parent or guardian of a child under 18.",
+            "es": "Solicitas como padre, madre o tutor de un menor de 18 años.",
+            "pt": "Candidata-se como pai, mãe ou tutor de uma criança com menos de 18 anos.",
+            "de": "Sie bewerben sich als Elternteil oder Vormund eines Kindes unter 18.",
+            "ru": "Вы подаёте заявку как родитель или опекун ребёнка младше 18 лет.",
+            "zh": "您以未满 18 岁孩子的父母或监护人身份申请。",
+            "ar": "أنت تتقدم بصفتك والدًا أو وصيًا على طفل دون 18 عامًا."
+        }
+    },
+    "sponsors.apply.shared_self": {
+        "manual": {
+            "fr": "Le sponsor voit votre nom, votre poste et votre pays, et peut vous écrire dans Messages.",
+            "en": "The sponsor sees your name, position and country, and can write to you in Messages.",
+            "es": "El patrocinador ve tu nombre, tu posición y tu país, y puede escribirte en Mensajes.",
+            "pt": "O patrocinador vê o seu nome, posição e país, e pode escrever-lhe nas Mensagens.",
+            "de": "Der Sponsor sieht Ihren Namen, Ihre Position und Ihr Land und kann Ihnen über Nachrichten schreiben.",
+            "ru": "Спонсор видит ваше имя, позицию и страну и может написать вам в «Сообщениях».",
+            "zh": "赞助商可以看到您的姓名、位置和国家，并可以通过消息联系您。",
+            "ar": "يرى الراعي اسمك ومركزك وبلدك، ويمكنه مراسلتك عبر الرسائل."
+        }
+    },
+    "sponsors.apply.shared_child": {
+        "manual": {
+            "fr": "Le sponsor voit seulement votre nom, jamais celui de votre enfant, et peut vous écrire dans Messages, jamais à votre enfant.",
+            "en": "The sponsor sees only your name, never your child's, and can write to you, never to your child, in Messages.",
+            "es": "El patrocinador solo ve tu nombre, nunca el de tu hijo o hija, y puede escribirte a ti en Mensajes, nunca a tu hijo o hija.",
+            "pt": "O patrocinador vê apenas o seu nome, nunca o do seu filho ou filha, e pode escrever-lhe a si nas Mensagens, nunca à criança.",
+            "de": "Der Sponsor sieht nur Ihren Namen, nie den Ihres Kindes, und kann Ihnen über Nachrichten schreiben, nie Ihrem Kind.",
+            "ru": "Спонсор видит только ваше имя, но не имя ребёнка, и может написать в «Сообщениях» только вам, но никогда ребёнку.",
+            "zh": "赞助商只能看到您的姓名，看不到孩子的姓名，并且只能通过消息联系您，绝不会联系您的孩子。",
+            "ar": "يرى الراعي اسمك فقط، وليس اسم طفلك أبدًا، ويمكنه مراسلتك أنت عبر الرسائل، وليس طفلك أبدًا."
+        }
+    },
+    "sponsors.apply.reminder": {
+        "manual": {
+            "fr": "Un sponsor ne demande jamais d'argent : ni frais, ni dépôt, ni paiement. Signalez toute demande.",
+            "en": "A sponsor never asks for money: no fee, no deposit, no payment. Report any request.",
+            "es": "Un patrocinador nunca pide dinero: ni tasas, ni depósitos, ni pagos. Denuncia cualquier petición.",
+            "pt": "Um patrocinador nunca pede dinheiro: nem taxas, nem depósitos, nem pagamentos. Denuncie qualquer pedido.",
+            "de": "Ein Sponsor verlangt nie Geld: keine Gebühr, keine Anzahlung, keine Zahlung. Melden Sie jede solche Forderung.",
+            "ru": "Спонсор никогда не просит денег: ни взносов, ни залога, ни оплаты. Сообщайте о любой такой просьбе.",
+            "zh": "赞助商绝不会要钱：没有费用、没有押金、没有付款。如有此类要求请举报。",
+            "ar": "الراعي لا يطلب المال أبدًا: لا رسوم ولا عربون ولا دفع. أبلغ عن أي طلب."
+        }
+    },
+    "sponsors.apply.send": {
+        "manual": {
+            "fr": "Envoyer ma candidature",
+            "en": "Send my application",
+            "es": "Enviar mi solicitud",
+            "pt": "Enviar a minha candidatura",
+            "de": "Bewerbung senden",
+            "ru": "Отправить заявку",
+            "zh": "发送我的申请",
+            "ar": "إرسال طلبي"
+        }
+    },
+    "sponsors.become.other": {
+        "manual": {
+            "fr": "Les offres de sponsoring sont réservées aux comptes Sponsor. Pour devenir sponsor, créez un compte Sponsor avec une autre adresse e-mail.",
+            "en": "Sponsor packs are for Sponsor accounts. To become a sponsor, create a Sponsor account with another email address.",
+            "es": "Los paquetes de patrocinio son para cuentas de Patrocinador. Para ser patrocinador, crea una cuenta de Patrocinador con otro correo electrónico.",
+            "pt": "Os pacotes de patrocínio são para contas de Patrocinador. Para ser patrocinador, crie uma conta de Patrocinador com outro endereço de e-mail.",
+            "de": "Sponsorenpakete sind für Sponsorenkonten. Um Sponsor zu werden, erstellen Sie ein Sponsorenkonto mit einer anderen E-Mail-Adresse.",
+            "ru": "Спонсорские пакеты доступны только аккаунтам спонсоров. Чтобы стать спонсором, создайте аккаунт спонсора с другим адресом эл. почты.",
+            "zh": "赞助套餐仅适用于赞助商账户。要成为赞助商，请用另一个电子邮箱创建赞助商账户。",
+            "ar": "باقات الرعاية مخصصة لحسابات الرعاة. لتصبح راعيًا، أنشئ حساب راعٍ بعنوان بريد إلكتروني آخر."
+        }
+    },
+    "sponsors.mine.title": {
+        "manual": {
+            "fr": "Mon profil de sponsor",
+            "en": "My sponsor profile",
+            "es": "Mi perfil de patrocinador",
+            "pt": "O meu perfil de patrocinador",
+            "de": "Mein Sponsorenprofil",
+            "ru": "Мой профиль спонсора",
+            "zh": "我的赞助商资料",
+            "ar": "ملفي كراعٍ"
+        }
+    },
+    "sponsors.mine.empty": {
+        "manual": {
+            "fr": "Vous n'avez pas encore de profil : remplissez-le pour que les joueurs puissent candidater à votre programme. C'est gratuit.",
+            "en": "You have no profile yet: fill it in so players can apply to your programme. It's free.",
+            "es": "Todavía no tienes perfil: rellénalo para que los jugadores puedan solicitar tu programa. Es gratis.",
+            "pt": "Ainda não tem perfil: preencha-o para que os jogadores se possam candidatar ao seu programa. É gratuito.",
+            "de": "Sie haben noch kein Profil: Füllen Sie es aus, damit sich Spieler für Ihr Programm bewerben können. Es ist kostenlos.",
+            "ru": "У вас ещё нет профиля: заполните его, чтобы игроки могли подавать заявки на вашу программу. Это бесплатно.",
+            "zh": "您还没有资料：填写后球员即可申请您的计划。免费。",
+            "ar": "ليس لديك ملف بعد: املأه ليتمكن اللاعبون من التقديم إلى برنامجك. إنه مجاني."
+        }
+    },
+    "sponsors.mine.listed": {
+        "manual": {
+            "fr": "Votre profil est visible par les joueurs.",
+            "en": "Your profile is shown to players.",
+            "es": "Tu perfil se muestra a los jugadores.",
+            "pt": "O seu perfil é mostrado aos jogadores.",
+            "de": "Ihr Profil wird Spielern angezeigt.",
+            "ru": "Ваш профиль виден игрокам.",
+            "zh": "您的资料对球员可见。",
+            "ar": "ملفك ظاهر للاعبين."
+        }
+    },
+    "sponsors.mine.hidden": {
+        "manual": {
+            "fr": "Votre profil est masqué : vous seul le voyez.",
+            "en": "Your profile is hidden: only you see it.",
+            "es": "Tu perfil está oculto: solo tú lo ves.",
+            "pt": "O seu perfil está oculto: só você o vê.",
+            "de": "Ihr Profil ist ausgeblendet: Nur Sie sehen es.",
+            "ru": "Ваш профиль скрыт: его видите только вы.",
+            "zh": "您的资料已隐藏：只有您能看到。",
+            "ar": "ملفك مخفي: أنت وحدك تراه."
+        }
+    },
+    "sponsors.mine.pack": {
+        "// note": "Temporary wording until Plans and payments exist.",
+        "manual": {
+            "fr": "Offre demandée : {pack}, le {date}. Nous vous contacterons à l'ouverture des offres (aucun paiement pour l'instant).",
+            "en": "Pack requested: {pack}, on {date}. We will contact you when packs open (no payment for now).",
+            "es": "Paquete solicitado: {pack}, el {date}. Te contactaremos cuando se abran los paquetes (sin pagos por ahora).",
+            "pt": "Pacote pedido: {pack}, em {date}. Contactá-lo-emos quando os pacotes abrirem (sem pagamentos por agora).",
+            "de": "Angefragtes Paket: {pack}, am {date}. Wir melden uns, sobald die Pakete verfügbar sind (vorerst keine Zahlung).",
+            "ru": "Запрошенный пакет: {pack}, {date}. Мы свяжемся с вами, когда пакеты откроются (пока без оплаты).",
+            "zh": "已申请套餐：{pack}，申请日期 {date}。套餐开放时我们会联系您（目前无需付款）。",
+            "ar": "الباقة المطلوبة: {pack}، بتاريخ {date}. سنتواصل معك عند فتح الباقات (لا دفع حاليًا)."
+        }
+    },
+    "sponsors.mine.edit": {
+        "manual": {
+            "fr": "Modifier mon profil",
+            "en": "Edit my profile",
+            "es": "Editar mi perfil",
+            "pt": "Editar o meu perfil",
+            "de": "Profil bearbeiten",
+            "ru": "Изменить профиль",
+            "zh": "编辑我的资料",
+            "ar": "تعديل ملفي"
+        }
+    },
+    "sponsors.mine.fill": {
+        "manual": {
+            "fr": "Remplir mon profil",
+            "en": "Fill in my profile",
+            "es": "Rellenar mi perfil",
+            "pt": "Preencher o meu perfil",
+            "de": "Profil ausfüllen",
+            "ru": "Заполнить профиль",
+            "zh": "填写我的资料",
+            "ar": "ملء ملفي"
+        }
+    },
+    "sponsors.received.title": {
+        "manual": {
+            "fr": "Candidatures reçues",
+            "en": "Applications received",
+            "es": "Solicitudes recibidas",
+            "pt": "Candidaturas recebidas",
+            "de": "Erhaltene Bewerbungen",
+            "ru": "Полученные заявки",
+            "zh": "收到的申请",
+            "ar": "الطلبات المستلمة"
+        }
+    },
+    "sponsors.received.count": {
+        "plural": {
+            "fr": { "one": "{count} candidature", "other": "{count} candidatures" },
+            "en": { "one": "{count} application", "other": "{count} applications" },
+            "es": { "one": "{count} solicitud", "other": "{count} solicitudes" },
+            "pt": { "one": "{count} candidatura", "other": "{count} candidaturas" },
+            "de": { "one": "{count} Bewerbung", "other": "{count} Bewerbungen" },
+            "ru": { "one": "{count} заявка", "few": "{count} заявки", "many": "{count} заявок", "other": "{count} заявки" },
+            "zh": { "other": "{count} 份申请" },
+            "ar": { "zero": "لا طلبات", "one": "طلب واحد", "two": "طلبان", "few": "{count} طلبات", "many": "{count} طلبًا", "other": "{count} طلب" }
+        }
+    },
+    "sponsors.received.empty": {
+        "manual": {
+            "fr": "Aucune candidature pour l'instant.",
+            "en": "No application yet.",
+            "es": "Todavía no hay solicitudes.",
+            "pt": "Ainda não há candidaturas.",
+            "de": "Noch keine Bewerbung.",
+            "ru": "Заявок пока нет.",
+            "zh": "暂无申请。",
+            "ar": "لا توجد طلبات بعد."
+        }
+    },
+    "sponsors.received.child": {
+        "manual": {
+            "fr": "Parent ou tuteur, pour un enfant de moins de 18 ans",
+            "en": "Parent or guardian, for a child under 18",
+            "es": "Padre, madre o tutor, para un menor de 18 años",
+            "pt": "Pai, mãe ou tutor, para uma criança com menos de 18 anos",
+            "de": "Elternteil oder Vormund, für ein Kind unter 18",
+            "ru": "Родитель или опекун, для ребёнка младше 18 лет",
+            "zh": "父母或监护人，为未满 18 岁的孩子申请",
+            "ar": "والد أو وصي، لطفل دون 18 عامًا"
+        }
+    },
+    "sponsors.received.on": {
+        "manual": {
+            "fr": "Candidature du {date}",
+            "en": "Applied on {date}",
+            "es": "Solicitud del {date}",
+            "pt": "Candidatura de {date}",
+            "de": "Beworben am {date}",
+            "ru": "Заявка от {date}",
+            "zh": "申请日期：{date}",
+            "ar": "تاريخ الطلب: {date}"
+        }
+    },
+    "sponsors.received.note": {
+        "manual": {
+            "fr": "Les moins de 18 ans candidatent uniquement par un parent ou tuteur : vous voyez le parent et lui écrivez, jamais à l'enfant. Ne demandez jamais d'argent.",
+            "en": "Children under 18 apply only through a parent or guardian: you see and write to the parent, never the child. Never ask for money.",
+            "es": "Los menores de 18 años solo solicitan a través de un padre, madre o tutor: ves y escribes al adulto, nunca al menor. Nunca pidas dinero.",
+            "pt": "Os menores de 18 anos só se candidatam através de um pai, mãe ou tutor: vê e escreve ao adulto, nunca à criança. Nunca peça dinheiro.",
+            "de": "Kinder unter 18 bewerben sich nur über einen Elternteil oder Vormund: Sie sehen den Elternteil und schreiben ihm, nie dem Kind. Verlangen Sie nie Geld.",
+            "ru": "Дети младше 18 лет подают заявки только через родителя или опекуна: вы видите родителя и пишете ему, никогда ребёнку. Никогда не просите денег.",
+            "zh": "未满 18 岁的孩子只能通过父母或监护人申请：您只能看到并联系家长，绝不能联系孩子。绝不要索要钱款。",
+            "ar": "الأطفال دون 18 عامًا يتقدمون فقط عبر والد أو وصي: ترى الوالد وتراسله، وليس الطفل أبدًا. لا تطلب المال أبدًا."
+        }
+    },
+    "sponsors.edit.intro": {
+        "manual": {
+            "fr": "Décrivez ce que reçoivent les joueurs : équipement, internet mobile, abonnements… Jamais d'argent, de frais ni de paiement.",
+            "en": "Describe what players get: kit, mobile data, plans… Never money, fees or payments.",
+            "es": "Describe lo que reciben los jugadores: equipación, datos móviles, planes… Nunca dinero, tasas ni pagos.",
+            "pt": "Descreva o que os jogadores recebem: equipamento, dados móveis, planos… Nunca dinheiro, taxas nem pagamentos.",
+            "de": "Beschreiben Sie, was Spieler erhalten: Ausrüstung, mobile Daten, Tarife… Niemals Geld, Gebühren oder Zahlungen.",
+            "ru": "Опишите, что получают игроки: экипировку, мобильный интернет, тарифы… Никогда не деньги, взносы или платежи.",
+            "zh": "说明球员能获得什么：装备、移动流量、会员套餐……绝不涉及钱款、费用或付款。",
+            "ar": "صف ما يحصل عليه اللاعبون: معدات، بيانات جوال، اشتراكات… لا مال ولا رسوم ولا دفع أبدًا."
+        }
+    },
+    "sponsors.edit.name": {
+        "manual": {
+            "fr": "Marque ou organisation",
+            "en": "Brand or organisation",
+            "es": "Marca u organización",
+            "pt": "Marca ou organização",
+            "de": "Marke oder Organisation",
+            "ru": "Бренд или организация",
+            "zh": "品牌或机构",
+            "ar": "العلامة التجارية أو المنظمة"
+        }
+    },
+    "sponsors.edit.kind": {
+        "manual": {
+            "fr": "Type de sponsor",
+            "en": "Type of sponsor",
+            "es": "Tipo de patrocinador",
+            "pt": "Tipo de patrocinador",
+            "de": "Art des Sponsors",
+            "ru": "Тип спонсора",
+            "zh": "赞助商类型",
+            "ar": "نوع الراعي"
+        }
+    },
+    "sponsors.edit.offer": {
+        "manual": {
+            "fr": "Ce que reçoivent les joueurs",
+            "en": "What players get",
+            "es": "Lo que reciben los jugadores",
+            "pt": "O que os jogadores recebem",
+            "de": "Was Spieler erhalten",
+            "ru": "Что получают игроки",
+            "zh": "球员能获得什么",
+            "ar": "ما يحصل عليه اللاعبون"
+        }
+    },
+    "sponsors.edit.listed": {
+        "manual": {
+            "fr": "Montrer mon profil aux joueurs",
+            "en": "Show my profile to players",
+            "es": "Mostrar mi perfil a los jugadores",
+            "pt": "Mostrar o meu perfil aos jogadores",
+            "de": "Mein Profil Spielern zeigen",
+            "ru": "Показывать мой профиль игрокам",
+            "zh": "向球员展示我的资料",
+            "ar": "إظهار ملفي للاعبين"
+        }
+    },
+    "sponsors.edit.pack": {
+        "manual": {
+            "fr": "Offre de sponsoring",
+            "en": "Sponsor pack",
+            "es": "Paquete de patrocinio",
+            "pt": "Pacote de patrocínio",
+            "de": "Sponsorenpaket",
+            "ru": "Спонсорский пакет",
+            "zh": "赞助套餐",
+            "ar": "باقة الرعاية"
+        }
+    },
+    "sponsors.edit.pack_none": {
+        "manual": {
+            "fr": "Pas d'offre pour l'instant",
+            "en": "No pack for now",
+            "es": "Ningún paquete por ahora",
+            "pt": "Nenhum pacote por agora",
+            "de": "Vorerst kein Paket",
+            "ru": "Пока без пакета",
+            "zh": "暂不申请套餐",
+            "ar": "لا باقة حاليًا"
+        }
+    },
+    "sponsors.edit.pack_note": {
+        "// note": "Temporary wording until Plans and payments exist.",
+        "manual": {
+            "fr": "Aucun paiement pour l'instant : c'est seulement une demande. Nous vous contacterons à l'ouverture des offres.",
+            "en": "No payment for now: this is only a request. We will contact you when packs open.",
+            "es": "Sin pagos por ahora: es solo una solicitud. Te contactaremos cuando se abran los paquetes.",
+            "pt": "Sem pagamentos por agora: é apenas um pedido. Contactá-lo-emos quando os pacotes abrirem.",
+            "de": "Vorerst keine Zahlung: Das ist nur eine Anfrage. Wir melden uns, sobald die Pakete verfügbar sind.",
+            "ru": "Пока без оплаты: это только запрос. Мы свяжемся с вами, когда пакеты откроются.",
+            "zh": "目前无需付款：这只是申请。套餐开放时我们会联系您。",
+            "ar": "لا دفع حاليًا: هذا مجرد طلب. سنتواصل معك عند فتح الباقات."
+        }
+    },
+    "sponsors.edit.private": {
+        "manual": {
+            "fr": "Votre e-mail et votre téléphone ne sont jamais affichés : les joueurs candidatent ici et vous répondez dans Messages.",
+            "en": "Your email and phone are never shown: players apply here and you answer in Messages.",
+            "es": "Tu correo y tu teléfono nunca se muestran: los jugadores solicitan aquí y tú respondes en Mensajes.",
+            "pt": "O seu e-mail e telefone nunca são mostrados: os jogadores candidatam-se aqui e você responde nas Mensagens.",
+            "de": "Ihre E-Mail-Adresse und Telefonnummer werden nie angezeigt: Spieler bewerben sich hier, und Sie antworten über Nachrichten.",
+            "ru": "Ваши эл. почта и телефон никогда не показываются: игроки подают заявки здесь, а вы отвечаете в «Сообщениях».",
+            "zh": "您的电子邮箱和电话绝不会显示：球员在这里申请，您通过消息回复。",
+            "ar": "لا يُعرض بريدك الإلكتروني وهاتفك أبدًا: يتقدم اللاعبون هنا وترد عليهم عبر الرسائل."
+        }
+    },
+    "sponsors.errors.name": {
+        "manual": {
+            "fr": "Indiquez votre marque ou organisation (80 caractères maximum).",
+            "en": "Enter your brand or organisation (80 characters at most).",
+            "es": "Indica tu marca u organización (80 caracteres como máximo).",
+            "pt": "Indique a sua marca ou organização (80 caracteres no máximo).",
+            "de": "Geben Sie Ihre Marke oder Organisation an (höchstens 80 Zeichen).",
+            "ru": "Укажите бренд или организацию (не более 80 символов).",
+            "zh": "请填写品牌或机构名称（最多 80 个字符）。",
+            "ar": "أدخل علامتك التجارية أو منظمتك (80 حرفًا كحد أقصى)."
+        }
+    },
+    "sponsors.errors.kind": {
+        "manual": {
+            "fr": "Choisissez un type de sponsor.",
+            "en": "Choose a type of sponsor.",
+            "es": "Elige un tipo de patrocinador.",
+            "pt": "Escolha um tipo de patrocinador.",
+            "de": "Wählen Sie eine Art von Sponsor.",
+            "ru": "Выберите тип спонсора.",
+            "zh": "请选择赞助商类型。",
+            "ar": "اختر نوع الراعي."
+        }
+    },
+    "sponsors.errors.country": {
+        "manual": {
+            "fr": "Choisissez un pays.",
+            "en": "Choose a country.",
+            "es": "Elige un país.",
+            "pt": "Escolha um país.",
+            "de": "Wählen Sie ein Land.",
+            "ru": "Выберите страну.",
+            "zh": "请选择国家。",
+            "ar": "اختر بلدًا."
+        }
+    },
+    "sponsors.errors.offer": {
+        "manual": {
+            "fr": "Décrivez ce que reçoivent les joueurs (300 caractères maximum).",
+            "en": "Describe what players get (300 characters at most).",
+            "es": "Describe lo que reciben los jugadores (300 caracteres como máximo).",
+            "pt": "Descreva o que os jogadores recebem (300 caracteres no máximo).",
+            "de": "Beschreiben Sie, was Spieler erhalten (höchstens 300 Zeichen).",
+            "ru": "Опишите, что получают игроки (не более 300 символов).",
+            "zh": "请说明球员能获得什么（最多 300 个字符）。",
+            "ar": "صف ما يحصل عليه اللاعبون (300 حرف كحد أقصى)."
+        }
+    },
+    "sponsors.errors.money": {
+        "manual": {
+            "fr": "Pas d'argent, de frais ni de paiement ici : les sponsors offrent de l'équipement, de l'internet ou des abonnements, et ne demandent jamais d'argent aux joueurs.",
+            "en": "No money, fees or payments here: sponsors offer kit, data or plans, and never ask players for money.",
+            "es": "Aquí no se habla de dinero, tasas ni pagos: los patrocinadores ofrecen equipación, datos o planes, y nunca piden dinero a los jugadores.",
+            "pt": "Nada de dinheiro, taxas ou pagamentos aqui: os patrocinadores oferecem equipamento, dados ou planos, e nunca pedem dinheiro aos jogadores.",
+            "de": "Kein Geld, keine Gebühren oder Zahlungen hier: Sponsoren bieten Ausrüstung, Daten oder Tarife und verlangen nie Geld von Spielern.",
+            "ru": "Здесь нельзя писать о деньгах, взносах или платежах: спонсоры дают экипировку, интернет или тарифы и никогда не просят денег у игроков.",
+            "zh": "此处不得涉及钱款、费用或付款：赞助商提供装备、流量或会员套餐，绝不会向球员要钱。",
+            "ar": "لا مال ولا رسوم ولا دفع هنا: الرعاة يقدمون المعدات أو البيانات أو الاشتراكات، ولا يطلبون المال من اللاعبين أبدًا."
+        }
+    },
+    "sponsors.errors.contact": {
+        "manual": {
+            "fr": "Pas de numéro de téléphone, d'adresse e-mail, de lien ni de WhatsApp ici : les joueurs candidatent sur Contactfoot et vous répondez dans Messages.",
+            "en": "No phone number, email address, link or WhatsApp here: players apply on Contactfoot and you answer in Messages.",
+            "es": "Aquí no se permiten teléfonos, correos, enlaces ni WhatsApp: los jugadores solicitan en Contactfoot y tú respondes en Mensajes.",
+            "pt": "Nada de telefone, e-mail, ligações ou WhatsApp aqui: os jogadores candidatam-se na Contactfoot e você responde nas Mensagens.",
+            "de": "Keine Telefonnummer, E-Mail-Adresse, Links oder WhatsApp hier: Spieler bewerben sich auf Contactfoot, und Sie antworten über Nachrichten.",
+            "ru": "Здесь нельзя указывать телефон, эл. почту, ссылки или WhatsApp: игроки подают заявки на Contactfoot, а вы отвечаете в «Сообщениях».",
+            "zh": "此处不得填写电话、电子邮箱、链接或 WhatsApp：球员在 Contactfoot 上申请，您通过消息回复。",
+            "ar": "لا رقم هاتف ولا بريد إلكتروني ولا رابط ولا واتساب هنا: يتقدم اللاعبون على Contactfoot وترد عليهم عبر الرسائل."
+        }
+    },
+    "sponsors.errors.pack": {
+        "manual": {
+            "fr": "Choisissez une offre dans la liste.",
+            "en": "Choose a pack from the list.",
+            "es": "Elige un paquete de la lista.",
+            "pt": "Escolha um pacote da lista.",
+            "de": "Wählen Sie ein Paket aus der Liste.",
+            "ru": "Выберите пакет из списка.",
+            "zh": "请从列表中选择套餐。",
+            "ar": "اختر باقة من القائمة."
+        }
+    },
+    "sponsors.errors.invalid": {
+        "manual": {
+            "fr": "Valeur non valide.",
+            "en": "Invalid value.",
+            "es": "Valor no válido.",
+            "pt": "Valor inválido.",
+            "de": "Ungültiger Wert.",
+            "ru": "Недопустимое значение.",
+            "zh": "无效的值。",
+            "ar": "قيمة غير صالحة."
+        }
+    },
+    "sponsors.errors.suspended": {
+        "manual": {
+            "fr": "Votre compte est suspendu.",
+            "en": "Your account is suspended.",
+            "es": "Tu cuenta está suspendida.",
+            "pt": "A sua conta está suspensa.",
+            "de": "Ihr Konto ist gesperrt.",
+            "ru": "Ваш аккаунт заблокирован.",
+            "zh": "您的账户已被暂停。",
+            "ar": "حسابك معلّق."
+        }
+    },
+    "sponsors.errors.wrong_role": {
+        "manual": {
+            "fr": "Les programmes de sponsors sont pour les joueurs. Les parents et tuteurs d'un enfant lié (consentement donné) peuvent candidater pour leur enfant.",
+            "en": "Sponsor programmes are for players. Parents and guardians of a linked child (consent given) can apply for their child.",
+            "es": "Los programas de patrocinio son para jugadores. Los padres y tutores de un menor vinculado (con consentimiento) pueden solicitar para su hijo o hija.",
+            "pt": "Os programas de patrocínio são para jogadores. Pais e tutores de uma criança associada (com consentimento) podem candidatar-se pela criança.",
+            "de": "Sponsorenprogramme sind für Spieler. Eltern und Vormünder eines verknüpften Kindes (mit Zustimmung) können sich für ihr Kind bewerben.",
+            "ru": "Спонсорские программы предназначены для игроков. Родители и опекуны привязанного ребёнка (с согласием) могут подать заявку за ребёнка.",
+            "zh": "赞助计划面向球员。已关联孩子（已同意）的父母和监护人可以为孩子申请。",
+            "ar": "برامج الرعاية مخصصة للاعبين. يمكن لوالدي الطفل المرتبط أو الأوصياء عليه (بعد الموافقة) التقديم نيابةً عنه."
+        }
+    },
+    "sponsors.errors.minor": {
+        "manual": {
+            "fr": "Moins de 18 ans : un parent ou tuteur lié à votre compte (consentement donné) candidate pour vous depuis son propre compte. Les sponsors ne contactent jamais les joueurs de moins de 18 ans.",
+            "en": "Under 18: a parent or guardian linked to your account (consent given) applies for you from their own account. Sponsors never contact players under 18.",
+            "es": "Menor de 18 años: un padre, madre o tutor vinculado a tu cuenta (con consentimiento) solicita por ti desde su propia cuenta. Los patrocinadores nunca contactan con jugadores menores de 18 años.",
+            "pt": "Menos de 18 anos: um pai, mãe ou tutor associado à sua conta (com consentimento) candidata-se por si a partir da conta dele. Os patrocinadores nunca contactam jogadores com menos de 18 anos.",
+            "de": "Unter 18: Ein mit Ihrem Konto verknüpfter Elternteil oder Vormund (mit Zustimmung) bewirbt sich für Sie über sein eigenes Konto. Sponsoren kontaktieren nie Spieler unter 18.",
+            "ru": "Младше 18 лет: родитель или опекун, привязанный к вашему аккаунту (с согласием), подаёт заявку за вас со своего аккаунта. Спонсоры никогда не связываются с игроками младше 18 лет.",
+            "zh": "未满 18 岁：与您账户关联（已同意）的父母或监护人会用自己的账户为您申请。赞助商绝不会联系未满 18 岁的球员。",
+            "ar": "دون 18 عامًا: يتقدم نيابةً عنك والد أو وصي مرتبط بحسابك (بعد الموافقة) من حسابه الخاص. الرعاة لا يتواصلون أبدًا مع اللاعبين دون 18 عامًا."
+        }
+    },
+    "sponsors.errors.date_of_birth_required": {
+        "manual": {
+            "fr": "Ajoutez votre date de naissance dans Mon passeport pour candidater.",
+            "en": "Add your date of birth in My passport to apply.",
+            "es": "Añade tu fecha de nacimiento en Mi pasaporte para solicitar.",
+            "pt": "Adicione a sua data de nascimento em O meu passaporte para se candidatar.",
+            "de": "Tragen Sie Ihr Geburtsdatum in Mein Pass ein, um sich zu bewerben.",
+            "ru": "Добавьте дату рождения в «Мой паспорт», чтобы подать заявку.",
+            "zh": "请在“我的护照”中添加出生日期后再申请。",
+            "ar": "أضف تاريخ ميلادك في «جوازي» لتتمكن من التقديم."
+        }
+    },
+    "sponsors.errors.not_guardian": {
+        "manual": {
+            "fr": "Seul un parent ou tuteur d'un enfant lié (consentement donné) peut candidater pour un enfant.",
+            "en": "Only a parent or guardian of a linked child (consent given) can apply for a child.",
+            "es": "Solo un padre, madre o tutor de un menor vinculado (con consentimiento) puede solicitar para un menor.",
+            "pt": "Só um pai, mãe ou tutor de uma criança associada (com consentimento) se pode candidatar por uma criança.",
+            "de": "Nur ein Elternteil oder Vormund eines verknüpften Kindes (mit Zustimmung) kann sich für ein Kind bewerben.",
+            "ru": "Подать заявку за ребёнка может только родитель или опекун привязанного ребёнка (с согласием).",
+            "zh": "只有已关联孩子（已同意）的父母或监护人才能为孩子申请。",
+            "ar": "لا يمكن التقديم لطفل إلا لوالد أو وصي على طفل مرتبط (بعد الموافقة)."
+        }
+    },
+    "sponsors.errors.already_applied": {
+        "manual": {
+            "fr": "Vous avez déjà candidaté auprès de ce sponsor.",
+            "en": "You have already applied to this sponsor.",
+            "es": "Ya has enviado una solicitud a este patrocinador.",
+            "pt": "Já se candidatou junto deste patrocinador.",
+            "de": "Sie haben sich bei diesem Sponsor bereits beworben.",
+            "ru": "Вы уже подали заявку этому спонсору.",
+            "zh": "您已向该赞助商提交过申请。",
+            "ar": "لقد تقدمت بالفعل إلى هذا الراعي."
+        }
+    },
+    "notifications.sponsor_application": {
+        "manual": {
+            "fr": "Nouvelle candidature à votre programme de sponsor.",
+            "en": "New application to your sponsor programme.",
+            "es": "Nueva solicitud para tu programa de patrocinio.",
+            "pt": "Nova candidatura ao seu programa de patrocínio.",
+            "de": "Neue Bewerbung für Ihr Sponsorenprogramm.",
+            "ru": "Новая заявка на вашу спонсорскую программу.",
+            "zh": "您的赞助计划收到新申请。",
+            "ar": "طلب جديد لبرنامج الرعاية الخاص بك."
+        }
+    }
+}

@@ -1,0 +1,357 @@
+<?php
+
+use App\Models\AuditLog;
+use App\Models\Conversation;
+use App\Models\Guardian;
+use App\Models\PlayerProfile;
+use App\Models\SponsorApplication;
+use App\Models\SponsorProfile;
+use App\Models\User;
+use Database\Seeders\DemoSeeder;
+use Illuminate\Auth\Access\AuthorizationException;
+use Inertia\Testing\AssertableInertia as Assert;
+
+// Network › Sponsors: listed sponsor programmes (declared, never "verified"), Apply (no message, no money; under-18s only
+// through a consented parent, who is the only one the sponsor sees and writes to), sponsors fill in their programme and
+// ask for a pack (a request only: no payment system).
+
+function spProps($test, ?User $user, array $query = []): array
+{
+    $out = null;
+    ($user ? $test->actingAs($user) : $test)->get(route('sponsors', $query))->assertOk()
+        ->assertInertia(function (Assert $p) use (&$out) {
+            $p->component('sponsors/index');
+            $out = $p->toArray()['props'];
+        });
+
+    return $out;
+}
+
+function spSponsor(string $brand = 'Atlas Sportswear', array $profile = []): User
+{
+    $user = User::factory()->create(['role' => 'sponsor', 'name' => 'Owner of '.$brand, 'phone' => '+212 6'.random_int(10000000, 99999999)]);
+    SponsorProfile::create([
+        'user_id' => $user->id, 'name' => $brand, 'kind' => 'kit_supplier', 'country' => 'MA',
+        'offer' => 'Full kit for 20 young players each season.', 'listed' => true, ...$profile,
+    ]);
+
+    return $user->fresh();
+}
+
+function spPlayer(int $age = 21): User
+{
+    return PlayerProfile::factory()->aged($age)->create(['position' => 'striker', 'origin_country' => 'CI'])->user->fresh();
+}
+
+/** A parent (adult player without a date of birth) linked to a 15-year-old, consent given unless $consent is false. */
+function spGuardian(bool $consent = true): array
+{
+    $guardian = User::factory()->create(['role' => 'player', 'name' => 'Akosua Mensah']);
+    $child = PlayerProfile::factory()->aged(15)->create(['name' => 'Kofi Mensah'])->user;
+    $child->forceFill(['name' => 'Kofi Mensah'])->save();
+    Guardian::create(['guardian_user_id' => $guardian->id, 'minor_user_id' => $child->id, 'relationship' => 'parent', 'consent_at' => $consent ? now() : null]);
+
+    return [$guardian->fresh(), $child->fresh()];
+}
+
+function spForm(array $over = []): array
+{
+    return ['name' => '  Lagune   Telecom ', 'kind' => 'mobile_operator', 'country' => 'CI', 'offer' => " Free data bundle\n to upload your videos. ",
+        'listed' => true, 'pack' => null, ...$over];
+}
+
+it('shows listed programmes to guests, without private data, never as checked, and is a built page', function () {
+    $shown = spSponsor('Atlas Sportswear');
+    spSponsor('Hidden Brand', ['listed' => false]);
+    spSponsor('Suspended Brand')->forceFill(['status' => 'suspended'])->save();
+    spSponsor('Now A Player')->forceFill(['role' => 'player'])->save();
+    User::factory()->create(['role' => 'sponsor', 'name' => 'No Profile Yet']);
+
+    $props = spProps($this, null);
+    expect(collect($props['sponsors'])->pluck('name')->all())->toBe(['Atlas Sportswear'])
+        ->and($props['sponsors'][0])->toBe([
+            'id' => $shown->id, 'name' => 'Atlas Sportswear', 'kind' => 'kit_supplier', 'country' => 'MA',
+            'offer' => 'Full kit for 20 young players each season.', 'checked' => false, 'applied' => false,
+        ])
+        ->and($props['viewer'])->toBe(['id' => null, 'isSponsor' => false, 'canSelf' => false, 'canChild' => false, 'applyBlock' => null])
+        ->and($props['myProfile'])->toBeNull()
+        ->and($props['received'])->toBe([])
+        ->and($props['options']['packs'])->toBe(['trial_day', 'gifted_plans', 'visibility']);
+    expect(json_encode($props))->not->toContain($shown->email)->not->toContain(substr($shown->phone, 5))->not->toContain('Owner of');
+
+    $pages = json_decode(file_get_contents(base_path('routes/pages.json')), true);
+    expect(collect($pages)->firstWhere('id', 'sponsors')['built'])->toBeTrue();
+});
+
+it('tells each account whether it can apply for itself or for its child', function () {
+    spSponsor();
+    $cases = [
+        'adult' => [spPlayer(), true, false, null],
+        'minor' => [spPlayer(16), false, false, 'minor'],
+        'no date of birth' => [User::factory()->create(['role' => 'player']), false, false, 'date_of_birth_required'],
+        'coach' => [User::factory()->create(['role' => 'coach']), false, false, 'wrong_role'],
+        'club' => [User::factory()->create(['role' => 'club']), false, false, 'wrong_role'],
+        'sponsor' => [spSponsor('Other Brand'), false, false, 'wrong_role'],
+        'suspended' => [tap(spPlayer(), fn (User $u) => $u->forceFill(['status' => 'suspended'])->save()), false, false, 'suspended'],
+        'guardian' => [spGuardian()[0], false, true, null],
+        'guardian without consent' => [spGuardian(false)[0], false, false, 'date_of_birth_required'],
+    ];
+    foreach ($cases as $name => [$user, $self, $child, $block]) {
+        expect(spProps($this, $user)['viewer'])->toMatchArray(['canSelf' => $self, 'canChild' => $child, 'applyBlock' => $block], $name);
+    }
+    // A parent who is also an adult player with a date of birth may choose.
+    [$guardian] = spGuardian();
+    PlayerProfile::factory()->aged(40)->create(['user_id' => $guardian->id]);
+    expect(spProps($this, $guardian->fresh())['viewer'])->toMatchArray(['canSelf' => true, 'canChild' => true, 'applyBlock' => null]);
+});
+
+it('lets an adult player apply once, rings the sponsor\'s bell, and withdraw', function () {
+    $sponsor = spSponsor();
+    $player = spPlayer();
+
+    $this->actingAs($player)->post(route('sponsors.apply', $sponsor), ['message' => 'ignored'])->assertRedirect(route('sponsors'))->assertSessionHasNoErrors();
+    $application = SponsorApplication::sole();
+    expect($application->user_id)->toBe($player->id)->and($application->for_child)->toBeFalse()
+        ->and($sponsor->notifications()->count())->toBe(1)
+        ->and($sponsor->notifications()->first()->type)->toBe('notifications.sponsor_application');
+    // The bell links to the page.
+    $this->actingAs($sponsor)->getJson(route('notifications.index'))->assertOk()
+        ->assertJsonPath('items.0.key', 'notifications.sponsor_application')
+        ->assertJsonPath('items.0.href', route('sponsors'));
+    expect(collect(spProps($this, $player)['sponsors'])->firstWhere('id', $sponsor->id)['applied'])->toBeTrue();
+
+    $this->actingAs($player)->post(route('sponsors.apply', $sponsor))->assertSessionHasErrors(['apply' => 'sponsors.errors.already_applied']);
+    expect(SponsorApplication::count())->toBe(1)->and($sponsor->notifications()->count())->toBe(1);
+
+    $this->actingAs($player)->delete(route('sponsors.withdraw', $sponsor))->assertRedirect(route('sponsors'));
+    expect(SponsorApplication::count())->toBe(0);
+    // Withdrawing twice is harmless; a non-sponsor id is 404.
+    $this->actingAs($player)->delete(route('sponsors.withdraw', $sponsor))->assertRedirect(route('sponsors'));
+    $this->actingAs($player)->delete(route('sponsors.withdraw', $player))->assertNotFound();
+});
+
+it('refuses applications from minors, players without a date of birth, other roles and suspended accounts', function () {
+    $sponsor = spSponsor();
+    $this->post(route('sponsors.apply', $sponsor))->assertRedirect(route('login'));
+    $refused = [
+        'sponsors.errors.minor' => [spPlayer(17), false],
+        'sponsors.errors.date_of_birth_required' => [User::factory()->create(['role' => 'player']), false],
+        'sponsors.errors.wrong_role' => [User::factory()->create(['role' => 'agent']), false],
+        'sponsors.errors.suspended' => [tap(spPlayer(), fn (User $u) => $u->forceFill(['status' => 'suspended'])->save()), false],
+        'sponsors.errors.not_guardian' => [spPlayer(), true],
+    ];
+    foreach ($refused as $error => [$user, $forChild]) {
+        $this->actingAs($user)->post(route('sponsors.apply', $sponsor), ['for_child' => $forChild])->assertSessionHasErrors(['apply' => $error]);
+    }
+    // A sponsor applying to another one (even "for a child").
+    $this->actingAs(spSponsor('Other'))->post(route('sponsors.apply', $sponsor), ['for_child' => true])
+        ->assertSessionHasErrors(['apply' => 'sponsors.errors.wrong_role']);
+    $this->actingAs(spPlayer())->post(route('sponsors.apply', $sponsor), ['for_child' => 'yes'])
+        ->assertSessionHasErrors(['for_child' => 'sponsors.errors.invalid']);
+    expect(SponsorApplication::count())->toBe(0)->and($sponsor->notifications()->count())->toBe(0);
+});
+
+it('only takes applications for programmes shown on the page', function () {
+    $player = spPlayer();
+    $hidden = spSponsor('Hidden', ['listed' => false]);
+    $suspended = tap(spSponsor('Suspended'), fn (User $u) => $u->forceFill(['status' => 'suspended'])->save());
+    $noProfile = User::factory()->create(['role' => 'sponsor']);
+    foreach ([$hidden, $suspended, $noProfile, spPlayer()] as $target) {
+        $this->actingAs($player)->post(route('sponsors.apply', $target))->assertNotFound();
+    }
+    $this->actingAs($player)->post(route('sponsors.apply', 999999))->assertNotFound();
+    expect(SponsorApplication::count())->toBe(0);
+});
+
+it('lets a consented parent apply for a child: the sponsor sees and writes to the parent only', function () {
+    $sponsor = spSponsor();
+    [$guardian, $child] = spGuardian();
+    $adult = spPlayer();
+    $adult->forceFill(['name' => 'Yaya Kouamé'])->save();
+
+    $this->actingAs($guardian)->post(route('sponsors.apply', $sponsor), ['for_child' => true])->assertSessionHasNoErrors();
+    $this->actingAs($adult)->post(route('sponsors.apply', $sponsor))->assertSessionHasNoErrors();
+    expect(SponsorApplication::where('user_id', $guardian->id)->sole()->for_child)->toBeTrue();
+    // The child never applies, even through the parent's form value.
+    $this->actingAs($child)->post(route('sponsors.apply', $sponsor), ['for_child' => true])->assertSessionHasErrors(['apply' => 'sponsors.errors.not_guardian']);
+
+    $props = spProps($this, $sponsor);
+    expect($props['received'])->toHaveCount(2)
+        ->and($props['received'][0])->toMatchArray(['user_id' => $adult->id, 'name' => 'Yaya Kouamé', 'for_child' => false, 'position' => 'striker', 'country' => 'CI'])
+        ->and($props['received'][1])->toMatchArray(['user_id' => $guardian->id, 'name' => 'Akosua Mensah', 'for_child' => true, 'position' => null, 'country' => null]);
+    $json = json_encode($props['received']);
+    expect($json)->not->toContain('Kofi')->not->toContain($guardian->email)->not->toContain($adult->email)->not->toContain('date_of_birth');
+
+    // "Message": the sponsor can write to the parent and the adult (Messages rules), never to the child.
+    $this->actingAs($sponsor)->post(route('messages.contact', $guardian))->assertRedirect();
+    $this->actingAs($sponsor)->post(route('messages.contact', $adult))->assertRedirect();
+    $this->actingAs($sponsor)->post(route('messages.contact', $child))->assertSessionHasErrors(['message' => 'messages.errors.protected']);
+    expect(Conversation::count())->toBe(2);
+
+    // Consent withdrawn: the parent's application is no longer shown to the sponsor.
+    Guardian::where('guardian_user_id', $guardian->id)->update(['consent_at' => null]);
+    expect(collect(spProps($this, $sponsor)['received'])->pluck('user_id')->all())->toBe([$adult->id]);
+});
+
+it('lets a sponsor fill in its programme, hide it and ask for a pack (no payment)', function () {
+    $sponsor = User::factory()->create(['role' => 'sponsor']);
+    expect(spProps($this, $sponsor, ['edit' => 1]))->toMatchArray(['myProfile' => null, 'openEdit' => true]);
+
+    $this->actingAs($sponsor)->put(route('sponsors.profile'), spForm())->assertRedirect(route('sponsors'))->assertSessionHasNoErrors();
+    $profile = SponsorProfile::sole();
+    expect($profile)->toMatchArray(['name' => 'Lagune Telecom', 'offer' => 'Free data bundle to upload your videos.', 'listed' => true, 'pack' => null])
+        ->and($profile->pack_requested_at)->toBeNull();
+
+    $this->travelTo(now()->subDays(3));
+    $this->actingAs($sponsor)->put(route('sponsors.profile'), spForm(['pack' => 'trial_day']))->assertSessionHasNoErrors();
+    $this->travelBack();
+    $first = $profile->fresh()->pack_requested_at;
+    expect($first)->not->toBeNull();
+    // Same pack: the first request date is kept; another pack: new date; none: cleared.
+    $this->actingAs($sponsor)->put(route('sponsors.profile'), spForm(['pack' => 'trial_day', 'listed' => false]))->assertSessionHasNoErrors();
+    expect($profile->fresh()->pack_requested_at->equalTo($first))->toBeTrue()->and($profile->fresh()->listed)->toBeFalse();
+    expect(spProps($this, null)['sponsors'])->toBe([]);
+    $props = spProps($this, $sponsor);
+    expect($props['myProfile'])->toMatchArray(['name' => 'Lagune Telecom', 'listed' => false, 'pack' => 'trial_day']);
+    $this->actingAs($sponsor)->put(route('sponsors.profile'), spForm(['pack' => 'visibility']))->assertSessionHasNoErrors();
+    expect($profile->fresh()->pack_requested_at->greaterThan($first))->toBeTrue();
+    $this->actingAs($sponsor)->put(route('sponsors.profile'), spForm(['pack' => null]))->assertSessionHasNoErrors();
+    expect($profile->fresh())->toMatchArray(['pack' => null, 'pack_requested_at' => null]);
+    // Extra fields are ignored (no way to mark itself checked).
+    $this->actingAs($sponsor)->put(route('sponsors.profile'), spForm(['checked_at' => now(), 'user_id' => 1]))->assertSessionHasNoErrors();
+    expect($profile->fresh()->checked_at)->toBeNull()->and($profile->fresh()->user_id)->toBe($sponsor->id);
+});
+
+it('validates the sponsor form and refuses money or outside contacts in it', function () {
+    $sponsor = User::factory()->create(['role' => 'sponsor']);
+    $cases = [
+        [['name' => '   '], 'name', 'sponsors.errors.name'],
+        [['name' => str_repeat('a', 81)], 'name', 'sponsors.errors.name'],
+        [['name' => ['x']], 'name', 'sponsors.errors.name'],
+        [['kind' => 'bank'], 'kind', 'sponsors.errors.kind'],
+        [['country' => 'XX'], 'country', 'sponsors.errors.country'],
+        [['offer' => ''], 'offer', 'sponsors.errors.offer'],
+        [['offer' => "  \n "], 'offer', 'sponsors.errors.offer'],
+        [['offer' => str_repeat('a', 301)], 'offer', 'sponsors.errors.offer'],
+        [['offer' => 'Kit for players. Registration fee 10,000 F CFA by mobile money.'], 'offer', 'sponsors.errors.money'],
+        [['offer' => 'Nous offrons 50 000 F à chaque joueur, paiement par Wave.'], 'offer', 'sponsors.errors.money'],
+        [['offer' => 'Free kit, write to us on WhatsApp +225 07 12 34 56 78'], 'offer', 'sponsors.errors.contact'],
+        [['offer' => 'Free kit, details at www.example.com'], 'offer', 'sponsors.errors.contact'],
+        [['name' => 'kit@gmail.com'], 'name', 'sponsors.errors.contact'],
+        [['listed' => 'maybe'], 'listed', 'sponsors.errors.invalid'],
+        [['pack' => 'gold'], 'pack', 'sponsors.errors.pack'],
+    ];
+    foreach ($cases as [$over, $field, $error]) {
+        $this->actingAs($sponsor)->put(route('sponsors.profile'), spForm($over))->assertSessionHasErrors([$field => $error]);
+    }
+    expect(SponsorProfile::count())->toBe(0);
+    // Arabic and accented texts are fine.
+    $this->actingAs($sponsor)->put(route('sponsors.profile'), spForm(['name' => 'Fondation Étoile — نجمة', 'offer' => 'Équipement complet offert à 20 jeunes talents par saison.']))
+        ->assertSessionHasNoErrors();
+});
+
+it('lets only active sponsor accounts save a programme', function () {
+    $this->put(route('sponsors.profile'), spForm())->assertRedirect(route('login'));
+    foreach (['player', 'coach', 'club', 'agent', 'photographer', 'admin'] as $role) {
+        $this->actingAs(User::factory()->create(['role' => $role]))->put(route('sponsors.profile'), spForm())->assertForbidden();
+    }
+    $this->actingAs(User::factory()->create(['role' => 'sponsor', 'status' => 'suspended']))->put(route('sponsors.profile'), spForm())->assertForbidden();
+    $this->actingAs(User::factory()->create(['role' => 'sponsor']))->post(route('sponsors.profile'), spForm())->assertStatus(405);
+    expect(SponsorProfile::count())->toBe(0)
+        // ?edit=1 only opens the form for sponsors.
+        ->and(spProps($this, spPlayer(), ['edit' => 1])['openEdit'])->toBeFalse();
+});
+
+it('lets only admins mark a programme checked, and a new name clears the check', function () {
+    $sponsor = spSponsor();
+    $profile = $sponsor->sponsorProfile;
+    expect(fn () => $profile->markChecked(spPlayer()))->toThrow(AuthorizationException::class);
+    $admin = User::factory()->create(['role' => 'admin']);
+    $profile->markChecked($admin);
+    expect(spProps($this, null)['sponsors'][0]['checked'])->toBeTrue()
+        ->and(AuditLog::where('action', 'sponsor.checked')->count())->toBe(1);
+    $this->actingAs($sponsor)->put(route('sponsors.profile'), spForm(['name' => 'Atlas Sportswear']))->assertSessionHasNoErrors();
+    expect($profile->fresh()->checked_at)->not->toBeNull();
+    $this->actingAs($sponsor)->put(route('sponsors.profile'), spForm(['name' => 'Atlas Sport 2']))->assertSessionHasNoErrors();
+    expect($profile->fresh()->checked_at)->toBeNull();
+});
+
+it('limits applications per minute with a named limiter', function () {
+    $sponsor = spSponsor();
+    $player = spPlayer();
+    for ($i = 0; $i < 5; $i++) {
+        $this->actingAs($player)->post(route('sponsors.apply', $sponsor))->assertRedirect();
+        $this->actingAs($player)->delete(route('sponsors.withdraw', $sponsor))->assertRedirect();
+    }
+    $this->actingAs($player)->post(route('sponsors.apply', $sponsor))->assertStatus(429);
+    // Another feature's limiter is untouched.
+    $this->actingAs($player)->get(route('sponsors'))->assertOk();
+});
+
+it('fills Protect\'s report form as a fake profile from "Report" on a sponsor card', function () {
+    $page = file_get_contents(resource_path('js/pages/sponsors/index.tsx'));
+    expect($page)->toContain("pagePath('protect')}?report=\${encodeURIComponent(s.name)}&type=fake_profile");
+});
+
+it('seeds the demo programmes once and keeps the sponsors\' and players\' own changes', function () {
+    $this->seed(DemoSeeder::class);
+    $main = User::where('email', 'sponsor@example.com')->first();
+    expect($main->sponsorProfile->name)->toBe('Sahel Telecom')
+        ->and(SponsorProfile::inDirectory()->pluck('name')->sort()->values()->all())->toBe(['Atlas Sportswear', 'Club des 100 Diaspora', 'Sahel Telecom'])
+        ->and(SponsorProfile::whereNotNull('checked_at')->count())->toBe(0)
+        ->and(AuditLog::where('action', DemoSeeder::SPONSORS_SEEDED_ACTION)->count())->toBe(1);
+    $applications = SponsorApplication::with('user')->get();
+    expect($applications->map(fn ($a) => [$a->user->email, $a->for_child])->sortBy(0)->values()->all())
+        ->toBe([['guardian@example.com', true], ['test@example.com', false]]);
+    expect(spProps($this, $main)['received'])->toHaveCount(2);
+
+    $main->sponsorProfile->update(['listed' => false, 'offer' => 'Free data for trials.']);
+    SponsorApplication::whereHas('user', fn ($q) => $q->where('email', 'test@example.com'))->delete();
+    User::where('email', 'atlas.sportswear@example.com')->first()->delete();
+    $this->seed(DemoSeeder::class);
+    expect($main->sponsorProfile()->first())->toMatchArray(['listed' => false, 'offer' => 'Free data for trials.'])
+        ->and(User::where('email', 'atlas.sportswear@example.com')->exists())->toBeFalse()
+        ->and(SponsorProfile::count())->toBe(2)
+        ->and(SponsorApplication::count())->toBe(1);
+});
+
+it('exports the programme and applications with the account data, and erases them with the account', function () {
+    $sponsor = spSponsor();
+    $player = spPlayer();
+    $this->actingAs($player)->post(route('sponsors.apply', $sponsor))->assertSessionHasNoErrors();
+    $this->actingAs($sponsor)->getJson(route('account.export'))->assertOk()
+        ->assertJsonPath('sponsorProfile.name', 'Atlas Sportswear')
+        ->assertJsonPath('sponsorApplicationsReceived.0.user_id', $player->id);
+    $this->actingAs($player)->getJson(route('account.export'))->assertOk()
+        ->assertJsonPath('sponsorApplicationsMade.0.for_child', false);
+
+    $player->delete();
+    expect(SponsorApplication::count())->toBe(0);
+    $this->actingAs(spPlayer())->post(route('sponsors.apply', $sponsor))->assertSessionHasNoErrors();
+    $sponsor->delete();
+    expect(SponsorProfile::count())->toBe(0)->and(SponsorApplication::count())->toBe(0);
+});
+
+it('has every sponsors text in all 8 languages, read from the page', function () {
+    $dir = base_path('../packages/shared/src/i18n/locales');
+    $source = file_get_contents(resource_path('js/pages/sponsors/index.tsx')).file_get_contents(app_path('Http/Controllers/SponsorsController.php'))
+        .file_get_contents(app_path('Models/SponsorApplication.php'));
+    preg_match_all("/'((?:sponsors|agents|passport|opportunities|photographers|home|nav)(?:\\.[a-z_]+)+)'/", $source, $m);
+    // Route names and the plural key are not texts.
+    $texts = array_diff($m[1], ['sponsors.apply', 'sponsors.profile', 'sponsors.withdraw', 'sponsors.received.count']);
+    $keys = array_unique([...$texts, 'sponsors.received.count.other', 'notifications.sponsor_application',
+        ...array_map(fn ($c) => "sponsor_kinds.$c", ['kit_supplier', 'mobile_operator', 'diaspora_fund', 'brand', 'foundation', 'other']),
+        ...array_map(fn ($c) => "sponsor_packs.$c", ['trial_day', 'gifted_plans', 'visibility']),
+        ...array_map(fn ($c) => "sponsors.price.$c", ['trial_day', 'gifted_plans', 'visibility']),
+        ...array_map(fn ($c) => "sponsors.errors.$c", ['suspended', 'wrong_role', 'minor', 'date_of_birth_required', 'not_guardian', 'already_applied', 'money', 'contact'])]);
+    expect(count($keys))->toBeGreaterThan(50);
+    foreach (['fr', 'en', 'es', 'pt', 'de', 'ru', 'zh', 'ar'] as $lang) {
+        $messages = json_decode(file_get_contents("$dir/$lang.json"), true);
+        expect(array_values(array_filter($keys, fn ($k) => ! isset($messages[$k]))))->toBe([], "$lang is missing keys");
+        expect($messages['sponsors.mine.pack'])->toContain('{pack}')->toContain('{date}')
+            ->and($messages['sponsors.apply.title'])->toContain('{name}');
+    }
+    // Never "verified"/"checked" sponsors on the page: the prototype's "Every sponsor is checked" note is not used.
+    $en = json_decode(file_get_contents("$dir/en.json"), true);
+    expect($en['sponsors.note'])->toContain('not checked');
+});

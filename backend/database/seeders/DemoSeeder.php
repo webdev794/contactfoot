@@ -23,6 +23,8 @@ use App\Models\PlayerProfile;
 use App\Models\Report;
 use App\Models\Scholarship;
 use App\Models\ScoutingNote;
+use App\Models\SponsorApplication;
+use App\Models\SponsorProfile;
 use App\Models\TrialInvitation;
 use App\Models\User;
 use App\Models\VirtualTrial;
@@ -55,6 +57,9 @@ class DemoSeeder extends Seeder
     /** Audit-log action written when communityPosts() fills Network › Community: its "done once" marker. */
     public const COMMUNITY_SEEDED_ACTION = 'demo.community';
 
+    /** Audit-log action written when sponsorProgrammes() fills Network › Sponsors: its "done once" marker. */
+    public const SPONSORS_SEEDED_ACTION = 'demo.sponsors';
+
     private string $password;
 
     public function run(): void
@@ -70,6 +75,7 @@ class DemoSeeder extends Seeder
             $this->talentSearch();      // idempotent: Network › For clubs demo players and club@'s tools, once
             $this->photographerDirectory(); // idempotent: Network › Photographers demo profiles, once
             $this->communityPosts();    // idempotent: Network › Community demo posts and likes, once
+            $this->sponsorProgrammes(); // idempotent: Network › Sponsors demo programmes and applications, once
             $this->command?->warn('Demo data already present; run "php artisan migrate:fresh --seed" to rebuild it.');
 
             return;
@@ -249,6 +255,7 @@ class DemoSeeder extends Seeder
         $this->talentSearch();
         $this->photographerDirectory();
         $this->communityPosts();
+        $this->sponsorProgrammes();
 
         $this->notification($yaya, 'new_match', ['percent' => 88, 'club' => 'Kristall FK', 'country' => 'LV'], now()->subMinutes(10));
         $this->notification($yaya, 'video_viewed', ['club' => 'SK Nordvik'], now()->subHours(3));
@@ -452,6 +459,48 @@ class DemoSeeder extends Seeder
         }
 
         AuditLog::record(null, self::COMMUNITY_SEEDED_ACTION, $first);
+    }
+
+    /**
+     * Network › Sponsors (network_sponsors.png): three demo programmes (the design's brands, sponsor@example.com is
+     * Sahel Telecom), all declared (not checked); Yaya applied to Sahel Telecom, and Akosua Mensah (guardian@) applied for
+     * her son Kofi (ward@), so sponsor@ sees both kinds. Done once: the audit-log row (actor "system", action
+     * SPONSORS_SEEDED_ACTION) is the marker (as B71), so a later db:seed never undoes what sponsors or players changed.
+     */
+    private function sponsorProgrammes(): void
+    {
+        $main = User::where('email', 'sponsor@example.com')->first();
+        if ($main === null || AuditLog::where('action', self::SPONSORS_SEEDED_ACTION)->exists()) {
+            return;
+        }
+        $programmes = [
+            ['sponsor@example.com', 'Sahel Telecom', 'fr', 'Sahel Telecom', 'mobile_operator', 'SN', 'Free data bundle to upload your videos.'],
+            ['atlas.sportswear@example.com', 'Atlas Sportswear', 'fr', 'Atlas Sportswear', 'kit_supplier', 'MA', 'Full kit for 20 young players each season.'],
+            ['club100.diaspora@example.com', 'Club des 100 Diaspora', 'fr', 'Club des 100 Diaspora', 'diaspora_fund', 'FR', 'Free Player Pro plans for selected players.'],
+        ];
+        foreach ($programmes as [$email, $person, $language, $brand, $kind, $country, $offer]) {
+            $user = User::where('email', $email)->first() ?? $this->user($email, $person, 'sponsor', $language);
+            if (! $user->isSponsor()) {
+                continue;
+            }
+            SponsorProfile::firstOrCreate(['user_id' => $user->id], [
+                'name' => $brand, 'kind' => $kind, 'country' => $country, 'offer' => $offer, 'listed' => true,
+            ]);
+        }
+
+        $profile = $main->sponsorProfile()->first();
+        foreach ([['test@example.com', false, 3], ['guardian@example.com', true, 1]] as [$email, $forChild, $daysAgo]) {
+            $applicant = User::where('email', $email)->first();
+            if ($profile === null || $applicant === null || SponsorApplication::blockReason($applicant, $forChild) !== null
+                || $profile->applications()->where('user_id', $applicant->id)->exists()) {
+                continue;
+            }
+            $application = SponsorApplication::submit($profile, $applicant, $forChild);
+            $at = now()->subDays($daysAgo);
+            $application->forceFill(['created_at' => $at, 'updated_at' => $at])->save();
+        }
+
+        AuditLog::record(null, self::SPONSORS_SEEDED_ACTION, $main);
     }
 
     /** One account per extra "I am" role; academy@ manages the verified Académie Horizon. Safe to run twice. */

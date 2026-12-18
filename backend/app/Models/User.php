@@ -10,6 +10,7 @@ use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -152,6 +153,24 @@ class User extends Authenticatable
     public function photoBookingsReceived(): HasMany
     {
         return $this->hasMany(PhotoBooking::class, 'photographer_user_id');
+    }
+
+    /** Network › Sponsors programme (sponsor accounts). */
+    public function sponsorProfile(): HasOne
+    {
+        return $this->hasOne(SponsorProfile::class);
+    }
+
+    /** Applications this user sent to sponsors (Network › Sponsors; also those sent for their child). */
+    public function sponsorApplicationsMade(): HasMany
+    {
+        return $this->hasMany(SponsorApplication::class);
+    }
+
+    /** Applications this sponsor received (through their programme). */
+    public function sponsorApplicationsReceived(): HasManyThrough
+    {
+        return $this->hasManyThrough(SponsorApplication::class, SponsorProfile::class);
     }
 
     /** Network › Community posts written by this account (also those posted for its club). */
