@@ -50,5 +50,8 @@
     },
     "account.export_failed": {
         "manual": { "fr": "Impossible de récupérer vos données. Réessayez.", "en": "Your data could not be loaded. Please try again.", "es": "No se han podido cargar tus datos. Inténtalo de nuevo.", "pt": "Não foi possível carregar os seus dados. Tente novamente.", "de": "Ihre Daten konnten nicht geladen werden. Bitte versuchen Sie es erneut.", "ru": "Не удалось загрузить данные. Попробуйте ещё раз.", "zh": "无法加载您的数据，请重试。", "ar": "تعذّر تحميل بياناتك. حاول مرة أخرى." }
+    },
+    "account.errors.email_unavailable": {
+        "manual": {"fr": "Cette adresse e-mail ne peut pas être utilisée. Choisissez-en une autre.", "en": "This email address can't be used. Choose another one.", "es": "Esta dirección de correo electrónico no se puede usar. Elige otra.", "pt": "Este endereço de e-mail não pode ser usado. Escolha outro.", "de": "Diese E-Mail-Adresse kann nicht verwendet werden. Wählen Sie eine andere.", "ru": "Этот адрес электронной почты нельзя использовать. Выберите другой.", "zh": "此电子邮件地址无法使用，请选择其他地址。", "ar": "لا يمكن استخدام عنوان البريد الإلكتروني هذا. اختر عنوانًا آخر."}
     }
 }

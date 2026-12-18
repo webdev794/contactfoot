@@ -13,7 +13,8 @@ export interface GuardianPanelData {
     inviteBlock: string | null;
     links: { id: number; side: 'child' | 'guardian'; name: string | null; since: string | null; state: string | null }[];
     sent: { id: number; email: string; declined: boolean; sent_at: string | null }[];
-    received: { id: number; child: string; sent_at: string | null; block: string | null }[];
+    /** child: null when the account name failed the contact checker (B97): sentences without the name. */
+    received: { id: number; child: string | null; sent_at: string | null; block: string | null }[];
     reportTypes: string[];
 }
 
@@ -182,14 +183,19 @@ function ReceivedInvitation({ invitation }: { invitation: GuardianPanelData['rec
     return (
         <li className="border-line border-t py-3 first:border-t-0">
             <p>
-                {t('guardian.received.text', { name: invitation.child })} <bdi className="text-mute text-sm">{date(invitation.sent_at)}</bdi>
+                {invitation.child === null ? t('guardian.received.text_unnamed') : t('guardian.received.text', { name: invitation.child })}{' '}
+                <bdi className="text-mute text-sm">{date(invitation.sent_at)}</bdi>
             </p>
             {invitation.block ? (
                 <p className="bg-sun/40 mt-2 rounded-[10px] p-3 text-sm">{t(`guardian.errors.${invitation.block}`)}</p>
             ) : (
                 <label className="mt-2 flex items-start gap-2 text-sm">
                     <input type="checkbox" checked={confirm} onChange={(e) => setConfirm(e.target.checked)} className="mt-1 size-4" />
-                    <span>{t('guardian.received.confirm', { name: invitation.child })}</span>
+                    <span>
+                        {invitation.child === null
+                            ? t('guardian.received.confirm_unnamed')
+                            : t('guardian.received.confirm', { name: invitation.child })}
+                    </span>
                 </label>
             )}
             <p className="text-mute mt-1 text-[13px]">{t('guardian.received.consent_note')}</p>

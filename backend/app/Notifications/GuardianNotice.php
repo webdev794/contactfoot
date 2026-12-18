@@ -8,6 +8,7 @@ use Illuminate\Notifications\Notification;
  * Bell notifications of the guardian link (Q20), stored in the database only; the bell links to My passport's
  * "Parent or guardian" panel (NotificationController). Keys: guardian_invited (to the invitee: "{name} asks you to be
  * their parent or guardian"), guardian_accepted / guardian_declined (to the child), guardian_ended (to the other side).
+ * guardian_invited_unnamed is the text of a guardian_invited bell whose child name failed the contact checker (B97).
  * guardian_child_id / guardian_user_id let the account erase remove bells that name an erased account.
  */
 class GuardianNotice extends Notification
@@ -29,6 +30,8 @@ class GuardianNotice extends Notification
         public ?int $childId,
         public ?int $guardianId,
         public ?int $invitationId = null,
+        /** Text key when it differs from the type's key (e.g. guardian_invited_unnamed). */
+        public ?string $textKey = null,
     ) {}
 
     /** @return list<string> */
@@ -46,7 +49,7 @@ class GuardianNotice extends Notification
     public function toDatabase(object $notifiable): array
     {
         return array_filter([
-            'key' => self::TYPE_PREFIX.$this->key,
+            'key' => self::TYPE_PREFIX.($this->textKey ?? $this->key),
             'params' => $this->params,
             'guardian' => true,
             'guardian_child_id' => $this->childId,

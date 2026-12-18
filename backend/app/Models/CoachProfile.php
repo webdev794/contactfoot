@@ -78,6 +78,10 @@ class CoachProfile extends Model
                 Media::where('user_id', $profile->user_id)->where('visibility', 'public')
                     ->update(['visibility' => 'verified_clubs']);
             }
+            // B97: guardian requests are never shown to an under-18.
+            if ($profile->wasChanged('date_of_birth') || ($profile->wasRecentlyCreated && $profile->date_of_birth !== null)) {
+                GuardianInvitation::forgetBellsIfMinor($profile->user_id);
+            }
         });
     }
 

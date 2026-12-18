@@ -83,8 +83,9 @@ class AccountController extends Controller
             ])->all();
         $data['guardian_invitations_sent'] = $user->guardianInvitationsSent()->orderBy('id')->get()
             ->map(fn (GuardianInvitation $i) => ['email' => $i->email, 'declined_at' => $i->declined_at?->toIso8601String(), 'sent_at' => $i->updated_at?->toIso8601String()])->all();
-        $data['guardian_invitations_received'] = GuardianInvitation::waitingFor($user)->with('minor')->orderBy('id')->get()
-            ->map(fn (GuardianInvitation $i) => ['from' => $i->minor?->name, 'sent_at' => $i->updated_at?->toIso8601String()])->all();
+        // As on the panel (B97): never to an account under 18, the child's name only if it passes the contact checker.
+        $data['guardian_invitations_received'] = GuardianInvitation::shownTo($user)->with('minor.playerProfile', 'minor.coachProfile')->orderBy('id')->get()
+            ->map(fn (GuardianInvitation $i) => ['from' => GuardianInvitation::shownName($i->minor), 'sent_at' => $i->updated_at?->toIso8601String()])->all();
 
         $data['notifications'] = $user->notifications()->latest()->get()
             ->map(fn ($n) => ['type' => $n->type, 'data' => $n->data, 'read_at' => $n->read_at, 'created_at' => $n->created_at])

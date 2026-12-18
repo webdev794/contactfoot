@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Notifications\GuardianNotice;
+use App\Services\ScamSignals;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -22,6 +23,9 @@ use Illuminate\Support\Str;
  *   a Guardian row with consent_at. Not possible for an account under 18 by its date of birth, for the child
  *   itself, a suspended account or other roles than player/coach (guardians sign up as players, Q10).
  * - Declining keeps the row (declined_at) so the child sees it; the child may cancel it and ask again.
+ * - B97: an invitee under 18 by date of birth never sees it (no bell, Home step or panel entry; answering it: 404),
+ *   checked when read, so it shows once they are 18 if it still waits. The child's answer stays the same. The child's
+ *   name is shown to the invitee only if it passes the contact/scam checker (shownName), else a sentence without it.
  * Actions through invite() / accept() / decline() / cancel(); each writes audit_log (no email in it).
  */
 class GuardianInvitation extends Model
@@ -64,9 +68,43 @@ class GuardianInvitation extends Model
         $q->where('email', self::normalize((string) $user->email))->whereNull('declined_at');
     }
 
+    /**
+     * Invitations $user sees and may answer (bell, Home step, panel): waiting for their email, not their own, and
+     * nothing for an account under 18 by its date of birth (B97: it could never accept; read each time).
+     */
+    public function scopeShownTo(Builder $q, User $user): void
+    {
+        $q->waitingFor($user)->where('minor_user_id', '!=', $user->id);
+        if ($user->isMinor()) {
+            $q->whereRaw('1 = 0');
+        }
+    }
+
     public function isFor(User $user): bool
     {
         return $this->email === self::normalize((string) $user->email);
+    }
+
+    /** $user sees this invitation and may answer it (same rules as scopeShownTo). */
+    public function isShownTo(User $user): bool
+    {
+        return $this->isFor($user) && $this->declined_at === null && $this->minor_user_id !== $user->id && ! $user->isMinor();
+    }
+
+    /**
+     * The child's account name as shown to the invitee, or null when it fails the contact/scam checker (B97: names
+     * are typed freely, e.g. "Coach Ali WhatsApp 77 123 45 67"); the page and the bell then use a sentence without it.
+     */
+    public static function shownName(?User $child): ?string
+    {
+        $name = trim((string) $child?->name);
+        if ($name === '') {
+            return null;
+        }
+        $check = ScamSignals::check($name);
+        $unsafe = $check['outsideContact'] || array_intersect(['private_contact', 'asks_for_money'], $check['flags']) !== [];
+
+        return $unsafe ? null : $name;
     }
 
     // ---- The child -------------------------------------------------------
@@ -198,22 +236,36 @@ class GuardianInvitation extends Model
     }
 
     /**
+     * B97: when a saved date of birth makes an account under 18 (after a bell rang, e.g. at sign-up), its request bells
+     * go (they name the child). Called by PlayerProfile / CoachProfile when the date of birth is saved.
+     */
+    public static function forgetBellsIfMinor(int $userId): void
+    {
+        $user = User::with('playerProfile', 'coachProfile')->find($userId);
+        if ($user?->isMinor()) {
+            $user->notifications()->where('type', GuardianNotice::TYPE_PREFIX.'guardian_invited')->delete();
+        }
+    }
+
+    /**
      * Rings $user's bell once for each invitation waiting for their email (sent while they had an account, at sign-up
-     * and at sign-in: no emails are sent yet). Only accounts that can be guardians get it.
+     * and at sign-in: no emails are sent yet). Only accounts that can be guardians get it, never one under 18 (B97).
      */
     public static function notifyInvitee(User $user): void
     {
         if (! in_array($user->role, self::ROLES, true) || $user->isSuspended()) {
             return;
         }
-        foreach (self::waitingFor($user)->with('minor')->get() as $invitation) {
-            if (! $invitation->minor || $invitation->minor->id === $user->id) {
+        foreach (self::shownTo($user)->with('minor.playerProfile', 'minor.coachProfile')->get() as $invitation) {
+            if (! $invitation->minor) {
                 continue;
             }
             $rang = $user->notifications()->where('type', GuardianNotice::TYPE_PREFIX.'guardian_invited')
                 ->where('data->guardian_invitation_id', $invitation->id)->exists();
             if (! $rang) {
-                $user->notify(new GuardianNotice('guardian_invited', ['name' => $invitation->minor->name], $invitation->minor_user_id, null, $invitation->id));
+                $name = self::shownName($invitation->minor);
+                $user->notify(new GuardianNotice('guardian_invited', $name === null ? [] : ['name' => $name], $invitation->minor_user_id, null,
+                    $invitation->id, $name === null ? 'guardian_invited_unnamed' : null));
             }
         }
     }

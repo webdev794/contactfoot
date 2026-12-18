@@ -91,10 +91,13 @@ class GuardianController extends Controller
         return back();
     }
 
-    /** Only the account with the invitation's email answers it, while it waits; anyone else: 404 (ids not revealed). */
+    /**
+     * Only the account with the invitation's email answers it, while it waits and if it is shown to them (never to an
+     * account under 18, B97); anyone else: 404 (ids not revealed).
+     */
     private function addressedTo(GuardianInvitation $invitation, User $user): void
     {
-        abort_unless($invitation->isFor($user) && $invitation->declined_at === null, 404);
+        abort_unless($invitation->isShownTo($user), 404);
     }
 
     /**
@@ -119,11 +122,12 @@ class GuardianController extends Controller
             ->map(fn (GuardianInvitation $i) => [
                 'id' => $i->id, 'email' => $i->email, 'declined' => $i->declined_at !== null, 'sent_at' => $i->updated_at?->toDateString(),
             ])->values();
-        $received = GuardianInvitation::waitingFor($user)->with('minor.playerProfile', 'minor.coachProfile')->orderBy('id')->get()
-            ->filter(fn (GuardianInvitation $i) => $i->minor && $i->minor->id !== $user->id)
+        // Never to an account under 18 (B97); the child's name only if it passes the contact checker, else null.
+        $received = GuardianInvitation::shownTo($user)->with('minor.playerProfile', 'minor.coachProfile')->orderBy('id')->get()
+            ->filter(fn (GuardianInvitation $i) => $i->minor !== null)
             ->map(fn (GuardianInvitation $i) => [
                 'id' => $i->id,
-                'child' => $i->minor->name,
+                'child' => GuardianInvitation::shownName($i->minor),
                 'sent_at' => $i->updated_at?->toDateString(),
                 // What stops accepting, the box aside (e.g. guardian_minor, child_unavailable).
                 'block' => $i->acceptBlockReason($user, true),

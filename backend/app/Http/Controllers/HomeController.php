@@ -163,7 +163,8 @@ class HomeController extends Controller
         }
 
         // Guardian link (Q20): a child asked this account to be their parent or guardian (no emails yet: shown here).
-        if (GuardianInvitation::waitingFor($user)->where('minor_user_id', '!=', $user->id)->exists()) {
+        // Never for an account under 18 (B97).
+        if (GuardianInvitation::shownTo($user)->whereHas('minor')->exists()) {
             $steps[] = ['key' => 'home.steps.guardian_invitation', 'page' => 'passport', 'query' => ['guardian' => 1]];
         }
         if ($passport === null) {

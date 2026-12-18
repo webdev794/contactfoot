@@ -11,6 +11,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import AppLayout from '@/layouts/app-layout';
 import SettingsLayout from '@/layouts/settings/layout';
+import { useT } from '@/lib/i18n';
 import { appUrl } from '@/lib/site';
 
 const breadcrumbs: BreadcrumbItem[] = [
@@ -23,6 +24,7 @@ const breadcrumbs: BreadcrumbItem[] = [
 export default function Profile({ mustVerifyEmail, status }: { mustVerifyEmail: boolean; status?: string }) {
     const { auth } = usePage<SharedData>().props;
     const user = auth.user as User; // settings pages require sign-in
+    const t = useT();
 
     const { data, setData, patch, errors, processing, recentlySuccessful } = useForm({
         name: user.name,
@@ -74,7 +76,8 @@ export default function Profile({ mustVerifyEmail, status }: { mustVerifyEmail: 
                                 placeholder="Email address"
                             />
 
-                            <InputError className="mt-2" message={errors.email} />
+                            {/* The server sends a translation key for "this email can't be used" (taken, or B99c). */}
+                            <InputError className="mt-2" message={errors.email?.startsWith('account.errors.') ? t(errors.email) : errors.email} />
                         </div>
 
                         {mustVerifyEmail && user.email_verified_at === null && (

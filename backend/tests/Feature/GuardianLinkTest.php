@@ -154,8 +154,10 @@ it('refuses an under-18 or another role as guardian, and a link set by hand to a
     $this->actingAs($child)->post(route('guardian.invite'), ['email' => 'brand@example.org']);
     [$toTeen, $toSponsor] = GuardianInvitation::orderBy('id')->get()->all();
 
-    expect(collect(glProps($this, $teen)['guardianPanel']['received'])->pluck('block')->all())->toBe(['guardian_minor']);
-    $this->actingAs($teen)->post(route('guardian.accept', $toTeen), ['confirm' => true])->assertSessionHasErrors(['guardian' => 'guardian.errors.guardian_minor']);
+    // B97: an under-18 never sees it, and can't answer it by id.
+    expect(glProps($this, $teen)['guardianPanel']['received'])->toBe([]);
+    $this->actingAs($teen)->post(route('guardian.accept', $toTeen), ['confirm' => true])->assertNotFound();
+    expect($toTeen->acceptBlockReason($teen, true))->toBe('guardian_minor');
     $this->actingAs($sponsor)->post(route('guardian.accept', $toSponsor), ['confirm' => true])->assertSessionHasErrors(['guardian' => 'guardian.errors.wrong_role']);
     expect(Guardian::count())->toBe(0)->and($sponsor->notifications()->count())->toBe(0);
 
@@ -412,4 +414,144 @@ it('seeds a pending invitation for minor@ next to the consented guardian@ link, 
     GuardianInvitation::sole()->accept($parent);
     $this->seed(DemoSeeder::class);
     expect(GuardianInvitation::count())->toBe(0)->and($minor->fresh()->hasLinkedGuardian())->toBeTrue();
+});
+
+it('never shows a request to an under-18: no bell, Home step or panel entry, the child sees the usual answer (B97)', function () {
+    $child = glChild(16, 'Ibrahima Sow');
+    $teen = glChild(15, 'Kwame Teen');
+    $adult = glParent('adult@example.org');
+
+    $a = $this->actingAs($child)->from(route('passport'))->post(route('guardian.invite'), ['email' => $teen->email]);
+    $b = $this->actingAs($child)->from(route('passport'))->post(route('guardian.invite'), ['email' => $adult->email]);
+    $a->assertRedirect(route('passport'))->assertSessionHasNoErrors();
+    $b->assertRedirect(route('passport'))->assertSessionHasNoErrors();
+    [$toTeen, $toAdult] = GuardianInvitation::orderBy('id')->get()->all();
+    expect(collect(glProps($this, $child)['guardianPanel']['sent'])->pluck('declined')->all())->toBe([false, false]);
+
+    // Nothing for the teen: no bell (sent, sign-in), no Home step, no panel entry; answering by id: 404.
+    GuardianInvitation::notifyInvitee($teen);
+    expect($teen->notifications()->count())->toBe(0)
+        ->and(collect(glProps($this, $teen, 'home')['nextSteps'])->pluck('key'))->not->toContain('home.steps.guardian_invitation')
+        ->and(glProps($this, $teen)['guardianPanel']['received'])->toBe([]);
+    expect($this->actingAs($teen)->getJson(route('account.export'))->json('guardian_invitations_received'))->toBe([]);
+    $this->actingAs($teen)->post(route('guardian.decline', $toTeen))->assertNotFound();
+    expect($toTeen->fresh()->declined_at)->toBeNull()->and($child->notifications()->count())->toBe(0);
+    // The adult gets it as before.
+    expect($adult->notifications()->count())->toBe(1)
+        ->and(glProps($this, $adult)['guardianPanel']['received'][0]['child'])->toBe('Ibrahima Sow');
+
+    // A player who signs up (no date of birth: may accept, Q19) gets the bell, which goes when a date of birth under 18
+    // is saved; the request is then hidden.
+    $this->actingAs($child)->post(route('guardian.invite'), ['email' => 'later.teen@example.org']);
+    auth()->logout();
+    $this->post(route('register'), ['name' => 'Later Teen', 'email' => 'later.teen@example.org', 'password' => 'password-123', 'password_confirmation' => 'password-123']);
+    $later = User::firstWhere('email', 'later.teen@example.org');
+    expect($later->notifications()->count())->toBe(1);
+    PlayerProfile::factory()->aged(14)->create(['user_id' => $later->id]);
+    expect($later->notifications()->count())->toBe(0)
+        ->and(glProps($this, $later->fresh())['guardianPanel']['received'])->toBe([]);
+
+    // Shown once 18 if it still waits (checked when read): the child is 18 too by then, so it can't be accepted.
+    $this->travel(3)->years();
+    $teen = $teen->fresh();
+    GuardianInvitation::notifyInvitee($teen);
+    expect($teen->notifications()->count())->toBe(1)
+        ->and(glProps($this, $teen)['guardianPanel']['received'][0]['block'])->toBe('child_unavailable');
+});
+
+it('shows the invitee the child\'s name only if it passes the contact checker (B97)', function () {
+    $child = glChild(16, 'Coach Ali WhatsApp 77 123 45 67');
+    $parent = glParent();
+    $this->actingAs($child)->post(route('guardian.invite'), ['email' => $parent->email])->assertSessionHasNoErrors();
+
+    $bell = $this->actingAs($parent)->getJson(route('notifications.index'))->json('items.0');
+    expect($bell['key'])->toBe('notifications.guardian_invited_unnamed')->and((array) $bell['params'])->toBe([])
+        ->and($parent->notifications()->sole()->type)->toBe('notifications.guardian_invited')
+        ->and(glProps($this, $parent)['guardianPanel']['received'][0]['child'])->toBeNull();
+    expect(json_encode(glProps($this, $parent)))->not->toContain('WhatsApp')
+        ->and($this->actingAs($parent)->getJson(route('account.export'))->json('guardian_invitations_received.0.from'))->toBeNull();
+
+    // Declining still removes it (same type).
+    $invitation = GuardianInvitation::sole();
+    $this->actingAs($parent)->post(route('guardian.decline', $invitation))->assertSessionHasNoErrors();
+    expect($parent->notifications()->count())->toBe(0);
+
+    foreach (['Kofi Mensah', 'Aminata Sow-Diallo', "N'Golo Kanté", 'محمد صلاح', '王伟'] as $name) {
+        expect(GuardianInvitation::shownName(new User(['name' => $name])))->toBe($name);
+    }
+    foreach (['Ali +221 77 123 45 67', 'ali@example.org', 'Telegram @ali_coach', 'Send 20000 F to join'] as $name) {
+        expect(GuardianInvitation::shownName(new User(['name' => $name])))->toBeNull();
+    }
+});
+
+it('holds the links of a guardian reported in Messages, not of guardians only reading a child\'s conversation (B96)', function () {
+    $child = glChild();
+    $parent = glParent();
+    $link = glLink($this, $child, $parent);
+
+    // The child's club conversation: the guardian only reads it. The club reporting it does not hold the link.
+    $club = Club::factory()->verified()->create(['name' => 'FC Test']);
+    $staff = User::factory()->club()->create();
+    $club->members()->attach($staff->id, ['member_role' => 'owner']);
+    $this->actingAs($child)->post(route('messages.contact', $staff), ['body' => 'Hello club'])->assertSessionHasNoErrors();
+    $clubChat = Conversation::sole();
+    $this->actingAs($staff)->post(route('messages.report', $clubChat), ['type' => 'harassment'])->assertSessionHasNoErrors();
+    // Nor the guardian reporting it (the reporter is never held).
+    $this->actingAs($parent)->post(route('messages.report', $clubChat), ['type' => 'fake_profile'])->assertSessionHasNoErrors();
+    expect($link->fresh()->isOnHold())->toBeFalse()->and(Report::count())->toBe(2);
+
+    // The guardian writes to a photographer with Q19 rights; the photographer reports that conversation: held.
+    $photographer = User::factory()->create(['role' => 'photographer']);
+    PhotographerProfile::create(['user_id' => $photographer->id, 'name' => 'Studio', 'city' => 'Accra', 'country' => 'GH',
+        'services' => ['full_match'], 'rate_from' => 100, 'rate_currency' => 'XOF', 'delivery_hours' => 48, 'listed' => true]);
+    $this->actingAs($parent)->post(route('messages.contact', $photographer), ['body' => 'Hello'])->assertSessionHasNoErrors();
+    $direct = Conversation::whereKeyNot($clubChat->id)->sole();
+    $second = glChild(12, 'Ama Mensah');
+    glUnthrottle();
+    $other = glLink($this, $second, $parent);
+    $this->actingAs($photographer)->post(route('messages.report', $direct), ['type' => 'harassment'])->assertSessionHasNoErrors();
+
+    $report = Report::latest('id')->first();
+    expect($link->fresh()->isOnHold())->toBeTrue()->and($other->fresh()->isOnHold())->toBeTrue()
+        ->and($child->fresh()->hasLinkedGuardian())->toBeFalse()
+        ->and(AuditLog::where('action', 'guardian.on_hold')->pluck('meta')->map(fn ($m) => $m['report_id'] ?? null)->unique()->all())->toBe([$report->id])
+        // No bell to the guardian (as for the panel report); both panels say "on hold".
+        ->and($parent->notifications()->where('type', 'like', 'notifications.guardian%')->count())->toBe(0)
+        ->and(glProps($this, $child)['guardianPanel']['links'][0]['state'])->toBe('on_hold');
+});
+
+it('refuses changing an account email to one with a waiting guardian request, with the "email taken" message (B99c)', function () {
+    $child = glChild();
+    $adult = glParent('someone@example.org');
+    $taken = glParent('taken@example.org');
+    $this->actingAs($child)->post(route('guardian.invite'), ['email' => 'mum@example.org']);
+
+    $toInvited = $this->actingAs($adult)->from(route('profile.edit'))->patch(route('profile.update'), ['name' => $adult->name, 'email' => 'mum@example.org']);
+    $toTaken = $this->actingAs($adult)->from(route('profile.edit'))->patch(route('profile.update'), ['name' => $adult->name, 'email' => 'taken@example.org']);
+    $toInvited->assertSessionHasErrors(['email' => 'account.errors.email_unavailable']);
+    $toTaken->assertSessionHasErrors(['email' => 'account.errors.email_unavailable']);
+    expect($adult->fresh()->email)->toBe('someone@example.org');
+    // The child can't take it either.
+    $this->actingAs($child)->patch(route('profile.update'), ['name' => $child->name, 'email' => 'mum@example.org'])
+        ->assertSessionHasErrors(['email' => 'account.errors.email_unavailable']);
+
+    // Other emails, and keeping one's own, still work; a declined request no longer blocks.
+    $this->actingAs($adult)->patch(route('profile.update'), ['name' => 'New Name', 'email' => 'someone@example.org'])->assertSessionHasNoErrors();
+    $this->actingAs($adult)->patch(route('profile.update'), ['name' => 'New Name', 'email' => 'other@example.org'])->assertSessionHasNoErrors();
+    expect($adult->fresh()->email)->toBe('other@example.org');
+
+    // Sign-up with that email still works (real parents), and gets the request.
+    auth()->logout();
+    $this->post(route('register'), ['name' => 'Mum', 'email' => 'mum@example.org', 'password' => 'password-123', 'password_confirmation' => 'password-123'])
+        ->assertSessionHasNoErrors();
+    $mum = User::firstWhere('email', 'mum@example.org');
+    expect(glProps($this, $mum)['guardianPanel']['received'])->toHaveCount(1);
+    // The invitee keeps their own email when saving the profile.
+    $this->actingAs($mum)->patch(route('profile.update'), ['name' => 'Mum K', 'email' => 'mum@example.org'])->assertSessionHasNoErrors();
+
+    // A declined request no longer blocks.
+    $this->actingAs($child)->post(route('guardian.invite'), ['email' => 'dad@example.org']);
+    GuardianInvitation::firstWhere('email', 'dad@example.org')->forceFill(['declined_at' => now()])->save();
+    $this->actingAs($taken)->patch(route('profile.update'), ['name' => 'T', 'email' => 'dad@example.org'])->assertSessionHasNoErrors();
+    expect($taken->fresh()->email)->toBe('dad@example.org');
 });

@@ -155,4 +155,17 @@ class Guardian extends Model
     {
         self::where('guardian_user_id', $user->id)->get()->each->putOnHold($report);
     }
+
+    /**
+     * B96: a report of a conversation (Messages) is about the people writing on the other side: every link where one
+     * of them is the guardian is held (as holdLinksOf). Not the reporter, not club staff (a club is not a guardian
+     * there), and not guardians who only read a child's conversation (read-only copy, they wrote nothing in it:
+     * otherwise any club could cut a child's link, and the child's access, with one report).
+     */
+    public static function holdLinksInConversation(Conversation $conversation, Report $report): void
+    {
+        $reported = $conversation->participants()->where('role', ConversationParticipant::PERSON)
+            ->where('user_id', '!=', $report->reporter_id)->pluck('user_id');
+        self::whereIn('guardian_user_id', $reported)->get()->each->putOnHold($report);
+    }
 }

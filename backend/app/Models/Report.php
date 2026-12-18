@@ -60,6 +60,10 @@ class Report extends Model
             if ($target instanceof User) {
                 Guardian::holdLinksOf($target, $report);
             }
+            // B96: a Messages report is about the other side of the conversation; a guardian there is reported too.
+            if ($target instanceof Conversation) {
+                Guardian::holdLinksInConversation($target, $report);
+            }
         });
     }
 

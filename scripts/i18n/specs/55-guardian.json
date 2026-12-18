@@ -156,6 +156,30 @@
             "ar": "أنا والد {name} أو وصيّه القانوني وعمري 18 سنة أو أكثر. أوافق على أن يستخدم {name} منصة Contactfoot: التقديم إلى الأندية، وأن تجده الأندية الموثّقة ويتواصل معها، مع إرسال نسخة من المحادثات إليّ."
         }
     },
+    "guardian.received.text_unnamed": {
+        "manual": {
+            "fr": "Une personne de moins de 18 ans vous demande d'être son parent ou tuteur sur Contactfoot. Son nom de compte n'est pas affiché car il contient des coordonnées ou une demande d'argent : demandez à votre enfant s'il vous a envoyé cette demande.",
+            "en": "Someone under 18 asks you to be their parent or guardian on Contactfoot. Their account name is not shown because it contains contact details or a request for money: ask your child whether they sent you this request.",
+            "es": "Una persona menor de 18 años te pide que seas su padre, madre o tutor en Contactfoot. Su nombre de cuenta no se muestra porque contiene datos de contacto o una petición de dinero: pregunta a tu hijo o hija si te envió esta solicitud.",
+            "pt": "Uma pessoa com menos de 18 anos pede-lhe para ser o seu pai, mãe ou tutor no Contactfoot. O nome da conta não é mostrado porque contém contactos ou um pedido de dinheiro: pergunte ao seu filho ou filha se lhe enviou este pedido.",
+            "de": "Eine Person unter 18 bittet Sie, auf Contactfoot ihr Elternteil oder Vormund zu sein. Ihr Kontoname wird nicht angezeigt, weil er Kontaktdaten oder eine Geldforderung enthält: Fragen Sie Ihr Kind, ob es Ihnen diese Anfrage geschickt hat.",
+            "ru": "Человек младше 18 лет просит вас стать его родителем или опекуном на Contactfoot. Имя аккаунта не показано, потому что в нём есть контактные данные или просьба о деньгах: спросите своего ребёнка, отправлял ли он вам этот запрос.",
+            "zh": "一位未满 18 岁的用户请求您成为其在 Contactfoot 上的父母或监护人。由于其账户名包含联系方式或索要钱款的内容，因此不予显示：请询问您的孩子是否向您发送了此请求。",
+            "ar": "يطلب منك شخص دون 18 سنة أن تكون وليّ أمره على Contactfoot. لا يظهر اسم حسابه لأنه يحتوي على بيانات اتصال أو طلب مال: اسأل طفلك إن كان قد أرسل إليك هذا الطلب."
+        }
+    },
+    "guardian.received.confirm_unnamed": {
+        "manual": {
+            "fr": "Je suis le parent ou le tuteur légal de cette personne et j'ai 18 ans ou plus. Je donne mon accord pour qu'elle utilise Contactfoot : postuler auprès des clubs, être trouvée par les clubs vérifiés et échanger avec eux, avec une copie des conversations pour moi.",
+            "en": "I am the parent or legal guardian of this person and I am 18 or over. I consent to them using Contactfoot: applying to clubs, being found by verified clubs and talking with them, with a copy of the conversations sent to me.",
+            "es": "Soy el padre, la madre o el tutor legal de esta persona y tengo 18 años o más. Doy mi consentimiento para que use Contactfoot: postularse a clubes, ser encontrada por clubes verificados y hablar con ellos, con una copia de las conversaciones para mí.",
+            "pt": "Sou o pai, a mãe ou o tutor legal desta pessoa e tenho 18 anos ou mais. Dou o meu consentimento para que use o Contactfoot: candidatar-se a clubes, ser encontrada por clubes verificados e falar com eles, com uma cópia das conversas para mim.",
+            "de": "Ich bin Elternteil oder gesetzlicher Vormund dieser Person und mindestens 18 Jahre alt. Ich willige ein, dass sie Contactfoot nutzt: sich bei Vereinen bewerben, von verifizierten Vereinen gefunden werden und mit ihnen schreiben, wobei ich eine Kopie der Gespräche erhalte.",
+            "ru": "Я родитель или законный опекун этого человека, мне 18 лет или больше. Я даю согласие на то, чтобы он пользовался Contactfoot: откликался в клубы, был виден проверенным клубам и переписывался с ними, а копия переписки приходила мне.",
+            "zh": "我是此人的父母或法定监护人，且已年满 18 岁。我同意其使用 Contactfoot：向俱乐部申请、被已认证的俱乐部找到并与其交流，对话副本将发送给我。",
+            "ar": "أنا والد هذا الشخص أو وصيّه القانوني وعمري 18 سنة أو أكثر. أوافق على أن يستخدم منصة Contactfoot: التقديم إلى الأندية، وأن تجده الأندية الموثّقة ويتواصل معها، مع إرسال نسخة من المحادثات إليّ."
+        }
+    },
     "guardian.received.consent_note": {
         "manual": {
             "fr": "Texte de consentement provisoire : la formulation définitive sera vérifiée par un avocat.",
@@ -562,6 +586,18 @@
             "ru": "{name} просит вас стать его родителем или опекуном",
             "zh": "{name} 请求您成为其父母或监护人",
             "ar": "يطلب منك {name} أن تكون وليّ أمره"
+        }
+    },
+    "notifications.guardian_invited_unnamed": {
+        "manual": {
+            "fr": "Une personne de moins de 18 ans vous demande d'être son parent ou tuteur",
+            "en": "Someone under 18 asks you to be their parent or guardian",
+            "es": "Una persona menor de 18 años te pide que seas su padre, madre o tutor",
+            "pt": "Uma pessoa com menos de 18 anos pede-lhe para ser o seu pai, mãe ou tutor",
+            "de": "Eine Person unter 18 bittet Sie, ihr Elternteil oder Vormund zu sein",
+            "ru": "Человек младше 18 лет просит вас стать его родителем или опекуном",
+            "zh": "一位未满 18 岁的用户请求您成为其父母或监护人",
+            "ar": "يطلب منك شخص دون 18 سنة أن تكون وليّ أمره"
         }
     },
     "notifications.guardian_accepted": {

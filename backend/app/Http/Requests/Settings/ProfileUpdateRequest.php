@@ -2,13 +2,18 @@
 
 namespace App\Http\Requests\Settings;
 
+use App\Models\GuardianInvitation;
 use App\Models\User;
+use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
 class ProfileUpdateRequest extends FormRequest
 {
+    /** One message for an email taken and one with a waiting guardian request (B99c: never says which). */
+    public const EMAIL_UNAVAILABLE = 'account.errors.email_unavailable';
+
     /**
      * Get the validation rules that apply to the request.
      *
@@ -26,7 +31,22 @@ class ProfileUpdateRequest extends FormRequest
                 'email',
                 'max:255',
                 Rule::unique(User::class)->ignore($this->user()->id),
+                // B99 (c): an account can't take over a guardian request by changing its email to the invited address
+                // (sign-up with that address still works: real parents create their account that way).
+                function (string $attribute, mixed $value, Closure $fail) {
+                    $email = GuardianInvitation::normalize((string) $value);
+                    if ($email !== GuardianInvitation::normalize((string) $this->user()->email)
+                        && GuardianInvitation::where('email', $email)->whereNull('declined_at')->exists()) {
+                        $fail(self::EMAIL_UNAVAILABLE);
+                    }
+                },
             ],
         ];
+    }
+
+    /** @return array<string, string> */
+    public function messages(): array
+    {
+        return ['email.unique' => self::EMAIL_UNAVAILABLE];
     }
 }
