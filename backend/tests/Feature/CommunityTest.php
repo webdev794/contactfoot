@@ -228,6 +228,29 @@ it('lets admins hide, approve or remove posts through model methods that write t
     $this->actingAs(cmPlayer())->post(route('community.like', $post))->assertNotFound();
 });
 
+it('needs three new reporters to hide again a post a moderator approved (B78)', function () {
+    $admin = User::factory()->admin()->create();
+    $post = cmPost(cmPlayer(), 'Visit my page');
+    $first = collect(range(1, 3))->map(fn () => cmPlayer());
+    $first->each(fn (User $u) => $this->actingAs($u)->post(route('community.report', $post), ['type' => 'spam']));
+    expect($post->fresh()->status)->toBe('hidden');
+
+    $this->travel(1)->minutes();
+    $post->fresh()->approve($admin);
+    $this->travel(1)->minutes();
+    // An earlier reporter with a new reason, then a new reporter: still shown (2 reporters since the approval).
+    $this->actingAs($first[0])->post(route('community.report', $post), ['type' => 'harassment'])->assertSessionHasNoErrors();
+    $this->actingAs(cmPlayer())->post(route('community.report', $post), ['type' => 'other'])->assertSessionHasNoErrors();
+    expect($post->fresh()->status)->toBe('published');
+    $this->actingAs(cmPlayer())->post(route('community.report', $post), ['type' => 'spam'])->assertSessionHasNoErrors();
+    expect($post->fresh()->toArray())->toMatchArray(['status' => 'hidden', 'hidden_reason' => 'reported_by_several']);
+    // A report for money still hides an approved post at once.
+    $post->fresh()->approve($admin);
+    $this->travel(1)->minutes();
+    $this->actingAs(cmPlayer())->post(route('community.report', $post), ['type' => 'asks_for_money'])->assertSessionHasNoErrors();
+    expect($post->fresh()->status)->toBe('hidden');
+});
+
 it('lets the author delete their post (kept for the moderators), and no one else', function () {
     $author = cmPlayer();
     $post = cmPost($author);

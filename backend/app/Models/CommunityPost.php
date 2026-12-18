@@ -163,7 +163,10 @@ class CommunityPost extends Model
 
             return;
         }
-        $reporters = $this->reports()->whereNotNull('reporter_id')->distinct()->count('reporter_id');
+        // Only reports sent since a moderator last approved it: the older ones were checked (B78).
+        $reporters = $this->reports()->whereNotNull('reporter_id')
+            ->when($this->reviewed_at, fn ($q) => $q->where('created_at', '>', $this->reviewed_at))
+            ->distinct()->count('reporter_id');
         if ($reporters >= self::REPORTS_TO_HIDE) {
             $this->hideBySystem('reported_by_several');
         }
