@@ -248,6 +248,11 @@ function MyListingPanel({ listing }: { listing: Props['myListing'] }) {
                 <Link href={`${pagePath('passport')}?edit=1`} className={listing.hasProfile && listing.hasBirthDate ? btnGhost : btnSun}>
                     {t('talent.mine.edit')}
                 </Link>
+                {listing.inSearch && listing.minor && !listing.hasGuardian && (
+                    <Link href={`${pagePath('passport')}?guardian=1`} className={btnSun}>
+                        {t('home.steps.link_guardian')}
+                    </Link>
+                )}
                 {listing.hasProfile && (
                     <button type="button" onClick={toggle} disabled={busy} className={listing.inSearch ? btnGhost : btnSun}>
                         {listing.inSearch ? t('talent.mine.hide') : t('talent.mine.show')}

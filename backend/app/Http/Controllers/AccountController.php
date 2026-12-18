@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\ConversationParticipant;
+use App\Models\Guardian;
+use App\Models\GuardianInvitation;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -35,8 +37,6 @@ class AccountController extends Controller
         'scholarshipApplications' => [],
         'reportsMade' => [],
         'clubs' => [],
-        'guardians' => [],
-        'wards' => [],
     ];
 
     public function export(Request $request): JsonResponse
@@ -69,6 +69,22 @@ class AccountController extends Controller
                 report($e);
             }
         }
+
+        // Guardian link (Q20): links on either side (the other account's name only, never its email or phone), the
+        // invitations this child sent and those waiting for this account's email.
+        $data['guardian_links'] = Guardian::where('minor_user_id', $user->id)->orWhere('guardian_user_id', $user->id)
+            ->with('minor', 'guardian')->orderBy('id')->get()
+            ->map(fn (Guardian $l) => [
+                'my_side' => $l->minor_user_id === $user->id ? 'child' : 'guardian',
+                'other' => $l->minor_user_id === $user->id ? $l->guardian?->name : $l->minor?->name,
+                'consent_at' => $l->consent_at?->toIso8601String(),
+                'on_hold_at' => $l->on_hold_at?->toIso8601String(),
+                'counts_now' => $l->counts(),
+            ])->all();
+        $data['guardian_invitations_sent'] = $user->guardianInvitationsSent()->orderBy('id')->get()
+            ->map(fn (GuardianInvitation $i) => ['email' => $i->email, 'declined_at' => $i->declined_at?->toIso8601String(), 'sent_at' => $i->updated_at?->toIso8601String()])->all();
+        $data['guardian_invitations_received'] = GuardianInvitation::waitingFor($user)->with('minor')->orderBy('id')->get()
+            ->map(fn (GuardianInvitation $i) => ['from' => $i->minor?->name, 'sent_at' => $i->updated_at?->toIso8601String()])->all();
 
         $data['notifications'] = $user->notifications()->latest()->get()
             ->map(fn ($n) => ['type' => $n->type, 'data' => $n->data, 'read_at' => $n->read_at, 'created_at' => $n->created_at])

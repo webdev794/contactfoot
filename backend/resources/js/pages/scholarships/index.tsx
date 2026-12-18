@@ -394,7 +394,7 @@ function BlockNote({ reason, scholarship }: { reason: string; scholarship?: Scho
                 ? t(`scholarships.errors.age_${variant}`, { min: scholarship?.age_min ?? '', max: scholarship?.age_max ?? '' })
                 : t(`scholarships.errors.${reason}`)}{' '}
             {toPassport && (
-                <Link href={`${pagePath('passport')}${reason === 'date_of_birth_required' ? '?edit=1' : ''}`} className={linkBtn}>
+                <Link href={`${pagePath('passport')}${reason === 'date_of_birth_required' ? '?edit=1' : '?guardian=1'}`} className={linkBtn}>
                     {t('nav.passport')}
                 </Link>
             )}

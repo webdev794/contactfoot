@@ -69,13 +69,15 @@ function Blocked({ offer }: { offer: OfferCard }) {
     const toPassport = reason === 'date_of_birth_required' || reason === 'guardian_required';
     return (
         <>
-            <Dialog.Title className={title}>{t(reason === 'age_out_of_range' ? 'opportunities.block.title_age' : 'opportunities.block.title')}</Dialog.Title>
+            <Dialog.Title className={title}>
+                {t(reason === 'age_out_of_range' ? 'opportunities.block.title_age' : 'opportunities.block.title')}
+            </Dialog.Title>
             <OfferSubtitle offer={offer} />
             <p className="mt-4">{blockText(t, offer, reason)}</p>
             <div className="mt-5 flex flex-wrap justify-end gap-2.5">
                 <Dialog.Close className={btnGhost}>{t('opportunities.close')}</Dialog.Close>
                 {toPassport && (
-                    <a href={pagePath('passport') + (reason === 'date_of_birth_required' ? '?edit=1' : '')} className={btnPitch}>
+                    <a href={pagePath('passport') + (reason === 'date_of_birth_required' ? '?edit=1' : '?guardian=1')} className={btnPitch}>
                         {t('opportunities.block.go_passport')}
                     </a>
                 )}

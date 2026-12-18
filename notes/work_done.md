@@ -34,6 +34,9 @@ These are honest "not yet" texts shown on the site. Each must be changed when th
 - [ ] "Sponsors" pack prices ("from 500,000 F", "490,000 F a year", "on request") with "Indicative prices. No payment on Contactfoot for now…"; sponsor panel "Pack requested… (no payment for now)"; profile form "No payment for now…". Return when: "Plans"/payments exist and the client confirms the prices.
 - [ ] Three demo sponsors and 2 demo applications on "Sponsors". Return when: before launch (remove demo data).
 - [ ] Sponsor profiles: new or changed profile texts held for review by a Contactfoot admin before they are public (B84: a word list never catches everything). Build with the Administration page; demo sponsors pre-approved.
+- [ ] Guardian link: consent text "I am the parent or legal guardian of {name} and I am 18 or over. I consent to {name} using Contactfoot…" with the note "Temporary consent text: the final wording will be checked by a lawyer" (My passport › "Parent or guardian"). Return when: the lawyer's wording per country arrives (`requirements.md`).
+- [ ] Guardian link: "No email is sent yet: tell your parent or guardian to sign in (or create an account with this email address) and open 'My passport'" (child's request form). Return when: email sending exists.
+- [ ] Guardian link: "On hold: Contactfoot is checking this link" stays until an admin acts; nobody can release it yet. Return when: the Administration page exists.
 - [x] Scam-word checks only read French and English (offers, Messages and "Community"). Done 2026-12-18 (B81): the shared checker reads all 8 languages, other digit styles, spaced/misspelt/look-alike contact words, bare domains, wa.me/t.me, social handles and money amounts.
 
 ## 0. Setup
@@ -146,7 +149,9 @@ Target: https://testcaresortwork.co.in/ContactFoot/ (LiteSpeed shared hosting, s
 
 ### Weeks 3–6: accounts, passport, career, media
 - [ ] Sign-up / sign-in (method per Q2) on web and app; role choice
-- [ ] Guardian link for under-18s (age from date of birth, never an editable age) — no page creates links yet (only demo data); rules decided in Q20 (decisions.md); build after Sponsors
+- [x] Guardian link for under-18s (age from date of birth, never an editable age) — My passport › "Parent or guardian" (Q20): the child (player or coach under 18 by date of birth) names a parent or guardian by email (same answer whether or not an account has it; waits for a sign-up with that email; bell at send, sign-up and sign-in, Home step); the account with that email (player/coach, not under 18) accepts by ticking "I am the parent or legal guardian and 18 or over" or declines; either side ends the link; the child reports it (link on hold until an admin checks; any report about the guardian's account too). The link counts only while the child is under 18 and both accounts are active (`Guardian::scopeCounting`, used by applications, Messages copy, talent search, Q19 rights, Sponsors, policies); ending it removes the guardian's copy of the child's conversations. Table `guardian_invitations` + `guardians.on_hold_at` (migration `2026_12_18_500001_create_guardian_invitations_table`); limiter `guardian-invites`; export and erase include links; demo: minor@ → parent@ waiting (2026-12-18)
+- [ ] Guardian link: admin check of links on hold (`Guardian::releaseHold` / `end`, audit log) and a report-a-guardian entry on "Contactfoot Protect". Build with the Administration page
+- [ ] Guardian link: email the invitation (and check the email address belongs to the person) once mail sending is set up; until then anyone who signs up with that email can accept
 - [x] Player passport: identity, position, foot, height, origin, second nationality, residence, bio (+ video link) (2026-12-15)
 - [x] Coach passport: licence (admin-checked; changing it clears the check), speciality, languages, availability (2026-12-15)
 - [x] Completeness score that updates live (players and coaches; same numbers on Home, Opportunities card, My passport) (2026-12-15)

@@ -321,7 +321,7 @@ function BlockNote({ reason, trial }: { reason: string; trial: Trial }) {
                 ? t(`virtual_trials.errors.age_${variant}`, { min: trial.age_min ?? '', max: trial.age_max ?? '' })
                 : t(`virtual_trials.errors.${reason}`)}{' '}
             {toPassport && (
-                <Link href={`${pagePath('passport')}${reason === 'date_of_birth_required' ? '?edit=1' : ''}`} className={linkBtn}>
+                <Link href={`${pagePath('passport')}${reason === 'date_of_birth_required' ? '?edit=1' : '?guardian=1'}`} className={linkBtn}>
                     {t('nav.passport')}
                 </Link>
             )}

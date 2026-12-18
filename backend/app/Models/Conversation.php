@@ -228,7 +228,7 @@ class Conversation extends Model
         $persons = User::whereIn('id', $this->participants()->where('role', ConversationParticipant::PERSON)->pluck('user_id'))->get();
         foreach ($persons as $person) {
             if ($person->isMinor()) {
-                foreach ($person->guardianLinks()->whereNotNull('consent_at')->pluck('guardian_user_id') as $id) {
+                foreach (Guardian::counting()->where('minor_user_id', $person->id)->pluck('guardian_user_id') as $id) {
                     $add[$id] ??= ConversationParticipant::GUARDIAN;
                 }
             }
@@ -326,8 +326,9 @@ class Conversation extends Model
 
                 continue;
             }
-            // Open on screen: no bell, the inbox's next reload shows and reads it (B51).
-            if (! $p->user || $p->isOnScreen()) {
+            // Open on screen: no bell, the inbox's next reload shows and reads it (B51). A guardian whose link no
+            // longer counts (on hold, child 18, account suspended) gets none either (Q20).
+            if (! $p->user || $p->isOnScreen() || ! $p->isCurrent()) {
                 continue;
             }
             // Only the first unread message of a conversation rings the bell (no flood while chatting); also when
@@ -376,7 +377,7 @@ class Conversation extends Model
     /** Conversations of $user with a message from someone else that $user has not read. */
     public static function unreadCountFor(User $user): int
     {
-        return ConversationParticipant::where('user_id', $user->id)
+        return ConversationParticipant::where('user_id', $user->id)->current()
             ->whereExists(fn ($q) => $q->selectRaw('1')->from('messages')
                 ->whereColumn('messages.conversation_id', 'conversation_participants.conversation_id')
                 ->whereRaw('messages.id > coalesce(conversation_participants.last_read_message_id, 0)')

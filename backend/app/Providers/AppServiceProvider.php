@@ -2,9 +2,14 @@
 
 namespace App\Providers;
 
+use App\Models\GuardianInvitation;
+use App\Models\User;
 use App\Services\Video\VideoStorage;
+use Illuminate\Auth\Events\Login;
+use Illuminate\Auth\Events\Registered;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
@@ -33,6 +38,11 @@ class AppServiceProvider extends ServiceProvider
         ]);
 
         self::defineFeatureLimiters();
+
+        // Guardian link (Q20): no emails are sent yet, so an invitation waiting for this account's email rings its bell
+        // at sign-up and at sign-in (once per invitation).
+        Event::listen(Registered::class, fn (Registered $e) => $e->user instanceof User ? GuardianInvitation::notifyInvitee($e->user) : null);
+        Event::listen(Login::class, fn (Login $e) => $e->user instanceof User ? GuardianInvitation::notifyInvitee($e->user) : null);
     }
 
     /**
@@ -90,6 +100,10 @@ class AppServiceProvider extends ServiceProvider
             // withdrawing from a programme (each application rings the sponsor's bell).
             'sponsors' => [30, 300],
             'sponsor-applications' => [10, 60],
+            // Guardian link (Q20): a child naming a parent or guardian by email (each one rings someone's bell; few per
+            // child), and accepting, declining, cancelling or ending links.
+            'guardian-invites' => [3, 10],
+            'guardian' => [30, 300],
         ];
 
         foreach ($limits as $name => [$perMinute, $perHour]) {

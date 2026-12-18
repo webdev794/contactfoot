@@ -65,7 +65,9 @@ class PassportController extends Controller
                 'linked' => $user->hasLinkedGuardian(),
             ] : null,
             // Minors this account is the (consented) guardian of: their passports are theirs to edit.
-            'wards' => $user ? $user->wards()->wherePivotNotNull('consent_at')->pluck('name')->all() : [],
+            'wards' => $user ? $user->countingWards()->pluck('name')->all() : [],
+            // Guardian link (Q20): links, invitations sent (child) and received (parent), for players and coaches.
+            'guardianPanel' => $user && in_array($mode, ['player', 'coach'], true) ? GuardianController::panel($user) : null,
             'options' => [
                 'positions' => Codes::positionsFor($mode === 'coach' ? 'coach' : 'player'),
                 'feet' => Codes::list('strong_foot'),

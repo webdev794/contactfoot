@@ -15,6 +15,7 @@ use App\Models\CommunityPost;
 use App\Models\Conversation;
 use App\Models\ConversationParticipant;
 use App\Models\Guardian;
+use App\Models\GuardianInvitation;
 use App\Models\Media;
 use App\Models\Offer;
 use App\Models\PhotoBooking;
@@ -63,6 +64,9 @@ class DemoSeeder extends Seeder
     /** Audit-log action written when sponsorConversation() adds Sahel Telecom's conversation with Yaya: its "done once" marker. */
     public const SPONSOR_CONVERSATION_ACTION = 'demo.sponsor_conversation';
 
+    /** Audit-log action written when guardianInvitation() adds minor@'s invitation to parent@: its "done once" marker. */
+    public const GUARDIAN_INVITATION_ACTION = 'demo.guardian_invitation';
+
     private string $password;
 
     public function run(): void
@@ -80,6 +84,7 @@ class DemoSeeder extends Seeder
             $this->communityPosts();    // idempotent: Network › Community demo posts and likes, once
             $this->sponsorProgrammes(); // idempotent: Network › Sponsors demo programmes and applications, once
             $this->sponsorConversation(); // idempotent: Sahel Telecom's Messages conversation with Yaya, once
+            $this->guardianInvitation(); // idempotent: Ibrahima (minor@) asks parent@ to be his guardian, once
             $this->command?->warn('Demo data already present; run "php artisan migrate:fresh --seed" to rebuild it.');
 
             return;
@@ -261,6 +266,7 @@ class DemoSeeder extends Seeder
         $this->communityPosts();
         $this->sponsorProgrammes();
         $this->sponsorConversation();
+        $this->guardianInvitation();
 
         $this->notification($yaya, 'new_match', ['percent' => 88, 'club' => 'Kristall FK', 'country' => 'LV'], now()->subMinutes(10));
         $this->notification($yaya, 'video_viewed', ['club' => 'SK Nordvik'], now()->subHours(3));
@@ -697,6 +703,30 @@ class DemoSeeder extends Seeder
         }
 
         AuditLog::record(null, self::SPONSOR_CONVERSATION_ACTION, $application ?? $sponsor);
+    }
+
+    /**
+     * Guardian link (Q20): Ibrahima Sow (minor@, 16, no guardian yet) has asked his mother Aminata Sow (parent@, a player
+     * account without a passport, as guardians sign up, Q10) to be his guardian; she sees the invitation (bell, Home step,
+     * My passport) and can accept or decline. guardian@ <-> ward@ stays the consented example. Done once: the audit-log
+     * row (actor "system", action GUARDIAN_INVITATION_ACTION) is the marker (as B71), so a later db:seed never brings
+     * back an invitation that was accepted, declined or cancelled.
+     */
+    private function guardianInvitation(): void
+    {
+        $minor = User::where('email', 'minor@example.com')->first();
+        if ($minor === null || AuditLog::where('action', self::GUARDIAN_INVITATION_ACTION)->exists()) {
+            return;
+        }
+        $parent = User::where('email', 'parent@example.com')->first() ?? $this->user('parent@example.com', 'Aminata Sow', 'player');
+        $invitation = null;
+        if (GuardianInvitation::inviteBlockReason($minor, $parent->email) === null) {
+            $invitation = GuardianInvitation::invite($minor, $parent->email);
+            $at = now()->subDay();
+            $invitation->forceFill(['created_at' => $at, 'updated_at' => $at])->saveQuietly();
+        }
+
+        AuditLog::record(null, self::GUARDIAN_INVITATION_ACTION, $invitation ?? $minor);
     }
 
     /** Sends $body as $by through the site's rules (skipped when blocked), dated $minutesAgo with its bell. */

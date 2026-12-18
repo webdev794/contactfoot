@@ -1,0 +1,615 @@
+{
+    "// note": "Guardian link (Q20), My passport › \"Parent or guardian\" (GuardianController, GuardianInvitation, Guardian). guardian.child.how and guardian.received.consent_note are temporary wording (no emails yet; consent text until the lawyer's wording).",
+    "guardian.title": {
+        "manual": {
+            "fr": "Parent ou tuteur",
+            "en": "Parent or guardian",
+            "es": "Padre, madre o tutor",
+            "pt": "Pai, mãe ou tutor",
+            "de": "Elternteil oder Vormund",
+            "ru": "Родитель или опекун",
+            "zh": "父母或监护人",
+            "ar": "وليّ الأمر"
+        }
+    },
+    "guardian.child.intro": {
+        "manual": {
+            "fr": "Vous avez moins de 18 ans : un parent ou tuteur légal doit être lié à votre compte avant que vous puissiez postuler, répondre aux essais virtuels ou écrire aux clubs. Saisissez son adresse e-mail : il accepte depuis son propre compte Contactfoot. Vous ne pouvez jamais confirmer le lien vous-même.",
+            "en": "You are under 18: a parent or legal guardian must be linked to your account before you can apply, answer virtual trials or write to clubs. Enter their email address: they accept from their own Contactfoot account. You can never confirm the link yourself.",
+            "es": "Tienes menos de 18 años: un padre, madre o tutor legal debe estar vinculado a tu cuenta antes de que puedas postularte, responder a pruebas virtuales o escribir a clubes. Introduce su correo electrónico: acepta desde su propia cuenta de Contactfoot. Nunca puedes confirmar el vínculo tú mismo.",
+            "pt": "Tem menos de 18 anos: um pai, mãe ou tutor legal deve estar ligado à sua conta antes de poder candidatar-se, responder a testes virtuais ou escrever a clubes. Introduza o e-mail dele: ele aceita a partir da sua própria conta Contactfoot. Nunca pode confirmar a ligação sozinho.",
+            "de": "Sie sind unter 18: Ein Elternteil oder gesetzlicher Vormund muss mit Ihrem Konto verknüpft sein, bevor Sie sich bewerben, virtuelle Probetrainings beantworten oder Vereinen schreiben können. Geben Sie seine E-Mail-Adresse ein: Er bestätigt über sein eigenes Contactfoot-Konto. Sie können die Verknüpfung nie selbst bestätigen.",
+            "ru": "Вам меньше 18 лет: прежде чем откликаться, отвечать на виртуальные просмотры или писать клубам, к вашему аккаунту должен быть привязан родитель или законный опекун. Укажите его электронную почту: он подтверждает из своего аккаунта Contactfoot. Сами вы подтвердить связь не можете.",
+            "zh": "您未满 18 岁：在申请、参加虚拟试训或给俱乐部写信之前，必须有一位父母或法定监护人关联到您的账户。请输入其电子邮箱：对方需在自己的 Contactfoot 账户中接受。您本人永远无法确认此关联。",
+            "ar": "عمرك أقل من 18 سنة: يجب ربط أحد الوالدين أو الوصي القانوني بحسابك قبل أن تتمكن من التقديم أو الإجابة على الاختبارات الافتراضية أو مراسلة الأندية. أدخل بريده الإلكتروني: يوافق هو من حسابه الخاص على Contactfoot. لا يمكنك أبداً تأكيد الربط بنفسك."
+        }
+    },
+    "guardian.child.email_label": {
+        "manual": {
+            "fr": "Adresse e-mail de votre parent ou tuteur",
+            "en": "Email address of your parent or guardian",
+            "es": "Correo electrónico de tu padre, madre o tutor",
+            "pt": "E-mail do seu pai, mãe ou tutor",
+            "de": "E-Mail-Adresse Ihres Elternteils oder Vormunds",
+            "ru": "Электронная почта родителя или опекуна",
+            "zh": "父母或监护人的电子邮箱",
+            "ar": "البريد الإلكتروني لوليّ أمرك"
+        }
+    },
+    "guardian.child.send": {
+        "manual": {
+            "fr": "Envoyer la demande",
+            "en": "Send the request",
+            "es": "Enviar la solicitud",
+            "pt": "Enviar o pedido",
+            "de": "Anfrage senden",
+            "ru": "Отправить запрос",
+            "zh": "发送请求",
+            "ar": "إرسال الطلب"
+        }
+    },
+    "guardian.child.sent": {
+        "manual": {
+            "fr": "Demande envoyée. Si cette personne a un compte Contactfoot, elle la verra en se connectant ; sinon, la demande attend qu'elle crée un compte avec cette adresse e-mail.",
+            "en": "Request sent. If this person has a Contactfoot account, they will see it when they sign in; otherwise the request waits until they create an account with this email address.",
+            "es": "Solicitud enviada. Si esta persona tiene una cuenta de Contactfoot, la verá al iniciar sesión; si no, la solicitud espera a que cree una cuenta con este correo.",
+            "pt": "Pedido enviado. Se esta pessoa tiver uma conta Contactfoot, verá o pedido ao iniciar sessão; caso contrário, o pedido aguarda até que crie uma conta com este e-mail.",
+            "de": "Anfrage gesendet. Hat diese Person ein Contactfoot-Konto, sieht sie die Anfrage bei der Anmeldung; sonst wartet die Anfrage, bis sie ein Konto mit dieser E-Mail-Adresse erstellt.",
+            "ru": "Запрос отправлен. Если у этого человека есть аккаунт Contactfoot, он увидит запрос при входе; иначе запрос будет ждать, пока он не создаст аккаунт с этой почтой.",
+            "zh": "请求已发送。如果此人有 Contactfoot 账户，登录时即可看到；否则请求会一直等待，直到对方使用此邮箱创建账户。",
+            "ar": "تم إرسال الطلب. إذا كان لهذا الشخص حساب على Contactfoot فسيراه عند تسجيل الدخول؛ وإلا فسينتظر الطلب حتى ينشئ حساباً بهذا البريد الإلكتروني."
+        }
+    },
+    "guardian.child.how": {
+        "manual": {
+            "fr": "Aucun e-mail n'est encore envoyé : dites à votre parent ou tuteur de se connecter (ou de créer un compte avec cette adresse) et d'ouvrir « Mon passeport ».",
+            "en": "No email is sent yet: tell your parent or guardian to sign in (or create an account with this email address) and open \"My passport\".",
+            "es": "Todavía no se envía ningún correo: dile a tu padre, madre o tutor que inicie sesión (o cree una cuenta con este correo) y abra «Mi pasaporte».",
+            "pt": "Ainda não é enviado nenhum e-mail: diga ao seu pai, mãe ou tutor para iniciar sessão (ou criar uma conta com este e-mail) e abrir «O meu passaporte».",
+            "de": "Es wird noch keine E-Mail verschickt: Bitten Sie Ihren Elternteil oder Vormund, sich anzumelden (oder ein Konto mit dieser E-Mail-Adresse zu erstellen) und „Mein Pass“ zu öffnen.",
+            "ru": "Письма пока не отправляются: попросите родителя или опекуна войти (или создать аккаунт с этой почтой) и открыть «Мой паспорт».",
+            "zh": "目前还不会发送电子邮件：请告诉您的父母或监护人登录（或使用此邮箱创建账户）并打开“我的护照”。",
+            "ar": "لا يُرسل أي بريد إلكتروني بعد: اطلب من وليّ أمرك تسجيل الدخول (أو إنشاء حساب بهذا البريد) وفتح «جوازي»."
+        }
+    },
+    "guardian.child.waiting": {
+        "manual": {
+            "fr": "En attente de réponse (envoyée le {date})",
+            "en": "Waiting for an answer (sent on {date})",
+            "es": "Esperando respuesta (enviada el {date})",
+            "pt": "A aguardar resposta (enviado a {date})",
+            "de": "Wartet auf Antwort (gesendet am {date})",
+            "ru": "Ожидает ответа (отправлен {date})",
+            "zh": "等待回复（发送于 {date}）",
+            "ar": "بانتظار الرد (أُرسل في {date})"
+        }
+    },
+    "guardian.child.declined": {
+        "manual": {
+            "fr": "Refusée",
+            "en": "Declined",
+            "es": "Rechazada",
+            "pt": "Recusado",
+            "de": "Abgelehnt",
+            "ru": "Отклонён",
+            "zh": "已拒绝",
+            "ar": "مرفوض"
+        }
+    },
+    "guardian.child.cancel": {
+        "manual": {
+            "fr": "Annuler la demande",
+            "en": "Cancel the request",
+            "es": "Cancelar la solicitud",
+            "pt": "Cancelar o pedido",
+            "de": "Anfrage zurückziehen",
+            "ru": "Отменить запрос",
+            "zh": "取消请求",
+            "ar": "إلغاء الطلب"
+        }
+    },
+    "guardian.child.remove": {
+        "manual": {
+            "fr": "Retirer",
+            "en": "Remove",
+            "es": "Quitar",
+            "pt": "Remover",
+            "de": "Entfernen",
+            "ru": "Убрать",
+            "zh": "移除",
+            "ar": "إزالة"
+        }
+    },
+    "guardian.received.title": {
+        "manual": {
+            "fr": "Demandes pour être parent ou tuteur",
+            "en": "Requests to be a parent or guardian",
+            "es": "Solicitudes para ser padre, madre o tutor",
+            "pt": "Pedidos para ser pai, mãe ou tutor",
+            "de": "Anfragen als Elternteil oder Vormund",
+            "ru": "Запросы стать родителем или опекуном",
+            "zh": "成为父母或监护人的请求",
+            "ar": "طلبات لتكون وليّ أمر"
+        }
+    },
+    "guardian.received.text": {
+        "manual": {
+            "fr": "{name} vous demande d'être son parent ou tuteur sur Contactfoot.",
+            "en": "{name} asks you to be their parent or guardian on Contactfoot.",
+            "es": "{name} te pide que seas su padre, madre o tutor en Contactfoot.",
+            "pt": "{name} pede-lhe para ser o seu pai, mãe ou tutor no Contactfoot.",
+            "de": "{name} bittet Sie, auf Contactfoot sein Elternteil oder Vormund zu sein.",
+            "ru": "{name} просит вас стать его родителем или опекуном на Contactfoot.",
+            "zh": "{name} 请求您成为其在 Contactfoot 上的父母或监护人。",
+            "ar": "يطلب منك {name} أن تكون وليّ أمره على Contactfoot."
+        }
+    },
+    "guardian.received.confirm": {
+        "manual": {
+            "fr": "Je suis le parent ou le tuteur légal de {name} et j'ai 18 ans ou plus. Je donne mon accord pour que {name} utilise Contactfoot : postuler auprès des clubs, être trouvé par les clubs vérifiés et échanger avec eux, avec une copie des conversations pour moi.",
+            "en": "I am the parent or legal guardian of {name} and I am 18 or over. I consent to {name} using Contactfoot: applying to clubs, being found by verified clubs and talking with them, with a copy of the conversations sent to me.",
+            "es": "Soy el padre, la madre o el tutor legal de {name} y tengo 18 años o más. Doy mi consentimiento para que {name} use Contactfoot: postularse a clubes, ser encontrado por clubes verificados y hablar con ellos, con una copia de las conversaciones para mí.",
+            "pt": "Sou o pai, a mãe ou o tutor legal de {name} e tenho 18 anos ou mais. Dou o meu consentimento para que {name} use o Contactfoot: candidatar-se a clubes, ser encontrado por clubes verificados e falar com eles, com uma cópia das conversas para mim.",
+            "de": "Ich bin Elternteil oder gesetzlicher Vormund von {name} und mindestens 18 Jahre alt. Ich willige ein, dass {name} Contactfoot nutzt: sich bei Vereinen bewerben, von verifizierten Vereinen gefunden werden und mit ihnen schreiben, wobei ich eine Kopie der Gespräche erhalte.",
+            "ru": "Я родитель или законный опекун {name}, мне 18 лет или больше. Я даю согласие на то, чтобы {name} пользовался Contactfoot: откликался в клубы, был виден проверенным клубам и переписывался с ними, а копия переписки приходила мне.",
+            "zh": "我是 {name} 的父母或法定监护人，且已年满 18 岁。我同意 {name} 使用 Contactfoot：向俱乐部申请、被已认证的俱乐部找到并与其交流，对话副本将发送给我。",
+            "ar": "أنا والد {name} أو وصيّه القانوني وعمري 18 سنة أو أكثر. أوافق على أن يستخدم {name} منصة Contactfoot: التقديم إلى الأندية، وأن تجده الأندية الموثّقة ويتواصل معها، مع إرسال نسخة من المحادثات إليّ."
+        }
+    },
+    "guardian.received.consent_note": {
+        "manual": {
+            "fr": "Texte de consentement provisoire : la formulation définitive sera vérifiée par un avocat.",
+            "en": "Temporary consent text: the final wording will be checked by a lawyer.",
+            "es": "Texto de consentimiento provisional: un abogado revisará la redacción definitiva.",
+            "pt": "Texto de consentimento provisório: a redação final será verificada por um advogado.",
+            "de": "Vorläufiger Einwilligungstext: Die endgültige Fassung wird von einem Anwalt geprüft.",
+            "ru": "Временный текст согласия: окончательную формулировку проверит юрист.",
+            "zh": "临时同意文本：最终措辞将由律师审核。",
+            "ar": "نص موافقة مؤقت: سيراجع محامٍ الصياغة النهائية."
+        }
+    },
+    "guardian.received.accept": {
+        "manual": {
+            "fr": "Accepter",
+            "en": "Accept",
+            "es": "Aceptar",
+            "pt": "Aceitar",
+            "de": "Annehmen",
+            "ru": "Принять",
+            "zh": "接受",
+            "ar": "قبول"
+        }
+    },
+    "guardian.received.decline": {
+        "manual": {
+            "fr": "Refuser",
+            "en": "Decline",
+            "es": "Rechazar",
+            "pt": "Recusar",
+            "de": "Ablehnen",
+            "ru": "Отклонить",
+            "zh": "拒绝",
+            "ar": "رفض"
+        }
+    },
+    "guardian.children.title": {
+        "manual": {
+            "fr": "Enfants liés à votre compte",
+            "en": "Children linked to you",
+            "es": "Niños vinculados a ti",
+            "pt": "Crianças ligadas a si",
+            "de": "Mit Ihnen verknüpfte Kinder",
+            "ru": "Привязанные к вам дети",
+            "zh": "与您关联的孩子",
+            "ar": "الأطفال المرتبطون بك"
+        }
+    },
+    "guardian.link.my_guardian": {
+        "manual": {
+            "fr": "Parent ou tuteur : {name}",
+            "en": "Parent or guardian: {name}",
+            "es": "Padre, madre o tutor: {name}",
+            "pt": "Pai, mãe ou tutor: {name}",
+            "de": "Elternteil oder Vormund: {name}",
+            "ru": "Родитель или опекун: {name}",
+            "zh": "父母或监护人：{name}",
+            "ar": "وليّ الأمر: {name}"
+        }
+    },
+    "guardian.link.my_child": {
+        "manual": {
+            "fr": "Enfant : {name}",
+            "en": "Child: {name}",
+            "es": "Niño/a: {name}",
+            "pt": "Criança: {name}",
+            "de": "Kind: {name}",
+            "ru": "Ребёнок: {name}",
+            "zh": "孩子：{name}",
+            "ar": "الطفل: {name}"
+        }
+    },
+    "guardian.link.since": {
+        "manual": {
+            "fr": "Lié, accord donné le {date}",
+            "en": "Linked, consent given on {date}",
+            "es": "Vinculado, consentimiento dado el {date}",
+            "pt": "Ligado, consentimento dado a {date}",
+            "de": "Verknüpft, Einwilligung am {date}",
+            "ru": "Связь активна, согласие дано {date}",
+            "zh": "已关联，同意于 {date}",
+            "ar": "مرتبط، أُعطيت الموافقة في {date}"
+        }
+    },
+    "guardian.link.end": {
+        "manual": {
+            "fr": "Mettre fin au lien",
+            "en": "End the link",
+            "es": "Terminar el vínculo",
+            "pt": "Terminar a ligação",
+            "de": "Verknüpfung beenden",
+            "ru": "Разорвать связь",
+            "zh": "解除关联",
+            "ar": "إنهاء الربط"
+        }
+    },
+    "guardian.link.end_confirm": {
+        "manual": {
+            "fr": "Oui, y mettre fin",
+            "en": "Yes, end it",
+            "es": "Sí, terminarlo",
+            "pt": "Sim, terminar",
+            "de": "Ja, beenden",
+            "ru": "Да, разорвать",
+            "zh": "是的，解除",
+            "ar": "نعم، أنهِه"
+        }
+    },
+    "guardian.link.end_child_note": {
+        "manual": {
+            "fr": "Ensuite, cette personne ne voit plus vos conversations et n'agit plus pour vous. Sans autre parent ou tuteur lié, vous ne pouvez plus postuler ni écrire aux clubs jusqu'à ce qu'un nouveau accepte.",
+            "en": "Once ended, this person no longer sees your conversations or acts for you. Without another linked parent or guardian, you can't apply or write to clubs until a new one accepts.",
+            "es": "Después, esta persona ya no verá tus conversaciones ni actuará por ti. Sin otro padre, madre o tutor vinculado, no podrás postularte ni escribir a clubes hasta que otro acepte.",
+            "pt": "Depois disso, esta pessoa deixa de ver as suas conversas e de agir por si. Sem outro pai, mãe ou tutor ligado, não pode candidatar-se nem escrever a clubes até que outro aceite.",
+            "de": "Danach sieht diese Person Ihre Gespräche nicht mehr und handelt nicht mehr für Sie. Ohne weiteren verknüpften Elternteil oder Vormund können Sie sich nicht bewerben oder Vereinen schreiben, bis ein neuer zustimmt.",
+            "ru": "После этого человек больше не видит вашу переписку и не действует от вашего имени. Без другого привязанного родителя или опекуна вы не сможете откликаться и писать клубам, пока новый не подтвердит связь.",
+            "zh": "解除后，此人将不再看到您的对话，也不再代表您行事。若没有其他关联的父母或监护人，在新的监护人接受之前，您将无法申请或给俱乐部写信。",
+            "ar": "بعد ذلك لن يرى هذا الشخص محادثاتك ولن يتصرف نيابة عنك. من دون وليّ أمر آخر مرتبط، لا يمكنك التقديم أو مراسلة الأندية حتى يوافق وليّ أمر جديد."
+        }
+    },
+    "guardian.link.end_guardian_note": {
+        "manual": {
+            "fr": "Ensuite, vous ne voyez plus les conversations de cet enfant et n'agissez plus pour lui.",
+            "en": "Once ended, you no longer see this child's conversations or act for them.",
+            "es": "Después, ya no verás las conversaciones de este niño ni actuarás por él.",
+            "pt": "Depois disso, deixa de ver as conversas desta criança e de agir por ela.",
+            "de": "Danach sehen Sie die Gespräche dieses Kindes nicht mehr und handeln nicht mehr für es.",
+            "ru": "После этого вы больше не видите переписку этого ребёнка и не действуете от его имени.",
+            "zh": "解除后，您将不再看到该孩子的对话，也不再代表其行事。",
+            "ar": "بعد ذلك لن ترى محادثات هذا الطفل ولن تتصرف نيابة عنه."
+        }
+    },
+    "guardian.link.report": {
+        "manual": {
+            "fr": "Signaler",
+            "en": "Report",
+            "es": "Denunciar",
+            "pt": "Denunciar",
+            "de": "Melden",
+            "ru": "Пожаловаться",
+            "zh": "举报",
+            "ar": "إبلاغ"
+        }
+    },
+    "guardian.report.intro": {
+        "manual": {
+            "fr": "Ce n'est pas votre parent ou tuteur, ou quelque chose ne va pas ? Le lien est suspendu jusqu'à ce que Contactfoot le vérifie.",
+            "en": "Is this not your parent or guardian, or does something feel wrong? The link is put on hold until Contactfoot checks it.",
+            "es": "¿No es tu padre, madre o tutor, o algo no va bien? El vínculo queda en suspenso hasta que Contactfoot lo revise.",
+            "pt": "Não é o seu pai, mãe ou tutor, ou algo não está bem? A ligação fica suspensa até o Contactfoot a verificar.",
+            "de": "Ist das nicht Ihr Elternteil oder Vormund, oder stimmt etwas nicht? Die Verknüpfung wird ausgesetzt, bis Contactfoot sie prüft.",
+            "ru": "Это не ваш родитель или опекун, или что-то не так? Связь приостанавливается, пока Contactfoot её не проверит.",
+            "zh": "这不是您的父母或监护人，或者感觉有问题？在 Contactfoot 核查之前，此关联将被暂停。",
+            "ar": "أليس هذا وليّ أمرك، أو هناك ما يقلقك؟ يُعلَّق الربط حتى تتحقق منه Contactfoot."
+        }
+    },
+    "guardian.state.on_hold": {
+        "manual": {
+            "fr": "Suspendu : Contactfoot vérifie ce lien.",
+            "en": "On hold: Contactfoot is checking this link.",
+            "es": "En suspenso: Contactfoot está revisando este vínculo.",
+            "pt": "Suspenso: o Contactfoot está a verificar esta ligação.",
+            "de": "Ausgesetzt: Contactfoot prüft diese Verknüpfung.",
+            "ru": "Приостановлено: Contactfoot проверяет эту связь.",
+            "zh": "已暂停：Contactfoot 正在核查此关联。",
+            "ar": "معلّق: تتحقق Contactfoot من هذا الربط."
+        }
+    },
+    "guardian.state.adult": {
+        "manual": {
+            "fr": "Plus actif : l'enfant a 18 ans ou plus (ou n'a plus de date de naissance).",
+            "en": "No longer active: the child is 18 or over (or has no date of birth).",
+            "es": "Ya no está activo: el niño tiene 18 años o más (o no tiene fecha de nacimiento).",
+            "pt": "Já não está ativo: a criança tem 18 anos ou mais (ou não tem data de nascimento).",
+            "de": "Nicht mehr aktiv: Das Kind ist 18 oder älter (oder hat kein Geburtsdatum).",
+            "ru": "Больше не действует: ребёнку 18 лет или больше (или не указана дата рождения).",
+            "zh": "已失效：孩子已年满 18 岁（或没有出生日期）。",
+            "ar": "لم يعد نشطاً: عمر الطفل 18 سنة أو أكثر (أو لا يوجد تاريخ ميلاد)."
+        }
+    },
+    "guardian.state.unavailable": {
+        "manual": {
+            "fr": "Pas actif : l'un des comptes est suspendu.",
+            "en": "Not active: one of the accounts is suspended.",
+            "es": "No activo: una de las cuentas está suspendida.",
+            "pt": "Inativo: uma das contas está suspensa.",
+            "de": "Nicht aktiv: Eines der Konten ist gesperrt.",
+            "ru": "Не действует: один из аккаунтов заблокирован.",
+            "zh": "未生效：其中一个账户已被暂停。",
+            "ar": "غير نشط: أحد الحسابين موقوف."
+        }
+    },
+    "guardian.state.guardian_minor": {
+        "manual": {
+            "fr": "Pas actif : un parent ou tuteur doit avoir 18 ans ou plus.",
+            "en": "Not active: a parent or guardian must be 18 or over.",
+            "es": "No activo: el padre, madre o tutor debe tener 18 años o más.",
+            "pt": "Inativo: o pai, mãe ou tutor deve ter 18 anos ou mais.",
+            "de": "Nicht aktiv: Ein Elternteil oder Vormund muss mindestens 18 sein.",
+            "ru": "Не действует: родителю или опекуну должно быть 18 лет или больше.",
+            "zh": "未生效：父母或监护人必须年满 18 岁。",
+            "ar": "غير نشط: يجب أن يكون عمر وليّ الأمر 18 سنة أو أكثر."
+        }
+    },
+    "guardian.errors.email": {
+        "manual": {
+            "fr": "Saisissez une adresse e-mail valide.",
+            "en": "Enter a valid email address.",
+            "es": "Introduce un correo electrónico válido.",
+            "pt": "Introduza um e-mail válido.",
+            "de": "Geben Sie eine gültige E-Mail-Adresse ein.",
+            "ru": "Введите корректный адрес почты.",
+            "zh": "请输入有效的电子邮箱。",
+            "ar": "أدخل بريداً إلكترونياً صالحاً."
+        }
+    },
+    "guardian.errors.suspended": {
+        "manual": {
+            "fr": "Votre compte est suspendu.",
+            "en": "Your account is suspended.",
+            "es": "Tu cuenta está suspendida.",
+            "pt": "A sua conta está suspensa.",
+            "de": "Ihr Konto ist gesperrt.",
+            "ru": "Ваш аккаунт заблокирован.",
+            "zh": "您的账户已被暂停。",
+            "ar": "حسابك موقوف."
+        }
+    },
+    "guardian.errors.wrong_role": {
+        "manual": {
+            "fr": "Seuls les comptes joueur et entraîneur peuvent être liés comme enfant ou comme parent ou tuteur.",
+            "en": "Only player and coach accounts can be linked as a child or as a parent or guardian.",
+            "es": "Solo las cuentas de jugador y entrenador pueden vincularse como niño o como padre, madre o tutor.",
+            "pt": "Só as contas de jogador e treinador podem ser ligadas como criança ou como pai, mãe ou tutor.",
+            "de": "Nur Spieler- und Trainerkonten können als Kind oder als Elternteil oder Vormund verknüpft werden.",
+            "ru": "Связать как ребёнка или как родителя/опекуна можно только аккаунты игроков и тренеров.",
+            "zh": "只有球员和教练账户可以作为孩子或父母/监护人进行关联。",
+            "ar": "يمكن ربط حسابات اللاعبين والمدربين فقط كطفل أو كوليّ أمر."
+        }
+    },
+    "guardian.errors.date_of_birth_required": {
+        "manual": {
+            "fr": "Ajoutez d'abord votre date de naissance dans « Mon passeport ».",
+            "en": "Add your date of birth in \"My passport\" first.",
+            "es": "Primero añade tu fecha de nacimiento en «Mi pasaporte».",
+            "pt": "Adicione primeiro a sua data de nascimento em «O meu passaporte».",
+            "de": "Tragen Sie zuerst Ihr Geburtsdatum in „Mein Pass“ ein.",
+            "ru": "Сначала укажите дату рождения в «Моём паспорте».",
+            "zh": "请先在“我的护照”中填写出生日期。",
+            "ar": "أضف أولاً تاريخ ميلادك في «جوازي»."
+        }
+    },
+    "guardian.errors.adult": {
+        "manual": {
+            "fr": "Vous avez 18 ans ou plus : vous n'avez pas besoin de parent ou tuteur sur Contactfoot.",
+            "en": "You are 18 or over: you don't need a parent or guardian on Contactfoot.",
+            "es": "Tienes 18 años o más: no necesitas padre, madre o tutor en Contactfoot.",
+            "pt": "Tem 18 anos ou mais: não precisa de pai, mãe ou tutor no Contactfoot.",
+            "de": "Sie sind 18 oder älter: Sie brauchen auf Contactfoot keinen Elternteil oder Vormund.",
+            "ru": "Вам 18 лет или больше: родитель или опекун на Contactfoot не нужен.",
+            "zh": "您已年满 18 岁：在 Contactfoot 上无需父母或监护人。",
+            "ar": "عمرك 18 سنة أو أكثر: لا تحتاج إلى وليّ أمر على Contactfoot."
+        }
+    },
+    "guardian.errors.own_email": {
+        "manual": {
+            "fr": "Saisissez l'adresse e-mail de votre parent ou tuteur, pas la vôtre.",
+            "en": "Enter the email address of your parent or guardian, not your own.",
+            "es": "Introduce el correo de tu padre, madre o tutor, no el tuyo.",
+            "pt": "Introduza o e-mail do seu pai, mãe ou tutor, não o seu.",
+            "de": "Geben Sie die E-Mail-Adresse Ihres Elternteils oder Vormunds ein, nicht Ihre eigene.",
+            "ru": "Укажите почту родителя или опекуна, а не свою.",
+            "zh": "请输入父母或监护人的邮箱，而不是您自己的。",
+            "ar": "أدخل البريد الإلكتروني لوليّ أمرك، لا بريدك أنت."
+        }
+    },
+    "guardian.errors.already_invited": {
+        "manual": {
+            "fr": "Vous avez déjà envoyé une demande à cette adresse e-mail.",
+            "en": "You have already sent a request to this email address.",
+            "es": "Ya enviaste una solicitud a este correo.",
+            "pt": "Já enviou um pedido para este e-mail.",
+            "de": "Sie haben an diese E-Mail-Adresse bereits eine Anfrage gesendet.",
+            "ru": "Вы уже отправили запрос на эту почту.",
+            "zh": "您已向此邮箱发送过请求。",
+            "ar": "لقد أرسلت طلباً إلى هذا البريد من قبل."
+        }
+    },
+    "guardian.errors.already_linked": {
+        "manual": {
+            "fr": "Cette personne est déjà liée à votre compte.",
+            "en": "This person is already linked to your account.",
+            "es": "Esta persona ya está vinculada a tu cuenta.",
+            "pt": "Esta pessoa já está ligada à sua conta.",
+            "de": "Diese Person ist bereits mit Ihrem Konto verknüpft.",
+            "ru": "Этот человек уже привязан к вашему аккаунту.",
+            "zh": "此人已与您的账户关联。",
+            "ar": "هذا الشخص مرتبط بحسابك بالفعل."
+        }
+    },
+    "guardian.errors.too_many": {
+        "manual": {
+            "fr": "Vous pouvez avoir au plus 4 parents ou tuteurs et demandes. Annulez d'abord une demande.",
+            "en": "You can have at most 4 parents or guardians and requests. Cancel a request first.",
+            "es": "Puedes tener como máximo 4 padres o tutores y solicitudes. Cancela primero una solicitud.",
+            "pt": "Pode ter no máximo 4 pais ou tutores e pedidos. Cancele primeiro um pedido.",
+            "de": "Sie können höchstens 4 Elternteile oder Vormunde und Anfragen haben. Ziehen Sie zuerst eine Anfrage zurück.",
+            "ru": "Можно иметь не больше 4 родителей или опекунов и запросов. Сначала отмените запрос.",
+            "zh": "父母或监护人及请求最多 4 个。请先取消一个请求。",
+            "ar": "يمكنك أن يكون لديك 4 أولياء أمور وطلبات على الأكثر. ألغِ طلباً أولاً."
+        }
+    },
+    "guardian.errors.guardian_minor": {
+        "manual": {
+            "fr": "Un parent ou tuteur doit avoir 18 ans ou plus : selon votre date de naissance, vous avez moins de 18 ans.",
+            "en": "A parent or guardian must be 18 or over: your date of birth says you are under 18.",
+            "es": "El padre, madre o tutor debe tener 18 años o más: según tu fecha de nacimiento, tienes menos de 18.",
+            "pt": "O pai, mãe ou tutor deve ter 18 anos ou mais: pela sua data de nascimento, tem menos de 18.",
+            "de": "Ein Elternteil oder Vormund muss mindestens 18 sein: Laut Ihrem Geburtsdatum sind Sie unter 18.",
+            "ru": "Родителю или опекуну должно быть 18 лет или больше: по вашей дате рождения вам меньше 18.",
+            "zh": "父母或监护人必须年满 18 岁：根据您的出生日期，您未满 18 岁。",
+            "ar": "يجب أن يكون عمر وليّ الأمر 18 سنة أو أكثر: تاريخ ميلادك يبيّن أن عمرك أقل من 18 سنة."
+        }
+    },
+    "guardian.errors.own_child": {
+        "manual": {
+            "fr": "Vous ne pouvez pas être votre propre parent ou tuteur.",
+            "en": "You can't be your own parent or guardian.",
+            "es": "No puedes ser tu propio padre, madre o tutor.",
+            "pt": "Não pode ser o seu próprio pai, mãe ou tutor.",
+            "de": "Sie können nicht Ihr eigener Elternteil oder Vormund sein.",
+            "ru": "Нельзя быть своим собственным родителем или опекуном.",
+            "zh": "您不能成为自己的父母或监护人。",
+            "ar": "لا يمكنك أن تكون وليّ أمر نفسك."
+        }
+    },
+    "guardian.errors.child_unavailable": {
+        "manual": {
+            "fr": "Cette demande ne peut plus être acceptée (le compte n'est plus disponible ou la personne a maintenant 18 ans).",
+            "en": "This request can no longer be accepted (the account is no longer available, or the person is now 18 or over).",
+            "es": "Esta solicitud ya no se puede aceptar (la cuenta ya no está disponible o la persona ya tiene 18 años).",
+            "pt": "Este pedido já não pode ser aceite (a conta já não está disponível ou a pessoa já tem 18 anos).",
+            "de": "Diese Anfrage kann nicht mehr angenommen werden (das Konto ist nicht mehr verfügbar oder die Person ist inzwischen 18).",
+            "ru": "Этот запрос больше нельзя принять (аккаунт недоступен или человеку уже 18 лет).",
+            "zh": "此请求已无法接受（该账户已不可用，或此人已年满 18 岁）。",
+            "ar": "لم يعد بالإمكان قبول هذا الطلب (الحساب لم يعد متاحاً أو أصبح عمر الشخص 18 سنة أو أكثر)."
+        }
+    },
+    "guardian.errors.confirm_required": {
+        "manual": {
+            "fr": "Cochez la case pour confirmer que vous êtes le parent ou le tuteur légal et que vous avez 18 ans ou plus.",
+            "en": "Tick the box to confirm that you are the parent or legal guardian and 18 or over.",
+            "es": "Marca la casilla para confirmar que eres el padre, la madre o el tutor legal y que tienes 18 años o más.",
+            "pt": "Marque a caixa para confirmar que é o pai, a mãe ou o tutor legal e que tem 18 anos ou mais.",
+            "de": "Kreuzen Sie das Kästchen an, um zu bestätigen, dass Sie Elternteil oder gesetzlicher Vormund und mindestens 18 sind.",
+            "ru": "Отметьте поле, чтобы подтвердить, что вы родитель или законный опекун и вам 18 лет или больше.",
+            "zh": "请勾选复选框，确认您是父母或法定监护人且已年满 18 岁。",
+            "ar": "ضع علامة في المربع لتأكيد أنك الوالد أو الوصي القانوني وأن عمرك 18 سنة أو أكثر."
+        }
+    },
+    "guardian.errors.report_type": {
+        "manual": {
+            "fr": "Choisissez un motif.",
+            "en": "Choose a reason.",
+            "es": "Elige un motivo.",
+            "pt": "Escolha um motivo.",
+            "de": "Wählen Sie einen Grund.",
+            "ru": "Выберите причину.",
+            "zh": "请选择原因。",
+            "ar": "اختر سبباً."
+        }
+    },
+    "guardian.errors.report_details": {
+        "manual": {
+            "fr": "Les détails sont trop longs (1 000 caractères au plus).",
+            "en": "The details are too long (1,000 characters at most).",
+            "es": "Los detalles son demasiado largos (1000 caracteres como máximo).",
+            "pt": "Os detalhes são demasiado longos (1000 caracteres no máximo).",
+            "de": "Die Details sind zu lang (höchstens 1.000 Zeichen).",
+            "ru": "Слишком длинное описание (не больше 1000 символов).",
+            "zh": "详情过长（最多 1000 个字符）。",
+            "ar": "التفاصيل طويلة جداً (1000 حرف كحد أقصى)."
+        }
+    },
+    "home.steps.guardian_invitation": {
+        "manual": {
+            "fr": "Répondre à une demande de parent ou tuteur",
+            "en": "Answer a request to be a parent or guardian",
+            "es": "Responder a una solicitud de padre, madre o tutor",
+            "pt": "Responder a um pedido para ser pai, mãe ou tutor",
+            "de": "Auf eine Anfrage als Elternteil oder Vormund antworten",
+            "ru": "Ответить на запрос стать родителем или опекуном",
+            "zh": "回复成为父母或监护人的请求",
+            "ar": "الرد على طلب لتكون وليّ أمر"
+        }
+    },
+    "notifications.guardian_invited": {
+        "manual": {
+            "fr": "{name} vous demande d'être son parent ou tuteur",
+            "en": "{name} asks you to be their parent or guardian",
+            "es": "{name} te pide que seas su padre, madre o tutor",
+            "pt": "{name} pede-lhe para ser o seu pai, mãe ou tutor",
+            "de": "{name} bittet Sie, sein Elternteil oder Vormund zu sein",
+            "ru": "{name} просит вас стать его родителем или опекуном",
+            "zh": "{name} 请求您成为其父母或监护人",
+            "ar": "يطلب منك {name} أن تكون وليّ أمره"
+        }
+    },
+    "notifications.guardian_accepted": {
+        "manual": {
+            "fr": "{name} a accepté d'être votre parent ou tuteur",
+            "en": "{name} accepted to be your parent or guardian",
+            "es": "{name} aceptó ser tu padre, madre o tutor",
+            "pt": "{name} aceitou ser o seu pai, mãe ou tutor",
+            "de": "{name} ist jetzt als Ihr Elternteil oder Vormund verknüpft",
+            "ru": "{name} подтвердил(а), что является вашим родителем или опекуном",
+            "zh": "{name} 已接受成为您的父母或监护人",
+            "ar": "وافق {name} على أن يكون وليّ أمرك"
+        }
+    },
+    "notifications.guardian_declined": {
+        "manual": {
+            "fr": "Votre demande de parent ou tuteur a été refusée",
+            "en": "Your request to a parent or guardian was declined",
+            "es": "Tu solicitud a un padre, madre o tutor fue rechazada",
+            "pt": "O seu pedido a um pai, mãe ou tutor foi recusado",
+            "de": "Ihre Anfrage an einen Elternteil oder Vormund wurde abgelehnt",
+            "ru": "Ваш запрос родителю или опекуну отклонён",
+            "zh": "您发给父母或监护人的请求被拒绝",
+            "ar": "تم رفض طلبك المرسل إلى وليّ أمر"
+        }
+    },
+    "notifications.guardian_ended": {
+        "manual": {
+            "fr": "{name} a mis fin au lien parent ou tuteur",
+            "en": "{name} ended the parent or guardian link",
+            "es": "{name} terminó el vínculo de padre, madre o tutor",
+            "pt": "{name} terminou a ligação de pai, mãe ou tutor",
+            "de": "{name} hat die Verknüpfung Elternteil/Vormund beendet",
+            "ru": "{name} разорвал(а) связь родителя или опекуна",
+            "zh": "{name} 已解除父母或监护人关联",
+            "ar": "أنهى {name} ربط وليّ الأمر"
+        }
+    },
+    "notifications.guardian_removed": {
+        "manual": {
+            "fr": "Un lien parent ou tuteur a été retiré (compte effacé)",
+            "en": "A parent or guardian link was removed (account erased)",
+            "es": "Se eliminó un vínculo de padre, madre o tutor (cuenta borrada)",
+            "pt": "Uma ligação de pai, mãe ou tutor foi removida (conta apagada)",
+            "de": "Eine Verknüpfung Elternteil/Vormund wurde entfernt (Konto gelöscht)",
+            "ru": "Связь родителя или опекуна удалена (аккаунт удалён)",
+            "zh": "一个父母或监护人关联已被移除（账户已删除）",
+            "ar": "تمت إزالة ربط وليّ أمر (تم حذف الحساب)"
+        }
+    }
+}

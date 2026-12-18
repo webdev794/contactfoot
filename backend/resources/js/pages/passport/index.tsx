@@ -2,6 +2,7 @@ import { DeleteMediaButton, duration, PublicBlockNote, VisibilitySelect, type Pu
 import { btnGhost, btnPitch } from '@/components/opportunities/offer-card';
 import { CoachEditDialog, PlayerEditDialog } from '@/components/passport/edit-dialog';
 import { CountryOptions, FieldError, inputClass, useLanguageName } from '@/components/passport/fields';
+import { GuardianPanel, type GuardianPanelData } from '@/components/passport/guardian-panel';
 import type { CoachPassport, Completeness, MediaItem, Mode, PassportOptions, PlayerPassport } from '@/components/passport/types';
 import { openAuthDialog } from '@/components/site/account-menu';
 import { HeroStat, SiteHero } from '@/components/site/site-hero';
@@ -28,6 +29,8 @@ interface Props {
     media: MediaItem[];
     guardian: { minor: boolean; linked: boolean } | null;
     wards: string[];
+    /** Guardian link (Q20): null when there is nothing to show. */
+    guardianPanel: GuardianPanelData | null;
     options: PassportOptions;
     /** ?edit=1 (links from Home and the Opportunities player card): open the Edit popup. */
     openEdit: boolean;
@@ -101,7 +104,7 @@ function NoPassport({ mode, role }: { mode: Mode; role: string | null }) {
     );
 }
 
-function OwnPassport({ mode, profile, completeness, formItems, media, guardian, options, openEdit, trainingBadge }: Props) {
+function OwnPassport({ mode, profile, completeness, formItems, media, guardian, guardianPanel, options, openEdit, trainingBadge }: Props) {
     const t = useT();
     const { auth } = usePage<SharedData>().props;
     const [editing, setEditing] = useState(openEdit);
@@ -122,6 +125,7 @@ function OwnPassport({ mode, profile, completeness, formItems, media, guardian, 
                     {guardian.linked ? t('passport.minor_linked') : t('passport.minor_no_guardian')}
                 </p>
             )}
+            {guardianPanel && <GuardianPanel data={guardianPanel} />}
             {!profile && (
                 <section className={cn(panel, 'mb-4 flex flex-wrap items-center justify-between gap-3')}>
                     <p>{t('passport.create_intro')}</p>

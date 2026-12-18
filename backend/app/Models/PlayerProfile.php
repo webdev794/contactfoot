@@ -104,7 +104,7 @@ class PlayerProfile extends Model
             ->where(fn (Builder $q) => $q
                 // 18 or older today (same as isMinor(): age from the date of birth).
                 ->whereDate('date_of_birth', '<=', today()->subYears(User::ADULT_AGE)->toDateString())
-                ->orWhereIn('user_id', Guardian::whereNotNull('consent_at')->select('minor_user_id')))
+                ->orWhereIn('user_id', Guardian::counting()->select('minor_user_id')))
             ->whereHas('user', fn (Builder $q) => $q->where('role', 'player')->where('status', 'active'));
     }
 

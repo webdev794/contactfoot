@@ -34,7 +34,7 @@ class SponsorApplication extends Model
         static::creating(function (self $application) {
             if ($application->for_user_id === null && $application->user_id !== null) {
                 $application->for_user_id = $application->for_child
-                    ? (User::find($application->user_id)?->wards()->wherePivotNotNull('consent_at')->min('users.id') ?? $application->user_id)
+                    ? (User::find($application->user_id)?->countingWards()->min('users.id') ?? $application->user_id)
                     : $application->user_id;
             }
         });
@@ -74,7 +74,7 @@ class SponsorApplication extends Model
             return collect();
         }
 
-        return $user->wards()->wherePivotNotNull('consent_at')->orderBy('users.id')->get()
+        return $user->countingWards()->orderBy('users.id')->get()
             ->filter(fn (User $child) => self::isChildFor($user, $child))
             ->values();
     }

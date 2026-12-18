@@ -52,7 +52,7 @@ class MessagesController extends Controller
             return Inertia::render('messages/index', $props);
         }
 
-        $rows = ConversationParticipant::where('user_id', $user->id)
+        $rows = ConversationParticipant::where('user_id', $user->id)->current()
             ->with(['conversation' => fn ($q) => $q->with([
                 'club',
                 'participants.user',
@@ -68,7 +68,7 @@ class MessagesController extends Controller
         $unread = $this->unreadByConversation($user, $ids);
         $last = Message::whereIn('id', Message::whereIn('conversation_id', $ids)->groupBy('conversation_id')->selectRaw('max(id)'))
             ->get()->keyBy('conversation_id');
-        $wardIds = $user->wards()->wherePivotNotNull('consent_at')->pluck('users.id')->all();
+        $wardIds = $user->countingWards()->pluck('users.id')->all();
         // Network › For clubs: the latest trial invitation sent in each conversation (one conversation per club and player).
         $this->invitationDates = TrialInvitation::whereIn('conversation_id', $ids)->orderBy('id')->get(['conversation_id', 'trial_date'])
             ->mapWithKeys(fn (TrialInvitation $i) => [$i->conversation_id => $i->trial_date?->toDateString()])->all();
@@ -219,7 +219,7 @@ class MessagesController extends Controller
 
     private function participant(Conversation $conversation, User $user): ConversationParticipant
     {
-        $me = $conversation->participants()->where('user_id', $user->id)->first();
+        $me = $conversation->participants()->where('user_id', $user->id)->current()->first();
         // Not part of it: 404, so conversation ids are not revealed.
         abort_unless($me !== null, 404);
 

@@ -41,7 +41,7 @@ class DemoDates
         'admin@example.com', 'test@example.com', 'minor@example.com', 'guardian@example.com', 'ward@example.com',
         'awa.diallo@example.com', 'samuel.owusu@example.com', 'chinedu.okafor@example.com', 'ousmane.camara@example.com',
         'coach@example.com', 'club@example.com', 'newclub@example.com', 'academy@example.com', 'agent@example.com',
-        'scout@example.com', 'photographer@example.com', 'sponsor@example.com',
+        'scout@example.com', 'photographer@example.com', 'sponsor@example.com', 'parent@example.com',
     ];
 
     /** Published demo offers: club => [country, role, type, position, closes in days, "New": published days ago or null]. */

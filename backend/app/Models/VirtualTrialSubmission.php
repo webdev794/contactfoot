@@ -159,7 +159,7 @@ class VirtualTrialSubmission extends Model
             return;
         }
 
-        $recipients = collect([$player])->concat($player->guardians()->wherePivotNotNull('consent_at')->get());
+        $recipients = collect([$player])->concat($player->countingGuardians()->get());
         if ($lastType !== null) {
             DatabaseNotification::query()
                 ->whereIn('type', $types)

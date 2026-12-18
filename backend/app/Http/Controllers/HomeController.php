@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Conversation;
+use App\Models\GuardianInvitation;
 use App\Models\Media;
 use App\Models\Offer;
 use App\Models\User;
@@ -161,6 +162,10 @@ class HomeController extends Controller
             return $steps;
         }
 
+        // Guardian link (Q20): a child asked this account to be their parent or guardian (no emails yet: shown here).
+        if (GuardianInvitation::waitingFor($user)->where('minor_user_id', '!=', $user->id)->exists()) {
+            $steps[] = ['key' => 'home.steps.guardian_invitation', 'page' => 'passport', 'query' => ['guardian' => 1]];
+        }
         if ($passport === null) {
             $steps[] = ['key' => 'home.steps.create_passport', 'page' => 'passport', 'query' => ['edit' => 1]];
         } else {
@@ -168,7 +173,7 @@ class HomeController extends Controller
                 $steps[] = ['key' => 'home.steps.add_birth_date', 'page' => 'passport', 'query' => ['edit' => 1]];
             }
             if ($passport['is_minor'] && ! $user->hasLinkedGuardian()) {
-                $steps[] = ['key' => 'home.steps.link_guardian', 'page' => 'passport'];
+                $steps[] = ['key' => 'home.steps.link_guardian', 'page' => 'passport', 'query' => ['guardian' => 1]];
             }
             if ($passport['completeness'] !== null && $passport['completeness'] < 100) {
                 $step = ['key' => 'home.steps.complete_passport', 'percent' => $passport['completeness'], 'page' => 'passport'];

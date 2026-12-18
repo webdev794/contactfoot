@@ -8,6 +8,7 @@ use App\Http\Controllers\ClubsController;
 use App\Http\Controllers\CoachesController;
 use App\Http\Controllers\ComingSoonController;
 use App\Http\Controllers\CommunityController;
+use App\Http\Controllers\GuardianController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\MessagesController;
@@ -45,6 +46,20 @@ Route::get('passport', [PassportController::class, 'show'])->name('passport');
 Route::middleware(['auth', 'throttle:passport'])->group(function () {
     Route::put('passport', [PassportController::class, 'update'])->name('passport.update');
     Route::patch('passport/countries', [PassportController::class, 'updateCountries'])->name('passport.countries');
+});
+
+// Guardian link (Q20), on My passport › "Parent or guardian": a child under 18 names a parent or guardian by email
+// (same answer whether or not an account has it), that account accepts or declines; either side ends the link; the
+// child reports it (on hold until an admin checks). Rules in GuardianInvitation / Guardian.
+Route::middleware('auth')->prefix('guardian')->name('guardian.')->group(function () {
+    Route::post('invitations', [GuardianController::class, 'invite'])->middleware('throttle:guardian-invites')->name('invite');
+    Route::middleware('throttle:guardian')->group(function () {
+        Route::delete('invitations/{invitation}', [GuardianController::class, 'cancel'])->name('cancel');
+        Route::post('invitations/{invitation}/accept', [GuardianController::class, 'accept'])->name('accept');
+        Route::post('invitations/{invitation}/decline', [GuardianController::class, 'decline'])->name('decline');
+        Route::delete('links/{link}', [GuardianController::class, 'end'])->name('end');
+    });
+    Route::post('links/{link}/report', [GuardianController::class, 'report'])->middleware('throttle:reports')->name('report');
 });
 
 // My space › My career: everyone may open the page (guests, coaches and other roles get a message);

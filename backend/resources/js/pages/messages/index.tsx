@@ -5,6 +5,7 @@ import { HeroStat, SiteHero } from '@/components/site/site-hero';
 import SiteLayout from '@/layouts/site-layout';
 import { useLocale, useT } from '@/lib/i18n';
 import { useLabels } from '@/lib/labels';
+import { pagePath } from '@/lib/site';
 import { cn } from '@/lib/utils';
 import { Head, Link, router, useForm } from '@inertiajs/react';
 import * as Dialog from '@radix-ui/react-dialog';
@@ -360,6 +361,14 @@ function Conversation({ thread, options }: { thread: Thread; options?: Props['op
             {thread.block ? (
                 <p role="status" className="border-line text-mute border-t p-3 text-sm">
                     {t(thread.block === 'blocked' && thread.blocked_by_me ? 'messages.errors.blocked_by_me' : `messages.errors.${thread.block}`)}
+                    {thread.block === 'own_guardian_required' && (
+                        <>
+                            {' '}
+                            <Link href={`${pagePath('passport')}?guardian=1`} className="text-pitch-2 font-semibold underline">
+                                {t('home.steps.link_guardian')}
+                            </Link>
+                        </>
+                    )}
                 </p>
             ) : (
                 <form onSubmit={send} className="border-line flex flex-col gap-1 border-t p-3">

@@ -1,0 +1,57 @@
+<?php
+
+namespace App\Notifications;
+
+use Illuminate\Notifications\Notification;
+
+/**
+ * Bell notifications of the guardian link (Q20), stored in the database only; the bell links to My passport's
+ * "Parent or guardian" panel (NotificationController). Keys: guardian_invited (to the invitee: "{name} asks you to be
+ * their parent or guardian"), guardian_accepted / guardian_declined (to the child), guardian_ended (to the other side).
+ * guardian_child_id / guardian_user_id let the account erase remove bells that name an erased account.
+ */
+class GuardianNotice extends Notification
+{
+    public const TYPE_PREFIX = 'notifications.';
+
+    public const KEYS = ['guardian_invited', 'guardian_accepted', 'guardian_declined', 'guardian_ended', 'guardian_removed'];
+
+    /** @return list<string> */
+    public static function types(): array
+    {
+        return array_map(fn ($k) => self::TYPE_PREFIX.$k, self::KEYS);
+    }
+
+    /** @param  array<string, string>  $params */
+    public function __construct(
+        public string $key,
+        public array $params,
+        public ?int $childId,
+        public ?int $guardianId,
+        public ?int $invitationId = null,
+    ) {}
+
+    /** @return list<string> */
+    public function via(object $notifiable): array
+    {
+        return ['database'];
+    }
+
+    public function databaseType(object $notifiable): string
+    {
+        return self::TYPE_PREFIX.$this->key;
+    }
+
+    /** @return array<string, mixed> */
+    public function toDatabase(object $notifiable): array
+    {
+        return array_filter([
+            'key' => self::TYPE_PREFIX.$this->key,
+            'params' => $this->params,
+            'guardian' => true,
+            'guardian_child_id' => $this->childId,
+            'guardian_user_id' => $this->guardianId,
+            'guardian_invitation_id' => $this->invitationId,
+        ], fn ($v) => $v !== null);
+    }
+}

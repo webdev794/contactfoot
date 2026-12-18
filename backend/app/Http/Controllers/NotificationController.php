@@ -28,6 +28,7 @@ class NotificationController extends Controller
                     isset($n->data['conversation_id']) => route('messages', ['c' => $n->data['conversation_id']]),
                     isset($n->data['community_post_id']) => route('community'),
                     isset($n->data['sponsor_application_id']) => route('sponsors'),
+                    isset($n->data['guardian']) => route('passport', ['guardian' => 1]),
                     default => null,
                 },
                 'read' => $n->read_at !== null,

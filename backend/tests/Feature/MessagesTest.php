@@ -287,11 +287,12 @@ it('stops writing with a minor when the guardian\'s consent is withdrawn or the 
     Guardian::where('minor_user_id', $minor->id)->update(['consent_at' => null]);
     $this->actingAs($staff)->post(route('messages.send', $c), ['body' => 'Still there?'])->assertSessionHasErrors(['message' => 'messages.errors.guardian_required']);
     $this->actingAs($minor)->post(route('messages.send', $c), ['body' => 'Yes'])->assertSessionHasErrors(['message' => 'messages.errors.own_guardian_required']);
-    // What was written stays readable, for the former guardian too.
+    // What was written stays readable for the child; the guardian's copy is hidden while the link does not count (Q20).
     expect(msgProps($this, $minor)['thread']['messages'])->toHaveCount(2)
-        ->and(msgProps($this, $guardian)['thread']['messages'])->toHaveCount(2);
+        ->and(msgProps($this, $guardian)['thread'])->toBeNull();
 
     Guardian::where('minor_user_id', $minor->id)->update(['consent_at' => now()]);
+    expect(msgProps($this, $guardian)['thread']['messages'])->toHaveCount(2);
     $this->actingAs($staff)->post(route('messages.send', $c), ['body' => 'Welcome back'])->assertSessionHasNoErrors();
 
     $club->forceFill(['verification_status' => 'pending'])->save();

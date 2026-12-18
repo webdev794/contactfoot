@@ -4,6 +4,7 @@ namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use App\Models\Concerns\ValidatesCodes;
+use App\Notifications\GuardianNotice;
 use App\Services\Codes;
 use Carbon\CarbonInterface;
 use Database\Factories\UserFactory;
@@ -13,6 +14,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Notifications\DatabaseNotification;
 use Illuminate\Notifications\Notifiable;
 
 class User extends Authenticatable
@@ -96,6 +98,16 @@ class User extends Authenticatable
             // (community_posts.user_id set to null by the database, shown as "Deleted user"); the others go now,
             // with their likes. The user's own likes go with the account (foreign key).
             $user->communityPosts()->whereNull('flagged_at')->whereDoesntHave('reports')->delete();
+            // Guardian link (Q20): the links go with the account (foreign keys), so every "consented guardian" rule
+            // stops for the other side at once; the other side gets a bell without the erased name. The child's
+            // invitations go one by one (their bells name the child), and bells naming this account are removed.
+            $others = Guardian::where('guardian_user_id', $user->id)->pluck('minor_user_id')
+                ->merge(Guardian::where('minor_user_id', $user->id)->pluck('guardian_user_id'))->unique();
+            $user->guardianInvitationsSent()->get()->each->delete();
+            DatabaseNotification::whereIn('type', GuardianNotice::types())
+                ->where(fn ($q) => $q->where('data->guardian_child_id', $user->id)->orWhere('data->guardian_user_id', $user->id))
+                ->delete();
+            User::whereIn('id', $others)->get()->each->notify(new GuardianNotice('guardian_removed', [], null, null));
         });
         static::deleted(function (User $user) {
             Conversation::whereIn('id', $user->conversationIdsBeforeDelete)
@@ -247,14 +259,38 @@ class User extends Authenticatable
     public function guardians(): BelongsToMany
     {
         return $this->belongsToMany(User::class, 'guardians', 'minor_user_id', 'guardian_user_id')
-            ->withPivot(['relationship', 'consent_at'])->withTimestamps();
+            ->withPivot(['relationship', 'consent_at', 'on_hold_at'])->withTimestamps();
     }
 
     /** Minors this user is guardian of. */
     public function wards(): BelongsToMany
     {
         return $this->belongsToMany(User::class, 'guardians', 'guardian_user_id', 'minor_user_id')
-            ->withPivot(['relationship', 'consent_at'])->withTimestamps();
+            ->withPivot(['relationship', 'consent_at', 'on_hold_at'])->withTimestamps();
+    }
+
+    /** Guardians of this child whose link counts now (Guardian::scopeCounting). */
+    public function countingGuardians(): BelongsToMany
+    {
+        return $this->guardians()->whereIn('guardians.id', Guardian::counting()->select('guardians.id'));
+    }
+
+    /** Children this user is the parent or guardian of through a link that counts now (Guardian::scopeCounting). */
+    public function countingWards(): BelongsToMany
+    {
+        return $this->wards()->whereIn('guardians.id', Guardian::counting()->select('guardians.id'));
+    }
+
+    /** Links where this user is the parent or guardian (counting or not). */
+    public function wardLinks(): HasMany
+    {
+        return $this->hasMany(Guardian::class, 'guardian_user_id');
+    }
+
+    /** Invitations this child sent to a parent or guardian (Q20). */
+    public function guardianInvitationsSent(): HasMany
+    {
+        return $this->hasMany(GuardianInvitation::class, 'minor_user_id');
     }
 
     // ---- Roles and status ------------------------------------------------
@@ -351,9 +387,10 @@ class User extends Authenticatable
         return $age !== null && $age < self::ADULT_AGE;
     }
 
+    /** A parent or guardian link that counts now (Guardian::scopeCounting: consent, not on hold, under 18, both active). */
     public function hasLinkedGuardian(): bool
     {
-        return $this->guardianLinks()->whereNotNull('consent_at')->exists();
+        return Guardian::counting()->where('minor_user_id', $this->id)->exists();
     }
 
     /**
@@ -363,15 +400,13 @@ class User extends Authenticatable
      */
     public function isConsentedGuardian(): bool
     {
-        return $this->wards()->wherePivotNotNull('consent_at')->exists();
+        return Guardian::counting()->where('guardian_user_id', $this->id)->exists();
     }
 
+    /** $this is $minor's parent or guardian through a link that counts now (Guardian::scopeCounting). */
     public function isGuardianOf(User $minor): bool
     {
-        return Guardian::where('guardian_user_id', $this->id)
-            ->where('minor_user_id', $minor->id)
-            ->whereNotNull('consent_at')
-            ->exists();
+        return Guardian::counting()->where('guardian_user_id', $this->id)->where('minor_user_id', $minor->id)->exists();
     }
 
     // ---- Applying --------------------------------------------------------

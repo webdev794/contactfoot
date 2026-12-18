@@ -58,9 +58,10 @@ Click **Sign in** (top right), then enter the email and `password`.
 | photographer@example.com | Photographer | Studio Lagune Sport on Network › Photographers: edit the profile, Photographer Pro request (no payment); receives Yaya's booking request in Messages (site opens in English). Other demo photographers: moussa.films@, douala.pix@, kofi.lens@, lagos.pitch@, atlas.vision@ |
 | sponsor@example.com | Sponsor | Sahel Telecom on Network › Sponsors: edit the programme, ask for a pack (no payment), sees 2 applications (Yaya, and Akosua Mensah for her child) with a Message button. Other demo sponsors: atlas.sportswear@, club100.diaspora@ |
 | admin@example.com | Admin | Sees the **Administration** menu |
-| minor@example.com | Player, 16 | Under 18 without guardian: can't apply |
+| minor@example.com | Player, 16 | Under 18 without guardian: can't apply; has asked parent@example.com (waiting) in My passport › "Parent or guardian" |
 | ward@example.com | Player, 15 | Under 18 with a guardian: can send the Académie Horizon virtual trial (demo offers start at 16) |
-| guardian@example.com | Guardian | Guardian of ward@example.com; reads the ward's conversation with FC Rivière-Nord in Messages |
+| guardian@example.com | Guardian | Guardian of ward@example.com; reads the ward's conversation with FC Rivière-Nord in Messages; My passport › "Parent or guardian" shows the link (end it from there) |
+| parent@example.com | Guardian (waiting) | Aminata Sow: minor@example.com asked her to be his guardian; bell, Home step and My passport › "Parent or guardian" to accept or decline |
 | awa.diallo@example.com | Player, 20 | Applied to the FC Rivière-Nord offer: gets a bell when club@ changes her application's status (also samuel.owusu@, chinedu.okafor@, ousmane.camara@: the other demo applicants) |
 | youssef.elidrissi@example.com | Player, 20 | Invited to a trial by FC Rivière-Nord (Network › For clubs): sees it in Messages. Other talent-search demo players: aicha.kone@, grace.wanjiru@, jean.mukendi@, karim.haddad@, lungile.dlamini@, tendai.moyo@ |
 

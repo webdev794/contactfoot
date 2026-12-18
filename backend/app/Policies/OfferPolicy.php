@@ -26,8 +26,8 @@ class OfferPolicy
         return $user->isAdmin()
             || $user->isMemberOf($offer->club_id)
             || $offer->applications()->where('user_id', $user->id)->exists()
-            || $offer->applications()->whereIn('user_id', Guardian::where('guardian_user_id', $user->id)
-                ->whereNotNull('consent_at')->select('minor_user_id'))->exists();
+            || $offer->applications()->whereIn('user_id', Guardian::counting()
+                ->where('guardian_user_id', $user->id)->select('minor_user_id'))->exists();
     }
 
     /** A club member may write drafts even while the club is pending; publishing needs verification. */

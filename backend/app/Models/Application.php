@@ -6,6 +6,7 @@ use App\Exceptions\CannotApply;
 use App\Models\Concerns\ValidatesCodes;
 use App\Notifications\ApplicationReceived;
 use App\Notifications\ApplicationStatusChanged;
+use Database\Factories\ApplicationFactory;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -21,7 +22,7 @@ use Illuminate\Support\Facades\Notification;
  */
 class Application extends Model
 {
-    /** @use HasFactory<\Database\Factories\ApplicationFactory> */
+    /** @use HasFactory<ApplicationFactory> */
     use HasFactory, ValidatesCodes;
 
     /** Statuses a member of the offer's club may set (My posted offers). */
@@ -172,7 +173,7 @@ class Application extends Model
                 ->whereNull('read_at')
                 ->delete();
         }
-        $recipients = collect([$player])->concat($player->guardians()->wherePivotNotNull('consent_at')->get());
+        $recipients = collect([$player])->concat($player->countingGuardians()->get());
         Notification::send($recipients, new ApplicationStatusChanged($this));
     }
 
@@ -185,7 +186,7 @@ class Application extends Model
 
         return $query->where(function (Builder $q) use ($user) {
             $q->where('user_id', $user->id)
-                ->orWhereIn('user_id', Guardian::where('guardian_user_id', $user->id)->whereNotNull('consent_at')->select('minor_user_id'))
+                ->orWhereIn('user_id', Guardian::counting()->where('guardian_user_id', $user->id)->select('minor_user_id'))
                 ->orWhereIn('offer_id', Offer::whereIn('club_id', ClubMember::where('user_id', $user->id)->select('club_id'))->select('id'));
         });
     }
