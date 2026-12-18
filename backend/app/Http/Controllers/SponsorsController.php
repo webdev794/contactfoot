@@ -10,6 +10,7 @@ use App\Services\OfferBoard;
 use App\Services\ScamSignals;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -62,6 +63,8 @@ class SponsorsController extends Controller
                     'for_child' => $a->for_child,
                     'child_id' => $a->for_child ? $a->for_user_id : null,
                     'child_name' => $a->for_child ? $this->firstName($a->forUser?->name) : null,
+                    // B86: the child turned 18; the parent sees the application as ended (the sponsor no longer sees it).
+                    'ended' => $a->hasEnded(),
                 ])->values()->all(),
             ])
             ->values();
@@ -187,11 +190,19 @@ class SponsorsController extends Controller
                 ]);
             }
         }
-        if ($profile->applications()->where('for_user_id', $child?->id ?? $me->id)->exists()) {
-            throw ValidationException::withMessages(['apply' => $child ? 'sponsors.errors.already_applied_child' : 'sponsors.errors.already_applied']);
-        }
+        DB::transaction(function () use ($profile, $me, $forChild, $child) {
+            $earlier = $profile->applications()->where('for_user_id', $child?->id ?? $me->id)->with('forUser')->lockForUpdate()->first();
+            // B86: a parent's application made for this player before he turned 18 has ended; it gives way to his own.
+            if ($earlier !== null && $child === null && $earlier->user_id !== $me->id && $earlier->hasEnded()) {
+                $earlier->delete();
+                $earlier = null;
+            }
+            if ($earlier !== null) {
+                throw ValidationException::withMessages(['apply' => $child ? 'sponsors.errors.already_applied_child' : 'sponsors.errors.already_applied']);
+            }
 
-        SponsorApplication::submit($profile, $me, $forChild, $child);
+            SponsorApplication::submit($profile, $me, $forChild, $child);
+        });
 
         return to_route('sponsors');
     }

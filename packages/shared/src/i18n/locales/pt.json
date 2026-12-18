@@ -1068,6 +1068,8 @@
     "sponsors.card.applied_child": "Candidatura enviada para o seu filho ou filha {name}",
     "sponsors.card.applied_child_unnamed": "Candidatura enviada para o seu filho ou filha",
     "sponsors.card.applied_self": "Candidatura enviada para si",
+    "sponsors.card.ended_child": "Candidatura para {name} terminada: já tem 18 anos e pode candidatar-se sozinho",
+    "sponsors.card.ended_child_unnamed": "Candidatura para o seu filho ou filha terminada: já tem 18 anos e pode candidatar-se sozinho",
     "sponsors.card.apply": "Candidatar-me",
     "sponsors.card.withdraw": "Retirar a minha candidatura",
     "sponsors.edit.country": "País",

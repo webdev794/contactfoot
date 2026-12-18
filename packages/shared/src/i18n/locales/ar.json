@@ -1072,6 +1072,8 @@
     "sponsors.card.applied_child": "تم إرسال الطلب لطفلك {name}",
     "sponsors.card.applied_child_unnamed": "تم إرسال الطلب لطفلك",
     "sponsors.card.applied_self": "تم إرسال الطلب لنفسك",
+    "sponsors.card.ended_child": "انتهى الطلب المقدَّم لـ{name}: بلغ 18 عامًا ويمكنه التقدّم بنفسه",
+    "sponsors.card.ended_child_unnamed": "انتهى الطلب المقدَّم لطفلك: بلغ 18 عامًا ويمكنه التقدّم بنفسه",
     "sponsors.card.apply": "تقدّم",
     "sponsors.card.withdraw": "سحب طلبي",
     "sponsors.edit.country": "الدولة",

@@ -6,6 +6,7 @@ import {
   checkOffer,
   hasOutsideContact,
   normalizeText,
+  numericForm,
   wordForm,
 } from "./offerChecker.ts";
 
@@ -191,4 +192,30 @@ test("normalisation reads other digit styles, look-alike letters and spaced lett
   );
   // Russian words keep their letters; Latin look-alikes only change inside mixed words.
   assert.equal(wordForm(normalizeText("Отправьте деньги")), "отправьте деньги");
+  // B84: "@" and "$" inside letters written one by one, "(.)" and "собака … точка".
+  assert.equal(wordForm(normalizeText("W h @ t s @ p p")), "whatsapp");
+  assert.equal(wordForm(normalizeText("sahel(.)com")), "sahel.com");
+  assert.equal(
+    wordForm(normalizeText("sahel собака mail точка ru")),
+    "sahel@mail.ru",
+  );
+  // B85: "Dakar.Ma famille" is two sentences, "dakar.ma" stays a web address.
+  assert.equal(normalizeText("Dakar.Ma famille"), "dakar. ma famille");
+  assert.equal(normalizeText("dakar.ma"), "dakar.ma");
+});
+
+test("phone numbers are also read in words, Chinese numerals and with letters for digits (B84)", () => {
+  assert.equal(
+    numericForm(normalizeText("sieben sieben eins zwei")),
+    "7 7 1 2",
+  );
+  assert.equal(numericForm(normalizeText("七七一二三")), "77123");
+  assert.equal(numericForm(normalizeText("O7 I2 7⚽7")), "07 12 77");
+  // Ordinary words are left alone (also object property names).
+  assert.equal(
+    numericForm("someone constructor toString"),
+    "someone constructor toString",
+  );
+  assert.equal(hasOutsideContact("Goals: 12 15 9 21 7 3"), false);
+  assert.equal(hasOutsideContact("Call 7 7 1 2 3 4 5 6 7"), true);
 });

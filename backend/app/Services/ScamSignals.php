@@ -28,12 +28,47 @@ class ScamSignals
     /** "Not followed by a letter", so "pay" does not match the French "pays" (country). */
     private const END = '(?![\p{L}])';
 
-    /** Common endings of web addresses (not words such as "club", "pro" or "live", often typed after a full stop). */
-    private const TLD = 'com|net|org|info|biz|io|co|app|xyz|online|site|shop|store|ly|gl|tv|africa|sn|ci|cm|ng|gh|ma|fr|be|ch|de|uk|es|pt|ru|cn|ke|za|tn|dz|ml|bf|ne|tg|bj|ga|cd|cg|gn|mr|ug|tz|rw|et|eg|br|ao|mz|cv|us|ca|ae|qa|sa|lu|nl|eu';
+    /** Start and end of a Latin word only (B84), for app names glued to Chinese or Arabic text ("请加我的WhatsApp"). */
+    private const BL = '(?:^|[^a-z0-9])';
+
+    private const ENDL = '(?![a-z])';
+
+    /**
+     * Common endings of web addresses (not words such as "club", "pro" or "live", often typed after a full stop: those
+     * count only with a path, "sahel.club/apply").
+     */
+    private const TLD = 'com|net|org|info|biz|io|co|app|xyz|online|site|shop|store|ly|gl|tv|africa|sn|ci|cm|ng|gh|ma|fr|be|ch|de|uk|es|pt|ru|cn|ke|za|tn|dz|ml|bf|ne|tg|bj|ga|cd|cg|gn|mr|ug|tz|rw|et|eg|br|ao|mz|cv|us|ca|ae|qa|sa|lu|nl|eu|me|top|space|ee|tk|icu|vip|cc|ws';
 
     private const SEPARATORS = '[ .\-_*·|\/\\\\]';
 
-    private const NUMBER_WORD = '(?:zero|z[ée]ro|cero|one|un|une|uno|um|uma|two|deux|dos|dois|duas|three|trois|tres|tr[êe]s|four|quatre|cuatro|quatro|five|cinq|cinco|six|seis|seven|sept|siete|sete|eight|huit|ocho|oito|nine|neuf|nueve|nove)';
+    /** Number words of the 8 site languages, read as digits for phone numbers (offerChecker.ts NUMBER_WORDS). */
+    private const NUMBER_WORDS = [
+        '0' => 'zero zéro cero null ноль нуль صفر',
+        '1' => 'one un une uno um uma eins один одна واحد',
+        '2' => 'two deux dos dois duas zwei zwo два две اثنان اثنين',
+        '3' => 'three trois tres três drei три ثلاثة ثلاثه ثلاث',
+        '4' => 'four quatre cuatro quatro vier четыре اربعة اربعه اربع',
+        '5' => 'five cinq cinco fünf пять خمسة خمسه خمس',
+        '6' => 'six seis sechs шесть ستة سته ست',
+        '7' => 'seven sept siete sete sieben семь سبعة سبعه سبع',
+        '8' => 'eight huit ocho oito acht восемь ثمانية ثمانيه ثمان',
+        '9' => 'nine neuf nueve nove neun девять تسعة تسعه تسع',
+    ];
+
+    private const CJK_DIGITS = ['〇' => '0', '零' => '0', '一' => '1', '幺' => '1', '二' => '2', '两' => '2', '三' => '3', '四' => '4', '五' => '5', '六' => '6', '七' => '7', '八' => '8', '九' => '9'];
+
+    /** Superscript (modifier) letters, "ʷʰᵃᵗˢᵃᵖᵖ", for hosts without intl (NFKC reads them; B84). */
+    private const MODIFIER_LETTERS = [
+        0x02B0 => 'h', 0x02B2 => 'j', 0x02B3 => 'r', 0x02B7 => 'w', 0x02B8 => 'y', 0x02E1 => 'l', 0x02E2 => 's', 0x02E3 => 'x',
+        0x1D2C => 'a', 0x1D2E => 'b', 0x1D30 => 'd', 0x1D31 => 'e', 0x1D33 => 'g', 0x1D34 => 'h', 0x1D35 => 'i', 0x1D36 => 'j',
+        0x1D37 => 'k', 0x1D38 => 'l', 0x1D39 => 'm', 0x1D3A => 'n', 0x1D3C => 'o', 0x1D3E => 'p', 0x1D3F => 'r', 0x1D40 => 't',
+        0x1D41 => 'u', 0x1D42 => 'w', 0x1D43 => 'a', 0x1D47 => 'b', 0x1D48 => 'd', 0x1D49 => 'e', 0x1D4D => 'g', 0x1D4F => 'k',
+        0x1D50 => 'm', 0x1D52 => 'o', 0x1D56 => 'p', 0x1D57 => 't', 0x1D58 => 'u', 0x1D5B => 'v', 0x1D9C => 'c', 0x1DA0 => 'f',
+        0x1DBB => 'z', 0x2071 => 'i', 0x207F => 'n',
+    ];
+
+    /** App names matched also with one letter wrong, missing or extra, or without vowels (offerChecker.ts APP_NAMES). */
+    private const APP_NAMES = ['whatsapp', 'telegram', 'instagram', 'snapchat', 'facebook', 'wechat', 'tiktok', 'kakaotalk'];
 
     private const CURRENCY = '(?:f ?cfa|cfa|xof|xaf|francs?|fr|f|eur|euros?|€|usd|us\$|\$|dollars?|gbp|£|pounds?|livres?|mad|dirhams?|dh|ngn|naira|₦|ghs|cedis?|₵|kes|zar|rands?|dzd|tnd|egp|gnf|cdf)';
 
@@ -70,6 +105,13 @@ class ScamSignals
         }
         $b = self::B;
         $end = self::END;
+        $bl = self::BL;
+        $endl = self::ENDL;
+        // B84: an amount written without a currency ("20 000", "5000", "50k"). Not a year, and not a number of videos,
+        // photos, minutes, players, matches… ("Send 100 videos"), nor a percentage ("give 100%").
+        $bare = '(?!(?:19|20)[0-9]{2}(?![0-9]|[ .,][0-9]{3}))(?:[0-9]{1,3}(?:[ .,][0-9]{3})+|[0-9]{3,}|[0-9]+ ?k'.$endl.')(?![0-9]| ?(?:%|percent|pour ?cent|por ?cien\p{L}*|por ?cento|prozent|процент|videos?|vid[ée]os?|v[íi]deos?|photos?|fotos?|clips?|images?|pictures?|pics?|minutes?|mins?|km|m'.$end.'|cm|kg|players?|joueurs?|jugador\p{L}*|jogador\p{L}*|spieler|followers?|abonn\p{L}*|seguidor\p{L}*|views?|vues|likes?|matches|matchs?|games?|partidos?|jogos?|spiele|goals?|buts?|видео|фото|минут|игрок\p{L}*|матч\p{L}*|视频|照片|分钟|球员|比赛|فيديو|صور|دقيق|لاعب|مباري|مباراة))';
+        // A salary or a monthly price after the amount is not a request to pay ("On paie 300 000 F par mois").
+        $notSalary = '(?![^.!?\n]{0,30}(?:par mois|\/ ?mois|per month|a month|\/ ?month|monthly|mensuel|por mes|al mes|mensual|por m[êe]s|mensal|im monat|pro monat|monatlich|в месяц|ежемесячн|每月|月薪|شهري|في الشهر|salaire|salary|salario|sal[áa]rio|gehalt|зарплат|工资|راتب))';
         // An amount or a currency on its own is not a warning sign: a salary in an offer ("Salaire 300 000 F") or a
         // photographer's price ("25 000 F") is normal. It counts only when the same text also asks to pay or send
         // ($request); the $money words (fee, pay, frais, mobile money…) count on their own, with or without an amount.
@@ -84,18 +126,18 @@ class ScamSignals
         // Words asking to pay or send, that count only together with an amount ("send", "envoyez", "cuota", "переведите"…).
         $request = [
             // French
-            $b.'envo[yi]\p{L}*|transf[ée]r\p{L}*|'.$b.'vers(?:er|ez|e|ement)'.$end.'|'.$b.'r[ée]gl(?:er|ez)'.$end,
+            $b.'envo[yi]\p{L}*|'.$b.'transf[ée]r(?:er|ez|e)'.$end.'|'.$b.'vers(?:er|ez|e|ement)'.$end.'|'.$b.'r[ée]gl(?:er|ez)'.$end,
             // English
             $b.'(?:send|transfer|wire|bring)'.$end,
-            // Spanish and Portuguese
+            // Spanish and Portuguese ("transferido": transfer news, not a request; "tarifa": a photographer's price, B85)
             $b.'(?:env[íi](?:a|e|en|em|ar|ad|as|ame|anos)|mand(?:a|e|en|em|ar|ad|ame)|transfier(?:a|e|en)|transfir(?:a|am)|transferir|deposit(?:a|e|en|em|ar))'.$end,
-            $b.'(?:cuota|tarifa|comisi[óo]n|matr[íi]cula|taxa|comiss[ãa]o)'.$end,
+            $b.'(?:cuota|comisi[óo]n|matr[íi]cula|taxa|comiss[ãa]o)'.$end,
             // German
             $b.'(?:send(?:en|e|et)|schick(?:en|e|t))'.$end,
             // Russian
-            '(?:отправ|перевед|переве|перечисл|скин|вышл|пришл)\p{L}*|'.$b.'(?:сбор|комисси)\p{L}*',
-            // Chinese
-            '发给|转给|汇给|寄给|打给|转到|打到|费用',
+            '(?:отправ|перевед|переве|перечисл|скин|вышл|пришл)\p{L}*|'.$b.'(?:сбор|комисси|внес|внест)\p{L}*',
+            // Chinese ("费用" alone is a price, B85)
+            '发给|转给|汇给|寄给|打给|转到|打到',
             // Arabic
             'ارسل|ابعث|ابعت|حولوا|عمول[ةه]',
         ];
@@ -107,7 +149,7 @@ class ScamSignals
             'd[ée]p[ôo]t',
             'cotisation',
             'caution',
-            'envoy(?:er|ez|e) (?:de l[\'’]argent|l[\'’]argent|[0-9])',
+            'envoy(?:er|ez|e) (?:de l[\'’]argent|l[\'’]argent)',
             'virement',
             'transf[ée]r(?:er|ez|e)? (?:de l[\'’]argent|d[\'’]argent|l[\'’]argent)',
             '(?:en esp[èe]ces|argent liquide|transcash|coupons? pcs|neosurf|carte cadeau)',
@@ -115,7 +157,7 @@ class ScamSignals
             $b.'fees?'.$end,
             $b.'pay(?:ing|ment)?'.$end,
             'deposit',
-            'send (?:(?:us|me|him|her|the) )?(?:money|cash|[0-9$€£])',
+            'send (?:(?:us|me|him|her|the) )?(?:money|cash|[$€£])',
             '(?:wire|bank|money) transfer|wire (?:the )?money|transfer (?:the )?(?:money|fee|funds)',
             $b.'cash(?:app)?'.$end.'|prize money|gift ?card|bitcoin|crypto|usdt|binance|paypal|skrill',
             // Spanish
@@ -139,26 +181,43 @@ class ScamSignals
             'ادفع|تدفع|يدفع|الدفع|دفع (?:رسوم|مبلغ|المال)|رسوم|حوال[ةه]|تحويل (?:مالي|الاموال|المال|الفلوس|مبلغ)',
             'فلوس|اموال|عربون|كاش|ويسترن|موني ?جرام|اورنج موني|اورانج موني',
             // Chinese
-            '付款|支付|缴费|缴纳|交费|报名费|手续费|中介费|押金|保证金|定金|订金|转账|汇款|打款|打钱|西联|现金|奖金|速汇金',
+            '付款|支付|缴费|缴纳|交费|报名费|试训费|测试费|注册费|手续费|中介费|押金|保证金|定金|订金|转账|汇款|打款|打钱|西联|现金|奖金|速汇金',
             // Transfer services and mobile money
             'western ?union|money ?gram|ria money|world ?remit|remitly|taptap ?send|lemfi|express union',
             'mobile ?money|orange ?money|mtn ?momo|'.$b.'momo'.$end.'|m-?pesa|airtel money|moov money|free money|ecocash|flooz|'.$b.'t-?money'.$end.'|wizall',
             'wave (?:money|mobile)|(?:par|via|by|sur|on|por|pelo|per|через|عبر) wave'.$end,
+            // B84: a request to pay or send right before an amount without a currency ("verser 20 000", "Envoie-moi
+            // 50 000", "Send 50k", "Кинь 500", "حول 5000"); in Chinese with 元/块 ("先交500元", "转500元给我").
+            $b.'(?:vers(?:er|ez|e)|envoi(?:e|es)?|envoy(?:er|ez|ons)|pa(?:ie|ye|yez|yer)|d[ée]pos(?:e|ez|er)|transf[ée]r(?:e|ez|er)|r[ée]gl(?:e|ez|er)|send|pay|transfer|wire|drop|deposit|env[íi](?:a|e|en|ar|ame)|mand(?:a|e|en|ar|ame)|pag(?:a|ue|uen|ar)|abon(?:a|e|en|ar)|ingres(?:a|e|en|ar)|deposit(?:a|e|en|ar)|transfier(?:a|e|en)|transfir(?:a|am)|[üu]berweis(?:e|en|t)|schick(?:e|en|t)?|sende|senden|перевед\p{L}*|переве(?:ди|дите)|скин\p{L}*|кин(?:ь|ьте)|отправ\p{L}*|внес(?:и|ите|ти)|заплат\p{L}*|оплат\p{L}*|حول|حولي|حولوا|ارسل|ارسلي|ابعث|ابعت|ادفع|تحويل)(?:[ -](?:me|moi|nous|us|him|her|lui|leur|mir|uns|мне|нам|لي))? '.$bare.$notSalary,
+            '(?:交|转|付|打|汇|充)(?:我|给我)?[0-9][0-9,.]* ?(?:元|块|美元|欧元|万)',
+            // B84: a contribution, charge, cost or phone credit with an amount ("Participation de 25 000 F", "processing
+            // cost 100$", "Top up my airtime with 5000").
+            $b.'(?:participation|participa[çc][ãa]o|contribution|contribu(?:e|er|ez|te|ir)|contribuci[óo]n|contribui[çc][ãa]o|aporte|beitrag|unkosten|charges?|costs?|airtime|cr[ée]dit|recharge|top ?up|مساهم[ةه])'.$end.'(?:[ :]+\p{L}+){0,3}[ :]+(?:[$€£₦₵₽¥] ?)?'.$bare.$notSalary,
+            // B84: an amount for the trial, the file or the registration ("Kosten von 200 Euro für die Probe").
+            '(?:[0-9]{1,3}(?:[ .,][0-9]{3})+|[0-9]{3,}|[0-9]+ ?(?:[$€£₦₵₽¥]|euros?|eur|usd|dollars?|naira|f ?cfa|cfa|francs?|f'.$end.')|[$€£₦₵₽¥] ?[0-9]+)(?: \p{L}+){0,2} (?:for (?:the )?(?:trial|test|registration|form|application|file)|pour (?:l[\'’] ?|le |la )?(?:essai|test|dossier|inscription|formulaire)|para (?:la |el |a |o )?(?:prueba|inscripci[óo]n|registro|teste|inscri[çc][ãa]o|formulario|formul[áa]rio)|f[üu]r (?:die |das |den )?(?:probe\p{L}*|anmeldung|registrierung|bewerbung|test)|за (?:просмотр|регистрац\p{L}*|участие|оформлени\p{L}*)|(?:مقابل|من اجل) (?:الاختبار|التسجيل|التجرب[ةه]))'.$end,
+            // Brazilian Pix transfers and "une petite enveloppe" (a bribe).
+            $b.'(?:um|o|no|via|por|de|faz|fazer|manda|mande) pix'.$end.'|'.$b.'pix de [0-9]|chave pix|petite enveloppe',
             // An amount together with a request to pay or send ($amount and $request above, anywhere in the text).
             '^(?=[\s\S]*(?:'.implode('|', $amount).'))(?=[\s\S]*(?:'.implode('|', $request).'))',
         ];
         $privateContact = [
-            // WhatsApp, also misspelt ("whatsap", "watsapp", "wats app", "wasap"), and its local names
-            $b.'w+h*a*t*[\'’]?s+ ?a+p+'.$end.'|'.$b.'wh?at+ap+'.$end.'|'.$b.'gu?asap|zapzap|(?:pelo|no|via|por) zap'.$end,
+            // WhatsApp, also misspelt ("whatsap", "watsapp", "wats app", "whats-app", "wasap", "wapp", "WA me"), and its
+            // local names. Latin app names also match when glued to Chinese or Arabic text ($bl, $endl; B84).
+            $bl.'w+h*a*t*[\'’]?s+[ -]?a+p+'.$endl.'|'.$bl.'wh?at+ap+'.$endl.'|'.$bl.'gu?asap|zapzap|(?:pelo|no|via|por) zap'.$end.'|'.$bl.'wapp'.$endl.'|'.$bl.'wa (?:me|moi)'.$endl.'|'.$bl.'(?:on|sur|via|par|por|pelo|em|auf|by) wa(?![a-z.])',
             'واتس|وتساب|واتزاب|ва[тц]+с?ап|вотс?ап',
-            // Telegram, Signal, imo, Viber, WeChat
-            't[eé]l[eé]?[gq]r[a]m|телеграм|телега|ت[ي]?ل[ي]?[غجك]رام|电报',
-            'signal ?(?:app|:|\+?[0-9])|'.$b.'(?:on|sur|via|par|by|en|no|em|auf|per|por) (?:signal|imo)'.$end.'|'.$b.'imo ?(?:app|:|\+?[0-9])|ايمو',
-            'v[iy]ber|فايبر|вайбер|wechat|weixin|微信',
-            // Instagram, Snapchat, TikTok, Messenger
-            'instagram|insta ?[:@]|'.$b.'ig ?:|snapchat|snap ?[:@]|tik ?tok|'.$b.'messenger'.$end.'|抖音|انستغرام|انستقرام|انستجرام|انستا|سناب|تيك ?توك|инстаграм|инсту|'.$b.'инста'.$end.'|снапчат|тик-?ток',
+            // Telegram, Signal, imo, Viber, WeChat ("vx"), QQ, LINE, Skype, KakaoTalk ("Referee signal: offside" and
+            // "Imo 2019" are not apps: see notSigns() and the 6 digits after imo or signal, B85)
+            't[eé]l[eé]?[gq]r[a]m|телеграм|телег[аеиуо]'.$end.'|ت[ي]?ل[ي]?[غجك]رام|电报',
+            'signal ?(?:app|:|\+?[0-9](?:[ .-]?[0-9]){5,})|'.$b.'(?:on|sur|via|par|by|en|no|em|auf|per|por) (?:signal|imo)'.$end.'|'.$b.'imo ?(?:app|:|\+?[0-9](?:[ .-]?[0-9]){5,})|ايمو',
+            'v[iy]ber|فايبر|вайбер|wechat|weixin|微信|'.$bl.'vx'.$endl.'|v信|薇信|'.$bl.'qq'.$endl,
+            $bl.'line(?: ?id| app)? ?:|'.$bl.'line (?:id|app)'.$endl.'|'.$bl.'skype'.$endl.'|скайп|سكايب|kakao',
+            // Instagram, Snapchat, TikTok, Facebook, Messenger, VK
+            'instagram|insta ?[:@]|'.$b.'ig ?:|snapchat|snap ?[:@]|tik ?tok|'.$bl.'messenger'.$endl.'|抖音|انستغرام|انستقرام|انستجرام|انستا|سناب|تيك ?توك|инстаграм|инсту|'.$b.'инста'.$end.'|снапчат|тик-?ток',
+            'facebook|'.$bl.'fb'.$endl.'|фейсбук|'.$b.'фб'.$end.'|فيسبوك|فيس بوك|脸书|'.$bl.'vk(?:ontakte)?'.$endl.'|вконтакт|'.$b.'вк'.$end,
+            // "DM me", "in my DMs", "on insta", "écris-moi sur insta", "напиши в личку", "私信我"
+            $bl.'dm (?:me|moi)'.$endl.'|'.$bl.'(?:my|mes|en|par|in|by|via|por|em) dms?'.$endl.'|'.$bl.'(?:on|sur|en|via|par|no|na|em|auf|by|por|pelo) (?:insta|ig|fb|snap|vk|tg)'.$endl.'|'.$b.'(?:en|par) mp'.$end.'|'.$b.'(?:por|al) (?:md|privado)'.$end.'|'.$b.'no (?:pv|privado)'.$end.'|в личк|'.$b.'в лс'.$end.'|私信|私聊|على الخاص|راسلني خاص',
             // Free email addresses
-            $b.'(?:gmail|yahoo|hotmail|ymail|proton ?mail)|@outlook\.|@icloud\.|@live\.',
+            $b.'(?:gmail|yahoo|hotmail|ymail|proton ?mail)|@outlook\.|@icloud\.|@live\.|جيميل|جي ميل|هوتميل|ياهو',
         ];
         $visa = [
             'visa (?:garanti|assuré)|guaranteed visa|visa guaranteed',
@@ -169,7 +228,9 @@ class ScamSignals
             'تاشير[ةه] مضمون|ضمان التاشير|فيزا مضمون',
         ];
         $contract = [
-            'contrat (?:garanti|assuré)|signature (?:garantie|assurée)|guaranteed (?:contract|signing)|contract guaranteed|100 ?%',
+            'contrat (?:garanti|assuré)|signature (?:garantie|assurée)|guaranteed (?:contract|signing)|contract guaranteed',
+            // "100%" only next to a promise ("100% sûr", "garanti à 100%"), not "I gave 100% in training"
+            '100 ?% ?(?:garanti|guarantee|assur|sure|s[uû]r|segur|garantiz|garantid|garantiert|sicher|гарант|保证|مضمون)|(?:garanti|guaranteed|assur[ée]|garantizad|garantid|garantiert|гарантирован)\p{L}* (?:à |a |zu |на )?100 ?%|保证100 ?%|مضمون 100 ?%',
             'contrato (?:garantizado|asegurado|garantido)|fichaje garantizado|assinatura garantida',
             'vertrag garantiert|garantiert\p{L}* vertrag|vertragsgarantie',
             'гарантированн\p{L}* контракт|контракт гарантирован',
@@ -220,11 +281,13 @@ class ScamSignals
             '',
             self::normalizeText($text),
         );
+        $normalized = (string) preg_replace(self::notSigns(), ' ', $normalized);
         $words = self::wordForm($normalized);
         $flags = [];
         $score = 0;
         foreach (self::rules() as $flag => $pattern) {
-            if (preg_match($pattern, $normalized) || preg_match($pattern, $words)) {
+            if (preg_match($pattern, $normalized) || preg_match($pattern, $words)
+                || ($flag === 'private_contact' && self::misspeltApp($words))) {
                 $flags[] = $flag;
                 $score += self::WEIGHTS[$flag];
             }
@@ -247,6 +310,48 @@ class ScamSignals
         return self::contactFound($normalized, self::wordForm($normalized));
     }
 
+    /**
+     * B85: "the club pays the trip" (the club pays, the reader is not asked to) and "Referee signal: offside" are not
+     * warning signs: these phrases are taken out before the rules run (offerChecker.ts NOT_SIGNS).
+     */
+    private static function notSigns(): string
+    {
+        $end = self::END;
+
+        return '~'.implode('|', [
+            '(?:club|clube|verein|klub|клуб)(?: (?!you|vous|tu|usted|ustedes|voc[êe]|du|sie|ты|вы|where|o[uù]|donde|onde|wo|где)[\p{L}-]+)? (?:pays|pay|paie|paye|payera|paiera|prend|covers?|paga|pagar[áa]?|cubre|cobre|assume|asume|zahlt|bezahlt|[üu]bernimmt|erstattet|verse|versera|оплачивает|оплатит|платит|берет|берёт|покрывает)'.$end,
+            '(?:俱乐部|球队)(?:将|会|负责)?(?:支付|承担|负担|报销|提供)|由(?:俱乐部|球队)(?:支付|承担|负责)',
+            '(?:ال)?نادي(?: \p{L}+)? (?:يدفع|سيدفع|يتكفل|سيتكفل|يتحمل|سيتحمل)|(?:يدفع|سيدفع|يتكفل|سيتكفل|يتحمل|سيتحمل) (?:ال)?نادي',
+            '(?:referee|arbitre|[áa]rbitro|schiedsrichter|судь\p{L}*|裁判|الحكم)(?:[\'’]s)? (?:signal|сигнал)',
+        ]).'~u';
+    }
+
+    /**
+     * B84: an app name written with one wrong, missing or extra letter ("telegrm", "whtsapp") or without vowels
+     * ("tlgrm"), word by word on the Latin words of the text (offerChecker.ts misspeltApp).
+     */
+    private static function misspeltApp(string $words): bool
+    {
+        $consonants = fn (string $w) => (string) preg_replace('~(.)\1+~u', '$1', (string) preg_replace('~[aeiouy]~u', '', $w));
+        $known = array_map($consonants, self::APP_NAMES);
+        preg_match_all('~[a-z]+~', $words, $m);
+        foreach ($m[0] as $word) {
+            if (strlen($word) < 5) {
+                continue;
+            }
+            if (in_array($consonants($word), $known, true)) {
+                return true;
+            }
+            foreach (self::APP_NAMES as $name) {
+                if (abs(strlen($name) - strlen($word)) <= 1 && levenshtein($word, $name) <= 1) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
     // ---- Normalisation (B81, offerChecker.ts normalizeText / wordForm) ---------------------------------------
 
     /**
@@ -267,8 +372,12 @@ class ScamSignals
         $text = (string) preg_replace_callback('/[^\x00-\x7F]/u', fn ($m) => self::plainChar($m[0]) ?? $m[0], $text);
         $text = (string) preg_replace('/\p{Zs}/u', ' ', $text);
         $text = (string) preg_replace('/[أإآٱ]/u', 'ا', $text);
+        $text = str_replace('ى', 'ي', $text);
+        // B85: a full stop between a word and a capitalised short word that is also a web address ending ("Dakar.Ma
+        // famille") is a new sentence, not a link.
+        $text = (string) preg_replace('/(\p{Ll})\.(?=(?:Ma|Me|De|Es|Ne|Et|Sa|Ca|Us|Be|Co)(?![\p{L}\p{N}]))/u', '$1. ', $text);
 
-        return mb_strtolower(str_replace('ى', 'ي', $text), 'UTF-8');
+        return mb_strtolower($text, 'UTF-8');
     }
 
     /** Plain character for a non-ASCII one (digits of every script, full-width and maths letters), or null. */
@@ -297,23 +406,26 @@ class ScamSignals
             $cp >= 0x24B6 && $cp <= 0x24CF => chr($cp - 0x24B6 + 97), // Ⓐ-Ⓩ
             $cp >= 0x24D0 && $cp <= 0x24E9 => chr($cp - 0x24D0 + 97), // ⓐ-ⓩ
             $cp === 0x3002 || $cp === 0xFF61 => '.', // 。
-            default => null,
+            default => self::MODIFIER_LETTERS[$cp] ?? null,
         };
     }
 
     /**
      * Second reading of a normalised text, for words written to escape the rules: digits inside words ("wh4tsapp");
-     * "(at)", "[dot]", " dot com"; look-alike letters in words that mix them with Latin ones (or are made only
-     * of them); letters written one by one ("w h a t s a p p", "s a h e l . c o m" → "sahel.com").
+     * "(at)", "[dot]", "(.)", " dot com", "собака … точка ru", "arroba", "艾特"; look-alike letters in words that mix
+     * them with Latin ones (or are made only of them); letters written one by one ("w h a t s a p p",
+     * "W h @ t s @ p p", "s a h e l . c o m" → "sahel.com").
      */
     public static function wordForm(string $normalized): string
     {
         $tld = self::TLD;
         $text = (string) preg_replace_callback('~([a-z])([013457@$]+)(?=[a-z])~u', fn ($m) => $m[1].strtr($m[2], self::LEET), $normalized);
         $text = (string) preg_replace('~ *[\[({<] *(?:at|arobase|@) *[\]})>] *~u', '@', $text);
-        $text = (string) preg_replace('~ *[\[({<] *(?:dot|point|punto|ponto|punkt) *[\]})>] *~u', '.', $text);
-        $text = (string) preg_replace('~ +(?:dot|point|punto|ponto|punkt) +(?=(?:com|net|org|info|biz)(?![\p{L}\p{N}]))~u', '.', $text);
-        $text = (string) preg_replace('~ +(?:at|arobase) +(?=[\p{L}\p{N}-]+ ?\. ?(?:'.$tld.')(?![\p{L}\p{N}]))~u', '@', $text);
+        $text = (string) preg_replace('~ *[\[({<] *(?:dot|point|punto|ponto|punkt|\.) *[\]})>] *~u', '.', $text);
+        $text = (string) preg_replace('~ +(?:dot|point|punto|ponto|punkt|точка|نقط[ةه]|دوت) +(?=(?:com|net|org|info|biz)(?![\p{L}\p{N}]))~u', '.', $text);
+        $text = (string) preg_replace('~ +(?:dot|точка|نقط[ةه]|دوت) +(?=(?:'.$tld.')(?![\p{L}\p{N}]))~u', '.', $text);
+        $text = (string) preg_replace('~ *(?:دوت|نقط[ةه]) *كوم(?![\p{L}])~u', '.com', $text);
+        $text = (string) preg_replace('~(?: +(?:at|arobase|arroba|собака|ات) +| *艾特 *)(?=[\p{L}\p{N}-]+ ?\. ?(?:'.$tld.')(?![\p{L}\p{N}]))~u', '@', $text);
         $text = (string) preg_replace_callback('~[\p{L}\p{M}]+~u', function ($m) {
             $chars = mb_str_split($m[0], 1, 'UTF-8');
             $known = array_filter($chars, fn ($c) => isset(self::CONFUSABLES[$c]));
@@ -328,10 +440,38 @@ class ScamSignals
         }, $text);
 
         return (string) preg_replace_callback(
-            '~(^|[^\p{L}\p{N}])(\p{L}(?:'.self::SEPARATORS.'+\p{L}){2,})(?![\p{L}\p{N}])~u',
-            fn ($m) => $m[1].preg_replace(str_contains($m[2], ' ') ? '~[ \-_*·|\/\\\\]~u' : '~[ .\-_*·|\/\\\\]~u', '', $m[2]),
+            '~(^|[^\p{L}\p{N}])(\p{L}(?:'.self::SEPARATORS.'+[\p{L}@$]){2,})(?![\p{L}\p{N}])~u',
+            fn ($m) => $m[1].strtr((string) preg_replace(str_contains($m[2], ' ') ? '~[ \-_*·|\/\\\\]~u' : '~[ .\-_*·|\/\\\\]~u', '', $m[2]), ['@' => 'a', '$' => 's']),
             $text,
         );
+    }
+
+    /**
+     * Third reading, for phone numbers only (B84, offerChecker.ts numericForm): number words in the 8 languages and
+     * Chinese numerals as digits, letters that stand for digits inside numbers ("O7 I2", "77l234567"), no emoji between
+     * digits ("7⚽7⚽1").
+     */
+    public static function numericForm(string $normalized): string
+    {
+        static $words = null;
+        $words ??= array_merge(...array_map(
+            fn ($digit, $list) => array_fill_keys(explode(' ', $list), (string) $digit),
+            array_keys(self::NUMBER_WORDS),
+            self::NUMBER_WORDS,
+        ));
+        $text = strtr($normalized, self::CJK_DIGITS);
+        $text = (string) preg_replace_callback('~[\p{L}\p{N}]+~u', function ($m) use ($words) {
+            $word = $m[0];
+            if (isset($words[$word])) {
+                return $words[$word];
+            }
+
+            return preg_match('~^[0-9oil]+$~', $word) && preg_match('~[0-9]~', $word) && preg_match('~[oil]~', $word)
+                ? strtr($word, ['o' => '0', 'i' => '1', 'l' => '1'])
+                : $word;
+        }, $text);
+
+        return (string) preg_replace('~([0-9]) ?\p{So}+ ?(?=[0-9])~u', '$1', $text);
     }
 
     // ---- Contact details and links ---------------------------------------------------------------------------
@@ -339,44 +479,49 @@ class ScamSignals
     private static function contactFound(string $normalized, string $words): bool
     {
         $b = self::B;
+        $bl = self::BL;
         $tld = self::TLD;
         $link = '~'.implode('|', [
-            // A link or an email address
-            '(?:https?:\/\/|www\.)[^\s]+',
+            // A link or an email address ("hxxp://", "https:// sahel", "www sahel com")
+            '(?:h[tx]{2}ps? ?: ?\/\/|'.$b.'www ?[. ] ?)[^\s]+|h[tx]{2}ps? ?: ?\/\/ [\p{L}\p{N}_-]+(?:[\/:]|\.[\p{L}\p{N}]|(?![\s\S]))',
             '[\p{L}\p{N}._+-]+ ?@ ?[\p{L}\p{N}-]+ ?\. ?[\p{L}]{2,}',
             // A bare domain ("sahel.com", "x.co", "sahel . com"), wa.me / t.me links
             '[\p{L}\p{N}_-]\.(?:'.$tld.')(?![\p{L}\p{N}_-])',
-            '[\p{L}\p{N}_-] ?\. ?(?:com|org)(?![\p{L}\p{N}_-])',
-            $b.'(?:wa ?\. ?me|(?:t|m|ig|fb)\.me|wa\.link)(?![\p{L}\p{N}])',
+            '[\p{L}\p{N}_-] ?\. ?(?:com|org)(?![\p{L}\p{N}_-])|[\p{L}\p{N}_-],(?:com|net|org)(?![\p{L}\p{N}_-])',
+            // Any ending followed by a path ("linktr.ee/sahel", "sahel.club/apply")
+            '[\p{L}\p{N}_-]\.[a-z]{2,10}\/[\p{L}\p{N}]',
+            $b.'(?:wa ?\. ?me|(?:t|m|ig|fb)\.me|wa\.link|me ?\. ?wa)(?![\p{L}\p{N}])|'.$b.'(?:t|ig|fb) ?\. ?me ?\/',
             // A social media handle: "@sahel", "insta: sahel", "Snap: sahel_tel"
             '(?:^|[^\p{L}\p{N}_.@-])@[\p{L}_][\p{L}\p{N}_.]{1,29}',
-            $b.'(?:insta(?:gram)?|ig|snap(?:chat)?|tik ?tok|fb|facebook|telegram|tg|twitter) ?[:=] ?@?[\p{L}\p{N}_][\p{L}\p{N}_.]{1,29}',
+            $b.'(?:insta(?:gram)?|ig|snap(?:chat)?|tik ?tok|fb|facebook|telegram|tg|twitter|vk|skype|line|kakao(?:talk)?) ?[:=] ?@?[\p{L}\p{N}_][\p{L}\p{N}_.]{1,29}',
+            // Without ":" when the name has "_", "." or a digit (B84): "insta sahel_tel", "fb sahel.tel", "my snap is sahel_tel"
+            $bl.'(?:insta(?:gram)?|ig|snap(?:chat)?|tik ?tok|fb|facebook|telegram|tg|twitter|vk|skype|kakao(?:talk)?)(?: (?:is|est|es|é|ist|id))? @?[a-z_][a-z0-9_]*(?:[_0-9]|\.[a-z0-9])',
         ]).'~iu';
-        // A phone number written in words (en, fr, es, pt): eight number words in a row.
-        $inWords = '~'.$b.self::NUMBER_WORD.'(?:[ ,.-]+'.self::NUMBER_WORD.'){7,}'.self::END.'~u';
-        if (preg_match($link, $normalized) || preg_match($link, $words) || preg_match($inWords, $normalized)) {
+        if (preg_match($link, $normalized) || preg_match($link, $words)) {
             return true;
         }
         // Dates (2027-01-15, 15.01.2027, 15/01/2027, 15 01 2027) and seasons (2024-2025, 2024/25) are not phone numbers.
         $dates = '~(^|[^0-9.+-])(?:[0-9]{4}[-./][0-9]{1,2}[-./][0-9]{1,2}|[0-9]{1,2}[-./][0-9]{1,2}[-./][0-9]{4}|(?:19|20)[0-9]{2} ?[-/–] ?(?:(?:19|20)[0-9]{2}|[0-9]{2}))(?![0-9.-]?[0-9])~u';
         $spacedDates = '~(^|[^0-9.+ -]|[^0-9.+-] )(?:0?[1-9]|[12][0-9]|3[01]) (?:0?[1-9]|1[0-2]) (?:19|20)[0-9]{2}(?![ .-]?[0-9])~u';
-        $clean = (string) preg_replace($spacedDates, '$1 ', (string) preg_replace($dates, '$1 ', $normalized));
-        // A phone number: at least 8 digits, with spaces, dots, dashes or brackets between them.
-        preg_match_all('~\+?[0-9][0-9 ().-]{6,}[0-9]~u', $clean, $matches, PREG_OFFSET_CAPTURE);
+        $clean = (string) preg_replace($spacedDates, '$1 ', (string) preg_replace($dates, '$1 ', self::numericForm($normalized)));
+        // A phone number: at least 8 digits, with spaces, dots, dashes, brackets, slashes, underscores, commas or line
+        // breaks between them (B84). Read on numericForm, so numbers written in words or Chinese numerals count too.
+        preg_match_all('~\+?[0-9](?:[0-9 ().\/_,-]|\r?\n){6,}[0-9]~u', $clean, $matches, PREG_OFFSET_CAPTURE);
         foreach ($matches[0] as [$run, $byteOffset]) {
             if (strlen((string) preg_replace('~[^0-9]~', '', $run)) < 8) {
                 continue;
             }
             // Lists of years ("2003 2004 2005") and of scores ("2-1 3-0 1-1") are not phone numbers either.
-            if (preg_match('~^(?:19|20)[0-9]{2}(?:[ .-]+(?:19|20)[0-9]{2})+$~u', $run)
-                || preg_match('~^1?[0-9] ?- ?1?[0-9](?: +1?[0-9] ?- ?1?[0-9])+$~u', $run)) {
+            if (preg_match('~^(?:19|20)[0-9]{2}(?:[ .,\/\r\n-]+(?:19|20)[0-9]{2})+$~u', $run)
+                || preg_match('~^1?[0-9] ?- ?1?[0-9](?:[ ,]+1?[0-9] ?- ?1?[0-9])+$~u', $run)) {
                 continue;
             }
             $start = mb_strlen(substr($clean, 0, $byteOffset));
             $end = $start + mb_strlen($run);
             $before = mb_substr($clean, max(0, $start - 12), $start - max(0, $start - 12));
             $after = mb_substr($clean, $end, 12);
-            if (! self::isAmount($run, $before, $after)) {
+            $listBefore = mb_substr($clean, max(0, $start - 30), $start - max(0, $start - 30));
+            if (! self::isNumberList($run, $listBefore, mb_substr($clean, $end, 15)) && ! self::isAmount($run, $before, $after)) {
                 return true;
             }
         }
@@ -384,16 +529,40 @@ class ScamSignals
         return false;
     }
 
+    /**
+     * B85: lists of small numbers are not phone numbers ("Goals: 12 15 9 21 7 3", "Shirt numbers 7 9 10 11 14 17 19
+     * 21"): groups of 1-2 digits between spaces or commas, right after or before a word about matches, goals, seasons or
+     * shirts, or mixing 1- and 2-digit groups (6 or more, never three 1-digit groups in a row), unless a word about
+     * phones comes right before (offerChecker.ts isNumberList).
+     */
+    private static function isNumberList(string $run, string $before, string $after): bool
+    {
+        if (! preg_match('~^[0-9]{1,2}(?:(?: ?, ?| )[0-9]{1,2})+$~u', $run)) {
+            return false;
+        }
+        $stats = 'goals?|buts?|matchs?|matches|games?|apps|appearances|assists?|stats?|statisti\p{L}*|seasons?|saisons?|shirts?|jerseys?|maillots?|dorsal\p{L}*|camis\p{L}*|goles|partidos|temporadas?|gols|jogos|partidas|tore|spiele|trikot\p{L}*|голы|голов|матч\p{L}*|игр\p{L}*|сезон\p{L}*|اهداف|الاهداف|مباريات|المباريات|موسم|المواسم|قميص|points|pts|minutes';
+        if (preg_match('~(?:(?:^|[^\p{L}\p{N}])(?:'.$stats.')|进球|比赛|赛季|球衣|出场)(?:[ :,.-]+\p{L}+){0,2}[ :,.-]*(?![\s\S])~u', $before)
+            || preg_match('~^[ :,.-]*(?:(?:'.$stats.')(?![\p{L}])|进球|比赛|赛季|球衣|出场)~u', $after)) {
+            return true;
+        }
+        if (preg_match('~(?:num[ée]ro|n[úu]mero|numbers?|nummer|n[°º]|tel|t[ée]l[ée]phone|telefone?|phone|call|appel\p{L}*|contact\p{L}*|номер|телефон|电话|手机|رقم|هاتف|whatsapp|wa)[^0-9]{0,12}(?![\s\S])~u', $before)) {
+            return false;
+        }
+        $sizes = implode('', array_map('strlen', (array) preg_split('~[ ,]+~', $run)));
+
+        return strlen($sizes) >= 6 && str_contains($sizes, '1') && str_contains($sizes, '2') && ! str_contains($sizes, '111');
+    }
+
     /** Amounts written in thousands with a currency next to them, or ending in "000", are not phone numbers (B62). */
     private static function isAmount(string $run, string $before, string $after): bool
     {
-        if (! preg_match('~^[1-9][0-9]{0,2}(?:[ .][0-9]{3})+(?:[.,][0-9]{1,2})?$~u', $run) || preg_match('~\+ ?$~u', $before)) {
+        if (! preg_match('~^[1-9][0-9]{0,2}(?:[ .,][0-9]{3})+(?:[.,][0-9]{1,2})?$~u', $run) || preg_match('~\+ ?$~u', $before)) {
             return false;
         }
         $currency = self::CURRENCY;
 
         return (bool) (preg_match('~^ ?'.$currency.'(?![\p{L}\p{N}])~iu', $after)
             || preg_match('~(?:^|[^\p{L}\p{N}])'.$currency.' ?$~iu', $before)
-            || preg_match('~[0-9][ .]000$~u', $run));
+            || preg_match('~[0-9][ .,]000$~u', $run));
     }
 }

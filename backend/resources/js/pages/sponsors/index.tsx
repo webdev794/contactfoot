@@ -32,6 +32,8 @@ interface MyApplication {
     /** The viewer's child (parent's own view only; the sponsor never gets the child's name or id). */
     child_id: number | null;
     child_name: string | null;
+    /** B86: the child turned 18, so this application has ended (hidden from the sponsor; the child may apply himself). */
+    ended: boolean;
 }
 
 interface Sponsor extends ProfileData {
@@ -242,9 +244,13 @@ function SponsorCard({ sponsor: s, viewer, own, onApply }: { sponsor: Sponsor; v
                                 <li key={a.id} className="flex flex-wrap items-center gap-x-3">
                                     <span className="bg-soft rounded-[10px] px-3 py-1.5 text-sm font-semibold">
                                         {a.for_child
-                                            ? a.child_name
-                                                ? t('sponsors.card.applied_child', { name: a.child_name })
-                                                : t('sponsors.card.applied_child_unnamed')
+                                            ? a.ended
+                                                ? a.child_name
+                                                    ? t('sponsors.card.ended_child', { name: a.child_name })
+                                                    : t('sponsors.card.ended_child_unnamed')
+                                                : a.child_name
+                                                  ? t('sponsors.card.applied_child', { name: a.child_name })
+                                                  : t('sponsors.card.applied_child_unnamed')
                                             : t('sponsors.card.applied_self')}
                                     </span>
                                     <button

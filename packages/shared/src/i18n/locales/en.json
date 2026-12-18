@@ -1068,6 +1068,8 @@
     "sponsors.card.applied_child": "Application sent for your child {name}",
     "sponsors.card.applied_child_unnamed": "Application sent for your child",
     "sponsors.card.applied_self": "Application sent for yourself",
+    "sponsors.card.ended_child": "Application for {name} ended: now 18, they can apply themselves",
+    "sponsors.card.ended_child_unnamed": "Application for your child ended: now 18, they can apply themselves",
     "sponsors.card.apply": "Apply",
     "sponsors.card.withdraw": "Withdraw my application",
     "sponsors.edit.country": "Country",

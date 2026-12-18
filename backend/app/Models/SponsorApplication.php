@@ -143,7 +143,23 @@ class SponsorApplication extends Model
         return $application;
     }
 
-    /** Shown to the sponsor: a child's application only while the parent's consented link to that child still exists. */
+    /**
+     * B86: an application a parent made for a child ends when the child turns 18 (read from the date of birth at read
+     * time, nothing is updated): the sponsor no longer sees it (isShownToSponsor), the parent sees it as ended, and the
+     * now-adult player may apply himself; his own application then replaces the ended one (one per person and sponsor).
+     */
+    public function hasEnded(): bool
+    {
+        $child = $this->forUser;
+
+        return $this->for_child && $child !== null && $child->id !== $this->user_id
+            && $child->dateOfBirth() !== null && ! $child->isMinor();
+    }
+
+    /**
+     * Shown to the sponsor: a child's application only while the parent's consented link to that child still exists
+     * and the child is under 18 (B86: hasEnded).
+     */
     public function isShownToSponsor(): bool
     {
         $user = $this->user;

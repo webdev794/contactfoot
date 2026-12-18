@@ -120,7 +120,7 @@ it('lets an adult player apply once, rings the sponsor\'s bell, and withdraw', f
         ->assertJsonPath('items.0.key', 'notifications.sponsor_application')
         ->assertJsonPath('items.0.href', route('sponsors'));
     expect(collect(spProps($this, $player)['sponsors'])->firstWhere('id', $sponsor->id)['applications'])
-        ->toBe([['id' => $application->id, 'for_child' => false, 'child_id' => null, 'child_name' => null]]);
+        ->toBe([['id' => $application->id, 'for_child' => false, 'child_id' => null, 'child_name' => null, 'ended' => false]]);
 
     $this->actingAs($player)->post(route('sponsors.apply', $sponsor))->assertSessionHasErrors(['apply' => 'sponsors.errors.already_applied']);
     expect(SponsorApplication::count())->toBe(1)->and($sponsor->notifications()->count())->toBe(1);
@@ -278,6 +278,46 @@ it('lets a parent who is also an adult player apply for themselves and for each 
     // Erasing a child removes the applications made for them.
     $ama->delete();
     expect(SponsorApplication::pluck('for_user_id')->all())->toBe([$parent->id]);
+});
+
+it('ends a parent\'s application when the child turns 18, so the now-adult player can apply himself (B86)', function () {
+    $sponsor = spSponsor();
+    [$parent, $kofi] = spGuardian();
+    $this->actingAs($parent)->post(route('sponsors.apply', $sponsor), ['for_child' => true])->assertSessionHasNoErrors();
+    $ended = fn () => collect(collect(spProps($this, $parent)['sponsors'])->firstWhere('id', $sponsor->id)['applications'])
+        ->map(fn ($a) => [$a['child_name'], $a['ended']])->all();
+    expect($ended())->toBe([['Kofi', false]]);
+
+    // Kofi turns 18: computed from the date of birth, nothing is updated.
+    $kofi->playerProfile->update(['date_of_birth' => now()->subYears(18)->subDay()->toDateString()]);
+    $kofi = $kofi->fresh();
+    expect(spProps($this, $sponsor)['received'])->toBe([])
+        ->and($ended())->toBe([['Kofi', true]])
+        ->and(spProps($this, $kofi)['viewer'])->toMatchArray(['canSelf' => true])
+        ->and(collect(spProps($this, $kofi)['sponsors'])->firstWhere('id', $sponsor->id)['applications'])->toBe([]);
+    // The parent can't apply for him any more.
+    $this->actingAs($parent)->post(route('sponsors.apply', $sponsor), ['for_child' => true, 'child_id' => $kofi->id])
+        ->assertSessionHasErrors(['apply' => 'sponsors.errors.not_guardian']);
+
+    // He applies himself: his application replaces the ended one; the sponsor sees him, not the parent.
+    $this->actingAs($kofi)->post(route('sponsors.apply', $sponsor))->assertSessionHasNoErrors();
+    expect(SponsorApplication::sole()->only(['user_id', 'for_user_id', 'for_child']))->toBe(['user_id' => $kofi->id, 'for_user_id' => $kofi->id, 'for_child' => false])
+        ->and(collect(spProps($this, $sponsor)['received'])->map(fn ($r) => [$r['user_id'], $r['for_child']])->all())->toBe([[$kofi->id, false]])
+        ->and($ended())->toBe([]);
+    $this->actingAs($kofi)->post(route('sponsors.apply', $sponsor))->assertSessionHasErrors(['apply' => 'sponsors.errors.already_applied']);
+    expect(SponsorApplication::count())->toBe(1);
+});
+
+it('keeps a parent\'s application for a child under 18 blocking a second one', function () {
+    $sponsor = spSponsor();
+    [$parent, $kofi] = spGuardian();
+    $this->actingAs($parent)->post(route('sponsors.apply', $sponsor), ['for_child' => true])->assertSessionHasNoErrors();
+    // A day before his 18th birthday the application still runs and is shown to the sponsor.
+    $kofi->playerProfile->update(['date_of_birth' => now()->subYears(18)->addDay()->toDateString()]);
+    expect(SponsorApplication::sole()->hasEnded())->toBeFalse()
+        ->and(spProps($this, $sponsor)['received'])->toHaveCount(1);
+    $this->actingAs($kofi->fresh())->post(route('sponsors.apply', $sponsor))->assertSessionHasErrors(['apply' => 'sponsors.errors.minor']);
+    expect(SponsorApplication::count())->toBe(1);
 });
 
 it('lets a sponsor fill in its programme, hide it and ask for a pack (no payment)', function () {

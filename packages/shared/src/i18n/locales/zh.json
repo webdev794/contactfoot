@@ -1067,6 +1067,8 @@
     "sponsors.card.applied_child": "已为您的孩子{name}提交申请",
     "sponsors.card.applied_child_unnamed": "已为您的孩子提交申请",
     "sponsors.card.applied_self": "已为您本人提交申请",
+    "sponsors.card.ended_child": "为{name}提交的申请已结束：已满18岁，可自行申请",
+    "sponsors.card.ended_child_unnamed": "为您的孩子提交的申请已结束：已满18岁，可自行申请",
     "sponsors.card.apply": "申请",
     "sponsors.card.withdraw": "撤回我的申请",
     "sponsors.edit.country": "国家",

@@ -1070,6 +1070,8 @@
     "sponsors.card.applied_child": "Заявка отправлена для вашего ребёнка ({name})",
     "sponsors.card.applied_child_unnamed": "Заявка отправлена для вашего ребёнка",
     "sponsors.card.applied_self": "Заявка отправлена для вас",
+    "sponsors.card.ended_child": "Заявка для {name} завершена: уже 18 лет, теперь можно откликнуться самостоятельно",
+    "sponsors.card.ended_child_unnamed": "Заявка для вашего ребёнка завершена: уже 18 лет, теперь можно откликнуться самостоятельно",
     "sponsors.card.apply": "Откликнуться",
     "sponsors.card.withdraw": "Отозвать заявку",
     "sponsors.edit.country": "Страна",
