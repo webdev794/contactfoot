@@ -112,7 +112,8 @@ const OFFER_CHECKER_TEXTS: CheckerTexts = {
     subtitle: 'opportunities.checker.subtitle',
     label: 'opportunities.checker.label',
     button: 'opportunities.checker.button',
-    disclaimer: 'opportunities.checker.disclaimer',
+    // Says "not AI", as the rules require (offerChecker.ts); same sentence as Protect's checker (B87).
+    disclaimer: 'protect.checker.disclaimer',
 };
 
 /**
