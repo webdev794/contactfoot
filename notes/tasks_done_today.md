@@ -4,13 +4,13 @@ Only what was added to the website or app, in words for the client. Newest day o
 
 ## 2026-12-18 (Friday)
 
-1. "Community" page: a feed of tips, questions, results and announcements with category tabs, likes and a Report button. Anyone can read it; signed-in members post (verified clubs post under the club's name). Under-18s can read and like but not post, and nobody can contact anyone from a post. Posts that look like a scam show a warning, and posts reported for asking money or putting a minor at risk are hidden until the Contactfoot team checks them.
-2. "Messages" now shows the photo studio's name in booking conversations.
-3. Parents and guardians with a linked child (consent given) can now book photographers, use "Messages" and post in "Community" without entering their own date of birth.
-4. "Sponsors" page: sponsors' programmes (kit, mobile data, free plans) that adult players apply to, while a parent applies for an under-18 child (the sponsor only sees the parent); sponsors manage their own profile, see applications and reply in "Messages". Brands and the diaspora can ask for a sponsor pack (no payment for now). Money requests and contact details are refused in sponsor profiles.
-5. "Parent or guardian" in "My passport": a player or coach under 18 asks a parent to link to their account by email; the parent accepts from their own account (confirming they are the parent and 18 or over) or declines. Once linked, the under-18 can apply to offers, clubs' replies go to the parent too, and the parent can act for the child (Sponsors, Photographers). Either side can end the link, and the child can report it, which puts it on hold until Contactfoot checks it.
-6. More safety for parent links: under-18s never receive parent requests from other children, names hiding a phone number or app are not shown in a request, and an account can't switch its email to one that has a waiting request.
-7. The automatic scam warning now also reads Spanish, Portuguese, German, Russian, Chinese and Arabic, and catches phone numbers, messaging apps and links written in disguised ways (still a rule-based check, not AI).
+1. "Community" page: posts, likes and reports; under-18s read only; scam posts warned or hidden.
+2. "Messages": shows the photo studio's name in bookings.
+3. Parents with a linked child can book photographers, message and post without a date of birth.
+4. "Sponsors" page: sponsor programmes, apply (parents for under-18s), sponsor profiles, pack requests (no payment yet).
+5. "Parent or guardian" in "My passport": under-18s link a parent by email; the parent accepts or declines.
+6. Safer parent links: no requests between children, no hidden phone numbers in names.
+7. Scam warning now in all 8 languages and catches disguised phone numbers and links.
 
 **To test today's pages** (password for all: `password`; full login list under 2026-12-14):
 - test@example.com (player): Community (post, like, report).
