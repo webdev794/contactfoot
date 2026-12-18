@@ -13,6 +13,7 @@ Testing is tracked in `test.md`, not here.
 - Next tar has migration `2026_12_18_100001_create_community_tables`, `2026_12_18_200001_keep_reported_community_posts_on_erase`, `2026_12_18_300001_create_sponsor_tables`, `2026_12_18_400001_add_for_user_id_to_sponsor_applications_table`, `2026_12_18_500001_create_guardian_invitations_table` → `/_deploy` with "Also add the demo data" ticked.
 - (Done in the 2026-12-17 tar:) migration `2026_12_17_100001_add_seen_at_to_conversation_participants_table`, `2026_12_17_200001_add_subject_to_reports_table`, `2026_12_17_300001_create_agent_profiles_table`, `2026_12_17_400001_add_directory_fields_to_coach_profiles_table`, `2026_12_17_500001_create_club_recruiting_tables`, `2026_12_17_600001_add_message_id_to_trial_invitations_table`, `2026_12_17_700001_create_photographer_tables` → `/_deploy` with "Also add the demo data" ticked (also refreshes demo dates).
 - [agent: tester] test B96 + B97 + B99(c) (155c3a4) · started 2026-12-18. Rest of B99: email settings in Administration (Q21 decided).
+- Owner (2026-12-18): after this tester, no new agents; make today's tar for the test server and push to GitHub.
 - Queue: Network (4 more) → Football (3) → Data (5) → Plans → Administration; then the phone app. Check B29/B30 on the test server after the 2026-12-15 tar.
 
 ## Temporary wording and placeholders to return to (owner asked to keep this list, 2026-12-17)
