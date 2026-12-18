@@ -8,12 +8,15 @@ Only what was added to the website or app, in words for the client. Newest day o
 2. "Messages" now shows the photo studio's name in booking conversations.
 3. Parents and guardians with a linked child (consent given) can now book photographers, use "Messages" and post in "Community" without entering their own date of birth.
 4. "Sponsors" page: sponsors' programmes (kit, mobile data, free plans) that adult players apply to, while a parent applies for an under-18 child (the sponsor only sees the parent); sponsors manage their own profile, see applications and reply in "Messages". Brands and the diaspora can ask for a sponsor pack (no payment for now). Money requests and contact details are refused in sponsor profiles.
+5. "Parent or guardian" in "My passport": a player or coach under 18 asks a parent to link to their account by email; the parent accepts from their own account (confirming they are the parent and 18 or over) or declines. Once linked, the under-18 can apply to offers, clubs' replies go to the parent too, and the parent can act for the child (Sponsors, Photographers). Either side can end the link, and the child can report it, which puts it on hold until Contactfoot checks it.
+6. The automatic scam warning now also reads Spanish, Portuguese, German, Russian, Chinese and Arabic, and catches phone numbers, messaging apps and links written in disguised ways (still a rule-based check, not AI).
 
 **To test today's pages** (password for all: `password`; full login list under 2026-12-14):
 - test@example.com (player): Community (post, like, report).
 - academy@example.com: posts as Académie Horizon.
 - minor@example.com (under 18): reads and likes, can't post.
 - guardian@example.com (parent of a 15-year-old): book a photographer, post in Community, apply to a sponsor for the child.
+- parent@example.com (Aminata Sow): has a request from minor@example.com in the bell and on Home; accept or decline in "My passport".
 - sponsor@example.com (Sahel Telecom): Sponsors (own profile, applications received); press "Message" on an application to start the conversation, which then appears in Messages.
 
 ## 2026-12-17 (Thursday)
