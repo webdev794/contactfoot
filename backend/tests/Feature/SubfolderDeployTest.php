@@ -16,13 +16,30 @@ const TEST_DEPLOY_TOKEN = 'test-deploy-token-0123456789abcdef0123456789';
 
 // The deploy page runs storage:link when public/storage is missing: point public/ at a temp folder that
 // already has it, so tests never create a link in the real project.
+// Its optimize:clear also deletes bootstrap/cache/packages.php + services.php and the compiled views: point those at
+// the temp folder too, so tests never touch the real project's caches (with --parallel, other processes rebuilding
+// packages.php at the same moment failed on Windows with "rename(...packages.php): Access is denied", B101).
+const DEPLOY_CACHE_KEYS = ['APP_PACKAGES_CACHE', 'APP_SERVICES_CACHE', 'APP_CONFIG_CACHE', 'APP_ROUTES_CACHE', 'APP_EVENTS_CACHE'];
+
 beforeEach(function () {
     $this->publicDir = sys_get_temp_dir().DIRECTORY_SEPARATOR.'cf-public-'.uniqid();
     mkdir($this->publicDir.DIRECTORY_SEPARATOR.'storage', 0777, true);
+    mkdir($this->publicDir.DIRECTORY_SEPARATOR.'views');
     $this->app->usePublicPath($this->publicDir);
+    foreach (DEPLOY_CACHE_KEYS as $key) {
+        $_SERVER[$key] = $_ENV[$key] = $this->publicDir.DIRECTORY_SEPARATOR.strtolower($key).'.php';
+    }
+    config(['view.compiled' => $this->publicDir.DIRECTORY_SEPARATOR.'views']);
 });
 
 afterEach(function () {
+    foreach (DEPLOY_CACHE_KEYS as $key) {
+        unset($_SERVER[$key], $_ENV[$key]);
+    }
+    foreach ([...glob($this->publicDir.DIRECTORY_SEPARATOR.'*.php') ?: [], ...glob($this->publicDir.DIRECTORY_SEPARATOR.'views'.DIRECTORY_SEPARATOR.'*') ?: []] as $file) {
+        @unlink($file);
+    }
+    @rmdir($this->publicDir.DIRECTORY_SEPARATOR.'views');
     @rmdir($this->publicDir.DIRECTORY_SEPARATOR.'storage');
     @rmdir($this->publicDir);
 });

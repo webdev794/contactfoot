@@ -1,5 +1,10 @@
 <?php
 
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Inertia\Testing\AssertableInertia;
+use Tests\TestCase;
+
 /*
 |--------------------------------------------------------------------------
 | Test Case
@@ -11,8 +16,8 @@
 |
 */
 
-pest()->extend(Tests\TestCase::class)
-    ->use(Illuminate\Foundation\Testing\RefreshDatabase::class)
+pest()->extend(TestCase::class)
+    ->use(RefreshDatabase::class)
     ->in('Feature');
 
 /*
@@ -44,4 +49,20 @@ expect()->extend('toBeOne', function () {
 function something()
 {
     // ..
+}
+
+/**
+ * Props of the Messages page as $user sees it. Used by MessagesTest and SponsorsTest: shared helpers live here, as
+ * `php artisan test --parallel` loads each test file only in the process that runs it (B101).
+ */
+function msgProps($test, User $user, array $query = []): array
+{
+    $out = null;
+    $test->actingAs($user)->get(route('messages', $query))->assertOk()
+        ->assertInertia(function (AssertableInertia $p) use (&$out) {
+            $p->component('messages/index');
+            $out = $p->toArray()['props'];
+        });
+
+    return $out;
 }

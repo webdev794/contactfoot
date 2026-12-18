@@ -41,17 +41,7 @@ function msgMinorWithGuardian(): array
     return [$minor->fresh(), $guardian];
 }
 
-function msgProps($test, User $user, array $query = []): array
-{
-    $out = null;
-    $test->actingAs($user)->get(route('messages', $query))->assertOk()
-        ->assertInertia(function (Assert $p) use (&$out) {
-            $p->component('messages/index');
-            $out = $p->toArray()['props'];
-        });
-
-    return $out;
-}
+// msgProps() (Messages page props) is in tests/Pest.php: SponsorsTest uses it too (parallel runs, B101).
 
 it('shows guests a sign-in prompt and no conversations', function () {
     $this->get(route('messages'))->assertOk()->assertInertia(fn (Assert $p) => $p

@@ -35,8 +35,10 @@ it('gives the same results without the intl extension', function (string $text, 
 })->with('offer checker fixtures');
 
 // B92: every rule takes linear time. The tester's pathological texts (5,000 characters) take 1-14 ms, with and without
-// intl, without a PCRE error. B94: median of 5 runs after 2 warm-up runs, limit 50 ms, so a busy PC does not fail the
-// test while a real blow-up (hundreds of ms) still does. A longer text is read as its first and last 5,000.
+// intl, without a PCRE error. B94: 2 warm-up runs, then the best of 5 runs under 100 ms, so a busy PC does not fail the
+// test while a real blow-up (290 ms - 1.8 s, slow on every run) still does. B101: with `php artisan test --parallel`
+// (4 processes on 4 cores) the median reached 51-92 ms; the best run is the one least slowed by the other processes
+// (idle: 3-11 ms). A longer text is read as its first and last 5,000.
 it('checks long pathological texts quickly', function (bool $nfkc) {
     $fill = fn (string $unit, int $n = 5000) => mb_substr(str_repeat($unit, (int) ceil($n / mb_strlen($unit))), 0, $n);
     $zh = '我是一名来自塞内加尔的中场球员今年十九岁速度快传球准确曾在达喀尔青年队效力两个赛季希望获得试训机会';
@@ -65,7 +67,7 @@ it('checks long pathological texts quickly', function (bool $nfkc) {
             }
             sort($times);
             expect(preg_last_error())->toBe(PREG_NO_ERROR, $name)
-                ->and($times[2])->toBeLessThan(50, sprintf('%s: %.1f ms', $name, $times[2]));
+                ->and($times[0])->toBeLessThan(100, sprintf('%s: best of 5 %.1f ms', $name, $times[0]));
         }
     } finally {
         ScamSignals::$useNfkc = true;
