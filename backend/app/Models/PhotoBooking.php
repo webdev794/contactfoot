@@ -64,7 +64,8 @@ class PhotoBooking extends Model
         if ($by->is($photographer)) {
             return 'photographers.errors.own';
         }
-        // B50: protected users never talk person to person with an adult other than a verified club.
+        // B50: protected users never talk person to person with an adult other than a verified club. A consented
+        // guardian without a date of birth is not protected (Q19): they book for their child from their own account.
         if (Conversation::isProtected($by)) {
             return $by->isMinor() ? 'photographers.errors.minor' : 'messages.errors.clubs_only';
         }

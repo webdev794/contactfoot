@@ -67,10 +67,20 @@ class Conversation extends Model
 
     // ---- Who may write first ----------------------------------------------
 
-    /** Under 18, or a player without a date of birth (who could be under 18). */
+    /**
+     * Under 18, or a player without a date of birth (who could be under 18). The ONE place that decides who counts as
+     * an adult for Messages, booking photographers (PhotoBooking) and posting in Community (CommunityPost).
+     * Q19 (B76): a consented guardian (User::isConsentedGuardian) without a date of birth is not protected; when the
+     * consent is withdrawn or the link removed, they are protected again. Not used by the clubs' talent search,
+     * applications, virtual trials, scholarships or media visibility, which keep needing a date of birth.
+     */
     public static function isProtected(User $user): bool
     {
-        return $user->isMinor() || ($user->isPlayer() && $user->dateOfBirth() === null);
+        if ($user->isMinor()) {
+            return true;
+        }
+
+        return $user->isPlayer() && $user->dateOfBirth() === null && ! $user->isConsentedGuardian();
     }
 
     /**

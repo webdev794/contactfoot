@@ -91,6 +91,10 @@ class User extends Authenticatable
             // set to null by the database); their participant rows go. Remember their conversations so that
             // the ones nobody else takes part in any more are removed after the delete.
             $user->conversationIdsBeforeDelete = $user->conversationParticipants()->pluck('conversation_id')->all();
+            // Community (B79): posts that were reported or flagged stay for the moderators with no author
+            // (community_posts.user_id set to null by the database, shown as "Deleted user"); the others go now,
+            // with their likes. The user's own likes go with the account (foreign key).
+            $user->communityPosts()->whereNull('flagged_at')->whereDoesntHave('reports')->delete();
         });
         static::deleted(function (User $user) {
             Conversation::whereIn('id', $user->conversationIdsBeforeDelete)
@@ -331,6 +335,16 @@ class User extends Authenticatable
     public function hasLinkedGuardian(): bool
     {
         return $this->guardianLinks()->whereNotNull('consent_at')->exists();
+    }
+
+    /**
+     * Q19 (B76): parent or guardian of at least one linked child whose consent is given (guardians.consent_at, the
+     * same link B50 uses). Such an account counts as an adult without a date of birth for Messages, booking
+     * photographers and posting in Community (Conversation::isProtected), never for the clubs' talent search.
+     */
+    public function isConsentedGuardian(): bool
+    {
+        return $this->wards()->wherePivotNotNull('consent_at')->exists();
     }
 
     public function isGuardianOf(User $minor): bool

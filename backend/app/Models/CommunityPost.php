@@ -16,7 +16,8 @@ use Illuminate\Database\Eloquent\Relations\MorphMany;
  * Network › Community: a post (plain text, one category) by a signed-in adult member, or by club staff for their
  * verified club. Safety rules (the product's promise that a young player can't be scammed or contacted unsafely):
  * - Under-18s and players without a date of birth don't post (Conversation::isProtected, B50); they read, like and
- *   report. There is no contact button on posts, so no conversation ever starts from Community.
+ *   report. A consented guardian counts as an adult without one (Q19). There is no contact button on posts, so no
+ *   conversation ever starts from Community.
  * - Rule-based warning signs (ScamSignals = offerChecker.ts, not AI) are stored when posting; medium/high risk or
  *   contact details set flagged_at for the moderators, and readers see the warning under the post.
  * - A report for money or for a minor at risk, or reports from REPORTS_TO_HIDE different people, hide the post
@@ -54,6 +55,7 @@ class CommunityPost extends Model
         ];
     }
 
+    /** The author; null once they erased their account (reported or flagged posts are kept, B79). */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
@@ -84,8 +86,8 @@ class CommunityPost extends Model
 
     /**
      * Why $user may not post, null when allowed. Codes (community.errors.*): suspended; minor (under 18);
-     * no_birth_date (a player without a date of birth could be under 18); club_unverified (club staff without a
-     * verified club: no one posts in the name of a club that isn't checked).
+     * no_birth_date (a player without a date of birth could be under 18; not a consented guardian, Q19);
+     * club_unverified (club staff without a verified club: no one posts in the name of a club that isn't checked).
      */
     public static function postBlockReason(User $user): ?string
     {
@@ -189,11 +191,17 @@ class CommunityPost extends Model
         $this->user?->notify(new CommunityPostHidden($this));
     }
 
-    /** A moderator checked the post (hidden or flagged) and keeps it: published again, flag cleared. */
+    /**
+     * A moderator checked the post (hidden or flagged) and keeps it: published again, flag cleared (flagged_at null;
+     * flags keeps the warning signs found). Reports sent before reviewed_at no longer count towards hiding
+     * it again (B78).
+     */
     public function approve(User $admin): void
     {
         self::requireAdmin($admin);
-        $this->forceFill(['status' => 'published', 'hidden_reason' => null, 'reviewed_at' => now(), 'reviewed_by' => $admin->id])->save();
+        $this->forceFill([
+            'status' => 'published', 'hidden_reason' => null, 'flagged_at' => null, 'reviewed_at' => now(), 'reviewed_by' => $admin->id,
+        ])->save();
         AuditLog::record($admin, 'community_post.approved', $this);
     }
 
@@ -217,7 +225,8 @@ class CommunityPost extends Model
     /**
      * Use for EVERY list shown to others: published, author not suspended, club posts only while the club is
      * verified (as offers, Q11). Posts by an author who is now under 18 or has no date of birth are left out by
-     * isVisible() / the controller (age is computed from the profile).
+     * isVisible() / the controller (age is computed from the profile). Posts kept after their author erased the
+     * account (user_id null, B79) are for the moderators only: whereHas('user') leaves them out.
      */
     public function scopeVisible(Builder $query): Builder
     {

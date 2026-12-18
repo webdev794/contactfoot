@@ -252,12 +252,12 @@ it('only books listed photographers, and refuses guests, oneself and suspended a
     expect(PhotoBooking::count())->toBe(0)->and(Conversation::count())->toBe(0);
 });
 
-it('keeps under-18s (even with a guardian) and players without a date of birth from booking; the guardian books from their own account (B50)', function () {
+it('keeps under-18s (even with a guardian) and players without a date of birth from booking; the guardian books from their own account (B50, Q19)', function () {
     $photographer = phPhotographer();
     $minor = phPlayer(15);
-    // Guardians are player accounts: like everyone in Messages, they need an adult date of birth to write to adults.
-    $guardian = phPlayer(42);
-    Guardian::create(['guardian_user_id' => $guardian->id, 'minor_user_id' => $minor->id, 'relationship' => 'parent', 'consent_at' => now()]);
+    // Guardians are player accounts with no date of birth (Q10): a consented guardian counts as an adult (Q19, B76).
+    $guardian = User::factory()->create(['role' => 'player']);
+    $link = Guardian::create(['guardian_user_id' => $guardian->id, 'minor_user_id' => $minor->id, 'relationship' => 'parent', 'consent_at' => now()]);
     $noBirthDate = PlayerProfile::factory()->create(['date_of_birth' => null])->user->fresh();
 
     expect(phProps($this, $minor)['viewer']['bookBlock'])->toBe('minor')
@@ -269,12 +269,22 @@ it('keeps under-18s (even with a guardian) and players without a date of birth f
     expect(PhotoBooking::count())->toBe(0)->and(Conversation::count())->toBe(0);
 
     // The guardian (an adult) books in their own name: the minor is not in the conversation.
+    expect(phProps($this, $guardian)['viewer']['bookBlock'])->toBeNull();
     $this->actingAs($guardian)->post(route('photographers.book', $photographer), phBooking())->assertSessionHasNoErrors();
     expect(Conversation::sole()->participants()->pluck('user_id')->sort()->values()->all())
         ->toBe(collect([$guardian->id, $photographer->id])->sort()->values()->all());
     // And the photographer still can't write first to the minor (Messages rules unchanged).
     $this->actingAs($photographer)->post(route('messages.contact', $minor), ['body' => 'Hello'])
         ->assertSessionHasErrors(['message' => 'messages.errors.protected']);
+    // The photographer answers the guardian.
+    $this->actingAs($photographer)->post(route('messages.send', Conversation::sole()), ['body' => 'Available'])->assertSessionHasNoErrors();
+
+    // Consent withdrawn: the guardian is of unknown age again and can't book.
+    $link->update(['consent_at' => null]);
+    expect(phProps($this, $guardian)['viewer']['bookBlock'])->toBe('clubs_only');
+    $this->actingAs($guardian)->post(route('photographers.book', $photographer), phBooking(['service' => 'highlights']))
+        ->assertSessionHasErrors(['book' => 'messages.errors.clubs_only']);
+    expect(PhotoBooking::count())->toBe(1);
 });
 
 it('lets club staff book for their club, in the club\'s conversation with the photographer', function () {

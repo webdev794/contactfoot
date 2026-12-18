@@ -17,10 +17,11 @@ use Inertia\Response;
 /**
  * Network › Community (network_community.png): tips, questions, results and announcements. Guests read (as in the
  * design); signed-in adults post, like (one like per member and post) and report. Rules in App\Models\CommunityPost:
- * under-18s and players without a date of birth don't post, club staff post for their verified club, no contact button
- * (no conversation ever starts from a post), rule-based warning signs flagged for moderators and shown to readers,
- * reports for money / a minor at risk hide the post pending review. Texts are plain text (React escapes them).
- * Errors are translation keys (community.errors.*).
+ * under-18s and players without a date of birth don't post (consented guardians may, Q19), club staff post for their
+ * verified club, no contact button (no conversation ever starts from a post), rule-based warning signs flagged for
+ * moderators and shown to readers, reports for money / a minor at risk hide the post pending review. Texts are plain
+ * text (React escapes them). Errors are translation keys (community.errors.*). Reported or flagged posts of an erased
+ * account stay for the moderators without an author (B79), never shown here.
  */
 class CommunityController extends Controller
 {
@@ -35,7 +36,8 @@ class CommunityController extends Controller
         $with = ['user.playerProfile', 'user.coachProfile', 'user.agentProfile', 'user.photographerProfile', 'club'];
         $posts = CommunityPost::visible()->with($with)->withCount('likes')
             ->orderByDesc('created_at')->orderByDesc('id')->limit(self::MAX_POSTS * 2)->get()
-            // Read-time age check: a person whose profile now says under 18 (or no date of birth) is not shown.
+            // Read-time age check: a person whose profile now says under 18 (or no date of birth, unless a consented
+            // guardian, Q19) is not shown.
             ->filter(fn (CommunityPost $p) => $p->club_id !== null || ! Conversation::isProtected($p->user))
             ->take(self::MAX_POSTS);
         // The author also sees their own posts hidden pending review (marked as such), never other people's.

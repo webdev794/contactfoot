@@ -241,6 +241,41 @@ it('keeps every adult but a verified club out of conversations with a protected 
     $this->actingAs($adults[0])->post(route('messages.send', $old), ['body' => 'hi'])->assertSessionHasNoErrors();
 });
 
+it('lets a consented guardian without a date of birth write like an adult, until the consent is withdrawn or the link removed (Q19, B76)', function () {
+    [$minor, $guardian] = msgMinorWithGuardian();
+    [, $staff] = msgClub();
+    [, $unverifiedStaff] = msgClub(false);
+    $coach = User::factory()->coach()->create();
+    expect($guardian->dateOfBirth())->toBeNull()->and(Conversation::isProtected($guardian))->toBeFalse()
+        ->and(Conversation::isProtected($minor))->toBeTrue();
+
+    // Opens a direct conversation with an adult, who answers; clubs (verified or not) write and are written to.
+    $this->actingAs($guardian)->post(route('messages.contact', $coach), ['body' => 'Can you train my son?'])->assertSessionHasNoErrors();
+    $direct = Conversation::whereNull('club_id')->sole();
+    $this->actingAs($coach)->post(route('messages.send', $direct), ['body' => 'Yes'])->assertSessionHasNoErrors();
+    $this->actingAs($staff)->post(route('messages.contact', $guardian), ['body' => 'Hello'])->assertSessionHasNoErrors();
+    $this->actingAs($guardian)->post(route('messages.contact', $unverifiedStaff), ['body' => 'Hello'])->assertSessionHasNoErrors();
+    expect(Message::count())->toBe(4);
+    // The child's rules don't change: nobody but a verified club writes to them, the guardian included.
+    $this->actingAs($guardian)->post(route('messages.contact', $minor))->assertSessionHasErrors(['message' => 'messages.errors.protected']);
+
+    // Consent withdrawn: unknown age again (B50 rules), old conversations readable but closed to writing.
+    Guardian::where('guardian_user_id', $guardian->id)->update(['consent_at' => null]);
+    $guardian = $guardian->fresh();
+    expect(Conversation::isProtected($guardian))->toBeTrue();
+    $this->actingAs($guardian)->post(route('messages.send', $direct), ['body' => 'Still there?'])->assertSessionHasErrors(['message' => 'messages.errors.clubs_only']);
+    $this->actingAs($coach)->post(route('messages.send', $direct), ['body' => 'Yes'])->assertSessionHasErrors(['message' => 'messages.errors.protected']);
+    $this->actingAs($guardian)->post(route('messages.contact', User::factory()->role('agent')->create()))->assertSessionHasErrors(['message' => 'messages.errors.clubs_only']);
+    $this->actingAs($staff)->post(route('messages.contact', $guardian))->assertSessionHasErrors(['message' => 'messages.errors.no_birth_date']);
+
+    // Consent given again, then the link removed: protected again.
+    Guardian::where('guardian_user_id', $guardian->id)->update(['consent_at' => now()]);
+    $this->actingAs($coach)->post(route('messages.send', $direct), ['body' => 'Back'])->assertSessionHasNoErrors();
+    Guardian::where('guardian_user_id', $guardian->id)->delete();
+    $this->actingAs($coach)->post(route('messages.send', $direct), ['body' => 'Hello?'])->assertSessionHasErrors(['message' => 'messages.errors.protected']);
+    expect(Conversation::isProtected($guardian->fresh()))->toBeTrue();
+});
+
 it('stops writing with a minor when the guardian\'s consent is withdrawn or the club loses verification (B50)', function () {
     [$minor, $guardian] = msgMinorWithGuardian();
     [$club, $staff] = msgClub();

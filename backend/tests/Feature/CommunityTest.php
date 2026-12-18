@@ -92,11 +92,12 @@ it('validates posts with translation keys', function () {
     expect(CommunityPost::count())->toBe(0);
 });
 
-it('keeps under-18s, players without a date of birth, guardians without one and suspended accounts from posting; they still read (B50)', function () {
+it('keeps under-18s, players without a date of birth, guardians without consent and suspended accounts from posting; they still read (B50)', function () {
     $minor = cmPlayer(16);
     $noBirth = PlayerProfile::factory()->create(['date_of_birth' => null])->user->fresh();
+    // A guardian whose link has no consent yet is still an account of unknown age (Q19).
     $guardian = User::factory()->create(['role' => 'player']);
-    Guardian::create(['guardian_user_id' => $guardian->id, 'minor_user_id' => $minor->id, 'relationship' => 'parent', 'consent_at' => now()]);
+    Guardian::create(['guardian_user_id' => $guardian->id, 'minor_user_id' => $minor->id, 'relationship' => 'parent', 'consent_at' => null]);
     $suspended = cmPlayer();
     $suspended->forceFill(['status' => 'suspended'])->save();
     $minorCoach = CoachProfile::factory()->create(['date_of_birth' => now()->subYears(17)->toDateString()])->user->fresh();
@@ -112,6 +113,31 @@ it('keeps under-18s, players without a date of birth, guardians without one and 
     // A coach without a date of birth is an adult account (Q17) and may post.
     $coach = CoachProfile::factory()->create(['date_of_birth' => null])->user->fresh();
     $this->actingAs($coach)->post(route('community.store'), ['category' => 'tip', 'body' => 'Hello'])->assertSessionHasNoErrors();
+});
+
+it('lets a consented guardian without a date of birth post, until the consent is withdrawn or the link removed (Q19, B76)', function () {
+    $minor = cmPlayer(15);
+    $guardian = User::factory()->create(['role' => 'player', 'name' => 'Akosua Mensah']);
+    $link = Guardian::create(['guardian_user_id' => $guardian->id, 'minor_user_id' => $minor->id, 'relationship' => 'parent', 'consent_at' => now()]);
+
+    expect(cmProps($this, $guardian)['viewer'])->toMatchArray(['postBlock' => null, 'postAs' => ['name' => 'Akosua Mensah', 'kind' => 'player', 'country' => null]]);
+    $this->actingAs($guardian)->post(route('community.store'), ['category' => 'question', 'body' => 'Which boots for a 15-year-old winger?'])
+        ->assertSessionHasNoErrors();
+    expect(cmProps($this, null)['posts'])->toHaveCount(1);
+    // The child stays an under-18: reads, doesn't post.
+    expect(cmProps($this, $minor)['viewer']['postBlock'])->toBe('minor');
+
+    // Consent withdrawn: unknown age again, the post is no longer shown and posting stops.
+    $link->update(['consent_at' => null]);
+    expect(cmProps($this, null)['posts'])->toBe([])
+        ->and(cmProps($this, $guardian)['viewer']['postBlock'])->toBe('no_birth_date');
+    $this->actingAs($guardian)->post(route('community.store'), ['category' => 'tip', 'body' => 'Hello'])
+        ->assertSessionHasErrors(['post' => 'community.errors.no_birth_date']);
+    $link->update(['consent_at' => now()]);
+    expect(cmProps($this, null)['posts'])->toHaveCount(1);
+    $link->delete();
+    expect(cmProps($this, null)['posts'])->toBe([])
+        ->and(CommunityPost::postBlockReason($guardian->fresh()))->toBe('no_birth_date');
 });
 
 it('lets club staff post only for their verified club, signed as the club, and hides club posts when the club loses verification', function () {
@@ -218,8 +244,11 @@ it('lets admins hide, approve or remove posts through model methods that write t
 
     $post->hide($admin, 'checking');
     expect($post->fresh()->status)->toBe('hidden');
+    expect($post->fresh()->flagged_at)->not->toBeNull();
     $post->approve($admin);
-    expect($post->fresh())->toMatchArray(['status' => 'published', 'hidden_reason' => null, 'reviewed_by' => $admin->id]);
+    // Approving clears the flag (the moderator checked it); the warning signs found stay in flags.
+    expect($post->fresh())->toMatchArray(['status' => 'published', 'hidden_reason' => null, 'reviewed_by' => $admin->id, 'flagged_at' => null])
+        ->and($post->fresh()->flags)->toBe(['asks_for_money']);
     $post->remove($admin, 'scam');
     expect($post->fresh()->status)->toBe('removed')
         ->and(AuditLog::where('actor_id', $admin->id)->where('target_id', $post->id)->pluck('action')->all())
@@ -308,6 +337,54 @@ it('exports posts and likes with the account data, and erases them with the acco
         ->assertJsonPath('communityPostLikes.0.community_post_id', $post->id);
     $author->delete();
     expect(CommunityPost::count())->toBe(0)->and(CommunityPostLike::count())->toBe(0);
+});
+
+it('keeps reported or flagged posts for the moderators as "Deleted user" when the author erases the account (B79)', function () {
+    $author = cmPlayer();
+    $fan = cmPlayer();
+    $plain = cmPost($author, 'Has anyone done a trial in Norway?');
+    $liked = cmPost($author, 'Great match today');
+    $flagged = cmPost($author, 'Pay 50000 FCFA fees by Western Union for a guaranteed contract');
+    $reported = cmPost($author, 'Visit my page');
+    $scam = cmPost($author, 'Pay the fee by Orange Money');
+    $liked->like($fan);
+    $flagged->like($fan);
+    $reporter = cmPlayer();
+    $this->actingAs($reporter)->post(route('community.report', $reported), ['type' => 'spam'])->assertSessionHasNoErrors();
+    $this->actingAs($reporter)->post(route('community.report', $scam), ['type' => 'asks_for_money'])->assertSessionHasNoErrors();
+    $scam->fresh()->deleteByAuthor($author); // deleted by the author after the report: still kept
+    $own = cmPost($fan, 'My own post');
+    $own->like($author);
+    expect($flagged->fresh()->flagged_at)->not->toBeNull()->and($plain->fresh()->flagged_at)->toBeNull();
+
+    $this->actingAs($author)->delete('/settings/profile', ['password' => 'password'])->assertRedirect('/');
+    expect(User::find($author->id))->toBeNull();
+
+    // Plain posts go with their likes; reported / flagged ones stay with no author and keep their status and likes.
+    expect(CommunityPost::whereKey([$plain->id, $liked->id])->exists())->toBeFalse()
+        ->and(CommunityPost::whereKey([$flagged->id, $reported->id, $scam->id])->pluck('user_id')->all())->toBe([null, null, null])
+        ->and($scam->fresh()->status)->toBe('deleted')
+        ->and(CommunityPostLike::where('community_post_id', $flagged->id)->count())->toBe(1)
+        ->and(CommunityPostLike::where('community_post_id', $liked->id)->exists())->toBeFalse()
+        // The account's own likes go.
+        ->and(CommunityPostLike::where('community_post_id', $own->id)->exists())->toBeFalse();
+
+    // Reports still point at their post: Protect "My reports" says "A Community post", the admin counter is unchanged.
+    expect(Report::where('reportable_type', (new CommunityPost)->getMorphClass())->pluck('reportable_id')->sort()->values()->all())
+        ->toBe(collect([$reported->id, $scam->id])->sort()->values()->all())
+        ->and(Report::whereIn('status', ['open', 'reviewing'])->get()->every(fn (Report $r) => $r->reportable instanceof CommunityPost))->toBeTrue();
+    $this->actingAs($reporter)->get(route('protect'))->assertOk()->assertInertia(fn (Assert $p) => $p
+        ->where('myReports.0.about', ['kind' => 'community_post', 'text' => null])
+        ->where('myReports.1.about', ['kind' => 'community_post', 'text' => null]));
+
+    // Not shown to anyone any more (kept for moderators only), and nobody can like or report them.
+    expect(collect(cmProps($this, $reporter)['posts'])->pluck('id')->all())->toBe([$own->id]);
+    $this->actingAs($fan)->post(route('community.like', $reported))->assertNotFound();
+    $this->actingAs($fan)->post(route('community.report', $flagged), ['type' => 'spam'])->assertNotFound();
+    // Nothing of the author is left on the kept posts (no name, no id).
+    $kept = CommunityPost::with('user')->find($flagged->id);
+    expect($kept->user)->toBeNull()->and($kept->user_id)->toBeNull()
+        ->and(json_encode($kept->toArray()))->not->toContain($author->name)->not->toContain($author->email);
 });
 
 it('has every Community text in all 8 languages, read from the page', function () {

@@ -3,10 +3,12 @@
 use App\Models\AgentProfile;
 use App\Models\AuditLog;
 use App\Models\Conversation;
+use App\Models\Guardian;
 use App\Models\Message;
 use App\Models\PlayerProfile;
 use App\Models\User;
 use Database\Seeders\DemoSeeder;
+use Illuminate\Auth\Access\AuthorizationException;
 use Inertia\Testing\AssertableInertia as Assert;
 
 // Network › Licensed agents: public directory of agent accounts with a profile (licence declared, never "verified"
@@ -77,7 +79,7 @@ it('says "checked" only after an admin checked the licence, and a changed licenc
     $admin = User::factory()->create();
     $admin->forceFill(['role' => 'admin'])->save();
 
-    expect(fn () => $agent->agentProfile->markLicenceChecked($agent))->toThrow(Illuminate\Auth\Access\AuthorizationException::class);
+    expect(fn () => $agent->agentProfile->markLicenceChecked($agent))->toThrow(AuthorizationException::class);
     $agent->agentProfile->markLicenceChecked($admin);
     expect(agProps($this, null)['agents'][0]['licence_checked'])->toBeTrue()
         ->and(AuditLog::where('action', 'agent.licence_checked')->count())->toBe(1);
@@ -150,6 +152,9 @@ it('lets an adult contact an agent through Messages, and keeps under-18s and pla
 
     $noDob = User::factory()->create(['role' => 'player']);
     expect(agProps($this, $noDob)['viewer']['contactBlock'])->toBe('clubs_only');
+    // A consented guardian without a date of birth counts as an adult (Q19).
+    Guardian::factory()->create(['guardian_user_id' => $noDob->id, 'minor_user_id' => $minor->id]);
+    expect(agProps($this, $noDob)['viewer']['contactBlock'])->toBeNull();
     expect(Conversation::count())->toBe(1);
 });
 

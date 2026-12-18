@@ -4,6 +4,7 @@ use App\Models\AuditLog;
 use App\Models\Club;
 use App\Models\CoachProfile;
 use App\Models\Conversation;
+use App\Models\Guardian;
 use App\Models\Message;
 use App\Models\PlayerProfile;
 use App\Models\Report;
@@ -174,6 +175,9 @@ it('opens a conversation in Messages from "Message", and keeps under-18s and pla
         ->assertSessionHasErrors(['message' => 'messages.errors.clubs_only']);
     $noDob = User::factory()->create(['role' => 'player']);
     expect(chProps($this, $noDob)['viewer']['contactBlock'])->toBe('clubs_only');
+    // A consented guardian without a date of birth counts as an adult (Q19).
+    Guardian::factory()->create(['guardian_user_id' => $noDob->id, 'minor_user_id' => $minor->id]);
+    expect(chProps($this, $noDob)['viewer']['contactBlock'])->toBeNull();
     expect(Conversation::count())->toBe(2);
 });
 

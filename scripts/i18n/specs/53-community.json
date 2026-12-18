@@ -1,5 +1,5 @@
 {
-    "// note": "Network › Community (network_community.png): feed of posts (categories Question / Tip / Result / Announcement), likes, Report popup, Post form. Under-18s and players without a date of birth read, like and report but don't post; club staff post for their verified club. Manual texts: review by native speakers.",
+    "// note": "Network › Community (network_community.png): feed of posts (categories Question / Tip / Result / Announcement), likes, Report popup, Post form. Under-18s and players without a date of birth read, like and report but don't post (a consented guardian may, Q19); club staff post for their verified club. Manual texts: review by native speakers.",
     "community.tabs.all": "All",
     "community_categories.question": "Question",
     "community_categories.tip": "Tip",
@@ -61,14 +61,14 @@
     },
     "community.errors.no_birth_date": {
         "manual": {
-            "fr": "Ajoutez votre date de naissance dans « Mon passeport » pour publier. Les moins de 18 ans peuvent lire, aimer et signaler les messages, mais pas publier.",
-            "en": "Add your date of birth in \"My passport\" to post. Under-18s can read, like and report posts, but not post.",
-            "es": "Añade tu fecha de nacimiento en «Mi pasaporte» para publicar. Los menores de 18 años pueden leer, dar me gusta y denunciar publicaciones, pero no publicar.",
-            "pt": "Adicione a sua data de nascimento em «O meu passaporte» para publicar. Os menores de 18 anos podem ler, gostar e denunciar publicações, mas não publicar.",
-            "de": "Geben Sie Ihr Geburtsdatum in „Mein Pass“ an, um zu posten. Unter 18-Jährige können Beiträge lesen, liken und melden, aber nicht posten.",
-            "ru": "Укажите дату рождения в «Моём паспорте», чтобы публиковать. Игроки младше 18 лет могут читать публикации, отмечать их и жаловаться, но не публиковать.",
-            "zh": "请在“我的护照”中填写出生日期后再发帖。未满18岁的用户可以阅读、点赞和举报帖子，但不能发帖。",
-            "ar": "أضف تاريخ ميلادك في «جوازي الرياضي» لتتمكن من النشر. يمكن لمن هم دون 18 عامًا قراءة المنشورات والإعجاب بها والإبلاغ عنها، لكن لا يمكنهم النشر."
+            "fr": "Ajoutez votre date de naissance dans « Mon passeport » pour publier. Les parents et tuteurs d'un enfant lié (consentement donné) peuvent publier sans elle. Les moins de 18 ans peuvent lire, aimer et signaler les messages, mais pas publier.",
+            "en": "Add your date of birth in \"My passport\" to post. Parents and guardians of a linked child (consent given) can post without one. Under-18s can read, like and report posts, but not post.",
+            "es": "Añade tu fecha de nacimiento en «Mi pasaporte» para publicar. Los padres y tutores de un hijo vinculado (con consentimiento dado) pueden publicar sin ella. Los menores de 18 años pueden leer, dar me gusta y denunciar publicaciones, pero no publicar.",
+            "pt": "Adicione a sua data de nascimento em «O meu passaporte» para publicar. Os pais e tutores de um filho ligado (com consentimento dado) podem publicar sem ela. Os menores de 18 anos podem ler, gostar e denunciar publicações, mas não publicar.",
+            "de": "Geben Sie Ihr Geburtsdatum in „Mein Pass“ an, um zu posten. Eltern und Erziehungsberechtigte eines verknüpften Kindes (mit erteilter Einwilligung) können ohne Geburtsdatum posten. Unter 18-Jährige können Beiträge lesen, liken und melden, aber nicht posten.",
+            "ru": "Укажите дату рождения в «Моём паспорте», чтобы публиковать. Родители и опекуны привязанного ребёнка (согласие дано) могут публиковать без неё. Игроки младше 18 лет могут читать публикации, отмечать их и жаловаться, но не публиковать.",
+            "zh": "请在“我的护照”中填写出生日期后再发帖。已关联孩子（已给予同意）的父母和监护人无需出生日期即可发帖。未满18岁的用户可以阅读、点赞和举报帖子，但不能发帖。",
+            "ar": "أضف تاريخ ميلادك في «جوازي الرياضي» لتتمكن من النشر. يمكن للآباء والأوصياء على طفل مرتبط (بعد إعطاء الموافقة) النشر من دونه. يمكن لمن هم دون 18 عامًا قراءة المنشورات والإعجاب بها والإبلاغ عنها، لكن لا يمكنهم النشر."
         }
     },
     "community.errors.club_unverified": {
