@@ -7,6 +7,25 @@ How to resume: open the project and tell Claude "read notes/resume_notes.md and 
 
 ---
 
+## 2026-12-21 (Mon, end) — paused by owner for tar + push; START HERE
+
+**State:** no agents running. `php artisan test` = 1213 (serial and `--parallel`). Next bug B121. Owner's local DB migrated + seeded to `2026_12_21_300001` (backups in `E:\Projects\contactfoot-db-backups\`, incl. `before-womens-2026-12-21.sqlite`).
+**Incident today:** a tester's unread scratch script deleted the owner's local DB; rebuilt from copies (32→33 users, integrity ok). New rule in CLAUDE.md "Safety with the owner's data" (back up to contactfoot-db-backups before any migrate/seed/restore; agents never pass the real DB path to scripts). A system restart also zeroed `notes/work_done.md`; restored from git.
+**Tar:** today's update tar (since 6d82f50): 3 migrations `2026_12_21_100001`, `200001`, `300001`; delete list with the 5 starter-kit files + old build assets; `/_deploy` with "Also add the demo data" ticked.
+
+**Done today (tested):** Settings in 8 languages (B103), report reasons not preselected (B105), guardian holds only on real safety reports (B102), "News and scores", "Trial days" (+B113–B116), "Women's football" (+B117 money-hidden items block club messages, B118).
+**Decisions today:** B102, B105, trial days defaults, B117, Women's football defaults (decisions.md).
+
+**Open:** B119 (minor: an old "asks for money" report keeps blocking messages after the item is hidden again for another reason; fix: count only unhandled reports or read the last hide reason), B120 (info: Home 405 under the subfolder when routes are cached; `/_deploy` clears it), B95/B89/B90 (checker), B99 rest (email), B29/B30.
+
+**Next steps, in series (one developer, then a tester each):**
+1. Data › "My estimated value" → "Compare players" → "Free agents" → "Compare offers" → "FIFA training rewards".
+2. "Plans" (prices only, no payment).
+3. "Administration": licence checks, reports queue (incl. Protect free text, Community, hidden trial days/offers with restore — closes B119), guardian holds (Release / End), sponsor profile review, mail settings + test email (Q21), news + scores editing, LinkedIn paste, AI scout switch.
+4. Then the phone app.
+Minor, when time allows: B119, B120, B95, B89, B90, B29, B30.
+Estimate: ~2 working days for the website, then several days for the app.
+
 ## 2026-12-18 (Fri, end) — paused by owner; START HERE
 
 **State:** no agents running. All committed and pushed. `php artisan test` = 1124 (serial and `--parallel`). Next bug B104. Owner's local DB migrated + seeded to `2026_12_18_500001` (backups `database.before-*-1218.sqlite` in the scratchpad).
