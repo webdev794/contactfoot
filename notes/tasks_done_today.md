@@ -8,10 +8,13 @@ Only what was added to the website or app, in words for the client. Newest day o
 2. Report buttons: the reason must be chosen (none preselected).
 3. Safer parent links: only real safety reports can put a link on hold.
 4. "News and scores" page: news by the Contactfoot team (section tabs, article pages, official sources) and match scores (live, results, upcoming in your time zone); examples marked "Example".
+5. "Trial days" page: verified clubs post open trial days; players register or withdraw (under-18s only with a linked parent, who is told); clubs see and message registered players; scam texts refused.
 
 **To test today's pages** (password for all: `password`; full login list under 2026-12-14):
 - Any visitor: Football › News and scores; switch language to Arabic or French.
 - test@example.com: Settings (profile, password) in another language; Report in Messages (choose a reason).
+- club@example.com or academy@example.com: Football › Trial days (post one, see registered players, message, cancel).
+- test@example.com: register and withdraw on a trial day. ward@example.com: register (parent guardian@example.com gets the bell). minor@example.com: refused (no linked parent).
 
 ## 2026-12-18 (Friday)
 
