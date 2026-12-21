@@ -154,7 +154,7 @@ class TrialDaysController extends Controller
         }
         // The checker on each text, so the error shows under the field that has the problem (the model checks again).
         $texts = [];
-        foreach (['title', 'venue', 'description'] as $field) {
+        foreach (['title', 'city', 'venue', 'description'] as $field) {
             $data[$field] = isset($data[$field]) ? trim($data[$field]) : null;
             if ($reason = TrialDay::textBlockReason([$data[$field]])) {
                 $texts[$field] = 'trial_days.errors.'.$reason;
@@ -165,7 +165,7 @@ class TrialDaysController extends Controller
         }
 
         try {
-            $day = TrialDay::post($user, [...$data, 'city' => trim($data['city']), 'free_trial_declared' => true]);
+            $day = TrialDay::post($user, [...$data, 'free_trial_declared' => true]);
         } catch (TrialDayRefused $e) {
             return back()->withErrors(['trial_day' => 'trial_days.errors.'.$e->reason]);
         }

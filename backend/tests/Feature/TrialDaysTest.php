@@ -139,6 +139,9 @@ it('refuses texts asking for money, promising a guaranteed contract or visa, or 
     'guaranteed visa' => ['description', 'Visa guaranteed for the best players.', 'guarantee'],
     'whatsapp' => ['description', 'Questions? WhatsApp +221 77 123 45 67', 'outside_contact'],
     'venue link' => ['venue', 'See www.example-academy.com/trial', 'outside_contact'],
+    // B114: the city is free text too.
+    'city phone' => ['city', 'Dakar WhatsApp +221 77 123 45 67', 'outside_contact'],
+    'city fee' => ['city', 'Dakar, fee 5000 F', 'asks_for_money'],
 ]);
 
 it('re-checks the rules in the model: unverified club, no free declaration, past date, unsafe text', function () {
@@ -147,6 +150,10 @@ it('re-checks the rules in the model: unverified club, no free declaration, past
     expect(fn () => tdDay(null, ['free_trial_declared' => false]))->toThrow(TrialDayRefused::class, 'free_trial_not_declared');
     expect(fn () => tdDay(null, ['event_date' => now()->subDay()->toDateString()]))->toThrow(TrialDayRefused::class, 'date_passed');
     expect(fn () => tdDay(null, ['description' => 'Pay 50 euros by Western Union to take part.']))->toThrow(TrialDayRefused::class, 'asks_for_money');
+    expect(fn () => tdDay(null, ['city' => 'Abidjan, call +225 07 00 00 00 00']))->toThrow(TrialDayRefused::class, 'outside_contact'); // B114
+    $edited = tdDay();
+    $edited->city = 'Abidjan recruit@example-club.com';
+    expect(fn () => $edited->save())->toThrow(TrialDayRefused::class, 'outside_contact');
 
     // Other roles and unverified clubs cannot post.
     [$unverified, $staff] = tdClub(false);
@@ -235,6 +242,17 @@ it('registers an under-18 only with a counting guardian link, and the guardian g
     expect($bell->type)->toBe('notifications.trial_day_ward_registered')
         ->and($bell->data)->toMatchArray(['trial_day_id' => $day->id, 'ward_id' => $minor->id])
         ->and($bell->data['params'])->toMatchArray(['title' => 'Pro player trial day', 'date' => $day->event_date->toDateString()]);
+
+    // B116: the link ends: the guardian's bells naming the child go (as the Messages copy); the registration stays.
+    $other = User::factory()->create(['role' => 'player']);
+    $otherLink = Guardian::factory()->create(['guardian_user_id' => $other->id, 'minor_user_id' => $minor->id, 'consent_at' => now()]);
+    $day2 = tdDay(null, ['age_min' => 15, 'age_max' => 20]);
+    $this->actingAs($minor)->post(route('trial_days.register', $day2))->assertSessionHasNoErrors();
+    expect($other->notifications()->count())->toBe(1);
+    $otherLink->end($minor);
+    expect($other->notifications()->where('type', 'like', 'notifications.trial_day%')->count())->toBe(0)
+        ->and($guardian->notifications()->where('type', 'like', 'notifications.trial_day%')->count())->toBe(2)
+        ->and(TrialDayRegistration::where('user_id', $minor->id)->where('status', 'registered')->count())->toBe(2);
 
     // The child's account is erased: the guardian's bells naming the child go.
     $minor->delete();

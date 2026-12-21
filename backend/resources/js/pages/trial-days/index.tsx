@@ -664,7 +664,8 @@ function ClubEvent({ event: d, selected }: { event: ClubTrialDay; selected: bool
                 )}
             </div>
             {d.status === 'published' && !d.past && (
-                <div className="flex flex-col items-end gap-1">
+                // B115: on a phone the cancel button goes under the event (beside it, it squeezed the text to one word a line).
+                <div className="flex w-full flex-wrap items-center justify-end gap-x-3 gap-y-1 sm:w-auto sm:flex-col sm:items-end">
                     {confirm ? (
                         <>
                             <button type="button" onClick={cancel} className={cn(btnGhost, 'border-alert text-alert')}>

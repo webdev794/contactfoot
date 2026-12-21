@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Notifications\GuardianNotice;
 use App\Notifications\NewMessage;
+use App\Notifications\TrialDayNotice;
 use Database\Factories\GuardianFactory;
 use Illuminate\Contracts\Cache\LockTimeoutException;
 use Illuminate\Database\Eloquent\Builder;
@@ -144,6 +145,9 @@ class Guardian extends Model
             DatabaseNotification::where('notifiable_type', (new User)->getMorphClass())->where('notifiable_id', $this->guardian_user_id)
                 ->whereIn('type', [NewMessage::TYPE, NewMessage::WARD_TYPE])->where('data->conversation_id', $id)->delete();
         }
+        // B116: the Football › Trial days bells about the child ("{name} registered for…") go too.
+        DatabaseNotification::where('notifiable_type', (new User)->getMorphClass())->where('notifiable_id', $this->guardian_user_id)
+            ->whereIn('type', TrialDayNotice::wardTypes())->where('data->ward_id', $this->minor_user_id)->delete();
     }
 
     /**

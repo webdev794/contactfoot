@@ -87,7 +87,7 @@ class TrialDay extends Model
             if ($day->start_time !== null && ! preg_match('/^([01][0-9]|2[0-3]):[0-5][0-9]$/', $day->start_time)) {
                 throw ValidationException::withMessages(['start_time' => 'start_time is HH:MM.']);
             }
-            if ($day->status === 'published' && $day->isDirty(['status', 'free_trial_declared', 'event_date', 'club_id', 'title', 'venue', 'description'])) {
+            if ($day->status === 'published' && $day->isDirty(['status', 'free_trial_declared', 'event_date', 'club_id', 'title', 'city', 'venue', 'description'])) {
                 if ($reason = $day->publishBlockReason()) {
                     throw new TrialDayRefused($reason);
                 }
@@ -141,7 +141,8 @@ class TrialDay extends Model
             return 'date_passed';
         }
 
-        return self::textBlockReason([$this->title, $this->venue, $this->description]);
+        // B114: the city is free text too (shown in the list's heading), so it is checked like the others.
+        return self::textBlockReason([$this->title, $this->city, $this->venue, $this->description]);
     }
 
     /**
