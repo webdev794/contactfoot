@@ -103,17 +103,27 @@ class Guardian extends Model
     /**
      * Either side ends the link (also an admin, later from the Administration page). The row is deleted, so the
      * guardian's adult rights (Q19), the copy of the child's conversations and every "consented guardian" rule stop
-     * at once; the other side gets a bell. Written to the audit log (no names).
+     * at once; the other side gets a bell. An admin ending it (after a hold check): both sides get the bell, signed
+     * "Contactfoot" (the admin's name is never shown). Anyone else: 403. Written to the audit log (no names).
      */
     public function end(User $by): void
     {
-        $other = $by->id === $this->guardian_user_id ? $this->minor : ($by->id === $this->minor_user_id ? $this->guardian : null);
+        $isParty = in_array($by->id, [$this->guardian_user_id, $this->minor_user_id], true);
+        abort_unless($isParty || $by->isAdmin(), 403);
+        $told = match (true) {
+            $by->id === $this->guardian_user_id => [$this->minor],
+            $by->id === $this->minor_user_id => [$this->guardian],
+            default => [$this->minor, $this->guardian],
+        };
+        $name = $isParty ? $by->name : 'Contactfoot';
         DB::transaction(function () use ($by) {
             AuditLog::record($by, 'guardian.ended', $this, ['minor_user_id' => $this->minor_user_id, 'guardian_user_id' => $this->guardian_user_id]);
             $this->removeGuardianCopy();
             $this->delete();
         });
-        $other?->notify(new GuardianNotice('guardian_ended', ['name' => $by->name], $this->minor_user_id, $this->guardian_user_id));
+        foreach (array_filter($told) as $user) {
+            $user->notify(new GuardianNotice('guardian_ended', ['name' => $name], $this->minor_user_id, $this->guardian_user_id));
+        }
     }
 
     /**
@@ -132,6 +142,17 @@ class Guardian extends Model
         }
     }
 
+    /**
+     * B102: report types that may put a guardian's links on hold at once when someone other than the child reports
+     * (Messages, account): a child at risk, harassment, a request for money (scam) and inappropriate content. The
+     * others (fake_club, fake_profile, spam, other) are saved for the admin queue but hold nothing: they say nothing
+     * about the child's safety, and "other" or "spam" would let anyone cut a link with no reason.
+     */
+    public const HOLDING_REPORT_TYPES = ['minor_safety', 'harassment', 'asks_for_money', 'inappropriate_content'];
+
+    /** B102: reports by one account that may put guardian links on hold in 24 hours (later reports go to the admin queue only). */
+    public const HOLDS_PER_REPORTER_PER_DAY = 1;
+
     /** A report about the guardian (Report::created): on hold until an admin checks it. No bell (the guardian is not told who). */
     public function putOnHold(Report $report): void
     {
@@ -142,30 +163,74 @@ class Guardian extends Model
         AuditLog::record(null, 'guardian.on_hold', $this, ['report_id' => $report->id]);
     }
 
-    /** Admin check done, link confirmed (Administration page, to build). */
+    /**
+     * Admin check done, link confirmed (Administration page, to build): the link counts again. The report itself is
+     * closed separately (Report::resolve). Nothing happens when it is not on hold.
+     */
     public function releaseHold(User $admin): void
     {
         abort_unless($admin->isAdmin(), 403);
+        if (! $this->isOnHold()) {
+            return;
+        }
         $this->forceFill(['on_hold_at' => null])->save();
         AuditLog::record($admin, 'guardian.hold_released', $this);
     }
 
-    /** Holds every link where $user is the guardian (a report about that account). */
+    /**
+     * Holds every link where $user is the guardian (a report about that account). Same B102 limits as Messages
+     * reports (type, one per reporter a day). No route reports an account yet: one that does must also check that the
+     * guardian was in contact with the reporter, as holdLinksInConversation does.
+     */
     public static function holdLinksOf(User $user, Report $report): void
     {
+        if (! self::reportMayHold($report)) {
+            return;
+        }
         self::where('guardian_user_id', $user->id)->get()->each->putOnHold($report);
     }
 
     /**
-     * B96: a report of a conversation (Messages) is about the people writing on the other side: every link where one
-     * of them is the guardian is held (as holdLinksOf). Not the reporter, not club staff (a club is not a guardian
-     * there), and not guardians who only read a child's conversation (read-only copy, they wrote nothing in it:
-     * otherwise any club could cut a child's link, and the child's access, with one report).
+     * B96 / B102: a report of a conversation (Messages) is about the people writing on the other side. A guardian's
+     * links are held only when the guardian wrote at least one message in it before the report (e.g. an agent or a
+     * photographer the guardian contacted): not the reporter, not club staff (a club is not a guardian there), not
+     * guardians who only read a child's conversation (read-only copy), and not a guardian someone else opened an empty
+     * or one-sided conversation with (user ids are sequential: any account could otherwise cut children's links).
+     * Also only for HOLDING_REPORT_TYPES and at most HOLDS_PER_REPORTER_PER_DAY reports per reporter; every report
+     * is still saved for the admin queue.
      */
     public static function holdLinksInConversation(Conversation $conversation, Report $report): void
     {
-        $reported = $conversation->participants()->where('role', ConversationParticipant::PERSON)
+        if (! self::reportMayHold($report)) {
+            return;
+        }
+        $people = $conversation->participants()->where('role', ConversationParticipant::PERSON)
             ->where('user_id', '!=', $report->reporter_id)->pluck('user_id');
-        self::whereIn('guardian_user_id', $reported)->get()->each->putOnHold($report);
+        $writers = $conversation->messages()->whereIn('user_id', $people)
+            ->where('created_at', '<=', $report->created_at)->distinct()->pluck('user_id');
+        self::whereIn('guardian_user_id', $writers)->get()->each->putOnHold($report);
+    }
+
+    /**
+     * B102: a report by someone other than the child (Messages, account) may hold links only with a safety type and
+     * while its reporter has not held links with another report in the last 24 hours. The child's own report of
+     * their link (target Guardian) is neither limited nor counted.
+     */
+    private static function reportMayHold(Report $report): bool
+    {
+        if ($report->reporter_id === null || ! in_array($report->type, self::HOLDING_REPORT_TYPES, true)) {
+            return false;
+        }
+        $since = now()->subDay();
+        $heldBy = AuditLog::where('action', 'guardian.on_hold')->where('created_at', '>=', $since)->pluck('meta')
+            ->map(fn ($meta) => $meta['report_id'] ?? null)->filter()->unique()->values();
+        if ($heldBy->isEmpty()) {
+            return true;
+        }
+        $used = Report::whereIn('id', $heldBy)->whereKeyNot($report->id)->where('reporter_id', $report->reporter_id)
+            ->where(fn ($q) => $q->whereNull('reportable_type')->orWhere('reportable_type', '!=', (new self)->getMorphClass()))
+            ->count();
+
+        return $used < self::HOLDS_PER_REPORTER_PER_DAY;
     }
 }

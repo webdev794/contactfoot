@@ -520,6 +520,154 @@ it('holds the links of a guardian reported in Messages, not of guardians only re
         ->and(glProps($this, $child)['guardianPanel']['links'][0]['state'])->toBe('on_hold');
 });
 
+/** A listed photographer (guardians may write to one with Q19 rights). */
+function glPhotographer(string $email = 'studio@example.org'): User
+{
+    $photographer = User::factory()->create(['role' => 'photographer', 'email' => $email]);
+    PhotographerProfile::create(['user_id' => $photographer->id, 'name' => 'Studio', 'city' => 'Accra', 'country' => 'GH',
+        'services' => ['full_match'], 'rate_from' => 100, 'rate_currency' => 'XOF', 'delivery_hours' => 48, 'listed' => true]);
+
+    return $photographer;
+}
+
+it('does not let a stranger hold a guardian\'s links with an empty or one-sided conversation (B102)', function () {
+    $child = glChild();
+    $parent = glParent();
+    $link = glLink($this, $child, $parent);
+    $stranger = PlayerProfile::factory()->aged(25)->create()->user;
+
+    // Empty conversation opened by user id, then reported: saved for the admin, nothing held.
+    $this->actingAs($stranger)->post(route('messages.contact', $parent))->assertSessionHasNoErrors();
+    $chat = Conversation::sole();
+    expect($chat->messages()->count())->toBe(0);
+    $this->actingAs($stranger)->post(route('messages.report', $chat), ['type' => 'minor_safety'])->assertSessionHasNoErrors();
+    expect($link->fresh()->isOnHold())->toBeFalse()->and(Report::count())->toBe(1);
+
+    // One-sided: only the reporter wrote.
+    $this->actingAs($stranger)->post(route('messages.send', $chat), ['body' => 'Hello, are you there?'])->assertSessionHasNoErrors();
+    $this->actingAs($stranger)->post(route('messages.report', $chat), ['type' => 'harassment'])->assertSessionHasNoErrors();
+    expect($link->fresh()->isOnHold())->toBeFalse()->and(Report::count())->toBe(2)
+        ->and(AuditLog::where('action', 'guardian.on_hold')->count())->toBe(0)
+        ->and($child->fresh()->hasLinkedGuardian())->toBeTrue();
+
+    // Once the guardian really wrote there, a safety report holds the link (B96 kept).
+    $this->actingAs($parent)->post(route('messages.send', $chat), ['body' => 'Who are you?'])->assertSessionHasNoErrors();
+    $this->actingAs($stranger)->post(route('messages.report', $chat), ['type' => 'asks_for_money'])->assertSessionHasNoErrors();
+    expect($link->fresh()->isOnHold())->toBeTrue();
+});
+
+it('holds a guardian\'s links only for safety report types (B102)', function () {
+    $child = glChild();
+    $parent = glParent();
+    $link = glLink($this, $child, $parent);
+    $photographer = glPhotographer();
+    $this->actingAs($parent)->post(route('messages.contact', $photographer), ['body' => 'Hello'])->assertSessionHasNoErrors();
+    $chat = Conversation::sole();
+
+    foreach (['other', 'spam', 'fake_profile', 'fake_club'] as $type) {
+        $this->actingAs($photographer)->post(route('messages.report', $chat), ['type' => $type])->assertSessionHasNoErrors();
+    }
+    expect($link->fresh()->isOnHold())->toBeFalse()->and(Report::count())->toBe(4);
+
+    $this->actingAs($photographer)->post(route('messages.report', $chat), ['type' => 'inappropriate_content'])->assertSessionHasNoErrors();
+    expect($link->fresh()->isOnHold())->toBeTrue()->and(AuditLog::where('action', 'guardian.on_hold')->count())->toBe(1);
+});
+
+it('lets one account hold guardian links with at most one report a day; later reports only go to the admin (B102)', function () {
+    $photographer = glPhotographer();
+    $links = [];
+    $chats = [];
+    foreach (['a', 'b', 'c'] as $i => $key) {
+        $child = glChild(14 + $i, "Child $key");
+        $parent = glParent("parent-$key@example.org", "Parent $key");
+        glUnthrottle();
+        $links[$key] = glLink($this, $child, $parent);
+        $this->actingAs($parent)->post(route('messages.contact', $photographer), ['body' => 'Hello'])->assertSessionHasNoErrors();
+        $chats[$key] = Conversation::whereHas('participants', fn ($q) => $q->where('user_id', $parent->id))->sole();
+    }
+
+    $this->actingAs($photographer)->post(route('messages.report', $chats['a']), ['type' => 'harassment'])->assertSessionHasNoErrors();
+    $this->actingAs($photographer)->post(route('messages.report', $chats['b']), ['type' => 'minor_safety'])->assertSessionHasNoErrors();
+    expect($links['a']->fresh()->isOnHold())->toBeTrue()
+        ->and($links['b']->fresh()->isOnHold())->toBeFalse()
+        ->and(Report::count())->toBe(2)
+        ->and(AuditLog::where('action', 'guardian.on_hold')->count())->toBe(1);
+
+    // Another account still can (the limit is per reporter), and the photographer again after 24 hours.
+    $other = glPhotographer('studio2@example.org');
+    $parentB = $links['b']->guardian;
+    $this->actingAs($parentB)->post(route('messages.contact', $other), ['body' => 'Hello'])->assertSessionHasNoErrors();
+    $otherChat = Conversation::whereHas('participants', fn ($q) => $q->where('user_id', $other->id))->sole();
+    $this->actingAs($other)->post(route('messages.report', $otherChat), ['type' => 'harassment'])->assertSessionHasNoErrors();
+    expect($links['b']->fresh()->isOnHold())->toBeTrue();
+
+    $this->travel(25)->hours();
+    glUnthrottle();
+    $this->actingAs($photographer)->post(route('messages.report', $chats['c']), ['type' => 'harassment'])->assertSessionHasNoErrors();
+    expect($links['c']->fresh()->isOnHold())->toBeTrue();
+});
+
+it('never holds through a child\'s club conversation or the guardian\'s own report, and the child\'s own report is not limited (B102)', function () {
+    $child = glChild();
+    $parent = glParent();
+    $link = glLink($this, $child, $parent);
+    $club = Club::factory()->verified()->create(['name' => 'FC Test']);
+    $staff = User::factory()->club()->create();
+    $club->members()->attach($staff->id, ['member_role' => 'owner']);
+    $this->actingAs($child)->post(route('messages.contact', $staff), ['body' => 'Hello club'])->assertSessionHasNoErrors();
+    $clubChat = Conversation::sole();
+    $this->actingAs($staff)->post(route('messages.contact', $child), ['body' => 'Welcome'])->assertSessionHasNoErrors();
+
+    foreach (['minor_safety', 'harassment', 'asks_for_money', 'inappropriate_content'] as $type) {
+        $this->actingAs($staff)->post(route('messages.report', $clubChat), ['type' => $type])->assertSessionHasNoErrors();
+    }
+    // The guardian's own report of a conversation they wrote in holds nothing of theirs.
+    $photographer = glPhotographer();
+    $this->actingAs($parent)->post(route('messages.contact', $photographer), ['body' => 'Hello'])->assertSessionHasNoErrors();
+    $direct = Conversation::whereKeyNot($clubChat->id)->sole();
+    $this->actingAs($parent)->post(route('messages.report', $direct), ['type' => 'harassment'])->assertSessionHasNoErrors();
+    expect($link->fresh()->isOnHold())->toBeFalse()->and(AuditLog::where('action', 'guardian.on_hold')->count())->toBe(0);
+
+    // The child's own reports of the link hold it with any type, and are never limited (or counted).
+    $this->actingAs($child)->post(route('guardian.report', $link), ['type' => 'other'])->assertSessionHasNoErrors();
+    expect($link->fresh()->isOnHold())->toBeTrue();
+    $link->releaseHold(User::factory()->create(['role' => 'admin']));
+    $this->actingAs($child)->post(route('guardian.report', $link), ['type' => 'fake_profile'])->assertSessionHasNoErrors();
+    expect($link->fresh()->isOnHold())->toBeTrue();
+});
+
+it('lets only an admin release a hold or end a link for both sides, written to the audit log (B102)', function () {
+    $child = glChild();
+    $parent = glParent();
+    $link = glLink($this, $child, $parent);
+    $admin = User::factory()->create(['role' => 'admin']);
+    $stranger = glParent('someone@example.org', 'Someone');
+
+    // Releasing a link that is not on hold changes nothing.
+    $link->releaseHold($admin);
+    expect(AuditLog::where('action', 'guardian.hold_released')->count())->toBe(0);
+
+    $this->actingAs($child)->post(route('guardian.report', $link), ['type' => 'minor_safety'])->assertSessionHasNoErrors();
+    expect(fn () => $link->fresh()->releaseHold($stranger))->toThrow(HttpException::class);
+    $link->fresh()->releaseHold($admin);
+    expect($link->fresh()->counts())->toBeTrue()
+        ->and(AuditLog::where('action', 'guardian.hold_released')->sole()->actor_id)->toBe($admin->id);
+
+    // Ending: a stranger can't; an admin can, both sides get a bell signed "Contactfoot".
+    expect(fn () => $link->fresh()->end($stranger))->toThrow(HttpException::class);
+    expect(Guardian::count())->toBe(1);
+    $child->notifications()->delete();
+    $parent->notifications()->delete();
+    $link->fresh()->end($admin);
+    expect(Guardian::count())->toBe(0)
+        ->and(AuditLog::where('action', 'guardian.ended')->sole()->actor_id)->toBe($admin->id)
+        ->and($child->fresh()->hasLinkedGuardian())->toBeFalse();
+    foreach ([$child, $parent] as $user) {
+        $bell = $user->notifications()->sole();
+        expect(json_encode($bell->data))->toContain('Contactfoot')->not->toContain($admin->name);
+    }
+});
+
 it('refuses changing an account email to one with a waiting guardian request, with the "email taken" message (B99c)', function () {
     $child = glChild();
     $adult = glParent('someone@example.org');
