@@ -4,7 +4,9 @@ Only what was added to the website or app, in words for the client. Newest day o
 
 ## 2026-12-21 (Monday)
 
-_Nothing finished yet today._
+1. Settings and sign-in pages now in all 8 languages (Arabic right-to-left), with the ContactFoot logo.
+2. Report buttons: the reason must be chosen (none preselected).
+3. Safer parent links: only real safety reports can put a link on hold.
 
 ## 2026-12-18 (Friday)
 
