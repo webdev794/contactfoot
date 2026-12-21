@@ -1,5 +1,5 @@
 {
-    "// note": "B103: Settings pages (profile, password, appearance, delete account), the starter-kit sign-in pages (login, register, forgot/reset password, verify email, confirm password) and the server validation messages they show (sent as these keys, translated by InputError). B105: \"Choose a reason…\" first option of the report dialogs.",
+    "// note": "B103: Settings pages (profile, password, appearance, delete account), the starter-kit sign-in pages (login, register, forgot/reset password, verify email, confirm password) and the server validation messages they show (sent as these keys, translated by InputError). B105: \"Choose a reason…\" first option of the report dialogs. B108: screen-reader name of the Settings breadcrumb. B109: alt text of the ContactFoot logo (site header, Settings side menu, sign-in pages).",
     "reports.choose_reason": {
         "manual": {
             "fr": "Choisissez un motif…",
@@ -670,6 +670,30 @@
             "ru": "Эта ссылка для выбора нового пароля недействительна или устарела. Запросите новую.",
             "zh": "此设置新密码的链接无效或已过期。请重新申请。",
             "ar": "رابط اختيار كلمة مرور جديدة هذا غير صالح أو منتهي الصلاحية. اطلب رابطًا جديدًا."
+        }
+    },
+    "settings.breadcrumb": {
+        "manual": {
+            "fr": "Fil d'Ariane",
+            "en": "Breadcrumb",
+            "es": "Ruta de navegación",
+            "pt": "Trilho de navegação",
+            "de": "Brotkrümelnavigation",
+            "ru": "Навигационная цепочка",
+            "zh": "页面路径",
+            "ar": "مسار التنقل"
+        }
+    },
+    "header.logo_alt": {
+        "manual": {
+            "fr": "ContactFoot – Accueil",
+            "en": "ContactFoot – Home",
+            "es": "ContactFoot – Inicio",
+            "pt": "ContactFoot – Início",
+            "de": "ContactFoot – Startseite",
+            "ru": "ContactFoot – Главная",
+            "zh": "ContactFoot – 首页",
+            "ar": "ContactFoot – الصفحة الرئيسية"
         }
     }
 }

@@ -2,9 +2,14 @@ import * as SelectPrimitive from '@radix-ui/react-select';
 import { Check, ChevronDown, ChevronUp } from 'lucide-react';
 import * as React from 'react';
 
+import { useDir } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 
-const Select = SelectPrimitive.Root;
+// Radix selects default to left-to-right: follow the page's language (Arabic right-to-left, B107).
+function Select({ dir, ...props }: React.ComponentProps<typeof SelectPrimitive.Root>) {
+    const pageDir = useDir();
+    return <SelectPrimitive.Root dir={dir ?? pageDir} {...props} />;
+}
 
 const SelectGroup = SelectPrimitive.Group;
 
@@ -83,7 +88,7 @@ SelectContent.displayName = SelectPrimitive.Content.displayName;
 
 const SelectLabel = React.forwardRef<React.ElementRef<typeof SelectPrimitive.Label>, React.ComponentPropsWithoutRef<typeof SelectPrimitive.Label>>(
     ({ className, ...props }, ref) => (
-        <SelectPrimitive.Label ref={ref} className={cn('py-1.5 pl-8 pr-2 text-sm font-semibold', className)} {...props} />
+        <SelectPrimitive.Label ref={ref} className={cn('py-1.5 ps-8 pe-2 text-sm font-semibold', className)} {...props} />
     ),
 );
 SelectLabel.displayName = SelectPrimitive.Label.displayName;
@@ -93,12 +98,12 @@ const SelectItem = React.forwardRef<React.ElementRef<typeof SelectPrimitive.Item
         <SelectPrimitive.Item
             ref={ref}
             className={cn(
-                'relative flex w-full cursor-default select-none items-center rounded-sm py-1.5 pl-8 pr-2 text-sm outline-hidden focus:bg-accent focus:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50',
+                'relative flex w-full cursor-default select-none items-center rounded-sm py-1.5 ps-8 pe-2 text-sm outline-hidden focus:bg-accent focus:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50',
                 className,
             )}
             {...props}
         >
-            <span className="absolute left-2 flex h-3.5 w-3.5 items-center justify-center">
+            <span className="absolute start-2 flex h-3.5 w-3.5 items-center justify-center">
                 <SelectPrimitive.ItemIndicator>
                     <Check className="h-4 w-4" />
                 </SelectPrimitive.ItemIndicator>

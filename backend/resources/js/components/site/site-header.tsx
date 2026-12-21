@@ -37,7 +37,7 @@ export function SiteHeader() {
                 <Link href={appUrl('/')} className="me-auto min-w-0 shrink rounded-lg sm:shrink-0 xl:me-0">
                     <img
                         src={appUrl('/images/contactfoot-logo.webp')}
-                        alt="ContactFoot"
+                        alt={t('header.logo_alt')}
                         width={226}
                         height={40}
                         className="h-auto max-h-8 w-auto max-w-full rounded-lg sm:max-h-10 xl:max-h-8 2xl:max-h-10"

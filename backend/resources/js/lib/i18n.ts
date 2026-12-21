@@ -65,6 +65,19 @@ export function useT(): TFunction {
     return useCallback((key: string, params?: TranslateParams) => translate(current.catalog, key, params, current.locale), [current]);
 }
 
+/**
+ * Writing direction of the active language ('rtl' for Arabic). Radix menus, selects and toggle groups default to 'ltr'
+ * whatever <html dir> says, so the ui wrappers pass this (B107). Reads the loaded language, no Inertia page needed.
+ */
+export function useDir(): 'ltr' | 'rtl' {
+    const current = useSyncExternalStore(
+        subscribe,
+        () => state,
+        () => state,
+    );
+    return localeDir(current.locale);
+}
+
 /** Active locale with its Intl tag, for numbers, dates and relative times. */
 export function useLocale(): { locale: Locale; intl: string; number: (n: number) => string; percent: (n: number) => string } {
     const { locale } = usePage<SharedData>().props;

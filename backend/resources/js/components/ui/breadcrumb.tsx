@@ -2,6 +2,7 @@ import { Slot } from '@radix-ui/react-slot';
 import { ChevronRight, MoreHorizontal } from 'lucide-react';
 import * as React from 'react';
 
+import { useT } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 
 const Breadcrumb = React.forwardRef<
@@ -9,7 +10,11 @@ const Breadcrumb = React.forwardRef<
     React.ComponentPropsWithoutRef<'nav'> & {
         separator?: React.ReactNode;
     }
->(({ ...props }, ref) => <nav ref={ref} aria-label="breadcrumb" {...props} />);
+>(({ ...props }, ref) => {
+    const t = useT();
+    // Screen-reader name in the page's language (B108).
+    return <nav ref={ref} aria-label={t('settings.breadcrumb')} {...props} />;
+});
 Breadcrumb.displayName = 'Breadcrumb';
 
 const BreadcrumbList = React.forwardRef<HTMLOListElement, React.ComponentPropsWithoutRef<'ol'>>(({ className, ...props }, ref) => (
@@ -40,7 +45,7 @@ const BreadcrumbPage = React.forwardRef<HTMLSpanElement, React.ComponentPropsWit
 BreadcrumbPage.displayName = 'BreadcrumbPage';
 
 const BreadcrumbSeparator = ({ children, className, ...props }: React.ComponentProps<'li'>) => (
-    <li role="presentation" aria-hidden="true" className={cn('[&>svg]:h-3.5 [&>svg]:w-3.5', className)} {...props}>
+    <li role="presentation" aria-hidden="true" className={cn('[&>svg]:h-3.5 [&>svg]:w-3.5 rtl:[&>svg]:rotate-180', className)} {...props}>
         {children ?? <ChevronRight />}
     </li>
 );

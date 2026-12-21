@@ -1,14 +1,22 @@
-import AppLogoIcon from './app-logo-icon';
+import { useT } from '@/lib/i18n';
+import { appUrl } from '@/lib/site';
+import { cn } from '@/lib/utils';
 
-export default function AppLogo() {
+/**
+ * The site's own logo (same picture as the public header), used by the Settings side menu and the sign-in pages (B109;
+ * replaced the starter kit's Laravel logo). Base-aware path: the site may run in a subfolder (/ContactFoot).
+ * In the collapsed side menu only the ball on its left side shows.
+ */
+export default function AppLogo({ className }: { className?: string }) {
+    const t = useT();
+
     return (
-        <>
-            <div className="bg-sidebar-primary text-sidebar-primary-foreground flex aspect-square size-8 items-center justify-center rounded-md">
-                <AppLogoIcon className="size-5 fill-current text-white dark:text-black" />
-            </div>
-            <div className="ms-1 grid flex-1 text-start text-sm">
-                <span className="mb-0.5 truncate leading-none font-semibold">ContactFoot</span>
-            </div>
-        </>
+        <img
+            src={appUrl('/images/contactfoot-logo.webp')}
+            alt={t('header.logo_alt')}
+            width={226}
+            height={40}
+            className={cn('h-8 w-auto max-w-full rounded-md object-cover object-left group-data-[collapsible=icon]:w-8', className)}
+        />
     );
 }
