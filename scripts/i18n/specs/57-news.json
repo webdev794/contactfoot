@@ -172,6 +172,18 @@
             "ar": "مؤجَّلة"
         }
     },
+    "news.scores.status.unconfirmed": {
+        "manual": {
+            "fr": "Score à confirmer",
+            "en": "Score to be confirmed",
+            "es": "Resultado por confirmar",
+            "pt": "Resultado por confirmar",
+            "de": "Ergebnis noch nicht bestätigt",
+            "ru": "Счёт не подтверждён",
+            "zh": "比分待确认",
+            "ar": "النتيجة بانتظار التأكيد"
+        }
+    },
     "news.scores.empty": {
         "manual": {
             "fr": "Aucun match à afficher pour le moment.",

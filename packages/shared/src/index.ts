@@ -40,6 +40,8 @@ import sponsorKinds from './codes/sponsor_kinds.json';
 import sponsorPacks from './codes/sponsor_packs.json';
 import strongFoot from './codes/strong_foot.json';
 import trainingLessons from './codes/training_lessons.json';
+import trialDayRegistrationStatuses from './codes/trial_day_registration_statuses.json';
+import trialDayStatuses from './codes/trial_day_statuses.json';
 import trialSubmissionStatuses from './codes/trial_submission_statuses.json';
 import userStatuses from './codes/user_statuses.json';
 import verificationLevels from './codes/verification_levels.json';
@@ -186,6 +188,14 @@ export const NEWS_ARTICLE_STATUSES = newsArticleStatuses as readonly NewsArticle
 /** Football › News and scores: state of a match on the Scores panel. */
 export type MatchStatus = 'upcoming' | 'live' | 'finished' | 'postponed';
 export const MATCH_STATUSES = matchStatuses as readonly MatchStatus[];
+
+/** Football › Trial days: an event is published, cancelled by its club, hidden pending review or removed by an admin. */
+export type TrialDayStatus = 'published' | 'cancelled' | 'hidden' | 'removed';
+export const TRIAL_DAY_STATUSES = trialDayStatuses as readonly TrialDayStatus[];
+
+/** Football › Trial days: a player's registration (one per event). */
+export type TrialDayRegistrationStatus = 'registered' | 'withdrawn';
+export const TRIAL_DAY_REGISTRATION_STATUSES = trialDayRegistrationStatuses as readonly TrialDayRegistrationStatus[];
 
 /** Currencies of declared rates (ISO 4217; XOF/XAF = CFA francs). Shown with Intl.NumberFormat, no translation. */
 export type Currency = 'XOF' | 'XAF' | 'GHS' | 'NGN' | 'MAD' | 'DZD' | 'TND' | 'EGP' | 'KES' | 'ZAR' | 'GNF' | 'CDF' | 'EUR' | 'USD' | 'GBP';

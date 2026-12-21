@@ -8,6 +8,7 @@ use App\Models\ConversationParticipant;
 use App\Models\Message;
 use App\Models\PhotoBooking;
 use App\Models\Report;
+use App\Models\TrialDayRegistration;
 use App\Models\TrialInvitation;
 use App\Models\User;
 use App\Models\VirtualTrialSubmission;
@@ -56,7 +57,7 @@ class MessagesController extends Controller
             ->with(['conversation' => fn ($q) => $q->with([
                 'club',
                 'participants.user',
-                'context' => fn (MorphTo $m) => $m->morphWith([Application::class => ['offer'], VirtualTrialSubmission::class => ['trial']]),
+                'context' => fn (MorphTo $m) => $m->morphWith([Application::class => ['offer'], VirtualTrialSubmission::class => ['trial'], TrialDayRegistration::class => ['trialDay']]),
             ])])
             ->get()
             ->filter(fn (ConversationParticipant $p) => $p->conversation !== null)
@@ -165,6 +166,22 @@ class MessagesController extends Controller
         }
 
         return $this->opened(Conversation::openWithClub($club, $person, $me, $submission), $me, $body);
+    }
+
+    /** Football › Trial days: the club and a registered player (Messages rules: Conversation::clubBlockReason). */
+    public function trialDay(Request $request, TrialDayRegistration $registration): RedirectResponse
+    {
+        $me = $request->user();
+        $club = $registration->trialDay?->club;
+        // Neither the player nor the club (or a registration withdrawn before the club could see it): 404.
+        abort_unless($club && ($registration->user_id === $me->id || ($me->isMemberOf($club) && $registration->status === 'registered')), 404);
+        $body = $this->validatedBody($request, false);
+        $person = $registration->user;
+        if ($reason = Conversation::clubBlockReason($club, $person, $me)) {
+            return $this->refuse($reason);
+        }
+
+        return $this->opened(Conversation::openWithClub($club, $person, $me, $registration), $me, $body);
     }
 
     public function send(Request $request, Conversation $conversation): RedirectResponse
@@ -311,6 +328,8 @@ class MessagesController extends Controller
             $context = ['type' => 'application', 'position' => $c->context->offer?->position, 'role' => $c->context->offer?->role];
         } elseif ($c->context instanceof VirtualTrialSubmission) {
             $context = ['type' => 'trial', 'title' => $c->context->trial?->title];
+        } elseif ($c->context instanceof TrialDayRegistration) {
+            $context = ['type' => 'trial_day', 'title' => $c->context->trialDay?->title, 'date' => $c->context->trialDay?->event_date?->toDateString()];
         } elseif ($c->context instanceof TrialInvitation || ($c->context_type === null && array_key_exists($c->id, $this->invitationDates))) {
             // Network › For clubs "Invite to trial": the latest invitation's trial date, shown in the reader's language.
             $context = ['type' => 'invitation', 'date' => $this->invitationDates[$c->id] ?? $c->context?->trial_date?->toDateString()];

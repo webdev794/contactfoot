@@ -99,7 +99,7 @@
     {
         "id": "trial_days",
         "path": "/trial-days",
-        "built": false
+        "built": true
     },
     {
         "id": "womens_football",

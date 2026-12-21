@@ -1,0 +1,1146 @@
+{
+    "// note": "Football › Trial days (football_trialdays.png): in-person trial events of verified clubs and academies, players' registrations. Manual texts: review by native speakers.",
+    "trial_days.register": "Register",
+    "trial_days.registered": "Registered ✓",
+    "trial_days.blocked": "Registration blocked",
+    "trial_days.verified": "Verified organiser",
+    "trial_days.free": "Free",
+    "trial_days.list_title": {
+        "manual": {
+            "fr": "Prochaines journées de détection",
+            "en": "Upcoming trial days",
+            "es": "Próximas jornadas de prueba",
+            "pt": "Próximos dias de testes",
+            "de": "Kommende Sichtungstage",
+            "ru": "Ближайшие дни просмотров",
+            "zh": "即将举行的选拔日",
+            "ar": "أيام الاختبارات القادمة"
+        }
+    },
+    "trial_days.empty": {
+        "manual": {
+            "fr": "Aucune journée de détection annoncée pour le moment.",
+            "en": "No trial days announced yet.",
+            "es": "Todavía no hay jornadas de prueba anunciadas.",
+            "pt": "Ainda não há dias de testes anunciados.",
+            "de": "Noch keine Sichtungstage angekündigt.",
+            "ru": "Пока не объявлено ни одного дня просмотров.",
+            "zh": "暂无已公布的选拔日。",
+            "ar": "لم يُعلن عن أي يوم اختبارات بعد."
+        }
+    },
+    "trial_days.note": {
+        "manual": {
+            "fr": "Contactfoot vérifie chaque organisateur ; toute détection qui demande de l'argent ou promet un contrat ou un visa est bloquée. Ne payez jamais pour participer.",
+            "en": "Contactfoot checks every organiser; any event asking for money or promising a contract or visa is blocked. Never pay to take part.",
+            "es": "Contactfoot verifica a cada organizador; cualquier evento que pida dinero o prometa un contrato o un visado queda bloqueado. Nunca pagues por participar.",
+            "pt": "A Contactfoot verifica cada organizador; qualquer evento que peça dinheiro ou prometa um contrato ou um visto é bloqueado. Nunca pague para participar.",
+            "de": "Contactfoot prüft jeden Veranstalter; jede Veranstaltung, die Geld verlangt oder einen Vertrag oder ein Visum verspricht, wird gesperrt. Zahlen Sie nie für die Teilnahme.",
+            "ru": "Contactfoot проверяет каждого организатора; любое мероприятие, где просят деньги или обещают контракт или визу, блокируется. Никогда не платите за участие.",
+            "zh": "Contactfoot 审核每一位主办方；任何要求付费或承诺合同、签证的活动都会被屏蔽。参加活动无需付任何费用。",
+            "ar": "تتحقق Contactfoot من كل منظم؛ ويُحظر كل حدث يطلب المال أو يعد بعقد أو تأشيرة. لا تدفع أبدًا للمشاركة."
+        }
+    },
+    "trial_days.example_note": {
+        "manual": {
+            "fr": "Les journées marquées « Exemple » sont des exemples de démonstration.",
+            "en": "Trial days tagged \"Example\" are demo examples.",
+            "es": "Las jornadas marcadas «Ejemplo» son ejemplos de demostración.",
+            "pt": "Os dias marcados «Exemplo» são exemplos de demonstração.",
+            "de": "Mit „Beispiel“ markierte Sichtungstage sind Demo-Beispiele.",
+            "ru": "Дни с пометкой «Пример» — демонстрационные примеры.",
+            "zh": "标有“示例”的选拔日为演示示例。",
+            "ar": "أيام الاختبارات الموسومة بـ«مثال» هي أمثلة توضيحية."
+        }
+    },
+    "trial_days.guest": {
+        "manual": {
+            "fr": "Connectez-vous avec un compte joueur pour vous inscrire à une journée de détection.",
+            "en": "Sign in with a player account to register for a trial day.",
+            "es": "Inicia sesión con una cuenta de jugador para inscribirte en una jornada de prueba.",
+            "pt": "Inicie sessão com uma conta de jogador para se inscrever num dia de testes.",
+            "de": "Melden Sie sich mit einem Spielerkonto an, um sich für einen Sichtungstag anzumelden.",
+            "ru": "Войдите с аккаунтом игрока, чтобы записаться на день просмотров.",
+            "zh": "请使用球员账户登录以报名选拔日。",
+            "ar": "سجّل الدخول بحساب لاعب للتسجيل في يوم اختبارات."
+        }
+    },
+    "trial_days.other_role": {
+        "manual": {
+            "fr": "Les journées de détection sont réservées aux joueurs : en tant que {role}, vous pouvez les consulter mais pas vous inscrire.",
+            "en": "Trial days are for players: as {role}, you can see them but not register.",
+            "es": "Las jornadas de prueba son para jugadores: como {role}, puedes verlas pero no inscribirte.",
+            "pt": "Os dias de testes são para jogadores: como {role}, pode vê-los mas não inscrever-se.",
+            "de": "Sichtungstage sind für Spieler: Als {role} können Sie sie ansehen, sich aber nicht anmelden.",
+            "ru": "Дни просмотров — для игроков: как {role}, вы можете их видеть, но не записываться.",
+            "zh": "选拔日仅限球员报名：作为{role}，您可以查看但不能报名。",
+            "ar": "أيام الاختبارات مخصصة للاعبين: بصفتك {role}، يمكنك الاطلاع عليها دون التسجيل."
+        }
+    },
+    "trial_days.mine.title": {
+        "manual": {
+            "fr": "Mes inscriptions",
+            "en": "My registrations",
+            "es": "Mis inscripciones",
+            "pt": "As minhas inscrições",
+            "de": "Meine Anmeldungen",
+            "ru": "Мои записи",
+            "zh": "我的报名",
+            "ar": "تسجيلاتي"
+        }
+    },
+    "trial_days.full": {
+        "manual": {
+            "fr": "Complet",
+            "en": "Full",
+            "es": "Completo",
+            "pt": "Esgotado",
+            "de": "Ausgebucht",
+            "ru": "Мест нет",
+            "zh": "名额已满",
+            "ar": "مكتمل"
+        }
+    },
+    "trial_days.spots_left": {
+        "plural": {
+            "fr": {
+                "one": "{count} place restante",
+                "other": "{count} places restantes"
+            },
+            "en": {
+                "one": "{count} place left",
+                "other": "{count} places left"
+            },
+            "es": {
+                "one": "Queda {count} plaza",
+                "other": "Quedan {count} plazas"
+            },
+            "pt": {
+                "one": "Resta {count} vaga",
+                "other": "Restam {count} vagas"
+            },
+            "de": {
+                "one": "Noch {count} Platz frei",
+                "other": "Noch {count} Plätze frei"
+            },
+            "ru": {
+                "one": "Осталось {count} место",
+                "few": "Осталось {count} места",
+                "many": "Осталось {count} мест",
+                "other": "Осталось {count} места"
+            },
+            "zh": {
+                "other": "剩余 {count} 个名额"
+            },
+            "ar": {
+                "zero": "لا أماكن متبقية",
+                "one": "بقي مكان واحد",
+                "two": "بقي مكانان",
+                "few": "بقيت {count} أماكن",
+                "many": "بقي {count} مكانًا",
+                "other": "بقي {count} مكان"
+            }
+        }
+    },
+    "trial_days.more": {
+        "manual": {
+            "fr": "Programme",
+            "en": "Programme",
+            "es": "Programa",
+            "pt": "Programa",
+            "de": "Programm",
+            "ru": "Программа",
+            "zh": "活动安排",
+            "ar": "البرنامج"
+        }
+    },
+    "trial_days.less": {
+        "manual": {
+            "fr": "Masquer le programme",
+            "en": "Hide programme",
+            "es": "Ocultar el programa",
+            "pt": "Ocultar o programa",
+            "de": "Programm ausblenden",
+            "ru": "Скрыть программу",
+            "zh": "收起活动安排",
+            "ar": "إخفاء البرنامج"
+        }
+    },
+    "trial_days.withdraw": {
+        "manual": {
+            "fr": "Annuler mon inscription",
+            "en": "Withdraw",
+            "es": "Anular mi inscripción",
+            "pt": "Cancelar a minha inscrição",
+            "de": "Abmelden",
+            "ru": "Отменить запись",
+            "zh": "取消报名",
+            "ar": "إلغاء تسجيلي"
+        }
+    },
+    "trial_days.withdraw_yes": {
+        "manual": {
+            "fr": "Oui, annuler mon inscription",
+            "en": "Yes, withdraw",
+            "es": "Sí, anular mi inscripción",
+            "pt": "Sim, cancelar a inscrição",
+            "de": "Ja, abmelden",
+            "ru": "Да, отменить запись",
+            "zh": "是的，取消报名",
+            "ar": "نعم، ألغِ تسجيلي"
+        }
+    },
+    "trial_days.status_note.cancelled": {
+        "manual": {
+            "fr": "Annulée par le club",
+            "en": "Cancelled by the club",
+            "es": "Cancelada por el club",
+            "pt": "Cancelado pelo clube",
+            "de": "Vom Verein abgesagt",
+            "ru": "Отменено клубом",
+            "zh": "已被俱乐部取消",
+            "ar": "ألغاه النادي"
+        }
+    },
+    "trial_days.status_note.hidden": {
+        "manual": {
+            "fr": "Inscription bloquée : vérification par Contactfoot en cours",
+            "en": "Registration blocked: being checked by Contactfoot",
+            "es": "Inscripción bloqueada: en revisión por Contactfoot",
+            "pt": "Inscrição bloqueada: em verificação pela Contactfoot",
+            "de": "Anmeldung gesperrt: wird von Contactfoot geprüft",
+            "ru": "Запись заблокирована: идёт проверка Contactfoot",
+            "zh": "报名已冻结：Contactfoot 正在核查",
+            "ar": "التسجيل محظور: قيد المراجعة من Contactfoot"
+        }
+    },
+    "trial_days.status_note.removed": {
+        "manual": {
+            "fr": "Inscription bloquée : retirée par Contactfoot",
+            "en": "Registration blocked: removed by Contactfoot",
+            "es": "Inscripción bloqueada: retirada por Contactfoot",
+            "pt": "Inscrição bloqueada: removido pela Contactfoot",
+            "de": "Anmeldung gesperrt: von Contactfoot entfernt",
+            "ru": "Запись заблокирована: удалено Contactfoot",
+            "zh": "报名已冻结：已被 Contactfoot 移除",
+            "ar": "التسجيل محظور: أزالته Contactfoot"
+        }
+    },
+    "trial_days.dialog.title": {
+        "manual": {
+            "fr": "S'inscrire à cette journée",
+            "en": "Register for this trial day",
+            "es": "Inscribirse en esta jornada",
+            "pt": "Inscrever-se neste dia de testes",
+            "de": "Für diesen Sichtungstag anmelden",
+            "ru": "Записаться на этот день просмотров",
+            "zh": "报名参加此选拔日",
+            "ar": "التسجيل في يوم الاختبارات هذا"
+        }
+    },
+    "trial_days.dialog.shared": {
+        "manual": {
+            "fr": "Le club voit votre nom, votre âge, votre poste et votre pays, et peut vous écrire dans Messages.",
+            "en": "The club sees your name, age, position and country, and can write to you in Messages.",
+            "es": "El club ve tu nombre, edad, posición y país, y puede escribirte en Mensajes.",
+            "pt": "O clube vê o seu nome, idade, posição e país, e pode escrever-lhe nas Mensagens.",
+            "de": "Der Verein sieht Ihren Namen, Ihr Alter, Ihre Position und Ihr Land und kann Ihnen in den Nachrichten schreiben.",
+            "ru": "Клуб видит ваше имя, возраст, позицию и страну и может написать вам в «Сообщениях».",
+            "zh": "俱乐部可以看到您的姓名、年龄、位置和国家，并可通过“消息”与您联系。",
+            "ar": "يرى النادي اسمك وعمرك ومركزك وبلدك، ويمكنه مراسلتك في الرسائل."
+        }
+    },
+    "trial_days.dialog.guardian": {
+        "manual": {
+            "fr": "Moins de 18 ans : votre parent ou tuteur est prévenu et reçoit une copie des messages du club.",
+            "en": "Under 18: your parent or guardian is told and gets a copy of the club's messages.",
+            "es": "Menores de 18 años: tu padre, madre o tutor recibe un aviso y una copia de los mensajes del club.",
+            "pt": "Menores de 18 anos: o seu pai, mãe ou tutor é avisado e recebe uma cópia das mensagens do clube.",
+            "de": "Unter 18: Ihr Elternteil oder Vormund wird benachrichtigt und erhält eine Kopie der Nachrichten des Vereins.",
+            "ru": "Младше 18 лет: ваш родитель или опекун получает уведомление и копию сообщений клуба.",
+            "zh": "未满 18 岁：您的父母或监护人会收到通知及俱乐部消息的副本。",
+            "ar": "دون 18 سنة: يُبلَّغ وليّ أمرك أو الوصي عليك ويتلقى نسخة من رسائل النادي."
+        }
+    },
+    "trial_days.dialog.free": {
+        "manual": {
+            "fr": "C'est gratuit : ne payez jamais personne pour participer, et signalez toute demande d'argent.",
+            "en": "It is free: never pay anyone to take part, and report any request for money.",
+            "es": "Es gratis: nunca pagues a nadie por participar y denuncia cualquier petición de dinero.",
+            "pt": "É grátis: nunca pague a ninguém para participar e denuncie qualquer pedido de dinheiro.",
+            "de": "Die Teilnahme ist kostenlos: Zahlen Sie nie jemandem Geld und melden Sie jede Geldforderung.",
+            "ru": "Это бесплатно: никогда никому не платите за участие и сообщайте о любой просьбе денег.",
+            "zh": "参加免费：切勿向任何人付费，如遇索要钱财请举报。",
+            "ar": "المشاركة مجانية: لا تدفع لأحد أبدًا، وأبلغ عن أي طلب للمال."
+        }
+    },
+    "trial_days.dialog.confirm": {
+        "manual": {
+            "fr": "Confirmer l'inscription",
+            "en": "Confirm registration",
+            "es": "Confirmar inscripción",
+            "pt": "Confirmar inscrição",
+            "de": "Anmeldung bestätigen",
+            "ru": "Подтвердить запись",
+            "zh": "确认报名",
+            "ar": "تأكيد التسجيل"
+        }
+    },
+    "trial_days.report.title": {
+        "manual": {
+            "fr": "Signaler cette journée",
+            "en": "Report this trial day",
+            "es": "Denunciar esta jornada",
+            "pt": "Denunciar este dia de testes",
+            "de": "Diesen Sichtungstag melden",
+            "ru": "Пожаловаться на этот день просмотров",
+            "zh": "举报此选拔日",
+            "ar": "الإبلاغ عن يوم الاختبارات هذا"
+        }
+    },
+    "trial_days.report.thanks": {
+        "manual": {
+            "fr": "Merci. Notre équipe va vérifier cette journée de détection.",
+            "en": "Thank you. Our team will check this trial day.",
+            "es": "Gracias. Nuestro equipo revisará esta jornada de prueba.",
+            "pt": "Obrigado. A nossa equipa vai verificar este dia de testes.",
+            "de": "Danke. Unser Team prüft diesen Sichtungstag.",
+            "ru": "Спасибо. Наша команда проверит этот день просмотров.",
+            "zh": "谢谢。我们的团队会核查此选拔日。",
+            "ar": "شكرًا. سيتحقق فريقنا من يوم الاختبارات هذا."
+        }
+    },
+    "trial_days.report.not_available": {
+        "manual": {
+            "fr": "Cette journée de détection n'est plus disponible.",
+            "en": "This trial day is no longer available.",
+            "es": "Esta jornada de prueba ya no está disponible.",
+            "pt": "Este dia de testes já não está disponível.",
+            "de": "Dieser Sichtungstag ist nicht mehr verfügbar.",
+            "ru": "Этот день просмотров больше недоступен.",
+            "zh": "此选拔日已不可用。",
+            "ar": "يوم الاختبارات هذا لم يعد متاحًا."
+        }
+    },
+    "trial_days.club.title": {
+        "manual": {
+            "fr": "Mes journées de détection",
+            "en": "My trial days",
+            "es": "Mis jornadas de prueba",
+            "pt": "Os meus dias de testes",
+            "de": "Meine Sichtungstage",
+            "ru": "Мои дни просмотров",
+            "zh": "我的选拔日",
+            "ar": "أيام اختباراتي"
+        }
+    },
+    "trial_days.club.new": {
+        "manual": {
+            "fr": "Nouvelle journée de détection",
+            "en": "New trial day",
+            "es": "Nueva jornada de prueba",
+            "pt": "Novo dia de testes",
+            "de": "Neuer Sichtungstag",
+            "ru": "Новый день просмотров",
+            "zh": "新建选拔日",
+            "ar": "يوم اختبارات جديد"
+        }
+    },
+    "trial_days.club.empty": {
+        "manual": {
+            "fr": "Votre club n'a pas encore publié de journée de détection.",
+            "en": "Your club has not posted a trial day yet.",
+            "es": "Tu club aún no ha publicado ninguna jornada de prueba.",
+            "pt": "O seu clube ainda não publicou nenhum dia de testes.",
+            "de": "Ihr Verein hat noch keinen Sichtungstag veröffentlicht.",
+            "ru": "Ваш клуб ещё не опубликовал ни одного дня просмотров.",
+            "zh": "您的俱乐部尚未发布选拔日。",
+            "ar": "لم ينشر ناديك أي يوم اختبارات بعد."
+        }
+    },
+    "trial_days.club.no_club": {
+        "manual": {
+            "fr": "Votre compte n'est encore lié à aucun club.",
+            "en": "Your account is not linked to a club yet.",
+            "es": "Tu cuenta aún no está vinculada a ningún club.",
+            "pt": "A sua conta ainda não está ligada a nenhum clube.",
+            "de": "Ihr Konto ist noch mit keinem Verein verknüpft.",
+            "ru": "Ваш аккаунт пока не привязан к клубу.",
+            "zh": "您的账户尚未关联俱乐部。",
+            "ar": "حسابك غير مرتبط بأي نادٍ بعد."
+        }
+    },
+    "trial_days.club.registered": {
+        "plural": {
+            "fr": {
+                "one": "{count} inscrit sur {capacity}",
+                "other": "{count} inscrits sur {capacity}"
+            },
+            "en": {
+                "one": "{count} of {capacity} registered",
+                "other": "{count} of {capacity} registered"
+            },
+            "es": {
+                "one": "{count} de {capacity} inscrito",
+                "other": "{count} de {capacity} inscritos"
+            },
+            "pt": {
+                "one": "{count} de {capacity} inscrito",
+                "other": "{count} de {capacity} inscritos"
+            },
+            "de": {
+                "one": "{count} von {capacity} angemeldet",
+                "other": "{count} von {capacity} angemeldet"
+            },
+            "ru": {
+                "one": "Записан {count} из {capacity}",
+                "few": "Записаны {count} из {capacity}",
+                "many": "Записаны {count} из {capacity}",
+                "other": "Записаны {count} из {capacity}"
+            },
+            "zh": {
+                "other": "已报名 {count}/{capacity}"
+            },
+            "ar": {
+                "zero": "{count} من {capacity} مسجّلين",
+                "one": "{count} من {capacity} مسجّل",
+                "two": "{count} من {capacity} مسجّلان",
+                "few": "{count} من {capacity} مسجّلين",
+                "many": "{count} من {capacity} مسجّلًا",
+                "other": "{count} من {capacity} مسجّل"
+            }
+        }
+    },
+    "trial_days.club.registered_on": {
+        "manual": {
+            "fr": "inscrit le {date}",
+            "en": "registered {date}",
+            "es": "inscrito el {date}",
+            "pt": "inscrito a {date}",
+            "de": "angemeldet am {date}",
+            "ru": "записан {date}",
+            "zh": "报名于 {date}",
+            "ar": "سُجّل في {date}"
+        }
+    },
+    "trial_days.club.show_list": {
+        "manual": {
+            "fr": "Voir les inscrits",
+            "en": "See who registered",
+            "es": "Ver los inscritos",
+            "pt": "Ver os inscritos",
+            "de": "Anmeldungen ansehen",
+            "ru": "Посмотреть записавшихся",
+            "zh": "查看报名者",
+            "ar": "عرض المسجّلين"
+        }
+    },
+    "trial_days.club.hide_list": {
+        "manual": {
+            "fr": "Masquer les inscrits",
+            "en": "Hide the list",
+            "es": "Ocultar la lista",
+            "pt": "Ocultar a lista",
+            "de": "Liste ausblenden",
+            "ru": "Скрыть список",
+            "zh": "收起名单",
+            "ar": "إخفاء القائمة"
+        }
+    },
+    "trial_days.club.no_registrations": {
+        "manual": {
+            "fr": "Aucune inscription pour le moment.",
+            "en": "No registrations yet.",
+            "es": "Todavía no hay inscripciones.",
+            "pt": "Ainda não há inscrições.",
+            "de": "Noch keine Anmeldungen.",
+            "ru": "Пока никто не записался.",
+            "zh": "暂无报名。",
+            "ar": "لا توجد تسجيلات بعد."
+        }
+    },
+    "trial_days.club.privacy": {
+        "manual": {
+            "fr": "Vous voyez le nom, l'âge, le poste et le pays des joueurs inscrits. Écrivez-leur dans Messages ; pour un moins de 18 ans, son parent ou tuteur reçoit une copie.",
+            "en": "You see the name, age, position and country of registered players. Write to them in Messages; for an under-18, their parent or guardian gets a copy.",
+            "es": "Ves el nombre, la edad, la posición y el país de los jugadores inscritos. Escríbeles en Mensajes; para un menor de 18 años, su padre, madre o tutor recibe una copia.",
+            "pt": "Vê o nome, a idade, a posição e o país dos jogadores inscritos. Escreva-lhes nas Mensagens; para um menor de 18 anos, o pai, mãe ou tutor recebe uma cópia.",
+            "de": "Sie sehen Name, Alter, Position und Land der angemeldeten Spieler. Schreiben Sie ihnen in den Nachrichten; bei unter 18-Jährigen erhält der Elternteil oder Vormund eine Kopie.",
+            "ru": "Вы видите имя, возраст, позицию и страну записавшихся игроков. Пишите им в «Сообщениях»; для игрока младше 18 лет копию получает родитель или опекун.",
+            "zh": "您可以看到报名球员的姓名、年龄、位置和国家。请通过“消息”联系他们；未满 18 岁的球员，其父母或监护人会收到副本。",
+            "ar": "ترى اسم اللاعبين المسجّلين وعمرهم ومركزهم وبلدهم. راسلهم في الرسائل؛ وبالنسبة لمن هم دون 18 سنة، يتلقى وليّ الأمر أو الوصي نسخة."
+        }
+    },
+    "trial_days.club.cancel": {
+        "manual": {
+            "fr": "Annuler cette journée",
+            "en": "Cancel this trial day",
+            "es": "Cancelar esta jornada",
+            "pt": "Cancelar este dia de testes",
+            "de": "Diesen Sichtungstag absagen",
+            "ru": "Отменить этот день просмотров",
+            "zh": "取消此选拔日",
+            "ar": "إلغاء يوم الاختبارات هذا"
+        }
+    },
+    "trial_days.club.cancel_yes": {
+        "manual": {
+            "fr": "Oui, annuler (les inscrits sont prévenus)",
+            "en": "Yes, cancel it (registered players are told)",
+            "es": "Sí, cancelar (se avisa a los inscritos)",
+            "pt": "Sim, cancelar (os inscritos são avisados)",
+            "de": "Ja, absagen (Angemeldete werden benachrichtigt)",
+            "ru": "Да, отменить (записавшиеся получат уведомление)",
+            "zh": "是的，取消（将通知已报名球员）",
+            "ar": "نعم، ألغِه (يُبلَّغ المسجّلون)"
+        }
+    },
+    "trial_days.club.past": {
+        "manual": {
+            "fr": "Passée",
+            "en": "Past",
+            "es": "Pasada",
+            "pt": "Passado",
+            "de": "Vorbei",
+            "ru": "Прошёл",
+            "zh": "已结束",
+            "ar": "انتهى"
+        }
+    },
+    "trial_days.club.status.cancelled": {
+        "manual": {
+            "fr": "Annulée",
+            "en": "Cancelled",
+            "es": "Cancelada",
+            "pt": "Cancelado",
+            "de": "Abgesagt",
+            "ru": "Отменён",
+            "zh": "已取消",
+            "ar": "ملغى"
+        }
+    },
+    "trial_days.club.status.hidden": {
+        "manual": {
+            "fr": "Masquée en attente de vérification",
+            "en": "Hidden pending review",
+            "es": "Oculta en espera de revisión",
+            "pt": "Oculto a aguardar verificação",
+            "de": "Ausgeblendet bis zur Prüfung",
+            "ru": "Скрыт до проверки",
+            "zh": "已隐藏，等待审核",
+            "ar": "مخفي بانتظار المراجعة"
+        }
+    },
+    "trial_days.club.status.removed": {
+        "manual": {
+            "fr": "Retirée par Contactfoot",
+            "en": "Removed by Contactfoot",
+            "es": "Retirada por Contactfoot",
+            "pt": "Removido pela Contactfoot",
+            "de": "Von Contactfoot entfernt",
+            "ru": "Удалён Contactfoot",
+            "zh": "已被 Contactfoot 移除",
+            "ar": "أزالته Contactfoot"
+        }
+    },
+    "trial_days.club.not_verified": {
+        "manual": {
+            "fr": "Votre club n'est plus vérifié : la journée n'est pas affichée et les inscrits sont masqués.",
+            "en": "Your club is no longer verified: the event is not shown and the registrations are hidden.",
+            "es": "Tu club ya no está verificado: la jornada no se muestra y los inscritos están ocultos.",
+            "pt": "O seu clube já não está verificado: o dia de testes não é mostrado e os inscritos estão ocultos.",
+            "de": "Ihr Verein ist nicht mehr verifiziert: Die Veranstaltung wird nicht angezeigt und die Anmeldungen sind ausgeblendet.",
+            "ru": "Ваш клуб больше не проверен: мероприятие не показывается, а записи скрыты.",
+            "zh": "您的俱乐部已不再认证：活动不会显示，报名信息已隐藏。",
+            "ar": "لم يعد ناديك موثّقًا: لا يظهر الحدث وتُخفى التسجيلات."
+        }
+    },
+    "trial_days.form.club": {
+        "manual": {
+            "fr": "Club",
+            "en": "Club",
+            "es": "Club",
+            "pt": "Clube",
+            "de": "Verein",
+            "ru": "Клуб",
+            "zh": "俱乐部",
+            "ar": "النادي"
+        }
+    },
+    "trial_days.form.title": {
+        "manual": {
+            "fr": "Nom de la journée",
+            "en": "Event name",
+            "es": "Nombre de la jornada",
+            "pt": "Nome do dia de testes",
+            "de": "Name der Veranstaltung",
+            "ru": "Название мероприятия",
+            "zh": "活动名称",
+            "ar": "اسم الحدث"
+        }
+    },
+    "trial_days.form.title_example": {
+        "manual": {
+            "fr": "ex. Journée de détection U17–U21",
+            "en": "e.g. U17–U21 trial day",
+            "es": "p. ej. Jornada de prueba sub-17 a sub-21",
+            "pt": "ex.: Dia de testes sub-17 a sub-21",
+            "de": "z. B. Sichtungstag U17–U21",
+            "ru": "напр. День просмотров U17–U21",
+            "zh": "例如：U17–U21 选拔日",
+            "ar": "مثال: يوم اختبارات تحت 17–21 سنة"
+        }
+    },
+    "trial_days.form.city": {
+        "manual": {
+            "fr": "Ville",
+            "en": "City",
+            "es": "Ciudad",
+            "pt": "Cidade",
+            "de": "Stadt",
+            "ru": "Город",
+            "zh": "城市",
+            "ar": "المدينة"
+        }
+    },
+    "trial_days.form.country": {
+        "manual": {
+            "fr": "Pays",
+            "en": "Country",
+            "es": "País",
+            "pt": "País",
+            "de": "Land",
+            "ru": "Страна",
+            "zh": "国家",
+            "ar": "البلد"
+        }
+    },
+    "trial_days.form.choose": {
+        "manual": {
+            "fr": "Choisir…",
+            "en": "Choose…",
+            "es": "Elegir…",
+            "pt": "Escolher…",
+            "de": "Auswählen…",
+            "ru": "Выбрать…",
+            "zh": "请选择…",
+            "ar": "اختر…"
+        }
+    },
+    "trial_days.form.venue": {
+        "manual": {
+            "fr": "Lieu (stade, terrain) – facultatif",
+            "en": "Venue (stadium, pitch) – optional",
+            "es": "Lugar (estadio, campo) – opcional",
+            "pt": "Local (estádio, campo) – opcional",
+            "de": "Ort (Stadion, Platz) – optional",
+            "ru": "Место (стадион, поле) — необязательно",
+            "zh": "场地（体育场、球场）– 选填",
+            "ar": "المكان (الملعب) – اختياري"
+        }
+    },
+    "trial_days.form.date": {
+        "manual": {
+            "fr": "Date",
+            "en": "Date",
+            "es": "Fecha",
+            "pt": "Data",
+            "de": "Datum",
+            "ru": "Дата",
+            "zh": "日期",
+            "ar": "التاريخ"
+        }
+    },
+    "trial_days.form.time": {
+        "manual": {
+            "fr": "Heure de début (heure locale) – facultatif",
+            "en": "Start time (local time) – optional",
+            "es": "Hora de inicio (hora local) – opcional",
+            "pt": "Hora de início (hora local) – opcional",
+            "de": "Beginn (Ortszeit) – optional",
+            "ru": "Время начала (местное) — необязательно",
+            "zh": "开始时间（当地时间）– 选填",
+            "ar": "وقت البدء (بالتوقيت المحلي) – اختياري"
+        }
+    },
+    "trial_days.form.position": {
+        "manual": {
+            "fr": "Poste",
+            "en": "Position",
+            "es": "Posición",
+            "pt": "Posição",
+            "de": "Position",
+            "ru": "Позиция",
+            "zh": "位置",
+            "ar": "المركز"
+        }
+    },
+    "trial_days.form.capacity": {
+        "manual": {
+            "fr": "Nombre de places",
+            "en": "Number of places",
+            "es": "Número de plazas",
+            "pt": "Número de vagas",
+            "de": "Anzahl der Plätze",
+            "ru": "Количество мест",
+            "zh": "名额",
+            "ar": "عدد الأماكن"
+        }
+    },
+    "trial_days.form.age_min": {
+        "manual": {
+            "fr": "Âge minimum",
+            "en": "Minimum age",
+            "es": "Edad mínima",
+            "pt": "Idade mínima",
+            "de": "Mindestalter",
+            "ru": "Минимальный возраст",
+            "zh": "最小年龄",
+            "ar": "الحد الأدنى للعمر"
+        }
+    },
+    "trial_days.form.age_max": {
+        "manual": {
+            "fr": "Âge maximum",
+            "en": "Maximum age",
+            "es": "Edad máxima",
+            "pt": "Idade máxima",
+            "de": "Höchstalter",
+            "ru": "Максимальный возраст",
+            "zh": "最大年龄",
+            "ar": "الحد الأقصى للعمر"
+        }
+    },
+    "trial_days.form.description": {
+        "manual": {
+            "fr": "Programme et ce qu'il faut apporter – facultatif",
+            "en": "Programme and what to bring – optional",
+            "es": "Programa y qué traer – opcional",
+            "pt": "Programa e o que levar – opcional",
+            "de": "Programm und was mitzubringen ist – optional",
+            "ru": "Программа и что взять с собой — необязательно",
+            "zh": "活动安排及需携带物品 – 选填",
+            "ar": "البرنامج وما يجب إحضاره – اختياري"
+        }
+    },
+    "trial_days.form.free": {
+        "manual": {
+            "fr": "Je confirme que cette journée est gratuite pour les joueurs : aucuns frais, aucun paiement d'aucune sorte, aucune sélection, contrat ou visa « garanti ».",
+            "en": "I confirm this trial day is free for players: no fee, no payment of any kind, no \"guaranteed\" selection, contract or visa.",
+            "es": "Confirmo que esta jornada es gratuita para los jugadores: sin cuotas, sin pagos de ningún tipo, sin selección, contrato ni visado «garantizados».",
+            "pt": "Confirmo que este dia de testes é gratuito para os jogadores: sem taxas, sem pagamentos de qualquer tipo, sem seleção, contrato ou visto «garantidos».",
+            "de": "Ich bestätige, dass dieser Sichtungstag für Spieler kostenlos ist: keine Gebühr, keinerlei Zahlung, keine „garantierte“ Auswahl, kein garantierter Vertrag und kein garantiertes Visum.",
+            "ru": "Подтверждаю, что этот день просмотров бесплатен для игроков: никаких взносов и платежей, никакого «гарантированного» отбора, контракта или визы.",
+            "zh": "我确认此选拔日对球员免费：无任何费用或付款，不承诺“保证”入选、合同或签证。",
+            "ar": "أؤكد أن يوم الاختبارات هذا مجاني للاعبين: لا رسوم ولا أي دفع من أي نوع، ولا اختيار أو عقد أو تأشيرة «مضمونة»."
+        }
+    },
+    "trial_days.form.publish": {
+        "manual": {
+            "fr": "Publier",
+            "en": "Publish",
+            "es": "Publicar",
+            "pt": "Publicar",
+            "de": "Veröffentlichen",
+            "ru": "Опубликовать",
+            "zh": "发布",
+            "ar": "نشر"
+        }
+    },
+    "trial_days.errors.required": {
+        "manual": {
+            "fr": "Ce champ est obligatoire.",
+            "en": "This field is required.",
+            "es": "Este campo es obligatorio.",
+            "pt": "Este campo é obrigatório.",
+            "de": "Dieses Feld ist erforderlich.",
+            "ru": "Это поле обязательно.",
+            "zh": "此项为必填。",
+            "ar": "هذا الحقل مطلوب."
+        }
+    },
+    "trial_days.errors.too_long": {
+        "manual": {
+            "fr": "Ce texte est trop long.",
+            "en": "This text is too long.",
+            "es": "Este texto es demasiado largo.",
+            "pt": "Este texto é demasiado longo.",
+            "de": "Dieser Text ist zu lang.",
+            "ru": "Текст слишком длинный.",
+            "zh": "文字过长。",
+            "ar": "هذا النص طويل جدًا."
+        }
+    },
+    "trial_days.errors.invalid": {
+        "manual": {
+            "fr": "Valeur non valide.",
+            "en": "Invalid value.",
+            "es": "Valor no válido.",
+            "pt": "Valor inválido.",
+            "de": "Ungültiger Wert.",
+            "ru": "Недопустимое значение.",
+            "zh": "无效的值。",
+            "ar": "قيمة غير صالحة."
+        }
+    },
+    "trial_days.errors.age_range": {
+        "manual": {
+            "fr": "Âges entre 14 et 45 ans, le minimum avant le maximum.",
+            "en": "Ages between 14 and 45, the minimum before the maximum.",
+            "es": "Edades entre 14 y 45 años, el mínimo antes que el máximo.",
+            "pt": "Idades entre 14 e 45 anos, o mínimo antes do máximo.",
+            "de": "Alter zwischen 14 und 45, das Minimum vor dem Maximum.",
+            "ru": "Возраст от 14 до 45 лет, минимум не больше максимума.",
+            "zh": "年龄须在 14 至 45 岁之间，且最小值不大于最大值。",
+            "ar": "الأعمار بين 14 و45 سنة، والحد الأدنى قبل الأقصى."
+        }
+    },
+    "trial_days.errors.capacity": {
+        "manual": {
+            "fr": "Entre 1 et 500 places.",
+            "en": "Between 1 and 500 places.",
+            "es": "Entre 1 y 500 plazas.",
+            "pt": "Entre 1 e 500 vagas.",
+            "de": "Zwischen 1 und 500 Plätzen.",
+            "ru": "От 1 до 500 мест.",
+            "zh": "名额须在 1 至 500 之间。",
+            "ar": "بين 1 و500 مكان."
+        }
+    },
+    "trial_days.errors.date": {
+        "manual": {
+            "fr": "Choisissez une date entre aujourd'hui et dans un an.",
+            "en": "Choose a date between today and one year from now.",
+            "es": "Elige una fecha entre hoy y dentro de un año.",
+            "pt": "Escolha uma data entre hoje e daqui a um ano.",
+            "de": "Wählen Sie ein Datum zwischen heute und in einem Jahr.",
+            "ru": "Выберите дату от сегодняшнего дня до года вперёд.",
+            "zh": "请选择从今天起一年内的日期。",
+            "ar": "اختر تاريخًا بين اليوم وبعد سنة."
+        }
+    },
+    "trial_days.errors.time": {
+        "manual": {
+            "fr": "Heure non valide (HH:MM).",
+            "en": "Invalid time (HH:MM).",
+            "es": "Hora no válida (HH:MM).",
+            "pt": "Hora inválida (HH:MM).",
+            "de": "Ungültige Uhrzeit (HH:MM).",
+            "ru": "Неверное время (ЧЧ:ММ).",
+            "zh": "时间无效（时:分）。",
+            "ar": "وقت غير صالح (س س:د د)."
+        }
+    },
+    "trial_days.errors.free_trial": {
+        "manual": {
+            "fr": "Les journées de détection sur Contactfoot sont toujours gratuites : cochez la case pour le confirmer.",
+            "en": "Trial days on Contactfoot are always free: tick the box to confirm it.",
+            "es": "Las jornadas de prueba en Contactfoot son siempre gratuitas: marca la casilla para confirmarlo.",
+            "pt": "Os dias de testes na Contactfoot são sempre gratuitos: assinale a caixa para o confirmar.",
+            "de": "Sichtungstage auf Contactfoot sind immer kostenlos: Kreuzen Sie das Kästchen zur Bestätigung an.",
+            "ru": "Дни просмотров на Contactfoot всегда бесплатны: отметьте флажок, чтобы подтвердить это.",
+            "zh": "Contactfoot 上的选拔日一律免费：请勾选以确认。",
+            "ar": "أيام الاختبارات على Contactfoot مجانية دائمًا: ضع علامة في المربع للتأكيد."
+        }
+    },
+    "trial_days.errors.free_trial_not_declared": {
+        "manual": {
+            "fr": "Confirmez que la journée est gratuite pour les joueurs.",
+            "en": "Confirm that the trial day is free for players.",
+            "es": "Confirma que la jornada es gratuita para los jugadores.",
+            "pt": "Confirme que o dia de testes é gratuito para os jogadores.",
+            "de": "Bestätigen Sie, dass der Sichtungstag für Spieler kostenlos ist.",
+            "ru": "Подтвердите, что день просмотров бесплатен для игроков.",
+            "zh": "请确认此选拔日对球员免费。",
+            "ar": "أكّد أن يوم الاختبارات مجاني للاعبين."
+        }
+    },
+    "trial_days.errors.club_not_verified": {
+        "manual": {
+            "fr": "Votre club doit être vérifié par Contactfoot avant de publier une journée de détection.",
+            "en": "Your club must be verified by Contactfoot before it can post a trial day.",
+            "es": "Tu club debe estar verificado por Contactfoot antes de publicar una jornada de prueba.",
+            "pt": "O seu clube tem de ser verificado pela Contactfoot antes de publicar um dia de testes.",
+            "de": "Ihr Verein muss von Contactfoot verifiziert sein, bevor er einen Sichtungstag veröffentlichen kann.",
+            "ru": "Ваш клуб должен пройти проверку Contactfoot, прежде чем публиковать день просмотров.",
+            "zh": "您的俱乐部须经 Contactfoot 认证后才能发布选拔日。",
+            "ar": "يجب أن توثّق Contactfoot ناديك قبل أن ينشر يوم اختبارات."
+        }
+    },
+    "trial_days.errors.date_missing": {
+        "manual": {
+            "fr": "Choisissez une date.",
+            "en": "Choose a date.",
+            "es": "Elige una fecha.",
+            "pt": "Escolha uma data.",
+            "de": "Wählen Sie ein Datum.",
+            "ru": "Выберите дату.",
+            "zh": "请选择日期。",
+            "ar": "اختر تاريخًا."
+        }
+    },
+    "trial_days.errors.date_passed": {
+        "manual": {
+            "fr": "La date est passée.",
+            "en": "The date has passed.",
+            "es": "La fecha ya ha pasado.",
+            "pt": "A data já passou.",
+            "de": "Das Datum ist vorbei.",
+            "ru": "Дата уже прошла.",
+            "zh": "日期已过。",
+            "ar": "انقضى التاريخ."
+        }
+    },
+    "trial_days.errors.asks_for_money": {
+        "manual": {
+            "fr": "Ce texte semble demander de l'argent (frais, inscription payante, paiement). Les journées de détection sont gratuites : retirez-le.",
+            "en": "This text seems to ask for money (fees, paid registration, payment). Trial days are free: take it out.",
+            "es": "Este texto parece pedir dinero (cuotas, inscripción de pago, pago). Las jornadas de prueba son gratuitas: quítalo.",
+            "pt": "Este texto parece pedir dinheiro (taxas, inscrição paga, pagamento). Os dias de testes são gratuitos: retire-o.",
+            "de": "Dieser Text scheint Geld zu verlangen (Gebühren, kostenpflichtige Anmeldung, Zahlung). Sichtungstage sind kostenlos: Entfernen Sie ihn.",
+            "ru": "Похоже, в этом тексте просят деньги (взносы, платная запись, оплата). Дни просмотров бесплатны: уберите это.",
+            "zh": "此文字似乎在索要钱财（费用、付费报名、付款）。选拔日是免费的：请删除。",
+            "ar": "يبدو أن هذا النص يطلب المال (رسوم، تسجيل مدفوع، دفع). أيام الاختبارات مجانية: احذفه."
+        }
+    },
+    "trial_days.errors.guarantee": {
+        "manual": {
+            "fr": "Ce texte semble promettre une sélection, un contrat ou un visa « garanti ». Personne ne peut le garantir : retirez-le.",
+            "en": "This text seems to promise a \"guaranteed\" selection, contract or visa. Nobody can guarantee that: take it out.",
+            "es": "Este texto parece prometer una selección, un contrato o un visado «garantizados». Nadie puede garantizarlo: quítalo.",
+            "pt": "Este texto parece prometer uma seleção, um contrato ou um visto «garantidos». Ninguém o pode garantir: retire-o.",
+            "de": "Dieser Text scheint eine „garantierte“ Auswahl, einen Vertrag oder ein Visum zu versprechen. Das kann niemand garantieren: Entfernen Sie ihn.",
+            "ru": "Похоже, в этом тексте обещают «гарантированный» отбор, контракт или визу. Никто не может это гарантировать: уберите это.",
+            "zh": "此文字似乎承诺“保证”入选、合同或签证。没有人能保证这些：请删除。",
+            "ar": "يبدو أن هذا النص يعد باختيار أو عقد أو تأشيرة «مضمونة». لا أحد يستطيع ضمان ذلك: احذفه."
+        }
+    },
+    "trial_days.errors.outside_contact": {
+        "manual": {
+            "fr": "Pas de numéro, d'e-mail, de lien ni de réseau social : les joueurs vous écrivent dans Messages.",
+            "en": "No phone number, email, link or social media handle: players write to you in Messages.",
+            "es": "Sin número, correo, enlace ni redes sociales: los jugadores te escriben en Mensajes.",
+            "pt": "Sem número, e-mail, ligação ou redes sociais: os jogadores escrevem-lhe nas Mensagens.",
+            "de": "Keine Telefonnummer, E-Mail, Link oder Social-Media-Name: Spieler schreiben Ihnen in den Nachrichten.",
+            "ru": "Без телефона, e-mail, ссылок и соцсетей: игроки пишут вам в «Сообщениях».",
+            "zh": "请勿填写电话、邮箱、链接或社交账号：球员会通过“消息”联系您。",
+            "ar": "بدون رقم هاتف أو بريد إلكتروني أو رابط أو حساب تواصل: يراسلك اللاعبون في الرسائل."
+        }
+    },
+    "trial_days.errors.not_a_member": {
+        "manual": {
+            "fr": "Seuls les membres du club peuvent faire cela.",
+            "en": "Only the club's members can do this.",
+            "es": "Solo los miembros del club pueden hacerlo.",
+            "pt": "Só os membros do clube podem fazer isto.",
+            "de": "Nur Mitglieder des Vereins können das tun.",
+            "ru": "Это могут делать только сотрудники клуба.",
+            "zh": "只有俱乐部成员可以执行此操作。",
+            "ar": "لا يمكن القيام بذلك إلا لأعضاء النادي."
+        }
+    },
+    "trial_days.errors.not_published": {
+        "manual": {
+            "fr": "Cette journée n'est plus en ligne.",
+            "en": "This trial day is no longer online.",
+            "es": "Esta jornada ya no está publicada.",
+            "pt": "Este dia de testes já não está publicado.",
+            "de": "Dieser Sichtungstag ist nicht mehr online.",
+            "ru": "Этот день просмотров больше не опубликован.",
+            "zh": "此选拔日已不在线。",
+            "ar": "يوم الاختبارات هذا لم يعد منشورًا."
+        }
+    },
+    "trial_days.errors.suspended": {
+        "manual": {
+            "fr": "Votre compte est suspendu.",
+            "en": "Your account is suspended.",
+            "es": "Tu cuenta está suspendida.",
+            "pt": "A sua conta está suspensa.",
+            "de": "Ihr Konto ist gesperrt.",
+            "ru": "Ваш аккаунт заблокирован.",
+            "zh": "您的账户已被暂停。",
+            "ar": "حسابك موقوف."
+        }
+    },
+    "trial_days.errors.wrong_role": {
+        "manual": {
+            "fr": "Les journées de détection sont réservées aux joueurs.",
+            "en": "Trial days are for players only.",
+            "es": "Las jornadas de prueba son solo para jugadores.",
+            "pt": "Os dias de testes são só para jogadores.",
+            "de": "Sichtungstage sind nur für Spieler.",
+            "ru": "Дни просмотров — только для игроков.",
+            "zh": "选拔日仅限球员参加。",
+            "ar": "أيام الاختبارات للاعبين فقط."
+        }
+    },
+    "trial_days.errors.trial_day_closed": {
+        "manual": {
+            "fr": "Les inscriptions à cette journée sont fermées.",
+            "en": "Registration for this trial day is closed.",
+            "es": "Las inscripciones para esta jornada están cerradas.",
+            "pt": "As inscrições para este dia de testes estão encerradas.",
+            "de": "Die Anmeldung für diesen Sichtungstag ist geschlossen.",
+            "ru": "Запись на этот день просмотров закрыта.",
+            "zh": "此选拔日的报名已关闭。",
+            "ar": "التسجيل في يوم الاختبارات هذا مغلق."
+        }
+    },
+    "trial_days.errors.already_registered": {
+        "manual": {
+            "fr": "Vous êtes déjà inscrit à cette journée.",
+            "en": "You are already registered for this trial day.",
+            "es": "Ya estás inscrito en esta jornada.",
+            "pt": "Já está inscrito neste dia de testes.",
+            "de": "Sie sind für diesen Sichtungstag bereits angemeldet.",
+            "ru": "Вы уже записаны на этот день просмотров.",
+            "zh": "您已报名此选拔日。",
+            "ar": "أنت مسجّل بالفعل في يوم الاختبارات هذا."
+        }
+    },
+    "trial_days.errors.not_registered": {
+        "manual": {
+            "fr": "Vous n'êtes pas inscrit à cette journée.",
+            "en": "You are not registered for this trial day.",
+            "es": "No estás inscrito en esta jornada.",
+            "pt": "Não está inscrito neste dia de testes.",
+            "de": "Sie sind für diesen Sichtungstag nicht angemeldet.",
+            "ru": "Вы не записаны на этот день просмотров.",
+            "zh": "您未报名此选拔日。",
+            "ar": "أنت غير مسجّل في يوم الاختبارات هذا."
+        }
+    },
+    "trial_days.errors.date_of_birth_required": {
+        "manual": {
+            "fr": "Ajoutez votre date de naissance dans votre passeport avant de vous inscrire.",
+            "en": "Add your date of birth to your passport before registering.",
+            "es": "Añade tu fecha de nacimiento en tu pasaporte antes de inscribirte.",
+            "pt": "Adicione a sua data de nascimento ao passaporte antes de se inscrever.",
+            "de": "Tragen Sie Ihr Geburtsdatum in Ihren Pass ein, bevor Sie sich anmelden.",
+            "ru": "Укажите дату рождения в паспорте, прежде чем записываться.",
+            "zh": "报名前，请在护照中填写出生日期。",
+            "ar": "أضف تاريخ ميلادك إلى جوازك قبل التسجيل."
+        }
+    },
+    "trial_days.errors.guardian_required": {
+        "manual": {
+            "fr": "Vous avez moins de 18 ans : un parent ou tuteur doit être lié à votre compte avant de vous inscrire.",
+            "en": "You are under 18: a parent or guardian must be linked to your account before you register.",
+            "es": "Tienes menos de 18 años: un padre, madre o tutor debe estar vinculado a tu cuenta antes de inscribirte.",
+            "pt": "Tem menos de 18 anos: um pai, mãe ou tutor deve estar ligado à sua conta antes de se inscrever.",
+            "de": "Sie sind unter 18: Ein Elternteil oder Vormund muss mit Ihrem Konto verknüpft sein, bevor Sie sich anmelden.",
+            "ru": "Вам меньше 18 лет: перед записью к вашему аккаунту должен быть привязан родитель или опекун.",
+            "zh": "您未满 18 岁：报名前须将父母或监护人关联到您的账户。",
+            "ar": "عمرك أقل من 18 سنة: يجب ربط أحد الوالدين أو الوصي بحسابك قبل التسجيل."
+        }
+    },
+    "trial_days.errors.age_out_of_range": {
+        "manual": {
+            "fr": "Votre âge est en dehors de la tranche d'âge de cette journée.",
+            "en": "Your age is outside this trial day's age range.",
+            "es": "Tu edad está fuera del rango de edad de esta jornada.",
+            "pt": "A sua idade está fora da faixa etária deste dia de testes.",
+            "de": "Ihr Alter liegt außerhalb der Altersgruppe dieses Sichtungstags.",
+            "ru": "Ваш возраст не входит в возрастной диапазон этого дня просмотров.",
+            "zh": "您的年龄不在此选拔日的年龄范围内。",
+            "ar": "عمرك خارج الفئة العمرية ليوم الاختبارات هذا."
+        }
+    },
+    "trial_days.errors.age_between": {
+        "manual": {
+            "fr": "Cette journée s'adresse aux joueurs de {min} à {max} ans.",
+            "en": "This trial day is for players aged {min}–{max}.",
+            "es": "Esta jornada es para jugadores de {min} a {max} años.",
+            "pt": "Este dia de testes destina-se a jogadores dos {min} aos {max} anos.",
+            "de": "Dieser Sichtungstag richtet sich an Spieler im Alter von {min} bis {max} Jahren.",
+            "ru": "Этот день просмотров для игроков в возрасте от {min} до {max} лет.",
+            "zh": "此选拔日面向 {min}–{max} 岁的球员。",
+            "ar": "يوم الاختبارات هذا مخصص للاعبين الذين تتراوح أعمارهم بين {min} و{max} سنة."
+        }
+    },
+    "trial_days.errors.age_from": {
+        "manual": {
+            "fr": "Cette journée s'adresse aux joueurs de {min} ans et plus.",
+            "en": "This trial day is for players aged {min} and over.",
+            "es": "Esta jornada es para jugadores de {min} años o más.",
+            "pt": "Este dia de testes destina-se a jogadores com {min} anos ou mais.",
+            "de": "Dieser Sichtungstag richtet sich an Spieler ab {min} Jahren.",
+            "ru": "Этот день просмотров для игроков от {min} лет.",
+            "zh": "此选拔日面向 {min} 岁及以上的球员。",
+            "ar": "يوم الاختبارات هذا مخصص للاعبين الذين تبلغ أعمارهم {min} سنة فأكثر."
+        }
+    },
+    "trial_days.errors.age_to": {
+        "manual": {
+            "fr": "Cette journée s'adresse aux joueurs de {max} ans maximum.",
+            "en": "This trial day is for players aged up to {max}.",
+            "es": "Esta jornada es para jugadores de hasta {max} años.",
+            "pt": "Este dia de testes destina-se a jogadores até aos {max} anos.",
+            "de": "Dieser Sichtungstag richtet sich an Spieler bis {max} Jahre.",
+            "ru": "Этот день просмотров для игроков до {max} лет.",
+            "zh": "此选拔日面向 {max} 岁及以下的球员。",
+            "ar": "يوم الاختبارات هذا مخصص للاعبين الذين لا تتجاوز أعمارهم {max} سنة."
+        }
+    },
+    "trial_days.errors.full": {
+        "manual": {
+            "fr": "Cette journée est complète.",
+            "en": "This trial day is full.",
+            "es": "Esta jornada está completa.",
+            "pt": "Este dia de testes está esgotado.",
+            "de": "Dieser Sichtungstag ist ausgebucht.",
+            "ru": "На этот день просмотров мест больше нет.",
+            "zh": "此选拔日名额已满。",
+            "ar": "يوم الاختبارات هذا مكتمل."
+        }
+    },
+    "notifications.trial_day_registered": {
+        "manual": {
+            "fr": "Nouvelle inscription à votre journée « {title} » ({city})",
+            "en": "New registration for your trial day \"{title}\" ({city})",
+            "es": "Nueva inscripción en tu jornada «{title}» ({city})",
+            "pt": "Nova inscrição no seu dia de testes «{title}» ({city})",
+            "de": "Neue Anmeldung für Ihren Sichtungstag „{title}“ ({city})",
+            "ru": "Новая запись на ваш день просмотров «{title}» ({city})",
+            "zh": "您的选拔日“{title}”（{city}）有新报名",
+            "ar": "تسجيل جديد في يوم اختباراتك «{title}» ({city})"
+        }
+    },
+    "notifications.trial_day_ward_registered": {
+        "manual": {
+            "fr": "{name} s'est inscrit à la journée de détection « {title} » ({club}, {date})",
+            "en": "{name} registered for the trial day \"{title}\" ({club}, {date})",
+            "es": "{name} se inscribió en la jornada de prueba «{title}» ({club}, {date})",
+            "pt": "{name} inscreveu-se no dia de testes «{title}» ({club}, {date})",
+            "de": "{name} hat sich für den Sichtungstag „{title}“ angemeldet ({club}, {date})",
+            "ru": "{name} записался на день просмотров «{title}» ({club}, {date})",
+            "zh": "{name} 已报名选拔日“{title}”（{club}，{date}）",
+            "ar": "سجّل {name} في يوم الاختبارات «{title}» ({club}، {date})"
+        }
+    },
+    "notifications.trial_day_cancelled": {
+        "manual": {
+            "fr": "Journée de détection annulée par {club} : « {title} » ({date})",
+            "en": "Trial day cancelled by {club}: \"{title}\" ({date})",
+            "es": "Jornada de prueba cancelada por {club}: «{title}» ({date})",
+            "pt": "Dia de testes cancelado por {club}: «{title}» ({date})",
+            "de": "Sichtungstag von {club} abgesagt: „{title}“ ({date})",
+            "ru": "{club} отменил день просмотров «{title}» ({date})",
+            "zh": "{club} 已取消选拔日“{title}”（{date}）",
+            "ar": "ألغى {club} يوم الاختبارات «{title}» ({date})"
+        }
+    },
+    "notifications.trial_day_ward_cancelled": {
+        "manual": {
+            "fr": "Journée de détection de {name} annulée par {club} : « {title} » ({date})",
+            "en": "{name}'s trial day cancelled by {club}: \"{title}\" ({date})",
+            "es": "Jornada de prueba de {name} cancelada por {club}: «{title}» ({date})",
+            "pt": "Dia de testes de {name} cancelado por {club}: «{title}» ({date})",
+            "de": "Sichtungstag von {name} von {club} abgesagt: „{title}“ ({date})",
+            "ru": "{club} отменил день просмотров «{title}» для {name} ({date})",
+            "zh": "{club} 已取消 {name} 报名的选拔日“{title}”（{date}）",
+            "ar": "ألغى {club} يوم الاختبارات «{title}» الخاص بـ{name} ({date})"
+        }
+    }
+}

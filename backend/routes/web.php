@@ -22,6 +22,7 @@ use App\Http\Controllers\ProtectController;
 use App\Http\Controllers\ScholarshipsController;
 use App\Http\Controllers\SponsorsController;
 use App\Http\Controllers\TrainingController;
+use App\Http\Controllers\TrialDaysController;
 use App\Http\Controllers\VideoStudioController;
 use App\Http\Controllers\VirtualTrialsController;
 use Illuminate\Support\Facades\Route;
@@ -111,7 +112,7 @@ Route::middleware(['auth', 'throttle:scholarships'])->prefix('scholarships')->na
 });
 
 // My space › Messages: the protected inbox (rules in App\Models\Conversation). Guests see a sign-in prompt.
-// Conversations open from an application, a sent virtual trial or a "Contact" button (messages.contact).
+// Conversations open from an application, a sent virtual trial, a trial day registration or a "Contact" button (messages.contact).
 Route::get('messages', [MessagesController::class, 'show'])->name('messages');
 Route::middleware('auth')->prefix('messages')->name('messages.')->group(function () {
     Route::get('unread', [MessagesController::class, 'unread'])->middleware('throttle:messages-poll')->name('unread');
@@ -119,6 +120,7 @@ Route::middleware('auth')->prefix('messages')->name('messages.')->group(function
         Route::post('contact/{user}', [MessagesController::class, 'contact'])->name('contact');
         Route::post('applications/{application}', [MessagesController::class, 'application'])->name('application');
         Route::post('trials/{submission}', [MessagesController::class, 'trial'])->name('trial');
+        Route::post('trial-days/{registration}', [MessagesController::class, 'trialDay'])->name('trial_day');
         Route::post('{conversation}', [MessagesController::class, 'send'])->name('send');
         Route::post('{conversation}/block', [MessagesController::class, 'block'])->name('block');
         Route::delete('{conversation}/block', [MessagesController::class, 'unblock'])->name('unblock');
@@ -178,6 +180,18 @@ Route::delete('sponsors/{user}/apply', [SponsorsController::class, 'withdraw'])-
 // scores come from App\Services\Scores (admins' scores until a data provider is chosen, config/scores.php).
 Route::get('news', [NewsController::class, 'index'])->name('news');
 Route::get('news/{article}', [NewsController::class, 'show'])->whereNumber('article')->name('news.show');
+
+// Football › Trial days: public list of open events of verified clubs/academies. Players register and withdraw (rules in
+// User::trialDayBlockReason / TrialDayRegistration); clubs post (TrialDay::post: verified club, free, texts checked) and
+// cancel; anyone signed in reports (asks for money → hidden pending review). Clubs write to registered players in Messages.
+Route::get('trial-days', [TrialDaysController::class, 'show'])->name('trial_days');
+Route::middleware('auth')->prefix('trial-days')->name('trial_days.')->group(function () {
+    Route::post('/', [TrialDaysController::class, 'store'])->middleware('throttle:trial-days')->name('store');
+    Route::post('{trialDay}/cancel', [TrialDaysController::class, 'cancel'])->middleware('throttle:trial-days')->name('cancel');
+    Route::post('{trialDay}/register', [TrialDaysController::class, 'register'])->middleware('throttle:trial-day-registrations')->name('register');
+    Route::delete('{trialDay}/register', [TrialDaysController::class, 'withdraw'])->middleware('throttle:trial-day-registrations')->name('withdraw');
+    Route::post('{trialDay}/report', [TrialDaysController::class, 'report'])->middleware('throttle:reports')->name('report');
+});
 
 // Network › For clubs: talent search, shortlist, scouting notes, academy tracker and trial invitations, for members of a
 // verified club/academy only (Club::recruitingFor; everyone else sees an explanation and gets 403). Invitations go

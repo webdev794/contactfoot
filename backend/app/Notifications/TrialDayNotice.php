@@ -1,0 +1,64 @@
+<?php
+
+namespace App\Notifications;
+
+use App\Models\TrialDay;
+use App\Models\User;
+use Illuminate\Notifications\Notification;
+
+/**
+ * Bell notifications of Football › Trial days (database only, sent right away), in the bell's format {"key", "params"};
+ * the bell links them to the event through `trial_day_id` (NotificationController builds the base-aware link).
+ * Kinds: registered (to the club's members; no player data), ward_registered (to a consented guardian: their child
+ * registered), cancelled (to a registered player), ward_cancelled (to their guardians). Guardian bells carry ward_id,
+ * so they go when the child's account is erased.
+ */
+class TrialDayNotice extends Notification
+{
+    public const KINDS = ['registered', 'ward_registered', 'cancelled', 'ward_cancelled'];
+
+    public function __construct(public string $kind, public TrialDay $day, public ?User $ward = null) {}
+
+    public static function typeFor(string $kind): string
+    {
+        return 'notifications.trial_day_'.$kind;
+    }
+
+    /** @return list<string> */
+    public static function wardTypes(): array
+    {
+        return [self::typeFor('ward_registered'), self::typeFor('ward_cancelled')];
+    }
+
+    /** @return list<string> */
+    public function via(object $notifiable): array
+    {
+        return ['database'];
+    }
+
+    public function databaseType(object $notifiable): string
+    {
+        return self::typeFor($this->kind);
+    }
+
+    /** @return array<string, mixed> */
+    public function toDatabase(object $notifiable): array
+    {
+        $params = [
+            'title' => $this->day->title,
+            'club' => (string) $this->day->club?->name,
+            'city' => $this->day->city,
+            'date' => $this->day->event_date?->toDateString(),
+        ];
+        if ($this->ward) {
+            $params['name'] = $this->ward->playerProfile?->name ?: $this->ward->name;
+        }
+
+        return array_filter([
+            'key' => self::typeFor($this->kind),
+            'params' => $params,
+            'trial_day_id' => $this->day->id,
+            'ward_id' => $this->ward?->id,
+        ], fn ($v) => $v !== null);
+    }
+}

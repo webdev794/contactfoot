@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Exceptions\OfferNotPublishable;
 use App\Exceptions\TrialActionRefused;
+use App\Exceptions\TrialDayRefused;
 use App\Models\AuditLog;
 use App\Models\Club;
 use App\Models\FootballMatch;
@@ -11,6 +12,7 @@ use App\Models\NewsArticle;
 use App\Models\Offer;
 use App\Models\Scholarship;
 use App\Models\ScholarshipApplication;
+use App\Models\TrialDay;
 use App\Models\User;
 use App\Models\VirtualTrial;
 use Illuminate\Database\Eloquent\Model;
@@ -30,7 +32,8 @@ use RuntimeException;
  * - offers: a demo club (name + country below, and every member is a demo account) with created_by null
  *   (the seeder's offers), same role/type/position; the Étoile de Kribi draft by newclub@example.com;
  * - virtual trials: the first trial with the demo title in a demo club, created by nobody or a demo account;
- * - scholarships: is_demo, no club; demo accounts' tracker rows that still carry the copied deadline.
+ * - scholarships: is_demo, no club; demo accounts' tracker rows that still carry the copied deadline;
+ * - trial days: is_example, with the demo title, in a demo club (Football › Trial days).
  * Offers posted through the site, even by club@example.com, are never touched.
  *
  * Safety: deadlines only move forward (idempotent: a second run the same day changes nothing). Rows are saved
@@ -104,6 +107,17 @@ class DemoDates
         'Atlas Union FC|Simba Nova SC' => ['live', 1, 1, 67, -70],
         'Académie Horizon U19|EC Litoral U19' => ['finished', 3, 0, null, -45 * 60],
         'SK Nordvik|Kristall FK' => ['upcoming', null, null, null, null],
+    ];
+
+    /**
+     * Example trial days (Football › Trial days, is_example): title => [club, club country, event country, city, in days,
+     * start time, position, age min, age max, places]. Kept in the future by refresh() unless the club cancelled one or
+     * it was hidden or removed.
+     */
+    public const TRIAL_DAYS = [
+        'U17–U21 trial day' => ['Académie Horizon', 'PT', 'SN', 'Dakar', 10, '09:00', null, 15, 20, 40],
+        'Pro player trial day' => ['FC Rivière-Nord', 'BE', 'CI', 'Abidjan', 17, '08:30', null, 18, 24, 30],
+        'Goalkeeper camp' => ['Lakeshore United', 'US', 'NG', 'Lagos', 42, '10:00', 'goalkeeper', 17, 23, 12],
     ];
 
     /** Example news and matches are moved again only when this many hours behind (a second run changes nothing). */
@@ -200,12 +214,14 @@ class DemoDates
         }
 
         $examples = self::refreshNewsExamples();
+        $trialDays = self::refreshTrialDays($notes);
 
         return [
             "Demo offers: {$offers['moved']} moved ({$offers['reopened']} back on the board), {$offers['unchanged']} already fine, {$offers['kept']} left as they are (hidden, removed, reported or refused).",
             "Demo virtual trials: {$trials['moved']} moved, {$trials['unchanged']} already fine, {$trials['kept']} left as they are.",
             "Demo scholarships: {$scholarships['moved']} moved ({$scholarships['tracked']} tracker lines), {$scholarships['unchanged']} already fine.",
             "Example news and scores: {$examples['articles']} articles and {$examples['matches']} matches moved, {$examples['kept']} changed by an admin left as they are.",
+            "Example trial days: {$trialDays['moved']} moved, {$trialDays['unchanged']} already fine, {$trialDays['kept']} left as they are (cancelled, hidden, removed or refused).",
             ...$notes,
         ];
     }
@@ -252,6 +268,45 @@ class DemoDates
             if ($match->kickoff_at === null || $match->kickoff_at->lt($target->copy()->subHours($slack))) {
                 $match->forceFill(['kickoff_at' => $target])->save();
                 $count['matches']++;
+            }
+        }
+
+        return $count;
+    }
+
+    /**
+     * Example trial days (is_example, in a demo club) stay in the future: an event behind today + its days moves there
+     * (only forward; registrations stay). A cancelled, hidden or removed one is left as it is; a save refused by the
+     * publishing rules (e.g. the club lost its verification) is noted.
+     *
+     * @param  list<string>  $notes
+     * @return array{moved: int, unchanged: int, kept: int}
+     */
+    private static function refreshTrialDays(array &$notes): array
+    {
+        $count = ['moved' => 0, 'unchanged' => 0, 'kept' => 0];
+        foreach (self::TRIAL_DAYS as $title => [$club, $clubCountry, , , $days]) {
+            $rows = TrialDay::where('is_example', true)->where('title', $title)->whereIn('club_id', self::demoClubIds($club, $clubCountry))->get();
+            foreach ($rows as $day) {
+                if ($day->status !== 'published') {
+                    $count['kept']++;
+
+                    continue;
+                }
+                $target = self::deadline($days);
+                if ($day->event_date !== null && $day->event_date->gte($target)) {
+                    $count['unchanged']++;
+
+                    continue;
+                }
+                try {
+                    $day->event_date = $target;
+                    $day->save(); // re-checks the publishing rules
+                    $count['moved']++;
+                } catch (TrialDayRefused|ValidationException $e) {
+                    $count['kept']++;
+                    $notes[] = "Trial day #{$day->id} ($title) kept: ".self::reason($e);
+                }
             }
         }
 
@@ -342,6 +397,6 @@ class DemoDates
 
     private static function reason(\Throwable $e): string
     {
-        return $e instanceof OfferNotPublishable || $e instanceof TrialActionRefused ? $e->reason : $e->getMessage();
+        return $e instanceof OfferNotPublishable || $e instanceof TrialActionRefused || $e instanceof TrialDayRefused ? $e->reason : $e->getMessage();
     }
 }

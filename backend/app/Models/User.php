@@ -5,6 +5,7 @@ namespace App\Models;
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use App\Models\Concerns\ValidatesCodes;
 use App\Notifications\GuardianNotice;
+use App\Notifications\TrialDayNotice;
 use App\Services\Codes;
 use Carbon\CarbonInterface;
 use Database\Factories\UserFactory;
@@ -110,6 +111,8 @@ class User extends Authenticatable
             DatabaseNotification::whereIn('type', GuardianNotice::types())
                 ->where(fn ($q) => $q->where('data->guardian_child_id', $user->id)->orWhere('data->guardian_user_id', $user->id))
                 ->delete();
+            // Football › Trial days: the guardians' bells naming this child go with the account.
+            DatabaseNotification::whereIn('type', TrialDayNotice::wardTypes())->where('data->ward_id', $user->id)->delete();
             User::whereIn('id', $others)->get()->each->notify(new GuardianNotice('guardian_removed', [], null, null));
         });
         static::deleted(function (User $user) {
@@ -217,6 +220,12 @@ class User extends Authenticatable
     }
 
     /** Training lessons this user finished (My space › Training). */
+    /** Football › Trial days: the player's registrations (registered or withdrawn). */
+    public function trialDayRegistrations(): HasMany
+    {
+        return $this->hasMany(TrialDayRegistration::class);
+    }
+
     public function trainingCompletions(): HasMany
     {
         return $this->hasMany(TrainingLessonCompletion::class);
@@ -496,6 +505,42 @@ class User extends Authenticatable
         }
         if ($this->isMinor() && ! $this->hasLinkedGuardian()) {
             return 'guardian_required';
+        }
+
+        return null;
+    }
+
+    /**
+     * Why this user cannot register for a trial day, or null (Football › Trial days). Same rules as applying: players
+     * only, open event, a date of birth, inside the event's age range (Q16), a consented guardian for under-18s; and
+     * one registration per event, a free place. Codes (trial_days.errors.*): suspended, wrong_role, trial_day_closed,
+     * already_registered, date_of_birth_required, age_out_of_range, guardian_required, full.
+     */
+    public function trialDayBlockReason(TrialDay $day): ?string
+    {
+        if ($this->isSuspended()) {
+            return 'suspended';
+        }
+        if (! $this->isPlayer()) {
+            return 'wrong_role';
+        }
+        if (! $day->isOpen()) {
+            return 'trial_day_closed';
+        }
+        if ($this->trialDayRegistrations()->where('trial_day_id', $day->id)->where('status', 'registered')->exists()) {
+            return 'already_registered';
+        }
+        if ($this->dateOfBirth() === null) {
+            return 'date_of_birth_required';
+        }
+        if ($reason = $this->ageRangeBlockReason($day->age_min, $day->age_max)) {
+            return $reason;
+        }
+        if ($this->isMinor() && ! $this->hasLinkedGuardian()) {
+            return 'guardian_required';
+        }
+        if ($day->spotsLeft() <= 0) {
+            return 'full';
         }
 
         return null;

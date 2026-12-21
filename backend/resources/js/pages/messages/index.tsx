@@ -27,6 +27,8 @@ interface Header {
     context:
         | { type: 'application'; position: string | null; role: string | null }
         | { type: 'trial'; title: string | null }
+        /** Football › Trial days: a registration (event title, date Y-m-d). */
+        | { type: 'trial_day'; title: string | null; date: string | null }
         /** Network › For clubs "Invite to trial": date Y-m-d. */
         | { type: 'invitation'; date: string | null }
         /** Network › Photographers "Book": the latest booking request (service code, match date Y-m-d). */
@@ -136,11 +138,13 @@ function useSubtitle() {
                 ? t('messages.context.application', { what: labels.position(h.context.position) })
                 : h.context?.type === 'trial'
                   ? t('messages.context.trial', { what: h.context.title ?? '' })
-                  : h.context?.type === 'invitation'
-                    ? invitation(h.context.date)
-                    : h.context?.type === 'booking'
-                      ? booking(h.context)
-                      : null;
+                  : h.context?.type === 'trial_day'
+                    ? t('messages.context.trial_day', { what: h.context.title ?? '' })
+                    : h.context?.type === 'invitation'
+                      ? invitation(h.context.date)
+                      : h.context?.type === 'booking'
+                        ? booking(h.context)
+                        : null;
         return [who, labels.country(h.country), context].filter(Boolean).join(' · ');
     };
 }

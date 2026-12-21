@@ -14,7 +14,7 @@ use Illuminate\Database\Eloquent\Relations\MorphTo;
  * A problem raised about any target (offer, user, club, media, player profile, conversation...), or, from
  * Contactfoot Protect, about someone named in free text (subject, no target row).
  * reporter_id is kept for signed-in users (rate limit per account) but is never shown when
- * is_anonymous; use visibleReporter(). An offer reported for asking money is hidden at once; Community posts: see
+ * is_anonymous; use visibleReporter(). An offer or trial day reported for asking money is hidden at once; Community posts: see
  * CommunityPost::reported().
  */
 class Report extends Model
@@ -46,6 +46,10 @@ class Report extends Model
         static::created(function (Report $report) {
             $target = $report->reportable;
             if ($report->type === 'asks_for_money' && $target instanceof Offer && $target->status === 'published') {
+                $target->hideBySystem('reported_asks_for_money');
+            }
+            // Football › Trial days: same rule as offers (spec: "paid 'guaranteed' events blocked").
+            if ($report->type === 'asks_for_money' && $target instanceof TrialDay && $target->status === 'published') {
                 $target->hideBySystem('reported_asks_for_money');
             }
             // Network › Community: money / minor at risk, or several people → hidden pending review.

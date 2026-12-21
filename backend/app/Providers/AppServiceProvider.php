@@ -106,6 +106,10 @@ class AppServiceProvider extends ServiceProvider
             // child), and accepting, declining, cancelling or ending links.
             'guardian-invites' => [3, 10],
             'guardian' => [30, 300],
+            // Football › Trial days: a club posting or cancelling events (each one is public and rings registered
+            // players' bells), and players registering or withdrawing (each registration rings the club's bell).
+            'trial-days' => [10, 60],
+            'trial-day-registrations' => [20, 120],
         ];
 
         foreach ($limits as $name => [$perMinute, $perHour]) {

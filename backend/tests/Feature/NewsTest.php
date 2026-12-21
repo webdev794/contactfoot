@@ -230,6 +230,20 @@ it('shows live matches first, then recent results, then upcoming ones, within th
     expect(collect(nwProps($this)['scores']['matches'])->pluck('home')->all())->toBe(['Live', 'Recent']);
 });
 
+it('no longer shows a match left "live" 3 hours after kick-off as live: it moves to results as "score to be confirmed" (B113)', function () {
+    $admin = nwAdmin();
+    nwMatch(['home_team' => 'Now', 'status' => 'live', 'minute' => 80, 'kickoff_at' => now()->subMinutes(170)->toIso8601String()], $admin);
+    $stale = nwMatch(['home_team' => 'Forgotten live', 'status' => 'live', 'minute' => 80, 'kickoff_at' => now()->subHours(5)->toIso8601String()], $admin);
+    nwMatch(['home_team' => 'Result', 'kickoff_at' => now()->subHours(4)->toIso8601String()], $admin);
+    nwMatch(['home_team' => 'Weeks ago', 'status' => 'live', 'minute' => 30, 'kickoff_at' => now()->subDays(20)->toIso8601String()], $admin);
+
+    $matches = collect(nwProps($this)['scores']['matches']);
+    expect($matches->pluck('home')->all())->toBe(['Now', 'Result', 'Forgotten live'])
+        ->and($matches->pluck('status')->all())->toBe(['live', 'finished', 'unconfirmed'])
+        ->and($matches[2])->toMatchArray(['id' => 'admin:'.$stale->id, 'minute' => null, 'home_score' => 2, 'away_score' => 1])
+        ->and($stale->fresh()->status)->toBe('live'); // display only: the stored match is unchanged
+});
+
 it('uses a configured scores provider when available, cached, and falls back to the admins\' scores otherwise', function () {
     nwMatch(['home_team' => 'From the database']);
 
@@ -308,7 +322,7 @@ it('keeps the example news and matches recent on the test site (demo:refresh-dat
     expect(Artisan::output())->toContain('Example news and scores: 0 articles and 0 matches moved, 1 changed by an admin');
 
     $this->travel(8)->days();
-    expect(nwProps($this)['scores']['matches'])->toHaveCount(1); // only the "live" one is left
+    expect(nwProps($this)['scores']['matches'])->toHaveCount(0); // a stale "live" match no longer stays for ever (B113)
 
     Artisan::call('demo:refresh-dates');
     expect(Artisan::output())->toContain('Example news and scores: 6 articles and 3 matches moved, 1 changed by an admin');

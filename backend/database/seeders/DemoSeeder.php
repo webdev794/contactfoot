@@ -28,6 +28,8 @@ use App\Models\Scholarship;
 use App\Models\ScoutingNote;
 use App\Models\SponsorApplication;
 use App\Models\SponsorProfile;
+use App\Models\TrialDay;
+use App\Models\TrialDayRegistration;
 use App\Models\TrialInvitation;
 use App\Models\User;
 use App\Models\VirtualTrial;
@@ -71,6 +73,9 @@ class DemoSeeder extends Seeder
 
     /** Audit-log action written when newsAndScores() adds the example news and matches: its "done once" marker. */
     public const NEWS_SEEDED_ACTION = 'demo.news_scores';
+
+    /** Audit-log action written when trialDays() adds the example trial days: its "done once" marker. */
+    public const TRIAL_DAYS_SEEDED_ACTION = 'demo.trial_days';
 
     /**
      * Example articles of Football › News and scores (the prototype's headlines, in its 8 languages):
@@ -158,6 +163,7 @@ class DemoSeeder extends Seeder
             $this->sponsorConversation(); // idempotent: Sahel Telecom's Messages conversation with Yaya, once
             $this->guardianInvitation(); // idempotent: Ibrahima (minor@) asks parent@ to be his guardian, once
             $this->newsAndScores();     // idempotent: Football › News and scores example articles and matches, once
+            $this->trialDays();         // idempotent: Football › Trial days example events and registrations, once
             $this->command?->warn('Demo data already present; run "php artisan migrate:fresh --seed" to rebuild it.');
 
             return;
@@ -341,6 +347,7 @@ class DemoSeeder extends Seeder
         $this->sponsorConversation();
         $this->guardianInvitation();
         $this->newsAndScores();
+        $this->trialDays();
 
         $this->notification($yaya, 'new_match', ['percent' => 88, 'club' => 'Kristall FK', 'country' => 'LV'], now()->subMinutes(10));
         $this->notification($yaya, 'video_viewed', ['club' => 'SK Nordvik'], now()->subHours(3));
@@ -626,6 +633,55 @@ class DemoSeeder extends Seeder
         }
 
         AuditLog::record(null, self::NEWS_SEEDED_ACTION, $first);
+    }
+
+    /**
+     * Football › Trial days (football_trialdays.png): the prototype's three verified events (the paid and the "guaranteed"
+     * ones are not seeded: the rules refuse them), marked is_example ("Example" tag). ward@ (15, consented guardian) is
+     * registered for Académie Horizon's Dakar day (guardian@ gets the copy bell; academy@ sees him); awa.diallo@ and
+     * samuel.owusu@ for FC Rivière-Nord's Abidjan day (club@ sees them). test@ (21) is left free to register, and is
+     * outside the Dakar age range (Q16). Saved through the model, so the publishing rules run. Done once: the audit-log
+     * row (actor "system", action TRIAL_DAYS_SEEDED_ACTION) is the marker (as B71), so a later db:seed never brings back
+     * an event a club cancelled or a registration a player withdrew. Dates: DemoDates::TRIAL_DAYS (demo:refresh-dates).
+     */
+    private function trialDays(): void
+    {
+        if (AuditLog::where('action', self::TRIAL_DAYS_SEEDED_ACTION)->exists()) {
+            return;
+        }
+        $descriptions = [
+            'U17–U21 trial day' => "Morning: warm-up, sprints and small-sided games.\nAfternoon: 11-a-side matches watched by the academy's coaches.\nBring boots, shin pads and water.",
+            'Pro player trial day' => "Two training sessions and a match in front of the club's recruitment team.\nBring boots and shin pads.",
+            'Goalkeeper camp' => "Half-day session with our goalkeeping coach: handling, diving, distribution and one-on-ones.\nBring gloves and boots.",
+        ];
+        $first = null;
+        foreach (DemoDates::TRIAL_DAYS as $title => [$clubName, $clubCountry, $country, $city, $days, $time, $position, $min, $max, $places]) {
+            $club = Club::where('name', $clubName)->where('country', $clubCountry)->where('verification_status', 'verified')->first();
+            if (! $club) {
+                continue;
+            }
+            $day = new TrialDay([
+                'club_id' => $club->id, 'title' => $title, 'city' => $city, 'country' => $country, 'event_date' => DemoDates::deadline($days)->toDateString(),
+                'start_time' => $time, 'position' => $position, 'age_min' => $min, 'age_max' => $max, 'capacity' => $places,
+                'description' => $descriptions[$title], 'free_trial_declared' => true,
+            ]);
+            $day->created_by = $club->members()->first()?->id;
+            $day->is_example = true;
+            $day->save();
+            $first ??= $day;
+        }
+        $registrations = ['U17–U21 trial day' => ['ward@example.com'], 'Pro player trial day' => ['awa.diallo@example.com', 'samuel.owusu@example.com']];
+        foreach ($registrations as $title => $emails) {
+            $day = TrialDay::where('is_example', true)->where('title', $title)->first();
+            foreach ($emails as $email) {
+                $player = User::where('email', $email)->first();
+                if ($day && $player && $player->trialDayBlockReason($day) === null) {
+                    TrialDayRegistration::register($player, $day);
+                }
+            }
+        }
+
+        AuditLog::record(null, self::TRIAL_DAYS_SEEDED_ACTION, $first);
     }
 
     /** One account per extra "I am" role; academy@ manages the verified Académie Horizon. Safe to run twice. */
