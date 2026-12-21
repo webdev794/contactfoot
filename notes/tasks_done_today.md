@@ -7,6 +7,11 @@ Only what was added to the website or app, in words for the client. Newest day o
 1. Settings and sign-in pages now in all 8 languages (Arabic right-to-left), with the ContactFoot logo.
 2. Report buttons: the reason must be chosen (none preselected).
 3. Safer parent links: only real safety reports can put a link on hold.
+4. "News and scores" page: news by the Contactfoot team (section tabs, article pages, official sources) and match scores (live, results, upcoming in your time zone); examples marked "Example".
+
+**To test today's pages** (password for all: `password`; full login list under 2026-12-14):
+- Any visitor: Football › News and scores; switch language to Arabic or French.
+- test@example.com: Settings (profile, password) in another language; Report in Messages (choose a reason).
 
 ## 2026-12-18 (Friday)
 
