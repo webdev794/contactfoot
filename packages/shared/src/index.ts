@@ -17,9 +17,12 @@ import communityPostStatuses from './codes/community_post_statuses.json';
 import currencies from './codes/currencies.json';
 import drills from './codes/drills.json';
 import languages from './codes/languages.json';
+import matchStatuses from './codes/match_statuses.json';
 import mediaCategories from './codes/media_categories.json';
 import mediaKinds from './codes/media_kinds.json';
 import mediaVisibility from './codes/media_visibility.json';
+import newsArticleStatuses from './codes/news_article_statuses.json';
+import newsCategories from './codes/news_categories.json';
 import offerLevels from './codes/offer_levels.json';
 import offerStatuses from './codes/offer_statuses.json';
 import offerTypes from './codes/offer_types.json';
@@ -171,6 +174,18 @@ export const COMMUNITY_CATEGORIES = communityCategories as readonly CommunityCat
 /** Network › Community: published, hidden pending review (report or moderator), removed by a moderator, deleted by its author. */
 export type CommunityPostStatus = 'published' | 'hidden' | 'removed' | 'deleted';
 export const COMMUNITY_POST_STATUSES = communityPostStatuses as readonly CommunityPostStatus[];
+
+/** Football › News and scores: section of an article (tabs of the page). */
+export type NewsCategory = 'africa' | 'transfers' | 'europe' | 'development';
+export const NEWS_CATEGORIES = newsCategories as readonly NewsCategory[];
+
+/** Football › News and scores: an article is a draft, published, or hidden by an admin. */
+export type NewsArticleStatus = 'draft' | 'published' | 'hidden';
+export const NEWS_ARTICLE_STATUSES = newsArticleStatuses as readonly NewsArticleStatus[];
+
+/** Football › News and scores: state of a match on the Scores panel. */
+export type MatchStatus = 'upcoming' | 'live' | 'finished' | 'postponed';
+export const MATCH_STATUSES = matchStatuses as readonly MatchStatus[];
 
 /** Currencies of declared rates (ISO 4217; XOF/XAF = CFA francs). Shown with Intl.NumberFormat, no translation. */
 export type Currency = 'XOF' | 'XAF' | 'GHS' | 'NGN' | 'MAD' | 'DZD' | 'TND' | 'EGP' | 'KES' | 'ZAR' | 'GNF' | 'CDF' | 'EUR' | 'USD' | 'GBP';

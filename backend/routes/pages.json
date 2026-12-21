@@ -94,7 +94,7 @@
     {
         "id": "news",
         "path": "/news",
-        "built": false
+        "built": true
     },
     {
         "id": "trial_days",

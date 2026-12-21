@@ -14,9 +14,11 @@ use App\Models\CoachProfile;
 use App\Models\CommunityPost;
 use App\Models\Conversation;
 use App\Models\ConversationParticipant;
+use App\Models\FootballMatch;
 use App\Models\Guardian;
 use App\Models\GuardianInvitation;
 use App\Models\Media;
+use App\Models\NewsArticle;
 use App\Models\Offer;
 use App\Models\PhotoBooking;
 use App\Models\PhotographerProfile;
@@ -67,6 +69,76 @@ class DemoSeeder extends Seeder
     /** Audit-log action written when guardianInvitation() adds minor@'s invitation to parent@: its "done once" marker. */
     public const GUARDIAN_INVITATION_ACTION = 'demo.guardian_invitation';
 
+    /** Audit-log action written when newsAndScores() adds the example news and matches: its "done once" marker. */
+    public const NEWS_SEEDED_ACTION = 'demo.news_scores';
+
+    /**
+     * Example articles of Football › News and scores (the prototype's headlines, in its 8 languages):
+     * [category, [locale => [title, summary or null]]]. Publication times: DemoDates::NEWS.
+     */
+    private const NEWS_EXAMPLES = [
+        ['africa', [
+            'fr' => ['Les académies ouest-africaines ont placé un nombre record de joueurs en Europe cette saison', 'Belgique, Portugal et Scandinavie restent les premières portes d\'entrée pour les moins de 21 ans.'],
+            'en' => ['West African academies placed a record number of players in Europe this season', 'Belgium, Portugal and Scandinavia remain the main entry points for under-21s.'],
+            'es' => ['Las academias de África Occidental colocaron un número récord de jugadores en Europa esta temporada', 'Bélgica, Portugal y Escandinavia siguen siendo la principal puerta de entrada para los sub-21.'],
+            'pt' => ['As academias da África Ocidental colocaram um número recorde de jogadores na Europa esta época', 'Bélgica, Portugal e Escandinávia continuam a ser a principal porta de entrada para os sub-21.'],
+            'de' => ['Westafrikanische Akademien haben in dieser Saison eine Rekordzahl an Spielern nach Europa vermittelt', 'Belgien, Portugal und Skandinavien bleiben die wichtigsten Einstiegsländer für U21-Spieler.'],
+            'ru' => ['Академии Западной Африки отправили в Европу рекордное число игроков в этом сезоне', 'Бельгия, Португалия и Скандинавия остаются главными воротами для игроков до 21 года.'],
+            'zh' => ['本赛季西非青训学院输送到欧洲的球员人数创纪录', '比利时、葡萄牙和北欧仍是 21 岁以下球员的主要入口。'],
+            'ar' => ['أكاديميات غرب أفريقيا أرسلت عددًا قياسيًا من اللاعبين إلى أوروبا هذا الموسم', 'تبقى بلجيكا والبرتغال وإسكندنافيا البوابة الرئيسية للاعبين دون 21 سنة.'],
+        ]],
+        ['transfers', [
+            'fr' => ['Mercato d\'hiver : ce que les clubs de deuxième division recherchent en priorité', 'Latéraux polyvalents et milieux box-to-box en tête des demandes.'],
+            'en' => ['Winter window: what second-tier clubs want most', 'Versatile full-backs and box-to-box midfielders top the list.'],
+            'es' => ['Mercado de invierno: lo que más buscan los clubes de segunda división', 'Laterales polivalentes y centrocampistas box-to-box encabezan la lista.'],
+            'pt' => ['Mercado de inverno: o que os clubes da segunda divisão mais procuram', 'Laterais polivalentes e médios box-to-box lideram a lista.'],
+            'de' => ['Winter-Transferfenster: Was Zweitligisten am dringendsten suchen', 'Vielseitige Außenverteidiger und Box-to-Box-Mittelfeldspieler stehen ganz oben.'],
+            'ru' => ['Зимнее окно: кого больше всего ищут клубы второго дивизиона', 'Универсальные крайние защитники и полузащитники box-to-box — в начале списка.'],
+            'zh' => ['冬季转会窗：乙级俱乐部最需要什么球员', '多面手边后卫和全能型中场最受欢迎。'],
+            'ar' => ['سوق الانتقالات الشتوية: ما تبحث عنه أندية الدرجة الثانية أولًا', 'الظهيرون متعددو المهام ولاعبو الوسط الشاملون في صدارة الطلب.'],
+        ]],
+        ['development', [
+            'fr' => ['Licence CAF B : calendrier des prochaines sessions dans six pays', null],
+            'en' => ['CAF B licence: upcoming course dates in six countries', null],
+            'es' => ['Licencia CAF B: próximas convocatorias en seis países', null],
+            'pt' => ['Licença CAF B: próximas datas de curso em seis países', null],
+            'de' => ['CAF-B-Lizenz: kommende Lehrgangstermine in sechs Ländern', null],
+            'ru' => ['Лицензия CAF B: ближайшие курсы в шести странах', null],
+            'zh' => ['CAF B 级执照：六个国家的近期课程日期', null],
+            'ar' => ['رخصة CAF B: مواعيد الدورات القادمة في ست دول', null],
+        ]],
+        ['europe', [
+            'fr' => ['Les clubs nordiques ouvrent leurs essais de pré-saison dès janvier', null],
+            'en' => ['Nordic clubs open pre-season trials from January', null],
+            'es' => ['Los clubes nórdicos abren sus pruebas de pretemporada en enero', null],
+            'pt' => ['Os clubes nórdicos abrem os testes de pré-época a partir de janeiro', null],
+            'de' => ['Nordische Vereine öffnen ihre Probetrainings zur Vorbereitung ab Januar', null],
+            'ru' => ['Северные клубы открывают предсезонные просмотры с января', null],
+            'zh' => ['北欧俱乐部一月起开放季前试训', null],
+            'ar' => ['الأندية الشمالية تفتح اختبارات ما قبل الموسم ابتداءً من يناير', null],
+        ]],
+        ['africa', [
+            'fr' => ['Championnats locaux : les meilleurs buteurs de la mi-saison', null],
+            'en' => ['Domestic leagues: top scorers at mid-season', null],
+            'es' => ['Ligas nacionales: los máximos goleadores a mitad de temporada', null],
+            'pt' => ['Campeonatos nacionais: os melhores marcadores a meio da época', null],
+            'de' => ['Nationale Ligen: die besten Torschützen zur Saisonhälfte', null],
+            'ru' => ['Национальные чемпионаты: лучшие бомбардиры к середине сезона', null],
+            'zh' => ['各国联赛：半程最佳射手', null],
+            'ar' => ['الدوريات المحلية: أفضل الهدافين في منتصف الموسم', null],
+        ]],
+        ['transfers', [
+            'fr' => ['Comment lire une offre de contrat professionnel avant de signer', null],
+            'en' => ['How to read a pro contract offer before you sign', null],
+            'es' => ['Cómo leer una oferta de contrato profesional antes de firmar', null],
+            'pt' => ['Como ler uma proposta de contrato profissional antes de assinar', null],
+            'de' => ['So liest man ein Profivertragsangebot vor der Unterschrift', null],
+            'ru' => ['Как читать предложение профессионального контракта перед подписанием', null],
+            'zh' => ['签约前如何读懂职业合同', null],
+            'ar' => ['كيف تقرأ عرض عقد احترافي قبل التوقيع', null],
+        ]],
+    ];
+
     private string $password;
 
     public function run(): void
@@ -85,6 +157,7 @@ class DemoSeeder extends Seeder
             $this->sponsorProgrammes(); // idempotent: Network › Sponsors demo programmes and applications, once
             $this->sponsorConversation(); // idempotent: Sahel Telecom's Messages conversation with Yaya, once
             $this->guardianInvitation(); // idempotent: Ibrahima (minor@) asks parent@ to be his guardian, once
+            $this->newsAndScores();     // idempotent: Football › News and scores example articles and matches, once
             $this->command?->warn('Demo data already present; run "php artisan migrate:fresh --seed" to rebuild it.');
 
             return;
@@ -267,6 +340,7 @@ class DemoSeeder extends Seeder
         $this->sponsorProgrammes();
         $this->sponsorConversation();
         $this->guardianInvitation();
+        $this->newsAndScores();
 
         $this->notification($yaya, 'new_match', ['percent' => 88, 'club' => 'Kristall FK', 'country' => 'LV'], now()->subMinutes(10));
         $this->notification($yaya, 'video_viewed', ['club' => 'SK Nordvik'], now()->subHours(3));
@@ -512,6 +586,46 @@ class DemoSeeder extends Seeder
         }
 
         AuditLog::record(null, self::SPONSORS_SEEDED_ACTION, $main);
+    }
+
+    /**
+     * Football › News and scores (football_newsandscores.png): the prototype's six headlines and four matches, written by
+     * admin@ through the model methods (audit_log) and marked is_example, so the page shows them with an "Example" tag
+     * (they are not real news or real scores). Done once: the audit-log row (actor "system", action NEWS_SEEDED_ACTION)
+     * is the marker (as B71), so a later db:seed never brings back an example an admin hid or removed. Times relative to
+     * now (DemoDates::NEWS / MATCHES); demo:refresh-dates keeps them there on the test site.
+     */
+    private function newsAndScores(): void
+    {
+        $admin = User::where('email', 'admin@example.com')->first();
+        if ($admin === null || ! $admin->isAdmin() || AuditLog::where('action', self::NEWS_SEEDED_ACTION)->exists()) {
+            return;
+        }
+        $first = null;
+        foreach (self::NEWS_EXAMPLES as [$category, $texts]) {
+            [$title, $summary] = $texts['en'];
+            $translations = [];
+            foreach ($texts as $locale => [$t, $s]) {
+                if ($locale !== 'en') {
+                    $translations[$locale] = ['title' => $t, 'summary' => $s];
+                }
+            }
+            $article = NewsArticle::write($admin, [
+                'category' => $category, 'language' => 'en', 'title' => $title, 'summary' => $summary, 'translations' => $translations,
+            ], publish: true);
+            $article->forceFill(['is_example' => true, 'published_at' => now()->subHours(DemoDates::NEWS[$title])])->save();
+            $first ??= $article;
+        }
+        foreach (DemoDates::MATCHES as $teams => [$status, $home, $away, $minute, $minutes]) {
+            [$homeTeam, $awayTeam] = explode('|', $teams);
+            $match = FootballMatch::enter($admin, [
+                'home_team' => $homeTeam, 'away_team' => $awayTeam, 'status' => $status, 'home_score' => $home, 'away_score' => $away,
+                'minute' => $minute, 'kickoff_at' => DemoDates::exampleKickoff($minutes)->toIso8601String(),
+            ]);
+            $match->forceFill(['is_example' => true])->save();
+        }
+
+        AuditLog::record(null, self::NEWS_SEEDED_ACTION, $first);
     }
 
     /** One account per extra "I am" role; academy@ manages the verified Académie Horizon. Safe to run twice. */

@@ -76,6 +76,14 @@ The demo shows AI in several places: scoring of players' videos, player ratings,
 
 3. **Collecting job announcements (your request, 2026-12-17):** LinkedIn does not allow automatic collection, so your team will paste LinkedIn links in the admin page and the offer is filled in for them to check. Automatic daily collection from other football job sites can be switched on once you share the AI account. Please send any job sites you know.
 
+## 7. Football news and live scores (asked 2026-12-21)
+
+The "News and scores" page is ready. For now, your team writes the news articles and types in the scores of the matches you choose; the page shows a few examples until then.
+
+1. Which competitions and leagues matter most for your users (for example: national leagues in Côte d'Ivoire and Senegal, CAF competitions, African Cup of Nations, European leagues, youth tournaments)?
+2. Do you want live scores to update by themselves? That needs a paid sports data service (a live-scores provider), with the account in your name. Prices vary a lot with the provider and the number of leagues covered. If yes, we will send you a few options with their prices once we know the leagues.
+3. Who in your team will write the news articles? We will give them access on the admin page.
+
 ---
 
 Thank you! Once we have these, we can put the website online and publish the apps.

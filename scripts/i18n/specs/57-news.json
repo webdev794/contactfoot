@@ -1,0 +1,211 @@
+{
+    "// note": "Football › News and scores (football_newsandscores.png): articles written by the Contactfoot team (no AI, no user posts), Scores panel (scores entered by the team until a data provider is chosen), official sources. Manual texts: review by native speakers.",
+    "news.tabs.all": "All",
+    "news_categories.africa": "Africa",
+    "news_categories.transfers": "Transfers",
+    "news_categories.europe": "Europe",
+    "news_categories.development": "Development",
+    "news.empty.filtered": "No articles in this section yet.",
+    "news.no_other": "No other articles.",
+    "news.example": "Example",
+    "news.scores.title": "Scores",
+    "news.scores.status.finished": "Full time",
+    "news.scores.status.upcoming": "Upcoming",
+    "news.scores.live_minute": {
+        "en": "Live · 67'",
+        "replace": [{ "param": "minute", "text": "67", "translate": false }]
+    },
+    "news.sources.title": "Official sources",
+    "news.subtitle": {
+        "manual": {
+            "fr": "Actualités du football écrites par l'équipe Contactfoot, avec le lien vers la source d'origine.",
+            "en": "Football news written by the Contactfoot team, with a link to the original source.",
+            "es": "Noticias de fútbol escritas por el equipo de Contactfoot, con el enlace a la fuente original.",
+            "pt": "Notícias de futebol escritas pela equipa Contactfoot, com a ligação para a fonte original.",
+            "de": "Fußballnachrichten vom Contactfoot-Team, mit Link zur Originalquelle.",
+            "ru": "Футбольные новости от команды Contactfoot со ссылкой на первоисточник.",
+            "zh": "由 Contactfoot 团队撰写的足球新闻，附原始来源链接。",
+            "ar": "أخبار كرة القدم يكتبها فريق Contactfoot، مع رابط المصدر الأصلي."
+        }
+    },
+    "news.empty.none": {
+        "manual": {
+            "fr": "Pas encore d'article. L'équipe Contactfoot publiera ici l'actualité du football.",
+            "en": "No articles yet. The Contactfoot team will publish football news here.",
+            "es": "Todavía no hay artículos. El equipo de Contactfoot publicará aquí las noticias del fútbol.",
+            "pt": "Ainda não há artigos. A equipa Contactfoot vai publicar aqui as notícias do futebol.",
+            "de": "Noch keine Artikel. Das Contactfoot-Team veröffentlicht hier Fußballnachrichten.",
+            "ru": "Статей пока нет. Команда Contactfoot будет публиковать здесь футбольные новости.",
+            "zh": "暂无文章。Contactfoot 团队将在这里发布足球新闻。",
+            "ar": "لا توجد مقالات بعد. سينشر فريق Contactfoot أخبار كرة القدم هنا."
+        }
+    },
+    "news.note": {
+        "manual": {
+            "fr": "Les articles sont écrits par l'équipe Contactfoot, avec le lien vers la source d'origine quand il y en a une.",
+            "en": "Articles are written by the Contactfoot team, with a link to the original source when there is one.",
+            "es": "Los artículos los escribe el equipo de Contactfoot, con el enlace a la fuente original cuando la hay.",
+            "pt": "Os artigos são escritos pela equipa Contactfoot, com a ligação para a fonte original quando existe.",
+            "de": "Die Artikel schreibt das Contactfoot-Team, mit Link zur Originalquelle, wenn es eine gibt.",
+            "ru": "Статьи пишет команда Contactfoot и даёт ссылку на первоисточник, если он есть.",
+            "zh": "文章由 Contactfoot 团队撰写，如有原始来源会附上链接。",
+            "ar": "يكتب فريق Contactfoot المقالات، مع رابط المصدر الأصلي إن وُجد."
+        }
+    },
+    "news.example_note": {
+        "manual": {
+            "fr": "Les articles et scores marqués « Exemple » servent à montrer la page : ce ne sont pas de vraies actualités ni de vrais résultats.",
+            "en": "Articles and scores marked \"Example\" are there to show the page: they are not real news or real results.",
+            "es": "Los artículos y resultados marcados como «Ejemplo» sirven para mostrar la página: no son noticias ni resultados reales.",
+            "pt": "Os artigos e resultados marcados como «Exemplo» servem para mostrar a página: não são notícias nem resultados reais.",
+            "de": "Mit „Beispiel“ markierte Artikel und Ergebnisse zeigen nur, wie die Seite aussieht: Es sind keine echten Nachrichten oder Ergebnisse.",
+            "ru": "Статьи и счета с пометкой «Пример» показывают, как выглядит страница: это не настоящие новости и не настоящие результаты.",
+            "zh": "标有“示例”的文章和比分仅用于展示页面，并非真实新闻或真实赛果。",
+            "ar": "المقالات والنتائج المعلَّمة بـ«مثال» موجودة لعرض الصفحة فقط: ليست أخبارًا أو نتائج حقيقية."
+        }
+    },
+    "news.example_article": {
+        "manual": {
+            "fr": "Article d'exemple pour montrer la page : ce n'est pas une vraie actualité.",
+            "en": "Example article to show the page: this is not real news.",
+            "es": "Artículo de ejemplo para mostrar la página: no es una noticia real.",
+            "pt": "Artigo de exemplo para mostrar a página: não é uma notícia real.",
+            "de": "Beispielartikel, um die Seite zu zeigen: Das ist keine echte Nachricht.",
+            "ru": "Пример статьи, чтобы показать страницу: это не настоящая новость.",
+            "zh": "用于展示页面的示例文章：并非真实新闻。",
+            "ar": "مقال مثال لعرض الصفحة: هذا ليس خبرًا حقيقيًا."
+        }
+    },
+    "news.not_published": {
+        "manual": {
+            "fr": "Non publié : seuls les administrateurs voient cet article.",
+            "en": "Not published: only admins see this article.",
+            "es": "No publicado: solo los administradores ven este artículo.",
+            "pt": "Não publicado: só os administradores veem este artigo.",
+            "de": "Nicht veröffentlicht: Nur Administratoren sehen diesen Artikel.",
+            "ru": "Не опубликовано: эту статью видят только администраторы.",
+            "zh": "未发布：只有管理员能看到这篇文章。",
+            "ar": "غير منشور: لا يرى هذا المقال إلا المشرفون."
+        }
+    },
+    "news.in_language": {
+        "manual": {
+            "fr": "Article en {language}",
+            "en": "Article in {language}",
+            "es": "Artículo en {language}",
+            "pt": "Artigo em {language}",
+            "de": "Artikel auf {language}",
+            "ru": "Язык статьи: {language}",
+            "zh": "文章语言：{language}",
+            "ar": "لغة المقال: {language}"
+        }
+    },
+    "news.source": {
+        "manual": {
+            "fr": "Source : {source}",
+            "en": "Source: {source}",
+            "es": "Fuente: {source}",
+            "pt": "Fonte: {source}",
+            "de": "Quelle: {source}",
+            "ru": "Источник: {source}",
+            "zh": "来源：{source}",
+            "ar": "المصدر: {source}"
+        }
+    },
+    "news.more": {
+        "manual": {
+            "fr": "Autres actualités",
+            "en": "More news",
+            "es": "Más noticias",
+            "pt": "Mais notícias",
+            "de": "Weitere Nachrichten",
+            "ru": "Другие новости",
+            "zh": "更多新闻",
+            "ar": "مزيد من الأخبار"
+        }
+    },
+    "news.all_news": {
+        "manual": {
+            "fr": "Toutes les actualités",
+            "en": "All the news",
+            "es": "Todas las noticias",
+            "pt": "Todas as notícias",
+            "de": "Alle Nachrichten",
+            "ru": "Все новости",
+            "zh": "全部新闻",
+            "ar": "كل الأخبار"
+        }
+    },
+    "news.sections": {
+        "manual": {
+            "fr": "Rubrique",
+            "en": "Section",
+            "es": "Sección",
+            "pt": "Secção",
+            "de": "Rubrik",
+            "ru": "Раздел",
+            "zh": "栏目",
+            "ar": "القسم"
+        }
+    },
+    "news.scores.status.live": {
+        "manual": {
+            "fr": "En direct",
+            "en": "Live",
+            "es": "En directo",
+            "pt": "Em direto",
+            "de": "Live",
+            "ru": "В эфире",
+            "zh": "直播",
+            "ar": "مباشر"
+        }
+    },
+    "news.scores.status.postponed": {
+        "manual": {
+            "fr": "Reporté",
+            "en": "Postponed",
+            "es": "Aplazado",
+            "pt": "Adiado",
+            "de": "Verschoben",
+            "ru": "Перенесён",
+            "zh": "延期",
+            "ar": "مؤجَّلة"
+        }
+    },
+    "news.scores.empty": {
+        "manual": {
+            "fr": "Aucun match à afficher pour le moment.",
+            "en": "No matches to show right now.",
+            "es": "No hay partidos para mostrar por ahora.",
+            "pt": "Nenhum jogo para mostrar de momento.",
+            "de": "Im Moment gibt es keine Spiele.",
+            "ru": "Сейчас нет матчей для показа.",
+            "zh": "目前没有可显示的比赛。",
+            "ar": "لا توجد مباريات لعرضها حاليًا."
+        }
+    },
+    "news.scores.note.database": {
+        "manual": {
+            "fr": "Scores saisis par l'équipe Contactfoot. Les scores en direct d'un fournisseur de données viendront plus tard.",
+            "en": "Scores entered by the Contactfoot team. Live scores from a data provider will come later.",
+            "es": "Resultados introducidos por el equipo de Contactfoot. Los resultados en directo de un proveedor de datos llegarán más adelante.",
+            "pt": "Resultados introduzidos pela equipa Contactfoot. Os resultados em direto de um fornecedor de dados virão mais tarde.",
+            "de": "Ergebnisse vom Contactfoot-Team eingetragen. Live-Ergebnisse eines Datenanbieters folgen später.",
+            "ru": "Счета вводит команда Contactfoot. Счета в реальном времени от поставщика данных появятся позже.",
+            "zh": "比分由 Contactfoot 团队录入。来自数据提供商的实时比分稍后推出。",
+            "ar": "النتائج يُدخلها فريق Contactfoot. النتائج المباشرة من مزوّد بيانات ستأتي لاحقًا."
+        }
+    },
+    "news.scores.note.api": {
+        "manual": {
+            "fr": "Scores fournis par un fournisseur de données sous licence.",
+            "en": "Scores from a licensed data provider.",
+            "es": "Resultados de un proveedor de datos con licencia.",
+            "pt": "Resultados de um fornecedor de dados licenciado.",
+            "de": "Ergebnisse von einem lizenzierten Datenanbieter.",
+            "ru": "Счета от лицензированного поставщика данных.",
+            "zh": "比分来自获得授权的数据提供商。",
+            "ar": "النتائج من مزوّد بيانات مرخَّص."
+        }
+    }
+}

@@ -4,12 +4,16 @@ namespace App\Services;
 
 use App\Exceptions\OfferNotPublishable;
 use App\Exceptions\TrialActionRefused;
+use App\Models\AuditLog;
 use App\Models\Club;
+use App\Models\FootballMatch;
+use App\Models\NewsArticle;
 use App\Models\Offer;
 use App\Models\Scholarship;
 use App\Models\ScholarshipApplication;
 use App\Models\User;
 use App\Models\VirtualTrial;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Validation\ValidationException;
@@ -80,6 +84,35 @@ class DemoDates
         'Prairie Valley College' => 200,
         'Northern Lakes University' => 254,
     ];
+
+    /** Example news (Football › News and scores, is_example): English title => published this many hours ago. */
+    public const NEWS = [
+        'West African academies placed a record number of players in Europe this season' => 2,
+        'Winter window: what second-tier clubs want most' => 4,
+        'CAF B licence: upcoming course dates in six countries' => 6,
+        'Nordic clubs open pre-season trials from January' => 26,
+        'Domestic leagues: top scorers at mid-season' => 30,
+        'How to read a pro contract offer before you sign' => 50,
+    ];
+
+    /**
+     * Example matches (is_example): "home|away" => [status, home score, away score, minute, kick-off in minutes from now
+     * (negative = past)]. The upcoming one kicks off at 19:00 UTC the next day.
+     */
+    public const MATCHES = [
+        'Union Saint-Clair|FC Rivière-Nord' => ['finished', 2, 1, null, -20 * 60],
+        'Atlas Union FC|Simba Nova SC' => ['live', 1, 1, 67, -70],
+        'Académie Horizon U19|EC Litoral U19' => ['finished', 3, 0, null, -45 * 60],
+        'SK Nordvik|Kristall FK' => ['upcoming', null, null, null, null],
+    ];
+
+    /** Example news and matches are moved again only when this many hours behind (a second run changes nothing). */
+    public const EXAMPLE_SLACK_HOURS = 12;
+
+    public static function exampleKickoff(?int $minutes): Carbon
+    {
+        return $minutes === null ? now()->addDay()->setTime(19, 0) : now()->addMinutes($minutes)->startOfMinute();
+    }
 
     /** Same rule as the "Also add the demo data" option of /_deploy and DatabaseSeeder: never on the live site. */
     public static function allowed(): bool
@@ -166,12 +199,69 @@ class DemoDates
             }
         }
 
+        $examples = self::refreshNewsExamples();
+
         return [
             "Demo offers: {$offers['moved']} moved ({$offers['reopened']} back on the board), {$offers['unchanged']} already fine, {$offers['kept']} left as they are (hidden, removed, reported or refused).",
             "Demo virtual trials: {$trials['moved']} moved, {$trials['unchanged']} already fine, {$trials['kept']} left as they are.",
             "Demo scholarships: {$scholarships['moved']} moved ({$scholarships['tracked']} tracker lines), {$scholarships['unchanged']} already fine.",
+            "Example news and scores: {$examples['articles']} articles and {$examples['matches']} matches moved, {$examples['kept']} changed by an admin left as they are.",
             ...$notes,
         ];
+    }
+
+    /**
+     * Example articles and matches (is_example) keep their place relative to today: "2 h ago", a live match, tomorrow's
+     * match. Rows an admin changed (audit_log edited/updated/hidden) or took off the site are left as they are.
+     *
+     * @return array{articles: int, matches: int, kept: int}
+     */
+    private static function refreshNewsExamples(): array
+    {
+        $count = ['articles' => 0, 'matches' => 0, 'kept' => 0];
+        $slack = self::EXAMPLE_SLACK_HOURS;
+
+        foreach (NewsArticle::where('is_example', true)->get() as $article) {
+            $hours = self::NEWS[$article->translations['en']['title'] ?? $article->title] ?? null;
+            if ($hours === null) {
+                continue;
+            }
+            if ($article->status !== 'published' || self::changedByAdmin($article, ['news_article.edited', 'news_article.hidden'])) {
+                $count['kept']++;
+
+                continue;
+            }
+            $target = now()->subHours($hours);
+            if ($article->published_at === null || $article->published_at->lt($target->copy()->subHours($slack))) {
+                $article->forceFill(['published_at' => $target])->save();
+                $count['articles']++;
+            }
+        }
+
+        foreach (FootballMatch::where('is_example', true)->get() as $match) {
+            $demo = self::MATCHES[$match->home_team.'|'.$match->away_team] ?? null;
+            if ($demo === null) {
+                continue;
+            }
+            if (self::changedByAdmin($match, ['football_match.updated'])) {
+                $count['kept']++;
+
+                continue;
+            }
+            $target = self::exampleKickoff($demo[4]);
+            if ($match->kickoff_at === null || $match->kickoff_at->lt($target->copy()->subHours($slack))) {
+                $match->forceFill(['kickoff_at' => $target])->save();
+                $count['matches']++;
+            }
+        }
+
+        return $count;
+    }
+
+    /** @param list<string> $actions */
+    private static function changedByAdmin(Model $row, array $actions): bool
+    {
+        return AuditLog::whereIn('action', $actions)->where('target_type', $row->getMorphClass())->where('target_id', $row->getKey())->exists();
     }
 
     /** @param array{moved: int, reopened: int, unchanged: int, kept: int} $count */

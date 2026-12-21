@@ -12,6 +12,7 @@ use App\Http\Controllers\GuardianController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\MessagesController;
+use App\Http\Controllers\NewsController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\OfferActionsController;
 use App\Http\Controllers\OpportunitiesController;
@@ -172,6 +173,11 @@ Route::get('sponsors', [SponsorsController::class, 'show'])->name('sponsors');
 Route::put('sponsors/profile', [SponsorsController::class, 'update'])->middleware(['auth', 'throttle:sponsors'])->name('sponsors.profile');
 Route::post('sponsors/{user}/apply', [SponsorsController::class, 'apply'])->middleware(['auth', 'throttle:sponsor-applications'])->name('sponsors.apply');
 Route::delete('sponsors/{user}/apply', [SponsorsController::class, 'withdraw'])->middleware(['auth', 'throttle:sponsor-applications'])->name('sponsors.withdraw');
+
+// Football › News and scores: public, read only. Articles are written by Contactfoot admins (NewsArticle, no user posts);
+// scores come from App\Services\Scores (admins' scores until a data provider is chosen, config/scores.php).
+Route::get('news', [NewsController::class, 'index'])->name('news');
+Route::get('news/{article}', [NewsController::class, 'show'])->whereNumber('article')->name('news.show');
 
 // Network › For clubs: talent search, shortlist, scouting notes, academy tracker and trial invitations, for members of a
 // verified club/academy only (Club::recruitingFor; everyone else sees an explanation and gets 403). Invitations go

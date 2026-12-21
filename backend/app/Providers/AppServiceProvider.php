@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Models\GuardianInvitation;
 use App\Models\User;
+use App\Services\Scores\Scores;
 use App\Services\Video\VideoStorage;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Auth\Events\Registered;
@@ -22,6 +23,7 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->singleton(VideoStorage::class);
+        $this->app->singleton(Scores::class);
     }
 
     /**
