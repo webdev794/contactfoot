@@ -74,8 +74,8 @@ class WomensFootballController extends Controller
             'players' => $club === null ? null : (clone $players)->with('user')
                 ->orderByDesc('completeness')->orderBy('name')->orderBy('id')
                 ->limit(self::LIST_LIMIT)->get()
+                // No user id (B118): nothing on this page links to a person; contact goes through the talent search.
                 ->map(fn (PlayerProfile $p) => [
-                    'id' => $p->user_id,
                     'name' => $p->name ?: $p->user?->name,
                     'position' => $p->position,
                     'age' => $p->age,
@@ -86,7 +86,6 @@ class WomensFootballController extends Controller
                 ->orderByRaw("case when availability_status = 'available' then 0 else 1 end")->orderBy('name')->orderBy('id')
                 ->limit(self::LIST_LIMIT)->get()
                 ->map(fn (CoachProfile $c) => [
-                    'id' => $c->user_id,
                     'name' => $c->name ?: $c->user?->name,
                     'country' => $c->residence_country ?? $c->origin_country,
                     'licence' => $c->declared_licence,

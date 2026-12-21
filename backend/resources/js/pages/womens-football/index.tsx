@@ -28,7 +28,6 @@ interface WomensOffer {
 
 /** A women's football passport in the talent search: only sent to members of a verified club. */
 interface WomensPlayer {
-    id: number;
     name: string;
     position: string | null;
     age: number | null;
@@ -38,7 +37,6 @@ interface WomensPlayer {
 
 /** A coach listed on Network › Coaches who coaches in women's football (declared). */
 interface WomensCoach {
-    id: number;
     name: string;
     country: string | null;
     licence: string | null;
@@ -238,8 +236,8 @@ function PlayersPanel({ players, total, viewer }: { players: WomensPlayer[] | nu
             ) : (
                 <>
                     <ul className="mt-1">
-                        {players.map((p) => (
-                            <li key={p.id} className={cn(listItem, 'flex items-center gap-3 py-2.5')}>
+                        {players.map((p, i) => (
+                            <li key={i} className={cn(listItem, 'flex items-center gap-3 py-2.5')}>
                                 <span aria-hidden className={avatar}>
                                     {initials(p.name)}
                                 </span>
@@ -311,8 +309,8 @@ function CoachesPanel({ coaches, total }: { coaches: WomensCoach[]; total: numbe
                 <Empty text={t('womens.coaches.empty')} />
             ) : (
                 <ul>
-                    {coaches.map((c) => (
-                        <li key={c.id} className={cn(listItem, 'flex items-start gap-3 py-2.5')}>
+                    {coaches.map((c, i) => (
+                        <li key={i} className={cn(listItem, 'flex items-start gap-3 py-2.5')}>
                             <span aria-hidden className={avatar}>
                                 {initials(c.name)}
                             </span>

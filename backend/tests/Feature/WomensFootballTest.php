@@ -87,7 +87,7 @@ it('counts women\'s football players in the talent search for everyone, names on
     [, $staff] = wfClub();
     $props = wfProps($this, $staff);
     expect($props['viewer'])->toBe(['mode' => 'recruiter'])
-        ->and($props['players'])->toBe([['id' => $aicha->id, 'name' => 'Aïcha Koné', 'position' => 'striker', 'age' => 21, 'minor' => false, 'country' => 'CI']])
+        ->and($props['players'])->toBe([['name' => 'Aïcha Koné', 'position' => 'striker', 'age' => 21, 'minor' => false, 'country' => 'CI']])
         ->and(json_encode($props))->not->toContain($aicha->email)
         ->and(json_encode($props))->not->toContain($aicha->playerProfile->date_of_birth->toDateString());
 
@@ -96,7 +96,9 @@ it('counts women\'s football players in the talent search for everyone, names on
     Guardian::factory()->create(['guardian_user_id' => $guardian->id, 'minor_user_id' => $minor->id]);
     $props = wfProps($this, $staff);
     expect($props['counts']['players'])->toBe(2)
-        ->and(collect($props['players'])->firstWhere('id', $minor->id))->toMatchArray(['minor' => true, 'age' => 16]);
+        ->and(collect($props['players'])->firstWhere('name', $minor->playerProfile->name))->toMatchArray(['minor' => true, 'age' => 16])
+        // B118: no user ids in the page data.
+        ->and(collect($props['players'])->every(fn ($p) => ! array_key_exists('id', $p)))->toBeTrue();
 });
 
 it('tells a player whether their own passport is counted here', function () {
@@ -125,7 +127,8 @@ it('lists coaches who coach in women\'s football from the coaches directory only
     $props = wfProps($this, null);
     expect($props['counts']['coaches'])->toBe(1)
         ->and($props['coaches'])->toHaveCount(1)
-        ->and($props['coaches'][0])->toMatchArray(['id' => $salma->user_id, 'name' => 'Salma Benjelloun', 'country' => 'MA', 'licence' => 'CAF B', 'licence_checked' => false]);
+        ->and($props['coaches'][0])->toMatchArray(['name' => 'Salma Benjelloun', 'country' => 'MA', 'licence' => 'CAF B', 'licence_checked' => false])
+        ->and($props['coaches'][0])->not->toHaveKey('id'); // B118
 
     // The coach says so in My passport; Network › Coaches shows it on the card.
     $coach = CoachProfile::factory()->create(['listed' => true])->user;
