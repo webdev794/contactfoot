@@ -72,11 +72,14 @@ class NewsArticle extends Model
         return $article;
     }
 
-    /** An admin changes the texts, category or source (status and date stay). */
+    /**
+     * An admin changes the texts, category or source (status and date stay). Missing keys keep their value (B111:
+     * an edit without `translations` or `source_url` no longer erases them); give a key as null or '' to clear it.
+     */
     public function edit(User $admin, array $data): void
     {
         self::requireAdmin($admin);
-        $this->fill(self::validated($data));
+        $this->fill(self::validated([...$this->only($this->fillable), ...$data]));
         $this->updated_by = $admin->id;
         $changed = array_keys($this->getDirty());
         $this->save();

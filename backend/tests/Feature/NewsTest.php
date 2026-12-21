@@ -323,3 +323,28 @@ it('keeps the example news and matches recent on the test site (demo:refresh-dat
     Artisan::call('demo:refresh-dates');
     expect(Artisan::output())->toContain('Example news and scores: 0 articles and 0 matches moved');
 });
+
+it('keeps what an admin leaves out when editing an article (B111)', function () {
+    $admin = nwAdmin();
+    $article = nwArticle(['summary' => 'Summary', 'body' => 'Body', 'source_name' => 'CAF', 'source_url' => 'https://www.cafonline.com/',
+        'translations' => ['fr' => ['title' => 'Titre', 'summary' => 'Résumé']]], admin: $admin);
+
+    $article->edit($admin, ['title' => 'New title']);
+    expect($article->fresh())->toMatchArray(['title' => 'New title', 'summary' => 'Summary', 'body' => 'Body', 'category' => 'africa',
+        'source_url' => 'https://www.cafonline.com/', 'translations' => ['fr' => ['title' => 'Titre', 'summary' => 'Résumé', 'body' => null]]])
+        ->and(AuditLog::where('action', 'news_article.edited')->sole()->meta)->toBe(['fields' => ['title']]);
+
+    // Given as empty: cleared. Still checked: a bad link or a translation in the new original language is refused.
+    $article->edit($admin, ['summary' => '', 'source_url' => null, 'translations' => null]);
+    expect($article->fresh())->toMatchArray(['summary' => null, 'source_url' => null, 'translations' => null, 'title' => 'New title']);
+    expect(fn () => $article->edit($admin, ['source_url' => 'javascript:alert(1)']))->toThrow(ValidationException::class);
+    $article->edit($admin, ['translations' => ['fr' => ['title' => 'Titre']]]);
+    expect(fn () => $article->edit($admin, ['language' => 'fr']))->toThrow(ValidationException::class);
+});
+
+it('enters a match without a status as upcoming (B112)', function () {
+    $match = FootballMatch::enter(nwAdmin(), ['home_team' => 'SK Nordvik', 'away_team' => 'Kristall FK', 'kickoff_at' => now()->addDay()->toIso8601String()]);
+    expect($match->fresh())->toMatchArray(['status' => 'upcoming', 'home_score' => null, 'minute' => null]);
+    expect(fn () => FootballMatch::enter(nwAdmin(), ['home_team' => 'A', 'away_team' => 'B', 'home_score' => 1, 'away_score' => 0, 'kickoff_at' => now()->toIso8601String()]))
+        ->toThrow(ValidationException::class);
+});

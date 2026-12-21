@@ -105,7 +105,8 @@ class FootballMatch extends Model
     {
         $status = $data['status'] ?? 'upcoming';
         $scored = in_array($status, ['live', 'finished'], true);
-        $v = Validator::make($data, [
+        // B112: a match entered without a status is upcoming (as the column default), not refused.
+        $v = Validator::make([...$data, 'status' => $status], [
             'competition' => ['nullable', 'string', 'max:120'],
             'home_team' => ['required', 'string', 'max:120'],
             'away_team' => ['required', 'string', 'max:120', 'different:home_team'],
