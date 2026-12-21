@@ -2,6 +2,10 @@
 
 Only what was added to the website or app, in words for the client. Newest day on top. No tests, notes, tools or agent tracking here (those are in work_done.md, test.md, resume_notes.md).
 
+## 2026-12-21 (Monday)
+
+_Nothing finished yet today._
+
 ## 2026-12-18 (Friday)
 
 1. "Community" page: posts, likes and reports; under-18s can't post; scam posts warned or hidden.
