@@ -9,7 +9,8 @@ export function NavMain({ items = [] }: { items: NavItem[] }) {
             <SidebarMenu>
                 {items.map((item) => (
                     <SidebarMenuItem key={item.title}>
-                        <SidebarMenuButton asChild isActive={item.url === page.url}>
+                        {/* Tooltip: the collapsed side menu shows only the icon (B110); it opens beside the menu, to the left in Arabic. */}
+                        <SidebarMenuButton asChild isActive={item.url === page.url} tooltip={{ children: item.title }}>
                             <Link href={item.url} prefetch>
                                 {item.icon && <item.icon />}
                                 <span>{item.title}</span>
