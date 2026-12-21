@@ -104,7 +104,7 @@
     {
         "id": "womens_football",
         "path": "/womens-football",
-        "built": false
+        "built": true
     },
     {
         "id": "value",

@@ -50,6 +50,7 @@ Click **Sign in** (top right), then enter the email and `password`.
 |---|---|---|
 | test@example.com | Player | Yaya Kouamé: notifications, saved offer, 2 applications, demo conversations in Messages (agent, club, photographer) |
 | coach@example.com | Coach | Coach account |
+| salma.benjelloun@example.com | Coach | Salma Benjelloun: coaches in women's football (My passport), listed on Network › Coaches and Football › Women's football |
 | club@example.com | Club | Verified club FC Rivière-Nord, with applicants: My space › My posted offers (post, close/reopen, applicants); Network › For clubs (talent search, shortlist, scouting notes, academy, one trial invitation sent) |
 | newclub@example.com | Club | Club still waiting for verification |
 | academy@example.com | Academy | Académie Horizon |

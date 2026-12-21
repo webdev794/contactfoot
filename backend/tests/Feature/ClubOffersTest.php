@@ -293,7 +293,7 @@ it('hides applicants while the club is not verified', function () {
     $club->forceFill(['verification_status' => 'pending'])->save();
 
     $props = coProps($this, $staff, ['offer' => $offer->id]);
-    expect($props['applicants'])->toBe(['allowed' => false, 'rows' => []]);
+    expect($props['applicants'])->toBe(['allowed' => false, 'rows' => [], 'messaging_blocked' => false]);
     $this->actingAs($staff)->patch(route('club_offers.decide', $application), ['status' => 'declined'])
         ->assertSessionHasErrors(['application' => 'club_offers.errors.club_not_verified']);
 });

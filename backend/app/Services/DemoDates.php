@@ -118,7 +118,12 @@ class DemoDates
         'U17–U21 trial day' => ['Académie Horizon', 'PT', 'SN', 'Dakar', 10, '09:00', null, 15, 20, 40],
         'Pro player trial day' => ['FC Rivière-Nord', 'BE', 'CI', 'Abidjan', 17, '08:30', null, 18, 24, 30],
         'Goalkeeper camp' => ['Lakeshore United', 'US', 'NG', 'Lagos', 42, '10:00', 'goalkeeper', 17, 23, 12],
+        // Football › Women's football: a women's football trial day (is_womens), added by DemoSeeder::womensFootball().
+        "Women's football trial day" => ['FC Lysa Féminines', 'FR', 'GH', 'Accra', 31, '09:30', null, 17, 25, 30],
     ];
+
+    /** The example trial day of Football › Women's football (key of TRIAL_DAYS). */
+    public const WOMENS_TRIAL_DAY = "Women's football trial day";
 
     /** Example news and matches are moved again only when this many hours behind (a second run changes nothing). */
     public const EXAMPLE_SLACK_HOURS = 12;

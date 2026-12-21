@@ -25,6 +25,7 @@ use App\Http\Controllers\TrainingController;
 use App\Http\Controllers\TrialDaysController;
 use App\Http\Controllers\VideoStudioController;
 use App\Http\Controllers\VirtualTrialsController;
+use App\Http\Controllers\WomensFootballController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', HomeController::class)->name('home');
@@ -192,6 +193,10 @@ Route::middleware('auth')->prefix('trial-days')->name('trial_days.')->group(func
     Route::delete('{trialDay}/register', [TrialDaysController::class, 'withdraw'])->middleware('throttle:trial-day-registrations')->name('withdraw');
     Route::post('{trialDay}/report', [TrialDaysController::class, 'report'])->middleware('throttle:reports')->name('report');
 });
+
+// Football › Women's football: public, read only. Offers, players (names for verified clubs only), coaches, trial days and
+// news marked women's football, from the tables of the other pages (WomensFootballController).
+Route::get('womens-football', [WomensFootballController::class, 'show'])->name('womens_football');
 
 // Network › For clubs: talent search, shortlist, scouting notes, academy tracker and trial invitations, for members of a
 // verified club/academy only (Club::recruitingFor; everyone else sees an explanation and gets 403). Invitations go

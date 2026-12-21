@@ -32,6 +32,8 @@ class CoachProfile extends Model
     protected $fillable = [
         'user_id', 'name', 'declared_licence', 'speciality', 'languages', 'availability', 'date_of_birth',
         'origin_country', 'residence_country', 'bio', 'current_club', 'plan', 'availability_status', 'listed',
+        // Football › Women's football: the coach coaches in women's football (declared, shown on /coaches and /womens-football).
+        'womens_football',
     ];
 
     protected $appends = ['age', 'licence_checked'];
@@ -52,6 +54,7 @@ class CoachProfile extends Model
             'date_of_birth' => 'date',
             'licence_checked_at' => 'datetime',
             'listed' => 'boolean',
+            'womens_football' => 'boolean',
         ];
     }
 

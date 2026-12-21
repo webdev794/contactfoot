@@ -425,6 +425,7 @@ function PassportTags({ player, coach, badge }: { player: PlayerPassport | null;
             </span>,
         );
     if (coach?.availability_status) items.push(<span className={tag}>{t(`coach_availability.${coach.availability_status}`)}</span>);
+    if (coach?.womens_football) items.push(<span className={tag}>{t('opportunities.tag.womens')}</span>);
     if (coach?.availability)
         items.push(<span className={tag}>{t('passport.label_value', { label: t('passport.edit.availability'), value: coach.availability })}</span>);
     // Network › Coaches: where the profile is shown, or how to show it.

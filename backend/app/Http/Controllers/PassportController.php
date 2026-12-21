@@ -114,6 +114,8 @@ class PassportController extends Controller
                 // Network › Coaches: available / currently employed, and whether to appear in the directory.
                 'availability_status' => ['nullable', 'string', Codes::rule('coach_availability')],
                 'listed' => ['sometimes', 'boolean'],
+                // Football › Women's football: "I coach in women's football" (declared).
+                'womens_football' => ['sometimes', 'boolean'],
                 'origin_country' => ['nullable', 'string', Codes::rule('countries')],
                 'residence_country' => ['nullable', 'string', Codes::rule('countries')],
                 'current_club' => ['nullable', 'string', 'max:120'],
@@ -249,6 +251,7 @@ class PassportController extends Controller
             'availability' => $c->availability,
             'availability_status' => $c->availability_status,
             'listed' => (bool) $c->listed,
+            'womens_football' => (bool) $c->womens_football,
             'date_of_birth' => $c->date_of_birth?->toDateString(),
             'age' => $c->age,
             'origin_country' => $c->origin_country,

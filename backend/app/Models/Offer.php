@@ -3,8 +3,11 @@
 namespace App\Models;
 
 use App\Exceptions\OfferNotPublishable;
+use App\Models\Concerns\HeldForMoneyReport;
 use App\Models\Concerns\ValidatesCodes;
 use App\Services\Codes;
+use Database\Factories\OfferFactory;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -28,8 +31,8 @@ use Illuminate\Validation\ValidationException;
  */
 class Offer extends Model
 {
-    /** @use HasFactory<\Database\Factories\OfferFactory> */
-    use HasFactory, ValidatesCodes;
+    /** @use HasFactory<OfferFactory> */
+    use HasFactory, HeldForMoneyReport, ValidatesCodes;
 
     public const NEW_DAYS = 7;
 
@@ -244,7 +247,7 @@ class Offer extends Model
     private static function requireMember(User $user, Offer $offer): void
     {
         if ($user->isSuspended() || ! $user->isMemberOf($offer->club_id)) {
-            throw new \Illuminate\Auth\Access\AuthorizationException('Only the club\'s members manage its offers.');
+            throw new AuthorizationException('Only the club\'s members manage its offers.');
         }
     }
 
@@ -273,7 +276,7 @@ class Offer extends Model
     private static function requireAdmin(User $user): void
     {
         if (! $user->isAdmin()) {
-            throw new \Illuminate\Auth\Access\AuthorizationException('Only admins moderate offers.');
+            throw new AuthorizationException('Only admins moderate offers.');
         }
     }
 

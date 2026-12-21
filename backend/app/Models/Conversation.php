@@ -152,6 +152,23 @@ class Conversation extends Model
         return $from->hasLinkedGuardian() ? null : 'own_guardian_required';
     }
 
+    /**
+     * B117 (Claude safety default, 2026-12-21): the offer (of an application) or trial day (of a registration) a
+     * conversation is about is hidden after an "asks for money" report. While it is, the club neither starts nor
+     * continues conversations through it (code "under_review"); the application or registration stays, the person
+     * still writes, and an admin putting it back lifts it. Virtual trials can't be reported, so they never are.
+     */
+    public static function contextHeldForMoney(?Model $context): bool
+    {
+        $item = match (true) {
+            $context instanceof Application => $context->offer,
+            $context instanceof TrialDayRegistration => $context->trialDay,
+            default => null,
+        };
+
+        return $item !== null && $item->isHeldForMoneyReport();
+    }
+
     // ---- Opening -----------------------------------------------------------
 
     /**
@@ -250,7 +267,7 @@ class Conversation extends Model
 
     /**
      * Why $by may not write here now, null when allowed. Codes (messages.errors.*): unavailable, read_only,
-     * suspended, blocked, closed (the other side left), and for conversations with a protected person:
+     * suspended, blocked, closed (the other side left), under_review (club side, B117: contextHeldForMoney()), and for conversations with a protected person:
      * protected (not a verified club: an adult in a direct conversation, or the club lost its verification),
      * clubs_only (the protected person, same cases), no_birth_date / guardian_required (club side) and
      * date_of_birth_required / own_guardian_required (the person), e.g. after the guardian's consent is withdrawn.
@@ -273,6 +290,10 @@ class Conversation extends Model
         $writers = $this->participants->filter(fn (ConversationParticipant $p) => $p->canWrite());
         if ($me->role === ConversationParticipant::CLUB && (! $this->club || ! $by->isMemberOf($this->club))) {
             return 'unavailable';
+        }
+        // B117: the club doesn't write through an offer / trial day hidden after an "asks for money" report.
+        if ($me->role === ConversationParticipant::CLUB && self::contextHeldForMoney($this->context)) {
+            return 'under_review';
         }
         $protected = $writers->first(fn (ConversationParticipant $p) => $p->role === ConversationParticipant::PERSON
             && $p->user && self::isProtected($p->user))?->user;

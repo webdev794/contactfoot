@@ -103,6 +103,7 @@ class CoachesController extends Controller
             'availability_status' => $c->availability_status,
             'availability' => $c->availability,
             'current_club' => $c->current_club,
+            'womens_football' => (bool) $c->womens_football,
         ];
     }
 }

@@ -178,7 +178,7 @@ export type CommunityPostStatus = 'published' | 'hidden' | 'removed' | 'deleted'
 export const COMMUNITY_POST_STATUSES = communityPostStatuses as readonly CommunityPostStatus[];
 
 /** Football › News and scores: section of an article (tabs of the page). */
-export type NewsCategory = 'africa' | 'transfers' | 'europe' | 'development';
+export type NewsCategory = 'africa' | 'transfers' | 'europe' | 'development' | 'womens';
 export const NEWS_CATEGORIES = newsCategories as readonly NewsCategory[];
 
 /** Football › News and scores: an article is a draft, published, or hidden by an admin. */

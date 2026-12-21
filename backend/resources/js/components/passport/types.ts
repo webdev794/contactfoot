@@ -33,6 +33,8 @@ export interface CoachPassport {
     availability_status: string | null;
     /** Shown on Network › Coaches (never for under-18s). */
     listed: boolean;
+    /** Football › Women's football: coaches in women's football (declared). */
+    womens_football: boolean;
     date_of_birth: string | null;
     age: number | null;
     origin_country: string | null;

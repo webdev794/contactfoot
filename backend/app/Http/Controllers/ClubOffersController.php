@@ -17,6 +17,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -218,7 +219,7 @@ class ClubOffersController extends Controller
 
         // Once someone applied, the offer stays for the same role (their applications were for it).
         if ($offer && $offer->role !== $data['role'] && $offer->applications()->exists()) {
-            throw \Illuminate\Validation\ValidationException::withMessages(['role' => 'club_offers.errors.role_locked']);
+            throw ValidationException::withMessages(['role' => 'club_offers.errors.role_locked']);
         }
 
         $trim = fn ($v) => is_string($v) && trim($v) !== '' ? trim($v) : null;
@@ -324,7 +325,7 @@ class ClubOffersController extends Controller
     private function applicants(Offer $offer, User $user): array
     {
         if (! Gate::forUser($user)->allows('viewApplications', $offer) || ! $offer->club?->isVerified()) {
-            return ['allowed' => false, 'rows' => []];
+            return ['allowed' => false, 'rows' => [], 'messaging_blocked' => false];
         }
         $rows = $offer->applications()->with(['user.playerProfile', 'user.coachProfile', 'media'])
             ->orderByRaw("case status when 'sent' then 0 else 1 end")->orderByDesc('created_at')->orderByDesc('id')
@@ -355,7 +356,8 @@ class ClubOffersController extends Controller
                 ];
             })->values()->all();
 
-        return ['allowed' => true, 'rows' => $rows];
+        // B117: hidden after an "asks for money" report: no messages to the applicants through this offer.
+        return ['allowed' => true, 'rows' => $rows, 'messaging_blocked' => $offer->isHeldForMoneyReport()];
     }
 
     // ---- Helpers -------------------------------------------------------------

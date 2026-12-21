@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Exceptions\TrialDayRefused;
+use App\Models\Concerns\HeldForMoneyReport;
 use App\Models\Concerns\ValidatesCodes;
 use App\Notifications\TrialDayNotice;
 use App\Services\Codes;
@@ -29,7 +30,7 @@ use Illuminate\Validation\ValidationException;
  */
 class TrialDay extends Model
 {
-    use ValidatesCodes;
+    use HeldForMoneyReport, ValidatesCodes;
 
     public const MAX_TITLE = 120;
 
@@ -49,6 +50,8 @@ class TrialDay extends Model
     protected $fillable = [
         'club_id', 'title', 'city', 'country', 'venue', 'event_date', 'start_time', 'position', 'age_min', 'age_max',
         'capacity', 'description', 'free_trial_declared',
+        // Football › Women's football: a women's football trial day (shown with a tag and on /womens-football).
+        'is_womens',
     ];
 
     protected array $codeFields = [
@@ -57,7 +60,7 @@ class TrialDay extends Model
         'status' => 'trial_day_statuses',
     ];
 
-    protected $attributes = ['status' => 'published', 'free_trial_declared' => false, 'is_example' => false];
+    protected $attributes = ['status' => 'published', 'free_trial_declared' => false, 'is_example' => false, 'is_womens' => false];
 
     protected function casts(): array
     {
@@ -66,6 +69,7 @@ class TrialDay extends Model
             'published_at' => 'datetime',
             'free_trial_declared' => 'boolean',
             'is_example' => 'boolean',
+            'is_womens' => 'boolean',
             'age_min' => 'integer',
             'age_max' => 'integer',
             'capacity' => 'integer',

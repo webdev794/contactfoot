@@ -74,7 +74,7 @@ it('is a built public page showing published articles newest first, as plain tex
         ->and($props['articles'][0])->toMatchArray([
             'id' => $new->id, 'category' => 'transfers', 'summary' => 'Short', 'example' => false,
         ])
-        ->and($props['options']['categories'])->toBe(['africa', 'transfers', 'europe', 'development'])
+        ->and($props['options']['categories'])->toBe(['africa', 'transfers', 'europe', 'development', 'womens'])
         ->and($props['stats'])->toHaveKeys(['open_offers', 'countries_covered', 'new_today'])
         ->and($props['scores']['provider'])->toBe('database');
 

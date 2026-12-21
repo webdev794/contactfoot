@@ -1,0 +1,440 @@
+{
+    "// note": "Football › Women's football (football_womansfootball.png) and B117 (no messages through an offer or trial day hidden for an \"asks for money\" report). Manual texts: review by native speakers.",
+    "news_categories.womens": "Women's football",
+    "womens.kpi.offers": {
+        "plural": {
+            "fr": {
+                "one": "offre pour joueuses",
+                "other": "offres pour joueuses"
+            },
+            "en": {
+                "one": "offer for women",
+                "other": "offers for women"
+            },
+            "es": {
+                "one": "oferta para jugadoras",
+                "other": "ofertas para jugadoras"
+            },
+            "pt": {
+                "one": "oferta para jogadoras",
+                "other": "ofertas para jogadoras"
+            },
+            "de": {
+                "one": "Angebot für Frauen",
+                "other": "Angebote für Frauen"
+            },
+            "ru": {
+                "one": "предложение для женщин",
+                "few": "предложения для женщин",
+                "many": "предложений для женщин",
+                "other": "предложения для женщин"
+            },
+            "zh": {
+                "other": "女子足球机会"
+            },
+            "ar": {
+                "zero": "عروض للاعبات",
+                "one": "عرض للاعبات",
+                "two": "عرضان للاعبات",
+                "few": "عروض للاعبات",
+                "many": "عرضًا للاعبات",
+                "other": "عرض للاعبات"
+            }
+        }
+    },
+    "womens.kpi.players": {
+        "plural": {
+            "fr": {
+                "one": "joueuse en vitrine",
+                "other": "joueuses en vitrine"
+            },
+            "en": {
+                "one": "player featured",
+                "other": "players featured"
+            },
+            "es": {
+                "one": "jugadora destacada",
+                "other": "jugadoras destacadas"
+            },
+            "pt": {
+                "one": "jogadora em destaque",
+                "other": "jogadoras em destaque"
+            },
+            "de": {
+                "one": "Spielerin im Profil",
+                "other": "Spielerinnen im Profil"
+            },
+            "ru": {
+                "one": "игрок в каталоге",
+                "few": "игрока в каталоге",
+                "many": "игроков в каталоге",
+                "other": "игрока в каталоге"
+            },
+            "zh": {
+                "other": "名女子球员"
+            },
+            "ar": {
+                "zero": "لاعبات معروضات",
+                "one": "لاعبة معروضة",
+                "two": "لاعبتان معروضتان",
+                "few": "لاعبات معروضات",
+                "many": "لاعبة معروضة",
+                "other": "لاعبة معروضة"
+            }
+        }
+    },
+    "womens.kpi.coaches": {
+        "plural": {
+            "fr": {
+                "one": "coach spécialisé·e",
+                "other": "coachs spécialisé·es"
+            },
+            "en": {
+                "one": "specialist coach",
+                "other": "specialist coaches"
+            },
+            "es": {
+                "one": "entrenador/a especializado/a",
+                "other": "entrenadores especializados"
+            },
+            "pt": {
+                "one": "treinador/a especializado/a",
+                "other": "treinadores especializados"
+            },
+            "de": {
+                "one": "spezialisierte Trainerin oder Trainer",
+                "other": "spezialisierte Trainerinnen und Trainer"
+            },
+            "ru": {
+                "one": "тренер-специалист",
+                "few": "тренера-специалиста",
+                "many": "тренеров-специалистов",
+                "other": "тренера-специалиста"
+            },
+            "zh": {
+                "other": "名专项教练"
+            },
+            "ar": {
+                "zero": "مدربون متخصصون",
+                "one": "مدرب متخصص",
+                "two": "مدربان متخصصان",
+                "few": "مدربين متخصصين",
+                "many": "مدربًا متخصصًا",
+                "other": "مدرب متخصص"
+            }
+        }
+    },
+    "womens.shown": {
+        "manual": {
+            "fr": "{shown} affichés sur {total}.",
+            "en": "Showing {shown} of {total}.",
+            "es": "Se muestran {shown} de {total}.",
+            "pt": "A mostrar {shown} de {total}.",
+            "de": "{shown} von {total} angezeigt.",
+            "ru": "Показано {shown} из {total}.",
+            "zh": "显示 {total} 项中的 {shown} 项。",
+            "ar": "يُعرض {shown} من أصل {total}."
+        }
+    },
+    "womens.offers.title": {
+        "manual": {
+            "fr": "Offres pour joueuses",
+            "en": "Offers for women",
+            "es": "Ofertas para jugadoras",
+            "pt": "Ofertas para jogadoras",
+            "de": "Angebote für Frauen",
+            "ru": "Предложения для женщин",
+            "zh": "女子足球机会",
+            "ar": "عروض للاعبات"
+        }
+    },
+    "womens.offers.all": {
+        "manual": {
+            "fr": "Voir toutes les offres",
+            "en": "See all offers",
+            "es": "Ver todas las ofertas",
+            "pt": "Ver todas as ofertas",
+            "de": "Alle Angebote ansehen",
+            "ru": "Все предложения",
+            "zh": "查看全部机会",
+            "ar": "عرض كل العروض"
+        }
+    },
+    "womens.offers.empty": {
+        "manual": {
+            "fr": "Aucune offre ouverte pour les joueuses en ce moment.",
+            "en": "No open offers for women right now.",
+            "es": "No hay ofertas abiertas para jugadoras en este momento.",
+            "pt": "Não há ofertas abertas para jogadoras neste momento.",
+            "de": "Zurzeit keine offenen Angebote für Frauen.",
+            "ru": "Сейчас нет открытых предложений для женщин.",
+            "zh": "目前没有开放的女子足球机会。",
+            "ar": "لا توجد عروض مفتوحة للاعبات حاليًا."
+        }
+    },
+    "womens.players.title": {
+        "manual": {
+            "fr": "Joueuses",
+            "en": "Players",
+            "es": "Jugadoras",
+            "pt": "Jogadoras",
+            "de": "Spielerinnen",
+            "ru": "Игроки",
+            "zh": "女子球员",
+            "ar": "اللاعبات"
+        }
+    },
+    "womens.players.clubs_only": {
+        "manual": {
+            "fr": "Les noms des joueuses ne sont montrés qu'aux clubs et académies vérifiés, dans leur recherche de talents. Ils les contactent par la messagerie Contactfoot ; les moins de 18 ans, uniquement via leur parent ou tuteur.",
+            "en": "Players' names are shown only to verified clubs and academies, in their talent search. They contact them through Contactfoot Messages; under-18s only through their parent or guardian.",
+            "es": "Los nombres de las jugadoras solo se muestran a los clubes y academias verificados, en su búsqueda de talentos. Las contactan por la mensajería de Contactfoot; a las menores de 18 años, solo a través de su padre, madre o tutor.",
+            "pt": "Os nomes das jogadoras só são mostrados aos clubes e academias verificados, na sua pesquisa de talentos. Contactam-nas pelas mensagens da Contactfoot; as menores de 18 anos, só através do pai, mãe ou tutor.",
+            "de": "Die Namen der Spielerinnen sehen nur verifizierte Vereine und Akademien in ihrer Talentsuche. Sie kontaktieren sie über die Contactfoot-Nachrichten; Spielerinnen unter 18 nur über ein Elternteil oder einen Vormund.",
+            "ru": "Имена игроков видят только проверенные клубы и академии в своём поиске талантов. Они связываются с ними через сообщения Contactfoot; с игроками младше 18 лет — только через родителя или опекуна.",
+            "zh": "球员姓名只向已认证的俱乐部和青训营显示（在其人才搜索中）。他们通过 Contactfoot 消息联系球员；未满18岁的球员只能通过其家长或监护人联系。",
+            "ar": "لا تظهر أسماء اللاعبات إلا للأندية والأكاديميات الموثّقة في بحثها عن المواهب. وتتواصل معهن عبر رسائل Contactfoot؛ ومع من هن دون 18 عامًا عبر وليّ الأمر فقط."
+        }
+    },
+    "womens.players.empty": {
+        "manual": {
+            "fr": "Aucune joueuse de football féminin dans la recherche de talents pour le moment.",
+            "en": "No women's football player in the talent search yet.",
+            "es": "Todavía no hay jugadoras de fútbol femenino en la búsqueda de talentos.",
+            "pt": "Ainda não há jogadoras de futebol feminino na pesquisa de talentos.",
+            "de": "Noch keine Spielerin im Frauenfußball in der Talentsuche.",
+            "ru": "В поиске талантов пока нет игроков женского футбола.",
+            "zh": "人才搜索中暂时没有女子足球球员。",
+            "ar": "لا توجد بعد لاعبات كرة قدم نسائية في البحث عن المواهب."
+        }
+    },
+    "womens.players.search": {
+        "manual": {
+            "fr": "Ouvrir la recherche de talents",
+            "en": "Open the talent search",
+            "es": "Abrir la búsqueda de talentos",
+            "pt": "Abrir a pesquisa de talentos",
+            "de": "Talentsuche öffnen",
+            "ru": "Открыть поиск талантов",
+            "zh": "打开人才搜索",
+            "ar": "فتح البحث عن المواهب"
+        }
+    },
+    "womens.players.create": "Create my player profile",
+    "womens.players.passport": {
+        "manual": {
+            "fr": "Ouvrir Mon passeport",
+            "en": "Open My passport",
+            "es": "Abrir Mi pasaporte",
+            "pt": "Abrir O meu passaporte",
+            "de": "Mein Pass öffnen",
+            "ru": "Открыть «Мой паспорт»",
+            "zh": "打开“我的护照”",
+            "ar": "فتح «جوازي الرياضي»"
+        }
+    },
+    "womens.players.me_counted": {
+        "manual": {
+            "fr": "Votre passeport est compté ici : les clubs vérifiés vous trouvent dans leur recherche de talents.",
+            "en": "Your passport is counted here: verified clubs find you in their talent search.",
+            "es": "Tu pasaporte se cuenta aquí: los clubes verificados te encuentran en su búsqueda de talentos.",
+            "pt": "O seu passaporte é contado aqui: os clubes verificados encontram-no na pesquisa de talentos.",
+            "de": "Ihr Pass wird hier mitgezählt: Verifizierte Vereine finden Sie in ihrer Talentsuche.",
+            "ru": "Ваш паспорт учтён здесь: проверенные клубы находят вас в поиске талантов.",
+            "zh": "您的护照已计入此处：已认证的俱乐部可以在人才搜索中找到您。",
+            "ar": "جوازك محسوب هنا: تجدك الأندية الموثّقة في بحثها عن المواهب."
+        }
+    },
+    "womens.players.me_hidden": {
+        "manual": {
+            "fr": "Votre passeport indique le football féminin, mais les clubs vérifiés ne le trouvent pas encore : dans Mon passeport, vérifiez que les clubs vérifiés peuvent vous trouver, que votre date de naissance est indiquée et, avant 18 ans, qu'un parent ou tuteur est lié.",
+            "en": "Your passport says women's football, but verified clubs can't find it yet: in My passport, check that verified clubs can find you, that your date of birth is filled in and, under 18, that a parent or guardian is linked.",
+            "es": "Tu pasaporte indica fútbol femenino, pero los clubes verificados aún no lo encuentran: en Mi pasaporte, comprueba que los clubes verificados pueden encontrarte, que tu fecha de nacimiento está indicada y, si tienes menos de 18 años, que hay un padre, madre o tutor vinculado.",
+            "pt": "O seu passaporte indica futebol feminino, mas os clubes verificados ainda não o encontram: em O meu passaporte, verifique que os clubes verificados o podem encontrar, que a sua data de nascimento está indicada e, com menos de 18 anos, que há um pai, mãe ou tutor associado.",
+            "de": "Ihr Pass gibt Frauenfußball an, aber verifizierte Vereine finden ihn noch nicht: Prüfen Sie in Mein Pass, dass verifizierte Vereine Sie finden dürfen, dass Ihr Geburtsdatum eingetragen ist und, unter 18, dass ein Elternteil oder Vormund verknüpft ist.",
+            "ru": "В вашем паспорте указан женский футбол, но проверенные клубы пока его не находят: в «Моём паспорте» проверьте, что проверенные клубы могут вас найти, что указана дата рождения и, если вам нет 18, что привязан родитель или опекун.",
+            "zh": "您的护照注明了女足，但已认证的俱乐部还找不到它：请在“我的护照”中确认已允许已认证俱乐部找到您、已填写出生日期，未满18岁还需已关联家长或监护人。",
+            "ar": "يشير جوازك إلى كرة القدم النسائية، لكن الأندية الموثّقة لا تجده بعد: في «جوازي الرياضي» تحقّقي من السماح للأندية الموثّقة بإيجادك ومن إدخال تاريخ الميلاد، وإن كنتِ دون 18 عامًا من ربط وليّ أمر."
+        }
+    },
+    "womens.players.me_choose": {
+        "manual": {
+            "fr": "Pour être comptée ici, choisissez « Football féminin » sous « Football masculin ou féminin » dans Mon passeport.",
+            "en": "To be counted here, choose \"Women's football\" under \"Men's or women's football\" in My passport.",
+            "es": "Para contar aquí, elige «Fútbol femenino» en «Fútbol masculino o femenino» de Mi pasaporte.",
+            "pt": "Para ser contada aqui, escolha «Futebol feminino» em «Futebol masculino ou feminino» em O meu passaporte.",
+            "de": "Um hier mitgezählt zu werden, wählen Sie in Mein Pass unter „Männer- oder Frauenfußball“ den „Frauenfußball“.",
+            "ru": "Чтобы учитываться здесь, выберите «Женский футбол» в поле «Мужской или женский футбол» в «Моём паспорте».",
+            "zh": "如需计入此处，请在“我的护照”的“男足或女足”中选择“女足”。",
+            "ar": "لكي تُحتسبي هنا، اختاري «كرة القدم النسائية» في خانة «كرة رجالية أو نسائية» في «جوازي الرياضي»."
+        }
+    },
+    "womens.coaches.title": {
+        "manual": {
+            "fr": "Coachs spécialisés",
+            "en": "Specialist coaches",
+            "es": "Entrenadores especializados",
+            "pt": "Treinadores especializados",
+            "de": "Spezialisierte Trainerinnen und Trainer",
+            "ru": "Тренеры-специалисты",
+            "zh": "专项教练",
+            "ar": "مدربون متخصصون"
+        }
+    },
+    "womens.coaches.all": {
+        "manual": {
+            "fr": "Voir tous les coachs",
+            "en": "See all coaches",
+            "es": "Ver todos los entrenadores",
+            "pt": "Ver todos os treinadores",
+            "de": "Alle Trainer ansehen",
+            "ru": "Все тренеры",
+            "zh": "查看全部教练",
+            "ar": "عرض كل المدربين"
+        }
+    },
+    "womens.coaches.empty": {
+        "manual": {
+            "fr": "Aucun coach de l'annuaire n'a encore indiqué entraîner en football féminin.",
+            "en": "No coach in the directory has said they coach in women's football yet.",
+            "es": "Ningún entrenador del directorio ha indicado todavía que entrena en fútbol femenino.",
+            "pt": "Nenhum treinador do diretório indicou ainda que treina no futebol feminino.",
+            "de": "Noch keine Trainerin und kein Trainer im Verzeichnis hat Frauenfußball angegeben.",
+            "ru": "Пока ни один тренер из каталога не указал, что работает в женском футболе.",
+            "zh": "目录中暂时没有教练注明执教女子足球。",
+            "ar": "لم يذكر أي مدرب في الدليل بعد أنه يدرّب في كرة القدم النسائية."
+        }
+    },
+    "womens.trial_days.title": {
+        "manual": {
+            "fr": "Journées de détection féminines",
+            "en": "Women's trial days",
+            "es": "Jornadas de prueba femeninas",
+            "pt": "Dias de testes femininos",
+            "de": "Sichtungstage im Frauenfußball",
+            "ru": "Дни просмотров в женском футболе",
+            "zh": "女子足球选拔日",
+            "ar": "أيام اختبارات كرة القدم النسائية"
+        }
+    },
+    "womens.trial_days.all": {
+        "manual": {
+            "fr": "Voir toutes les journées de détection",
+            "en": "See all trial days",
+            "es": "Ver todas las jornadas de prueba",
+            "pt": "Ver todos os dias de testes",
+            "de": "Alle Sichtungstage ansehen",
+            "ru": "Все дни просмотров",
+            "zh": "查看全部选拔日",
+            "ar": "عرض كل أيام الاختبارات"
+        }
+    },
+    "womens.trial_days.empty": {
+        "manual": {
+            "fr": "Aucune journée de détection féminine annoncée pour le moment.",
+            "en": "No women's trial day announced right now.",
+            "es": "No hay jornadas de prueba femeninas anunciadas en este momento.",
+            "pt": "Não há dias de testes femininos anunciados neste momento.",
+            "de": "Zurzeit ist kein Sichtungstag im Frauenfußball angekündigt.",
+            "ru": "Сейчас не объявлено ни одного дня просмотров в женском футболе.",
+            "zh": "目前没有已公布的女子足球选拔日。",
+            "ar": "لا توجد أيام اختبارات نسائية معلنة حاليًا."
+        }
+    },
+    "womens.news.title": {
+        "manual": {
+            "fr": "Actualités du football féminin",
+            "en": "Women's football news",
+            "es": "Noticias del fútbol femenino",
+            "pt": "Notícias do futebol feminino",
+            "de": "Nachrichten aus dem Frauenfußball",
+            "ru": "Новости женского футбола",
+            "zh": "女子足球新闻",
+            "ar": "أخبار كرة القدم النسائية"
+        }
+    },
+    "womens.news.empty": {
+        "manual": {
+            "fr": "Pas encore d'actualités du football féminin : l'équipe Contactfoot les publiera ici.",
+            "en": "No women's football news yet: the Contactfoot team will publish it here.",
+            "es": "Todavía no hay noticias del fútbol femenino: el equipo de Contactfoot las publicará aquí.",
+            "pt": "Ainda não há notícias do futebol feminino: a equipa Contactfoot vai publicá-las aqui.",
+            "de": "Noch keine Nachrichten aus dem Frauenfußball: Das Contactfoot-Team veröffentlicht sie hier.",
+            "ru": "Новостей женского футбола пока нет: команда Contactfoot опубликует их здесь.",
+            "zh": "暂时还没有女子足球新闻：Contactfoot 团队会在这里发布。",
+            "ar": "لا توجد أخبار عن كرة القدم النسائية بعد: سينشرها فريق Contactfoot هنا."
+        }
+    },
+    "womens.more.title": {
+        "manual": {
+            "fr": "Sponsors et bourses",
+            "en": "Sponsors and scholarships",
+            "es": "Patrocinadores y becas",
+            "pt": "Patrocinadores e bolsas",
+            "de": "Sponsoren und Stipendien",
+            "ru": "Спонсоры и стипендии",
+            "zh": "赞助商和奖学金",
+            "ar": "الرعاة والمنح الدراسية"
+        }
+    },
+    "womens.more.text": {
+        "manual": {
+            "fr": "Les programmes de sponsors et les bourses ne peuvent pas encore être marqués « football féminin » : cela viendra plus tard. En attendant, voyez-les tous :",
+            "en": "Sponsor programmes and scholarships can't be marked as women's football yet: this will come later. Meanwhile, see all of them:",
+            "es": "Los programas de patrocinio y las becas todavía no pueden marcarse como fútbol femenino: llegará más adelante. Mientras tanto, consúltalos todos:",
+            "pt": "Os programas de patrocínio e as bolsas ainda não podem ser marcados como futebol feminino: isso virá mais tarde. Entretanto, veja-os todos:",
+            "de": "Sponsorenprogramme und Stipendien können noch nicht als Frauenfußball markiert werden: Das kommt später. Bis dahin finden Sie alle hier:",
+            "ru": "Спонсорские программы и стипендии пока нельзя отметить как женский футбол: это появится позже. А пока посмотрите их все:",
+            "zh": "赞助计划和奖学金暂时还不能标注为女子足球：此功能稍后推出。目前可查看全部：",
+            "ar": "لا يمكن بعدُ وسم برامج الرعاة والمنح الدراسية بأنها لكرة القدم النسائية: سيأتي ذلك لاحقًا. في الأثناء، اطّلع عليها كلها:"
+        }
+    },
+    "womens.note": {
+        "manual": {
+            "fr": "Les clubs marquent eux-mêmes leurs offres et journées de détection « football féminin » ; joueuses et coachs l'indiquent dans Mon passeport. Les chiffres sont comptés sur le site : aucune note ni aucun classement.",
+            "en": "Clubs mark their own offers and trial days as women's football; players and coaches say so in My passport. The numbers are counted on the site: no ratings or rankings.",
+            "es": "Los clubes marcan ellos mismos sus ofertas y jornadas de prueba como fútbol femenino; jugadoras y entrenadores lo indican en Mi pasaporte. Las cifras se cuentan en el sitio: sin notas ni clasificaciones.",
+            "pt": "Os clubes marcam eles próprios as suas ofertas e dias de testes como futebol feminino; jogadoras e treinadores indicam-no em O meu passaporte. Os números são contados no site: sem notas nem classificações.",
+            "de": "Vereine markieren ihre Angebote und Sichtungstage selbst als Frauenfußball; Spielerinnen und Trainer geben es in Mein Pass an. Die Zahlen werden auf der Website gezählt: keine Bewertungen oder Ranglisten.",
+            "ru": "Клубы сами отмечают свои предложения и дни просмотров как женский футбол; игроки и тренеры указывают это в «Моём паспорте». Цифры подсчитаны на сайте: без оценок и рейтингов.",
+            "zh": "俱乐部自行将其机会和选拔日标注为女子足球；球员和教练在“我的护照”中注明。数字由网站统计：没有评分或排名。",
+            "ar": "تَسِم الأندية بنفسها عروضها وأيام اختباراتها بأنها لكرة القدم النسائية؛ وتذكر اللاعبات والمدربون ذلك في «جوازي الرياضي». الأرقام محسوبة من الموقع: لا تقييمات ولا تصنيفات."
+        }
+    },
+    "passport.edit.womens_football": {
+        "manual": {
+            "fr": "J'entraîne en football féminin",
+            "en": "I coach in women's football",
+            "es": "Entreno en fútbol femenino",
+            "pt": "Treino no futebol feminino",
+            "de": "Ich trainiere im Frauenfußball",
+            "ru": "Я тренирую в женском футболе",
+            "zh": "我执教女子足球",
+            "ar": "أدرّب في كرة القدم النسائية"
+        }
+    },
+    "trial_days.form.womens": {
+        "manual": {
+            "fr": "Journée de détection de football féminin",
+            "en": "Women's football trial day",
+            "es": "Jornada de prueba de fútbol femenino",
+            "pt": "Dia de testes de futebol feminino",
+            "de": "Sichtungstag im Frauenfußball",
+            "ru": "День просмотров в женском футболе",
+            "zh": "女子足球选拔日",
+            "ar": "يوم اختبارات لكرة القدم النسائية"
+        }
+    },
+    "messages.errors.under_review": {
+        "manual": {
+            "fr": "Masquée pendant que Contactfoot vérifie un signalement (demande d'argent) : pas de messages par cette offre ou journée de détection pour le moment.",
+            "en": "Hidden while Contactfoot checks a report (asks for money): no messages through this offer or trial day for now.",
+            "es": "Oculta mientras Contactfoot revisa una denuncia (pide dinero): por ahora no hay mensajes a través de esta oferta o jornada de prueba.",
+            "pt": "Oculta enquanto a Contactfoot verifica uma denúncia (pede dinheiro): por agora não há mensagens através desta oferta ou dia de testes.",
+            "de": "Ausgeblendet, während Contactfoot eine Meldung prüft (verlangt Geld): vorerst keine Nachrichten über dieses Angebot oder diesen Sichtungstag.",
+            "ru": "Скрыто, пока Contactfoot проверяет жалобу (просят деньги): пока нельзя писать через это предложение или день просмотров.",
+            "zh": "已隐藏，Contactfoot 正在核查一项举报（要求付款）：暂时无法通过此机会或选拔日发送消息。",
+            "ar": "مخفي بينما تتحقق Contactfoot من بلاغ (طلب مال): لا رسائل عبر هذا العرض أو يوم الاختبارات في الوقت الحالي."
+        }
+    }
+}

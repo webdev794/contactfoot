@@ -27,6 +27,8 @@ interface Coach {
     /** Free text, e.g. "From January 2027". */
     availability: string | null;
     current_club: string | null;
+    /** Coaches in women's football (declared in My passport). */
+    womens_football: boolean;
 }
 
 interface Props {
@@ -72,7 +74,9 @@ export default function Coaches({ stats, coaches, viewer, myProfile, options }: 
                 countWhere(coaches, (c) => [c.country ?? '']),
                 (c) => label.country(c),
             ),
-            specialities: options.specialities.filter((s) => bySpeciality.has(s)).map((s) => ({ code: s, count: bySpeciality.get(s)!, name: label.position(s) })),
+            specialities: options.specialities
+                .filter((s) => bySpeciality.has(s))
+                .map((s) => ({ code: s, count: bySpeciality.get(s)!, name: label.position(s) })),
             licences: sorted(
                 countWhere(coaches, (c) => [licenceLevel(c.licence)]),
                 (l) => l,
@@ -97,7 +101,14 @@ export default function Coaches({ stats, coaches, viewer, myProfile, options }: 
             if (language && !c.languages.includes(language)) return false;
             if (words.length === 0) return true;
             const text = fold(
-                [c.name, label.country(c.country), label.position(c.speciality), c.licence, c.current_club, ...c.languages.map((l) => languageName(l))]
+                [
+                    c.name,
+                    label.country(c.country),
+                    label.position(c.speciality),
+                    c.licence,
+                    c.current_club,
+                    ...c.languages.map((l) => languageName(l)),
+                ]
                     .filter(Boolean)
                     .join(' '),
             );
@@ -155,7 +166,9 @@ export default function Coaches({ stats, coaches, viewer, myProfile, options }: 
 
             <div aria-live="polite" className="mt-4">
                 {shown.length === 0 ? (
-                    <p className={cn(panel, 'text-mute text-center')}>{coaches.length === 0 ? t('coaches.empty.none') : t('coaches.empty.filtered')}</p>
+                    <p className={cn(panel, 'text-mute text-center')}>
+                        {coaches.length === 0 ? t('coaches.empty.none') : t('coaches.empty.filtered')}
+                    </p>
                 ) : (
                     <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                         {shown.map((c) => (
@@ -180,7 +193,9 @@ function useMetaLine() {
     const t = useT();
     const label = useLabels();
     return (c: Coach) =>
-        [label.country(c.country), c.licence ? t('coaches.card.licence', { licence: c.licence }) : t('coaches.card.no_licence')].filter(Boolean).join(' · ');
+        [label.country(c.country), c.licence ? t('coaches.card.licence', { licence: c.licence }) : t('coaches.card.no_licence')]
+            .filter(Boolean)
+            .join(' · ');
 }
 
 function CoachCard({ coach: c, own, onMessage }: { coach: Coach; own: boolean; onMessage: () => void }) {
@@ -193,7 +208,10 @@ function CoachCard({ coach: c, own, onMessage }: { coach: Coach; own: boolean; o
     return (
         <article className={cn(panel, 'flex h-full flex-col')}>
             <div className="flex items-center gap-3">
-                <span aria-hidden className="bg-sun font-display flex size-14 shrink-0 items-center justify-center rounded-full text-[22px] font-extrabold text-[#2b2000]">
+                <span
+                    aria-hidden
+                    className="bg-sun font-display flex size-14 shrink-0 items-center justify-center rounded-full text-[22px] font-extrabold text-[#2b2000]"
+                >
                     {initials(c.name)}
                 </span>
                 <div className="min-w-0">
@@ -217,6 +235,11 @@ function CoachCard({ coach: c, own, onMessage }: { coach: Coach; own: boolean; o
                 {c.languages.length > 0 && (
                     <li>
                         <span className={tag}>{c.languages.map((l) => languageName(l)).join(', ')}</span>
+                    </li>
+                )}
+                {c.womens_football && (
+                    <li>
+                        <span className={tag}>{t('opportunities.tag.womens')}</span>
                     </li>
                 )}
                 {c.availability_status && (
@@ -336,7 +359,17 @@ function MyListingPanel({ profile }: { profile: Props['myProfile'] }) {
  * "Message" (coaches_message.png): the first message opens a conversation in My space › Messages (messages.contact).
  * Guests sign in; under-18s and players without a date of birth see why they can't write (Messages safety rules).
  */
-function MessageDialog({ coach, viewer, maxMessage, onClose }: { coach: Coach | null; viewer: Props['viewer']; maxMessage: number; onClose: () => void }) {
+function MessageDialog({
+    coach,
+    viewer,
+    maxMessage,
+    onClose,
+}: {
+    coach: Coach | null;
+    viewer: Props['viewer'];
+    maxMessage: number;
+    onClose: () => void;
+}) {
     const t = useT();
     const metaLine = useMetaLine();
     const [body, setBody] = useState('');

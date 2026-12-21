@@ -95,7 +95,8 @@ interface Props {
     clubs: ClubInfo[];
     offers: Offer[];
     selectedId: number | null;
-    applicants: { allowed: boolean; rows: Applicant[] } | null;
+    /** messaging_blocked (B117): the offer is hidden after an "asks for money" report, so the club can't write through it. */
+    applicants: { allowed: boolean; rows: Applicant[]; messaging_blocked?: boolean } | null;
     startNew: boolean;
     options: Options;
 }
@@ -417,9 +418,12 @@ function Applicants({ offer, applicants }: { offer: Offer; applicants: Props['ap
                 <p className="bg-sun/40 mt-2 rounded-[10px] p-3 text-sm">{t('club_offers.errors.club_not_verified')}</p>
             )}
             {applicants?.allowed && rows.length === 0 && <p className="text-mute mt-2 text-sm">{t('club_offers.applicants.empty')}</p>}
+            {applicants?.messaging_blocked && rows.length > 0 && (
+                <p className="bg-sun/40 mt-2 rounded-[10px] p-3 text-sm">{t('messages.errors.under_review')}</p>
+            )}
             <ul className="mt-2 flex flex-col gap-3">
                 {rows.map((a) => (
-                    <ApplicantItem key={a.id} row={a} />
+                    <ApplicantItem key={a.id} row={a} canMessage={!applicants?.messaging_blocked} />
                 ))}
             </ul>
             <p className="text-mute mt-3 text-[13px]">{t('club_offers.applicants.privacy')}</p>
@@ -427,7 +431,7 @@ function Applicants({ offer, applicants }: { offer: Offer; applicants: Props['ap
     );
 }
 
-function ApplicantItem({ row }: { row: Applicant }) {
+function ApplicantItem({ row, canMessage }: { row: Applicant; canMessage: boolean }) {
     const t = useT();
     const date = useDate();
     const labels = useLabels();
@@ -500,7 +504,9 @@ function ApplicantItem({ row }: { row: Applicant }) {
                     </button>
                 )}
                 {row.video_hidden && <span className="text-mute text-sm">{t('club_offers.applicants.video_hidden')}</span>}
-                <MessageButton url={route('messages.application', row.id)} label={t('messages.start.player', { name: p.name ?? '' })} />
+                {canMessage && (
+                    <MessageButton url={route('messages.application', row.id)} label={t('messages.start.player', { name: p.name ?? '' })} />
+                )}
             </div>
             {watching && row.video?.url && (
                 <video

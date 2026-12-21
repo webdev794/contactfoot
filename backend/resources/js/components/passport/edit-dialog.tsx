@@ -352,6 +352,7 @@ type CoachForm = {
     availability: string;
     availability_status: string;
     listed: boolean;
+    womens_football: boolean;
     date_of_birth: string;
     origin_country: string;
     residence_country: string;
@@ -402,6 +403,7 @@ function CoachFormBody({
         availability: profile?.availability ?? '',
         availability_status: profile?.availability_status ?? '',
         listed: profile?.listed ?? false,
+        womens_football: profile?.womens_football ?? false,
         date_of_birth: profile?.date_of_birth ?? '',
         origin_country: profile?.origin_country ?? '',
         residence_country: profile?.residence_country ?? '',
@@ -469,6 +471,17 @@ function CoachFormBody({
                     <FieldError message={errors.declared_licence} />
                 </label>
                 <p className="text-mute text-[13px] sm:col-span-2">{t('passport.edit.licence_note')}</p>
+                {/* Football › Women's football: declared by the coach, shown on Network › Coaches and the women's football page. */}
+                <label className="flex min-h-11 items-center gap-3 text-[15px] sm:col-span-2">
+                    <input
+                        type="checkbox"
+                        className="size-5"
+                        checked={form.data.womens_football}
+                        onChange={(e) => form.setData('womens_football', e.target.checked)}
+                    />
+                    {t('passport.edit.womens_football')}
+                </label>
+                <FieldError message={errors.womens_football} />
                 <fieldset className="sm:col-span-2">
                     <legend className="text-sm font-semibold">{t('passport.edit.languages')}</legend>
                     <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1">

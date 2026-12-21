@@ -128,6 +128,8 @@ class TrialDaysController extends Controller
             'age_max' => ['nullable', 'integer', 'between:14,45', 'gte:age_min'],
             'capacity' => ['required', 'integer', 'between:'.TrialDay::MIN_CAPACITY.','.TrialDay::MAX_CAPACITY],
             'description' => ['nullable', 'string', 'max:'.TrialDay::MAX_DESCRIPTION],
+            // Football › Women's football: a women's football trial day.
+            'is_womens' => ['sometimes', 'boolean'],
             'free_trial_declared' => ['accepted'],
         ], [
             'required' => 'trial_days.errors.required',
@@ -145,6 +147,7 @@ class TrialDaysController extends Controller
             'event_date.date_format' => 'trial_days.errors.date',
             'start_time.date_format' => 'trial_days.errors.time',
             'accepted' => 'trial_days.errors.free_trial',
+            'is_womens.boolean' => 'trial_days.errors.invalid',
             'string' => 'trial_days.errors.invalid',
             'integer' => 'trial_days.errors.invalid',
             'in' => 'trial_days.errors.invalid',
@@ -273,6 +276,7 @@ class TrialDaysController extends Controller
             'status' => $d->status,
             'open' => $d->isOpen(),
             'example' => $d->is_example,
+            'womens' => (bool) $d->is_womens,
         ];
     }
 
@@ -297,6 +301,8 @@ class TrialDaysController extends Controller
             ...$this->baseData($d),
             'club_verified' => $verified,
             'past' => $d->event_date !== null && $d->event_date->lt(today()),
+            // B117: hidden after an "asks for money" report: no messages to the registered players through it.
+            'messaging_blocked' => $d->isHeldForMoneyReport(),
             'registered' => $verified ? $d->registrations->map(function (TrialDayRegistration $r) {
                 $profile = $r->user?->playerProfile;
 

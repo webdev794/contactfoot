@@ -37,6 +37,8 @@ interface TrialDay {
     status: Status;
     open: boolean;
     example: boolean;
+    /** A women's football trial day (Football › Women's football). */
+    womens: boolean;
     // players
     registration?: { id: number; status: 'registered' | 'withdrawn' } | null;
     block?: string | null;
@@ -45,6 +47,8 @@ interface TrialDay {
 interface ClubTrialDay extends TrialDay {
     club_verified: boolean;
     past: boolean;
+    /** B117: hidden after an "asks for money" report: the club can't write to the registered players through it. */
+    messaging_blocked: boolean;
     registered: {
         id: number;
         registered_at: string | null;
@@ -314,6 +318,7 @@ function EventRow({
                             {d.spots_left === 0 ? t('trial_days.full') : t('trial_days.spots_left', { count: d.spots_left })}
                         </span>
                     )}
+                    {d.womens && <span className={tag}>{t('opportunities.tag.womens')}</span>}
                     {d.example && <span className={chip}>{t('news.example')}</span>}
                 </div>
                 {d.description && (
@@ -622,6 +627,7 @@ function ClubEvent({ event: d, selected }: { event: ClubTrialDay; selected: bool
                             {t(statusKey)}
                         </span>
                     )}
+                    {d.womens && <span className={tag}>{t('opportunities.tag.womens')}</span>}
                     {d.example && <span className={chip}>{t('news.example')}</span>}
                 </div>
                 {!d.club_verified && <p className="bg-sun/40 mt-2 rounded-[10px] p-2.5 text-sm">{t('trial_days.club.not_verified')}</p>}
@@ -651,14 +657,19 @@ function ClubEvent({ event: d, selected }: { event: ClubTrialDay; selected: bool
                                                         .join(' · ')}
                                                 </span>
                                             </span>
-                                            <MessageButton
-                                                url={route('messages.trial_day', r.id)}
-                                                label={t('messages.start.player', { name: r.player.name ?? '' })}
-                                            />
+                                            {!d.messaging_blocked && (
+                                                <MessageButton
+                                                    url={route('messages.trial_day', r.id)}
+                                                    label={t('messages.start.player', { name: r.player.name ?? '' })}
+                                                />
+                                            )}
                                         </li>
                                     ))}
                                 </ul>
                             ))}
+                        {open && d.messaging_blocked && d.registered.length > 0 && (
+                            <p className="bg-sun/40 mt-2 rounded-[10px] p-2.5 text-sm">{t('messages.errors.under_review')}</p>
+                        )}
                         {open && <p className="text-mute mt-2 text-[13px]">{t('trial_days.club.privacy')}</p>}
                     </div>
                 )}
@@ -709,6 +720,7 @@ function CreateTrialDay({ clubs, options, onDone }: { clubs: Props['clubs']; opt
         age_max: '',
         capacity: '',
         description: '',
+        is_womens: false as boolean,
         free_trial_declared: false as boolean,
     });
     const errors = form.errors as Record<string, string | undefined>;
@@ -862,6 +874,15 @@ function CreateTrialDay({ clubs, options, onDone }: { clubs: Props['clubs']; opt
                     dir="auto"
                 />
                 <FieldError message={errors.description} />
+            </label>
+            <label className="flex items-start gap-2 text-sm sm:col-span-2">
+                <input
+                    type="checkbox"
+                    checked={form.data.is_womens}
+                    onChange={(e) => form.setData('is_womens', e.target.checked)}
+                    className="mt-1 size-4"
+                />
+                <span>{t('trial_days.form.womens')}</span>
             </label>
             <label className="flex items-start gap-2 text-sm sm:col-span-2">
                 <input

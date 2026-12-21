@@ -77,6 +77,9 @@ class DemoSeeder extends Seeder
     /** Audit-log action written when trialDays() adds the example trial days: its "done once" marker. */
     public const TRIAL_DAYS_SEEDED_ACTION = 'demo.trial_days';
 
+    /** Audit-log action written when womensFootball() adds the women's football demo coach and trial day: its "done once" marker. */
+    public const WOMENS_SEEDED_ACTION = 'demo.womens_football';
+
     /**
      * Example articles of Football › News and scores (the prototype's headlines, in its 8 languages):
      * [category, [locale => [title, summary or null]]]. Publication times: DemoDates::NEWS.
@@ -164,6 +167,7 @@ class DemoSeeder extends Seeder
             $this->guardianInvitation(); // idempotent: Ibrahima (minor@) asks parent@ to be his guardian, once
             $this->newsAndScores();     // idempotent: Football › News and scores example articles and matches, once
             $this->trialDays();         // idempotent: Football › Trial days example events and registrations, once
+            $this->womensFootball();    // idempotent: Football › Women's football demo coach and trial day, once
             $this->command?->warn('Demo data already present; run "php artisan migrate:fresh --seed" to rebuild it.');
 
             return;
@@ -348,6 +352,7 @@ class DemoSeeder extends Seeder
         $this->guardianInvitation();
         $this->newsAndScores();
         $this->trialDays();
+        $this->womensFootball();
 
         $this->notification($yaya, 'new_match', ['percent' => 88, 'club' => 'Kristall FK', 'country' => 'LV'], now()->subMinutes(10));
         $this->notification($yaya, 'video_viewed', ['club' => 'SK Nordvik'], now()->subHours(3));
@@ -656,6 +661,9 @@ class DemoSeeder extends Seeder
         ];
         $first = null;
         foreach (DemoDates::TRIAL_DAYS as $title => [$clubName, $clubCountry, $country, $city, $days, $time, $position, $min, $max, $places]) {
+            if (! isset($descriptions[$title])) {
+                continue; // added by another block (the women's football trial day: womensFootball())
+            }
             $club = Club::where('name', $clubName)->where('country', $clubCountry)->where('verification_status', 'verified')->first();
             if (! $club) {
                 continue;
@@ -682,6 +690,47 @@ class DemoSeeder extends Seeder
         }
 
         AuditLog::record(null, self::TRIAL_DAYS_SEEDED_ACTION, $first);
+    }
+
+    /**
+     * Football › Women's football: the prototype's women's football coach (Salma Benjelloun, Morocco, CAF B declared,
+     * listed on Network › Coaches, "I coach in women's football") and one example women's football trial day by
+     * FC Lysa Féminines (tagged "Example", kept ahead by demo:refresh-dates). Offers (FC Lysa Féminines, Académie
+     * Horizon Féminine) and players (Aïcha Koné, Grace Wanjiru, Awa Diallo) are already in the demo data. Done once
+     * (marker row WOMENS_SEEDED_ACTION), so later changes by the coach or the club are kept.
+     */
+    private function womensFootball(): void
+    {
+        if (AuditLog::where('action', self::WOMENS_SEEDED_ACTION)->exists()) {
+            return;
+        }
+
+        $salma = User::where('email', 'salma.benjelloun@example.com')->first() ?? $this->user('salma.benjelloun@example.com', 'Salma Benjelloun', 'coach');
+        $profile = $salma->isCoach() ? ($salma->coachProfile()->first() ?? CoachProfile::create([
+            'user_id' => $salma->id, 'name' => 'Salma Benjelloun', 'declared_licence' => 'CAF B', 'speciality' => 'head_coach',
+            'languages' => ['ar', 'fr'], 'availability' => 'From next season', 'availability_status' => 'available',
+            'date_of_birth' => now()->subYears(34)->toDateString(), 'origin_country' => 'MA', 'residence_country' => 'MA',
+            'current_club' => 'Académie Atlas Féminine (U19)', 'bio' => 'Women\'s football: youth development and pressing.',
+            'listed' => true, 'womens_football' => true,
+        ])) : null;
+
+        $title = DemoDates::WOMENS_TRIAL_DAY;
+        [$clubName, $clubCountry, $country, $city, $days, $time, $position, $min, $max, $places] = DemoDates::TRIAL_DAYS[$title];
+        $club = Club::where('name', $clubName)->where('country', $clubCountry)->where('verification_status', 'verified')->first();
+        $day = null;
+        if ($club && ! TrialDay::where('is_example', true)->where('title', $title)->where('club_id', $club->id)->exists()) {
+            $day = new TrialDay([
+                'club_id' => $club->id, 'title' => $title, 'city' => $city, 'country' => $country,
+                'event_date' => DemoDates::deadline($days)->toDateString(), 'start_time' => $time, 'position' => $position,
+                'age_min' => $min, 'age_max' => $max, 'capacity' => $places, 'is_womens' => true, 'free_trial_declared' => true,
+                'description' => "Morning: technical drills and sprints.\nAfternoon: 11-a-side matches watched by the club's women's team staff.\nBring boots, shin pads and water.",
+            ]);
+            $day->created_by = $club->members()->first()?->id;
+            $day->is_example = true;
+            $day->save();
+        }
+
+        AuditLog::record(null, self::WOMENS_SEEDED_ACTION, $day ?? $profile);
     }
 
     /** One account per extra "I am" role; academy@ manages the verified Académie Horizon. Safe to run twice. */

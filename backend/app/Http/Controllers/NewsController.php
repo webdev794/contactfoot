@@ -59,7 +59,7 @@ class NewsController extends Controller
     }
 
     /** @return array<string, mixed> */
-    private function card(NewsArticle $a, string $locale): array
+    public static function card(NewsArticle $a, string $locale): array
     {
         $text = $a->localized($locale);
 

@@ -146,7 +146,7 @@ class MessagesController extends Controller
         abort_unless($club && ($application->user_id === $me->id || $me->isMemberOf($club)), 404);
         $body = $this->validatedBody($request, false);
         $person = $application->user;
-        if ($reason = Conversation::clubBlockReason($club, $person, $me)) {
+        if ($reason = Conversation::clubBlockReason($club, $person, $me) ?? $this->heldReason($me, $person, $application)) {
             return $this->refuse($reason);
         }
 
@@ -177,7 +177,7 @@ class MessagesController extends Controller
         abort_unless($club && ($registration->user_id === $me->id || ($me->isMemberOf($club) && $registration->status === 'registered')), 404);
         $body = $this->validatedBody($request, false);
         $person = $registration->user;
-        if ($reason = Conversation::clubBlockReason($club, $person, $me)) {
+        if ($reason = Conversation::clubBlockReason($club, $person, $me) ?? $this->heldReason($me, $person, $registration)) {
             return $this->refuse($reason);
         }
 
@@ -269,6 +269,12 @@ class MessagesController extends Controller
         }
 
         return to_route('messages', ['c' => $conversation->id]);
+    }
+
+    /** B117: the club side doesn't start a conversation through an offer / trial day hidden for an "asks for money" report. */
+    private function heldReason(User $me, ?User $person, Application|TrialDayRegistration $context): ?string
+    {
+        return ! $me->is($person) && Conversation::contextHeldForMoney($context) ? 'under_review' : null;
     }
 
     private function refuse(string $reason): RedirectResponse
