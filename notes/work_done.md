@@ -12,7 +12,7 @@ Testing is tracked in `test.md`, not here.
 - Tar `contactfoot-2026-12-17_184615-update.tar.gz` (commit 1502160, since 350b1c2, 135 files, 583 KB) made 2026-12-17: extract in ContactFoot folder, nothing to delete, then `/_deploy` with "Also add the demo data" ticked (7 migrations below). Earlier: last tar (2026-12-16) is live on the test server. Earlier note: tar had a migration (`2026_12_16_100001_create_virtual_trials_tables`): run `/_deploy` (migrate). Also `2026_12_16_200001_create_training_lesson_completions_table`, `2026_12_16_300001_create_scholarships_tables`, `2026_12_16_400001_create_messages_tables`. Demo scholarships also via `db:seed`. Demo virtual trials on the test site: `db:seed` (test site only).
 - Tar `contactfoot-2026-12-18_175822-update.tar.gz` (commit 6d82f50, since 1502160, 123 files, 636 KB) made 2026-12-18: extract in the ContactFoot folder, nothing to delete, then `/_deploy` with "Also add the demo data" ticked. It has migration `2026_12_18_100001_create_community_tables`, `2026_12_18_200001_keep_reported_community_posts_on_erase`, `2026_12_18_300001_create_sponsor_tables`, `2026_12_18_400001_add_for_user_id_to_sponsor_applications_table`, `2026_12_18_500001_create_guardian_invitations_table` → `/_deploy` with "Also add the demo data" ticked.
 - (Done in the 2026-12-17 tar:) migration `2026_12_17_100001_add_seen_at_to_conversation_participants_table`, `2026_12_17_200001_add_subject_to_reports_table`, `2026_12_17_300001_create_agent_profiles_table`, `2026_12_17_400001_add_directory_fields_to_coach_profiles_table`, `2026_12_17_500001_create_club_recruiting_tables`, `2026_12_17_600001_add_message_id_to_trial_invitations_table`, `2026_12_17_700001_create_photographer_tables` → `/_deploy` with "Also add the demo data" ticked (also refreshes demo dates).
-- [agent: developer] B102 (guardian hold only if the guardian wrote in the reported conversation; admin release) · started 2026-12-21. Then B103, Football (3), Data (5), "Plans", "Administration".
+- [agent: tester] test B102 (cb706c0) · started 2026-12-21. Then B103, Football (3), Data (5), "Plans", "Administration".
 - Queue: Network (4 more) → Football (3) → Data (5) → Plans → Administration; then the phone app. Check B29/B30 on the test server after the 2026-12-15 tar.
 
 ## Temporary wording and placeholders to return to (owner asked to keep this list, 2026-12-17)
@@ -112,7 +112,7 @@ These are honest "not yet" texts shown on the site. Each must be changed when th
 - [ ] Data › Compare offers (`data_compareoffers.png`) — /compare-offers
 - [ ] Data › FIFA training rewards (`data_fifatrainingrewards.png`) — /training-rewards
 - [ ] Plans (`plans.png`, Gift Player Pro popup `giftplayerproplans_popup.png`) — /plans (display only; payments are a later task)
-- [ ] Administration (admin only; no screenshot yet) — /admin — incl. mail settings entered by an admin (Q21): SMTP form, test email; then guardian invitations by email + email confirmation before accepting (closes B99)
+- [ ] Administration (admin only; no screenshot yet) — /admin — incl. mail settings entered by an admin (Q21): SMTP form, test email; then guardian invitations by email + email confirmation before accepting (closes B99); list of on-hold guardian links with their reports + "Release" / "End link" buttons (model methods exist, B102)
 
 ## Test server (our own server, to show the client the work done)
 Target: https://testcaresortwork.co.in/ContactFoot/ (LiteSpeed shared hosting, subfolder). Not the client's final domain.
