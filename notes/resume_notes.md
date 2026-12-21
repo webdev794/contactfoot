@@ -11,7 +11,7 @@ How to resume: open the project and tell Claude "read notes/resume_notes.md and 
 
 **State:** no agents running. `php artisan test` = 1213 (serial and `--parallel`). Next bug B121. Owner's local DB migrated + seeded to `2026_12_21_300001` (backups in `E:\Projects\contactfoot-db-backups\`, incl. `before-womens-2026-12-21.sqlite`).
 **Incident today:** a tester's unread scratch script deleted the owner's local DB; rebuilt from copies (32→33 users, integrity ok). New rule in CLAUDE.md "Safety with the owner's data" (back up to contactfoot-db-backups before any migrate/seed/restore; agents never pass the real DB path to scripts). A system restart also zeroed `notes/work_done.md`; restored from git.
-**Tar:** today's update tar (since 6d82f50): 3 migrations `2026_12_21_100001`, `200001`, `300001`; delete list with the 5 starter-kit files + old build assets; `/_deploy` with "Also add the demo data" ticked.
+**Tar made:** `releases/contactfoot-2026-12-21_155724-update.tar.gz` (commit 997f3a6, since 6d82f50; 171 files, 689 KB; checked file by file; pushed): 3 migrations `2026_12_21_100001`, `200001`, `300001`; delete list with the 5 starter-kit files + old build assets; `/_deploy` with "Also add the demo data" ticked.
 
 **Done today (tested):** Settings in 8 languages (B103), report reasons not preselected (B105), guardian holds only on real safety reports (B102), "News and scores", "Trial days" (+B113–B116), "Women's football" (+B117 money-hidden items block club messages, B118).
 **Decisions today:** B102, B105, trial days defaults, B117, Women's football defaults (decisions.md).
