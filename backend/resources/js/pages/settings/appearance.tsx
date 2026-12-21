@@ -6,23 +6,19 @@ import { type BreadcrumbItem } from '@/types';
 
 import AppLayout from '@/layouts/app-layout';
 import SettingsLayout from '@/layouts/settings/layout';
+import { useT } from '@/lib/i18n';
 import { appUrl } from '@/lib/site';
 
-const breadcrumbs: BreadcrumbItem[] = [
-    {
-        title: 'Appearance settings',
-        href: appUrl('/settings/appearance'),
-    },
-];
-
 export default function Appearance() {
+    const t = useT();
+    const breadcrumbs: BreadcrumbItem[] = [{ title: t('settings.appearance.title'), href: appUrl('/settings/appearance') }];
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
-            <Head title="Appearance settings" />
+            <Head title={t('settings.appearance.title')} />
 
             <SettingsLayout>
                 <div className="space-y-6">
-                    <HeadingSmall title="Appearance settings" description="Update your account's appearance settings" />
+                    <HeadingSmall title={t('settings.appearance.title')} description={t('settings.appearance.text')} />
                     <AppearanceTabs />
                 </div>
             </SettingsLayout>

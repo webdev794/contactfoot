@@ -145,7 +145,8 @@ function ReportForm({
 }) {
     const t = useT();
     const [sent, setSent] = useState(false);
-    const form = useForm<ReportData>({ type: reportTypes[0] ?? 'other', subject: '', description: '', anonymous: false });
+    // No reason preselected (B105): the person chooses one; "Report this agent / profile" fills it in.
+    const form = useForm<ReportData>({ type: '', subject: '', description: '', anonymous: false });
     const errors = form.errors as Record<string, string | undefined>;
     const { setData } = form;
 
@@ -209,7 +210,11 @@ function ReportForm({
                         value={form.data.type}
                         onChange={(e) => change('type', e.target.value)}
                         aria-invalid={!!errors.type}
+                        required
                     >
+                        <option value="" disabled>
+                            {t('reports.choose_reason')}
+                        </option>
                         {reportTypes.map((code) => (
                             <option key={code} value={code}>
                                 {t(`report_types.${code}`)}
@@ -257,7 +262,7 @@ function ReportForm({
                         <small className="text-mute block text-[13px]">{t('protect.report.anonymous_hint')}</small>
                     </span>
                 </label>
-                <button type="submit" disabled={form.processing} className={cn(btnSun, 'w-full')}>
+                <button type="submit" disabled={form.processing || (signedIn && !form.data.type)} className={cn(btnSun, 'w-full')}>
                     {signedIn ? t('protect.report.send') : t('protect.report.sign_in')}
                 </button>
             </form>

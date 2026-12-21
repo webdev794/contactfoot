@@ -274,7 +274,7 @@ function LinkRow({ link, reportTypes }: { link: GuardianPanelData['links'][numbe
 
 function ReportForm({ linkId, types, onDone }: { linkId: number; types: string[]; onDone: () => void }) {
     const t = useT();
-    const form = useForm({ type: types.includes('minor_safety') ? 'minor_safety' : (types[0] ?? ''), description: '' });
+    const form = useForm({ type: '', description: '' });
     const submit = (e: FormEvent) => {
         e.preventDefault();
         form.post(route('guardian.report', linkId), { preserveScroll: true, onSuccess: onDone });
@@ -284,7 +284,10 @@ function ReportForm({ linkId, types, onDone }: { linkId: number; types: string[]
             <p className="text-sm">{t('guardian.report.intro')}</p>
             <label className="mt-2 flex flex-col gap-1 text-sm font-semibold">
                 {t('opportunities.report.reason')}
-                <select value={form.data.type} onChange={(e) => form.setData('type', e.target.value)} className={inputClass}>
+                <select value={form.data.type} onChange={(e) => form.setData('type', e.target.value)} className={inputClass} required>
+                    <option value="" disabled>
+                        {t('reports.choose_reason')}
+                    </option>
                     {types.map((type) => (
                         <option key={type} value={type}>
                             {t(`report_types.${type}`)}
@@ -308,7 +311,7 @@ function ReportForm({ linkId, types, onDone }: { linkId: number; types: string[]
                 <button type="button" onClick={onDone} className={btnGhost}>
                     {t('opportunities.apply_dialog.cancel')}
                 </button>
-                <button type="submit" disabled={form.processing} className={btnPitch}>
+                <button type="submit" disabled={form.processing || !form.data.type} className={btnPitch}>
                     {t('opportunities.report.send')}
                 </button>
             </div>

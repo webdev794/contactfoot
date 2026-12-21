@@ -4,6 +4,7 @@ namespace App\Http\Requests\Settings;
 
 use App\Models\GuardianInvitation;
 use App\Models\User;
+use App\Services\AuthMessages;
 use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -47,6 +48,7 @@ class ProfileUpdateRequest extends FormRequest
     /** @return array<string, string> */
     public function messages(): array
     {
-        return ['email.unique' => self::EMAIL_UNAVAILABLE];
+        // B103: every message is a translation key (EMAIL_UNAVAILABLE for a taken address included).
+        return [...AuthMessages::name(), ...AuthMessages::email()];
     }
 }

@@ -18,6 +18,15 @@ return [
     'default' => env('CACHE_STORE', 'database'),
 
     /*
+    | Store of the rate limiters (throttle middleware, RateLimiter). B106: with the database store on SQLite, a counter
+    | update is a read-then-write transaction; on PHP 8.4+ it is safe (database.connections.sqlite.transaction_mode =
+    | IMMEDIATE), on older PHP it could fail with "database is locked" when two requests count at once, so there the
+    | limiters use the file store (storage/framework/cache). CACHE_LIMITER in .env overrides it (e.g. "file").
+    */
+
+    'limiter' => env('CACHE_LIMITER', PHP_VERSION_ID >= 80400 ? null : 'file'),
+
+    /*
     |--------------------------------------------------------------------------
     | Cache Stores
     |--------------------------------------------------------------------------

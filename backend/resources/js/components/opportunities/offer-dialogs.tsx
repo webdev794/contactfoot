@@ -155,7 +155,7 @@ export function ReportDialog({ offer, onClose }: { offer: OfferCard | null; onCl
 function ReportForm({ offer, onClose }: { offer: OfferCard; onClose: () => void }) {
     const t = useT();
     const [sent, setSent] = useState(false);
-    const form = useForm({ type: 'asks_for_money', anonymous: false as boolean, description: '' });
+    const form = useForm({ type: '', anonymous: false as boolean, description: '' });
     const errors = form.errors as Record<string, string | undefined>;
 
     const submit = (e: FormEvent) => {
@@ -185,7 +185,10 @@ function ReportForm({ offer, onClose }: { offer: OfferCard; onClose: () => void 
             <OfferSubtitle offer={offer} />
             <label className="mt-4 flex flex-col gap-1 text-sm font-semibold">
                 {t('opportunities.report.reason')}
-                <select value={form.data.type} onChange={(e) => form.setData('type', e.target.value)} className={inputClass}>
+                <select value={form.data.type} onChange={(e) => form.setData('type', e.target.value)} className={inputClass} required>
+                    <option value="" disabled>
+                        {t('reports.choose_reason')}
+                    </option>
                     {REPORT_TYPES.map((type) => (
                         <option key={type} value={type}>
                             {t(`report_types.${type}`)}
@@ -219,7 +222,7 @@ function ReportForm({ offer, onClose }: { offer: OfferCard; onClose: () => void 
                 <Dialog.Close type="button" className={btnGhost}>
                     {t('opportunities.apply_dialog.cancel')}
                 </Dialog.Close>
-                <button type="submit" disabled={form.processing} className={btnPitch}>
+                <button type="submit" disabled={form.processing || !form.data.type} className={btnPitch}>
                     {t('opportunities.report.send')}
                 </button>
             </div>

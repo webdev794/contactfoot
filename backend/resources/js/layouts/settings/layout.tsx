@@ -1,35 +1,24 @@
 import Heading from '@/components/heading';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
+import { useT } from '@/lib/i18n';
 import { appUrl } from '@/lib/site';
 import { cn } from '@/lib/utils';
 import { type NavItem } from '@/types';
 import { Link } from '@inertiajs/react';
 
-const sidebarNavItems: NavItem[] = [
-    {
-        title: 'Profile',
-        url: appUrl('/settings/profile'),
-        icon: null,
-    },
-    {
-        title: 'Password',
-        url: appUrl('/settings/password'),
-        icon: null,
-    },
-    {
-        title: 'Appearance',
-        url: appUrl('/settings/appearance'),
-        icon: null,
-    },
-];
-
 export default function SettingsLayout({ children }: { children: React.ReactNode }) {
+    const t = useT();
     const currentPath = window.location.pathname;
+    const sidebarNavItems: NavItem[] = [
+        { title: t('settings.nav.profile'), url: appUrl('/settings/profile'), icon: null },
+        { title: t('account.password'), url: appUrl('/settings/password'), icon: null },
+        { title: t('settings.nav.appearance'), url: appUrl('/settings/appearance'), icon: null },
+    ];
 
     return (
         <div className="px-4 py-6">
-            <Heading title="Settings" description="Manage your profile and account settings" />
+            <Heading title={t('header.settings')} description={t('settings.description')} />
 
             <div className="flex flex-col space-y-8 lg:flex-row lg:space-y-0 lg:space-x-12">
                 <aside className="w-full max-w-xl lg:w-48">

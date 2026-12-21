@@ -414,7 +414,8 @@ function ReportDialog({
 }) {
     const t = useT();
     const [sent, setSent] = useState(false);
-    const form = useForm({ type: 'harassment', description: '' });
+    // B105: no reason preselected (a safety reason may hold a guardian's links, B102): Send stays off until one is chosen.
+    const form = useForm({ type: '', description: '' });
     const errors = form.errors as Record<string, string | undefined>;
 
     const close = () => {
@@ -454,7 +455,10 @@ function ReportDialog({
                         <form onSubmit={submit} noValidate>
                             <label className="mt-4 flex flex-col gap-1 text-sm font-semibold">
                                 {t('opportunities.report.reason')}
-                                <select value={form.data.type} onChange={(e) => form.setData('type', e.target.value)} className={inputClass}>
+                                <select value={form.data.type} onChange={(e) => form.setData('type', e.target.value)} className={inputClass} required>
+                                    <option value="" disabled>
+                                        {t('reports.choose_reason')}
+                                    </option>
                                     {types.map((type) => (
                                         <option key={type} value={type}>
                                             {t(`report_types.${type}`)}
@@ -479,7 +483,7 @@ function ReportDialog({
                                 <Dialog.Close type="button" className={btnGhost}>
                                     {t('opportunities.apply_dialog.cancel')}
                                 </Dialog.Close>
-                                <button type="submit" disabled={form.processing} className={btnPitch}>
+                                <button type="submit" disabled={form.processing || !form.data.type} className={btnPitch}>
                                     {t('opportunities.report.send')}
                                 </button>
                             </div>

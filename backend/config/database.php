@@ -41,6 +41,11 @@ return [
             'busy_timeout' => env('DB_BUSY_TIMEOUT', 5000),
             'journal_mode' => env('DB_JOURNAL_MODE', 'wal'),
             'synchronous' => env('DB_SYNCHRONOUS', 'normal'),
+            // B106: transactions take the write lock when they start (BEGIN IMMEDIATE), so busy_timeout makes a second
+            // writer wait. A plain (deferred) transaction that reads then writes fails at once with "database is
+            // locked" when another request wrote in between (busy_timeout doesn't apply to that case). Used by
+            // Laravel on PHP 8.4+ only; older PHP keeps deferred transactions (see cache.limiter).
+            'transaction_mode' => env('DB_TRANSACTION_MODE', 'IMMEDIATE'),
         ],
 
         'mysql' => [

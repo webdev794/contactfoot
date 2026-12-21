@@ -1,37 +1,25 @@
-import { NavFooter } from '@/components/nav-footer';
 import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
 import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@/components/ui/sidebar';
+import { useLocale, useT } from '@/lib/i18n';
 import { appUrl } from '@/lib/site';
 import { type NavItem } from '@/types';
 import { Link } from '@inertiajs/react';
-import { BookOpen, Folder, LayoutGrid } from 'lucide-react';
+import { localeDir } from '@shared/i18n';
+import { LayoutGrid } from 'lucide-react';
 import AppLogo from './app-logo';
 
-const mainNavItems: NavItem[] = [
-    {
-        title: 'Dashboard',
-        url: appUrl('/'),
-        icon: LayoutGrid,
-    },
-];
-
-const footerNavItems: NavItem[] = [
-    {
-        title: 'Repository',
-        url: 'https://github.com/laravel/react-starter-kit',
-        icon: Folder,
-    },
-    {
-        title: 'Documentation',
-        url: 'https://laravel.com/docs/starter-kits',
-        icon: BookOpen,
-    },
-];
-
+/**
+ * Side menu of the Settings pages (starter-kit shell). B103: translated, on the right in Arabic (right-to-left); the
+ * starter kit's "Repository" / "Documentation" links to Laravel's own pages are gone.
+ */
 export function AppSidebar() {
+    const t = useT();
+    const { locale } = useLocale();
+    const mainNavItems: NavItem[] = [{ title: t('nav.home'), url: appUrl('/'), icon: LayoutGrid }];
+
     return (
-        <Sidebar collapsible="icon" variant="inset">
+        <Sidebar collapsible="icon" variant="inset" side={localeDir(locale) === 'rtl' ? 'right' : 'left'}>
             <SidebarHeader>
                 <SidebarMenu>
                     <SidebarMenuItem>
@@ -48,8 +36,7 @@ export function AppSidebar() {
                 <NavMain items={mainNavItems} />
             </SidebarContent>
 
-            <SidebarFooter>
-                <NavFooter items={footerNavItems} className="mt-auto" />
+            <SidebarFooter className="mt-auto">
                 <NavUser />
             </SidebarFooter>
         </Sidebar>

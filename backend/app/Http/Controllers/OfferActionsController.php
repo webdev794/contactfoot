@@ -75,7 +75,7 @@ class OfferActionsController extends Controller
             'type' => ['required', Codes::rule('report_types')],
             'anonymous' => ['boolean'],
             'description' => ['nullable', 'string', 'max:1000'],
-        ]);
+        ], ['type.*' => 'messages.errors.report_type', 'description.*' => 'messages.errors.report_details']);
 
         if (! $offer->isPubliclyVisible()) {
             return back()->withErrors(['report' => 'not_available']);

@@ -13,6 +13,7 @@ use App\Models\Report;
 use App\Models\SponsorProfile;
 use App\Models\User;
 use Database\Seeders\DemoSeeder;
+use Illuminate\Support\Facades\Cache;
 use Inertia\Testing\AssertableInertia as Assert;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 
@@ -702,4 +703,60 @@ it('refuses changing an account email to one with a waiting guardian request, wi
     GuardianInvitation::firstWhere('email', 'dad@example.org')->forceFill(['declined_at' => now()])->save();
     $this->actingAs($taken)->patch(route('profile.update'), ['name' => 'T', 'email' => 'dad@example.org'])->assertSessionHasNoErrors();
     expect($taken->fresh()->email)->toBe('dad@example.org');
+});
+
+it('checks the daily hold limit and holds under one lock per reporter, so simultaneous reports can\'t both hold (B104)', function () {
+    $photographer = glPhotographer();
+    $links = [];
+    $chats = [];
+    foreach (['a', 'b'] as $i => $key) {
+        $child = glChild(14 + $i, "Child $key");
+        $parent = glParent("parent-$key@example.org", "Parent $key");
+        glUnthrottle();
+        $links[$key] = glLink($this, $child, $parent);
+        $this->actingAs($parent)->post(route('messages.contact', $photographer), ['body' => 'Hello'])->assertSessionHasNoErrors();
+        $chats[$key] = Conversation::whereHas('participants', fn ($q) => $q->where('user_id', $parent->id))->sole();
+    }
+
+    // Another request by the same reporter is between its limit check and its hold (it owns the lock): this report
+    // waits, then is only saved for the admin queue (no 500, nothing held).
+    Guardian::$holdLockWait = 0;
+    $busy = Cache::lock('guardian-holds:'.$photographer->id, 30);
+    expect($busy->get())->toBeTrue();
+    try {
+        $this->actingAs($photographer)->post(route('messages.report', $chats['a']), ['type' => 'harassment'])
+            ->assertRedirect()->assertSessionHasNoErrors();
+    } finally {
+        $busy->release();
+        Guardian::$holdLockWait = 5;
+    }
+    expect(Report::count())->toBe(1)->and($links['a']->fresh()->isOnHold())->toBeFalse();
+
+    // A lock of another reporter doesn't block this one.
+    $otherLock = Cache::lock('guardian-holds:999999', 30);
+    $otherLock->get();
+    $this->actingAs($photographer)->post(route('messages.report', $chats['a']), ['type' => 'minor_safety'])->assertSessionHasNoErrors();
+    $otherLock->release();
+    expect($links['a']->fresh()->isOnHold())->toBeTrue();
+
+    // The lock is free again after each report, and the limit is read inside it: the next report is limited.
+    expect(Cache::lock('guardian-holds:'.$photographer->id, 1)->get())->toBeTrue();
+    Cache::lock('guardian-holds:'.$photographer->id)->forceRelease();
+    $this->actingAs($photographer)->post(route('messages.report', $chats['b']), ['type' => 'harassment'])->assertSessionHasNoErrors();
+    expect($links['b']->fresh()->isOnHold())->toBeFalse()->and(AuditLog::where('action', 'guardian.on_hold')->count())->toBe(1);
+});
+
+it('needs a chosen reason to report a conversation or a link: nothing is preselected or held without one (B105)', function () {
+    $child = glChild();
+    $parent = glParent();
+    $link = glLink($this, $child, $parent);
+    $photographer = glPhotographer();
+    $this->actingAs($parent)->post(route('messages.contact', $photographer), ['body' => 'Hello'])->assertSessionHasNoErrors();
+    $chat = Conversation::sole();
+
+    foreach ([[], ['type' => ''], ['type' => null]] as $body) {
+        $this->actingAs($photographer)->post(route('messages.report', $chat), $body)->assertSessionHasErrors(['type' => 'messages.errors.report_type']);
+        $this->actingAs($child)->post(route('guardian.report', $link), $body)->assertSessionHasErrors(['type' => 'guardian.errors.report_type']);
+    }
+    expect(Report::count())->toBe(0)->and($link->fresh()->isOnHold())->toBeFalse();
 });

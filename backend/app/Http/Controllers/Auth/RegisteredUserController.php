@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Services\AuthMessages;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -11,6 +12,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -30,7 +32,7 @@ class RegisteredUserController extends Controller
     /**
      * Handle an incoming registration request.
      *
-     * @throws \Illuminate\Validation\ValidationException
+     * @throws ValidationException
      */
     public function store(Request $request): RedirectResponse
     {
@@ -41,6 +43,13 @@ class RegisteredUserController extends Controller
             // Sign-up dialog extras (the /register page sends neither). Admin is never self-chosen.
             'role' => ['nullable', 'string', Rule::in(self::SELF_SERVICE_ROLES)],
             'phone' => ['nullable', 'string', 'max:32', 'regex:/^\+?[0-9 ().-]{6,}$/', 'unique:'.User::class.',phone'],
+        ], [
+            ...AuthMessages::name(),
+            ...AuthMessages::email(),
+            ...AuthMessages::newPassword(),
+            'role.*' => 'auth_pages.errors.role',
+            'phone.unique' => 'auth_pages.errors.phone_unavailable',
+            'phone.*' => 'auth_pages.errors.phone',
         ]);
 
         $user = User::create([

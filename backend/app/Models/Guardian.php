@@ -5,12 +5,16 @@ namespace App\Models;
 use App\Notifications\GuardianNotice;
 use App\Notifications\NewMessage;
 use Database\Factories\GuardianFactory;
+use Illuminate\Contracts\Cache\LockTimeoutException;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Notifications\DatabaseNotification;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
 /**
  * Links a parent or guardian account to a child's account (Q20). Rows are created only when the guardian accepts the
@@ -153,6 +157,12 @@ class Guardian extends Model
     /** B102: reports by one account that may put guardian links on hold in 24 hours (later reports go to the admin queue only). */
     public const HOLDS_PER_REPORTER_PER_DAY = 1;
 
+    /**
+     * B104: seconds a report waits for another report by the same account that is checking/holding at the same moment
+     * (the per-reporter lock). Past it the report is only saved for the admin queue. A property so tests can shorten it.
+     */
+    public static int $holdLockWait = 5;
+
     /** A report about the guardian (Report::created): on hold until an admin checks it. No bell (the guardian is not told who). */
     public function putOnHold(Report $report): void
     {
@@ -184,10 +194,7 @@ class Guardian extends Model
      */
     public static function holdLinksOf(User $user, Report $report): void
     {
-        if (! self::reportMayHold($report)) {
-            return;
-        }
-        self::where('guardian_user_id', $user->id)->get()->each->putOnHold($report);
+        self::holdWithinLimit($report, fn () => self::where('guardian_user_id', $user->id)->get());
     }
 
     /**
@@ -201,26 +208,48 @@ class Guardian extends Model
      */
     public static function holdLinksInConversation(Conversation $conversation, Report $report): void
     {
-        if (! self::reportMayHold($report)) {
-            return;
-        }
-        $people = $conversation->participants()->where('role', ConversationParticipant::PERSON)
-            ->where('user_id', '!=', $report->reporter_id)->pluck('user_id');
-        $writers = $conversation->messages()->whereIn('user_id', $people)
-            ->where('created_at', '<=', $report->created_at)->distinct()->pluck('user_id');
-        self::whereIn('guardian_user_id', $writers)->get()->each->putOnHold($report);
+        self::holdWithinLimit($report, function () use ($conversation, $report) {
+            $people = $conversation->participants()->where('role', ConversationParticipant::PERSON)
+                ->where('user_id', '!=', $report->reporter_id)->pluck('user_id');
+            $writers = $conversation->messages()->whereIn('user_id', $people)
+                ->where('created_at', '<=', $report->created_at)->distinct()->pluck('user_id');
+
+            return self::whereIn('guardian_user_id', $writers)->get();
+        });
     }
 
     /**
      * B102: a report by someone other than the child (Messages, account) may hold links only with a safety type and
      * while its reporter has not held links with another report in the last 24 hours. The child's own report of
      * their link (target Guardian) is neither limited nor counted.
+     *
+     * B104: the limit check and the hold run under one lock per reporter (atomic cache lock: a unique row in
+     * cache_locks with the database store, flock with the file store; works on SQLite and MySQL), so two reports sent
+     * at the same moment can't both see "no hold used yet". The report row is already saved (Report::created) and no
+     * caller wraps it in a transaction, so the second report sees the first one's audit row once it gets the lock.
+     * If the lock can't be had in $holdLockWait seconds, nothing is held (the report stays in the admin queue).
+     *
+     * @param  \Closure(): Collection<int, self>  $links  the links this report would hold
      */
-    private static function reportMayHold(Report $report): bool
+    private static function holdWithinLimit(Report $report, \Closure $links): void
     {
         if ($report->reporter_id === null || ! in_array($report->type, self::HOLDING_REPORT_TYPES, true)) {
-            return false;
+            return;
         }
+        try {
+            Cache::lock('guardian-holds:'.$report->reporter_id, 30)->block(self::$holdLockWait, function () use ($report, $links) {
+                if (self::reporterMayStillHold($report)) {
+                    $links()->each->putOnHold($report);
+                }
+            });
+        } catch (LockTimeoutException) {
+            Log::warning('Guardian hold skipped: another report by the same account was still being handled.', ['report_id' => $report->id]);
+        }
+    }
+
+    /** B102: true while the reporter has caused fewer than HOLDS_PER_REPORTER_PER_DAY holds in the last 24 hours. */
+    private static function reporterMayStillHold(Report $report): bool
+    {
         $since = now()->subDay();
         $heldBy = AuditLog::where('action', 'guardian.on_hold')->where('created_at', '>=', $since)->pluck('meta')
             ->map(fn ($meta) => $meta['report_id'] ?? null)->filter()->unique()->values();

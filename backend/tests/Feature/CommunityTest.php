@@ -206,6 +206,10 @@ it('hides a post reported for money or a minor at risk, or by three people, pend
     $spam = cmPost($author, 'Visit my page');
     $reporter = cmPlayer(16); // under-18s report too
 
+    // B105: the reason must be chosen (nothing preselected); none → error, nothing saved or hidden.
+    $this->actingAs($reporter)->post(route('community.report', $money), ['type' => ''])->assertSessionHasErrors(['type' => 'community.errors.report_type']);
+    expect(Report::count())->toBe(0)->and($money->fresh()->status)->toBe('published');
+
     $this->actingAs($reporter)->post(route('community.report', $money), ['type' => 'asks_for_money', 'anonymous' => true, 'description' => 'Asked 50 000 F'])
         ->assertSessionHasNoErrors();
     $this->actingAs($reporter)->post(route('community.report', $money), ['type' => 'asks_for_money'])->assertNotFound(); // already hidden

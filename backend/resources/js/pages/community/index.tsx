@@ -337,7 +337,7 @@ function ReportDialog({ post, types, onClose }: { post: Post | null; types: stri
 function ReportForm({ post, types, onClose }: { post: Post; types: string[]; onClose: () => void }) {
     const t = useT();
     const [sent, setSent] = useState(false);
-    const form = useForm({ type: 'asks_for_money', anonymous: false as boolean, description: '' });
+    const form = useForm({ type: '', anonymous: false as boolean, description: '' });
     const errors = form.errors as Record<string, string | undefined>;
 
     const submit = (e: FormEvent) => {
@@ -368,7 +368,10 @@ function ReportForm({ post, types, onClose }: { post: Post; types: string[]; onC
             </p>
             <label className={cn(fieldLabel, 'mt-4')}>
                 {t('opportunities.report.reason')}
-                <select value={form.data.type} onChange={(e) => form.setData('type', e.target.value)} className={inputClass}>
+                <select value={form.data.type} onChange={(e) => form.setData('type', e.target.value)} className={inputClass} required>
+                    <option value="" disabled>
+                        {t('reports.choose_reason')}
+                    </option>
                     {types.map((type) => (
                         <option key={type} value={type}>
                             {t(`report_types.${type}`)}
@@ -401,7 +404,7 @@ function ReportForm({ post, types, onClose }: { post: Post; types: string[]; onC
                 <Dialog.Close type="button" className={btnGhost}>
                     {t('passport.edit.cancel')}
                 </Dialog.Close>
-                <button type="submit" disabled={form.processing} className={btnPitch}>
+                <button type="submit" disabled={form.processing || !form.data.type} className={btnPitch}>
                     {t('opportunities.report.send')}
                 </button>
             </div>

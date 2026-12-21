@@ -189,6 +189,9 @@ it('reports an offer once per reason', function () {
     expect(Report::count())->toBe(1)->and(Report::first()->is_anonymous)->toBeTrue();
 
     $this->actingAs($player)->post(route('offers.report', $offer), ['type' => 'nonsense'])->assertSessionHasErrors('type');
+    // B105: no reason preselected in the dialog; none sent → translated error, nothing saved.
+    $this->actingAs($player)->post(route('offers.report', $offer), ['type' => ''])->assertSessionHasErrors(['type' => 'messages.errors.report_type']);
+    expect(Report::count())->toBe(1);
     $this->actingAs($player)->post(route('offers.report', Offer::factory()->create()), ['type' => 'spam'])
         ->assertSessionHasErrors(['report' => 'not_available']);
 });

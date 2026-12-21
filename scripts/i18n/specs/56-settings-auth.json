@@ -1,0 +1,675 @@
+{
+    "// note": "B103: Settings pages (profile, password, appearance, delete account), the starter-kit sign-in pages (login, register, forgot/reset password, verify email, confirm password) and the server validation messages they show (sent as these keys, translated by InputError). B105: \"Choose a reason…\" first option of the report dialogs.",
+    "reports.choose_reason": {
+        "manual": {
+            "fr": "Choisissez un motif…",
+            "en": "Choose a reason…",
+            "es": "Elige un motivo…",
+            "pt": "Escolha um motivo…",
+            "de": "Grund auswählen…",
+            "ru": "Выберите причину…",
+            "zh": "请选择原因…",
+            "ar": "اختر سببًا…"
+        }
+    },
+    "settings.description": {
+        "manual": {
+            "fr": "Gérez votre profil et les réglages de votre compte",
+            "en": "Manage your profile and account settings",
+            "es": "Gestiona tu perfil y los ajustes de tu cuenta",
+            "pt": "Gira o seu perfil e as definições da sua conta",
+            "de": "Verwalten Sie Ihr Profil und Ihre Kontoeinstellungen",
+            "ru": "Управление профилем и настройками аккаунта",
+            "zh": "管理您的个人资料和账户设置",
+            "ar": "أدِر ملفك الشخصي وإعدادات حسابك"
+        }
+    },
+    "settings.nav.profile": {
+        "manual": {
+            "fr": "Profil",
+            "en": "Profile",
+            "es": "Perfil",
+            "pt": "Perfil",
+            "de": "Profil",
+            "ru": "Профиль",
+            "zh": "个人资料",
+            "ar": "الملف الشخصي"
+        }
+    },
+    "settings.nav.appearance": {
+        "manual": {
+            "fr": "Apparence",
+            "en": "Appearance",
+            "es": "Apariencia",
+            "pt": "Aspeto",
+            "de": "Darstellung",
+            "ru": "Оформление",
+            "zh": "外观",
+            "ar": "المظهر"
+        }
+    },
+    "settings.profile.title": {
+        "manual": {
+            "fr": "Paramètres du profil",
+            "en": "Profile settings",
+            "es": "Ajustes del perfil",
+            "pt": "Definições do perfil",
+            "de": "Profileinstellungen",
+            "ru": "Настройки профиля",
+            "zh": "个人资料设置",
+            "ar": "إعدادات الملف الشخصي"
+        }
+    },
+    "settings.profile.heading": {
+        "manual": {
+            "fr": "Informations du profil",
+            "en": "Profile information",
+            "es": "Información del perfil",
+            "pt": "Informações do perfil",
+            "de": "Profilinformationen",
+            "ru": "Данные профиля",
+            "zh": "个人资料信息",
+            "ar": "معلومات الملف الشخصي"
+        }
+    },
+    "settings.profile.text": {
+        "manual": {
+            "fr": "Modifiez votre nom et votre adresse e-mail",
+            "en": "Update your name and email address",
+            "es": "Cambia tu nombre y tu dirección de correo electrónico",
+            "pt": "Altere o seu nome e o seu endereço de e-mail",
+            "de": "Ändern Sie Ihren Namen und Ihre E-Mail-Adresse",
+            "ru": "Измените имя и адрес электронной почты",
+            "zh": "更新您的姓名和电子邮件地址",
+            "ar": "عدّل اسمك وعنوان بريدك الإلكتروني"
+        }
+    },
+    "settings.profile.unverified": {
+        "manual": {
+            "fr": "Votre adresse e-mail n'est pas encore vérifiée.",
+            "en": "Your email address is not verified yet.",
+            "es": "Tu dirección de correo electrónico aún no está verificada.",
+            "pt": "O seu endereço de e-mail ainda não foi verificado.",
+            "de": "Ihre E-Mail-Adresse ist noch nicht bestätigt.",
+            "ru": "Ваш адрес электронной почты ещё не подтверждён.",
+            "zh": "您的电子邮件地址尚未验证。",
+            "ar": "لم يتم التحقق من عنوان بريدك الإلكتروني بعد."
+        }
+    },
+    "settings.save": {
+        "manual": {
+            "fr": "Enregistrer",
+            "en": "Save",
+            "es": "Guardar",
+            "pt": "Guardar",
+            "de": "Speichern",
+            "ru": "Сохранить",
+            "zh": "保存",
+            "ar": "حفظ"
+        }
+    },
+    "settings.saved": {
+        "manual": {
+            "fr": "Enregistré",
+            "en": "Saved",
+            "es": "Guardado",
+            "pt": "Guardado",
+            "de": "Gespeichert",
+            "ru": "Сохранено",
+            "zh": "已保存",
+            "ar": "تم الحفظ"
+        }
+    },
+    "settings.password.title": {
+        "manual": {
+            "fr": "Paramètres du mot de passe",
+            "en": "Password settings",
+            "es": "Ajustes de la contraseña",
+            "pt": "Definições da palavra-passe",
+            "de": "Passworteinstellungen",
+            "ru": "Настройки пароля",
+            "zh": "密码设置",
+            "ar": "إعدادات كلمة المرور"
+        }
+    },
+    "settings.password.heading": {
+        "manual": {
+            "fr": "Changer le mot de passe",
+            "en": "Change password",
+            "es": "Cambiar la contraseña",
+            "pt": "Alterar a palavra-passe",
+            "de": "Passwort ändern",
+            "ru": "Смена пароля",
+            "zh": "修改密码",
+            "ar": "تغيير كلمة المرور"
+        }
+    },
+    "settings.password.text": {
+        "manual": {
+            "fr": "Utilisez un mot de passe long et difficile à deviner pour protéger votre compte",
+            "en": "Use a long password that is hard to guess to keep your account safe",
+            "es": "Usa una contraseña larga y difícil de adivinar para proteger tu cuenta",
+            "pt": "Use uma palavra-passe longa e difícil de adivinhar para proteger a sua conta",
+            "de": "Verwenden Sie ein langes, schwer zu erratendes Passwort, um Ihr Konto zu schützen",
+            "ru": "Используйте длинный пароль, который трудно угадать, чтобы защитить аккаунт",
+            "zh": "请使用较长且难以猜测的密码来保护您的账户",
+            "ar": "استخدم كلمة مرور طويلة يصعب تخمينها لحماية حسابك"
+        }
+    },
+    "settings.password.current": {
+        "manual": {
+            "fr": "Mot de passe actuel",
+            "en": "Current password",
+            "es": "Contraseña actual",
+            "pt": "Palavra-passe atual",
+            "de": "Aktuelles Passwort",
+            "ru": "Текущий пароль",
+            "zh": "当前密码",
+            "ar": "كلمة المرور الحالية"
+        }
+    },
+    "settings.password.new": {
+        "manual": {
+            "fr": "Nouveau mot de passe",
+            "en": "New password",
+            "es": "Nueva contraseña",
+            "pt": "Nova palavra-passe",
+            "de": "Neues Passwort",
+            "ru": "Новый пароль",
+            "zh": "新密码",
+            "ar": "كلمة المرور الجديدة"
+        }
+    },
+    "settings.password.save": {
+        "manual": {
+            "fr": "Enregistrer le mot de passe",
+            "en": "Save password",
+            "es": "Guardar la contraseña",
+            "pt": "Guardar a palavra-passe",
+            "de": "Passwort speichern",
+            "ru": "Сохранить пароль",
+            "zh": "保存密码",
+            "ar": "حفظ كلمة المرور"
+        }
+    },
+    "settings.appearance.title": {
+        "manual": {
+            "fr": "Paramètres d'apparence",
+            "en": "Appearance settings",
+            "es": "Ajustes de apariencia",
+            "pt": "Definições de aspeto",
+            "de": "Darstellungseinstellungen",
+            "ru": "Настройки оформления",
+            "zh": "外观设置",
+            "ar": "إعدادات المظهر"
+        }
+    },
+    "settings.appearance.text": {
+        "manual": {
+            "fr": "Choisissez comment le site s’affiche dans ce navigateur",
+            "en": "Choose how the website looks in this browser",
+            "es": "Elige cómo se ve el sitio en este navegador",
+            "pt": "Escolha o aspeto do site neste navegador",
+            "de": "Wählen Sie, wie die Website in diesem Browser aussieht",
+            "ru": "Выберите, как сайт выглядит в этом браузере",
+            "zh": "选择网站在此浏览器中的显示方式",
+            "ar": "اختر طريقة ظهور الموقع في هذا المتصفح"
+        }
+    },
+    "settings.appearance.light": {
+        "manual": {
+            "fr": "Clair",
+            "en": "Light",
+            "es": "Claro",
+            "pt": "Claro",
+            "de": "Hell",
+            "ru": "Светлое",
+            "zh": "浅色",
+            "ar": "فاتح"
+        }
+    },
+    "settings.appearance.dark": {
+        "manual": {
+            "fr": "Sombre",
+            "en": "Dark",
+            "es": "Oscuro",
+            "pt": "Escuro",
+            "de": "Dunkel",
+            "ru": "Тёмное",
+            "zh": "深色",
+            "ar": "داكن"
+        }
+    },
+    "settings.appearance.system": {
+        "manual": {
+            "fr": "Système",
+            "en": "System",
+            "es": "Sistema",
+            "pt": "Sistema",
+            "de": "System",
+            "ru": "Как в системе",
+            "zh": "跟随系统",
+            "ar": "حسب النظام"
+        }
+    },
+    "settings.delete.heading": {
+        "manual": {
+            "fr": "Supprimer le compte",
+            "en": "Delete account",
+            "es": "Eliminar la cuenta",
+            "pt": "Eliminar a conta",
+            "de": "Konto löschen",
+            "ru": "Удалить аккаунт",
+            "zh": "删除账户",
+            "ar": "حذف الحساب"
+        }
+    },
+    "settings.delete.text": {
+        "manual": {
+            "fr": "Supprimez votre compte et toutes ses données",
+            "en": "Delete your account and all of its data",
+            "es": "Elimina tu cuenta y todos sus datos",
+            "pt": "Elimine a sua conta e todos os seus dados",
+            "de": "Löschen Sie Ihr Konto und alle seine Daten",
+            "ru": "Удалите аккаунт и все его данные",
+            "zh": "删除您的账户及其所有数据",
+            "ar": "احذف حسابك وجميع بياناته"
+        }
+    },
+    "settings.delete.warning": {
+        "manual": {
+            "fr": "Attention",
+            "en": "Warning",
+            "es": "Atención",
+            "pt": "Atenção",
+            "de": "Achtung",
+            "ru": "Внимание",
+            "zh": "警告",
+            "ar": "تحذير"
+        }
+    },
+    "settings.delete.caution": {
+        "manual": {
+            "fr": "Soyez prudent : cette action est irréversible.",
+            "en": "Please be careful: this cannot be undone.",
+            "es": "Ten cuidado: esta acción no se puede deshacer.",
+            "pt": "Tenha cuidado: esta ação não pode ser anulada.",
+            "de": "Bitte seien Sie vorsichtig: Dies kann nicht rückgängig gemacht werden.",
+            "ru": "Будьте осторожны: это действие нельзя отменить.",
+            "zh": "请谨慎操作：此操作无法撤销。",
+            "ar": "انتبه: لا يمكن التراجع عن هذا الإجراء."
+        }
+    },
+    "settings.delete.confirm_title": {
+        "manual": {
+            "fr": "Voulez-vous vraiment supprimer votre compte ?",
+            "en": "Are you sure you want to delete your account?",
+            "es": "¿Seguro que quieres eliminar tu cuenta?",
+            "pt": "Tem a certeza de que quer eliminar a sua conta?",
+            "de": "Möchten Sie Ihr Konto wirklich löschen?",
+            "ru": "Вы действительно хотите удалить аккаунт?",
+            "zh": "确定要删除您的账户吗？",
+            "ar": "هل أنت متأكد أنك تريد حذف حسابك؟"
+        }
+    },
+    "settings.delete.confirm_text": {
+        "manual": {
+            "fr": "Une fois votre compte supprimé, toutes ses données sont effacées définitivement. Saisissez votre mot de passe pour confirmer.",
+            "en": "Once your account is deleted, all of its data is erased for good. Enter your password to confirm.",
+            "es": "Una vez eliminada tu cuenta, todos sus datos se borran definitivamente. Introduce tu contraseña para confirmar.",
+            "pt": "Depois de eliminar a sua conta, todos os seus dados são apagados definitivamente. Introduza a sua palavra-passe para confirmar.",
+            "de": "Sobald Ihr Konto gelöscht ist, werden alle seine Daten endgültig gelöscht. Geben Sie zur Bestätigung Ihr Passwort ein.",
+            "ru": "После удаления аккаунта все его данные будут стёрты навсегда. Введите пароль для подтверждения.",
+            "zh": "账户删除后，其所有数据将被永久清除。请输入密码以确认。",
+            "ar": "بعد حذف حسابك، تُمحى جميع بياناته نهائيًا. أدخل كلمة المرور للتأكيد."
+        }
+    },
+    "auth_pages.login.text": {
+        "manual": {
+            "fr": "Saisissez votre adresse e-mail et votre mot de passe pour vous connecter",
+            "en": "Enter your email address and password to sign in",
+            "es": "Introduce tu correo electrónico y tu contraseña para iniciar sesión",
+            "pt": "Introduza o seu e-mail e a sua palavra-passe para entrar",
+            "de": "Geben Sie Ihre E-Mail-Adresse und Ihr Passwort ein, um sich anzumelden",
+            "ru": "Введите адрес электронной почты и пароль, чтобы войти",
+            "zh": "输入您的电子邮件地址和密码以登录",
+            "ar": "أدخل بريدك الإلكتروني وكلمة المرور لتسجيل الدخول"
+        }
+    },
+    "auth_pages.register.text": {
+        "manual": {
+            "fr": "Saisissez vos informations pour créer votre compte",
+            "en": "Enter your details to create your account",
+            "es": "Introduce tus datos para crear tu cuenta",
+            "pt": "Introduza os seus dados para criar a sua conta",
+            "de": "Geben Sie Ihre Daten ein, um Ihr Konto zu erstellen",
+            "ru": "Введите свои данные, чтобы создать аккаунт",
+            "zh": "输入您的信息以创建账户",
+            "ar": "أدخل بياناتك لإنشاء حسابك"
+        }
+    },
+    "auth_pages.forgot.text": {
+        "manual": {
+            "fr": "Saisissez votre adresse e-mail pour recevoir un lien permettant de choisir un nouveau mot de passe",
+            "en": "Enter your email address to receive a link to choose a new password",
+            "es": "Introduce tu correo electrónico para recibir un enlace con el que elegir una nueva contraseña",
+            "pt": "Introduza o seu e-mail para receber uma ligação para escolher uma nova palavra-passe",
+            "de": "Geben Sie Ihre E-Mail-Adresse ein, um einen Link zum Festlegen eines neuen Passworts zu erhalten",
+            "ru": "Введите адрес электронной почты, чтобы получить ссылку для выбора нового пароля",
+            "zh": "输入您的电子邮件地址，接收设置新密码的链接",
+            "ar": "أدخل بريدك الإلكتروني لتلقي رابط لاختيار كلمة مرور جديدة"
+        }
+    },
+    "auth_pages.forgot.submit": {
+        "manual": {
+            "fr": "M'envoyer le lien",
+            "en": "Email me the link",
+            "es": "Enviarme el enlace",
+            "pt": "Enviar-me a ligação",
+            "de": "Link senden",
+            "ru": "Отправить ссылку",
+            "zh": "发送链接给我",
+            "ar": "أرسل لي الرابط"
+        }
+    },
+    "auth_pages.back_to_sign_in": {
+        "manual": {
+            "fr": "Retour à la connexion",
+            "en": "Back to sign-in",
+            "es": "Volver a iniciar sesión",
+            "pt": "Voltar para entrar",
+            "de": "Zurück zur Anmeldung",
+            "ru": "Вернуться ко входу",
+            "zh": "返回登录",
+            "ar": "العودة إلى تسجيل الدخول"
+        }
+    },
+    "auth_pages.reset.title": {
+        "manual": {
+            "fr": "Choisir un nouveau mot de passe",
+            "en": "Choose a new password",
+            "es": "Elige una nueva contraseña",
+            "pt": "Escolha uma nova palavra-passe",
+            "de": "Neues Passwort festlegen",
+            "ru": "Выберите новый пароль",
+            "zh": "设置新密码",
+            "ar": "اختر كلمة مرور جديدة"
+        }
+    },
+    "auth_pages.reset.text": {
+        "manual": {
+            "fr": "Saisissez votre nouveau mot de passe ci-dessous",
+            "en": "Enter your new password below",
+            "es": "Introduce tu nueva contraseña a continuación",
+            "pt": "Introduza a sua nova palavra-passe abaixo",
+            "de": "Geben Sie unten Ihr neues Passwort ein",
+            "ru": "Введите новый пароль ниже",
+            "zh": "请在下方输入您的新密码",
+            "ar": "أدخل كلمة المرور الجديدة أدناه"
+        }
+    },
+    "auth_pages.reset.submit": {
+        "manual": {
+            "fr": "Enregistrer le nouveau mot de passe",
+            "en": "Save the new password",
+            "es": "Guardar la nueva contraseña",
+            "pt": "Guardar a nova palavra-passe",
+            "de": "Neues Passwort speichern",
+            "ru": "Сохранить новый пароль",
+            "zh": "保存新密码",
+            "ar": "حفظ كلمة المرور الجديدة"
+        }
+    },
+    "auth_pages.verify.title": {
+        "manual": {
+            "fr": "Vérifiez votre adresse e-mail",
+            "en": "Verify your email address",
+            "es": "Verifica tu dirección de correo electrónico",
+            "pt": "Verifique o seu endereço de e-mail",
+            "de": "Bestätigen Sie Ihre E-Mail-Adresse",
+            "ru": "Подтвердите адрес электронной почты",
+            "zh": "验证您的电子邮件地址",
+            "ar": "تحقق من عنوان بريدك الإلكتروني"
+        }
+    },
+    "auth_pages.verify.text": {
+        "manual": {
+            "fr": "Cliquez sur le lien que nous venons de vous envoyer par e-mail pour vérifier votre adresse.",
+            "en": "Click the link we just emailed you to verify your address.",
+            "es": "Haz clic en el enlace que te acabamos de enviar por correo electrónico para verificar tu dirección.",
+            "pt": "Clique na ligação que acabámos de lhe enviar por e-mail para verificar o seu endereço.",
+            "de": "Klicken Sie auf den Link, den wir Ihnen gerade per E-Mail geschickt haben, um Ihre Adresse zu bestätigen.",
+            "ru": "Перейдите по ссылке из письма, которое мы только что отправили, чтобы подтвердить адрес.",
+            "zh": "请点击我们刚刚通过电子邮件发送给您的链接以验证您的地址。",
+            "ar": "انقر على الرابط الذي أرسلناه إليك للتو عبر البريد الإلكتروني للتحقق من عنوانك."
+        }
+    },
+    "auth_pages.verify.link_sent": {
+        "manual": {
+            "fr": "Un nouveau lien de vérification a été envoyé à votre adresse e-mail.",
+            "en": "A new verification link has been sent to your email address.",
+            "es": "Se ha enviado un nuevo enlace de verificación a tu dirección de correo electrónico.",
+            "pt": "Foi enviada uma nova ligação de verificação para o seu endereço de e-mail.",
+            "de": "Ein neuer Bestätigungslink wurde an Ihre E-Mail-Adresse gesendet.",
+            "ru": "Новая ссылка для подтверждения отправлена на ваш адрес электронной почты.",
+            "zh": "新的验证链接已发送到您的电子邮件地址。",
+            "ar": "تم إرسال رابط تحقق جديد إلى عنوان بريدك الإلكتروني."
+        }
+    },
+    "auth_pages.verify.resend": {
+        "manual": {
+            "fr": "Renvoyer l'e-mail de vérification",
+            "en": "Send the verification email again",
+            "es": "Volver a enviar el correo de verificación",
+            "pt": "Reenviar o e-mail de verificação",
+            "de": "Bestätigungs-E-Mail erneut senden",
+            "ru": "Отправить письмо для подтверждения ещё раз",
+            "zh": "重新发送验证邮件",
+            "ar": "أعد إرسال رسالة التحقق"
+        }
+    },
+    "auth_pages.confirm.title": {
+        "manual": {
+            "fr": "Confirmez votre mot de passe",
+            "en": "Confirm your password",
+            "es": "Confirma tu contraseña",
+            "pt": "Confirme a sua palavra-passe",
+            "de": "Bestätigen Sie Ihr Passwort",
+            "ru": "Подтвердите пароль",
+            "zh": "确认您的密码",
+            "ar": "أكّد كلمة المرور"
+        }
+    },
+    "auth_pages.confirm.text": {
+        "manual": {
+            "fr": "Cette partie du site est protégée. Confirmez votre mot de passe pour continuer.",
+            "en": "This part of the website is protected. Confirm your password to continue.",
+            "es": "Esta parte del sitio está protegida. Confirma tu contraseña para continuar.",
+            "pt": "Esta parte do site está protegida. Confirme a sua palavra-passe para continuar.",
+            "de": "Dieser Bereich der Website ist geschützt. Bestätigen Sie Ihr Passwort, um fortzufahren.",
+            "ru": "Этот раздел сайта защищён. Подтвердите пароль, чтобы продолжить.",
+            "zh": "网站的这一部分受到保护。请确认密码以继续。",
+            "ar": "هذا الجزء من الموقع محمي. أكّد كلمة المرور للمتابعة."
+        }
+    },
+    "auth_pages.status.reset_link": {
+        "manual": {
+            "fr": "Si un compte utilise cette adresse e-mail, un lien pour choisir un nouveau mot de passe va lui être envoyé.",
+            "en": "If an account uses this email address, a link to choose a new password is on its way.",
+            "es": "Si una cuenta usa esta dirección de correo electrónico, le enviaremos un enlace para elegir una nueva contraseña.",
+            "pt": "Se uma conta usar este endereço de e-mail, vamos enviar-lhe uma ligação para escolher uma nova palavra-passe.",
+            "de": "Wenn ein Konto diese E-Mail-Adresse verwendet, erhält es einen Link zum Festlegen eines neuen Passworts.",
+            "ru": "Если этот адрес электронной почты используется в аккаунте, на него придёт ссылка для выбора нового пароля.",
+            "zh": "如果有账户使用此电子邮件地址，我们会向其发送设置新密码的链接。",
+            "ar": "إذا كان هناك حساب يستخدم عنوان البريد الإلكتروني هذا، فسيصله رابط لاختيار كلمة مرور جديدة."
+        }
+    },
+    "auth_pages.status.password_reset": {
+        "manual": {
+            "fr": "Votre mot de passe a été changé. Vous pouvez maintenant vous connecter.",
+            "en": "Your password has been changed. You can sign in now.",
+            "es": "Tu contraseña se ha cambiado. Ya puedes iniciar sesión.",
+            "pt": "A sua palavra-passe foi alterada. Já pode entrar.",
+            "de": "Ihr Passwort wurde geändert. Sie können sich jetzt anmelden.",
+            "ru": "Пароль изменён. Теперь вы можете войти.",
+            "zh": "您的密码已更改。现在可以登录了。",
+            "ar": "تم تغيير كلمة المرور. يمكنك تسجيل الدخول الآن."
+        }
+    },
+    "auth_pages.errors.failed": {
+        "manual": {
+            "fr": "Adresse e-mail ou mot de passe incorrect.",
+            "en": "Wrong email address or password.",
+            "es": "Correo electrónico o contraseña incorrectos.",
+            "pt": "E-mail ou palavra-passe incorretos.",
+            "de": "E-Mail-Adresse oder Passwort ist falsch.",
+            "ru": "Неверный адрес электронной почты или пароль.",
+            "zh": "电子邮件地址或密码错误。",
+            "ar": "البريد الإلكتروني أو كلمة المرور غير صحيحة."
+        }
+    },
+    "auth_pages.errors.throttle": {
+        "manual": {
+            "fr": "Trop de tentatives de connexion. Patientez une minute, puis réessayez.",
+            "en": "Too many sign-in attempts. Please wait a minute, then try again.",
+            "es": "Demasiados intentos de inicio de sesión. Espera un minuto y vuelve a intentarlo.",
+            "pt": "Demasiadas tentativas de entrar. Aguarde um minuto e tente de novo.",
+            "de": "Zu viele Anmeldeversuche. Bitte warten Sie eine Minute und versuchen Sie es dann erneut.",
+            "ru": "Слишком много попыток входа. Подождите минуту и попробуйте снова.",
+            "zh": "登录尝试次数过多。请等待一分钟后再试。",
+            "ar": "محاولات تسجيل دخول كثيرة جدًا. انتظر دقيقة ثم حاول مرة أخرى."
+        }
+    },
+    "auth_pages.errors.password_incorrect": {
+        "manual": {
+            "fr": "Le mot de passe est incorrect.",
+            "en": "The password is incorrect.",
+            "es": "La contraseña es incorrecta.",
+            "pt": "A palavra-passe está incorreta.",
+            "de": "Das Passwort ist falsch.",
+            "ru": "Неверный пароль.",
+            "zh": "密码不正确。",
+            "ar": "كلمة المرور غير صحيحة."
+        }
+    },
+    "auth_pages.errors.password_required": {
+        "manual": {
+            "fr": "Saisissez votre mot de passe.",
+            "en": "Enter your password.",
+            "es": "Introduce tu contraseña.",
+            "pt": "Introduza a sua palavra-passe.",
+            "de": "Geben Sie Ihr Passwort ein.",
+            "ru": "Введите пароль.",
+            "zh": "请输入密码。",
+            "ar": "أدخل كلمة المرور."
+        }
+    },
+    "auth_pages.errors.password_rules": {
+        "manual": {
+            "fr": "Le mot de passe doit contenir au moins 8 caractères.",
+            "en": "The password must have at least 8 characters.",
+            "es": "La contraseña debe tener al menos 8 caracteres.",
+            "pt": "A palavra-passe deve ter pelo menos 8 caracteres.",
+            "de": "Das Passwort muss mindestens 8 Zeichen haben.",
+            "ru": "Пароль должен содержать не менее 8 символов.",
+            "zh": "密码至少需要 8 个字符。",
+            "ar": "يجب أن تتكون كلمة المرور من 8 أحرف على الأقل."
+        }
+    },
+    "auth_pages.errors.password_confirmed": {
+        "manual": {
+            "fr": "Les deux mots de passe ne sont pas identiques.",
+            "en": "The two passwords don't match.",
+            "es": "Las dos contraseñas no coinciden.",
+            "pt": "As duas palavras-passe não coincidem.",
+            "de": "Die beiden Passwörter stimmen nicht überein.",
+            "ru": "Пароли не совпадают.",
+            "zh": "两次输入的密码不一致。",
+            "ar": "كلمتا المرور غير متطابقتين."
+        }
+    },
+    "auth_pages.errors.name": {
+        "manual": {
+            "fr": "Saisissez votre nom (255 caractères au maximum).",
+            "en": "Enter your name (255 characters at most).",
+            "es": "Introduce tu nombre (255 caracteres como máximo).",
+            "pt": "Introduza o seu nome (255 caracteres no máximo).",
+            "de": "Geben Sie Ihren Namen ein (höchstens 255 Zeichen).",
+            "ru": "Введите имя (не более 255 символов).",
+            "zh": "请输入您的姓名（最多 255 个字符）。",
+            "ar": "أدخل اسمك (255 حرفًا كحد أقصى)."
+        }
+    },
+    "auth_pages.errors.email": {
+        "manual": {
+            "fr": "Saisissez une adresse e-mail valide.",
+            "en": "Enter a valid email address.",
+            "es": "Introduce una dirección de correo electrónico válida.",
+            "pt": "Introduza um endereço de e-mail válido.",
+            "de": "Geben Sie eine gültige E-Mail-Adresse ein.",
+            "ru": "Введите действительный адрес электронной почты.",
+            "zh": "请输入有效的电子邮件地址。",
+            "ar": "أدخل عنوان بريد إلكتروني صالحًا."
+        }
+    },
+    "auth_pages.errors.email_lowercase": {
+        "manual": {
+            "fr": "Écrivez l'adresse e-mail en lettres minuscules.",
+            "en": "Write the email address in lowercase letters.",
+            "es": "Escribe la dirección de correo electrónico en minúsculas.",
+            "pt": "Escreva o endereço de e-mail em letras minúsculas.",
+            "de": "Schreiben Sie die E-Mail-Adresse in Kleinbuchstaben.",
+            "ru": "Введите адрес электронной почты строчными буквами.",
+            "zh": "请使用小写字母填写电子邮件地址。",
+            "ar": "اكتب عنوان البريد الإلكتروني بأحرف صغيرة."
+        }
+    },
+    "auth_pages.errors.phone": {
+        "manual": {
+            "fr": "Saisissez un numéro de téléphone valide.",
+            "en": "Enter a valid phone number.",
+            "es": "Introduce un número de teléfono válido.",
+            "pt": "Introduza um número de telefone válido.",
+            "de": "Geben Sie eine gültige Telefonnummer ein.",
+            "ru": "Введите действительный номер телефона.",
+            "zh": "请输入有效的电话号码。",
+            "ar": "أدخل رقم هاتف صالحًا."
+        }
+    },
+    "auth_pages.errors.phone_unavailable": {
+        "manual": {
+            "fr": "Ce numéro de téléphone ne peut pas être utilisé. Choisissez-en un autre.",
+            "en": "This phone number can't be used. Choose another one.",
+            "es": "Este número de teléfono no se puede usar. Elige otro.",
+            "pt": "Este número de telefone não pode ser usado. Escolha outro.",
+            "de": "Diese Telefonnummer kann nicht verwendet werden. Wählen Sie eine andere.",
+            "ru": "Этот номер телефона нельзя использовать. Выберите другой.",
+            "zh": "此电话号码无法使用，请选择其他号码。",
+            "ar": "لا يمكن استخدام رقم الهاتف هذا. اختر رقمًا آخر."
+        }
+    },
+    "auth_pages.errors.role": {
+        "manual": {
+            "fr": "Choisissez qui vous êtes dans la liste.",
+            "en": "Choose who you are from the list.",
+            "es": "Elige quién eres en la lista.",
+            "pt": "Escolha quem é na lista.",
+            "de": "Wählen Sie aus der Liste, wer Sie sind.",
+            "ru": "Выберите, кто вы, из списка.",
+            "zh": "请从列表中选择您的身份。",
+            "ar": "اختر صفتك من القائمة."
+        }
+    },
+    "auth_pages.errors.reset_link": {
+        "manual": {
+            "fr": "Ce lien pour choisir un nouveau mot de passe n'est pas valide ou a expiré. Demandez-en un nouveau.",
+            "en": "This link to choose a new password is not valid or has expired. Ask for a new one.",
+            "es": "Este enlace para elegir una nueva contraseña no es válido o ha caducado. Pide uno nuevo.",
+            "pt": "Esta ligação para escolher uma nova palavra-passe não é válida ou expirou. Peça uma nova.",
+            "de": "Dieser Link zum Festlegen eines neuen Passworts ist ungültig oder abgelaufen. Fordern Sie einen neuen an.",
+            "ru": "Эта ссылка для выбора нового пароля недействительна или устарела. Запросите новую.",
+            "zh": "此设置新密码的链接无效或已过期。请重新申请。",
+            "ar": "رابط اختيار كلمة مرور جديدة هذا غير صالح أو منتهي الصلاحية. اطلب رابطًا جديدًا."
+        }
+    }
+}
