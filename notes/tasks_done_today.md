@@ -7,12 +7,14 @@ Only what was added to the website or app, in words for the client. Newest day o
 1. "My estimated value" page: private, rule-based estimate (not AI) with every factor shown, range, CFA francs, projection and tips; under-18s see no price.
 2. Dates in another year now show the year (e.g. "Closes 23 Oct 2027").
 3. "Compare players" page: verified clubs put up to 3 players from their talent search side by side (position, age, latest season, checked data, video); players see their own column.
+4. "Compare offers" page: compare up to 3 offers with a score, scam and contract warnings and the strongest offer; under-18s see FIFA's rules for minors; nothing typed is saved.
 
 **To test today's pages** (password for all: `password`; full login list under 2026-12-14):
 - test@example.com: Data › My estimated value (change league level, playing time, contract months).
 - guardian@example.com: My estimated value, then the child Kofi Mensah (no price shown).
 - minor@example.com: under 18, no price.
 - club@example.com: Data › Compare players. test@example.com: the same page shows his own column.
+- Any visitor: Data › Compare offers (tick "I am asked for money" on an offer). ward@example.com: under-18 view.
 
 ## 2026-12-21 (Monday)
 
