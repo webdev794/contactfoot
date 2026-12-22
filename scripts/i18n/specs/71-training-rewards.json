@@ -1,0 +1,410 @@
+{
+    "// note": "Data › FIFA training rewards (data_fifatrainingrewards.png): solidarity contribution calculator, simplified by whole years. Prototype texts where they exist and are accurate; the three cards, the note and the other manual texts were rewritten from FIFA's official texts (RSTP January 2025 edition art. 20, 21, Annexes 4 and 5; FIFA Clearing House Regulations January 2026 edition art. 8 and 9): review by native speakers.",
+    "training_rewards.title": "What training clubs are owed",
+    "training_rewards.example": "Example",
+    "training_rewards.fee": {
+        "// note": "The prototype's \"Transfer fee (€)\" without \"(€)\": the currency is chosen next to the field (as the salary on Compare offers).",
+        "manual": {
+            "fr": "Montant du transfert",
+            "en": "Transfer fee",
+            "es": "Importe del traspaso",
+            "pt": "Valor da transferência",
+            "de": "Ablösesumme",
+            "ru": "Сумма трансфера",
+            "zh": "转会费",
+            "ar": "قيمة الانتقال"
+        }
+    },
+    "training_rewards.currency": {
+        "manual": {
+            "fr": "Devise",
+            "en": "Currency",
+            "es": "Moneda",
+            "pt": "Moeda",
+            "de": "Währung",
+            "ru": "Валюта",
+            "zh": "货币",
+            "ar": "العملة"
+        }
+    },
+    "training_rewards.history": "Player's training history (ages 12 to 23)",
+    "training_rewards.ages_hint": {
+        "manual": {
+            "fr": "L'âge 12 correspond à l'année civile du 12e anniversaire du joueur, et ainsi de suite.",
+            "en": "Age 12 means the calendar year of the player's 12th birthday, and so on.",
+            "es": "La edad 12 es el año natural del 12.º cumpleaños del jugador, y así sucesivamente.",
+            "pt": "A idade 12 é o ano civil do 12.º aniversário do jogador, e assim por diante.",
+            "de": "Alter 12 ist das Kalenderjahr des 12. Geburtstags des Spielers, und so weiter.",
+            "ru": "Возраст 12 — это календарный год, в котором игроку исполнилось 12 лет, и так далее.",
+            "zh": "12 岁指球员年满 12 岁的那个日历年，以此类推。",
+            "ar": "العمر 12 يعني السنة الميلادية التي بلغ فيها اللاعب 12 سنة، وهكذا."
+        }
+    },
+    "training_rewards.club": {
+        "manual": {
+            "fr": "Club",
+            "en": "Club",
+            "es": "Club",
+            "pt": "Clube",
+            "de": "Verein",
+            "ru": "Клуб",
+            "zh": "俱乐部",
+            "ar": "النادي"
+        }
+    },
+    "training_rewards.from": {
+        "// note": "Not the prototype's \"from\" (a price: zh 起价, ar ابتداءً من): \"from 12 to 15 yrs\".",
+        "manual": {
+            "fr": "de",
+            "en": "from",
+            "es": "de",
+            "pt": "de",
+            "de": "von",
+            "ru": "с",
+            "zh": "从",
+            "ar": "من"
+        }
+    },
+    "training_rewards.to": {
+        "manual": {
+            "fr": "à",
+            "en": "to",
+            "es": "a",
+            "pt": "a",
+            "de": "bis",
+            "ru": "до",
+            "zh": "至",
+            "ar": "إلى"
+        }
+    },
+    "training_rewards.yrs": "yrs",
+    "training_rewards.remove": {
+        "manual": {
+            "fr": "Retirer",
+            "en": "Remove",
+            "es": "Quitar",
+            "pt": "Retirar",
+            "de": "Entfernen",
+            "ru": "Убрать",
+            "zh": "移除",
+            "ar": "إزالة"
+        }
+    },
+    "training_rewards.row": {
+        "manual": {
+            "fr": "Ligne {n}",
+            "en": "Row {n}",
+            "es": "Fila {n}",
+            "pt": "Linha {n}",
+            "de": "Zeile {n}",
+            "ru": "Строка {n}",
+            "zh": "第 {n} 行",
+            "ar": "السطر {n}"
+        }
+    },
+    "training_rewards.add": "Add a club",
+    "training_rewards.total": "Total solidarity contribution",
+    "training_rewards.of_fee": {
+        "manual": {
+            "fr": "{percent} du transfert",
+            "en": "{percent} of the fee",
+            "es": "{percent} del traspaso",
+            "pt": "{percent} da transferência",
+            "de": "{percent} der Ablöse",
+            "ru": "{percent} от суммы трансфера",
+            "zh": "占转会费的 {percent}",
+            "ar": "{percent} من قيمة الانتقال"
+        }
+    },
+    "training_rewards.years": {
+        "// note": "The design's \"Seasons\": FIFA counts calendar years since the RSTP changed \"seasons\" to \"calendar years\" (Annexe 5 art. 1.1).",
+        "manual": {
+            "fr": "Années",
+            "en": "Years",
+            "es": "Años",
+            "pt": "Anos",
+            "de": "Jahre",
+            "ru": "Годы",
+            "zh": "年数",
+            "ar": "السنوات"
+        }
+    },
+    "training_rewards.percent": { "same": "%" },
+    "training_rewards.amount": "Amount",
+    "training_rewards.table": {
+        "manual": {
+            "fr": "Part de chaque club",
+            "en": "Share of each club",
+            "es": "Parte de cada club",
+            "pt": "Parte de cada clube",
+            "de": "Anteil jedes Vereins",
+            "ru": "Доля каждого клуба",
+            "zh": "各俱乐部的份额",
+            "ar": "حصة كل نادٍ"
+        }
+    },
+    "training_rewards.missing": {
+        "en": "Ages with no club entered: {0}. This share cannot be claimed until the club is identified.",
+        "params": { "{0}": "{ages}" }
+    },
+    "training_rewards.missing_share": {
+        "manual": {
+            "fr": "Part de ces âges : {percent} du transfert ({amount}). Rien n'est dû pour une année où le joueur n'était inscrit dans aucun club.",
+            "en": "Share of these ages: {percent} of the fee ({amount}). Nothing is due for a year in which the player was not registered with any club.",
+            "es": "Parte de estas edades: {percent} del traspaso ({amount}). No se debe nada por un año en el que el jugador no estuvo inscrito en ningún club.",
+            "pt": "Parte destas idades: {percent} da transferência ({amount}). Nada é devido por um ano em que o jogador não esteve inscrito em nenhum clube.",
+            "de": "Anteil dieser Altersjahre: {percent} der Ablöse ({amount}). Für ein Jahr, in dem der Spieler bei keinem Verein registriert war, ist nichts geschuldet.",
+            "ru": "Доля этих лет: {percent} от суммы трансфера ({amount}). За год, когда игрок не был зарегистрирован ни в одном клубе, ничего не причитается.",
+            "zh": "这些年龄的份额：占转会费的 {percent}（{amount}）。球员未在任何俱乐部注册的年份不产生任何款项。",
+            "ar": "حصة هذه الأعمار: {percent} من قيمة الانتقال ({amount}). لا يُستحق شيء عن سنة لم يكن فيها اللاعب مسجلًا في أي نادٍ."
+        }
+    },
+    "training_rewards.overlap": {
+        "manual": {
+            "fr": "Âges indiqués pour plus d'un club : {ages}. Ils ne sont pas comptés tant que chaque âge n'a pas un seul club (le calcul officiel partage une année selon le temps passé dans chaque club).",
+            "en": "Ages entered for more than one club: {ages}. They are not counted until each age has one club (the official calculation shares a year by the time spent at each club).",
+            "es": "Edades indicadas para más de un club: {ages}. No se cuentan hasta que cada edad tenga un solo club (el cálculo oficial reparte un año según el tiempo pasado en cada club).",
+            "pt": "Idades indicadas para mais de um clube: {ages}. Não são contadas enquanto cada idade não tiver um só clube (o cálculo oficial divide um ano pelo tempo passado em cada clube).",
+            "de": "Für mehr als einen Verein angegebene Altersjahre: {ages}. Sie zählen erst, wenn jedes Alter nur einen Verein hat (die offizielle Berechnung teilt ein Jahr nach der Zeit bei jedem Verein).",
+            "ru": "Возраст указан для нескольких клубов: {ages}. Эти годы не учитываются, пока у каждого возраста не будет одного клуба (официальный расчёт делит год по времени, проведённому в каждом клубе).",
+            "zh": "以下年龄填写了不止一个俱乐部：{ages}。在每个年龄只对应一个俱乐部之前不予计算（官方计算按在各俱乐部的时间分摊一年）。",
+            "ar": "أعمار مُدخلة لأكثر من نادٍ: {ages}. لا تُحتسب حتى يكون لكل عمر نادٍ واحد (الحساب الرسمي يقسم السنة حسب المدة التي قضاها اللاعب في كل نادٍ)."
+        }
+    },
+    "training_rewards.no_clubs": {
+        "manual": {
+            "fr": "Aucun club compté pour l'instant : indiquez un club et ses âges.",
+            "en": "No club counted yet: enter a club and its ages.",
+            "es": "Aún no se cuenta ningún club: indica un club y sus edades.",
+            "pt": "Ainda nenhum clube contado: indique um clube e as suas idades.",
+            "de": "Noch kein Verein gezählt: Geben Sie einen Verein und die Altersjahre ein.",
+            "ru": "Пока не учтён ни один клуб: укажите клуб и возраст.",
+            "zh": "尚未计入任何俱乐部：请填写俱乐部及对应年龄。",
+            "ar": "لم يُحتسب أي نادٍ بعد: أدخل ناديًا وأعماره."
+        }
+    },
+    "training_rewards.no_fee": {
+        "manual": {
+            "fr": "Indiquez le montant du transfert pour voir les sommes.",
+            "en": "Enter the transfer fee to see the amounts.",
+            "es": "Indica el importe del traspaso para ver las cantidades.",
+            "pt": "Indique o valor da transferência para ver os montantes.",
+            "de": "Geben Sie die Ablösesumme ein, um die Beträge zu sehen.",
+            "ru": "Укажите сумму трансфера, чтобы увидеть суммы выплат.",
+            "zh": "请输入转会费以查看金额。",
+            "ar": "أدخل قيمة الانتقال لرؤية المبالغ."
+        }
+    },
+    "training_rewards.issues.incomplete": {
+        "manual": {
+            "fr": "Indiquez les deux âges.",
+            "en": "Enter both ages.",
+            "es": "Indica las dos edades.",
+            "pt": "Indique as duas idades.",
+            "de": "Geben Sie beide Altersangaben ein.",
+            "ru": "Укажите оба возраста.",
+            "zh": "请填写两个年龄。",
+            "ar": "أدخل العمرين."
+        }
+    },
+    "training_rewards.issues.reversed": {
+        "manual": {
+            "fr": "Le premier âge ne doit pas dépasser le second.",
+            "en": "The first age must not be higher than the second.",
+            "es": "La primera edad no puede ser mayor que la segunda.",
+            "pt": "A primeira idade não pode ser maior do que a segunda.",
+            "de": "Das erste Alter darf nicht höher sein als das zweite.",
+            "ru": "Первый возраст не может быть больше второго.",
+            "zh": "起始年龄不能大于结束年龄。",
+            "ar": "يجب ألا يكون العمر الأول أكبر من الثاني."
+        }
+    },
+    "training_rewards.issues.out_of_range": {
+        "manual": {
+            "fr": "Seuls les âges de 12 à 23 ans comptent : cette ligne n'est pas prise en compte.",
+            "en": "Only ages 12 to 23 count: this row is left out.",
+            "es": "Solo cuentan las edades de 12 a 23 años: esta fila no se tiene en cuenta.",
+            "pt": "Só contam as idades dos 12 aos 23 anos: esta linha não é tida em conta.",
+            "de": "Nur das Alter von 12 bis 23 zählt: Diese Zeile wird nicht berücksichtigt.",
+            "ru": "Учитывается только возраст с 12 до 23 лет: эта строка не учитывается.",
+            "zh": "只计算 12 至 23 岁：此行不计入。",
+            "ar": "تُحتسب الأعمار من 12 إلى 23 سنة فقط: هذا السطر غير محتسب."
+        }
+    },
+    "training_rewards.issues.partly_outside": {
+        "manual": {
+            "fr": "Seuls les âges de 12 à 23 ans comptent : les autres âges de cette ligne ne sont pas pris en compte.",
+            "en": "Only ages 12 to 23 count: the other ages of this row are left out.",
+            "es": "Solo cuentan las edades de 12 a 23 años: las demás edades de esta fila no se tienen en cuenta.",
+            "pt": "Só contam as idades dos 12 aos 23 anos: as outras idades desta linha não são tidas em conta.",
+            "de": "Nur das Alter von 12 bis 23 zählt: Die übrigen Altersjahre dieser Zeile werden nicht berücksichtigt.",
+            "ru": "Учитывается только возраст с 12 до 23 лет: остальные годы этой строки не учитываются.",
+            "zh": "只计算 12 至 23 岁：此行的其他年龄不计入。",
+            "ar": "تُحتسب الأعمار من 12 إلى 23 سنة فقط: لا تُحتسب الأعمار الأخرى في هذا السطر."
+        }
+    },
+    "training_rewards.issues.no_club": {
+        "manual": {
+            "fr": "Indiquez le nom du club : en attendant, ces âges comptent comme sans club.",
+            "en": "Enter the club's name: until then these ages count as having no club.",
+            "es": "Indica el nombre del club: mientras tanto, estas edades cuentan como sin club.",
+            "pt": "Indique o nome do clube: até lá, estas idades contam como sem clube.",
+            "de": "Geben Sie den Namen des Vereins ein: Bis dahin zählen diese Altersjahre als ohne Verein.",
+            "ru": "Укажите название клуба: до тех пор эти годы считаются без клуба.",
+            "zh": "请填写俱乐部名称：在此之前，这些年龄视为没有俱乐部。",
+            "ar": "أدخل اسم النادي: حتى ذلك الحين تُعدّ هذه الأعمار بلا نادٍ."
+        }
+    },
+    "training_rewards.issues.overlap": {
+        "manual": {
+            "fr": "Certains de ces âges sont aussi indiqués pour un autre club.",
+            "en": "Some of these ages are also entered for another club.",
+            "es": "Algunas de estas edades también están indicadas para otro club.",
+            "pt": "Algumas destas idades também estão indicadas para outro clube.",
+            "de": "Einige dieser Altersjahre sind auch bei einem anderen Verein angegeben.",
+            "ru": "Некоторые из этих лет указаны и для другого клуба.",
+            "zh": "其中部分年龄也填写给了另一个俱乐部。",
+            "ar": "بعض هذه الأعمار مُدخلة أيضًا لنادٍ آخر."
+        }
+    },
+    "training_rewards.cards.rule.title": { "en": "The rule", "fr": "La règle" },
+    "training_rewards.cards.rule.text": {
+        "// note": "The prototype's card said \"5% of every international transfer fee… 0.25% per season\": FIFA's text counts calendar years, takes the 5% from compensation paid during a contract, and also covers national transfers when a training club belongs to another association (RSTP Annexe 5 art. 1.1, 1.2).",
+        "manual": {
+            "fr": "Quand un joueur change de club en cours de contrat, 5 % de l'indemnité de transfert sont retenus et partagés entre les clubs qui l'ont formé pendant les années civiles de ses 12 à 23 ans : 0,25 % de l'indemnité par an de 12 à 15 ans, 0,5 % par an de 16 à 23 ans. Cela vaut pour les transferts entre pays, et dans un même pays si un club formateur est à l'étranger.",
+            "en": "When a player moves during a contract, 5% of the transfer fee is deducted and shared among the clubs that trained them in the calendar years of their 12th to 23rd birthdays: 0.25% of the fee a year from 12 to 15, 0.5% a year from 16 to 23. It applies to transfers between countries, and within a country when a training club is abroad.",
+            "es": "Cuando un jugador cambia de club con el contrato en vigor, el 5 % del traspaso se descuenta y se reparte entre los clubes que lo formaron en los años naturales de sus 12 a 23 años: 0,25 % del traspaso por año de 12 a 15, 0,5 % por año de 16 a 23. Se aplica a los traspasos entre países, y dentro de un país si un club formador está en el extranjero.",
+            "pt": "Quando um jogador muda de clube durante um contrato, 5 % do valor da transferência são descontados e repartidos entre os clubes que o formaram nos anos civis dos seus 12 aos 23 anos: 0,25 % do valor por ano dos 12 aos 15, 0,5 % por ano dos 16 aos 23. Aplica-se às transferências entre países, e dentro de um país se um clube formador estiver no estrangeiro.",
+            "de": "Wechselt ein Spieler während eines laufenden Vertrags, werden 5 % der Ablöse einbehalten und unter den Vereinen verteilt, die ihn in den Kalenderjahren seines 12. bis 23. Geburtstags ausgebildet haben: 0,25 % der Ablöse pro Jahr von 12 bis 15, 0,5 % pro Jahr von 16 bis 23. Das gilt für Transfers zwischen Ländern und innerhalb eines Landes, wenn ein Ausbildungsverein im Ausland ist.",
+            "ru": "Когда игрок переходит в другой клуб до окончания контракта, 5 % суммы трансфера удерживаются и делятся между клубами, которые готовили его в календарные годы, когда ему исполнялось от 12 до 23 лет: 0,25 % суммы за год с 12 до 15 лет и 0,5 % за год с 16 до 23 лет. Это относится к трансферам между странами, а также внутри страны, если клуб-воспитатель находится за рубежом.",
+            "zh": "球员在合同期内转会时，转会费的 5% 会被扣出，分给在其 12 至 23 岁生日所在日历年培养过他的俱乐部：12 至 15 岁每年占转会费的 0.25%，16 至 23 岁每年占 0.5%。适用于跨国转会，以及培训俱乐部在国外的国内转会。",
+            "ar": "عندما ينتقل لاعب أثناء سريان عقده، يُقتطع 5% من قيمة الانتقال وتُوزَّع على الأندية التي كوّنته في السنوات الميلادية التي بلغ فيها من 12 إلى 23 سنة: 0.25% من القيمة عن كل سنة من 12 إلى 15، و0.5% عن كل سنة من 16 إلى 23. ينطبق ذلك على الانتقالات بين الدول، وداخل الدولة الواحدة إذا كان أحد أندية التكوين في الخارج."
+        }
+    },
+    "training_rewards.cards.compensation.title": { "en": "Training compensation", "fr": "L'indemnité de formation" },
+    "training_rewards.cards.compensation.text": {
+        "// note": "The prototype's card said \"based on the training club's category\": FIFA's text uses the new club's training costs (Annexe 4 art. 5), only for transfers between two associations (art. 2), and not in women's football (art. 20).",
+        "manual": {
+            "fr": "Un paiement distinct, non compris ici : dû quand un joueur est enregistré pour la première fois comme professionnel, et à chaque transfert entre clubs de deux pays jusqu'à la fin de l'année de ses 23 ans. Il dépend de la catégorie du nouveau club et des années de formation de 12 à 21 ans. Il ne s'applique pas au football féminin.",
+            "en": "A separate payment, not included here: due when a player first registers as a professional, and on each transfer between clubs of two countries until the end of the year of their 23rd birthday. It is based on the new club's category and the years of training from 12 to 21. It does not apply in women's football.",
+            "es": "Un pago aparte, no incluido aquí: se debe cuando un jugador se inscribe por primera vez como profesional y en cada traspaso entre clubes de dos países hasta el final del año en que cumple 23 años. Depende de la categoría del nuevo club y de los años de formación de los 12 a los 21. No se aplica al fútbol femenino.",
+            "pt": "Um pagamento à parte, não incluído aqui: devido quando um jogador é inscrito pela primeira vez como profissional e em cada transferência entre clubes de dois países até ao fim do ano em que faz 23 anos. Depende da categoria do novo clube e dos anos de formação dos 12 aos 21. Não se aplica ao futebol feminino.",
+            "de": "Eine eigene Zahlung, hier nicht enthalten: fällig, wenn ein Spieler erstmals als Profi registriert wird, und bei jedem Transfer zwischen Vereinen zweier Länder bis zum Ende des Jahres seines 23. Geburtstags. Sie richtet sich nach der Kategorie des neuen Vereins und den Ausbildungsjahren von 12 bis 21. Im Frauenfußball gilt sie nicht.",
+            "ru": "Отдельная выплата, здесь не учтена: причитается, когда игрок впервые регистрируется как профессионал, и при каждом трансфере между клубами двух стран до конца года, в котором ему исполняется 23 года. Зависит от категории нового клуба и лет подготовки с 12 до 21 года. В женском футболе не применяется.",
+            "zh": "这是另一笔款项，不在此计算之内：球员首次注册为职业球员时，以及在其 23 岁生日所在年份结束前每次在两国俱乐部之间转会时支付。金额取决于新俱乐部的类别以及 12 至 21 岁的培训年数。不适用于女子足球。",
+            "ar": "دفعة مستقلة غير محسوبة هنا: تُستحق عند تسجيل اللاعب لأول مرة كمحترف، وعند كل انتقال بين ناديين من بلدين حتى نهاية السنة التي يبلغ فيها 23 سنة. تُحسب حسب فئة النادي الجديد وسنوات التكوين من 12 إلى 21. لا تنطبق على كرة القدم النسائية."
+        }
+    },
+    "training_rewards.cards.file.title": { "en": "The file to prepare", "fr": "Le dossier à préparer" },
+    "training_rewards.cards.file.text": {
+        "// note": "FIFA Clearing House Regulations (January 2026) art. 8 and 9: FIFA builds the electronic player passport from the member associations' registration data; a missing club asks its association to be included; requests come with the association's proof of registration, transfer certificates and contracts.",
+        "manual": {
+            "fr": "La preuve, délivrée par votre fédération, que le joueur était inscrit dans votre club ces années-là, plus les certificats de transfert et les contrats. La FIFA établit le passeport électronique du joueur à partir des registres des fédérations ; un club formateur absent demande à sa fédération de l'ajouter pendant la vérification de la FIFA.",
+            "en": "Proof from your federation that the player was registered with your club in those years, plus transfer certificates and contracts. FIFA builds the player's electronic passport from the federations' records; a training club that is missing asks its federation to add it during FIFA's review.",
+            "es": "Prueba de tu federación de que el jugador estuvo inscrito en tu club esos años, además de los certificados de transferencia y los contratos. La FIFA crea el pasaporte electrónico del jugador con los registros de las federaciones; un club formador que falte pide a su federación que lo añada durante la revisión de la FIFA.",
+            "pt": "Prova da sua federação de que o jogador esteve inscrito no seu clube nesses anos, além dos certificados de transferência e dos contratos. A FIFA cria o passaporte eletrónico do jogador a partir dos registos das federações; um clube formador que falte pede à sua federação que o acrescente durante a revisão da FIFA.",
+            "de": "Nachweis Ihres Verbands, dass der Spieler in diesen Jahren bei Ihrem Verein registriert war, dazu Freigabebescheinigungen und Verträge. Die FIFA erstellt den elektronischen Spielerpass aus den Registern der Verbände; ein fehlender Ausbildungsverein bittet seinen Verband, ihn während der Prüfung durch die FIFA hinzuzufügen.",
+            "ru": "Подтверждение вашей федерации, что игрок был зарегистрирован в вашем клубе в эти годы, а также трансферные сертификаты и контракты. ФИФА составляет электронный паспорт игрока по данным федераций; отсутствующий в нём клуб-воспитатель просит свою федерацию добавить его во время проверки ФИФА.",
+            "zh": "由你所在足协出具的、证明球员在这些年份注册于你俱乐部的文件，以及转会证明和合同。国际足联根据各足协的记录生成球员电子护照；未被列入的培训俱乐部可在国际足联审核期间请其足协将其加入。",
+            "ar": "إثبات من اتحادكم بأن اللاعب كان مسجلًا في ناديكم خلال تلك السنوات، إضافة إلى شهادات الانتقال والعقود. تُعدّ الفيفا جواز اللاعب الإلكتروني من سجلات الاتحادات؛ ويطلب نادي التكوين غير المدرج من اتحاده إضافته أثناء مراجعة الفيفا."
+        }
+    },
+    "training_rewards.note": {
+        "// note": "The prototype's note said \"by full seasons\" and \"pro rata to months of registration\": FIFA counts calendar years, pro rata if less than one year (RSTP Annexe 5 art. 1.1).",
+        "manual": {
+            "fr": "Calcul simplifié par années entières. Le calcul officiel compte le temps pendant lequel le joueur était inscrit dans chaque club (au prorata pour une partie d'année) et il est fait par la FIFA via la Chambre de compensation de la FIFA.",
+            "en": "Simplified calculation by whole years. The official calculation counts the time the player was registered with each club (pro rata for part of a year) and is made by FIFA through the FIFA Clearing House.",
+            "es": "Cálculo simplificado por años completos. El cálculo oficial cuenta el tiempo que el jugador estuvo inscrito en cada club (en proporción si es parte de un año) y lo hace la FIFA a través de la Cámara de Compensación de la FIFA.",
+            "pt": "Cálculo simplificado por anos completos. O cálculo oficial conta o tempo em que o jogador esteve inscrito em cada clube (em proporção para parte de um ano) e é feito pela FIFA através da Câmara de Compensação da FIFA.",
+            "de": "Vereinfachte Berechnung nach ganzen Jahren. Die offizielle Berechnung zählt die Zeit, in der der Spieler bei jedem Verein registriert war (anteilig für Teile eines Jahres), und wird von der FIFA über das FIFA-Clearinghaus durchgeführt.",
+            "ru": "Упрощённый расчёт по полным годам. Официальный расчёт учитывает время регистрации игрока в каждом клубе (пропорционально для неполного года) и выполняется ФИФА через расчётную палату ФИФА.",
+            "zh": "按完整年份简化计算。官方计算按球员在各俱乐部的注册时间计算（不足一年按比例），由国际足联通过国际足联清算所进行。",
+            "ar": "حساب مبسط بالسنوات الكاملة. يحتسب الحساب الرسمي المدة التي كان فيها اللاعب مسجلًا في كل نادٍ (بالتناسب لجزء من السنة)، وتجريه الفيفا عبر غرفة المقاصة التابعة للفيفا."
+        }
+    },
+    "training_rewards.clearing_house": { "same": "FIFA Clearing House" },
+    "training_rewards.example_note": {
+        "manual": {
+            "fr": "Le montant et les clubs de départ sont un exemple.",
+            "en": "The starting fee and clubs are an example.",
+            "es": "El importe y los clubes iniciales son un ejemplo.",
+            "pt": "O valor e os clubes iniciais são um exemplo.",
+            "de": "Die anfängliche Ablösesumme und die Vereine sind ein Beispiel.",
+            "ru": "Начальная сумма и клубы приведены для примера.",
+            "zh": "初始金额和俱乐部仅为示例。",
+            "ar": "المبلغ والأندية في البداية مجرد مثال."
+        }
+    },
+    "training_rewards.private": {
+        "manual": {
+            "fr": "Rien de ce que vous saisissez ici n'est enregistré ni envoyé à Contactfoot : le calcul se fait dans votre navigateur et disparaît quand vous quittez la page.",
+            "en": "Nothing you type here is saved or sent to Contactfoot: the calculation runs in your browser and is gone when you leave the page.",
+            "es": "Nada de lo que escribes aquí se guarda ni se envía a Contactfoot: el cálculo se hace en tu navegador y desaparece al salir de la página.",
+            "pt": "Nada do que escreve aqui é guardado nem enviado para a Contactfoot: o cálculo é feito no seu navegador e desaparece quando sai da página.",
+            "de": "Nichts, was Sie hier eingeben, wird gespeichert oder an Contactfoot gesendet: Die Berechnung läuft in Ihrem Browser und ist weg, sobald Sie die Seite verlassen.",
+            "ru": "Ничего из того, что вы вводите здесь, не сохраняется и не отправляется в Contactfoot: расчёт выполняется в вашем браузере и исчезает, когда вы уходите со страницы.",
+            "zh": "你在这里输入的内容不会被保存，也不会发送给 Contactfoot：计算在你的浏览器中进行，离开页面后即消失。",
+            "ar": "لا يُحفظ أي شيء تكتبه هنا ولا يُرسل إلى Contactfoot: يجري الحساب في متصفحك ويختفي عند مغادرة الصفحة."
+        }
+    },
+    "training_rewards.new_tab": {
+        "manual": {
+            "fr": "(s'ouvre dans un nouvel onglet)",
+            "en": "(opens in a new tab)",
+            "es": "(se abre en una pestaña nueva)",
+            "pt": "(abre num novo separador)",
+            "de": "(öffnet sich in einem neuen Tab)",
+            "ru": "(откроется в новой вкладке)",
+            "zh": "（在新标签页中打开）",
+            "ar": "(يُفتح في علامة تبويب جديدة)"
+        }
+    },
+    "training_rewards.career.fill": {
+        "manual": {
+            "fr": "Remplir depuis « Ma carrière »",
+            "en": "Fill in from \"My career\"",
+            "es": "Rellenar desde «Mi carrera»",
+            "pt": "Preencher a partir de «A minha carreira»",
+            "de": "Aus „Meine Karriere“ übernehmen",
+            "ru": "Заполнить из раздела «Моя карьера»",
+            "zh": "从“我的职业生涯”填入",
+            "ar": "املأ من «مسيرتي»"
+        }
+    },
+    "training_rewards.career.help": {
+        "manual": {
+            "fr": "Vos clubs de « Ma carrière », par année civile de chaque anniversaire. Vérifiez les âges : rien n'est enregistré.",
+            "en": "Your clubs from \"My career\", by the calendar year of each birthday. Check the ages: nothing is saved.",
+            "es": "Tus clubes de «Mi carrera», por año natural de cada cumpleaños. Comprueba las edades: no se guarda nada.",
+            "pt": "Os seus clubes de «A minha carreira», por ano civil de cada aniversário. Verifique as idades: nada é guardado.",
+            "de": "Ihre Vereine aus „Meine Karriere“, nach dem Kalenderjahr jedes Geburtstags. Prüfen Sie die Altersangaben: Nichts wird gespeichert.",
+            "ru": "Ваши клубы из раздела «Моя карьера» по календарному году каждого дня рождения. Проверьте возраст: ничего не сохраняется.",
+            "zh": "你在“我的职业生涯”中的俱乐部，按每次生日所在的日历年计算。请核对年龄：不会保存任何内容。",
+            "ar": "أنديتك من «مسيرتي»، حسب السنة الميلادية لكل عيد ميلاد. تحقّق من الأعمار: لا يُحفظ شيء."
+        }
+    },
+    "training_rewards.career.done": {
+        "manual": {
+            "fr": "Rempli depuis « Ma carrière » : vérifiez les âges.",
+            "en": "Filled in from \"My career\": check the ages.",
+            "es": "Rellenado desde «Mi carrera»: comprueba las edades.",
+            "pt": "Preenchido a partir de «A minha carreira»: verifique as idades.",
+            "de": "Aus „Meine Karriere“ übernommen: Prüfen Sie die Altersangaben.",
+            "ru": "Заполнено из раздела «Моя карьера»: проверьте возраст.",
+            "zh": "已从“我的职业生涯”填入：请核对年龄。",
+            "ar": "تم الملء من «مسيرتي»: تحقّق من الأعمار."
+        }
+    },
+    "training_rewards.career.no_birth_date": {
+        "manual": {
+            "fr": "Pour remplir ces lignes depuis « Ma carrière », ajoutez votre date de naissance :",
+            "en": "To fill this in from \"My career\", add your date of birth:",
+            "es": "Para rellenarlo desde «Mi carrera», añade tu fecha de nacimiento:",
+            "pt": "Para o preencher a partir de «A minha carreira», adicione a sua data de nascimento:",
+            "de": "Um dies aus „Meine Karriere“ zu übernehmen, tragen Sie Ihr Geburtsdatum ein:",
+            "ru": "Чтобы заполнить это из раздела «Моя карьера», укажите дату рождения:",
+            "zh": "要从“我的职业生涯”填入，请添加你的出生日期：",
+            "ar": "لملء ذلك من «مسيرتي»، أضف تاريخ ميلادك:"
+        }
+    }
+}

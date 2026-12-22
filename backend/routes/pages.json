@@ -129,7 +129,7 @@
     {
         "id": "training_rewards",
         "path": "/training-rewards",
-        "built": false
+        "built": true
     },
     {
         "id": "plans",

@@ -158,7 +158,7 @@
     "pages.free_agents.subtitle": { "head": "libres", "part": "subtitle" },
     "pages.compare_offers.title": { "head": "contrats", "part": "title" },
     "pages.compare_offers.subtitle": { "head": "contrats", "part": "subtitle" },
-    "pages.training_rewards.title": { "head": "solidarite", "part": "title" },
+    "pages.training_rewards.title": { "en": "Training rewards: what FIFA rules owe your club", "fr": "Primes de formation : ce que les règles de la FIFA accordent à votre club" },
     "pages.training_rewards.subtitle": { "head": "solidarite", "part": "subtitle" },
     "pages.plans.title": { "head": "abonnements", "part": "title" },
     "pages.plans.subtitle": { "head": "abonnements", "part": "subtitle" },
