@@ -4,11 +4,11 @@ Only what was added to the website or app, in words for the client. Newest day o
 
 ## 2026-12-22 (Tuesday)
 
-1. "My estimated value" page: private, rule-based estimate (not AI) with every factor shown, range, CFA francs, projection and tips; under-18s see no price.
-2. Dates in another year now show the year (e.g. "Closes 23 Oct 2027").
-3. "Compare players" page: verified clubs put up to 3 players from their talent search side by side (position, age, latest season, checked data, video); players see their own column.
-4. "Compare offers" page: compare up to 3 offers with a score, scam and contract warnings and the strongest offer; under-18s see FIFA's rules for minors; nothing typed is saved.
-5. "FIFA training rewards" page: calculator of the FIFA solidarity contribution owed to the clubs that trained a player (5% of a transfer fee, paid by the new club; never by the player or family), in € or CFA francs; players can fill in their clubs from "My career"; nothing typed is saved. (On the test site with the next update.)
+1. "My estimated value": private value estimate; no price for under-18s.
+2. Dates in another year show the year.
+3. "Compare players": clubs compare up to 3 players.
+4. "Compare offers": compare up to 3 offers, with scam warnings.
+5. "FIFA training rewards": what training clubs get from a transfer.
 
 **To test today's pages** (password for all: `password`; full login list under 2026-12-14):
 - test@example.com: Data › My estimated value (change league level, playing time, contract months).
