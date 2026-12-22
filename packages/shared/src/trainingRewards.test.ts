@@ -23,6 +23,7 @@ import {
   MAX_FEE_EUR,
   MAX_ROWS,
   nextRowAges,
+  readAgeText,
   SOLIDARITY_PERCENT,
 } from "./trainingRewards.ts";
 import type { TrainingRewardsResult, TrainingRow } from "./trainingRewards.ts";
@@ -465,4 +466,25 @@ test("never NaN or negative, whatever the input", () => {
       assertSane(computeTrainingRewards(fee, weird, { decimals }));
     }
   }
+});
+
+test("B219: a negative age is no age (the row asks for both ages), other ages read as typed", () => {
+  const read = (text: string) => readAgeText(text, (t) => parseAmount(t, 999));
+  for (const text of ["-12", " -12", "−12", "- 12", "－１２", "﹣12"])
+    assert.equal(read(text), null, text);
+  for (const text of ["", "  ", "abc", "-"])
+    assert.equal(read(text), null, text);
+  assert.equal(read("12"), 12);
+  assert.equal(read("١٢"), 12);
+  assert.equal(read("１２"), 12);
+  assert.equal(read("12 ans"), 12);
+  assert.equal(read("12.9"), 12);
+  // A minus after the number is not a negative age ("12-15" typed in one field: the first number counts).
+  assert.equal(read("12-15"), 12);
+  // The tester's repro: from "-12" to "15" counts nothing and asks for both ages (it counted 12–15, €5,000).
+  const r = computeTrainingRewards(500_000, [
+    { club: "A", from: read("-12"), to: read("15") },
+  ]);
+  assert.equal(r.rows[0]?.issue, "incomplete");
+  assert.equal(r.total, 0);
 });

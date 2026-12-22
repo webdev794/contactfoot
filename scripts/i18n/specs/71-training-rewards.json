@@ -269,30 +269,30 @@
     },
     "training_rewards.cards.rule.title": { "en": "The rule", "fr": "La règle" },
     "training_rewards.cards.rule.text": {
-        "// note": "The prototype's card said \"5% of every international transfer fee… 0.25% per season\": FIFA's text counts calendar years, takes the 5% from compensation paid during a contract, and also covers national transfers when a training club belongs to another association (RSTP Annexe 5 art. 1.1, 1.2).",
+        "// note": "The prototype's card said \"5% of every international transfer fee… 0.25% per season\": FIFA's text counts calendar years, takes the 5% from compensation paid during a contract, and also covers national transfers when a training club belongs to another association (RSTP Annexe 5 art. 1.1, 1.2). Who pays (B216): \"deducted from the total amount of this compensation and distributed by the new club\" (Annexe 5 art. 1.1).",
         "manual": {
-            "fr": "Quand un joueur change de club en cours de contrat, 5 % de l'indemnité de transfert sont retenus et partagés entre les clubs qui l'ont formé pendant les années civiles de ses 12 à 23 ans : 0,25 % de l'indemnité par an de 12 à 15 ans, 0,5 % par an de 16 à 23 ans. Cela vaut pour les transferts entre pays, et dans un même pays si un club formateur est à l'étranger.",
-            "en": "When a player moves during a contract, 5% of the transfer fee is deducted and shared among the clubs that trained them in the calendar years of their 12th to 23rd birthdays: 0.25% of the fee a year from 12 to 15, 0.5% a year from 16 to 23. It applies to transfers between countries, and within a country when a training club is abroad.",
-            "es": "Cuando un jugador cambia de club con el contrato en vigor, el 5 % del traspaso se descuenta y se reparte entre los clubes que lo formaron en los años naturales de sus 12 a 23 años: 0,25 % del traspaso por año de 12 a 15, 0,5 % por año de 16 a 23. Se aplica a los traspasos entre países, y dentro de un país si un club formador está en el extranjero.",
-            "pt": "Quando um jogador muda de clube durante um contrato, 5 % do valor da transferência são descontados e repartidos entre os clubes que o formaram nos anos civis dos seus 12 aos 23 anos: 0,25 % do valor por ano dos 12 aos 15, 0,5 % por ano dos 16 aos 23. Aplica-se às transferências entre países, e dentro de um país se um clube formador estiver no estrangeiro.",
-            "de": "Wechselt ein Spieler während eines laufenden Vertrags, werden 5 % der Ablöse einbehalten und unter den Vereinen verteilt, die ihn in den Kalenderjahren seines 12. bis 23. Geburtstags ausgebildet haben: 0,25 % der Ablöse pro Jahr von 12 bis 15, 0,5 % pro Jahr von 16 bis 23. Das gilt für Transfers zwischen Ländern und innerhalb eines Landes, wenn ein Ausbildungsverein im Ausland ist.",
-            "ru": "Когда игрок переходит в другой клуб до окончания контракта, 5 % суммы трансфера удерживаются и делятся между клубами, которые готовили его в календарные годы, когда ему исполнялось от 12 до 23 лет: 0,25 % суммы за год с 12 до 15 лет и 0,5 % за год с 16 до 23 лет. Это относится к трансферам между странами, а также внутри страны, если клуб-воспитатель находится за рубежом.",
-            "zh": "球员在合同期内转会时，转会费的 5% 会被扣出，分给在其 12 至 23 岁生日所在日历年培养过他的俱乐部：12 至 15 岁每年占转会费的 0.25%，16 至 23 岁每年占 0.5%。适用于跨国转会，以及培训俱乐部在国外的国内转会。",
-            "ar": "عندما ينتقل لاعب أثناء سريان عقده، يُقتطع 5% من قيمة الانتقال وتُوزَّع على الأندية التي كوّنته في السنوات الميلادية التي بلغ فيها من 12 إلى 23 سنة: 0.25% من القيمة عن كل سنة من 12 إلى 15، و0.5% عن كل سنة من 16 إلى 23. ينطبق ذلك على الانتقالات بين الدول، وداخل الدولة الواحدة إذا كان أحد أندية التكوين في الخارج."
+            "fr": "Quand un joueur change de club en cours de contrat, le nouveau club retient 5 % de l'indemnité de transfert et les verse aux clubs qui l'ont formé pendant les années civiles de ses 12 à 23 ans : 0,25 % de l'indemnité par an de 12 à 15 ans, 0,5 % par an de 16 à 23 ans. Cela vaut pour les transferts entre pays, et dans un même pays si un club formateur est à l'étranger.",
+            "en": "When a player moves during a contract, the new club deducts 5% of the transfer fee and pays it to the clubs that trained them in the calendar years of their 12th to 23rd birthdays: 0.25% of the fee a year from 12 to 15, 0.5% a year from 16 to 23. It applies to transfers between countries, and within a country when a training club is abroad.",
+            "es": "Cuando un jugador cambia de club con el contrato en vigor, el nuevo club descuenta el 5 % del traspaso y lo paga a los clubes que lo formaron en los años naturales de sus 12 a 23 años: 0,25 % del traspaso por año de 12 a 15, 0,5 % por año de 16 a 23. Se aplica a los traspasos entre países, y dentro de un país si un club formador está en el extranjero.",
+            "pt": "Quando um jogador muda de clube durante um contrato, o novo clube desconta 5 % do valor da transferência e paga-os aos clubes que o formaram nos anos civis dos seus 12 aos 23 anos: 0,25 % do valor por ano dos 12 aos 15, 0,5 % por ano dos 16 aos 23. Aplica-se às transferências entre países, e dentro de um país se um clube formador estiver no estrangeiro.",
+            "de": "Wechselt ein Spieler während eines laufenden Vertrags, behält der neue Verein 5 % der Ablöse ein und zahlt sie an die Vereine, die ihn in den Kalenderjahren seines 12. bis 23. Geburtstags ausgebildet haben: 0,25 % der Ablöse pro Jahr von 12 bis 15, 0,5 % pro Jahr von 16 bis 23. Das gilt für Transfers zwischen Ländern und innerhalb eines Landes, wenn ein Ausbildungsverein im Ausland ist.",
+            "ru": "Когда игрок переходит в другой клуб до окончания контракта, новый клуб удерживает 5 % суммы трансфера и выплачивает их клубам, которые готовили его в календарные годы, когда ему исполнялось от 12 до 23 лет: 0,25 % суммы за год с 12 до 15 лет и 0,5 % за год с 16 до 23 лет. Это относится к трансферам между странами, а также внутри страны, если клуб-воспитатель находится за рубежом.",
+            "zh": "球员在合同期内转会时，新俱乐部从转会费中扣出 5%，支付给在其 12 至 23 岁生日所在日历年培养过他的俱乐部：12 至 15 岁每年占转会费的 0.25%，16 至 23 岁每年占 0.5%。适用于跨国转会，以及培训俱乐部在国外的国内转会。",
+            "ar": "عندما ينتقل لاعب أثناء سريان عقده، يقتطع النادي الجديد 5% من قيمة الانتقال ويدفعها للأندية التي كوّنته في السنوات الميلادية التي بلغ فيها من 12 إلى 23 سنة: 0.25% من القيمة عن كل سنة من 12 إلى 15، و0.5% عن كل سنة من 16 إلى 23. ينطبق ذلك على الانتقالات بين الدول، وداخل الدولة الواحدة إذا كان أحد أندية التكوين في الخارج."
         }
     },
     "training_rewards.cards.compensation.title": { "en": "Training compensation", "fr": "L'indemnité de formation" },
     "training_rewards.cards.compensation.text": {
-        "// note": "The prototype's card said \"based on the training club's category\": FIFA's text uses the new club's training costs (Annexe 4 art. 5), only for transfers between two associations (art. 2), and not in women's football (art. 20).",
+        "// note": "The prototype's card said \"based on the training club's category\": FIFA's text uses the new club's training costs (Annexe 4 art. 5), only for transfers between two associations (art. 2), and not in women's football (art. 20). Who pays (B216): the club with which the player is registered for the first time as a professional, then the new club on later transfers (Annexe 4 art. 2 and 3).",
         "manual": {
-            "fr": "Un paiement distinct, non compris ici : dû quand un joueur est enregistré pour la première fois comme professionnel, et à chaque transfert entre clubs de deux pays jusqu'à la fin de l'année de ses 23 ans. Il dépend de la catégorie du nouveau club et des années de formation de 12 à 21 ans. Il ne s'applique pas au football féminin.",
-            "en": "A separate payment, not included here: due when a player first registers as a professional, and on each transfer between clubs of two countries until the end of the year of their 23rd birthday. It is based on the new club's category and the years of training from 12 to 21. It does not apply in women's football.",
-            "es": "Un pago aparte, no incluido aquí: se debe cuando un jugador se inscribe por primera vez como profesional y en cada traspaso entre clubes de dos países hasta el final del año en que cumple 23 años. Depende de la categoría del nuevo club y de los años de formación de los 12 a los 21. No se aplica al fútbol femenino.",
-            "pt": "Um pagamento à parte, não incluído aqui: devido quando um jogador é inscrito pela primeira vez como profissional e em cada transferência entre clubes de dois países até ao fim do ano em que faz 23 anos. Depende da categoria do novo clube e dos anos de formação dos 12 aos 21. Não se aplica ao futebol feminino.",
-            "de": "Eine eigene Zahlung, hier nicht enthalten: fällig, wenn ein Spieler erstmals als Profi registriert wird, und bei jedem Transfer zwischen Vereinen zweier Länder bis zum Ende des Jahres seines 23. Geburtstags. Sie richtet sich nach der Kategorie des neuen Vereins und den Ausbildungsjahren von 12 bis 21. Im Frauenfußball gilt sie nicht.",
-            "ru": "Отдельная выплата, здесь не учтена: причитается, когда игрок впервые регистрируется как профессионал, и при каждом трансфере между клубами двух стран до конца года, в котором ему исполняется 23 года. Зависит от категории нового клуба и лет подготовки с 12 до 21 года. В женском футболе не применяется.",
-            "zh": "这是另一笔款项，不在此计算之内：球员首次注册为职业球员时，以及在其 23 岁生日所在年份结束前每次在两国俱乐部之间转会时支付。金额取决于新俱乐部的类别以及 12 至 21 岁的培训年数。不适用于女子足球。",
-            "ar": "دفعة مستقلة غير محسوبة هنا: تُستحق عند تسجيل اللاعب لأول مرة كمحترف، وعند كل انتقال بين ناديين من بلدين حتى نهاية السنة التي يبلغ فيها 23 سنة. تُحسب حسب فئة النادي الجديد وسنوات التكوين من 12 إلى 21. لا تنطبق على كرة القدم النسائية."
+            "fr": "Un paiement distinct, non compris ici, versé par le club qui enregistre le joueur : dû quand un joueur est enregistré pour la première fois comme professionnel, et à chaque transfert entre clubs de deux pays jusqu'à la fin de l'année de ses 23 ans. Il dépend de la catégorie du nouveau club et des années de formation de 12 à 21 ans. Il ne s'applique pas au football féminin.",
+            "en": "A separate payment, not included here, paid by the club that registers the player: due when a player first registers as a professional, and on each transfer between clubs of two countries until the end of the year of their 23rd birthday. It is based on the new club's category and the years of training from 12 to 21. It does not apply in women's football.",
+            "es": "Un pago aparte, no incluido aquí, que paga el club que inscribe al jugador: se debe cuando un jugador se inscribe por primera vez como profesional y en cada traspaso entre clubes de dos países hasta el final del año en que cumple 23 años. Depende de la categoría del nuevo club y de los años de formación de los 12 a los 21. No se aplica al fútbol femenino.",
+            "pt": "Um pagamento à parte, não incluído aqui, pago pelo clube que inscreve o jogador: devido quando um jogador é inscrito pela primeira vez como profissional e em cada transferência entre clubes de dois países até ao fim do ano em que faz 23 anos. Depende da categoria do novo clube e dos anos de formação dos 12 aos 21. Não se aplica ao futebol feminino.",
+            "de": "Eine eigene Zahlung, hier nicht enthalten, die der Verein leistet, der den Spieler registriert: fällig, wenn ein Spieler erstmals als Profi registriert wird, und bei jedem Transfer zwischen Vereinen zweier Länder bis zum Ende des Jahres seines 23. Geburtstags. Sie richtet sich nach der Kategorie des neuen Vereins und den Ausbildungsjahren von 12 bis 21. Im Frauenfußball gilt sie nicht.",
+            "ru": "Отдельная выплата, здесь не учтена; её платит клуб, который регистрирует игрока. Причитается, когда игрок впервые регистрируется как профессионал, и при каждом трансфере между клубами двух стран до конца года, в котором ему исполняется 23 года. Зависит от категории нового клуба и лет подготовки с 12 до 21 года. В женском футболе не применяется.",
+            "zh": "这是另一笔款项，不在此计算之内，由注册该球员的俱乐部支付：球员首次注册为职业球员时，以及在其 23 岁生日所在年份结束前每次在两国俱乐部之间转会时支付。金额取决于新俱乐部的类别以及 12 至 21 岁的培训年数。不适用于女子足球。",
+            "ar": "دفعة مستقلة غير محسوبة هنا، يدفعها النادي الذي يسجّل اللاعب: تُستحق عند تسجيل اللاعب لأول مرة كمحترف، وعند كل انتقال بين ناديين من بلدين حتى نهاية السنة التي يبلغ فيها 23 سنة. تُحسب حسب فئة النادي الجديد وسنوات التكوين من 12 إلى 21. لا تنطبق على كرة القدم النسائية."
         }
     },
     "training_rewards.cards.file.title": { "en": "The file to prepare", "fr": "Le dossier à préparer" },
@@ -323,6 +323,31 @@
         }
     },
     "training_rewards.clearing_house": { "same": "FIFA Clearing House" },
+    "training_rewards.never_pay": {
+        "// note": "B216 (2026-12-22): the site's safety line (Compare offers, Trial days, Protect) for this page: the money is paid by the club that signs the player, never by the player or the family.",
+        "manual": {
+            "fr": "Les joueurs et leurs familles ne paient jamais les primes ni les indemnités de formation : c'est le club qui engage le joueur qui les paie.",
+            "en": "Players and their families never pay training rewards or training compensation: the club that signs the player pays them.",
+            "es": "Los jugadores y sus familias nunca pagan las primas ni las indemnizaciones por formación: las paga el club que ficha al jugador.",
+            "pt": "Os jogadores e as suas famílias nunca pagam prémios nem indemnizações de formação: quem os paga é o clube que contrata o jogador.",
+            "de": "Spieler und ihre Familien zahlen nie Ausbildungsprämien oder Ausbildungsentschädigungen: Sie werden vom Verein bezahlt, der den Spieler verpflichtet.",
+            "ru": "Игроки и их семьи никогда не платят ни выплаты за подготовку, ни компенсацию за подготовку: их платит клуб, который подписывает игрока.",
+            "zh": "球员及其家人从不支付培训奖励或培训补偿：这些款项由签下该球员的俱乐部支付。",
+            "ar": "اللاعبون وعائلاتهم لا يدفعون أبدًا مكافآت التكوين ولا تعويض التكوين: يدفعها النادي الذي يتعاقد مع اللاعب."
+        }
+    },
+    "training_rewards.report": {
+        "manual": {
+            "fr": "Un club, une académie ou un agent vous demande de l'argent, à vous ou à votre famille, pour votre formation ? Signalez-le :",
+            "en": "A club, academy or agent asking you or your family for money for your training? Report it:",
+            "es": "¿Un club, una academia o un agente te pide dinero, a ti o a tu familia, por tu formación? Denúncialo:",
+            "pt": "Um clube, uma academia ou um agente pede dinheiro a si ou à sua família pela sua formação? Denuncie:",
+            "de": "Verlangt ein Verein, eine Akademie oder ein Agent von Ihnen oder Ihrer Familie Geld für Ihre Ausbildung? Melden Sie es:",
+            "ru": "Клуб, академия или агент просит у вас или вашей семьи деньги за вашу подготовку? Сообщите об этом:",
+            "zh": "有俱乐部、青训学院或经纪人因你的培训向你或你的家人要钱？请举报：",
+            "ar": "هل يطلب منك أو من عائلتك نادٍ أو أكاديمية أو وكيل مالًا مقابل تكوينك؟ أبلغ عن ذلك:"
+        }
+    },
     "training_rewards.example_note": {
         "manual": {
             "fr": "Le montant et les clubs de départ sont un exemple.",

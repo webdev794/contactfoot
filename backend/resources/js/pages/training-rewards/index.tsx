@@ -17,6 +17,7 @@ import {
     MAX_FEE_EUR,
     MAX_ROWS,
     nextRowAges,
+    readAgeText,
     type RowCheck,
     type TrainingRow,
 } from '@shared/trainingRewards';
@@ -60,8 +61,8 @@ const CLEARING_HOUSE_URL = 'https://inside.fifa.com/transfer-system/clearing-hou
 
 const CARDS = ['rule', 'compensation', 'file'] as const;
 
-/** An age typed in any script ("12", "١٢", "１２", "12 ans"): its whole number; no digit at all is "not typed". */
-const readAge = (text: string): number | null => (/\p{Nd}/u.test(text) ? parseAmount(text, 999) : null);
+/** An age typed in any script ("12", "١٢", "１２", "12 ans"): its whole number; no digit or a minus is "not typed" (B219). */
+const readAge = (text: string): number | null => readAgeText(text, (s) => parseAmount(s, 999));
 
 const typed = (row: RowState): TrainingRow => ({ club: cleanClubName(row.club), from: readAge(row.from), to: readAge(row.to) });
 
@@ -115,6 +116,9 @@ export default function TrainingRewards({ stats, viewer }: Props) {
     const [rows, setRows] = useState<RowState[]>(() => EXAMPLE_ROWS.map(toState));
     // The design's example (fee and clubs), tagged "Example" until anything is changed.
     const [example, setExample] = useState(true);
+    // The fee is still the design's example until the fee or its currency is changed (B217: "Fill in from My career"
+    // then clears it, so the player's real clubs never get amounts from a fee nobody typed).
+    const [feeIsExample, setFeeIsExample] = useState(true);
     const [filled, setFilled] = useState(false);
     const [focusKey, setFocusKey] = useState<number | null>(null);
 
@@ -154,6 +158,7 @@ export default function TrainingRewards({ stats, viewer }: Props) {
         const career = viewer.career?.rows ?? [];
         if (career.length === 0) return;
         setRows(career.slice(0, MAX_ROWS).map((r) => toState(r, nextKey.current++)));
+        if (feeIsExample) setFee('');
         setFocusKey(null);
         setExample(false);
         setFilled(true);
@@ -210,6 +215,7 @@ export default function TrainingRewards({ stats, viewer }: Props) {
                             value={fee}
                             onChange={(e) => {
                                 setFee(e.target.value);
+                                setFeeIsExample(false);
                                 changed();
                             }}
                             onBlur={tidyFee}
@@ -221,6 +227,7 @@ export default function TrainingRewards({ stats, viewer }: Props) {
                             value={currency}
                             onChange={(e) => {
                                 setCurrency(e.target.value as Currency);
+                                setFeeIsExample(false);
                                 changed();
                             }}
                         >
@@ -324,6 +331,18 @@ export default function TrainingRewards({ stats, viewer }: Props) {
                             </p>
                         </div>
                     )}
+
+                    {/* B216: who pays, and the site's never-pay line (as Compare offers, Trial days and Protect). */}
+                    <div className="border-sun bg-sun/15 text-ink mt-4 space-y-1.5 rounded-[10px] border px-3 py-2.5 text-sm">
+                        <p className="font-semibold">{t('training_rewards.never_pay')}</p>
+                        <p>
+                            {t('training_rewards.report')}{' '}
+                            <a href={pagePath('protect')} target="_blank" rel="noopener noreferrer" className={cn(linkBtn, 'text-sm')}>
+                                {t('nav.protect')}
+                                <span className="sr-only"> {t('training_rewards.new_tab')}</span>
+                            </a>
+                        </p>
+                    </div>
                 </aside>
             </div>
 

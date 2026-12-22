@@ -29,7 +29,19 @@
     "nav.compare_players": "Compare players",
     "nav.free_agents": "Free agents",
     "nav.compare_offers": "Compare offers",
-    "nav.training_rewards": "FIFA training rewards",
+    "nav.training_rewards": {
+        "// note": "B218 (2026-12-22): the prototype's ru \"Выплаты ФИФА за подготовку\" and ar \"مكافآت التكوين من الفيفا\" read as FIFA paying (as the French hero title did); the new club pays. Other languages are the prototype's.",
+        "manual": {
+            "fr": "Primes de formation FIFA",
+            "en": "FIFA training rewards",
+            "es": "Primas de formación FIFA",
+            "pt": "Prémios de formação FIFA",
+            "de": "FIFA-Ausbildungsprämien",
+            "ru": "Выплаты за подготовку (правила ФИФА)",
+            "zh": "国际足联培训奖励",
+            "ar": "مكافآت التكوين وفق قواعد الفيفا"
+        }
+    },
     "nav.plans": "Plans",
 
     "header.sign_in": "Sign in",

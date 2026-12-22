@@ -140,6 +140,24 @@ export function clubKey(club: string): string {
   return clubLabel(club).normalize("NFKC").toLowerCase();
 }
 
+// A minus sign (ASCII, U+2212, small and full-width) with only spaces between it and the first digit.
+const MINUS_BEFORE_DIGIT = /[-\u2212\uFE63\uFF0D]\s*$/u;
+
+/**
+ * An age as typed in a row field ("12", "١٢", "１２", "12 ans"), read with `readNumber` (the page passes compareOffers.ts
+ * parseAmount): null when no digit is typed or when the age is negative ("-12" is no age: the row then asks for both
+ * ages, B219; parseAmount alone reads a minus as 0, which counted the row from 12).
+ */
+export function readAgeText(
+  text: string,
+  readNumber: (text: string) => number,
+): number | null {
+  const digit = /\p{Nd}/u.exec(text);
+  if (!digit || MINUS_BEFORE_DIGIT.test(text.slice(0, digit.index)))
+    return null;
+  return readNumber(text);
+}
+
 /** A typed age as a whole number: null when not typed or not a number, decimals dropped (12.9 → 12). */
 function wholeAge(age: number | null | undefined): number | null {
   if (age === null || age === undefined || Number.isNaN(age)) return null;

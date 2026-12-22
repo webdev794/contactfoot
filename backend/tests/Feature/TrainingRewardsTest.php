@@ -183,3 +183,22 @@ it('opens for a suspended account too (read-only tool, nothing to act on)', func
     expect($props['viewer']['signedIn'])->toBeTrue()
         ->and($props['viewer']['career']['rows'])->toBe([['club' => 'AS Lagune', 'from' => 12, 'to' => 12]]);
 });
+
+it('says who pays and that players and families never pay, in all 8 languages (B216, B218)', function () {
+    $dir = base_path('../packages/shared/src/i18n/locales');
+    foreach (['fr', 'en', 'es', 'pt', 'de', 'ru', 'zh', 'ar'] as $lang) {
+        $t = json_decode(file_get_contents("$dir/$lang.json"), true);
+        foreach (['training_rewards.never_pay', 'training_rewards.report', 'nav.protect'] as $key) {
+            expect($t[$key] ?? '')->not->toBe('', "$lang: $key");
+        }
+    }
+    $en = json_decode(file_get_contents("$dir/en.json"), true);
+    expect($en['training_rewards.cards.rule.text'])->toContain('the new club deducts 5% of the transfer fee and pays it')
+        ->and($en['training_rewards.cards.compensation.text'])->toContain('paid by the club that registers the player')
+        ->and($en['training_rewards.never_pay'])->toContain('never pay');
+    // The menu label must not say FIFA pays (as the French hero title, decisions.md 2026-12-22): the new club pays.
+    $ru = json_decode(file_get_contents("$dir/ru.json"), true);
+    $ar = json_decode(file_get_contents("$dir/ar.json"), true);
+    expect($ru['nav.training_rewards'])->not->toContain('Выплаты ФИФА')
+        ->and($ar['nav.training_rewards'])->not->toContain('من الفيفا');
+});
