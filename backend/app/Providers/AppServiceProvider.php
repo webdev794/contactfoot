@@ -112,6 +112,8 @@ class AppServiceProvider extends ServiceProvider
             'trial-day-registrations' => [20, 120],
             // Data › My estimated value: a player saving a setting (each change of the league, slider or months saves).
             'value' => [60, 600],
+            // Data › Compare players: each change of a picker opens the page again (a club tries many combinations).
+            'compare' => [60, 600],
         ];
 
         foreach ($limits as $name => [$perMinute, $perHour]) {

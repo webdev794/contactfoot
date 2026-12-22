@@ -8,6 +8,7 @@ use App\Http\Controllers\ClubsController;
 use App\Http\Controllers\CoachesController;
 use App\Http\Controllers\ComingSoonController;
 use App\Http\Controllers\CommunityController;
+use App\Http\Controllers\ComparePlayersController;
 use App\Http\Controllers\GuardianController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\LocaleController;
@@ -203,6 +204,11 @@ Route::get('womens-football', [WomensFootballController::class, 'show'])->name('
 // explanation; a parent or guardian whose link counts sees their child's (?child=), read only. Players save their settings.
 Route::get('value', [ValueController::class, 'show'])->name('value');
 Route::put('value/settings', [ValueController::class, 'update'])->middleware(['auth', 'throttle:value'])->name('value.settings');
+
+// Data › Compare players: up to three players of the talent search side by side, for members of a verified club/academy
+// (Club::recruitingFor); players see only their own column ("compare me"); everyone else an explanation. Each selection
+// is a page visit, so the page has its own limiter (stops scripts reading the talent search through it).
+Route::get('compare-players', [ComparePlayersController::class, 'show'])->middleware('throttle:compare')->name('compare_players');
 
 // Network › For clubs: talent search, shortlist, scouting notes, academy tracker and trial invitations, for members of a
 // verified club/academy only (Club::recruitingFor; everyone else sees an explanation and gets 403). Invitations go

@@ -46,6 +46,10 @@ interface Settings {
     league_level: string | null;
     playing_time_pct: number | null;
     contract_months: number | null;
+    /** Data › Compare players: show the months left to verified clubs (the player's choice, off by default). */
+    contract_visible_to_clubs: boolean;
+    /** False for an under-18 or without a date of birth: the contract is never shown to clubs, no box. */
+    contract_shareable: boolean;
 }
 
 interface Props {
@@ -363,7 +367,7 @@ function SettingsPanel({ settings, options }: { settings: Settings; options: Pro
     useEffect(() => setPlaying(settings.playing_time_pct), [settings.playing_time_pct]);
     useEffect(() => setMonths(settings.contract_months === null ? '' : String(settings.contract_months)), [settings.contract_months]);
 
-    const save = (data: Partial<Settings>) => {
+    const save = (data: Partial<Omit<Settings, 'contract_shareable'>>) => {
         setBusy(true);
         setError(null);
         router.put(route('value.settings'), data, {
@@ -450,6 +454,22 @@ function SettingsPanel({ settings, options }: { settings: Settings; options: Pro
                 />
                 <small className="text-mute font-normal">{t('value.settings.months_hint')}</small>
             </label>
+            {settings.contract_shareable ? (
+                <label className="mt-3 flex items-start gap-2.5 text-sm">
+                    <input
+                        type="checkbox"
+                        className="accent-pitch-2 mt-0.5 size-5 shrink-0"
+                        checked={settings.contract_visible_to_clubs}
+                        onChange={(ev) => save({ contract_visible_to_clubs: ev.target.checked })}
+                    />
+                    <span>
+                        <span className="font-semibold">{t('value.settings.share_contract')}</span>
+                        <small className="text-mute block">{t('value.settings.share_contract_hint')}</small>
+                    </span>
+                </label>
+            ) : (
+                <p className="text-mute mt-3 text-[13px]">{t('value.settings.share_contract_minor')}</p>
+            )}
             {error && (
                 <p className="text-alert mt-2 text-sm" role="alert">
                     {t(error)}

@@ -63,7 +63,10 @@
     "services.passport": { "service": "profil", "part": "subtitle" },
     "services.career": { "service": "carriere", "part": "subtitle" },
     "services.value": { "service": "valeur", "part": "subtitle" },
-    "services.compare_players": { "service": "comparer", "part": "subtitle" },
+    "services.compare_players": {
+        "// note": "Design: \"Radar and stats\" (the radar is AI ratings from video, Q15: not built), so the card says what the page shows.",
+        "manual": { "fr": "Statistiques côte à côte", "en": "Stats side by side", "es": "Estadísticas lado a lado", "pt": "Estatísticas lado a lado", "de": "Statistiken im Vergleich", "ru": "Статистика рядом", "zh": "数据并排对比", "ar": "إحصائيات جنبًا إلى جنب" }
+    },
     "services.free_agents": { "service": "libres", "part": "subtitle" },
     "services.compare_offers": { "service": "contrats", "part": "subtitle" },
     "services.training_rewards": { "service": "solidarite", "part": "subtitle" },

@@ -84,6 +84,9 @@ class DemoSeeder extends Seeder
     /** Audit-log action written when valueSettings() fills in the demo settings of Data › My estimated value: its "done once" marker. */
     public const VALUE_SEEDED_ACTION = 'demo.value_settings';
 
+    /** Audit-log action written when comparePlayers() fills in the demo data of Data › Compare players: its "done once" marker. */
+    public const COMPARE_SEEDED_ACTION = 'demo.compare_players';
+
     /**
      * Example articles of Football › News and scores (the prototype's headlines, in its 8 languages):
      * [category, [locale => [title, summary or null]]]. Publication times: DemoDates::NEWS.
@@ -173,6 +176,7 @@ class DemoSeeder extends Seeder
             $this->trialDays();         // idempotent: Football › Trial days example events and registrations, once
             $this->womensFootball();    // idempotent: Football › Women's football demo coach and trial day, once
             $this->valueSettings();     // idempotent: Data › My estimated value settings of Yaya and Kofi, once
+            $this->comparePlayers();    // idempotent: Data › Compare players contracts shown to clubs and seasons, once
             $this->command?->warn('Demo data already present; run "php artisan migrate:fresh --seed" to rebuild it.');
 
             return;
@@ -359,6 +363,7 @@ class DemoSeeder extends Seeder
         $this->trialDays();
         $this->womensFootball();
         $this->valueSettings();
+        $this->comparePlayers();
 
         $this->notification($yaya, 'new_match', ['percent' => 88, 'club' => 'Kristall FK', 'country' => 'LV'], now()->subMinutes(10));
         $this->notification($yaya, 'video_viewed', ['club' => 'SK Nordvik'], now()->subHours(3));
@@ -765,6 +770,48 @@ class DemoSeeder extends Seeder
         }
 
         AuditLog::record(null, self::VALUE_SEEDED_ACTION, $done);
+    }
+
+    /**
+     * Data › Compare players (data_compareplayers.png): so club@example.com's comparison of its shortlist shows real
+     * rows. Yaya Kouamé (test@) chooses to show his months left (12, from valueSettings()) to clubs; Aïcha Koné gets
+     * 18 months shown and a declared 2025 season; Youssef El Idrissi 0 months shown (free agent) and a 2025 season
+     * checked at a trial day. Only where the player has no setting / no career entry yet. Done once (marker row
+     * COMPARE_SEEDED_ACTION): a player who later hides the contract or deletes the season keeps it that way.
+     */
+    private function comparePlayers(): void
+    {
+        if (AuditLog::where('action', self::COMPARE_SEEDED_ACTION)->exists()) {
+            return;
+        }
+        $done = null;
+        $yaya = User::where('email', 'test@example.com')->where('role', 'player')->first();
+        $settings = $yaya ? ValueSetting::where('user_id', $yaya->id)->first() : null;
+        if ($settings && ! $settings->contract_visible_to_clubs) {
+            $settings->update(['contract_visible_to_clubs' => true]);
+            $done = $settings;
+        }
+
+        // [email, months left shown to clubs, [year, club, matches, goals, assists, check level]]
+        foreach ([
+            ['aicha.kone@example.com', 18, [2025, 'AS Lagune Féminines', 16, 11, 4, 'declared']],
+            ['youssef.elidrissi@example.com', 0, [2025, 'Atlas Espoirs FC', 20, 6, 8, 'trial_day']],
+        ] as [$email, $months, [$year, $clubName, $matches, $goals, $assists, $level]]) {
+            $player = User::where('email', $email)->where('role', 'player')->first();
+            $profile = $player?->playerProfile()->first();
+            if (! $player || ! $profile) {
+                continue;
+            }
+            if (! ValueSetting::where('user_id', $player->id)->exists()) {
+                $done = ValueSetting::create(['user_id' => $player->id, 'contract_months' => $months, 'contract_set_on' => today(),
+                    'contract_visible_to_clubs' => true]);
+            }
+            if (! $profile->careerEntries()->exists()) {
+                $this->career($profile, $year, 'season', $clubName, $matches, $goals, $assists, $level);
+            }
+        }
+
+        AuditLog::record(null, self::COMPARE_SEEDED_ACTION, $done);
     }
 
     /** One account per extra "I am" role; academy@ manages the verified Académie Horizon. Safe to run twice. */

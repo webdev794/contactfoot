@@ -1,0 +1,768 @@
+{
+    "// note": "Data › Compare players (data_compareplayers.png): verified clubs compare up to three players of their talent search; players see their own column. No AI ratings (Q15), no estimated value. Prototype texts where they exist; manual texts: review by native speakers.",
+    "compare.subtitle": {
+        "manual": {
+            "fr": "Poste, âge, contrat, chiffres de carrière et vérification des données, côte à côte.",
+            "en": "Position, age, contract, career numbers and data checks, side by side.",
+            "es": "Puesto, edad, contrato, cifras de carrera y verificación de los datos, lado a lado.",
+            "pt": "Posição, idade, contrato, números da carreira e verificação dos dados, lado a lado.",
+            "de": "Position, Alter, Vertrag, Karrierezahlen und Datenprüfung im direkten Vergleich.",
+            "ru": "Позиция, возраст, контракт, цифры карьеры и проверка данных — рядом.",
+            "zh": "位置、年龄、合同、职业数据和数据核实，并排对比。",
+            "ar": "المركز والعمر والعقد وأرقام المسيرة والتحقق من البيانات، جنبًا إلى جنب."
+        }
+    },
+    "compare.access.text": {
+        "manual": {
+            "fr": "La comparaison de joueurs est réservée au personnel des clubs et académies que Contactfoot a vérifiés auprès de leur fédération. Ils comparent jusqu'à trois joueurs de leur recherche de talents, côte à côte.",
+            "en": "Comparing players is for staff of clubs and academies that Contactfoot has checked with their federation. They compare up to three players from their talent search, side by side.",
+            "es": "La comparación de jugadores es para el personal de clubes y academias que Contactfoot ha verificado con su federación. Comparan hasta tres jugadores de su búsqueda de talentos, lado a lado.",
+            "pt": "A comparação de jogadores é para a equipa de clubes e academias que a Contactfoot verificou junto da sua federação. Comparam até três jogadores da sua pesquisa de talentos, lado a lado.",
+            "de": "Der Spielervergleich ist für Mitarbeitende von Vereinen und Akademien, die Contactfoot bei ihrem Verband geprüft hat. Sie vergleichen bis zu drei Spieler aus ihrer Talentsuche direkt miteinander.",
+            "ru": "Сравнение игроков доступно сотрудникам клубов и академий, которых Contactfoot проверил через их федерацию. Они сравнивают до трёх игроков из своего поиска талантов.",
+            "zh": "球员对比仅供经 Contactfoot 向其足协核实过的俱乐部和青训学院的工作人员使用。他们可从自己的人才搜索中并排对比最多三名球员。",
+            "ar": "مقارنة اللاعبين مخصّصة لطاقم الأندية والأكاديميات التي تحقّقت منها Contactfoot لدى اتحادها. يقارنون حتى ثلاثة لاعبين من بحثهم عن المواهب، جنبًا إلى جنب."
+        }
+    },
+    "compare.access.other": {
+        "manual": {
+            "fr": "Votre type de compte ne peut pas comparer des joueurs.",
+            "en": "Your type of account can't compare players.",
+            "es": "Tu tipo de cuenta no puede comparar jugadores.",
+            "pt": "O seu tipo de conta não pode comparar jogadores.",
+            "de": "Mit deiner Kontoart kannst du keine Spieler vergleichen.",
+            "ru": "Ваш тип аккаунта не может сравнивать игроков.",
+            "zh": "您的账户类型无法对比球员。",
+            "ar": "لا يمكن لنوع حسابك مقارنة اللاعبين."
+        }
+    },
+    "compare.slot": {
+        "manual": {
+            "fr": "Joueur {n}",
+            "en": "Player {n}",
+            "es": "Jugador {n}",
+            "pt": "Jogador {n}",
+            "de": "Spieler {n}",
+            "ru": "Игрок {n}",
+            "zh": "球员 {n}",
+            "ar": "اللاعب {n}"
+        }
+    },
+    "compare.none": {
+        "manual": {
+            "fr": "Aucun",
+            "en": "None",
+            "es": "Ninguno",
+            "pt": "Nenhum",
+            "de": "Keiner",
+            "ru": "Нет",
+            "zh": "无",
+            "ar": "لا أحد"
+        }
+    },
+    "compare.group.shortlist": {
+        "manual": {
+            "fr": "Ma shortlist",
+            "en": "My shortlist",
+            "es": "Mi lista corta",
+            "pt": "A minha lista curta",
+            "de": "Meine Merkliste",
+            "ru": "Мой шорт-лист",
+            "zh": "我的候选名单",
+            "ar": "قائمتي المختصرة"
+        }
+    },
+    "compare.group.search": {
+        "manual": {
+            "fr": "Recherche de talents",
+            "en": "Talent search",
+            "es": "Búsqueda de talentos",
+            "pt": "Pesquisa de talentos",
+            "de": "Talentsuche",
+            "ru": "Поиск талантов",
+            "zh": "人才搜索",
+            "ar": "البحث عن المواهب"
+        }
+    },
+    "compare.empty": {
+        "manual": {
+            "fr": "Aucun joueur dans votre recherche de talents pour le moment : seuls les joueurs qui ont choisi d'être trouvés par les clubs vérifiés y figurent.",
+            "en": "No players in your talent search yet: only players who chose to be found by verified clubs are in it.",
+            "es": "Todavía no hay jugadores en tu búsqueda de talentos: solo aparecen los que eligieron ser encontrados por clubes verificados.",
+            "pt": "Ainda não há jogadores na sua pesquisa de talentos: só aparecem os que escolheram ser encontrados por clubes verificados.",
+            "de": "Noch keine Spieler in deiner Talentsuche: Dort erscheinen nur Spieler, die von geprüften Vereinen gefunden werden wollen.",
+            "ru": "В вашем поиске талантов пока нет игроков: там только те, кто согласился, чтобы их находили проверенные клубы.",
+            "zh": "您的人才搜索中暂无球员：只有选择让已认证俱乐部找到自己的球员才会出现。",
+            "ar": "لا يوجد لاعبون في بحثك عن المواهب بعد: يظهر فيه فقط اللاعبون الذين اختاروا أن تجدهم الأندية الموثّقة."
+        }
+    },
+    "compare.open_talent": {
+        "manual": {
+            "fr": "Ouvrir la recherche de talents",
+            "en": "Open the talent search",
+            "es": "Abrir la búsqueda de talentos",
+            "pt": "Abrir a pesquisa de talentos",
+            "de": "Talentsuche öffnen",
+            "ru": "Открыть поиск талантов",
+            "zh": "打开人才搜索",
+            "ar": "فتح البحث عن المواهب"
+        }
+    },
+    "compare.none_selected": {
+        "manual": {
+            "fr": "Choisissez un joueur ci-dessus.",
+            "en": "Choose a player above.",
+            "es": "Elige un jugador arriba.",
+            "pt": "Escolha um jogador acima.",
+            "de": "Wähle oben einen Spieler.",
+            "ru": "Выберите игрока выше.",
+            "zh": "请在上方选择一名球员。",
+            "ar": "اختر لاعبًا في الأعلى."
+        }
+    },
+    "compare.table_label": {
+        "manual": {
+            "fr": "Joueurs côte à côte",
+            "en": "Players side by side",
+            "es": "Jugadores lado a lado",
+            "pt": "Jogadores lado a lado",
+            "de": "Spieler im Vergleich",
+            "ru": "Игроки рядом",
+            "zh": "球员并排对比",
+            "ar": "اللاعبون جنبًا إلى جنب"
+        }
+    },
+    "compare.how.title": {
+        "manual": {
+            "fr": "Qui vous pouvez comparer",
+            "en": "Who you can compare",
+            "es": "A quién puedes comparar",
+            "pt": "Quem pode comparar",
+            "de": "Wen du vergleichen kannst",
+            "ru": "Кого можно сравнивать",
+            "zh": "可以对比哪些球员",
+            "ar": "من يمكنك مقارنته"
+        }
+    },
+    "compare.how.shortlist": {
+        "manual": {
+            "fr": "Uniquement les joueurs de votre recherche de talents, votre shortlist en premier. Ajoutez un joueur à votre shortlist avec l'étoile de sa carte.",
+            "en": "Only players from your talent search, your shortlist first. Add a player to your shortlist with the star on their card.",
+            "es": "Solo jugadores de tu búsqueda de talentos, primero tu lista corta. Añade un jugador a tu lista corta con la estrella de su ficha.",
+            "pt": "Apenas jogadores da sua pesquisa de talentos, primeiro a sua lista curta. Adicione um jogador à lista curta com a estrela do cartão.",
+            "de": "Nur Spieler aus deiner Talentsuche, zuerst deine Merkliste. Mit dem Stern auf der Karte setzt du einen Spieler auf die Merkliste.",
+            "ru": "Только игроки из вашего поиска талантов, сначала шорт-лист. Добавьте игрока в шорт-лист звёздочкой на его карточке.",
+            "zh": "仅限您人才搜索中的球员，候选名单优先。点击球员卡片上的星标即可加入候选名单。",
+            "ar": "اللاعبون من بحثك عن المواهب فقط، وقائمتك المختصرة أولًا. أضف لاعبًا إلى قائمتك المختصرة بالنجمة على بطاقته."
+        }
+    },
+    "compare.self.title": {
+        "manual": {
+            "fr": "Ce que voient les clubs quand ils vous comparent",
+            "en": "What clubs see when they compare you",
+            "es": "Lo que ven los clubes cuando te comparan",
+            "pt": "O que os clubes veem quando o comparam",
+            "de": "Was Vereine sehen, wenn sie dich vergleichen",
+            "ru": "Что видят клубы, когда сравнивают вас",
+            "zh": "俱乐部对比您时看到的内容",
+            "ar": "ما تراه الأندية عندما تقارنك"
+        }
+    },
+    "compare.self.text": {
+        "manual": {
+            "fr": "Les clubs vérifiés comparent jusqu'à trois joueurs de leur recherche de talents. Voici votre colonne telle qu'ils la voient. Les joueurs ne voient pas et ne comparent pas les autres joueurs.",
+            "en": "Verified clubs compare up to three players from their talent search. This is your column as they see it. Players can't see or compare other players.",
+            "es": "Los clubes verificados comparan hasta tres jugadores de su búsqueda de talentos. Esta es tu columna tal como la ven. Los jugadores no ven ni comparan a otros jugadores.",
+            "pt": "Os clubes verificados comparam até três jogadores da sua pesquisa de talentos. Esta é a sua coluna tal como a veem. Os jogadores não veem nem comparam outros jogadores.",
+            "de": "Geprüfte Vereine vergleichen bis zu drei Spieler aus ihrer Talentsuche. Das ist deine Spalte, so wie sie sie sehen. Spieler sehen und vergleichen keine anderen Spieler.",
+            "ru": "Проверенные клубы сравнивают до трёх игроков из своего поиска талантов. Вот ваш столбец так, как его видят они. Игроки не видят и не сравнивают других игроков.",
+            "zh": "已认证俱乐部可从其人才搜索中对比最多三名球员。这是他们看到的您的一栏。球员无法查看或对比其他球员。",
+            "ar": "تقارن الأندية الموثّقة حتى ثلاثة لاعبين من بحثها عن المواهب. هذا عمودك كما تراه. لا يرى اللاعبون لاعبين آخرين ولا يقارنونهم."
+        }
+    },
+    "compare.self.no_profile": {
+        "manual": {
+            "fr": "Créez votre passeport pour que les clubs vérifiés puissent vous trouver et vous comparer :",
+            "en": "Create your passport so verified clubs can find and compare you:",
+            "es": "Crea tu pasaporte para que los clubes verificados puedan encontrarte y compararte:",
+            "pt": "Crie o seu passaporte para que os clubes verificados o possam encontrar e comparar:",
+            "de": "Lege deinen Pass an, damit geprüfte Vereine dich finden und vergleichen können:",
+            "ru": "Создайте свой паспорт, чтобы проверенные клубы могли найти и сравнить вас:",
+            "zh": "创建您的护照，让已认证俱乐部能够找到并对比您：",
+            "ar": "أنشئ جوازك كي تتمكن الأندية الموثّقة من العثور عليك ومقارنتك:"
+        }
+    },
+    "compare.self.listed": {
+        "manual": {
+            "fr": "Vous êtes dans la recherche de talents : les clubs vérifiés peuvent vous comparer.",
+            "en": "You are in the talent search: verified clubs can compare you.",
+            "es": "Estás en la búsqueda de talentos: los clubes verificados pueden compararte.",
+            "pt": "Está na pesquisa de talentos: os clubes verificados podem compará-lo.",
+            "de": "Du bist in der Talentsuche: Geprüfte Vereine können dich vergleichen.",
+            "ru": "Вы в поиске талантов: проверенные клубы могут вас сравнивать.",
+            "zh": "您在人才搜索中：已认证俱乐部可以对比您。",
+            "ar": "أنت في البحث عن المواهب: يمكن للأندية الموثّقة مقارنتك."
+        }
+    },
+    "compare.self.not_listed": {
+        "manual": {
+            "fr": "Vous n'êtes pas dans la recherche de talents en ce moment : les clubs ne peuvent pas vous comparer. Voir pourquoi :",
+            "en": "You are not in the talent search now: clubs can't compare you. See why:",
+            "es": "Ahora no estás en la búsqueda de talentos: los clubes no pueden compararte. Mira por qué:",
+            "pt": "Neste momento não está na pesquisa de talentos: os clubes não o podem comparar. Veja porquê:",
+            "de": "Du bist gerade nicht in der Talentsuche: Vereine können dich nicht vergleichen. Warum:",
+            "ru": "Сейчас вас нет в поиске талантов: клубы не могут вас сравнивать. Узнайте почему:",
+            "zh": "您目前不在人才搜索中：俱乐部无法对比您。查看原因：",
+            "ar": "أنت لست في البحث عن المواهب الآن: لا يمكن للأندية مقارنتك. اعرف السبب:"
+        }
+    },
+    "compare.self.contract.months": {
+        "manual": {
+            "fr": "Vous montrez aux clubs vérifiés les mois restants de votre contrat. À changer dans :",
+            "en": "You show the months left on your contract to verified clubs. Change it in:",
+            "es": "Muestras a los clubes verificados los meses que quedan de tu contrato. Cámbialo en:",
+            "pt": "Mostra aos clubes verificados os meses que faltam do seu contrato. Altere em:",
+            "de": "Du zeigst geprüften Vereinen die Restlaufzeit deines Vertrags. Ändern unter:",
+            "ru": "Вы показываете проверенным клубам, сколько месяцев осталось по контракту. Изменить:",
+            "zh": "您向已认证俱乐部展示合同剩余月数。可在此更改：",
+            "ar": "أنت تُظهر للأندية الموثّقة الأشهر المتبقية في عقدك. غيّر ذلك في:"
+        }
+    },
+    "compare.self.contract.not_given": {
+        "manual": {
+            "fr": "Vous avez choisi de montrer votre contrat aux clubs, mais sans indiquer les mois restants. À compléter dans :",
+            "en": "You chose to show your contract to clubs, but gave no months left. Add them in:",
+            "es": "Elegiste mostrar tu contrato a los clubes, pero no indicaste los meses restantes. Añádelos en:",
+            "pt": "Escolheu mostrar o seu contrato aos clubes, mas não indicou os meses restantes. Adicione-os em:",
+            "de": "Du willst deinen Vertrag Vereinen zeigen, hast aber keine Restlaufzeit angegeben. Ergänzen unter:",
+            "ru": "Вы решили показывать контракт клубам, но не указали оставшиеся месяцы. Добавьте их:",
+            "zh": "您选择向俱乐部展示合同，但未填写剩余月数。可在此补充：",
+            "ar": "اخترت إظهار عقدك للأندية، لكنك لم تذكر الأشهر المتبقية. أضفها في:"
+        }
+    },
+    "compare.self.contract.not_shared": {
+        "manual": {
+            "fr": "Les clubs ne voient pas votre contrat. Vous pouvez leur montrer les mois restants dans :",
+            "en": "Clubs don't see your contract. You can show them the months left in:",
+            "es": "Los clubes no ven tu contrato. Puedes mostrarles los meses restantes en:",
+            "pt": "Os clubes não veem o seu contrato. Pode mostrar-lhes os meses restantes em:",
+            "de": "Vereine sehen deinen Vertrag nicht. Die Restlaufzeit kannst du ihnen hier zeigen:",
+            "ru": "Клубы не видят ваш контракт. Показать им оставшиеся месяцы можно здесь:",
+            "zh": "俱乐部看不到您的合同。您可以在此向他们展示剩余月数：",
+            "ar": "لا ترى الأندية عقدك. يمكنك إظهار الأشهر المتبقية لها في:"
+        }
+    },
+    "compare.self.contract.minor": {
+        "manual": {
+            "fr": "Votre contrat n'est jamais montré aux clubs avant vos 18 ans (ni sans date de naissance).",
+            "en": "Your contract is never shown to clubs while you are under 18 (or without a date of birth).",
+            "es": "Tu contrato nunca se muestra a los clubes mientras tengas menos de 18 años (ni sin fecha de nacimiento).",
+            "pt": "O seu contrato nunca é mostrado aos clubes enquanto tiver menos de 18 anos (nem sem data de nascimento).",
+            "de": "Dein Vertrag wird Vereinen nie gezeigt, solange du unter 18 bist (oder ohne Geburtsdatum).",
+            "ru": "Ваш контракт не показывается клубам, пока вам нет 18 лет (или без даты рождения).",
+            "zh": "未满 18 岁（或未填写出生日期）时，您的合同绝不会向俱乐部展示。",
+            "ar": "لا يُعرض عقدك على الأندية أبدًا ما دمت دون 18 عامًا (أو من دون تاريخ ميلاد)."
+        }
+    },
+    "compare.rows.position": {
+        "manual": {
+            "fr": "Poste",
+            "en": "Position",
+            "es": "Puesto",
+            "pt": "Posição",
+            "de": "Position",
+            "ru": "Позиция",
+            "zh": "位置",
+            "ar": "المركز"
+        }
+    },
+    "compare.rows.age": {
+        "manual": {
+            "fr": "Âge",
+            "en": "Age",
+            "es": "Edad",
+            "pt": "Idade",
+            "de": "Alter",
+            "ru": "Возраст",
+            "zh": "年龄",
+            "ar": "العمر"
+        }
+    },
+    "compare.rows.country": {
+        "manual": {
+            "fr": "Pays",
+            "en": "Country",
+            "es": "País",
+            "pt": "País",
+            "de": "Land",
+            "ru": "Страна",
+            "zh": "国家",
+            "ar": "البلد"
+        }
+    },
+    "compare.rows.height": {
+        "manual": {
+            "fr": "Taille",
+            "en": "Height",
+            "es": "Altura",
+            "pt": "Altura",
+            "de": "Größe",
+            "ru": "Рост",
+            "zh": "身高",
+            "ar": "الطول"
+        }
+    },
+    "compare.rows.foot": {
+        "manual": {
+            "fr": "Pied fort",
+            "en": "Strong foot",
+            "es": "Pie hábil",
+            "pt": "Pé preferido",
+            "de": "Starker Fuß",
+            "ru": "Ведущая нога",
+            "zh": "惯用脚",
+            "ar": "القدم القوية"
+        }
+    },
+    "compare.rows.football": {
+        "manual": {
+            "fr": "Football",
+            "en": "Football",
+            "es": "Fútbol",
+            "pt": "Futebol",
+            "de": "Fußball",
+            "ru": "Футбол",
+            "zh": "足球类别",
+            "ar": "كرة القدم"
+        }
+    },
+    "compare.rows.contract": {
+        "manual": {
+            "fr": "Contrat",
+            "en": "Contract",
+            "es": "Contrato",
+            "pt": "Contrato",
+            "de": "Vertrag",
+            "ru": "Контракт",
+            "zh": "合同",
+            "ar": "العقد"
+        }
+    },
+    "compare.rows.season": {
+        "manual": {
+            "fr": "Dernière saison",
+            "en": "Latest season",
+            "es": "Última temporada",
+            "pt": "Última época",
+            "de": "Letzte Saison",
+            "ru": "Последний сезон",
+            "zh": "最近赛季",
+            "ar": "آخر موسم"
+        }
+    },
+    "compare.rows.matches": {
+        "manual": {
+            "fr": "Matchs",
+            "en": "Matches",
+            "es": "Partidos",
+            "pt": "Jogos",
+            "de": "Spiele",
+            "ru": "Матчи",
+            "zh": "出场",
+            "ar": "المباريات"
+        }
+    },
+    "compare.rows.goals": {
+        "manual": {
+            "fr": "Buts",
+            "en": "Goals",
+            "es": "Goles",
+            "pt": "Golos",
+            "de": "Tore",
+            "ru": "Голы",
+            "zh": "进球",
+            "ar": "الأهداف"
+        }
+    },
+    "compare.rows.assists": {
+        "manual": {
+            "fr": "Passes décisives",
+            "en": "Assists",
+            "es": "Asistencias",
+            "pt": "Assistências",
+            "de": "Vorlagen",
+            "ru": "Передачи",
+            "zh": "助攻",
+            "ar": "التمريرات الحاسمة"
+        }
+    },
+    "compare.rows.completeness": {
+        "manual": {
+            "fr": "Passeport complet",
+            "en": "Passport complete",
+            "es": "Pasaporte completo",
+            "pt": "Passaporte completo",
+            "de": "Pass vollständig",
+            "ru": "Паспорт заполнен",
+            "zh": "护照完整度",
+            "ar": "اكتمال الجواز"
+        }
+    },
+    "compare.rows.data": {
+        "manual": {
+            "fr": "Données",
+            "en": "Data",
+            "es": "Datos",
+            "pt": "Dados",
+            "de": "Daten",
+            "ru": "Данные",
+            "zh": "数据",
+            "ar": "البيانات"
+        }
+    },
+    "compare.rows.video": {
+        "manual": {
+            "fr": "Vidéo",
+            "en": "Video",
+            "es": "Vídeo",
+            "pt": "Vídeo",
+            "de": "Video",
+            "ru": "Видео",
+            "zh": "视频",
+            "ar": "فيديو"
+        }
+    },
+    "compare.contract.months": {
+        "// note": "Plural forms: t('compare.contract.months', { count: months }); 0 months shows compare.contract.free_agent.",
+        "plural": {
+            "fr": {
+                "one": "{count} mois",
+                "many": "{count} mois",
+                "other": "{count} mois"
+            },
+            "en": {
+                "one": "{count} month",
+                "other": "{count} months"
+            },
+            "es": {
+                "one": "{count} mes",
+                "many": "{count} meses",
+                "other": "{count} meses"
+            },
+            "pt": {
+                "one": "{count} mês",
+                "many": "{count} meses",
+                "other": "{count} meses"
+            },
+            "de": {
+                "one": "{count} Monat",
+                "other": "{count} Monate"
+            },
+            "ru": {
+                "one": "{count} месяц",
+                "few": "{count} месяца",
+                "many": "{count} месяцев",
+                "other": "{count} месяца"
+            },
+            "zh": {
+                "other": "{count} 个月"
+            },
+            "ar": {
+                "zero": "{count} شهر",
+                "one": "شهر واحد",
+                "two": "شهران",
+                "few": "{count} أشهر",
+                "many": "{count} شهرًا",
+                "other": "{count} شهر"
+            }
+        }
+    },
+    "compare.contract.free_agent": {
+        "manual": {
+            "fr": "Libre",
+            "en": "Free agent",
+            "es": "Libre",
+            "pt": "Livre",
+            "de": "Vereinslos",
+            "ru": "Свободный агент",
+            "zh": "自由球员",
+            "ar": "لاعب حر"
+        }
+    },
+    "compare.contract.not_given": {
+        "manual": {
+            "fr": "Non indiqué",
+            "en": "Not given",
+            "es": "No indicado",
+            "pt": "Não indicado",
+            "de": "Nicht angegeben",
+            "ru": "Не указано",
+            "zh": "未填写",
+            "ar": "غير مذكور"
+        }
+    },
+    "compare.contract.not_shared": {
+        "manual": {
+            "fr": "Non partagé",
+            "en": "Not shared",
+            "es": "No compartido",
+            "pt": "Não partilhado",
+            "de": "Nicht geteilt",
+            "ru": "Не показан",
+            "zh": "未公开",
+            "ar": "غير معروض"
+        }
+    },
+    "compare.contract.minor": {
+        "manual": {
+            "fr": "Jamais montré (moins de 18 ans)",
+            "en": "Never shown (under 18)",
+            "es": "Nunca se muestra (menor de 18)",
+            "pt": "Nunca mostrado (menor de 18)",
+            "de": "Nie gezeigt (unter 18)",
+            "ru": "Не показывается (до 18 лет)",
+            "zh": "不展示（未满 18 岁）",
+            "ar": "لا يُعرض أبدًا (دون 18 عامًا)"
+        }
+    },
+    "compare.season.none": {
+        "manual": {
+            "fr": "Aucune saison avec des matchs dans Ma carrière",
+            "en": "No season with matches in My career",
+            "es": "Ninguna temporada con partidos en Mi carrera",
+            "pt": "Nenhuma época com jogos em A minha carreira",
+            "de": "Keine Saison mit Spielen in Meine Karriere",
+            "ru": "Нет сезона с матчами в «Моей карьере»",
+            "zh": "“我的职业生涯”中没有含出场记录的赛季",
+            "ar": "لا يوجد موسم بمباريات في «مسيرتي»"
+        }
+    },
+    "compare.yes": {
+        "manual": {
+            "fr": "Oui",
+            "en": "Yes",
+            "es": "Sí",
+            "pt": "Sim",
+            "de": "Ja",
+            "ru": "Да",
+            "zh": "有",
+            "ar": "نعم"
+        }
+    },
+    "compare.no": {
+        "manual": {
+            "fr": "Non",
+            "en": "No",
+            "es": "No",
+            "pt": "Não",
+            "de": "Nein",
+            "ru": "Нет",
+            "zh": "无",
+            "ar": "لا"
+        }
+    },
+    "compare.highest": {
+        "manual": {
+            "fr": "le plus élevé",
+            "en": "highest",
+            "es": "el más alto",
+            "pt": "o mais alto",
+            "de": "höchster Wert",
+            "ru": "наибольшее",
+            "zh": "最高",
+            "ar": "الأعلى"
+        }
+    },
+    "compare.attributes.title": {
+        "manual": {
+            "fr": "Qualités des joueurs",
+            "en": "Player attributes",
+            "es": "Cualidades de los jugadores",
+            "pt": "Qualidades dos jogadores",
+            "de": "Spielerqualitäten",
+            "ru": "Качества игроков",
+            "zh": "球员能力",
+            "ar": "صفات اللاعبين"
+        }
+    },
+    "compare.attributes.pace": {
+        "manual": {
+            "fr": "Vitesse",
+            "en": "Pace",
+            "es": "Velocidad",
+            "pt": "Velocidade",
+            "de": "Tempo",
+            "ru": "Скорость",
+            "zh": "速度",
+            "ar": "السرعة"
+        }
+    },
+    "compare.attributes.shooting": {
+        "manual": {
+            "fr": "Tir",
+            "en": "Shooting",
+            "es": "Disparo",
+            "pt": "Remate",
+            "de": "Schuss",
+            "ru": "Удар",
+            "zh": "射门",
+            "ar": "التسديد"
+        }
+    },
+    "compare.attributes.passing": {
+        "manual": {
+            "fr": "Passe",
+            "en": "Passing",
+            "es": "Pase",
+            "pt": "Passe",
+            "de": "Passspiel",
+            "ru": "Пас",
+            "zh": "传球",
+            "ar": "التمرير"
+        }
+    },
+    "compare.attributes.dribbling": {
+        "manual": {
+            "fr": "Dribble",
+            "en": "Dribbling",
+            "es": "Regate",
+            "pt": "Drible",
+            "de": "Dribbling",
+            "ru": "Дриблинг",
+            "zh": "盘带",
+            "ar": "المراوغة"
+        }
+    },
+    "compare.attributes.defending": {
+        "manual": {
+            "fr": "Défense",
+            "en": "Defending",
+            "es": "Defensa",
+            "pt": "Defesa",
+            "de": "Verteidigung",
+            "ru": "Защита",
+            "zh": "防守",
+            "ar": "الدفاع"
+        }
+    },
+    "compare.attributes.physical": {
+        "manual": {
+            "fr": "Physique",
+            "en": "Physical",
+            "es": "Físico",
+            "pt": "Físico",
+            "de": "Physis",
+            "ru": "Физика",
+            "zh": "身体",
+            "ar": "البدنية"
+        }
+    },
+    "compare.attributes.later": {
+        "manual": {
+            "fr": "Les qualités des joueurs à partir de la vidéo arriveront plus tard.",
+            "en": "Player attributes from video will come later.",
+            "es": "Las cualidades de los jugadores a partir del vídeo llegarán más adelante.",
+            "pt": "As qualidades dos jogadores a partir do vídeo chegam mais tarde.",
+            "de": "Spielerqualitäten aus Videos kommen später.",
+            "ru": "Качества игроков по видео появятся позже.",
+            "zh": "基于视频的球员能力评估将在以后推出。",
+            "ar": "صفات اللاعبين المستخرجة من الفيديو ستأتي لاحقًا."
+        }
+    },
+    "compare.attributes.no_made_up": {
+        "manual": {
+            "fr": "D'ici là, Contactfoot n'affiche aucune note inventée : seulement ce que les joueurs ont déclaré et ce qui a été vérifié. Regardez leurs vidéos dans la recherche de talents.",
+            "en": "Until then Contactfoot shows no made-up ratings: only what players declared and what was checked. Watch their videos in the talent search.",
+            "es": "Hasta entonces, Contactfoot no muestra notas inventadas: solo lo que declararon los jugadores y lo que se verificó. Mira sus vídeos en la búsqueda de talentos.",
+            "pt": "Até lá, a Contactfoot não mostra notas inventadas: apenas o que os jogadores declararam e o que foi verificado. Veja os vídeos na pesquisa de talentos.",
+            "de": "Bis dahin zeigt Contactfoot keine erfundenen Bewertungen: nur, was Spieler angegeben haben und was geprüft wurde. Ihre Videos siehst du in der Talentsuche.",
+            "ru": "До тех пор Contactfoot не показывает выдуманных оценок: только то, что указали игроки, и то, что проверено. Видео игроков смотрите в поиске талантов.",
+            "zh": "在此之前，Contactfoot 不显示任何虚构评分：只显示球员申报的内容和已核实的内容。可在人才搜索中观看他们的视频。",
+            "ar": "حتى ذلك الحين لا تعرض Contactfoot أي تقييمات مختلقة: فقط ما صرّح به اللاعبون وما تم التحقق منه. شاهد فيديوهاتهم في البحث عن المواهب."
+        }
+    },
+    "compare.notes.real_data": {
+        "manual": {
+            "fr": "Données des passeports et de « Ma carrière ». « Données » : le meilleur niveau de vérification des entrées de carrière du joueur (« Déclaré » : saisi par le joueur ; « Vérifié en détection » et « Confirmé par le club » : vérifié). Le plus grand nombre est en vert.",
+            "en": "Data from the passports and My career. \"Data\": the best check level of the player's career entries (\"Declared\": entered by the player; \"Checked at a trial day\" and \"Confirmed by the club\": checked). The highest number is in green.",
+            "es": "Datos de los pasaportes y de «Mi carrera». «Datos»: el mejor nivel de verificación de las entradas de carrera del jugador («Declarados»: introducidos por el jugador; «Verificado en una jornada de prueba» y «Confirmado por el club»: verificado). El número más alto aparece en verde.",
+            "pt": "Dados dos passaportes e de «A minha carreira». «Dados»: o melhor nível de verificação das entradas de carreira do jogador («Declarados»: introduzidos pelo jogador; «Verificado num dia de testes» e «Confirmado pelo clube»: verificado). O número mais alto aparece a verde.",
+            "de": "Daten aus den Pässen und „Meine Karriere“. „Daten“: die höchste Prüfstufe der Karriereeinträge des Spielers („Angegeben“: vom Spieler eingetragen; „Bei einem Sichtungstag geprüft“ und „Vom Verein bestätigt“: geprüft). Der höchste Wert ist grün.",
+            "ru": "Данные из паспортов и «Моей карьеры». «Данные» — лучший уровень проверки записей карьеры игрока («Заявлены» — внесено игроком; «Проверено на дне просмотра» и «Подтверждено клубом» — проверено). Наибольшее число выделено зелёным.",
+            "zh": "数据来自护照和“我的职业生涯”。“数据”：球员职业记录中最高的核实级别（“自行申报”：由球员填写；“已在选拔日核验”和“已由俱乐部确认”：已核实）。最高数字以绿色显示。",
+            "ar": "البيانات من الجوازات ومن «مسيرتي». «البيانات»: أعلى مستوى تحقق في سجلات مسيرة اللاعب («مصرّح بها»: أدخلها اللاعب؛ «موثّق في يوم اختبار» و«مؤكَّد من النادي»: تم التحقق منها). الرقم الأعلى باللون الأخضر."
+        }
+    },
+    "compare.notes.contract": {
+        "manual": {
+            "fr": "Le contrat (mois restants) n'apparaît que si le joueur a choisi de le montrer aux clubs vérifiés, jamais pour les moins de 18 ans.",
+            "en": "The contract (months left) only appears when the player chose to show it to verified clubs, never for under-18s.",
+            "es": "El contrato (meses restantes) solo aparece si el jugador eligió mostrarlo a los clubes verificados, nunca para menores de 18 años.",
+            "pt": "O contrato (meses restantes) só aparece se o jogador escolheu mostrá-lo aos clubes verificados, nunca para menores de 18 anos.",
+            "de": "Der Vertrag (Restlaufzeit) erscheint nur, wenn der Spieler ihn geprüften Vereinen zeigen will, nie bei unter 18-Jährigen.",
+            "ru": "Контракт (оставшиеся месяцы) виден, только если игрок решил показывать его проверенным клубам, и никогда — для игроков до 18 лет.",
+            "zh": "合同（剩余月数）仅在球员选择向已认证俱乐部展示时出现，未满 18 岁的球员绝不展示。",
+            "ar": "لا يظهر العقد (الأشهر المتبقية) إلا إذا اختار اللاعب إظهاره للأندية الموثّقة، ولا يظهر أبدًا لمن هم دون 18 عامًا."
+        }
+    },
+    "compare.notes.value": {
+        "manual": {
+            "fr": "Les valeurs estimées ne sont pas affichées : l'estimation de chaque joueur est privée.",
+            "en": "Estimated values are not shown: each player's estimate is private to them.",
+            "es": "Los valores estimados no se muestran: la estimación de cada jugador es privada.",
+            "pt": "Os valores estimados não são mostrados: a estimativa de cada jogador é privada.",
+            "de": "Geschätzte Marktwerte werden nicht gezeigt: Die Schätzung jedes Spielers ist privat.",
+            "ru": "Оценочная стоимость не показывается: оценка каждого игрока видна только ему.",
+            "zh": "不显示估值：每位球员的估值仅本人可见。",
+            "ar": "لا تُعرض القيم التقديرية: تقدير كل لاعب خاص به."
+        }
+    },
+    "value.settings.share_contract": {
+        "manual": {
+            "fr": "Montrer les mois restants de mon contrat aux clubs vérifiés",
+            "en": "Show the months left on my contract to verified clubs",
+            "es": "Mostrar a los clubes verificados los meses que quedan de mi contrato",
+            "pt": "Mostrar aos clubes verificados os meses que faltam do meu contrato",
+            "de": "Restlaufzeit meines Vertrags geprüften Vereinen zeigen",
+            "ru": "Показывать проверенным клубам, сколько месяцев осталось по моему контракту",
+            "zh": "向已认证俱乐部展示我的合同剩余月数",
+            "ar": "إظهار الأشهر المتبقية في عقدي للأندية الموثّقة"
+        }
+    },
+    "value.settings.share_contract_hint": {
+        "manual": {
+            "fr": "Dans « Comparer des joueurs ». Seulement les mois restants : jamais votre valeur estimée ni vos autres réglages.",
+            "en": "In \"Compare players\". Only the months left: never your estimated value or your other settings.",
+            "es": "En «Comparar jugadores». Solo los meses restantes: nunca tu valor estimado ni tus otros ajustes.",
+            "pt": "Em «Comparar jogadores». Apenas os meses restantes: nunca o seu valor estimado nem as outras definições.",
+            "de": "In „Spieler vergleichen“. Nur die Restlaufzeit: nie dein geschätzter Wert oder deine anderen Einstellungen.",
+            "ru": "В разделе «Сравнить игроков». Только оставшиеся месяцы — никогда ваша оценочная стоимость или другие настройки.",
+            "zh": "在“球员对比”中。仅展示剩余月数：绝不展示您的估值或其他设置。",
+            "ar": "في «قارن اللاعبين». الأشهر المتبقية فقط: لا تُعرض قيمتك التقديرية ولا إعداداتك الأخرى أبدًا."
+        }
+    },
+    "value.settings.share_contract_minor": {
+        "manual": {
+            "fr": "Votre contrat n'est jamais montré aux clubs avant vos 18 ans (ni sans date de naissance).",
+            "en": "Your contract is never shown to clubs while you are under 18 (or without a date of birth).",
+            "es": "Tu contrato nunca se muestra a los clubes mientras tengas menos de 18 años (ni sin fecha de nacimiento).",
+            "pt": "O seu contrato nunca é mostrado aos clubes enquanto tiver menos de 18 anos (nem sem data de nascimento).",
+            "de": "Dein Vertrag wird Vereinen nie gezeigt, solange du unter 18 bist (oder ohne Geburtsdatum).",
+            "ru": "Ваш контракт не показывается клубам, пока вам нет 18 лет (или без даты рождения).",
+            "zh": "未满 18 岁（或未填写出生日期）时，您的合同绝不会向俱乐部展示。",
+            "ar": "لا يُعرض عقدك على الأندية أبدًا ما دمت دون 18 عامًا (أو من دون تاريخ ميلاد)."
+        }
+    },
+    "value.errors.share_minor": {
+        "manual": {
+            "fr": "Un contrat n'est jamais montré aux clubs avant 18 ans (ni sans date de naissance dans Mon passeport).",
+            "en": "A contract is never shown to clubs under 18 (or without a date of birth in My passport).",
+            "es": "Un contrato nunca se muestra a los clubes antes de los 18 años (ni sin fecha de nacimiento en Mi pasaporte).",
+            "pt": "Um contrato nunca é mostrado aos clubes antes dos 18 anos (nem sem data de nascimento em O meu passaporte).",
+            "de": "Ein Vertrag wird Vereinen unter 18 nie gezeigt (auch nicht ohne Geburtsdatum in Mein Pass).",
+            "ru": "Контракт не показывается клубам до 18 лет (и без даты рождения в «Моём паспорте»).",
+            "zh": "未满 18 岁（或“我的护照”中未填写出生日期）时，合同绝不会向俱乐部展示。",
+            "ar": "لا يُعرض العقد على الأندية قبل 18 عامًا أبدًا (ولا من دون تاريخ ميلاد في «جوازي الرياضي»)."
+        }
+    }
+}

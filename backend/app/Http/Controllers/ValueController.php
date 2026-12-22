@@ -9,6 +9,7 @@ use App\Services\EstimatedValue;
 use App\Services\OfferBoard;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -19,6 +20,8 @@ use Inertia\Response;
  * Private (decisions.md): only the player sees their own estimate, and a parent or guardian whose link counts
  * (Guardian::scopeCounting) sees their under-18 child's, read only. Clubs, agents and everyone else never do: no other
  * page or prop carries it. Guests get "sign in"; other roles an explanation. Only players change their settings.
+ * One setting is shared by the player's explicit choice: the months left on the contract, with verified clubs in
+ * Data › Compare players (contract_visible_to_clubs, off by default, adults only).
  * Validation errors are translation keys (value.errors.*; scripts/i18n/specs/60-value.json).
  */
 class ValueController extends Controller
@@ -60,6 +63,10 @@ class ValueController extends Controller
                 'league_level' => $settings?->league_level,
                 'playing_time_pct' => $settings?->playing_time_pct,
                 'contract_months' => $settings?->monthsLeft(),
+                // Data › Compare players: the months left shown to verified clubs, only by the player's choice.
+                'contract_visible_to_clubs' => (bool) $settings?->contract_visible_to_clubs,
+                // Never for an under-18 or without a date of birth (ValueSetting::contractForClubs): no box then.
+                'contract_shareable' => ValueSetting::contractForClubs(null, $user->playerProfile()->first())['state'] !== 'minor',
             ] : null,
             // The guardian's own children whose link counts (ids only for links to ?child=).
             'children' => $children->map(fn (User $c) => [
@@ -87,13 +94,21 @@ class ValueController extends Controller
             'league_level' => ['sometimes', 'nullable', 'string', Codes::rule('value_league_levels')],
             'playing_time_pct' => ['sometimes', 'nullable', 'integer', 'between:0,100', 'multiple_of:'.ValueSetting::PLAYING_TIME_STEP],
             'contract_months' => ['sometimes', 'nullable', 'integer', 'between:0,'.ValueSetting::MAX_CONTRACT_MONTHS],
+            'contract_visible_to_clubs' => ['sometimes', 'boolean'],
         ], [
+            'boolean' => 'value.errors.invalid_choice',
             'string' => 'value.errors.invalid_choice',
             'in' => 'value.errors.invalid_choice',
             'integer' => 'value.errors.number',
             'between' => 'value.errors.number',
             'multiple_of' => 'value.errors.number',
         ]);
+
+        // Showing the contract to clubs: adults with a date of birth only (an under-18's contract is never shown).
+        if (($data['contract_visible_to_clubs'] ?? false)
+            && ValueSetting::contractForClubs(null, $user->playerProfile()->first())['state'] === 'minor') {
+            throw ValidationException::withMessages(['contract_visible_to_clubs' => 'value.errors.share_minor']);
+        }
 
         $settings = ValueSetting::firstOrNew(['user_id' => $user->id]);
         $settings->fill($data);

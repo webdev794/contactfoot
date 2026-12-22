@@ -114,7 +114,7 @@
     {
         "id": "compare_players",
         "path": "/compare-players",
-        "built": false
+        "built": true
     },
     {
         "id": "free_agents",

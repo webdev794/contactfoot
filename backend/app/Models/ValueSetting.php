@@ -10,6 +10,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 /**
  * Data › "My estimated value": the player's own settings (one row per account). Private: only the value page reads
  * it, for the player and a consented guardian of an under-18 (ValueController). Never put it in another page's props.
+ * One exception, by the player's explicit choice (contract_visible_to_clubs, off by default): the months left on the
+ * contract are shown to verified clubs in Data › "Compare players" (adults with a date of birth only, contractForClubs).
  *
  * contract_months is what the player typed on contract_set_on; monthsLeft() counts it down month by month, so the
  * figure does not stay at "12 months" for ever.
@@ -22,7 +24,7 @@ class ValueSetting extends Model
 
     public const PLAYING_TIME_STEP = 5;
 
-    protected $fillable = ['user_id', 'league_level', 'playing_time_pct', 'contract_months', 'contract_set_on'];
+    protected $fillable = ['user_id', 'league_level', 'playing_time_pct', 'contract_months', 'contract_set_on', 'contract_visible_to_clubs'];
 
     protected array $codeFields = ['league_level' => 'value_league_levels'];
 
@@ -32,6 +34,7 @@ class ValueSetting extends Model
             'playing_time_pct' => 'integer',
             'contract_months' => 'integer',
             'contract_set_on' => 'date',
+            'contract_visible_to_clubs' => 'boolean',
         ];
     }
 
@@ -50,5 +53,25 @@ class ValueSetting extends Model
         $since = $this->contract_set_on ? (int) $this->contract_set_on->diffInMonths($today, false) : 0;
 
         return max(0, $this->contract_months - max(0, $since));
+    }
+
+    /**
+     * What a verified club may see of this player's contract (Data › Compare players): 'minor' for an under-18 or a
+     * player without a date of birth (never shown), 'not_shared' unless the player chose to show it, else 'not_given'
+     * or 'months' with the months left (0 = free agent). Never reveals whether a hidden setting exists.
+     *
+     * @return array{state: string, months: int|null}
+     */
+    public static function contractForClubs(?self $settings, ?PlayerProfile $profile): array
+    {
+        if ($profile?->date_of_birth === null || $profile->isMinor()) {
+            return ['state' => 'minor', 'months' => null];
+        }
+        if (! $settings?->contract_visible_to_clubs) {
+            return ['state' => 'not_shared', 'months' => null];
+        }
+        $months = $settings->monthsLeft();
+
+        return $months === null ? ['state' => 'not_given', 'months' => null] : ['state' => 'months', 'months' => $months];
     }
 }

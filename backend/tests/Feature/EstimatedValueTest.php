@@ -91,7 +91,9 @@ it('computes the prototype formula from real data, line by line', function () {
         // Virtual trials are not scored (Q15): neutral, never a made-up score.
         ->and(factorOf($e, 'virtual_trial'))->toMatchArray(['state' => 'neutral', 'value' => 1])
         ->and($e['tips'])->toBe([])
-        ->and($props['settings'])->toBe(['league_level' => 'african_second_tier', 'playing_time_pct' => 75, 'contract_months' => 12]);
+        ->and($props['settings'])->toBe(['league_level' => 'african_second_tier', 'playing_time_pct' => 75, 'contract_months' => 12,
+            // Data › Compare players: off by default; an adult with a date of birth may tick it.
+            'contract_visible_to_clubs' => false, 'contract_shareable' => true]);
 
     // Projection at the same level: only the age changes (22 and 23: × 1.0 instead of × 1.25).
     $older = 30000 * 1.0 * 1.05 * 1.17 * 0.95 * 1.1;
@@ -300,7 +302,8 @@ it('adds the demo settings once (Yaya with a full estimate, Kofi for his parent)
     $this->seed(DemoSeeder::class);
 
     $yaya = User::firstWhere('email', 'test@example.com');
-    expect(ValueSetting::count())->toBe(2)
+    // 2 here + 2 from the Compare players demo (Aïcha Koné, Youssef El Idrissi: contract shown to clubs only).
+    expect(ValueSetting::count())->toBe(4)
         ->and(AuditLog::where('action', DemoSeeder::VALUE_SEEDED_ACTION)->count())->toBe(1)
         ->and($yaya->valueSetting->only(['league_level', 'playing_time_pct', 'contract_months']))
         ->toBe(['league_level' => 'african_second_tier', 'playing_time_pct' => 75, 'contract_months' => 12]);
