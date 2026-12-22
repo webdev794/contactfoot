@@ -63,7 +63,7 @@ We followed your demo. Please reply "OK" or tell us what to change:
 
 1. A **privacy policy**: how users' data is used and protected.
 2. **Terms of use**, saying that Contactfoot is a listing service, not an agent, and takes no money from transfers.
-3. We recommend a lawyer checks these, especially the rules for players under 18 and the rules of the app stores.
+3. We recommend a lawyer checks these, especially the rules for players under 18 (including our short summary of FIFA's rules for minors on the "Compare offers" page) and the rules of the app stores.
 
 Do you have these texts, or should we prepare a first draft for you to check?
 

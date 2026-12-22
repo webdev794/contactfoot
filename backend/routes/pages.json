@@ -124,7 +124,7 @@
     {
         "id": "compare_offers",
         "path": "/compare-offers",
-        "built": false
+        "built": true
     },
     {
         "id": "training_rewards",

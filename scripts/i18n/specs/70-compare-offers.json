@@ -1,0 +1,429 @@
+{
+    "// note": "Data › Compare offers (data_compareoffers.png): rule-based comparison of up to three offers, not AI. Prototype texts where they exist; manual texts (incl. the FIFA rules on minors, RSTP January 2025 and January 2027 editions, art. 18.2 and 19): review by native speakers.",
+    "compare_offers.under_18": "I am under 18",
+    "compare_offers.add": "Add an offer",
+    "compare_offers.offer": "Offer",
+    "compare_offers.club": "Club",
+    "compare_offers.country": "Country",
+    "compare_offers.salary": {
+        "// note": "B203: the prototype's \"Net salary per month (€)\" without \"(€)\": the currency is chosen next to the field.",
+        "manual": {
+            "fr": "Salaire net par mois",
+            "en": "Net salary per month",
+            "es": "Salario neto al mes",
+            "pt": "Salário líquido por mês",
+            "de": "Nettogehalt pro Monat",
+            "ru": "Зарплата на руки в месяц",
+            "zh": "每月税后薪水",
+            "ar": "الراتب الصافي شهريًا"
+        }
+    },
+    "compare_offers.months": "Length (months)",
+    "compare_offers.level": "League level",
+    "compare_offers.housing": {
+        "en": "Housing paid by the club",
+        "fr": "Logement payé par le club"
+    },
+    "compare_offers.flights": {
+        "en": "Flights paid",
+        "fr": "Billets d'avion payés"
+    },
+    "compare_offers.written_contract": {
+        "en": "Written contract provided",
+        "fr": "Contrat écrit fourni"
+    },
+    "compare_offers.asked_for_money": {
+        "en": "I am asked for money",
+        "fr": "On me demande de l'argent"
+    },
+    "compare_offers.warnings.asked_for_money": "You are asked to pay: a real club never does this. Likely scam.",
+    "compare_offers.warnings.no_written_contract": "No written contract: never travel without a signed, translated contract.",
+    "compare_offers.warnings.low_salary": "Low salary to live abroad: check housing and living costs.",
+    "compare_offers.warnings.no_housing": "Housing not covered: include it in your budget.",
+    "compare_offers.warnings.very_long_contract": "Very long contract: check exit terms and pay rises.",
+    "compare_offers.no_warnings": "No warnings.",
+    "compare_offers.strongest": {
+        "en": "Strongest offer: {0} ({1}), {2}/100.",
+        "params": {
+            "{0}": "{offer}",
+            "{1}": "{club}",
+            "{2}": "{score}"
+        }
+    },
+    "compare_offers.all_red": "No offer is free of serious warnings. Don't sign anything yet.",
+    "compare_offers.note": "The two starting offers are examples. This tool helps you compare; always have a contract reviewed by a lawyer or a licensed agent.",
+    "compare_offers.example": "Example",
+    "compare_offers.remove": {
+        "manual": {
+            "fr": "Retirer",
+            "en": "Remove",
+            "es": "Quitar",
+            "pt": "Retirar",
+            "de": "Entfernen",
+            "ru": "Убрать",
+            "zh": "移除",
+            "ar": "إزالة"
+        }
+    },
+    "compare_offers.country_none": {
+        "manual": {
+            "fr": "Non indiqué",
+            "en": "Not given",
+            "es": "Sin indicar",
+            "pt": "Não indicado",
+            "de": "Nicht angegeben",
+            "ru": "Не указана",
+            "zh": "未填写",
+            "ar": "غير محدد"
+        }
+    },
+    "compare_offers.not_ai": {
+        "manual": {
+            "fr": "Vérification à règles fixes, pas d'IA",
+            "en": "Rule-based check, not AI",
+            "es": "Comprobación con reglas fijas, sin IA",
+            "pt": "Verificação com regras fixas, sem IA",
+            "de": "Regelbasierte Prüfung, keine KI",
+            "ru": "Проверка по фиксированным правилам, без ИИ",
+            "zh": "按固定规则检查，非人工智能",
+            "ar": "فحص بقواعد ثابتة، وليس ذكاءً اصطناعيًا"
+        }
+    },
+    "compare_offers.private": {
+        "manual": {
+            "fr": "Rien de ce que vous saisissez ici n'est enregistré ni envoyé à Contactfoot : la comparaison se fait dans votre navigateur et disparaît quand vous quittez la page.",
+            "en": "Nothing you type here is saved or sent to Contactfoot: the comparison runs in your browser and is gone when you leave the page.",
+            "es": "Nada de lo que escribes aquí se guarda ni se envía a Contactfoot: la comparación se hace en tu navegador y desaparece al salir de la página.",
+            "pt": "Nada do que escreve aqui é guardado nem enviado para a Contactfoot: a comparação é feita no seu navegador e desaparece quando sai da página.",
+            "de": "Nichts, was Sie hier eingeben, wird gespeichert oder an Contactfoot gesendet: Der Vergleich läuft in Ihrem Browser und ist weg, sobald Sie die Seite verlassen.",
+            "ru": "Ничего из того, что вы вводите здесь, не сохраняется и не отправляется в Contactfoot: сравнение выполняется в вашем браузере и исчезает, когда вы уходите со страницы.",
+            "zh": "你在这里输入的内容不会被保存，也不会发送给 Contactfoot：比较在你的浏览器中进行，离开页面后即消失。",
+            "ar": "لا يُحفظ أي شيء تكتبه هنا ولا يُرسل إلى Contactfoot: تتم المقارنة في متصفحك وتختفي عند مغادرة الصفحة."
+        }
+    },
+    "compare_offers.minor_locked": {
+        "manual": {
+            "fr": "Coché d'après votre date de naissance dans « Mon passeport ».",
+            "en": "Ticked from your date of birth in \"My passport\".",
+            "es": "Marcado según tu fecha de nacimiento en «Mi pasaporte».",
+            "pt": "Assinalado a partir da sua data de nascimento em «O meu passaporte».",
+            "de": "Angekreuzt anhand Ihres Geburtsdatums in „Mein Pass“.",
+            "ru": "Отмечено по вашей дате рождения в «Мой паспорт».",
+            "zh": "已根据“我的护照”中的出生日期勾选。",
+            "ar": "محدَّد حسب تاريخ ميلادك في «جوازي الرياضي»."
+        }
+    },
+    "compare_offers.no_birth_date": {
+        "manual": {
+            "fr": "Votre date de naissance n'est pas encore dans « Mon passeport » : cochez vous-même cette case si vous avez moins de 18 ans.",
+            "en": "Your date of birth is not in \"My passport\" yet: tick this box yourself if you are under 18.",
+            "es": "Tu fecha de nacimiento aún no está en «Mi pasaporte»: marca esta casilla si tienes menos de 18 años.",
+            "pt": "A sua data de nascimento ainda não está em «O meu passaporte»: assinale esta caixa se tiver menos de 18 anos.",
+            "de": "Ihr Geburtsdatum steht noch nicht in „Mein Pass“: Kreuzen Sie dieses Kästchen selbst an, wenn Sie unter 18 sind.",
+            "ru": "Вашей даты рождения ещё нет в «Мой паспорт»: отметьте это поле сами, если вам меньше 18 лет.",
+            "zh": "“我的护照”中还没有你的出生日期：如果你未满18岁，请自己勾选此项。",
+            "ar": "تاريخ ميلادك غير موجود بعد في «جوازي الرياضي»: حدّد هذا المربع بنفسك إذا كان عمرك أقل من 18 سنة."
+        }
+    },
+    "compare_offers.minor.title": {
+        "manual": {
+            "fr": "Moins de 18 ans : à lire avant de répondre à une offre",
+            "en": "Under 18: read this before you answer an offer",
+            "es": "Menor de 18 años: lee esto antes de responder a una oferta",
+            "pt": "Menos de 18 anos: leia isto antes de responder a uma oferta",
+            "de": "Unter 18: Bitte lesen Sie das, bevor Sie auf ein Angebot antworten",
+            "ru": "Вам меньше 18 лет: прочитайте это, прежде чем отвечать на предложение",
+            "zh": "未满18岁：回复报价前请先阅读",
+            "ar": "أقل من 18 سنة: اقرأ هذا قبل أن ترد على أي عرض"
+        }
+    },
+    "compare_offers.minor.abroad": {
+        "manual": {
+            "fr": "Clubs dans un autre pays : les règles de la FIFA n'autorisent le transfert international d'un joueur de moins de 18 ans que dans cinq cas d'exception (par exemple quand ses parents s'installent dans ce pays pour des raisons sans lien avec le football), et la FIFA doit l'approuver avant (Règlement du statut et du transfert des joueurs, article 19).",
+            "en": "Clubs in another country: FIFA rules allow a player under 18 to move abroad only in five exceptions (for example, when the parents move there for reasons not linked to football), and FIFA must approve the move first (Regulations on the Status and Transfer of Players, article 19).",
+            "es": "Clubes en otro país: las normas de la FIFA solo permiten el traspaso internacional de un jugador menor de 18 años en cinco excepciones (por ejemplo, cuando sus padres se mudan a ese país por motivos ajenos al fútbol), y la FIFA debe aprobarlo antes (Reglamento sobre el Estatuto y la Transferencia de Jugadores, artículo 19).",
+            "pt": "Clubes noutro país: as regras da FIFA só permitem a transferência internacional de um jogador com menos de 18 anos em cinco exceções (por exemplo, quando os pais se mudam para esse país por razões não ligadas ao futebol), e a FIFA tem de a aprovar antes (Regulamento sobre o Estatuto e Transferência de Jogadores, artigo 19).",
+            "de": "Vereine in einem anderen Land: Nach den FIFA-Regeln darf ein Spieler unter 18 nur in fünf Ausnahmefällen ins Ausland wechseln (zum Beispiel, wenn die Eltern aus Gründen, die nichts mit Fußball zu tun haben, in dieses Land ziehen), und die FIFA muss den Wechsel vorher genehmigen (Reglement bezüglich Status und Transfer von Spielern, Artikel 19).",
+            "ru": "Клубы в другой стране: по правилам ФИФА игрок младше 18 лет может перейти в клуб другой страны только в пяти исключительных случаях (например, если родители переезжают в эту страну по причинам, не связанным с футболом), и ФИФА должна заранее одобрить переход (Регламент по статусу и переходам игроков, статья 19).",
+            "zh": "其他国家的俱乐部：根据国际足联规定，未满18岁的球员只有在五种例外情况下才能转会到国外（例如父母因与足球无关的原因移居该国），并且须事先获得国际足联批准（《球员身份和转会规程》第19条）。",
+            "ar": "الأندية في بلد آخر: لا تسمح قواعد الفيفا بانتقال لاعب دون 18 سنة إلى الخارج إلا في خمس حالات استثنائية (مثلًا عندما ينتقل والداه إلى ذلك البلد لأسباب لا علاقة لها بكرة القدم)، ويجب أن يوافق الفيفا على الانتقال مسبقًا (لائحة أوضاع اللاعبين وانتقالاتهم، المادة 19)."
+        }
+    },
+    "compare_offers.minor.contract": {
+        "manual": {
+            "fr": "Durée du contrat : avant 18 ans, les règles de la FIFA autorisent un contrat professionnel de 3 ans au plus avec un nouveau club (article 18).",
+            "en": "Contract length: before 18, FIFA rules allow a professional contract of 3 years at most with a new club (article 18).",
+            "es": "Duración del contrato: antes de los 18 años, las normas de la FIFA permiten un contrato profesional de 3 años como máximo con un club nuevo (artículo 18).",
+            "pt": "Duração do contrato: antes dos 18 anos, as regras da FIFA permitem um contrato profissional de 3 anos no máximo com um clube novo (artigo 18).",
+            "de": "Vertragsdauer: Vor 18 erlauben die FIFA-Regeln mit einem neuen Verein einen Profivertrag von höchstens 3 Jahren (Artikel 18).",
+            "ru": "Срок контракта: до 18 лет правила ФИФА разрешают профессиональный контракт с новым клубом не более чем на 3 года (статья 18).",
+            "zh": "合同期限：未满18岁时，根据国际足联规定，与新俱乐部签订的职业合同最长3年（第18条）。",
+            "ar": "مدة العقد: قبل 18 سنة، تسمح قواعد الفيفا بعقد احترافي مع نادٍ جديد لمدة 3 سنوات على الأكثر (المادة 18)."
+        }
+    },
+    "compare_offers.minor.travel": {
+        "manual": {
+            "fr": "Ne partez jamais pour un essai ou un contrat sans votre parent ou tuteur.",
+            "en": "Never travel for a trial or a contract without your parent or guardian.",
+            "es": "Nunca viajes para una prueba o un contrato sin tu padre, madre o tutor.",
+            "pt": "Nunca viaje para um teste ou um contrato sem o seu pai, mãe ou tutor.",
+            "de": "Reisen Sie nie ohne Ihren Elternteil oder Vormund zu einem Probetraining oder für einen Vertrag.",
+            "ru": "Никогда не уезжайте на просмотр или по контракту без родителя или опекуна.",
+            "zh": "没有父母或监护人陪同，切勿外出参加试训或签约。",
+            "ar": "لا تسافر أبدًا لاختبار أو من أجل عقد من دون وليّ أمرك."
+        }
+    },
+    "compare_offers.minor.guardian": {
+        "manual": {
+            "fr": "Montrez chaque offre à votre parent ou tuteur et décidez ensemble : ne signez jamais rien sans son accord.",
+            "en": "Show every offer to your parent or guardian and decide together: never sign anything on your own.",
+            "es": "Enseña cada oferta a tu padre, madre o tutor y decidid juntos: nunca firmes nada sin su acuerdo.",
+            "pt": "Mostre cada oferta ao seu pai, mãe ou tutor e decidam juntos: nunca assine nada sem o acordo deles.",
+            "de": "Zeigen Sie jedes Angebot Ihrem Elternteil oder Vormund und entscheiden Sie gemeinsam: Unterschreiben Sie nie etwas allein.",
+            "ru": "Показывайте каждое предложение родителю или опекуну и решайте вместе: никогда ничего не подписывайте в одиночку.",
+            "zh": "把每一份报价都给父母或监护人看，一起做决定：切勿独自签署任何文件。",
+            "ar": "اعرض كل عرض على وليّ أمرك وقرّرا معًا: لا توقّع أي شيء بمفردك أبدًا."
+        }
+    },
+    "compare_offers.minor.pay": {
+        "manual": {
+            "fr": "Ne payez jamais rien : un vrai club ne demande jamais d'argent à un joueur ni à sa famille.",
+            "en": "Never pay anything: a real club never asks a player or their family for money.",
+            "es": "Nunca pagues nada: un club de verdad nunca pide dinero a un jugador ni a su familia.",
+            "pt": "Nunca pague nada: um clube verdadeiro nunca pede dinheiro a um jogador nem à sua família.",
+            "de": "Zahlen Sie nie etwas: Ein echter Verein verlangt nie Geld von einem Spieler oder seiner Familie.",
+            "ru": "Никогда ничего не платите: настоящий клуб никогда не просит денег у игрока или его семьи.",
+            "zh": "切勿支付任何费用：真正的俱乐部从不向球员或其家人要钱。",
+            "ar": "لا تدفع أي شيء أبدًا: النادي الحقيقي لا يطلب المال أبدًا من اللاعب أو من عائلته."
+        }
+    },
+    "compare_offers.minor.help": {
+        "manual": {
+            "fr": "Un problème, ou quelqu'un vous demande de l'argent ? Signalez-le ou demandez de l'aide :",
+            "en": "A problem, or someone asking you for money? Report it or get help:",
+            "es": "¿Algún problema, o alguien te pide dinero? Denúncialo o pide ayuda:",
+            "pt": "Algum problema, ou alguém lhe pede dinheiro? Denuncie ou peça ajuda:",
+            "de": "Ein Problem, oder verlangt jemand Geld von Ihnen? Melden Sie es oder holen Sie sich Hilfe:",
+            "ru": "Возникла проблема или у вас просят денег? Сообщите об этом или попросите помощи:",
+            "zh": "遇到问题，或有人向你要钱？请举报或寻求帮助：",
+            "ar": "هل هناك مشكلة، أو يطلب منك أحد المال؟ أبلغ عن ذلك أو اطلب المساعدة:"
+        }
+    },
+    "compare_offers.warnings.minor_long_contract": {
+        "manual": {
+            "fr": "Moins de 18 ans : les règles de la FIFA n'autorisent pas un contrat professionnel de plus de 3 ans avec un nouveau club.",
+            "en": "Under 18: FIFA rules do not allow a professional contract longer than 3 years with a new club.",
+            "es": "Menor de 18 años: las normas de la FIFA no permiten un contrato profesional de más de 3 años con un club nuevo.",
+            "pt": "Menos de 18 anos: as regras da FIFA não permitem um contrato profissional de mais de 3 anos com um clube novo.",
+            "de": "Unter 18: Die FIFA-Regeln erlauben mit einem neuen Verein keinen Profivertrag über mehr als 3 Jahre.",
+            "ru": "Меньше 18 лет: правила ФИФА не разрешают профессиональный контракт с новым клубом дольше 3 лет.",
+            "zh": "未满18岁：根据国际足联规定，与新俱乐部签订的职业合同不得超过3年。",
+            "ar": "أقل من 18 سنة: لا تسمح قواعد الفيفا بعقد احترافي مع نادٍ جديد لأكثر من 3 سنوات."
+        }
+    },
+    "compare_offers.warnings.minor_abroad": {
+        "manual": {
+            "fr": "Moins de 18 ans et un club dans un autre pays : la FIFA n'autorise ce transfert que dans cinq cas d'exception, et doit l'approuver avant.",
+            "en": "Under 18 and a club in another country: FIFA allows such a move only in five exceptions, and must approve it first.",
+            "es": "Menor de 18 años y un club en otro país: la FIFA solo permite este traspaso en cinco excepciones, y debe aprobarlo antes.",
+            "pt": "Menos de 18 anos e um clube noutro país: a FIFA só permite esta transferência em cinco exceções, e tem de a aprovar antes.",
+            "de": "Unter 18 und ein Verein in einem anderen Land: Die FIFA erlaubt einen solchen Wechsel nur in fünf Ausnahmefällen und muss ihn vorher genehmigen.",
+            "ru": "Меньше 18 лет и клуб в другой стране: ФИФА разрешает такой переход только в пяти исключительных случаях и должна заранее его одобрить.",
+            "zh": "未满18岁且俱乐部在其他国家：国际足联仅在五种例外情况下允许此类转会，并须事先批准。",
+            "ar": "أقل من 18 سنة والنادي في بلد آخر: لا يسمح الفيفا بهذا الانتقال إلا في خمس حالات استثنائية، ويجب أن يوافق عليه مسبقًا."
+        }
+    },
+    "compare_offers.report": {
+        "manual": {
+            "fr": "Signalez-le dans Contactfoot Protect",
+            "en": "Report it in Contactfoot Protect",
+            "es": "Denúncialo en Contactfoot Protect",
+            "pt": "Denuncie no Contactfoot Protect",
+            "de": "Melden Sie es in Contactfoot Protect",
+            "ru": "Сообщите об этом в Contactfoot Protect",
+            "zh": "在 Contactfoot Protect 中举报",
+            "ar": "أبلغ عنه في Contactfoot Protect"
+        }
+    },
+    "compare_offers.club_signs": {
+        "manual": {
+            "fr": "Signes d'alerte dans le nom du club :",
+            "en": "Warning signs in the club's name:",
+            "es": "Señales de alerta en el nombre del club:",
+            "pt": "Sinais de alerta no nome do clube:",
+            "de": "Warnsignale im Namen des Vereins:",
+            "ru": "Тревожные признаки в названии клуба:",
+            "zh": "俱乐部名称中的警示信号：",
+            "ar": "علامات تحذير في اسم النادي:"
+        }
+    },
+    "compare_offers.empty_offer": {
+        "manual": {
+            "fr": "Indiquez le club ou le salaire pour voir le score de cette offre.",
+            "en": "Fill in the club or the salary to see this offer's score.",
+            "es": "Indica el club o el salario para ver la puntuación de esta oferta.",
+            "pt": "Indique o clube ou o salário para ver a pontuação desta oferta.",
+            "de": "Geben Sie den Verein oder das Gehalt ein, um die Punktzahl dieses Angebots zu sehen.",
+            "ru": "Укажите клуб или зарплату, чтобы увидеть оценку этого предложения.",
+            "zh": "填写俱乐部或薪水即可查看此报价的得分。",
+            "ar": "أدخل النادي أو الراتب لترى نتيجة هذا العرض."
+        }
+    },
+    "compare_offers.none_filled": {
+        "manual": {
+            "fr": "Remplissez au moins une offre pour comparer.",
+            "en": "Fill in at least one offer to compare.",
+            "es": "Rellena al menos una oferta para comparar.",
+            "pt": "Preencha pelo menos uma oferta para comparar.",
+            "de": "Füllen Sie mindestens ein Angebot aus, um zu vergleichen.",
+            "ru": "Заполните хотя бы одно предложение, чтобы сравнить.",
+            "zh": "请至少填写一个报价再进行比较。",
+            "ar": "املأ عرضًا واحدًا على الأقل للمقارنة."
+        }
+    },
+    "compare_offers.score": {
+        "manual": {
+            "fr": "Score : {score} sur 100",
+            "en": "Score: {score} out of 100",
+            "es": "Puntuación: {score} de 100",
+            "pt": "Pontuação: {score} em 100",
+            "de": "Punktzahl: {score} von 100",
+            "ru": "Оценка: {score} из 100",
+            "zh": "得分：{score}/100",
+            "ar": "النتيجة: {score} من 100"
+        }
+    },
+    "compare_offers.how.title": {
+        "manual": {
+            "fr": "Comment le score est calculé",
+            "en": "How the score works",
+            "es": "Cómo se calcula la puntuación",
+            "pt": "Como a pontuação é calculada",
+            "de": "So wird die Punktzahl berechnet",
+            "ru": "Как считается оценка",
+            "zh": "得分如何计算",
+            "ar": "كيف تُحسب النتيجة"
+        }
+    },
+    "compare_offers.how.text": {
+        "manual": {
+            "fr": "Salaire net jusqu'à 40 points (les 40 dès {salary} par mois), niveau du championnat jusqu'à 24, contrat écrit 10, durée jusqu'à 10 (les 10 dès 3 ans), logement 8, billets d'avion 5. Si on vous demande de l'argent, le score est 0. Une offre avec une alerte rouge n'est jamais la plus solide.",
+            "en": "Net salary up to 40 points (all 40 from {salary} a month), league level up to 24, written contract 10, length up to 10 (all 10 from 3 years), housing 8, flights 5. If you are asked for money, the score is 0. An offer with a red warning is never the strongest.",
+            "es": "Salario neto hasta 40 puntos (los 40 desde {salary} al mes), nivel de la liga hasta 24, contrato por escrito 10, duración hasta 10 (los 10 desde 3 años), alojamiento 8, billetes de avión 5. Si te piden dinero, la puntuación es 0. Una oferta con una alerta roja nunca es la más sólida.",
+            "pt": "Salário líquido até 40 pontos (os 40 a partir de {salary} por mês), nível do campeonato até 24, contrato escrito 10, duração até 10 (os 10 a partir de 3 anos), alojamento 8, voos 5. Se lhe pedirem dinheiro, a pontuação é 0. Uma oferta com um alerta vermelho nunca é a mais sólida.",
+            "de": "Nettogehalt bis 40 Punkte (alle 40 ab {salary} im Monat), Ligaebene bis 24, schriftlicher Vertrag 10, Dauer bis 10 (alle 10 ab 3 Jahren), Unterkunft 8, Flüge 5. Wenn Geld von Ihnen verlangt wird, ist die Punktzahl 0. Ein Angebot mit einer roten Warnung ist nie das stärkste.",
+            "ru": "Чистая зарплата — до 40 баллов (все 40 от {salary} в месяц), уровень лиги — до 24, письменный контракт — 10, срок — до 10 (все 10 от 3 лет), жильё — 8, перелёт — 5. Если у вас просят денег, оценка равна 0. Предложение с красным предупреждением никогда не бывает лучшим.",
+            "zh": "税后月薪最高40分（每月{salary}及以上得满40分），联赛级别最高24分，书面合同10分，合同期限最高10分（3年及以上得满10分），住房8分，机票5分。如果有人向你要钱，得分为0。带有红色警告的报价永远不会是最稳妥的报价。",
+            "ar": "الراتب الصافي حتى 40 نقطة (كل الأربعين ابتداءً من {salary} شهريًا)، مستوى الدوري حتى 24، العقد المكتوب 10، المدة حتى 10 (كل العشر ابتداءً من 3 سنوات)، السكن 8، تذاكر الطيران 5. إذا طُلب منك المال تكون النتيجة 0. العرض الذي يحمل تنبيهًا أحمر لا يكون أبدًا الأقوى."
+        }
+    },
+    "// note B200-B208": "Fixes after the first test round (2026-12-22): currency choice and very high salary (B203), own country and club country for under-18s (B201), parent's hint (B207), links opening in a new tab (B208).",
+    "compare_offers.currency": {
+        "manual": {
+            "fr": "Devise",
+            "en": "Currency",
+            "es": "Moneda",
+            "pt": "Moeda",
+            "de": "Währung",
+            "ru": "Валюта",
+            "zh": "货币",
+            "ar": "العملة"
+        }
+    },
+    "compare_offers.warnings.very_high_salary": {
+        "manual": {
+            "fr": "Salaire très élevé : vérifiez la devise (F CFA ou €). Un salaire trop beau pour être vrai est aussi un signe courant d'arnaque.",
+            "en": "Very high salary: check the currency (F CFA or €). Pay that looks too good to be true is also a common sign of a scam.",
+            "es": "Salario muy alto: comprueba la moneda (F CFA o €). Un salario demasiado bueno para ser verdad también es una señal frecuente de estafa.",
+            "pt": "Salário muito alto: verifique a moeda (F CFA ou €). Um salário bom demais para ser verdade também é um sinal comum de burla.",
+            "de": "Sehr hohes Gehalt: Prüfen Sie die Währung (F CFA oder €). Ein Gehalt, das zu schön ist, um wahr zu sein, ist auch ein häufiges Zeichen für Betrug.",
+            "ru": "Очень высокая зарплата: проверьте валюту (F CFA или €). Слишком хорошая, чтобы быть правдой, зарплата — тоже частый признак мошенничества.",
+            "zh": "薪水非常高：请核对货币（F CFA 还是 €）。好得令人难以置信的薪水也是常见的诈骗迹象。",
+            "ar": "راتب مرتفع جدًا: تحقّق من العملة (F CFA أو €). الراتب الذي يبدو أفضل من أن يكون حقيقيًا علامة شائعة على الاحتيال أيضًا."
+        }
+    },
+    "compare_offers.home_country": {
+        "manual": {
+            "fr": "Votre pays",
+            "en": "Your country",
+            "es": "Tu país",
+            "pt": "O seu país",
+            "de": "Ihr Land",
+            "ru": "Ваша страна",
+            "zh": "你所在的国家",
+            "ar": "بلدك"
+        }
+    },
+    "compare_offers.home_country_child": {
+        "manual": {
+            "fr": "Le pays de votre enfant",
+            "en": "Your child's country",
+            "es": "El país de tu hijo o hija",
+            "pt": "O país do seu filho ou filha",
+            "de": "Land Ihres Kindes",
+            "ru": "Страна вашего ребёнка",
+            "zh": "你孩子所在的国家",
+            "ar": "بلد طفلك"
+        }
+    },
+    "compare_offers.choose": {
+        "manual": {
+            "fr": "Choisir…",
+            "en": "Choose…",
+            "es": "Elegir…",
+            "pt": "Escolher…",
+            "de": "Auswählen…",
+            "ru": "Выбрать…",
+            "zh": "请选择…",
+            "ar": "اختر…"
+        }
+    },
+    "compare_offers.warnings.minor_home_unknown": {
+        "manual": {
+            "fr": "Moins de 18 ans : ce club est-il dans un autre pays ? Choisissez le pays en haut de la page. La FIFA n'autorise un tel transfert que dans cinq cas d'exception, et doit l'approuver avant.",
+            "en": "Under 18: is this club in another country? Choose the country at the top of the page. FIFA allows such a move only in five exceptions, and must approve it first.",
+            "es": "Menor de 18 años: ¿este club está en otro país? Elige el país en la parte de arriba de la página. La FIFA solo permite este traspaso en cinco excepciones, y debe aprobarlo antes.",
+            "pt": "Menos de 18 anos: este clube fica noutro país? Escolha o país no topo da página. A FIFA só permite esta transferência em cinco exceções, e tem de a aprovar antes.",
+            "de": "Unter 18: Ist dieser Verein in einem anderen Land? Wählen Sie das Land oben auf der Seite. Die FIFA erlaubt einen solchen Wechsel nur in fünf Ausnahmefällen und muss ihn vorher genehmigen.",
+            "ru": "Меньше 18 лет: этот клуб в другой стране? Выберите страну вверху страницы. ФИФА разрешает такой переход только в пяти исключительных случаях и должна заранее его одобрить.",
+            "zh": "未满18岁：这家俱乐部在其他国家吗？请在页面顶部选择国家。国际足联仅在五种例外情况下允许此类转会，并须事先批准。",
+            "ar": "أقل من 18 سنة: هل هذا النادي في بلد آخر؟ اختر البلد في أعلى الصفحة. لا يسمح الفيفا بهذا الانتقال إلا في خمس حالات استثنائية، ويجب أن يوافق عليه مسبقًا."
+        }
+    },
+    "compare_offers.warnings.minor_no_country": {
+        "manual": {
+            "fr": "Moins de 18 ans : indiquez le pays de ce club. La FIFA n'autorise un transfert vers un club d'un autre pays que dans cinq cas d'exception, et doit l'approuver avant.",
+            "en": "Under 18: choose this club's country. FIFA allows a move to a club in another country only in five exceptions, and must approve it first.",
+            "es": "Menor de 18 años: indica el país de este club. La FIFA solo permite el traspaso a un club de otro país en cinco excepciones, y debe aprobarlo antes.",
+            "pt": "Menos de 18 anos: indique o país deste clube. A FIFA só permite a transferência para um clube de outro país em cinco exceções, e tem de a aprovar antes.",
+            "de": "Unter 18: Geben Sie das Land dieses Vereins an. Die FIFA erlaubt einen Wechsel zu einem Verein in einem anderen Land nur in fünf Ausnahmefällen und muss ihn vorher genehmigen.",
+            "ru": "Меньше 18 лет: укажите страну этого клуба. ФИФА разрешает переход в клуб другой страны только в пяти исключительных случаях и должна заранее его одобрить.",
+            "zh": "未满18岁：请填写这家俱乐部所在的国家。国际足联仅在五种例外情况下允许转会到其他国家的俱乐部，并须事先批准。",
+            "ar": "أقل من 18 سنة: حدّد بلد هذا النادي. لا يسمح الفيفا بالانتقال إلى نادٍ في بلد آخر إلا في خمس حالات استثنائية، ويجب أن يوافق عليه مسبقًا."
+        }
+    },
+    "compare_offers.guardian_hint": {
+        "manual": {
+            "fr": "Vous comparez une offre faite à votre enfant ? Cochez cette case : la page applique alors les règles de la FIFA pour les joueurs de moins de 18 ans.",
+            "en": "Comparing an offer made to your child? Tick this box: the page then applies FIFA's rules for players under 18.",
+            "es": "¿Comparas una oferta hecha a tu hijo o hija? Marca esta casilla: la página aplica entonces las normas de la FIFA para los jugadores menores de 18 años.",
+            "pt": "Está a comparar uma oferta feita ao seu filho ou filha? Assinale esta caixa: a página aplica então as regras da FIFA para jogadores com menos de 18 anos.",
+            "de": "Vergleichen Sie ein Angebot an Ihr Kind? Kreuzen Sie dieses Kästchen an: Die Seite wendet dann die FIFA-Regeln für Spieler unter 18 an.",
+            "ru": "Сравниваете предложение, сделанное вашему ребёнку? Отметьте это поле: тогда страница применит правила ФИФА для игроков младше 18 лет.",
+            "zh": "在比较给你孩子的报价？请勾选此项：页面会按照国际足联针对未满18岁球员的规定进行检查。",
+            "ar": "هل تقارن عرضًا مقدَّمًا لطفلك؟ حدّد هذا المربع: ستطبّق الصفحة عندئذٍ قواعد الفيفا الخاصة باللاعبين دون 18 سنة."
+        }
+    },
+    "compare_offers.new_tab": {
+        "manual": {
+            "fr": "(s'ouvre dans un nouvel onglet)",
+            "en": "(opens in a new tab)",
+            "es": "(se abre en una pestaña nueva)",
+            "pt": "(abre num novo separador)",
+            "de": "(öffnet sich in einem neuen Tab)",
+            "ru": "(откроется в новой вкладке)",
+            "zh": "（在新标签页中打开）",
+            "ar": "(يُفتح في علامة تبويب جديدة)"
+        }
+    }
+}

@@ -8,6 +8,7 @@ use App\Http\Controllers\ClubsController;
 use App\Http\Controllers\CoachesController;
 use App\Http\Controllers\ComingSoonController;
 use App\Http\Controllers\CommunityController;
+use App\Http\Controllers\CompareOffersController;
 use App\Http\Controllers\ComparePlayersController;
 use App\Http\Controllers\GuardianController;
 use App\Http\Controllers\HomeController;
@@ -232,6 +233,10 @@ Route::middleware('auth')->prefix('clubs')->name('clubs.')->group(function () {
 Route::get('protect', [ProtectController::class, 'show'])->name('protect');
 Route::get('protect/agents', [ProtectController::class, 'agents'])->middleware('throttle:protect-lookup')->name('protect.agents');
 Route::post('protect/reports', [ProtectController::class, 'report'])->middleware(['auth', 'throttle:protect-report'])->name('protect.report');
+
+// Data › Compare offers: public, rule-based comparison of up to three offers (not AI). Computed in the browser only:
+// nothing typed on the page is sent or stored, so there is no other route (CompareOffersController).
+Route::get('compare-offers', CompareOffersController::class)->name('compare_offers');
 
 Route::post('locale', [LocaleController::class, 'update'])->name('locale.update');
 
