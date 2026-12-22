@@ -100,13 +100,6 @@ The "My estimated value" page is ready. It gives each player a private, rule-bas
 2. Should the estimate also be shown in CFA francs (as now, at the fixed rate of 655.957 F per euro) and in no other currency?
 3. To keep players safe, the estimate is private: only the player sees it (and a parent or guardian for under-18s), clubs never do, and players under 18 see no price at all, only the factors and how to improve. Is that what you want?
 
-## 9. "Compare players" (not asked yet, 2026-12-22)
-
-The "Compare players" page is ready for verified clubs and academies: they put up to three players from their talent search side by side (position, age, country, height, strong foot, men's or women's football, contract, latest season's matches, goals and assists, how complete the passport is, how well the data is checked, video). Players only see their own column, as clubs see it.
-
-1. The demo also shows each player's estimated value and ratings (pace, shooting, passing, dribbling, defending, physical) worked out by AI from video. We left both out for now: the estimate is private to the player (section 8, question 3) and the ratings need the AI decision (section 6); the page says "Player attributes from video will come later". Is that fine?
-2. The contract line (months left) only shows when the player ticks "Show the months left on my contract to verified clubs", and never for players under 18. The player declares it; nobody confirms it yet. Should the player's club confirm it before other clubs see it (the demo's "Free agents" page says "confirmed by their club before publication")?
-
 ---
 
 Thank you! Once we have these, we can put the website online and publish the apps.
