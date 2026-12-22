@@ -69,11 +69,12 @@ function useFormats() {
     return useMemo(() => {
         const money = (currency: string, compact: boolean) => {
             try {
+                // Compact: the browser's compact rounding ("€1.2m", "€48k", "€4.8万"); maximumFractionDigits 0 there
+                // turned a €1.4m – €1.9m range into "€1m – €2m" or "€2m – €2m" (B122).
                 return new Intl.NumberFormat(intl, {
                     style: 'currency',
                     currency,
-                    maximumFractionDigits: 0,
-                    ...(compact ? { notation: 'compact' as const } : {}),
+                    ...(compact ? { notation: 'compact' as const } : { maximumFractionDigits: 0 }),
                 });
             } catch {
                 return new Intl.NumberFormat(intl, { maximumFractionDigits: 0 });
@@ -426,7 +427,8 @@ function SettingsPanel({ settings, options }: { settings: Settings; options: Pro
                     value={playing ?? 50}
                     onChange={(ev) => setPlaying(Number(ev.target.value))}
                     onPointerUp={(ev) => commitPlaying(Number(ev.currentTarget.value))}
-                    onKeyUp={(ev) => commitPlaying(Number(ev.currentTarget.value))}
+                    // Only after a key moved the slider (B123): tabbing onto an empty slider must not save its 50 %.
+                    onKeyUp={(ev) => playing !== null && commitPlaying(Number(ev.currentTarget.value))}
                     className={cn('accent-pitch-2 mt-2 w-full', playing === null && 'opacity-50')}
                     aria-valuetext={playing === null ? t('value.settings.not_set') : f.pct(playing)}
                 />
