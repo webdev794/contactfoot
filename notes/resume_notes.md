@@ -7,6 +7,13 @@ How to resume: open the project and tell Claude "read notes/resume_notes.md and 
 
 ---
 
+
+## 2026-12-22 (Tue) 18:30 — tar made; START HERE
+- Tar `releases/contactfoot-2026-12-22_182948-update.tar.gz` (commit 223287b, since dd755b6; 95 files, 652 KB; migration 2026_12_22_200001; nothing to delete): "Compare players" and "Compare offers". Pushed to GitHub.
+- Not in the tar: "FIFA training rewards" (stream-b 24a5c37), tester running in workflow wf_6a104a89-d59 (resume with the same args if stopped); then fixer, merge into main, add to tasks_done_today.md, next tar.
+- Still to do: re-check of the "Compare players" fixes B124–B140 (not re-checked by a tester); XAMPP subfolder + 8-language pass was skipped for this tar (owner short of time).
+- Next session: "Free agents" (stopped before any code), "Plans", "Administration" part 1; stream B: minor bugs B119, B120, B89, B90, B95, "Administration" parts 2 and 3. One agent at a time when the owner is short of time.
+
 ## 2026-12-22 (Tue) — stopped at the session limit; START HERE
 
 **Two agent streams now (owner):** stream A in `E:\Projects\contactfoot` (main); stream B in git worktree `E:\Projects\contactfoot-b` (branch `stream-b`, own copies of vendor/node_modules/.env and its own DB copy). Rules in CLAUDE.md (stream B: bugs B200+, specs 70+, ports 85xx; Apache lock file; never `php artisan serve`; tester after every task incl. linked features; after each merge a tester checks merged main).
