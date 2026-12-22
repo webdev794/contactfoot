@@ -45,7 +45,10 @@ interface Estimate {
 interface Settings {
     league_level: string | null;
     playing_time_pct: number | null;
+    /** Months left today (counted down); null when not given, or when the months given have run out (`contract_ran_out`). */
     contract_months: number | null;
+    /** B136: the months given have all been counted down; the box is empty and asks for the months left now. */
+    contract_ran_out: boolean;
     /** Data › Compare players: show the months left to verified clubs (the player's choice, off by default). */
     contract_visible_to_clubs: boolean;
     /** False for an under-18 or without a date of birth: the contract is never shown to clubs, no box. */
@@ -363,11 +366,16 @@ function SettingsPanel({ settings, options }: { settings: Settings; options: Pro
     const [months, setMonths] = useState<string>(settings.contract_months === null ? '' : String(settings.contract_months));
     const [error, setError] = useState<string | null>(null);
     const [busy, setBusy] = useState(false);
+    // B129: the "show my contract" box ticks at once; while it saves, more clicks are ignored (not "disabled", which
+    // would drop the keyboard focus), and it goes back to the saved choice if the save fails.
+    const [share, setShare] = useState(settings.contract_visible_to_clubs);
+    const [sharing, setSharing] = useState(false);
 
     useEffect(() => setPlaying(settings.playing_time_pct), [settings.playing_time_pct]);
     useEffect(() => setMonths(settings.contract_months === null ? '' : String(settings.contract_months)), [settings.contract_months]);
+    useEffect(() => setShare(settings.contract_visible_to_clubs), [settings.contract_visible_to_clubs]);
 
-    const save = (data: Partial<Omit<Settings, 'contract_shareable'>>) => {
+    const save = (data: Partial<Omit<Settings, 'contract_shareable' | 'contract_ran_out'>>) => {
         setBusy(true);
         setError(null);
         router.put(route('value.settings'), data, {
@@ -375,6 +383,30 @@ function SettingsPanel({ settings, options }: { settings: Settings; options: Pro
             onError: (errs) => setError(Object.values(errs)[0] ?? 'value.errors.number'),
             onFinish: () => setBusy(false),
         });
+    };
+
+    const saveShare = (value: boolean) => {
+        if (sharing) return;
+        const saved = settings.contract_visible_to_clubs;
+        let ok = false;
+        setShare(value);
+        setSharing(true);
+        setError(null);
+        router.put(
+            route('value.settings'),
+            { contract_visible_to_clubs: value },
+            {
+                preserveScroll: true,
+                onSuccess: () => {
+                    ok = true;
+                },
+                onError: (errs) => setError(Object.values(errs)[0] ?? 'value.errors.invalid_choice'),
+                onFinish: () => {
+                    setSharing(false);
+                    if (!ok) setShare(saved);
+                },
+            },
+        );
     };
 
     const commitPlaying = (value: number) => {
@@ -392,7 +424,7 @@ function SettingsPanel({ settings, options }: { settings: Settings; options: Pro
     };
 
     return (
-        <section className={panel} aria-labelledby="value-settings" aria-busy={busy}>
+        <section className={panel} aria-labelledby="value-settings" aria-busy={busy || sharing}>
             <h2 id="value-settings" className={sub}>
                 {t('value.settings.title')}
             </h2>
@@ -452,15 +484,17 @@ function SettingsPanel({ settings, options }: { settings: Settings; options: Pro
                     onBlur={saveMonths}
                     onKeyDown={(ev) => ev.key === 'Enter' && saveMonths()}
                 />
+                {/* B136: the months given have run out (clubs see "Out of date"): ask for the months left now. */}
+                {settings.contract_ran_out && <small className="text-alert font-semibold">{t('value.settings.months_ran_out')}</small>}
                 <small className="text-mute font-normal">{t('value.settings.months_hint')}</small>
             </label>
             {settings.contract_shareable ? (
                 <label className="mt-3 flex items-start gap-2.5 text-sm">
                     <input
                         type="checkbox"
-                        className="accent-pitch-2 mt-0.5 size-5 shrink-0"
-                        checked={settings.contract_visible_to_clubs}
-                        onChange={(ev) => save({ contract_visible_to_clubs: ev.target.checked })}
+                        className={cn('accent-pitch-2 mt-0.5 size-5 shrink-0', sharing && 'cursor-wait opacity-60')}
+                        checked={share}
+                        onChange={(ev) => saveShare(ev.target.checked)}
                     />
                     <span>
                         <span className="font-semibold">{t('value.settings.share_contract')}</span>

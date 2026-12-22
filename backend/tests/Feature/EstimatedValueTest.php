@@ -92,6 +92,7 @@ it('computes the prototype formula from real data, line by line', function () {
         ->and(factorOf($e, 'virtual_trial'))->toMatchArray(['state' => 'neutral', 'value' => 1])
         ->and($e['tips'])->toBe([])
         ->and($props['settings'])->toBe(['league_level' => 'african_second_tier', 'playing_time_pct' => 75, 'contract_months' => 12,
+            'contract_ran_out' => false,
             // Data › Compare players: off by default; an adult with a date of birth may tick it.
             'contract_visible_to_clubs' => false, 'contract_shareable' => true]);
 
@@ -190,8 +191,14 @@ it('counts the months left on the contract down each month', function () {
     expect($props['settings']['contract_months'])->toBe(11)
         ->and(factorOf($props['estimate'], 'contract'))->toMatchArray(['value' => 0.8, 'params' => ['months' => 11]]);
 
+    // All counted down (B136): the estimate counts 0 months left; My settings asks for the months left now (empty box
+    // with a note), so typing 0 (free agent) is a new choice, not the end of the count.
     $this->travel(2)->years();
-    expect(valueProps($this, $user)['settings']['contract_months'])->toBe(0);
+    $props = valueProps($this, $user);
+    expect($props['settings'])->toMatchArray(['contract_months' => null, 'contract_ran_out' => true])
+        ->and(factorOf($props['estimate'], 'contract'))->toMatchArray(['value' => 0.65, 'params' => ['months' => 0]]);
+    $this->actingAs($user)->put(route('value.settings'), ['contract_months' => 0])->assertSessionHasNoErrors();
+    expect(valueProps($this, $user)['settings'])->toMatchArray(['contract_months' => 0, 'contract_ran_out' => false]);
 });
 
 it('validates the settings with the code list and limits, and saves only the fields sent', function () {

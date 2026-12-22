@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\CareerEntry;
 use App\Models\Club;
 use App\Models\ClubShortlist;
 use App\Models\Media;
@@ -28,17 +29,15 @@ use Inertia\Response;
  * - Rows: real data only. Position, age (from the date of birth, never the date itself), country of origin, height,
  *   strong foot, men's or women's football, contract months left (only when the player chose to show them to clubs,
  *   ValueSetting::contractForClubs; never for under-18s), latest season with matches in My career (matches, goals,
- *   assists), passport completeness, best check level of the career entries, has a video. Never email, phone, the date
- *   of birth, user ids or the estimated value (private to the player). No pace / shooting / … ratings and no radar:
- *   those would be AI ratings from video (Q15), the page says they will come later.
+ *   assists), passport completeness, best check level of the career entries ("none" without entries), has a video.
+ *   Never email, phone, the date of birth, user ids or the estimated value (private to the player). No pace / shooting /
+ *   … ratings and no radar: those would be AI ratings from video (Q15), the page says they will come later.
+ * - Pickers keep their place (B128): ?players=8,,10 leaves picker 2 empty, so a player keeps their picker and colour.
  */
 class ComparePlayersController extends Controller
 {
-    /** Columns compared at once (prototype). */
+    /** Columns compared at once (prototype): one picker each. */
     public const MAX_SELECTED = 3;
-
-    /** Ids read from ?players= (the first valid MAX_SELECTED of them are kept). */
-    public const MAX_IDS_READ = 10;
 
     /** Players offered in the pickers (shortlist first, then the talent search by passport completeness). */
     public const POOL_MAX = 100;
@@ -81,7 +80,8 @@ class ComparePlayersController extends Controller
 
         $shortlisted = ClubShortlist::where('club_id', $club->id)->pluck('player_user_id')->all();
         $pool = $this->pool($shortlisted);
-        $selected = $this->selection($request, $pool);
+        $slots = $this->selection($request, $pool);
+        $selected = collect($slots)->filter()->values();
         // A valid pick outside the first POOL_MAX (still in the talent search) stays offered in its picker.
         $missing = $selected->reject(fn (PlayerProfile $p) => $pool->contains('id', $p->id));
         $pool = $pool->concat($missing);
@@ -94,7 +94,9 @@ class ComparePlayersController extends Controller
                 'position' => $p->position,
                 'shortlisted' => in_array($p->user_id, $shortlisted, true),
             ])->values(),
-            'selected' => $selected->pluck('id')->values(),
+            // Passport id per picker, null for an empty picker (B128: players keep their picker and colour).
+            'selected' => array_map(fn (?PlayerProfile $p) => $p?->id, $slots),
+            // The columns, in picker order (empty pickers left out).
             'players' => $this->columns($selected),
             'maxSelected' => self::MAX_SELECTED,
         ]);
@@ -118,27 +120,48 @@ class ComparePlayersController extends Controller
     }
 
     /**
-     * ?players=12,34,56 (passport ids, in column order): only ids in the talent search are kept, without repeats, the first
-     * MAX_SELECTED of them (out of the first MAX_IDS_READ ids given). Without the parameter: the first players of the pool (shortlist first).
+     * ?players=12,,56 (passport ids, one part per picker in picker order; an empty part is an empty picker): only the
+     * first MAX_SELECTED parts are read, each kept only when it is a player of the talent search not picked in an earlier
+     * picker, else that picker is empty (B128: nobody moves to another picker). Empty pickers at the end are left out.
+     * Without the parameter: the first players of the pool (shortlist first).
      *
      * @param  Collection<int, PlayerProfile>  $pool
-     * @return Collection<int, PlayerProfile>
+     * @return list<PlayerProfile|null> one entry per picker
      */
-    private function selection(Request $request, Collection $pool): Collection
+    private function selection(Request $request, Collection $pool): array
     {
         if (! $request->has('players')) {
-            return $pool->take(self::MAX_SELECTED)->values();
+            return $pool->take(self::MAX_SELECTED)->values()->all();
         }
         $raw = $request->query('players');
-        $ids = collect(is_string($raw) ? explode(',', $raw) : [])
-            ->map(fn ($v) => filter_var(trim((string) $v), FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]))
-            ->filter()->unique()->take(self::MAX_IDS_READ)->values();
-        if ($ids->isEmpty()) {
-            return collect();
-        }
-        $found = PlayerProfile::inTalentSearch()->whereIn('id', $ids)->with('user')->get()->keyBy('id');
+        $ids = array_map(
+            fn (string $v) => filter_var(trim($v), FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: null,
+            is_string($raw) ? array_slice(explode(',', $raw), 0, self::MAX_SELECTED) : [],
+        );
+        $found = PlayerProfile::inTalentSearch()->whereIn('id', array_filter($ids))->with('user')->get()->keyBy('id');
 
-        return $ids->map(fn (int $id) => $found->get($id))->filter()->take(self::MAX_SELECTED)->values();
+        $slots = [];
+        foreach ($ids as $id) {
+            $taken = in_array($id, array_map(fn (?PlayerProfile $p) => $p?->id, $slots), true);
+            $slots[] = $id !== null && ! $taken ? $found->get($id) : null;
+        }
+        while ($slots !== [] && end($slots) === null) {
+            array_pop($slots);
+        }
+
+        return $slots;
+    }
+
+    /**
+     * Latest season / academy year with matches in My career, even when goals and assists were left blank (B125: a
+     * goalkeeper or defender often leaves them blank; My estimated value needs them for its goals + assists factor, so
+     * EstimatedValue::stats skips such entries, this row must not). Call-ups and awards never.
+     */
+    private static function latestSeason(PlayerProfile $p): ?CareerEntry
+    {
+        return $p->careerEntries()->reorder()
+            ->whereIn('type', ['season', 'academy'])->where('matches', '>', 0)
+            ->orderByDesc('year')->orderByDesc('id')->first();
     }
 
     /**
@@ -154,8 +177,8 @@ class ComparePlayersController extends Controller
         $settings = ValueSetting::whereIn('user_id', $userIds)->get()->keyBy('user_id');
 
         return $profiles->map(function (PlayerProfile $p) use ($withVideo, $settings) {
-            $stats = EstimatedValue::stats($p);
-            [$reliability] = EstimatedValue::reliability($p);
+            $season = self::latestSeason($p);
+            [$reliability, , $entries] = EstimatedValue::reliability($p);
 
             return [
                 'key' => $p->id,
@@ -168,18 +191,20 @@ class ComparePlayersController extends Controller
                 'strong_foot' => $p->strong_foot,
                 'sex' => $p->sex,
                 'contract' => ValueSetting::contractForClubs($settings->get($p->user_id), $p),
-                // Latest season / academy year with matches in My career (the same one My estimated value uses).
-                'season' => $stats === null ? null : [
-                    'matches' => $stats['matches'],
-                    'goals' => $stats['goals'],
-                    'assists' => $stats['assists'],
-                    'year' => $stats['year'],
-                    'end_year' => $stats['end_year'],
-                    'club' => $stats['club'],
-                    'level' => $stats['level'],
+                // Latest season / academy year with matches in My career; goals and assists null when left blank.
+                'season' => $season === null ? null : [
+                    'matches' => (int) $season->matches,
+                    'goals' => $season->goals,
+                    'assists' => $season->assists,
+                    'year' => (int) $season->year,
+                    'end_year' => CareerController::endYear($season),
+                    'club' => $season->club_name,
+                    // Check level of this entry, shown under the season.
+                    'level' => $season->verification_level ?? 'declared',
                 ],
                 'completeness' => (int) $p->completeness,
-                'reliability' => $reliability,
+                // Best check level of the career entries; "none" without any entry (B135: never "Declared" for nothing).
+                'reliability' => $entries === 0 ? 'none' : $reliability,
                 'has_video' => in_array($p->user_id, $withVideo, true),
             ];
         })->values()->all();

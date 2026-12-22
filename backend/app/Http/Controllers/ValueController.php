@@ -62,7 +62,10 @@ class ValueController extends Controller
             'settings' => $mode === 'player' ? [
                 'league_level' => $settings?->league_level,
                 'playing_time_pct' => $settings?->playing_time_pct,
-                'contract_months' => $settings?->monthsLeft(),
+                // B136: once the months given are all counted down the box is empty, with a note, so the player types the
+                // months left now (a 0 for "free agent" is then a new choice, never the end of a countdown).
+                'contract_months' => $settings?->contractRanOut() ? null : $settings?->monthsLeft(),
+                'contract_ran_out' => (bool) $settings?->contractRanOut(),
                 // Data › Compare players: the months left shown to verified clubs, only by the player's choice.
                 'contract_visible_to_clubs' => (bool) $settings?->contract_visible_to_clubs,
                 // Never for an under-18 or without a date of birth (ValueSetting::contractForClubs): no box then.

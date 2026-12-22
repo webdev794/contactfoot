@@ -127,9 +127,11 @@ class EstimatedValue
     }
 
     /**
-     * Goals + assists per match of the most recent season or academy year with matches (My career), or null.
+     * Goals + assists per match of the most recent season or academy year with matches (My career), or null. An entry
+     * whose goals and assists were both left blank has nothing to count and is skipped (Compare players' "Latest season"
+     * row still shows it, B125).
      *
-     * @return array{per_match: float, goals: int, assists: int, matches: int, year: int, end_year: int|null, club: string, level: string}|null
+     * @return array{per_match: float, goals: int, assists: int, matches: int, year: int, end_year: int|null, club: string}|null
      */
     public static function stats(?PlayerProfile $profile): ?array
     {
@@ -155,8 +157,6 @@ class EstimatedValue
             'year' => (int) $entry->year,
             'end_year' => CareerController::endYear($entry),
             'club' => $entry->club_name,
-            // Check level of this entry (Compare players shows it under the season).
-            'level' => $entry->verification_level ?? 'declared',
         ];
     }
 

@@ -9,6 +9,7 @@ use App\Models\Media;
 use App\Models\PlayerProfile;
 use App\Models\User;
 use App\Models\ValueSetting;
+use App\Services\EstimatedValue;
 use Database\Seeders\DemoSeeder;
 use Inertia\Testing\AssertableInertia as Assert;
 
@@ -126,7 +127,7 @@ it('offers exactly the players of the talent search, shortlist first, under-18s 
     expect($minorColumn['minor'])->toBeTrue()->and($minorColumn['contract'])->toBe(['state' => 'minor', 'months' => null]);
 });
 
-it('keeps only picks from the talent search, in order, without repeats, at most three', function () {
+it('keeps only picks from the talent search, each in its own picker, without repeats, at most three', function () {
     $staff = cpStaff();
     $a = cpPlayer('Alpha');
     $b = cpPlayer('Bravo');
@@ -135,14 +136,28 @@ it('keeps only picks from the talent search, in order, without repeats, at most 
     $hidden = cpPlayer('Hidden', 22, ['in_talent_search' => false]);
     $minor = cpPlayer('Minor', 16);
 
-    $props = cpProps($this, $staff, ['players' => "{$c->id},{$hidden->id},{$c->id},{$minor->id},x,-3,{$a->id},{$b->id},{$d->id}"]);
-    expect(cpNames($props))->toBe(['Charlie', 'Alpha', 'Bravo'])
-        ->and($props['selected'])->toBe([$c->id, $a->id, $b->id])
-        ->and(json_encode($props))->not->toContain('"Hidden"')->not->toContain('"Minor"');
+    // One part per picker: a hidden player, an under-18 without a guardian, a repeat or junk leave that picker empty
+    // (B128: nobody moves into another picker); only the first three parts are read.
+    $props = cpProps($this, $staff, ['players' => "{$c->id},{$hidden->id},{$a->id},{$b->id}"]);
+    expect(cpNames($props))->toBe(['Charlie', 'Alpha'])
+        ->and($props['selected'])->toBe([$c->id, null, $a->id])
+        ->and(json_encode($props))->not->toContain('"Hidden"');
+    $props = cpProps($this, $staff, ['players' => "{$c->id},{$c->id},{$minor->id},{$d->id}"]);
+    expect(cpNames($props))->toBe(['Charlie'])->and($props['selected'])->toBe([$c->id])
+        ->and(json_encode($props['players']))->not->toContain('"Minor"');
+    $props = cpProps($this, $staff, ['players' => "x,-3,{$b->id}"]);
+    expect(cpNames($props))->toBe(['Bravo'])->and($props['selected'])->toBe([null, null, $b->id]);
+    $props = cpProps($this, $staff, ['players' => ",{$d->id},"]);
+    expect(cpNames($props))->toBe(['Delta'])->and($props['selected'])->toBe([null, $d->id]);
+    $props = cpProps($this, $staff, ['players' => " {$a->id} ,+{$b->id},{$c->id}"]);
+    expect(cpNames($props))->toBe(['Alpha', 'Bravo', 'Charlie'])->and($props['selected'])->toBe([$a->id, $b->id, $c->id]);
 
-    // A user id instead of a passport id does not pick that player (ids are passport ids).
-    $props = cpProps($this, $staff, ['players' => (string) (PlayerProfile::max('id') + 50)]);
-    expect($props['players'])->toBe([])->and($props['selected'])->toBe([]);
+    // A user id instead of a passport id does not pick that player (ids are passport ids); nothing valid: no picks
+    // (B127: picker 1 then shows "Choose a player").
+    foreach ([(string) (PlayerProfile::max('id') + 50), '', ',,', "{$hidden->id}"] as $junk) {
+        $props = cpProps($this, $staff, ['players' => $junk]);
+        expect($props['players'])->toBe([])->and($props['selected'])->toBe([]);
+    }
 
     // An array or junk parameter is ignored.
     expect(cpProps($this, $staff, ['players' => ['1', '2']])['players'])->toBe([]);
@@ -162,7 +177,7 @@ it('shows real data only: no email, phone, date of birth, user ids or estimated 
     expect(array_keys($col))->toBe(['key', 'name', 'position', 'age', 'minor', 'country', 'height_cm', 'strong_foot', 'sex',
         'contract', 'season', 'completeness', 'reliability', 'has_video'])
         ->and($col)->toMatchArray(['key' => $p->id, 'name' => 'Real Data', 'age' => 23, 'country' => 'SN', 'height_cm' => 183,
-            'strong_foot' => 'both', 'sex' => 'female', 'minor' => false, 'has_video' => false, 'reliability' => 'declared', 'season' => null])
+            'strong_foot' => 'both', 'sex' => 'female', 'minor' => false, 'has_video' => false, 'reliability' => 'none', 'season' => null])
         // Value settings are private unless the player chose to show the contract.
         ->and($col['contract'])->toBe(['state' => 'not_shared', 'months' => null]);
 
@@ -189,11 +204,41 @@ it('shows the latest season, passport completeness, best check level and video',
 
     $props = cpProps($this, $staff, ['players' => "{$p->id},{$other->id}"]);
     [$col, $empty] = $props['players'];
-    expect($col['season'])->toMatchArray(['matches' => 12, 'goals' => 4, 'assists' => 3, 'year' => 2025, 'club' => 'New FC'])
+    expect($col['season'])->toMatchArray(['matches' => 12, 'goals' => 4, 'assists' => 3, 'year' => 2025, 'club' => 'New FC', 'level' => 'trial_day'])
         ->and($col['reliability'])->toBe('trial_day')
         ->and($col['has_video'])->toBeTrue()
         ->and($col['completeness'])->toBe($p->fresh()->completeness)
-        ->and($empty['season'])->toBeNull()->and($empty['has_video'])->toBeFalse()->and($empty['reliability'])->toBe('declared');
+        // B135: no career entries at all is "none", never "declared".
+        ->and($empty['season'])->toBeNull()->and($empty['has_video'])->toBeFalse()->and($empty['reliability'])->toBe('none');
+
+    // One declared entry without matches: "declared", no season.
+    CareerEntry::factory()->create(['player_profile_id' => $other->id, 'year' => 2024, 'type' => 'season', 'season' => '2024/25', 'club_name' => 'Bench FC', 'matches' => 0]);
+    $empty = cpProps($this, $staff, ['players' => (string) $other->id])['players'][0];
+    expect($empty['reliability'])->toBe('declared')->and($empty['season'])->toBeNull();
+});
+
+it('shows the latest season with matches even when goals and assists were left blank (B125)', function () {
+    $staff = cpStaff();
+    // A goalkeeper whose only season has matches but no goals / assists typed.
+    $keeper = cpPlayer('Keeper', 24, ['position' => 'goalkeeper']);
+    CareerEntry::factory()->create(['player_profile_id' => $keeper->id, 'year' => 2025, 'type' => 'season', 'season' => '2025/26', 'club_name' => 'Gloves FC', 'matches' => 25, 'goals' => null, 'assists' => null]);
+    // A newer season with blank goals / assists after an older one with numbers: the newer one is the latest.
+    $striker = cpPlayer('Striker');
+    CareerEntry::factory()->create(['player_profile_id' => $striker->id, 'year' => 2025, 'type' => 'season', 'season' => '2025/26', 'club_name' => 'Old FC', 'matches' => 14, 'goals' => 9, 'assists' => 2]);
+    CareerEntry::factory()->create(['player_profile_id' => $striker->id, 'year' => 2026, 'type' => 'season', 'season' => '2026', 'club_name' => 'New FC', 'matches' => 10, 'goals' => null, 'assists' => 3]);
+    $other = cpPlayer('Other');
+    CareerEntry::factory()->create(['player_profile_id' => $other->id, 'year' => 2025, 'type' => 'academy', 'season' => '2025/26', 'club_name' => 'Academy', 'matches' => 8, 'goals' => 1, 'assists' => 1]);
+
+    $cols = collect(cpProps($this, $staff, ['players' => "{$keeper->id},{$striker->id},{$other->id}"])['players'])->keyBy('name');
+    expect($cols['Keeper']['season'])->toMatchArray(['matches' => 25, 'goals' => null, 'assists' => null, 'year' => 2025, 'club' => 'Gloves FC'])
+        ->and($cols['Striker']['season'])->toMatchArray(['matches' => 10, 'goals' => null, 'assists' => 3, 'year' => 2026, 'club' => 'New FC'])
+        ->and($cols['Other']['season'])->toMatchArray(['matches' => 8, 'goals' => 1, 'assists' => 1]);
+
+    // My estimated value keeps counting goals + assists from the latest entry that has them (its factor needs them).
+    expect(EstimatedValue::stats($keeper->fresh()))->toBeNull()
+        ->and(EstimatedValue::stats($striker->fresh()))->toMatchArray(['matches' => 10, 'goals' => 0, 'assists' => 3]);
+    CareerEntry::where('player_profile_id', $striker->id)->where('year', 2026)->update(['assists' => null]);
+    expect(EstimatedValue::stats($striker->fresh()))->toMatchArray(['matches' => 14, 'goals' => 9, 'assists' => 2]);
 });
 
 it('shows the contract months only when the player chose to, and never for an under-18', function () {
@@ -210,6 +255,24 @@ it('shows the contract months only when the player chose to, and never for an un
     expect($cols['Shared']['contract'])->toBe(['state' => 'months', 'months' => 12])
         ->and($cols['Free']['contract'])->toBe(['state' => 'months', 'months' => 0])
         ->and($cols['Not Given']['contract'])->toBe(['state' => 'not_given', 'months' => null]);
+
+    // B136: months counted down to 0 are no "free agent" declaration (only a typed 0 is): "out of date" until updated.
+    $ran = cpPlayer('Ran Out');
+    ValueSetting::create(['user_id' => $ran->user_id, 'contract_months' => 12, 'contract_set_on' => today()->subMonths(12), 'contract_visible_to_clubs' => true]);
+    $last = cpPlayer('Last Month');
+    ValueSetting::create(['user_id' => $last->user_id, 'contract_months' => 12, 'contract_set_on' => today()->subMonths(11), 'contract_visible_to_clubs' => true]);
+    $cols = collect(cpProps($this, $staff, ['players' => "{$ran->id},{$last->id},{$free->id}"])['players'])->keyBy('name');
+    expect($cols['Ran Out']['contract'])->toBe(['state' => 'out_of_date', 'months' => null])
+        ->and($cols['Last Month']['contract'])->toBe(['state' => 'months', 'months' => 1])
+        ->and($cols['Free']['contract'])->toBe(['state' => 'months', 'months' => 0]);
+    expect(cpProps($this, $ran->user)['myStatus']['contract'])->toBe('out_of_date')
+        // My estimated value asks the player for the months left now (empty box with a note).
+        ->and(cpValueSettings($this, $ran->user))->toMatchArray(['contract_months' => null, 'contract_ran_out' => true]);
+    // Saving the months again starts a new count; a 0 typed now is "free agent".
+    $this->actingAs($ran->user)->put(route('value.settings'), ['contract_months' => 24])->assertSessionHasNoErrors();
+    expect(cpProps($this, $staff, ['players' => (string) $ran->id])['players'][0]['contract'])->toBe(['state' => 'months', 'months' => 24]);
+    $this->actingAs($ran->user)->put(route('value.settings'), ['contract_months' => 0])->assertSessionHasNoErrors();
+    expect(cpProps($this, $staff, ['players' => (string) $ran->id])['players'][0]['contract'])->toBe(['state' => 'months', 'months' => 0]);
 
     // An under-18 (with a consented guardian, so in the search) is never shown, even with the flag set.
     $minor = cpPlayer('Minor', 16);
@@ -236,6 +299,37 @@ it('lets adults (not under-18s) choose to show their contract on My estimated va
             ->assertSessionHasErrors(['contract_visible_to_clubs' => 'value.errors.share_minor']);
         expect(ValueSetting::where('user_id', $player->id)->value('contract_visible_to_clubs'))->not->toBeTrue();
     }
+});
+
+it('withdraws the contract choice when the date of birth is corrected to an under-18 one (B137)', function () {
+    $player = cpPlayer('Was Adult', 20);
+    ValueSetting::create(['user_id' => $player->user_id, 'contract_months' => 10, 'contract_set_on' => today(), 'contract_visible_to_clubs' => true]);
+    $passport = fn (string $dob) => ['name' => 'Was Adult', 'date_of_birth' => $dob, 'position' => 'striker'];
+    $shared = fn (PlayerProfile $p) => (bool) ValueSetting::where('user_id', $p->user_id)->value('contract_visible_to_clubs');
+
+    // Another adult date keeps it.
+    $this->actingAs($player->user)->put(route('passport.update'), $passport(today()->subYears(25)->toDateString()))->assertSessionHasNoErrors();
+    expect($shared($player))->toBeTrue();
+
+    // The real (under-18) date: the choice goes, so it does not come back on its own at 18; the months stay private.
+    $this->actingAs($player->user)->put(route('passport.update'), $passport(today()->subYears(17)->toDateString()))->assertSessionHasNoErrors();
+    $settings = ValueSetting::where('user_id', $player->user_id)->first();
+    expect($settings->contract_visible_to_clubs)->toBeFalse()->and($settings->contract_months)->toBe(10)
+        ->and(cpValueSettings($this, $player->user))->toMatchArray(['contract_visible_to_clubs' => false, 'contract_shareable' => false]);
+    $this->travel(1)->years();
+    expect(ValueSetting::contractForClubs($settings->fresh(), $player->fresh()))->toBe(['state' => 'not_shared', 'months' => null])
+        ->and(cpValueSettings($this, $player->user))->toMatchArray(['contract_visible_to_clubs' => false, 'contract_shareable' => true]);
+
+    // Any save of a passport without a date of birth or under 18 does the same (model rule, not only My passport);
+    // saving an adult passport again changes nothing.
+    $adult = cpPlayer('Other Adult', 30);
+    $noDate = cpPlayer('No Date', 30);
+    foreach ([$adult, $noDate] as $p) {
+        ValueSetting::create(['user_id' => $p->user_id, 'contract_months' => 6, 'contract_set_on' => today(), 'contract_visible_to_clubs' => true]);
+    }
+    $adult->update(['height_cm' => 181]);
+    $noDate->update(['date_of_birth' => null]);
+    expect($shared($adult))->toBeTrue()->and($shared($noDate))->toBeFalse();
 });
 
 it('gives a player only their own column, never other players', function () {
@@ -288,6 +382,14 @@ it('has its own limiter with the translated message', function () {
     }
     $this->actingAs($staff)->get(route('compare_players'), ['X-Inertia' => 'true'])
         ->assertStatus(429)->assertSeeText('errors.too_many_requests', false);
+    // B130: a reload or a new tab (plain page load) gets the message in the account's language, with a way back.
+    $staff->forceFill(['language' => 'ar'])->save();
+    $ar = json_decode(file_get_contents(base_path('../packages/shared/src/i18n/locales/ar.json')), true);
+    $this->actingAs($staff)->get(route('compare_players'))
+        ->assertStatus(429)->assertHeader('Retry-After')
+        ->assertSee('<html lang="ar" dir="rtl">', false)
+        ->assertSee($ar['errors.too_many_requests'])->assertSee($ar['coming_soon.back'])
+        ->assertDontSee('Too Many Requests');
     // Other pages are not affected.
     $this->actingAs($staff)->get(route('clubs'))->assertOk();
 });

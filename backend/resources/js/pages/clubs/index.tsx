@@ -407,7 +407,8 @@ function Recruiter({ filters, search, options, notes = [], notePlayers = [], aca
                             : t('talent.empty.filtered')}
                     </p>
                 ) : (
-                    <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                    // grid-cols-1: on a phone the column may shrink, so a long word in a name wraps in its card (B140).
+                    <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                         {search.players.map((p) => (
                             <li key={p.id}>
                                 <PlayerCard player={p} onInvite={() => setInviting(p)} />
@@ -806,7 +807,8 @@ function NotesTab({
     };
 
     return (
-        <div className="grid items-start gap-4 min-[900px]:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+        // grid-cols-1 and min-w-0 break-words: a long word in a player's name wraps in the note on a phone (B140).
+        <div className="grid grid-cols-1 items-start gap-4 min-[900px]:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
             <div className="flex flex-col gap-2.5">
                 {notes.length === 0 ? (
                     <p className="text-mute text-sm">{t('talent.notes.empty')}</p>
@@ -815,7 +817,9 @@ function NotesTab({
                         <article key={n.id} className={panel}>
                             <div className="flex flex-wrap items-center justify-between gap-2">
                                 {n.available ? (
-                                    <b dir="auto">{n.player ?? t('messages.deleted_user')}</b>
+                                    <b className="min-w-0 break-words" dir="auto">
+                                        {n.player ?? t('messages.deleted_user')}
+                                    </b>
                                 ) : (
                                     <b className="text-mute">{t('talent.notes.unavailable')}</b>
                                 )}
@@ -827,7 +831,7 @@ function NotesTab({
                                 {n.body}
                             </p>
                             <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2">
-                                <span className="text-mute text-sm">
+                                <span className="text-mute min-w-0 text-sm break-words">
                                     {t('talent.notes.by', { author: n.author ?? t('messages.deleted_user'), date: date(n.at) })}
                                 </span>
                                 <button type="button" onClick={() => remove(n.id)} className={linkBtn}>

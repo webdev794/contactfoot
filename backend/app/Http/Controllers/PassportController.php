@@ -128,6 +128,7 @@ class PassportController extends Controller
         // taken from the request.
         $profile->fill($data);
         $profile->user_id = $user->id;
+        // A player passport saved under 18 also withdraws the "show my contract to clubs" choice (PlayerProfile, B137).
         $profile->save();
 
         return back();

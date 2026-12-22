@@ -60,6 +60,18 @@
             "ar": "لا أحد"
         }
     },
+    "compare.choose": {
+        "manual": {
+            "fr": "Choisissez un joueur",
+            "en": "Choose a player",
+            "es": "Elige un jugador",
+            "pt": "Escolha um jogador",
+            "de": "Spieler wählen",
+            "ru": "Выберите игрока",
+            "zh": "选择球员",
+            "ar": "اختر لاعبًا"
+        }
+    },
     "compare.group.shortlist": {
         "manual": {
             "fr": "Ma shortlist",
@@ -252,6 +264,18 @@
             "ar": "لا ترى الأندية عقدك. يمكنك إظهار الأشهر المتبقية لها في:"
         }
     },
+    "compare.self.contract.out_of_date": {
+        "manual": {
+            "fr": "Les mois restants que vous avez indiqués sont écoulés : les clubs voient « Pas à jour ». À mettre à jour dans :",
+            "en": "The months left you gave have run out, so clubs see \"Out of date\". Update them in:",
+            "es": "Los meses restantes que indicaste ya han pasado: los clubes ven «Desactualizado». Actualízalos en:",
+            "pt": "Os meses restantes que indicou já passaram: os clubes veem «Desatualizado». Atualize-os em:",
+            "de": "Die angegebene Restlaufzeit ist abgelaufen: Vereine sehen „Nicht aktuell“. Aktualisieren unter:",
+            "ru": "Указанные вами оставшиеся месяцы истекли: клубы видят «Устарело». Обновите их:",
+            "zh": "您填写的剩余月数已到期：俱乐部看到的是“未更新”。可在此更新：",
+            "ar": "انقضت الأشهر المتبقية التي ذكرتها: ترى الأندية «غير محدَّث». حدّثها في:"
+        }
+    },
     "compare.self.contract.minor": {
         "manual": {
             "fr": "Votre contrat n'est jamais montré aux clubs avant vos 18 ans (ni sans date de naissance).",
@@ -262,6 +286,18 @@
             "ru": "Ваш контракт не показывается клубам, пока вам нет 18 лет (или без даты рождения).",
             "zh": "未满 18 岁（或未填写出生日期）时，您的合同绝不会向俱乐部展示。",
             "ar": "لا يُعرض عقدك على الأندية أبدًا ما دمت دون 18 عامًا (أو من دون تاريخ ميلاد)."
+        }
+    },
+    "compare.self.contract.no_birth_date": {
+        "manual": {
+            "fr": "Sans date de naissance, les clubs ne peuvent ni vous trouver ni voir votre contrat. À ajouter dans :",
+            "en": "Without a date of birth, clubs can't find you or see your contract. Add it in:",
+            "es": "Sin fecha de nacimiento, los clubes no pueden encontrarte ni ver tu contrato. Añádela en:",
+            "pt": "Sem data de nascimento, os clubes não o podem encontrar nem ver o seu contrato. Adicione-a em:",
+            "de": "Ohne Geburtsdatum können Vereine dich weder finden noch deinen Vertrag sehen. Ergänzen unter:",
+            "ru": "Без даты рождения клубы не могут найти вас и увидеть ваш контракт. Добавьте её:",
+            "zh": "未填写出生日期时，俱乐部无法找到您，也看不到您的合同。可在此补充：",
+            "ar": "من دون تاريخ ميلاد لا يمكن للأندية العثور عليك ولا رؤية عقدك. أضفه في:"
         }
     },
     "compare.rows.position": {
@@ -513,6 +549,18 @@
             "ar": "غير معروض"
         }
     },
+    "compare.contract.out_of_date": {
+        "manual": {
+            "fr": "Pas à jour",
+            "en": "Out of date",
+            "es": "Desactualizado",
+            "pt": "Desatualizado",
+            "de": "Nicht aktuell",
+            "ru": "Устарело",
+            "zh": "未更新",
+            "ar": "غير محدَّث"
+        }
+    },
     "compare.contract.minor": {
         "manual": {
             "fr": "Jamais montré (moins de 18 ans)",
@@ -525,6 +573,18 @@
             "ar": "لا يُعرض أبدًا (دون 18 عامًا)"
         }
     },
+    "compare.contract.no_birth_date": {
+        "manual": {
+            "fr": "Jamais montré (sans date de naissance)",
+            "en": "Never shown (no date of birth)",
+            "es": "Nunca se muestra (sin fecha de nacimiento)",
+            "pt": "Nunca mostrado (sem data de nascimento)",
+            "de": "Nie gezeigt (kein Geburtsdatum)",
+            "ru": "Не показывается (нет даты рождения)",
+            "zh": "不展示（未填写出生日期）",
+            "ar": "لا يُعرض أبدًا (من دون تاريخ ميلاد)"
+        }
+    },
     "compare.season.none": {
         "manual": {
             "fr": "Aucune saison avec des matchs dans Ma carrière",
@@ -535,6 +595,18 @@
             "ru": "Нет сезона с матчами в «Моей карьере»",
             "zh": "“我的职业生涯”中没有含出场记录的赛季",
             "ar": "لا يوجد موسم بمباريات في «مسيرتي»"
+        }
+    },
+    "compare.data.none": {
+        "manual": {
+            "fr": "Aucune entrée de carrière",
+            "en": "No career entries",
+            "es": "Ninguna entrada de carrera",
+            "pt": "Nenhuma entrada de carreira",
+            "de": "Keine Karriereeinträge",
+            "ru": "Нет записей карьеры",
+            "zh": "无职业记录",
+            "ar": "لا توجد سجلات مسيرة"
         }
     },
     "compare.yes": {
@@ -681,16 +753,40 @@
             "ar": "حتى ذلك الحين لا تعرض Contactfoot أي تقييمات مختلقة: فقط ما صرّح به اللاعبون وما تم التحقق منه. شاهد فيديوهاتهم في البحث عن المواهب."
         }
     },
+    "compare.attributes.no_made_up_self": {
+        "manual": {
+            "fr": "D'ici là, Contactfoot n'affiche aucune note inventée : seulement ce que vous avez déclaré et ce qui a été vérifié.",
+            "en": "Until then Contactfoot shows no made-up ratings: only what you declared and what was checked.",
+            "es": "Hasta entonces, Contactfoot no muestra notas inventadas: solo lo que declaraste y lo que se verificó.",
+            "pt": "Até lá, a Contactfoot não mostra notas inventadas: apenas o que declarou e o que foi verificado.",
+            "de": "Bis dahin zeigt Contactfoot keine erfundenen Bewertungen: nur, was du angegeben hast und was geprüft wurde.",
+            "ru": "До тех пор Contactfoot не показывает выдуманных оценок: только то, что указали вы, и то, что проверено.",
+            "zh": "在此之前，Contactfoot 不显示任何虚构评分：只显示您申报的内容和已核实的内容。",
+            "ar": "حتى ذلك الحين لا تعرض Contactfoot أي تقييمات مختلقة: فقط ما صرّحت به وما تم التحقق منه."
+        }
+    },
     "compare.notes.real_data": {
         "manual": {
-            "fr": "Données des passeports et de « Ma carrière ». « Données » : le meilleur niveau de vérification des entrées de carrière du joueur (« Déclaré » : saisi par le joueur ; « Vérifié en détection » et « Confirmé par le club » : vérifié). Le plus grand nombre est en vert.",
-            "en": "Data from the passports and My career. \"Data\": the best check level of the player's career entries (\"Declared\": entered by the player; \"Checked at a trial day\" and \"Confirmed by the club\": checked). The highest number is in green.",
-            "es": "Datos de los pasaportes y de «Mi carrera». «Datos»: el mejor nivel de verificación de las entradas de carrera del jugador («Declarados»: introducidos por el jugador; «Verificado en una jornada de prueba» y «Confirmado por el club»: verificado). El número más alto aparece en verde.",
-            "pt": "Dados dos passaportes e de «A minha carreira». «Dados»: o melhor nível de verificação das entradas de carreira do jogador («Declarados»: introduzidos pelo jogador; «Verificado num dia de testes» e «Confirmado pelo clube»: verificado). O número mais alto aparece a verde.",
-            "de": "Daten aus den Pässen und „Meine Karriere“. „Daten“: die höchste Prüfstufe der Karriereeinträge des Spielers („Angegeben“: vom Spieler eingetragen; „Bei einem Sichtungstag geprüft“ und „Vom Verein bestätigt“: geprüft). Der höchste Wert ist grün.",
-            "ru": "Данные из паспортов и «Моей карьеры». «Данные» — лучший уровень проверки записей карьеры игрока («Заявлены» — внесено игроком; «Проверено на дне просмотра» и «Подтверждено клубом» — проверено). Наибольшее число выделено зелёным.",
-            "zh": "数据来自护照和“我的职业生涯”。“数据”：球员职业记录中最高的核实级别（“自行申报”：由球员填写；“已在选拔日核验”和“已由俱乐部确认”：已核实）。最高数字以绿色显示。",
-            "ar": "البيانات من الجوازات ومن «مسيرتي». «البيانات»: أعلى مستوى تحقق في سجلات مسيرة اللاعب («مصرّح بها»: أدخلها اللاعب؛ «موثّق في يوم اختبار» و«مؤكَّد من النادي»: تم التحقق منها). الرقم الأعلى باللون الأخضر."
+            "fr": "Données des passeports et de « Ma carrière ». « Données » : le meilleur niveau de vérification des entrées de carrière du joueur (« Déclaré » : saisi par le joueur ; « Vérifié en détection » et « Confirmé par le club » : vérifié).",
+            "en": "Data from the passports and My career. \"Data\": the best check level of the player's career entries (\"Declared\": entered by the player; \"Checked at a trial day\" and \"Confirmed by the club\": checked).",
+            "es": "Datos de los pasaportes y de «Mi carrera». «Datos»: el mejor nivel de verificación de las entradas de carrera del jugador («Declarados»: introducidos por el jugador; «Verificado en una jornada de prueba» y «Confirmado por el club»: verificado).",
+            "pt": "Dados dos passaportes e de «A minha carreira». «Dados»: o melhor nível de verificação das entradas de carreira do jogador («Declarados»: introduzidos pelo jogador; «Verificado num dia de testes» e «Confirmado pelo clube»: verificado).",
+            "de": "Daten aus den Pässen und „Meine Karriere“. „Daten“: die höchste Prüfstufe der Karriereeinträge des Spielers („Angegeben“: vom Spieler eingetragen; „Bei einem Sichtungstag geprüft“ und „Vom Verein bestätigt“: geprüft).",
+            "ru": "Данные из паспортов и «Моей карьеры». «Данные» — лучший уровень проверки записей карьеры игрока («Заявлены» — внесено игроком; «Проверено на дне просмотра» и «Подтверждено клубом» — проверено).",
+            "zh": "数据来自护照和“我的职业生涯”。“数据”：球员职业记录中最高的核实级别（“自行申报”：由球员填写；“已在选拔日核验”和“已由俱乐部确认”：已核实）。",
+            "ar": "البيانات من الجوازات ومن «مسيرتي». «البيانات»: أعلى مستوى تحقق في سجلات مسيرة اللاعب («مصرّح بها»: أدخلها اللاعب؛ «موثّق في يوم اختبار» و«مؤكَّد من النادي»: تم التحقق منها)."
+        }
+    },
+    "compare.notes.highest": {
+        "manual": {
+            "fr": "Le plus grand nombre est en vert.",
+            "en": "The highest number is in green.",
+            "es": "El número más alto aparece en verde.",
+            "pt": "O número mais alto aparece a verde.",
+            "de": "Der höchste Wert ist grün.",
+            "ru": "Наибольшее число выделено зелёным.",
+            "zh": "最高数字以绿色显示。",
+            "ar": "الرقم الأعلى باللون الأخضر."
         }
     },
     "compare.notes.contract": {
@@ -755,14 +851,26 @@
     },
     "value.errors.share_minor": {
         "manual": {
-            "fr": "Un contrat n'est jamais montré aux clubs avant 18 ans (ni sans date de naissance dans Mon passeport).",
-            "en": "A contract is never shown to clubs under 18 (or without a date of birth in My passport).",
-            "es": "Un contrato nunca se muestra a los clubes antes de los 18 años (ni sin fecha de nacimiento en Mi pasaporte).",
-            "pt": "Um contrato nunca é mostrado aos clubes antes dos 18 anos (nem sem data de nascimento em O meu passaporte).",
-            "de": "Ein Vertrag wird Vereinen unter 18 nie gezeigt (auch nicht ohne Geburtsdatum in Mein Pass).",
-            "ru": "Контракт не показывается клубам до 18 лет (и без даты рождения в «Моём паспорте»).",
+            "fr": "Un contrat n'est jamais montré aux clubs avant vos 18 ans (ni sans date de naissance dans Mon passeport).",
+            "en": "A contract is never shown to clubs while you are under 18 (or without a date of birth in My passport).",
+            "es": "Un contrato nunca se muestra a los clubes mientras tengas menos de 18 años (ni sin fecha de nacimiento en Mi pasaporte).",
+            "pt": "Um contrato nunca é mostrado aos clubes enquanto tiver menos de 18 anos (nem sem data de nascimento em O meu passaporte).",
+            "de": "Ein Vertrag wird Vereinen nie gezeigt, solange du unter 18 bist (auch nicht ohne Geburtsdatum in Mein Pass).",
+            "ru": "Контракт не показывается клубам, пока вам нет 18 лет (и без даты рождения в «Моём паспорте»).",
             "zh": "未满 18 岁（或“我的护照”中未填写出生日期）时，合同绝不会向俱乐部展示。",
-            "ar": "لا يُعرض العقد على الأندية قبل 18 عامًا أبدًا (ولا من دون تاريخ ميلاد في «جوازي الرياضي»)."
+            "ar": "لا يُعرض العقد على الأندية أبدًا ما دمت دون 18 عامًا (ولا من دون تاريخ ميلاد في «جوازي الرياضي»)."
+        }
+    },
+    "value.settings.months_ran_out": {
+        "manual": {
+            "fr": "Les mois que vous aviez indiqués sont écoulés : indiquez les mois restants aujourd'hui.",
+            "en": "The months you gave have run out: enter the months left now.",
+            "es": "Los meses que indicaste ya han pasado: indica los meses que quedan ahora.",
+            "pt": "Os meses que indicou já passaram: indique os meses que faltam agora.",
+            "de": "Die angegebene Restlaufzeit ist abgelaufen: Gib die verbleibenden Monate ab heute ein.",
+            "ru": "Указанные вами месяцы истекли: укажите, сколько месяцев осталось сейчас.",
+            "zh": "您填写的月数已到期：请填写现在剩余的月数。",
+            "ar": "انقضت الأشهر التي ذكرتها: أدخل الأشهر المتبقية الآن."
         }
     }
 }

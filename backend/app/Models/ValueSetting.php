@@ -56,9 +56,20 @@ class ValueSetting extends Model
     }
 
     /**
+     * The months the player gave have all been counted down (B136): no longer a current figure. Only a 0 the player typed
+     * means "free agent"; My estimated value asks for the months left now.
+     */
+    public function contractRanOut(?CarbonInterface $today = null): bool
+    {
+        return $this->contract_months > 0 && $this->monthsLeft($today) === 0;
+    }
+
+    /**
      * What a verified club may see of this player's contract (Data › Compare players): 'minor' for an under-18 or a
-     * player without a date of birth (never shown), 'not_shared' unless the player chose to show it, else 'not_given'
-     * or 'months' with the months left (0 = free agent). Never reveals whether a hidden setting exists.
+     * player without a date of birth (never shown), 'not_shared' unless the player chose to show it, else 'not_given',
+     * 'out_of_date' when the months the player gave have all been counted down (B136: that is no "free agent" declaration,
+     * the contract may have been renewed), or 'months' with the months left (0 only when the player typed 0 = free
+     * agent). Never reveals whether a hidden setting exists.
      *
      * @return array{state: string, months: int|null}
      */
@@ -72,6 +83,10 @@ class ValueSetting extends Model
         }
         $months = $settings->monthsLeft();
 
-        return $months === null ? ['state' => 'not_given', 'months' => null] : ['state' => 'months', 'months' => $months];
+        return match (true) {
+            $months === null => ['state' => 'not_given', 'months' => null],
+            $settings->contractRanOut() => ['state' => 'out_of_date', 'months' => null],
+            default => ['state' => 'months', 'months' => $months],
+        };
     }
 }

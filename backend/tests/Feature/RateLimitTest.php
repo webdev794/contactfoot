@@ -1,6 +1,8 @@
 <?php
 
+use App\Http\Middleware\SetLocale;
 use App\Models\User;
+use App\Providers\AppServiceProvider;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
 
@@ -54,8 +56,37 @@ it('answers a refused Inertia request with the translation key, not the raw erro
         ->assertHeader('Retry-After')
         ->assertSeeText('errors.too_many_requests', false);
 
-    // Plain browser request: Laravel's error page (no translation key).
+    // Plain browser request: the error page (no translation key), in the visitor's language (B130).
     $this->actingAs($user)->post(route('offers.report', 999999))->assertStatus(429)->assertDontSeeText('errors.too_many_requests');
+});
+
+it('shows plain page loads over a limit a translated page in all 8 languages (B130)', function () {
+    $locales = array_keys(SetLocale::LOCALES);
+    // Guests are counted by IP address: use up the "compare" limit (a page anyone may open).
+    for ($i = 0; $i < 60; $i++) {
+        $this->get(route('compare_players'))->assertOk();
+    }
+    foreach ($locales as $locale) {
+        $texts = json_decode(file_get_contents(base_path("../packages/shared/src/i18n/locales/$locale.json")), true);
+        // The page's texts are copies (the release ships backend/ only): they must match the shared translations.
+        $this->get(route('compare_players'), ['Accept-Language' => $locale])
+            ->assertStatus(429)
+            ->assertSee('<html lang="'.$locale.'" dir="'.SetLocale::dir($locale).'">', false)
+            ->assertSee($texts['errors.too_many_requests'])
+            ->assertSee($texts['coming_soon.back'])
+            ->assertSee('href="'.url('/').'"', false);
+    }
+    // The language chosen in this browser wins over the browser's languages; no language at all: French.
+    $this->withCookie(SetLocale::COOKIE, 'de')->get(route('compare_players'), ['Accept-Language' => 'ru'])
+        ->assertSee('<html lang="de" dir="ltr">', false);
+    $this->withCookie(SetLocale::COOKIE, 'xx')->get(route('compare_players'), ['Accept-Language' => 'xx'])
+        ->assertSee('<html lang="fr" dir="ltr">', false);
+    // JSON callers still get JSON.
+    $this->getJson(route('compare_players'))->assertStatus(429)->assertJsonStructure(['message']);
+    // Installed in a folder (the test server's /ContactFoot): the way back and the logo stay in that folder.
+    AppServiceProvider::useAppUrlAsRoot('https://example.test/ContactFoot');
+    expect(view('errors.429')->render())->toContain('href="https://example.test/ContactFoot"')
+        ->toContain('src="https://example.test/ContactFoot/images/contactfoot-logo.webp"');
 });
 
 it('answers a body over post_max_size with errors.too_big for Inertia and a 413 page otherwise (B38)', function () {

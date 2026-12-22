@@ -117,17 +117,18 @@ export default function WomensFootball(props: Props) {
                 ))}
             </ul>
 
-            <div className="mt-6 grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,25rem)]">
+            {/* grid-cols-1: below lg the column may shrink, so a long word in a name wraps instead of widening the page (B140). */}
+            <div className="mt-6 grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,25rem)]">
                 <OffersPanel offers={props.offers} total={counts.offers} />
                 <PlayersPanel players={props.players} total={counts.players} viewer={viewer} />
             </div>
 
-            <div className="mt-5 grid items-start gap-5 lg:grid-cols-2">
+            <div className="mt-5 grid grid-cols-1 items-start gap-5 lg:grid-cols-2">
                 <CoachesPanel coaches={props.coaches} total={counts.coaches} />
                 <TrialDaysPanel days={props.trialDays} />
             </div>
 
-            <div className="mt-5 grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,25rem)]">
+            <div className="mt-5 grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,25rem)]">
                 <NewsPanel news={props.news} />
                 <aside className={panel} aria-labelledby="wf-more">
                     <h2 id="wf-more" className="text-[24px]">
