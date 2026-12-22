@@ -33,6 +33,7 @@ class AccountController extends Controller
         'applications' => [],
         'virtualTrialSubmissions' => ['videos'],
         'trialDayRegistrations' => ['trialDay'],
+        'valueSetting' => [],
         'savedOffers' => [],
         'trainingCompletions' => [],
         'scholarshipApplications' => [],

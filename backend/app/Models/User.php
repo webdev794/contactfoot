@@ -226,6 +226,12 @@ class User extends Authenticatable
         return $this->hasMany(TrialDayRegistration::class);
     }
 
+    /** Data › My estimated value: the player's own settings (private, only the value page reads them). */
+    public function valueSetting(): HasOne
+    {
+        return $this->hasOne(ValueSetting::class);
+    }
+
     public function trainingCompletions(): HasMany
     {
         return $this->hasMany(TrainingLessonCompletion::class);

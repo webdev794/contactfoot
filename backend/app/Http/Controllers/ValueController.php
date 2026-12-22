@@ -1,0 +1,108 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\User;
+use App\Models\ValueSetting;
+use App\Services\Codes;
+use App\Services\EstimatedValue;
+use App\Services\OfferBoard;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Inertia\Inertia;
+use Inertia\Response;
+
+/**
+ * Data › "My estimated value" (data_myestimatedvalue.png): the player's rule-based estimate (EstimatedValue, not AI),
+ * every factor line by line, the range, the CFA franc conversion, the projection and tips from the weak factors.
+ *
+ * Private (decisions.md): only the player sees their own estimate, and a parent or guardian whose link counts
+ * (Guardian::scopeCounting) sees their under-18 child's, read only. Clubs, agents and everyone else never do: no other
+ * page or prop carries it. Guests get "sign in"; other roles an explanation. Only players change their settings.
+ * Validation errors are translation keys (value.errors.*; scripts/i18n/specs/60-value.json).
+ */
+class ValueController extends Controller
+{
+    public function show(Request $request): Response
+    {
+        /** @var User|null $user */
+        $user = $request->user();
+        $children = $user ? $user->countingWards()->where('role', 'player')->where('status', 'active')
+            ->with('playerProfile')->orderBy('users.id')->get() : collect();
+
+        $subject = null;
+        $mode = match (true) {
+            ! $user => 'guest',
+            $user->isPlayer() => 'player',
+            default => 'other',
+        };
+        if ($request->filled('child')) {
+            // A guardian looking at a child's estimate: only children whose link counts now (else 404, never a hint).
+            $subject = $children->firstWhere('id', (int) $request->query('child'));
+            abort_if($subject === null, 404);
+            $mode = 'guardian';
+        } elseif ($mode === 'player') {
+            $subject = $user;
+        } elseif ($children->isNotEmpty()) {
+            $subject = $children->first();
+            $mode = 'guardian';
+        }
+
+        $settings = $mode === 'player' ? ValueSetting::where('user_id', $user->id)->first() : null;
+
+        return Inertia::render('value/index', [
+            'stats' => OfferBoard::heroStats(),
+            'mode' => $mode,
+            'role' => $user?->role,
+            'name' => $subject ? ($subject->playerProfile?->name ?: $subject->name) : null,
+            'estimate' => $subject ? EstimatedValue::for($subject) : null,
+            'settings' => $mode === 'player' ? [
+                'league_level' => $settings?->league_level,
+                'playing_time_pct' => $settings?->playing_time_pct,
+                'contract_months' => $settings?->monthsLeft(),
+            ] : null,
+            // The guardian's own children whose link counts (ids only for links to ?child=).
+            'children' => $children->map(fn (User $c) => [
+                'id' => $c->id,
+                'name' => $c->playerProfile?->name ?: $c->name,
+                'current' => $subject?->id === $c->id,
+            ])->values(),
+            'options' => [
+                'levels' => Codes::list('value_league_levels'),
+                'maxMonths' => ValueSetting::MAX_CONTRACT_MONTHS,
+                'step' => ValueSetting::PLAYING_TIME_STEP,
+            ],
+        ]);
+    }
+
+    /** The player's own settings; only the fields sent change (the page saves each one when it changes). */
+    public function update(Request $request): RedirectResponse
+    {
+        /** @var User $user */
+        $user = $request->user();
+        abort_unless($user->isPlayer(), 403);
+        abort_if($user->isSuspended(), 403);
+
+        $data = $request->validate([
+            'league_level' => ['sometimes', 'nullable', 'string', Codes::rule('value_league_levels')],
+            'playing_time_pct' => ['sometimes', 'nullable', 'integer', 'between:0,100', 'multiple_of:'.ValueSetting::PLAYING_TIME_STEP],
+            'contract_months' => ['sometimes', 'nullable', 'integer', 'between:0,'.ValueSetting::MAX_CONTRACT_MONTHS],
+        ], [
+            'string' => 'value.errors.invalid_choice',
+            'in' => 'value.errors.invalid_choice',
+            'integer' => 'value.errors.number',
+            'between' => 'value.errors.number',
+            'multiple_of' => 'value.errors.number',
+        ]);
+
+        $settings = ValueSetting::firstOrNew(['user_id' => $user->id]);
+        $settings->fill($data);
+        if (array_key_exists('contract_months', $data)) {
+            // The count-down starts again from the number the player just gave.
+            $settings->contract_set_on = $data['contract_months'] === null ? null : today();
+        }
+        $settings->save();
+
+        return back();
+    }
+}

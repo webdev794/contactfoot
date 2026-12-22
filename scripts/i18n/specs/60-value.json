@@ -1,0 +1,518 @@
+{
+    "// note": "Data › My estimated value (data_myestimatedvalue.png): rule-based estimate, not AI. Prototype texts where they exist; manual texts: review by native speakers.",
+    "value_league_levels.local_amateur": {
+        "en": "Local or amateur league",
+        "fr": "Championnat local ou amateur"
+    },
+    "value_league_levels.african_second_tier": {
+        "en": "African second tier",
+        "fr": "D2 africaine"
+    },
+    "value_league_levels.african_top_flight": {
+        "en": "African top flight",
+        "fr": "D1 africaine"
+    },
+    "value_league_levels.europe_second_tier": {
+        "en": "European 2nd-3rd tier, MLS, Gulf",
+        "fr": "D2-D3 européenne, MLS, Golfe"
+    },
+    "value_league_levels.europe_top_flight": {
+        "en": "European top flight",
+        "fr": "D1 européenne"
+    },
+    "value.estimated": "Estimated value",
+    "value.how": "How this figure is calculated",
+    "value.factors.league": "League level",
+    "value.factors.age": "Age",
+    "value.factors.playing_time": "Playing time",
+    "value.factors.goals_assists": "Goals + assists per match",
+    "value.factors.contract": "Contract time left",
+    "value.factors.reliability": "Data reliability",
+    "value.factors.virtual_trial": "Virtual trial score",
+    "value.note": "An indicative, transparent estimate, recalculated whenever your data changes. It is not an offer or a guaranteed price.",
+    "value.settings.title": "My settings",
+    "value.settings.league": "My league level",
+    "value.settings.playing_time": "Playing time last season",
+    "value.settings.contract": "Months left on contract",
+    "value.settings.from_passport": "Age, goals, assists and checks come from your passport and career.",
+    "value.projection.title": "Projection at the same level",
+    "value.projection.today": "Today",
+    "value.projection.years": {
+        "en": "In {0} year(s)",
+        "params": {
+            "{0}": "{years}"
+        }
+    },
+    "value.tips.title": "To raise my value",
+    "value.tips.playing_time": "Look for more playing time: it weighs most after league level.",
+    "value.tips.check": "Get your stats checked at a trial day: the range narrows and the value rises.",
+    "value.tips.contract": "Less than a year left lowers your transfer price, but makes you easier to sign.",
+    "value.not_ai": {
+        "manual": {
+            "fr": "Calcul à règles fixes, pas d'IA",
+            "en": "Rule-based calculation, not AI",
+            "es": "Cálculo con reglas fijas, sin IA",
+            "pt": "Cálculo com regras fixas, sem IA",
+            "de": "Regelbasierte Berechnung, keine KI",
+            "ru": "Расчёт по фиксированным правилам, без ИИ",
+            "zh": "按固定规则计算，非人工智能",
+            "ar": "حساب بقواعد ثابتة، وليس ذكاءً اصطناعيًا"
+        }
+    },
+    "value.guest": {
+        "manual": {
+            "fr": "Connectez-vous pour voir votre valeur estimée. Elle est privée : vous seul la voyez.",
+            "en": "Sign in to see your estimated value. It is private: only you can see it.",
+            "es": "Inicia sesión para ver tu valor estimado. Es privado: solo tú puedes verlo.",
+            "pt": "Entre para ver o seu valor estimado. É privado: só você o pode ver.",
+            "de": "Melden Sie sich an, um Ihren geschätzten Wert zu sehen. Er ist privat: Nur Sie sehen ihn.",
+            "ru": "Войдите, чтобы увидеть свою оценочную стоимость. Она личная: её видите только вы.",
+            "zh": "登录即可查看你的估算身价。它是私密的：只有你能看到。",
+            "ar": "سجّل الدخول لترى قيمتك التقديرية. إنها خاصة: لا يراها أحد غيرك."
+        }
+    },
+    "value.other_role": {
+        "manual": {
+            "fr": "La valeur estimée est réservée aux comptes joueur. Ce compte est un compte {role}.",
+            "en": "The estimated value is for player accounts. This account is a {role} account.",
+            "es": "El valor estimado es para cuentas de jugador. Esta cuenta es de tipo {role}.",
+            "pt": "O valor estimado é para contas de jogador. Esta conta é do tipo {role}.",
+            "de": "Der geschätzte Wert ist für Spielerkonten. Dieses Konto ist ein Konto vom Typ {role}.",
+            "ru": "Оценочная стоимость доступна только аккаунтам игроков. Тип этого аккаунта: {role}.",
+            "zh": "估算身价仅适用于球员账户。此账户类型为：{role}。",
+            "ar": "القيمة التقديرية مخصّصة لحسابات اللاعبين. نوع هذا الحساب: {role}."
+        }
+    },
+    "value.range_line": {
+        "manual": {
+            "fr": "Fourchette : {low} – {high} · {xof}",
+            "en": "Range: {low} – {high} · {xof}",
+            "es": "Margen: {low} – {high} · {xof}",
+            "pt": "Margem: {low} – {high} · {xof}",
+            "de": "Spanne: {low} – {high} · {xof}",
+            "ru": "Диапазон: {low} – {high} · {xof}",
+            "zh": "区间：{low} – {high} · {xof}",
+            "ar": "النطاق: {low} – {high} · {xof}"
+        }
+    },
+    "value.range_note": {
+        "manual": {
+            "fr": "Fourchette ±{pct} : elle se resserre quand un club ou une détection vérifie vos lignes de carrière, et elle est plus large tant que votre passeport est rempli à moins de 50 %.",
+            "en": "Range ±{pct}: it gets narrower when a club or a trial day checks your career entries, and it is wider while your passport is less than 50% complete.",
+            "es": "Margen ±{pct}: se estrecha cuando un club o una jornada de prueba verifica tus entradas de carrera, y es más amplio mientras tu pasaporte esté completo a menos del 50 %.",
+            "pt": "Margem ±{pct}: fica mais estreita quando um clube ou um dia de testes verifica as suas entradas de carreira, e é mais larga enquanto o seu passaporte estiver menos de 50 % completo.",
+            "de": "Spanne ±{pct}: Sie wird enger, wenn ein Verein oder ein Sichtungstag Ihre Karriereeinträge prüft, und ist breiter, solange Ihr Pass zu weniger als 50 % ausgefüllt ist.",
+            "ru": "Диапазон ±{pct}: он сужается, когда клуб или день просмотра проверяет записи вашей карьеры, и шире, пока паспорт заполнен меньше чем на 50 %.",
+            "zh": "区间 ±{pct}：俱乐部或选拔日核验你的职业记录后会变窄；护照完整度低于 50% 时会更宽。",
+            "ar": "النطاق ±{pct}: يضيق عندما يتحقق نادٍ أو يوم اختبار من سطور مسيرتك، ويكون أوسع ما دام جوازك مكتملًا بأقل من 50٪."
+        }
+    },
+    "value.money_hidden.minor": {
+        "manual": {
+            "fr": "Avant 18 ans, aucun prix en euros ou en francs CFA n'est affiché. Les lignes ci-dessous montrent ce qui compte et comment progresser.",
+            "en": "Under 18, no price in euros or CFA francs is shown. The lines below show what counts and how to improve it.",
+            "es": "Antes de los 18 años no se muestra ningún precio en euros ni en francos CFA. Las líneas de abajo muestran lo que cuenta y cómo mejorarlo.",
+            "pt": "Antes dos 18 anos não é mostrado nenhum preço em euros nem em francos CFA. As linhas abaixo mostram o que conta e como melhorar.",
+            "de": "Unter 18 Jahren wird kein Preis in Euro oder CFA-Franc angezeigt. Die Zeilen unten zeigen, was zählt und wie Sie sich verbessern.",
+            "ru": "До 18 лет цена в евро или франках КФА не показывается. Строки ниже показывают, что учитывается и как это улучшить.",
+            "zh": "未满 18 岁时不显示任何欧元或西非法郎价格。下面各行说明哪些因素重要以及如何提升。",
+            "ar": "قبل سن 18 لا يُعرض أي سعر باليورو أو بالفرنك الأفريقي. توضح السطور أدناه ما يُحتسب وكيف تتحسّن."
+        }
+    },
+    "value.money_hidden.no_birth_date": {
+        "manual": {
+            "fr": "Aucun prix sans date de naissance dans Mon passeport : l'estimation a besoin de votre âge, et avant 18 ans aucun prix n'est affiché.",
+            "en": "No price is shown without a date of birth in My passport: the estimate needs your age, and players under 18 see no price.",
+            "es": "No se muestra ningún precio sin fecha de nacimiento en Mi pasaporte: la estimación necesita tu edad, y los menores de 18 años no ven precio.",
+            "pt": "Nenhum preço é mostrado sem data de nascimento em O meu passaporte: a estimativa precisa da sua idade, e os menores de 18 anos não veem preço.",
+            "de": "Ohne Geburtsdatum in „Mein Pass“ wird kein Preis angezeigt: Die Schätzung braucht Ihr Alter, und Spieler unter 18 sehen keinen Preis.",
+            "ru": "Без даты рождения в «Моём паспорте» цена не показывается: для оценки нужен ваш возраст, а игрокам до 18 лет цена не показывается.",
+            "zh": "我的护照中没有出生日期时不显示价格：估算需要你的年龄，未满 18 岁的球员不显示价格。",
+            "ar": "لا يُعرض أي سعر من دون تاريخ الميلاد في جوازي الرياضي: التقدير يحتاج إلى عمرك، واللاعبون دون 18 سنة لا يرون سعرًا."
+        }
+    },
+    "value.money_hidden.no_league": {
+        "manual": {
+            "fr": "Choisissez le niveau de votre championnat dans Mes paramètres pour voir un montant.",
+            "en": "Choose your league level in My settings to see a figure.",
+            "es": "Elige el nivel de tu liga en Mis parámetros para ver una cifra.",
+            "pt": "Escolha o nível do seu campeonato em As minhas definições para ver um valor.",
+            "de": "Wählen Sie Ihr Liganiveau unter „Meine Einstellungen“, um einen Betrag zu sehen.",
+            "ru": "Выберите уровень своей лиги в разделе «Мои параметры», чтобы увидеть сумму.",
+            "zh": "在“我的参数”中选择你的联赛级别即可看到金额。",
+            "ar": "اختر مستوى دوريك في إعداداتي لترى رقمًا."
+        }
+    },
+    "value.no_pay": {
+        "manual": {
+            "fr": "Personne ne peut vous demander de payer à cause de ce chiffre : un vrai club ou agent ne demande jamais d'argent à un joueur. Si cela arrive, signalez-le :",
+            "en": "Nobody may ask you to pay anything because of this figure: a real club or agent never asks a player for money. If it happens, report it:",
+            "es": "Nadie puede pedirte que pagues nada por esta cifra: un club o agente de verdad nunca pide dinero a un jugador. Si ocurre, denúncialo:",
+            "pt": "Ninguém lhe pode pedir para pagar nada por causa deste valor: um clube ou agente verdadeiro nunca pede dinheiro a um jogador. Se acontecer, denuncie:",
+            "de": "Niemand darf wegen dieser Zahl Geld von Ihnen verlangen: Ein echter Verein oder Agent verlangt nie Geld von einem Spieler. Wenn es passiert, melden Sie es:",
+            "ru": "Никто не вправе требовать с вас оплату из-за этой цифры: настоящий клуб или агент никогда не просит у игрока денег. Если это случилось, сообщите:",
+            "zh": "任何人都不得以这个数字为由要求你付钱：真正的俱乐部或经纪人从不向球员要钱。如果发生这种情况，请举报：",
+            "ar": "لا يحق لأحد أن يطلب منك دفع أي شيء بسبب هذا الرقم: النادي أو الوكيل الحقيقي لا يطلب المال من لاعب أبدًا. إن حدث ذلك، أبلغ عنه:"
+        }
+    },
+    "value.private": {
+        "manual": {
+            "fr": "Vous seul voyez cette estimation, ainsi que votre parent ou tuteur avant 18 ans. Les clubs et les autres membres ne la voient jamais.",
+            "en": "Only you can see this estimate, and your parent or guardian while you are under 18. Clubs and other members never see it.",
+            "es": "Solo tú ves esta estimación, y tu padre, madre o tutor mientras tengas menos de 18 años. Los clubes y los demás miembros nunca la ven.",
+            "pt": "Só você vê esta estimativa, e o seu pai, mãe ou tutor enquanto tiver menos de 18 anos. Os clubes e os outros membros nunca a veem.",
+            "de": "Nur Sie sehen diese Schätzung, und Ihr Elternteil oder Vormund, solange Sie unter 18 sind. Vereine und andere Mitglieder sehen sie nie.",
+            "ru": "Эту оценку видите только вы, а до 18 лет — ещё ваш родитель или опекун. Клубы и другие участники её никогда не видят.",
+            "zh": "只有你能看到这项估算；未满 18 岁时，你的家长或监护人也能看到。俱乐部和其他成员永远看不到。",
+            "ar": "لا يرى هذا التقدير غيرك، ووليّ أمرك ما دمت دون 18 سنة. لا تراه الأندية ولا باقي الأعضاء أبدًا."
+        }
+    },
+    "value.private_guardian": {
+        "manual": {
+            "fr": "Seuls {name} et vous, en tant que parent ou tuteur, voyez cette estimation. Les clubs et les autres membres ne la voient jamais.",
+            "en": "Only {name} and you, as their parent or guardian, can see this estimate. Clubs and other members never see it.",
+            "es": "Solo {name} y tú, como su padre, madre o tutor, veis esta estimación. Los clubes y los demás miembros nunca la ven.",
+            "pt": "Só {name} e você, como pai, mãe ou tutor, veem esta estimativa. Os clubes e os outros membros nunca a veem.",
+            "de": "Nur {name} und Sie als Elternteil oder Vormund sehen diese Schätzung. Vereine und andere Mitglieder sehen sie nie.",
+            "ru": "Эту оценку видят только {name} и вы как родитель или опекун. Клубы и другие участники её никогда не видят.",
+            "zh": "只有 {name} 和作为家长或监护人的你能看到这项估算。俱乐部和其他成员永远看不到。",
+            "ar": "لا يرى هذا التقدير إلا {name} وأنت بصفتك وليّ أمره. لا تراه الأندية ولا باقي الأعضاء أبدًا."
+        }
+    },
+    "value.guardian.readonly": {
+        "manual": {
+            "fr": "Vous voyez l'estimation de {name} en tant que parent ou tuteur. Seul(e) {name} peut changer ces paramètres.",
+            "en": "You are viewing {name}'s estimate as their parent or guardian. Only {name} can change these settings.",
+            "es": "Ves la estimación de {name} como su padre, madre o tutor. Solo {name} puede cambiar estos parámetros.",
+            "pt": "Está a ver a estimativa de {name} como pai, mãe ou tutor. Só {name} pode alterar estas definições.",
+            "de": "Sie sehen die Schätzung von {name} als Elternteil oder Vormund. Nur {name} kann diese Einstellungen ändern.",
+            "ru": "Вы видите оценку {name} как родитель или опекун. Изменить эти параметры может только {name}.",
+            "zh": "你正以家长或监护人身份查看 {name} 的估算。只有 {name} 可以更改这些参数。",
+            "ar": "أنت ترى تقدير {name} بصفتك وليّ أمره. وحده {name} يستطيع تغيير هذه الإعدادات."
+        }
+    },
+    "value.children.title": {
+        "manual": {
+            "fr": "Estimation de :",
+            "en": "Estimate of:",
+            "es": "Estimación de:",
+            "pt": "Estimativa de:",
+            "de": "Schätzung von:",
+            "ru": "Оценка:",
+            "zh": "估算对象：",
+            "ar": "تقدير:"
+        }
+    },
+    "value.children.mine": {
+        "manual": {
+            "fr": "Moi",
+            "en": "Me",
+            "es": "Yo",
+            "pt": "Eu",
+            "de": "Ich",
+            "ru": "Я",
+            "zh": "我",
+            "ar": "أنا"
+        }
+    },
+    "value.settings.choose": {
+        "manual": {
+            "fr": "Choisir…",
+            "en": "Choose…",
+            "es": "Elegir…",
+            "pt": "Escolher…",
+            "de": "Auswählen…",
+            "ru": "Выбрать…",
+            "zh": "请选择…",
+            "ar": "اختر…"
+        }
+    },
+    "value.settings.not_set": {
+        "manual": {
+            "fr": "Non renseigné",
+            "en": "Not set",
+            "es": "Sin indicar",
+            "pt": "Não indicado",
+            "de": "Nicht angegeben",
+            "ru": "Не указано",
+            "zh": "未填写",
+            "ar": "غير محدّد"
+        }
+    },
+    "value.settings.clear": {
+        "manual": {
+            "fr": "Effacer",
+            "en": "Clear",
+            "es": "Borrar",
+            "pt": "Apagar",
+            "de": "Löschen",
+            "ru": "Очистить",
+            "zh": "清除",
+            "ar": "مسح"
+        }
+    },
+    "value.settings.months_hint": {
+        "manual": {
+            "fr": "0 = sans contrat (joueur libre). Le nombre baisse d'un chaque mois.",
+            "en": "0 = no contract (free agent). The number goes down by one each month.",
+            "es": "0 = sin contrato (jugador libre). El número baja en uno cada mes.",
+            "pt": "0 = sem contrato (jogador livre). O número desce um por mês.",
+            "de": "0 = kein Vertrag (vereinslos). Die Zahl sinkt jeden Monat um eins.",
+            "ru": "0 = без контракта (свободный агент). Число уменьшается на один каждый месяц.",
+            "zh": "0 = 无合同（自由球员）。该数字每月减一。",
+            "ar": "0 = بلا عقد (لاعب حر). ينقص الرقم واحدًا كل شهر."
+        }
+    },
+    "value.projection.note": {
+        "manual": {
+            "fr": "Seul votre âge change ; tout le reste reste comme aujourd'hui.",
+            "en": "Only your age changes; everything else stays as it is today.",
+            "es": "Solo cambia tu edad; todo lo demás queda como hoy.",
+            "pt": "Só a sua idade muda; tudo o resto fica como hoje.",
+            "de": "Nur Ihr Alter ändert sich; alles andere bleibt wie heute.",
+            "ru": "Меняется только ваш возраст; всё остальное остаётся как сегодня.",
+            "zh": "只有你的年龄变化，其他一切保持现状。",
+            "ar": "يتغيّر عمرك فقط؛ ويبقى كل شيء آخر كما هو اليوم."
+        }
+    },
+    "value.detail.league.missing": {
+        "manual": {
+            "fr": "Pas encore choisi : choisissez-le dans Mes paramètres.",
+            "en": "Not chosen yet: choose it in My settings.",
+            "es": "Aún sin elegir: elígelo en Mis parámetros.",
+            "pt": "Ainda não escolhido: escolha-o em As minhas definições.",
+            "de": "Noch nicht gewählt: Wählen Sie es unter „Meine Einstellungen“.",
+            "ru": "Ещё не выбран: выберите его в разделе «Мои параметры».",
+            "zh": "尚未选择：请在“我的参数”中选择。",
+            "ar": "لم يُختر بعد: اختره في إعداداتي."
+        }
+    },
+    "value.detail.age.data": {
+        "manual": {
+            "fr": "Âge : {age}, d'après la date de naissance de Mon passeport.",
+            "en": "Age {age}, from the date of birth in My passport.",
+            "es": "Edad: {age}, según la fecha de nacimiento de Mi pasaporte.",
+            "pt": "Idade: {age}, a partir da data de nascimento em O meu passaporte.",
+            "de": "Alter: {age}, aus dem Geburtsdatum in „Mein Pass“.",
+            "ru": "Возраст: {age}, по дате рождения в «Моём паспорте».",
+            "zh": "年龄：{age}，来自我的护照中的出生日期。",
+            "ar": "العمر: {age}، من تاريخ الميلاد في جوازي الرياضي."
+        }
+    },
+    "value.detail.age.neutral": {
+        "manual": {
+            "fr": "Pas de date de naissance dans Mon passeport : neutre (×1).",
+            "en": "No date of birth in My passport: neutral (×1).",
+            "es": "Sin fecha de nacimiento en Mi pasaporte: neutro (×1).",
+            "pt": "Sem data de nascimento em O meu passaporte: neutro (×1).",
+            "de": "Kein Geburtsdatum in „Mein Pass“: neutral (×1).",
+            "ru": "Нет даты рождения в «Моём паспорте»: нейтрально (×1).",
+            "zh": "我的护照中没有出生日期：中性（×1）。",
+            "ar": "لا يوجد تاريخ ميلاد في جوازي الرياضي: محايد (×1)."
+        }
+    },
+    "value.detail.playing_time.data": {
+        "manual": {
+            "fr": "{pct} des matchs la saison dernière (Mes paramètres).",
+            "en": "{pct} of the matches last season (My settings).",
+            "es": "{pct} de los partidos la temporada pasada (Mis parámetros).",
+            "pt": "{pct} dos jogos na época passada (As minhas definições).",
+            "de": "{pct} der Spiele in der letzten Saison („Meine Einstellungen“).",
+            "ru": "{pct} матчей в прошлом сезоне («Мои параметры»).",
+            "zh": "上赛季出场比赛的 {pct}（我的参数）。",
+            "ar": "{pct} من المباريات في الموسم الماضي (إعداداتي)."
+        }
+    },
+    "value.detail.playing_time.neutral": {
+        "manual": {
+            "fr": "Non renseigné dans Mes paramètres : neutre (×1).",
+            "en": "Not given in My settings: neutral (×1).",
+            "es": "Sin indicar en Mis parámetros: neutro (×1).",
+            "pt": "Não indicado em As minhas definições: neutro (×1).",
+            "de": "Nicht angegeben unter „Meine Einstellungen“: neutral (×1).",
+            "ru": "Не указано в «Моих параметрах»: нейтрально (×1).",
+            "zh": "“我的参数”中未填写：中性（×1）。",
+            "ar": "غير محدّد في إعداداتي: محايد (×1)."
+        }
+    },
+    "value.detail.goals_assists.data": {
+        "manual": {
+            "fr": "{season}, {club} : buts {goals}, passes décisives {assists}, matchs {matches}, soit {per_match} par match (Ma carrière).",
+            "en": "{season}, {club}: goals {goals}, assists {assists}, matches {matches}, so {per_match} per match (My career).",
+            "es": "{season}, {club}: goles {goals}, asistencias {assists}, partidos {matches}, es decir {per_match} por partido (Mi carrera).",
+            "pt": "{season}, {club}: golos {goals}, assistências {assists}, jogos {matches}, ou seja {per_match} por jogo (A minha carreira).",
+            "de": "{season}, {club}: Tore {goals}, Vorlagen {assists}, Spiele {matches}, also {per_match} pro Spiel („Meine Karriere“).",
+            "ru": "{season}, {club}: голы {goals}, передачи {assists}, матчи {matches}, то есть {per_match} за матч («Моя карьера»).",
+            "zh": "{season}，{club}：进球 {goals}，助攻 {assists}，出场 {matches}，即每场 {per_match}（我的职业生涯）。",
+            "ar": "{season}، {club}: أهداف {goals}، تمريرات حاسمة {assists}، مباريات {matches}، أي {per_match} في المباراة (مسيرتي)."
+        }
+    },
+    "value.detail.goals_assists.neutral": {
+        "manual": {
+            "fr": "Aucune saison avec des matchs et des buts ou passes dans Ma carrière : neutre (×1).",
+            "en": "No season with matches and goals or assists in My career: neutral (×1).",
+            "es": "Ninguna temporada con partidos y goles o asistencias en Mi carrera: neutro (×1).",
+            "pt": "Nenhuma época com jogos e golos ou assistências em A minha carreira: neutro (×1).",
+            "de": "Keine Saison mit Spielen und Toren oder Vorlagen in „Meine Karriere“: neutral (×1).",
+            "ru": "В «Моей карьере» нет сезона с матчами и голами или передачами: нейтрально (×1).",
+            "zh": "我的职业生涯中没有含出场及进球或助攻的赛季：中性（×1）。",
+            "ar": "لا يوجد في مسيرتي موسم فيه مباريات وأهداف أو تمريرات حاسمة: محايد (×1)."
+        }
+    },
+    "value.detail.goals_assists.goalkeeper": {
+        "manual": {
+            "fr": "Non compté pour les gardiens : neutre (×1).",
+            "en": "Not counted for goalkeepers: neutral (×1).",
+            "es": "No cuenta para los porteros: neutro (×1).",
+            "pt": "Não conta para guarda-redes: neutro (×1).",
+            "de": "Zählt nicht für Torhüter: neutral (×1).",
+            "ru": "Не учитывается для вратарей: нейтрально (×1).",
+            "zh": "门将不计算此项：中性（×1）。",
+            "ar": "لا يُحتسب لحرّاس المرمى: محايد (×1)."
+        }
+    },
+    "value.detail.contract.data": {
+        "manual": {
+            "fr": "Mois restants : {months} (Mes paramètres).",
+            "en": "Months left: {months} (My settings).",
+            "es": "Meses restantes: {months} (Mis parámetros).",
+            "pt": "Meses restantes: {months} (As minhas definições).",
+            "de": "Verbleibende Monate: {months} („Meine Einstellungen“).",
+            "ru": "Осталось месяцев: {months} («Мои параметры»).",
+            "zh": "剩余月数：{months}（我的参数）。",
+            "ar": "الأشهر المتبقية: {months} (إعداداتي)."
+        }
+    },
+    "value.detail.contract.neutral": {
+        "manual": {
+            "fr": "Non renseigné dans Mes paramètres : neutre (×1).",
+            "en": "Not given in My settings: neutral (×1).",
+            "es": "Sin indicar en Mis parámetros: neutro (×1).",
+            "pt": "Não indicado em As minhas definições: neutro (×1).",
+            "de": "Nicht angegeben unter „Meine Einstellungen“: neutral (×1).",
+            "ru": "Не указано в «Моих параметрах»: нейтрально (×1).",
+            "zh": "“我的参数”中未填写：中性（×1）。",
+            "ar": "غير محدّد في إعداداتي: محايد (×1)."
+        }
+    },
+    "value.detail.reliability.data": {
+        "manual": {
+            "fr": "{level}. Lignes de carrière vérifiées : {checked} sur {entries}. Passeport rempli : {pct}.",
+            "en": "{level}. Career entries checked: {checked} of {entries}. Passport complete: {pct}.",
+            "es": "{level}. Entradas de carrera verificadas: {checked} de {entries}. Pasaporte completo: {pct}.",
+            "pt": "{level}. Entradas de carreira verificadas: {checked} de {entries}. Passaporte completo: {pct}.",
+            "de": "{level}. Geprüfte Karriereeinträge: {checked} von {entries}. Pass ausgefüllt: {pct}.",
+            "ru": "{level}. Проверено записей карьеры: {checked} из {entries}. Паспорт заполнен: {pct}.",
+            "zh": "{level}。已核验的职业记录：{entries} 条中的 {checked} 条。护照完整度：{pct}。",
+            "ar": "{level}. سطور المسيرة الموثّقة: {checked} من {entries}. اكتمال الجواز: {pct}."
+        }
+    },
+    "value.detail.virtual_trial.neutral": {
+        "manual": {
+            "fr": "Les essais virtuels ne sont pas encore notés (cela viendra plus tard) : neutre (×1).",
+            "en": "Virtual trials are not scored yet (this will come later): neutral (×1).",
+            "es": "Las pruebas virtuales aún no tienen nota (llegará más adelante): neutro (×1).",
+            "pt": "Os testes virtuais ainda não são avaliados (virá mais tarde): neutro (×1).",
+            "de": "Virtuelle Probetrainings werden noch nicht bewertet (kommt später): neutral (×1).",
+            "ru": "Виртуальные просмотры пока не оцениваются (это появится позже): нейтрально (×1).",
+            "zh": "虚拟试训尚未评分（以后推出）：中性（×1）。",
+            "ar": "الاختبارات الافتراضية لا تُقيَّم بعد (سيأتي ذلك لاحقًا): محايد (×1)."
+        }
+    },
+    "value.tips.league": {
+        "manual": {
+            "fr": "Choisissez le niveau de votre championnat dans Mes paramètres : l'estimation part de lui.",
+            "en": "Choose your league level in My settings: the estimate starts from it.",
+            "es": "Elige el nivel de tu liga en Mis parámetros: la estimación parte de él.",
+            "pt": "Escolha o nível do seu campeonato em As minhas definições: a estimativa parte dele.",
+            "de": "Wählen Sie Ihr Liganiveau unter „Meine Einstellungen“: Die Schätzung geht davon aus.",
+            "ru": "Выберите уровень своей лиги в «Моих параметрах»: оценка строится от него.",
+            "zh": "在“我的参数”中选择联赛级别：估算以此为起点。",
+            "ar": "اختر مستوى دوريك في إعداداتي: يبدأ التقدير منه."
+        }
+    },
+    "value.tips.birth_date": {
+        "manual": {
+            "fr": "Ajoutez votre date de naissance dans Mon passeport pour que votre âge compte.",
+            "en": "Add your date of birth in My passport so your age counts.",
+            "es": "Añade tu fecha de nacimiento en Mi pasaporte para que cuente tu edad.",
+            "pt": "Adicione a sua data de nascimento em O meu passaporte para que a idade conte.",
+            "de": "Tragen Sie Ihr Geburtsdatum in „Mein Pass“ ein, damit Ihr Alter zählt.",
+            "ru": "Укажите дату рождения в «Моём паспорте», чтобы учитывался ваш возраст.",
+            "zh": "在我的护照中填写出生日期，年龄才会计入。",
+            "ar": "أضف تاريخ ميلادك في جوازي الرياضي ليُحتسب عمرك."
+        }
+    },
+    "value.tips.settings": {
+        "manual": {
+            "fr": "Indiquez votre temps de jeu et les mois de contrat restants dans Mes paramètres : sinon ils restent neutres.",
+            "en": "Fill in your playing time and months left on contract in My settings: until then they count as neutral.",
+            "es": "Indica tu tiempo de juego y los meses de contrato restantes en Mis parámetros: mientras tanto cuentan como neutros.",
+            "pt": "Indique o seu tempo de jogo e os meses de contrato restantes em As minhas definições: até lá contam como neutros.",
+            "de": "Geben Sie Spielzeit und verbleibende Vertragsmonate unter „Meine Einstellungen“ an: Bis dahin zählen sie neutral.",
+            "ru": "Укажите игровое время и оставшиеся месяцы контракта в «Моих параметрах»: до тех пор они считаются нейтральными.",
+            "zh": "在“我的参数”中填写出场时间和剩余合同月数：在此之前它们按中性计算。",
+            "ar": "أدخل وقت لعبك وأشهر العقد المتبقية في إعداداتي: حتى ذلك الحين تُحتسب محايدة."
+        }
+    },
+    "value.tips.career_stats": {
+        "manual": {
+            "fr": "Ajoutez les matchs, buts et passes décisives de votre dernière saison dans Ma carrière.",
+            "en": "Add matches, goals and assists for your last season in My career.",
+            "es": "Añade los partidos, goles y asistencias de tu última temporada en Mi carrera.",
+            "pt": "Adicione os jogos, golos e assistências da sua última época em A minha carreira.",
+            "de": "Tragen Sie Spiele, Tore und Vorlagen Ihrer letzten Saison in „Meine Karriere“ ein.",
+            "ru": "Добавьте матчи, голы и передачи за последний сезон в «Моей карьере».",
+            "zh": "在我的职业生涯中添加上赛季的出场、进球和助攻。",
+            "ar": "أضف مباريات وأهداف وتمريرات موسمك الأخير في مسيرتي."
+        }
+    },
+    "value.tips.check_no_entries": {
+        "manual": {
+            "fr": "Ajoutez vos saisons dans Ma carrière, puis faites-les vérifier en détection ou par votre club : la fourchette se resserre et la valeur monte.",
+            "en": "Add your seasons in My career, then get them checked at a trial day or by your club: the range narrows and the value rises.",
+            "es": "Añade tus temporadas en Mi carrera y haz que las verifiquen en una jornada de prueba o tu club: el margen se estrecha y el valor sube.",
+            "pt": "Adicione as suas épocas em A minha carreira e peça que as verifiquem num dia de testes ou no seu clube: a margem estreita e o valor sobe.",
+            "de": "Tragen Sie Ihre Saisons in „Meine Karriere“ ein und lassen Sie sie bei einem Sichtungstag oder von Ihrem Verein prüfen: Die Spanne wird enger und der Wert steigt.",
+            "ru": "Добавьте свои сезоны в «Моей карьере» и подтвердите их на дне просмотра или в клубе: диапазон сузится, а стоимость вырастет.",
+            "zh": "在我的职业生涯中添加你的赛季，并在选拔日或由你的俱乐部核验：区间会变窄，身价会上升。",
+            "ar": "أضف مواسمك في مسيرتي ثم اطلب توثيقها في يوم اختبار أو من ناديك: يضيق النطاق وترتفع القيمة."
+        }
+    },
+    "value.tips.passport": {
+        "manual": {
+            "fr": "Complétez votre passeport (rempli à {pct}) : en dessous de 50 %, la fourchette est plus large.",
+            "en": "Complete your passport (now {pct}): under 50% the range is wider.",
+            "es": "Completa tu pasaporte (ahora al {pct}): por debajo del 50 % el margen es más amplio.",
+            "pt": "Complete o seu passaporte (agora a {pct}): abaixo de 50 % a margem é mais larga.",
+            "de": "Vervollständigen Sie Ihren Pass (jetzt {pct}): Unter 50 % ist die Spanne breiter.",
+            "ru": "Заполните паспорт (сейчас {pct}): ниже 50 % диапазон шире.",
+            "zh": "完善你的护照（目前 {pct}）：低于 50% 时区间更宽。",
+            "ar": "أكمل جوازك (الآن {pct}): تحت 50٪ يكون النطاق أوسع."
+        }
+    },
+    "value.errors.invalid_choice": {
+        "manual": {
+            "fr": "Choisissez une valeur de la liste.",
+            "en": "Choose a value from the list.",
+            "es": "Elige un valor de la lista.",
+            "pt": "Escolha um valor da lista.",
+            "de": "Wählen Sie einen Wert aus der Liste.",
+            "ru": "Выберите значение из списка.",
+            "zh": "请从列表中选择。",
+            "ar": "اختر قيمة من القائمة."
+        }
+    },
+    "value.errors.number": {
+        "manual": {
+            "fr": "Saisissez un nombre entier dans les limites permises.",
+            "en": "Enter a whole number within the allowed range.",
+            "es": "Escribe un número entero dentro de los límites permitidos.",
+            "pt": "Introduza um número inteiro dentro dos limites permitidos.",
+            "de": "Geben Sie eine ganze Zahl im erlaubten Bereich ein.",
+            "ru": "Введите целое число в допустимых пределах.",
+            "zh": "请输入允许范围内的整数。",
+            "ar": "أدخل عددًا صحيحًا ضمن الحدود المسموح بها."
+        }
+    }
+}

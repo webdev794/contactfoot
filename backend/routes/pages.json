@@ -109,7 +109,7 @@
     {
         "id": "value",
         "path": "/value",
-        "built": false
+        "built": true
     },
     {
         "id": "compare_players",

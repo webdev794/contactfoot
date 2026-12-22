@@ -7,6 +7,7 @@ import { appUrl, firstName, initials, pagePath, type PageId } from '@/lib/site';
 import { useUnread } from '@/lib/unread';
 import { cn } from '@/lib/utils';
 import { Head, Link } from '@inertiajs/react';
+import { shortDate } from '@shared/i18n';
 import { SERVICES } from '@shared/nav';
 
 interface Counter {
@@ -107,8 +108,7 @@ export default function Home({ stats, profile, mode, counters, recommended, reco
         />
     );
 
-    const closes = (date: string | null) =>
-        date ? `${t('home.closes')} ${new Date(date).toLocaleDateString(intl, { day: 'numeric', month: 'short' })}` : null;
+    const closes = (date: string | null) => (date ? `${t('home.closes')} ${shortDate(date, intl)}` : null);
 
     return (
         <SiteLayout hero={hero}>

@@ -32,6 +32,7 @@ use App\Models\TrialDay;
 use App\Models\TrialDayRegistration;
 use App\Models\TrialInvitation;
 use App\Models\User;
+use App\Models\ValueSetting;
 use App\Models\VirtualTrial;
 use App\Models\VirtualTrialSubmission;
 use App\Notifications\NewMessage;
@@ -79,6 +80,9 @@ class DemoSeeder extends Seeder
 
     /** Audit-log action written when womensFootball() adds the women's football demo coach and trial day: its "done once" marker. */
     public const WOMENS_SEEDED_ACTION = 'demo.womens_football';
+
+    /** Audit-log action written when valueSettings() fills in the demo settings of Data › My estimated value: its "done once" marker. */
+    public const VALUE_SEEDED_ACTION = 'demo.value_settings';
 
     /**
      * Example articles of Football › News and scores (the prototype's headlines, in its 8 languages):
@@ -168,6 +172,7 @@ class DemoSeeder extends Seeder
             $this->newsAndScores();     // idempotent: Football › News and scores example articles and matches, once
             $this->trialDays();         // idempotent: Football › Trial days example events and registrations, once
             $this->womensFootball();    // idempotent: Football › Women's football demo coach and trial day, once
+            $this->valueSettings();     // idempotent: Data › My estimated value settings of Yaya and Kofi, once
             $this->command?->warn('Demo data already present; run "php artisan migrate:fresh --seed" to rebuild it.');
 
             return;
@@ -353,6 +358,7 @@ class DemoSeeder extends Seeder
         $this->newsAndScores();
         $this->trialDays();
         $this->womensFootball();
+        $this->valueSettings();
 
         $this->notification($yaya, 'new_match', ['percent' => 88, 'club' => 'Kristall FK', 'country' => 'LV'], now()->subMinutes(10));
         $this->notification($yaya, 'video_viewed', ['club' => 'SK Nordvik'], now()->subHours(3));
@@ -731,6 +737,34 @@ class DemoSeeder extends Seeder
         }
 
         AuditLog::record(null, self::WOMENS_SEEDED_ACTION, $day ?? $profile);
+    }
+
+    /**
+     * Data › My estimated value: the prototype's settings for Yaya Kouamé (test@example.com: African second tier, 75 %
+     * playing time, 12 months left), so his page shows a full estimate (age, goals + assists and checks come from his
+     * passport and career). Kofi Mensah (ward@example.com, 15) gets a league level and playing time, so his parent
+     * (guardian@example.com) sees his estimate without a price. Done once (marker row VALUE_SEEDED_ACTION): the players'
+     * later changes are kept, and a setting they clear is not brought back.
+     */
+    private function valueSettings(): void
+    {
+        if (AuditLog::where('action', self::VALUE_SEEDED_ACTION)->exists()) {
+            return;
+        }
+        $done = null;
+        foreach ([
+            'test@example.com' => ['league_level' => 'african_second_tier', 'playing_time_pct' => 75, 'contract_months' => 12],
+            'ward@example.com' => ['league_level' => 'local_amateur', 'playing_time_pct' => 90, 'contract_months' => null],
+        ] as $email => $values) {
+            $player = User::where('email', $email)->where('role', 'player')->first();
+            if (! $player || ValueSetting::where('user_id', $player->id)->exists()) {
+                continue;
+            }
+            $done = ValueSetting::create(['user_id' => $player->id, ...$values,
+                'contract_set_on' => $values['contract_months'] === null ? null : today()]);
+        }
+
+        AuditLog::record(null, self::VALUE_SEEDED_ACTION, $done);
     }
 
     /** One account per extra "I am" role; academy@ manages the verified Académie Horizon. Safe to run twice. */

@@ -1,0 +1,54 @@
+<?php
+
+namespace App\Models;
+
+use App\Models\Concerns\ValidatesCodes;
+use Carbon\CarbonInterface;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+/**
+ * Data › "My estimated value": the player's own settings (one row per account). Private: only the value page reads
+ * it, for the player and a consented guardian of an under-18 (ValueController). Never put it in another page's props.
+ *
+ * contract_months is what the player typed on contract_set_on; monthsLeft() counts it down month by month, so the
+ * figure does not stay at "12 months" for ever.
+ */
+class ValueSetting extends Model
+{
+    use ValidatesCodes;
+
+    public const MAX_CONTRACT_MONTHS = 72;
+
+    public const PLAYING_TIME_STEP = 5;
+
+    protected $fillable = ['user_id', 'league_level', 'playing_time_pct', 'contract_months', 'contract_set_on'];
+
+    protected array $codeFields = ['league_level' => 'value_league_levels'];
+
+    protected function casts(): array
+    {
+        return [
+            'playing_time_pct' => 'integer',
+            'contract_months' => 'integer',
+            'contract_set_on' => 'date',
+        ];
+    }
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    /** Months left on the contract today (never below 0); null when not given. */
+    public function monthsLeft(?CarbonInterface $today = null): ?int
+    {
+        if ($this->contract_months === null) {
+            return null;
+        }
+        $today ??= today();
+        $since = $this->contract_set_on ? (int) $this->contract_set_on->diffInMonths($today, false) : 0;
+
+        return max(0, $this->contract_months - max(0, $since));
+    }
+}

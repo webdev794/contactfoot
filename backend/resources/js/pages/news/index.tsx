@@ -5,6 +5,7 @@ import SiteLayout from '@/layouts/site-layout';
 import { useLocale, useT } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import { Head, Link } from '@inertiajs/react';
+import { shortDate } from '@shared/i18n';
 import { useMemo, useState } from 'react';
 
 /** One match of the Scores panel (App\Services\Scores\ScoresProvider shape). */
@@ -192,7 +193,6 @@ function ScoresPanel({ scores }: { scores: Props['scores'] }) {
     const t = useT();
     const { intl } = useLocale();
     const time = useMemo(() => new Intl.DateTimeFormat(intl, { hour: '2-digit', minute: '2-digit' }), [intl]);
-    const day = useMemo(() => new Intl.DateTimeFormat(intl, { weekday: 'short', day: 'numeric', month: 'short' }), [intl]);
 
     const status = (m: Match) =>
         m.status === 'live'
@@ -213,7 +213,9 @@ function ScoresPanel({ scores }: { scores: Props['scores'] }) {
                     {scores.matches.map((m) => {
                         const kickoff = m.kickoff_at ? new Date(m.kickoff_at) : null;
                         const scored = m.home_score !== null && m.away_score !== null;
-                        const meta = [m.competition, kickoff && m.status !== 'live' ? day.format(kickoff) : null].filter(Boolean).join(' · ');
+                        const meta = [m.competition, kickoff && m.status !== 'live' ? shortDate(kickoff, intl, { weekday: true }) : null]
+                            .filter(Boolean)
+                            .join(' · ');
                         return (
                             <li key={m.id} className="border-line border-t py-2.5">
                                 <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)_auto]">

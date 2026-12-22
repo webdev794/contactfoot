@@ -1,6 +1,7 @@
 import { useLocale, useT } from '@/lib/i18n';
 import { useLabels } from '@/lib/labels';
 import { cn } from '@/lib/utils';
+import { shortDate } from '@shared/i18n';
 import type { OfferCard as Offer } from './types';
 
 export const btn = 'inline-flex min-h-11 items-center justify-center rounded-[10px] px-4 py-2.5 font-semibold disabled:opacity-60';
@@ -45,9 +46,7 @@ export function OfferCardItem({ offer: o, highlighted, readOnly, onSave, onApply
               : o.age_max !== null
                 ? t('opportunities.ages_to', { max: o.age_max })
                 : null;
-    const closes = o.deadline
-        ? `${t('opportunities.closes')} ${new Date(`${o.deadline}T12:00:00`).toLocaleDateString(intl, { day: 'numeric', month: 'short' })}`
-        : null;
+    const closes = o.deadline ? `${t('opportunities.closes')} ${shortDate(o.deadline, intl)}` : null;
     const place = [o.city, label.country(o.country)].filter(Boolean).join(', ');
     const meta = [place, o.league || label.level(o.level), ages, o.requirement, closes].filter(Boolean) as string[];
     const title = [o.position ? label.position(o.position) : label.offerType(o.type), o.club.name].filter(Boolean).join(' · ');

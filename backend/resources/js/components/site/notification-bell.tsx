@@ -5,7 +5,7 @@ import { appUrl } from '@/lib/site';
 import { setUnread, useUnread } from '@/lib/unread';
 import type { SharedData } from '@/types';
 import { Link, usePage } from '@inertiajs/react';
-import { relativeTime } from '@shared/i18n';
+import { relativeTime, shortDate } from '@shared/i18n';
 import { Bell } from 'lucide-react';
 import { useCallback, useId, useRef, useState } from 'react';
 import { openAuthDialog } from './account-menu';
@@ -32,7 +32,7 @@ function localiseParams(params: Record<string, string | number>, intl: string): 
             }
         }
         if (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value)) {
-            out[name] = new Date(`${value}T12:00:00`).toLocaleDateString(intl, { day: 'numeric', month: 'short' });
+            out[name] = shortDate(value, intl);
             continue;
         }
         out[name] = value;

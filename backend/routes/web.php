@@ -23,6 +23,7 @@ use App\Http\Controllers\ScholarshipsController;
 use App\Http\Controllers\SponsorsController;
 use App\Http\Controllers\TrainingController;
 use App\Http\Controllers\TrialDaysController;
+use App\Http\Controllers\ValueController;
 use App\Http\Controllers\VideoStudioController;
 use App\Http\Controllers\VirtualTrialsController;
 use App\Http\Controllers\WomensFootballController;
@@ -197,6 +198,11 @@ Route::middleware('auth')->prefix('trial-days')->name('trial_days.')->group(func
 // Football › Women's football: public, read only. Offers, players (names for verified clubs only), coaches, trial days and
 // news marked women's football, from the tables of the other pages (WomensFootballController).
 Route::get('womens-football', [WomensFootballController::class, 'show'])->name('womens_football');
+
+// Data › My estimated value: the player's private, rule-based estimate (not AI). Guests get "sign in", other roles an
+// explanation; a parent or guardian whose link counts sees their child's (?child=), read only. Players save their settings.
+Route::get('value', [ValueController::class, 'show'])->name('value');
+Route::put('value/settings', [ValueController::class, 'update'])->middleware(['auth', 'throttle:value'])->name('value.settings');
 
 // Network › For clubs: talent search, shortlist, scouting notes, academy tracker and trial invitations, for members of a
 // verified club/academy only (Club::recruitingFor; everyone else sees an explanation and gets 403). Invitations go

@@ -84,6 +84,22 @@ The "News and scores" page is ready. For now, your team writes the news articles
 2. Do you want live scores to update by themselves? That needs a paid sports data service (a live-scores provider), with the account in your name. Prices vary a lot with the provider and the number of leagues covered. If yes, we will send you a few options with their prices once we know the leagues.
 3. Who in your team will write the news articles? We will give them access on the admin page.
 
+## 8. "My estimated value" figures (asked 2026-12-22)
+
+The "My estimated value" page is ready. It gives each player a private, rule-based estimate (not AI) that shows every factor line by line. It starts from a base value for the level of the league the player plays in, then applies the player's age, playing time, goals and assists per match, months left on the contract and how well the data is checked. For now we use the demo's base values:
+
+| League level | Base value |
+|---|---|
+| Local or amateur league | €8,000 |
+| African second tier | €30,000 |
+| African top flight | €90,000 |
+| European 2nd–3rd tier, MLS, Gulf | €300,000 |
+| European top flight | €1,200,000 |
+
+1. Are these base values right for your market, or do you want other figures (or other league levels, for example one per country)?
+2. Should the estimate also be shown in CFA francs (as now, at the fixed rate of 655.957 F per euro) and in no other currency?
+3. To keep players safe, the estimate is private: only the player sees it (and a parent or guardian for under-18s), clubs never do, and players under 18 see no price at all, only the factors and how to improve. Is that what you want?
+
 ---
 
 Thank you! Once we have these, we can put the website online and publish the apps.

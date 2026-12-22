@@ -110,6 +110,8 @@ class AppServiceProvider extends ServiceProvider
             // players' bells), and players registering or withdrawing (each registration rings the club's bell).
             'trial-days' => [10, 60],
             'trial-day-registrations' => [20, 120],
+            // Data › My estimated value: a player saving a setting (each change of the league, slider or months saves).
+            'value' => [60, 600],
         ];
 
         foreach ($limits as $name => [$perMinute, $perHour]) {

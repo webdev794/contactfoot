@@ -12,6 +12,7 @@ import { useLabels } from '@/lib/labels';
 import { pagePath } from '@/lib/site';
 import { cn } from '@/lib/utils';
 import { Head, Link, router, useForm } from '@inertiajs/react';
+import { otherYear } from '@shared/i18n';
 import { FormEvent, useEffect, useMemo, useState } from 'react';
 
 type Mode = 'guest' | 'player' | 'club' | 'other';
@@ -244,10 +245,12 @@ function Notice({ mode, role }: { mode: Mode; role: string | null }) {
 /** Big day number and short month (football_trialdays.png). */
 function DateBlock({ date }: { date: string | null }) {
     const dates = useDates();
+    const { intl } = useLocale();
     return (
         <div className="text-pitch dark:text-sun w-14 flex-none text-center" aria-hidden>
             <b className="font-display block text-[40px] leading-none">{dates.day(date)}</b>
             <span className="font-display text-ink text-[17px] font-bold">{dates.month(date)}</span>
+            {date && otherYear(date, intl) && <span className="text-mute block text-[13px] font-semibold">{otherYear(date, intl)}</span>}
         </div>
     );
 }

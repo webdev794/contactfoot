@@ -9,6 +9,7 @@ import { useLabels } from '@/lib/labels';
 import { initials, pagePath } from '@/lib/site';
 import { cn } from '@/lib/utils';
 import { Head, Link } from '@inertiajs/react';
+import { otherYear, shortDate } from '@shared/i18n';
 import { ReactNode, useMemo } from 'react';
 
 /** An open offer marked "women's football" by its club (Offer::publiclyVisible). */
@@ -173,7 +174,6 @@ function OffersPanel({ offers, total }: { offers: WomensOffer[]; total: number }
     const t = useT();
     const label = useLabels();
     const { intl } = useLocale();
-    const day = useMemo(() => new Intl.DateTimeFormat(intl, { day: 'numeric', month: 'short' }), [intl]);
 
     return (
         <Panel
@@ -195,7 +195,7 @@ function OffersPanel({ offers, total }: { offers: WomensOffer[]; total: number }
                             o.city ? `${o.city}, ${label.country(o.country)}` : label.country(o.country),
                             o.league || label.level(o.level),
                             label.offerType(o.type),
-                            o.deadline ? `${t('opportunities.closes')} ${day.format(new Date(`${o.deadline}T12:00:00`))}` : null,
+                            o.deadline ? `${t('opportunities.closes')} ${shortDate(o.deadline, intl)}` : null,
                         ].filter((v, i, all): v is string => !!v && all.indexOf(v) === i); // "Academy · Academy" once
                         return (
                             <li key={o.id} className={listItem}>
@@ -375,6 +375,9 @@ function TrialDaysPanel({ days }: { days: WomensTrialDay[] }) {
                                 <span className="text-pitch dark:text-sun min-w-12 flex-none text-center whitespace-nowrap" aria-hidden>
                                     <b className="font-display block text-[30px] leading-none">{d.date ? dates.day(d.date) : ''}</b>
                                     <span className="font-display text-ink text-[15px] font-bold">{d.date ? dates.month(d.date) : ''}</span>
+                                    {d.date && otherYear(d.date, intl) && (
+                                        <span className="text-mute block text-[12px] font-semibold">{otherYear(d.date, intl)}</span>
+                                    )}
                                 </span>
                                 <span className="min-w-0">
                                     <b className={rowTitle} dir="auto">
