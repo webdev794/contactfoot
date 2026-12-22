@@ -4,7 +4,13 @@ Only what was added to the website or app, in words for the client. Newest day o
 
 ## 2026-12-22 (Tuesday)
 
-_(in progress)_
+1. "My estimated value" page: private, rule-based estimate (not AI) with every factor shown, range, CFA francs, projection and tips; under-18s see no price.
+2. Dates in another year now show the year (e.g. "Closes 23 Oct 2027").
+
+**To test today's pages** (password for all: `password`; full login list under 2026-12-14):
+- test@example.com: Data › My estimated value (change league level, playing time, contract months).
+- guardian@example.com: My estimated value, then the child Kofi Mensah (no price shown).
+- minor@example.com: under 18, no price.
 
 ## 2026-12-21 (Monday)
 
