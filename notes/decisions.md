@@ -118,6 +118,7 @@ Answer: Yes, if you want me to ask client, add in requirements.md new file.
 
 | Asked | Question | Until answered, agents do this |
 |---|---|---|
+| 2026-12-22 | `requirements.md` section 8: "My estimated value" base values per league level, CFA francs, privacy (player + guardian only, no price for under-18s). Sent with test site link and logins | Keep the prototype base values in `config/estimated_value.php` (placeholders), CFA at 655.957, estimate private, no price for under-18s. |
 | 2026-12-16 | Q15 AI features (video scoring, player ratings, AI video edit, AI scout, AI assistant): first version or after launch; AI account in the client's name, paid per use | Build no AI. Show these parts as "will come later", never made-up scores or ratings. Use rule-based tools where useful (like the offer checker), labelled as not AI. |
 | 2026-12-21 | `requirements.md` section 7: which competitions/leagues matter, whether to pay for a live-scores data provider, who writes the news | News articles are written by admins only (no club or user posts); scores are entered by admins (`FootballMatch`); the Scores panel reads `App\Services\Scores` (`SCORES_PROVIDER=database`); the `api` provider stays a placeholder until the client picks a provider. Demo articles/matches carry an "Example" tag. |
 | 2026-12-14 | Everything in `requirements.md` (domain, hosting, contact details, Cloudflare, email, Expo, Firebase, store accounts, legal texts) | Use the defaults in README "Defaults taken from the demo"; videos stay in private server storage until Cloudflare exists. |
