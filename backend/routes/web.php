@@ -24,6 +24,7 @@ use App\Http\Controllers\ProtectController;
 use App\Http\Controllers\ScholarshipsController;
 use App\Http\Controllers\SponsorsController;
 use App\Http\Controllers\TrainingController;
+use App\Http\Controllers\TrainingRewardsController;
 use App\Http\Controllers\TrialDaysController;
 use App\Http\Controllers\ValueController;
 use App\Http\Controllers\VideoStudioController;
@@ -237,6 +238,11 @@ Route::post('protect/reports', [ProtectController::class, 'report'])->middleware
 // Data › Compare offers: public, rule-based comparison of up to three offers (not AI). Computed in the browser only:
 // nothing typed on the page is sent or stored, so there is no other route (CompareOffersController).
 Route::get('compare-offers', CompareOffersController::class)->name('compare_offers');
+
+// Data › FIFA training rewards: public calculator of the solidarity contribution owed to training clubs (FIFA RSTP
+// Annexe 5, simplified by whole years). Computed in the browser only: nothing typed is sent or stored, so there is no
+// other route; a signed-in player gets their own My career clubs as ages to fill it in (TrainingRewardsController).
+Route::get('training-rewards', TrainingRewardsController::class)->name('training_rewards');
 
 Route::post('locale', [LocaleController::class, 'update'])->name('locale.update');
 
