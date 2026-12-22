@@ -100,6 +100,24 @@ The "My estimated value" page is ready. It gives each player a private, rule-bas
 2. Should the estimate also be shown in CFA francs (as now, at the fixed rate of 655.957 F per euro) and in no other currency?
 3. To keep players safe, the estimate is private: only the player sees it (and a parent or guardian for under-18s), clubs never do, and players under 18 see no price at all, only the factors and how to improve. Is that what you want?
 
+## 9. "Compare offers" scores (asked 2026-12-22)
+
+The "Compare offers" page is ready. A player enters up to three offers (club, country, net salary per month, length, league level, housing, flights, written contract, "I am asked for money") and gets a score out of 100 for each, with warnings and the strongest offer. It is a rule-based check, not AI, and nothing typed is saved or sent. For now we use the demo's figures:
+
+| Item | Points |
+|---|---|
+| Net salary per month | up to 40 (all 40 from €5,000 a month) |
+| League level | local or amateur 0, African second tier 6, African top flight 12, European 2nd–3rd tier / MLS / Gulf 18, European top flight 24 |
+| Written contract | 10 |
+| Length | up to 10 (all 10 from 3 years) |
+| Housing paid by the club | 8 |
+| Flights paid | 5 |
+
+An offer that asks the player for money always scores 0 ("Likely scam"). Other warnings: no written contract, salary under €500, housing not paid, contract longer than 4 years. For players under 18 the page also warns about FIFA's rules: no professional contract longer than 3 years with a new club, and moving to a club abroad only in five exceptions, with FIFA's approval.
+
+1. Are these figures right for your players? For example, full salary points only from €5,000 a month is high for African leagues: do you want a lower figure (and another "low salary" limit than €500)?
+2. Could your lawyer check the under-18 texts on FIFA's rules before the website goes live?
+
 ---
 
 Thank you! Once we have these, we can put the website online and publish the apps.
