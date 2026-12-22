@@ -7,6 +7,23 @@ How to resume: open the project and tell Claude "read notes/resume_notes.md and 
 
 ---
 
+## 2026-12-22 (Tue) — stopped at the session limit; START HERE
+
+**Two agent streams now (owner):** stream A in `E:\Projects\contactfoot` (main); stream B in git worktree `E:\Projects\contactfoot-b` (branch `stream-b`, own copies of vendor/node_modules/.env and its own DB copy). Rules in CLAUDE.md (stream B: bugs B200+, specs 70+, ports 85xx; Apache lock file; never `php artisan serve`; tester after every task incl. linked features; after each merge a tester checks merged main).
+**Running when stopped (may have died with the session; check git logs first):**
+- Stream A: test workflow for "Compare players" (built 41aa70b, 1251 tests): 2 testers → fixer → verifier. Look for fixer/verifier commits on main after 334177b; if none, re-run the testers (script `stream-a-test` in this session's workflows folder, args = Compare players).
+- Stream B: workflow for "Compare offers" (built a5181f5 on stream-b): testers → fixer → verifier. Check `git -C E:/Projects/contactfoot-b log stream-b`; if no fixer/verifier commits, re-run its testers.
+**Owner's DB:** migrated + seeded to `2026_12_22_200001` (backup `before-compareplayers-2026-12-22.sqlite`). Your :8000 shows "Compare players".
+**Last tar:** `contactfoot-2026-12-22_113742-update.tar.gz` (dd755b6), uploaded, `/_deploy` OK. Next tar: migration `2026_12_22_200001` (+ any from stream B), `/_deploy` with demo data.
+**Decided today:** estimate private, no price for under-18s; contract status shown to other clubs only after the player's club confirms it, never under-18s (prototype "Free agents" text); few client questions: decide from the documents (CLAUDE.md, decisions.md). Client question section 8 (value figures) sent; section 9 dropped.
+
+**Next steps:**
+1. Finish testing of both pages (above); fix what they find.
+2. Merge `stream-b` into main when stream A has no uncommitted work: `git -C E:/Projects/contactfoot merge stream-b`; on locale conflicts keep main's files and re-run `node scripts/i18n/build-locales.mjs`; fix nav.ts/web.php/DemoSeeder/test.md conflicts by keeping both; rebuild, full tests, mobile tsc; back up + migrate the owner's DB if stream B added migrations; then a tester on merged main (both pages + linked features). Add "Compare offers" to tasks_done_today.md.
+3. Stream A next: "Free agents" (+ club confirmation of contract status; switch Compare players' contract row to confirmed-only). Stream B next: "FIFA training rewards" (reuse the stream-b-task workflow with new args). Then "Plans", "Administration", minor bugs B119, B120, B89, B90, B95; then the phone app.
+Open bugs: B119, B120, B89, B90, B95, B99 (rest), B29, B30.
+Estimate: ~1.5 days for the remaining website pages, then the app.
+
 ## 2026-12-21 (Mon, end) — paused by owner for tar + push; START HERE
 
 **State:** no agents running. `php artisan test` = 1213 (serial and `--parallel`). Next bug B121. Owner's local DB migrated + seeded to `2026_12_21_300001` (backups in `E:\Projects\contactfoot-db-backups\`, incl. `before-womens-2026-12-21.sqlite`).
