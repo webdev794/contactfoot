@@ -15,11 +15,14 @@ use Inertia\Response;
  *
  * Everything is computed in the browser (packages/shared/src/compareOffers.ts): nothing typed on the page (club,
  * salary, conditions) is sent to the server or stored, so there is no endpoint, no rate limit and nothing to export or
- * erase. The page only gets the hero numbers, the code lists and two facts about the viewer's own account:
+ * erase. The page only gets the hero numbers, the code lists and a few facts about the viewer's own account:
  * - under 18 by date of birth (players and coaches): "I am under 18" is ticked and cannot be unticked;
+ * - a parent or guardian whose link to a child counts (Q19): told they can tick the box for the child (B207);
  * - their own country (passport residence, else origin): under 18, an offer in another country gets the FIFA warning
- *   on international transfers of minors (RSTP art. 19).
- * No name, email, date of birth or id: the props say nothing else about anyone.
+ *   on international transfers of minors (RSTP art. 19). Without it the page asks for the country, in the browser
+ *   only (B201). Nothing about the child is sent, not even its country.
+ * The page's own props hold no name, email, date of birth or id of anyone (the site-wide auth.user, shared on every
+ * page, is the viewer's own account).
  */
 class CompareOffersController extends Controller
 {
@@ -28,14 +31,17 @@ class CompareOffersController extends Controller
         /** @var User|null $user */
         $user = $request->user();
         $profile = $user?->isPlayer() ? $user->playerProfile : ($user?->isCoach() ? $user->coachProfile : null);
+        $guardian = $user?->isConsentedGuardian() ?? false;
 
         return Inertia::render('compare-offers/index', [
             'stats' => OfferBoard::heroStats(),
             'viewer' => [
                 'signedIn' => $user !== null,
                 'minor' => $user?->isMinor() ?? false,
-                // A player or coach whose passport has no date of birth: the page says the box is theirs to tick.
-                'noBirthDate' => $user !== null && ($user->isPlayer() || $user->isCoach()) && $user->dateOfBirth() === null,
+                // A player or coach whose passport has no date of birth: the page says the box is theirs to tick. Not a
+                // parent whose link counts: Q19 counts them as adults, and they get the parent's hint instead (B207).
+                'noBirthDate' => $user !== null && ($user->isPlayer() || $user->isCoach()) && $user->dateOfBirth() === null && ! $guardian,
+                'guardian' => $guardian,
                 'homeCountry' => $profile?->residence_country ?: ($profile?->origin_country ?: null),
             ],
             'options' => [

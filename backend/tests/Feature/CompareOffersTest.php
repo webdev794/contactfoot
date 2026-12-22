@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\CoachProfile;
+use App\Models\Guardian;
 use App\Models\Offer;
 use App\Models\PlayerProfile;
 use App\Models\User;
@@ -11,8 +12,9 @@ use Inertia\Testing\AssertableInertia as Assert;
 
 // Data › Compare offers: public, rule-based comparison of up to three offers (not AI). The score, the warnings and the
 // strongest offer are computed in the browser only (packages/shared/src/compareOffers.ts, unit tests in
-// compareOffers.test.ts): the page gets the hero numbers, the code lists and two facts about the viewer's own account
-// (under 18 by date of birth, own country), and nothing typed is ever sent or stored.
+// compareOffers.test.ts): the page gets the hero numbers, the code lists and a few facts about the viewer's own account
+// (under 18 by date of birth, no date of birth, parent whose link counts, own country), and nothing typed is ever sent
+// or stored.
 
 function compareOffersPageProps($test, ?User $user): array
 {
@@ -36,6 +38,7 @@ it('is public for guests and every role, with the menu link built', function (?s
             'minor' => false,
             // Players and coaches without a passport date of birth are told the box is theirs to tick.
             'noBirthDate' => in_array($role, ['player', 'coach'], true),
+            'guardian' => false,
             'homeCountry' => null,
         ])
         ->and($props['options']['levels'])->toBe(Codes::list('value_league_levels'))
@@ -54,7 +57,7 @@ it('shows the site-wide hero numbers', function () {
 
 it('ticks and locks "I am under 18" for an account under 18 by date of birth', function () {
     $minor = PlayerProfile::factory()->minor(16)->create(['residence_country' => 'SN', 'origin_country' => 'CI'])->user->fresh();
-    expect(compareOffersPageProps($this, $minor)['viewer'])->toBe(['signedIn' => true, 'minor' => true, 'noBirthDate' => false, 'homeCountry' => 'SN']);
+    expect(compareOffersPageProps($this, $minor)['viewer'])->toBe(['signedIn' => true, 'minor' => true, 'noBirthDate' => false, 'guardian' => false, 'homeCountry' => 'SN']);
 
     // An under-18 coach too (Q17: a coach who gives an under-18 date keeps the minors' protections).
     $coach = CoachProfile::factory()->create(['date_of_birth' => now()->subYears(17)->subDay()->toDateString(), 'origin_country' => 'GH'])->user->fresh();
@@ -67,7 +70,7 @@ it('ticks and locks "I am under 18" for an account under 18 by date of birth', f
 
 it('leaves the box to adults, with their own country from the passport (residence, else origin)', function () {
     $adult = PlayerProfile::factory()->aged(22)->create(['residence_country' => 'FR', 'origin_country' => 'SN'])->user->fresh();
-    expect(compareOffersPageProps($this, $adult)['viewer'])->toBe(['signedIn' => true, 'minor' => false, 'noBirthDate' => false, 'homeCountry' => 'FR']);
+    expect(compareOffersPageProps($this, $adult)['viewer'])->toBe(['signedIn' => true, 'minor' => false, 'noBirthDate' => false, 'guardian' => false, 'homeCountry' => 'FR']);
 
     $noResidence = PlayerProfile::factory()->aged(25)->create(['residence_country' => null, 'origin_country' => 'ML'])->user->fresh();
     expect(compareOffersPageProps($this, $noResidence)['viewer']['homeCountry'])->toBe('ML');
@@ -78,7 +81,28 @@ it('leaves the box to adults, with their own country from the passport (residenc
 
 it('tells a player without a date of birth that the box is theirs to tick', function () {
     $player = PlayerProfile::factory()->create(['date_of_birth' => null, 'residence_country' => 'CM'])->user->fresh();
-    expect(compareOffersPageProps($this, $player)['viewer'])->toBe(['signedIn' => true, 'minor' => false, 'noBirthDate' => true, 'homeCountry' => 'CM']);
+    expect(compareOffersPageProps($this, $player)['viewer'])->toBe(['signedIn' => true, 'minor' => false, 'noBirthDate' => true, 'guardian' => false, 'homeCountry' => 'CM']);
+});
+
+it('tells a parent whose link counts to tick the box for the child, without sending anything about the child (B207)', function () {
+    $child = PlayerProfile::factory()->minor(15)->create(['name' => 'Kofi Ward', 'residence_country' => 'GH', 'origin_country' => 'GH'])->user;
+    $parent = User::factory()->create(['role' => 'player', 'name' => 'Akosua Parent']);
+    $link = Guardian::create(['guardian_user_id' => $parent->id, 'minor_user_id' => $child->id, 'relationship' => 'parent', 'consent_at' => now()]);
+
+    // Q19: a parent whose link counts is an adult without a date of birth: the parent's hint, not "your date of birth".
+    $props = compareOffersPageProps($this, $parent->fresh());
+    expect($props['viewer'])->toBe(['signedIn' => true, 'minor' => false, 'noBirthDate' => false, 'guardian' => true, 'homeCountry' => null]);
+    // The child's country is chosen on the page (B201), never sent: no name, country, date of birth or id of the child.
+    $page = json_encode([$props['stats'], $props['viewer'], $props['options']['levels']], JSON_UNESCAPED_UNICODE);
+    foreach (['Kofi Ward', $child->email, 'GH', $child->playerProfile->date_of_birth->toDateString(), '"id"'] as $private) {
+        expect($page)->not->toContain($private);
+    }
+
+    // The link no longer counts (consent withdrawn): a player without a date of birth again.
+    $link->update(['consent_at' => null]);
+    expect(compareOffersPageProps($this, $parent->fresh())['viewer'])->toMatchArray(['noBirthDate' => true, 'guardian' => false]);
+    // The child itself is no parent.
+    expect(compareOffersPageProps($this, $child->fresh())['viewer'])->toMatchArray(['minor' => true, 'guardian' => false, 'homeCountry' => 'GH']);
 });
 
 it('sends nothing private: no name, email, date of birth or id of anyone', function () {
@@ -89,7 +113,7 @@ it('sends nothing private: no name, email, date of birth or id of anyone', funct
 
     $props = compareOffersPageProps($this, $minor->fresh());
     $page = json_encode([$props['stats'], $props['viewer'], $props['options']], JSON_UNESCAPED_UNICODE);
-    expect(array_keys($props['viewer']))->toBe(['signedIn', 'minor', 'noBirthDate', 'homeCountry'])
+    expect(array_keys($props['viewer']))->toBe(['signedIn', 'minor', 'noBirthDate', 'guardian', 'homeCountry'])
         ->and(array_keys($props['stats']))->toBe(['open_offers', 'countries_covered', 'new_today'])
         ->and(array_keys($props['options']))->toBe(['levels', 'countries', 'continents']);
     foreach (['Kofi Secret', 'kofi.secret@example.com', '+233', $minor->playerProfile->date_of_birth->toDateString(), 'Awa Hidden', $other->email, '"id"', 'user_id'] as $private) {
@@ -99,7 +123,8 @@ it('sends nothing private: no name, email, date of birth or id of anyone', funct
 
 it('has no endpoint: nothing typed on the page can be sent or stored', function () {
     $player = PlayerProfile::factory()->aged(20)->create()->user->fresh();
-    foreach (['post', 'put', 'patch', 'delete'] as $method) {
+    // JSON requests (B214): the HTML error page made this test take about 30 s.
+    foreach (['postJson', 'putJson', 'patchJson', 'deleteJson'] as $method) {
         $this->actingAs($player)->{$method}('/compare-offers', ['club' => 'SK Nordvik', 'salary' => 1800])->assertStatus(405);
     }
     $routes = collect(Route::getRoutes()->getRoutes())->filter(fn ($r) => str_starts_with($r->uri(), 'compare-offers'));

@@ -5,7 +5,19 @@
     "compare_offers.offer": "Offer",
     "compare_offers.club": "Club",
     "compare_offers.country": "Country",
-    "compare_offers.salary": "Net salary per month (€)",
+    "compare_offers.salary": {
+        "// note": "B203: the prototype's \"Net salary per month (€)\" without \"(€)\": the currency is chosen next to the field.",
+        "manual": {
+            "fr": "Salaire net par mois",
+            "en": "Net salary per month",
+            "es": "Salario neto al mes",
+            "pt": "Salário líquido por mês",
+            "de": "Nettogehalt pro Monat",
+            "ru": "Зарплата на руки в месяц",
+            "zh": "每月税后薪水",
+            "ar": "الراتب الصافي شهريًا"
+        }
+    },
     "compare_offers.months": "Length (months)",
     "compare_offers.level": "League level",
     "compare_offers.housing": {
@@ -303,6 +315,115 @@
             "ru": "Чистая зарплата — до 40 баллов (все 40 от {salary} в месяц), уровень лиги — до 24, письменный контракт — 10, срок — до 10 (все 10 от 3 лет), жильё — 8, перелёт — 5. Если у вас просят денег, оценка равна 0. Предложение с красным предупреждением никогда не бывает лучшим.",
             "zh": "税后月薪最高40分（每月{salary}及以上得满40分），联赛级别最高24分，书面合同10分，合同期限最高10分（3年及以上得满10分），住房8分，机票5分。如果有人向你要钱，得分为0。带有红色警告的报价永远不会是最稳妥的报价。",
             "ar": "الراتب الصافي حتى 40 نقطة (كل الأربعين ابتداءً من {salary} شهريًا)، مستوى الدوري حتى 24، العقد المكتوب 10، المدة حتى 10 (كل العشر ابتداءً من 3 سنوات)، السكن 8، تذاكر الطيران 5. إذا طُلب منك المال تكون النتيجة 0. العرض الذي يحمل تنبيهًا أحمر لا يكون أبدًا الأقوى."
+        }
+    },
+    "// note B200-B208": "Fixes after the first test round (2026-12-22): currency choice and very high salary (B203), own country and club country for under-18s (B201), parent's hint (B207), links opening in a new tab (B208).",
+    "compare_offers.currency": {
+        "manual": {
+            "fr": "Devise",
+            "en": "Currency",
+            "es": "Moneda",
+            "pt": "Moeda",
+            "de": "Währung",
+            "ru": "Валюта",
+            "zh": "货币",
+            "ar": "العملة"
+        }
+    },
+    "compare_offers.warnings.very_high_salary": {
+        "manual": {
+            "fr": "Salaire très élevé : vérifiez la devise (F CFA ou €). Un salaire trop beau pour être vrai est aussi un signe courant d'arnaque.",
+            "en": "Very high salary: check the currency (F CFA or €). Pay that looks too good to be true is also a common sign of a scam.",
+            "es": "Salario muy alto: comprueba la moneda (F CFA o €). Un salario demasiado bueno para ser verdad también es una señal frecuente de estafa.",
+            "pt": "Salário muito alto: verifique a moeda (F CFA ou €). Um salário bom demais para ser verdade também é um sinal comum de burla.",
+            "de": "Sehr hohes Gehalt: Prüfen Sie die Währung (F CFA oder €). Ein Gehalt, das zu schön ist, um wahr zu sein, ist auch ein häufiges Zeichen für Betrug.",
+            "ru": "Очень высокая зарплата: проверьте валюту (F CFA или €). Слишком хорошая, чтобы быть правдой, зарплата — тоже частый признак мошенничества.",
+            "zh": "薪水非常高：请核对货币（F CFA 还是 €）。好得令人难以置信的薪水也是常见的诈骗迹象。",
+            "ar": "راتب مرتفع جدًا: تحقّق من العملة (F CFA أو €). الراتب الذي يبدو أفضل من أن يكون حقيقيًا علامة شائعة على الاحتيال أيضًا."
+        }
+    },
+    "compare_offers.home_country": {
+        "manual": {
+            "fr": "Votre pays",
+            "en": "Your country",
+            "es": "Tu país",
+            "pt": "O seu país",
+            "de": "Ihr Land",
+            "ru": "Ваша страна",
+            "zh": "你所在的国家",
+            "ar": "بلدك"
+        }
+    },
+    "compare_offers.home_country_child": {
+        "manual": {
+            "fr": "Le pays de votre enfant",
+            "en": "Your child's country",
+            "es": "El país de tu hijo o hija",
+            "pt": "O país do seu filho ou filha",
+            "de": "Land Ihres Kindes",
+            "ru": "Страна вашего ребёнка",
+            "zh": "你孩子所在的国家",
+            "ar": "بلد طفلك"
+        }
+    },
+    "compare_offers.choose": {
+        "manual": {
+            "fr": "Choisir…",
+            "en": "Choose…",
+            "es": "Elegir…",
+            "pt": "Escolher…",
+            "de": "Auswählen…",
+            "ru": "Выбрать…",
+            "zh": "请选择…",
+            "ar": "اختر…"
+        }
+    },
+    "compare_offers.warnings.minor_home_unknown": {
+        "manual": {
+            "fr": "Moins de 18 ans : ce club est-il dans un autre pays ? Choisissez le pays en haut de la page. La FIFA n'autorise un tel transfert que dans cinq cas d'exception, et doit l'approuver avant.",
+            "en": "Under 18: is this club in another country? Choose the country at the top of the page. FIFA allows such a move only in five exceptions, and must approve it first.",
+            "es": "Menor de 18 años: ¿este club está en otro país? Elige el país en la parte de arriba de la página. La FIFA solo permite este traspaso en cinco excepciones, y debe aprobarlo antes.",
+            "pt": "Menos de 18 anos: este clube fica noutro país? Escolha o país no topo da página. A FIFA só permite esta transferência em cinco exceções, e tem de a aprovar antes.",
+            "de": "Unter 18: Ist dieser Verein in einem anderen Land? Wählen Sie das Land oben auf der Seite. Die FIFA erlaubt einen solchen Wechsel nur in fünf Ausnahmefällen und muss ihn vorher genehmigen.",
+            "ru": "Меньше 18 лет: этот клуб в другой стране? Выберите страну вверху страницы. ФИФА разрешает такой переход только в пяти исключительных случаях и должна заранее его одобрить.",
+            "zh": "未满18岁：这家俱乐部在其他国家吗？请在页面顶部选择国家。国际足联仅在五种例外情况下允许此类转会，并须事先批准。",
+            "ar": "أقل من 18 سنة: هل هذا النادي في بلد آخر؟ اختر البلد في أعلى الصفحة. لا يسمح الفيفا بهذا الانتقال إلا في خمس حالات استثنائية، ويجب أن يوافق عليه مسبقًا."
+        }
+    },
+    "compare_offers.warnings.minor_no_country": {
+        "manual": {
+            "fr": "Moins de 18 ans : indiquez le pays de ce club. La FIFA n'autorise un transfert vers un club d'un autre pays que dans cinq cas d'exception, et doit l'approuver avant.",
+            "en": "Under 18: choose this club's country. FIFA allows a move to a club in another country only in five exceptions, and must approve it first.",
+            "es": "Menor de 18 años: indica el país de este club. La FIFA solo permite el traspaso a un club de otro país en cinco excepciones, y debe aprobarlo antes.",
+            "pt": "Menos de 18 anos: indique o país deste clube. A FIFA só permite a transferência para um clube de outro país em cinco exceções, e tem de a aprovar antes.",
+            "de": "Unter 18: Geben Sie das Land dieses Vereins an. Die FIFA erlaubt einen Wechsel zu einem Verein in einem anderen Land nur in fünf Ausnahmefällen und muss ihn vorher genehmigen.",
+            "ru": "Меньше 18 лет: укажите страну этого клуба. ФИФА разрешает переход в клуб другой страны только в пяти исключительных случаях и должна заранее его одобрить.",
+            "zh": "未满18岁：请填写这家俱乐部所在的国家。国际足联仅在五种例外情况下允许转会到其他国家的俱乐部，并须事先批准。",
+            "ar": "أقل من 18 سنة: حدّد بلد هذا النادي. لا يسمح الفيفا بالانتقال إلى نادٍ في بلد آخر إلا في خمس حالات استثنائية، ويجب أن يوافق عليه مسبقًا."
+        }
+    },
+    "compare_offers.guardian_hint": {
+        "manual": {
+            "fr": "Vous comparez une offre faite à votre enfant ? Cochez cette case : la page applique alors les règles de la FIFA pour les joueurs de moins de 18 ans.",
+            "en": "Comparing an offer made to your child? Tick this box: the page then applies FIFA's rules for players under 18.",
+            "es": "¿Comparas una oferta hecha a tu hijo o hija? Marca esta casilla: la página aplica entonces las normas de la FIFA para los jugadores menores de 18 años.",
+            "pt": "Está a comparar uma oferta feita ao seu filho ou filha? Assinale esta caixa: a página aplica então as regras da FIFA para jogadores com menos de 18 anos.",
+            "de": "Vergleichen Sie ein Angebot an Ihr Kind? Kreuzen Sie dieses Kästchen an: Die Seite wendet dann die FIFA-Regeln für Spieler unter 18 an.",
+            "ru": "Сравниваете предложение, сделанное вашему ребёнку? Отметьте это поле: тогда страница применит правила ФИФА для игроков младше 18 лет.",
+            "zh": "在比较给你孩子的报价？请勾选此项：页面会按照国际足联针对未满18岁球员的规定进行检查。",
+            "ar": "هل تقارن عرضًا مقدَّمًا لطفلك؟ حدّد هذا المربع: ستطبّق الصفحة عندئذٍ قواعد الفيفا الخاصة باللاعبين دون 18 سنة."
+        }
+    },
+    "compare_offers.new_tab": {
+        "manual": {
+            "fr": "(s'ouvre dans un nouvel onglet)",
+            "en": "(opens in a new tab)",
+            "es": "(se abre en una pestaña nueva)",
+            "pt": "(abre num novo separador)",
+            "de": "(öffnet sich in einem neuen Tab)",
+            "ru": "(откроется в новой вкладке)",
+            "zh": "（在新标签页中打开）",
+            "ar": "(يُفتح في علامة تبويب جديدة)"
         }
     }
 }

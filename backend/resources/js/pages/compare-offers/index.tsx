@@ -5,25 +5,27 @@ import { CountryOptions, inputClass } from '@/components/passport/fields';
 import { HeroStat, SiteHero } from '@/components/site/site-hero';
 import SiteLayout from '@/layouts/site-layout';
 import { useLocale, useT } from '@/lib/i18n';
-import { pagePath } from '@/lib/site';
+import { pagePath, type PageId } from '@/lib/site';
 import { cn } from '@/lib/utils';
-import { Head, Link } from '@inertiajs/react';
+import { Head } from '@inertiajs/react';
 import {
+    cleanClubName,
     compareOffers,
     eurToXof,
     EXAMPLE_OFFERS,
-    isFilled,
-    MAX_MONTHS,
     MAX_OFFERS,
     MAX_SALARY_EUR,
+    MAX_SALARY_XOF,
     newOffer,
-    parseWholeNumber,
+    parseAmount,
+    parseMonths,
     SCORE_RULES,
+    xofToEur,
     type ComparedOffer,
     type OfferResult,
 } from '@shared/compareOffers';
 import { checkMessage } from '@shared/offerChecker';
-import { useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState, type ReactNode } from 'react';
 
 interface Props {
     stats: { open_offers: number; countries_covered: number; new_today: number };
@@ -31,15 +33,23 @@ interface Props {
         signedIn: boolean;
         /** Under 18 by the date of birth in the account's passport: "I am under 18" is ticked and locked. */
         minor: boolean;
-        /** A player or coach without a date of birth: the box is theirs to tick. */
+        /** A player or coach without a date of birth (not a parent whose link counts): the box is theirs to tick. */
         noBirthDate: boolean;
-        /** Own country (passport residence, else origin): under 18, offers elsewhere get the FIFA warning. */
+        /** A parent or guardian whose link to a child counts: told they can tick the box for the child (B207). */
+        guardian: boolean;
+        /**
+         * Own country (passport residence, else origin): under 18, offers elsewhere get the FIFA warning. Unknown, or a
+         * parent comparing for a child: the country is chosen on the page (B201, B207).
+         */
         homeCountry: string | null;
     };
     options: { levels: string[]; countries: { code: string; continent: string }[]; continents: string[] };
 }
 
-/** One column as the player types it: the numbers stay text while typing (read by parseWholeNumber). */
+/** Currency the salary is typed in (B203): euros, or CFA francs at the fixed parity. */
+type Currency = 'EUR' | 'XOF';
+
+/** One column as the player types it: the numbers stay text while typing (read by parseAmount / parseMonths). */
 interface Column {
     key: number;
     /** One of the design's starting offers, not changed yet: tagged "Example". */
@@ -47,6 +57,7 @@ interface Column {
     club: string;
     country: string;
     salary: string;
+    currency: Currency;
     months: string;
     level: string;
     housing: boolean;
@@ -68,26 +79,38 @@ const FLAGS: [Flag, string][] = [
 const MAX_CLUB = 80;
 
 const toColumn = (offer: ComparedOffer, key: number, example: boolean): Column => ({
-    ...offer,
     key,
     example,
+    club: offer.club,
+    country: offer.country,
     salary: offer.salary > 0 ? String(offer.salary) : '',
+    currency: 'EUR',
     months: offer.months > 0 ? String(offer.months) : '',
+    level: offer.level,
+    housing: offer.housing,
+    flights: offer.flights,
+    writtenContract: offer.writtenContract,
+    askedForMoney: offer.askedForMoney,
 });
+
+/** A salary typed in the column's currency, in whole euros (the score counts euros). */
+const salaryInEuros = (c: Column) => (c.currency === 'XOF' ? xofToEur(parseAmount(c.salary, MAX_SALARY_XOF)) : parseAmount(c.salary, MAX_SALARY_EUR));
 
 const toOffer = (c: Column): ComparedOffer => ({
     club: c.club,
     country: c.country,
-    salary: parseWholeNumber(c.salary, MAX_SALARY_EUR),
-    months: parseWholeNumber(c.months, MAX_MONTHS),
+    salary: salaryInEuros(c),
+    months: parseMonths(c.months),
     level: c.level,
     housing: c.housing,
     flights: c.flights,
     writtenContract: c.writtenContract,
     askedForMoney: c.askedForMoney,
+    // The club name is the page's only free text: the shared scam checker reads it, as on Contactfoot Protect.
+    clubSigns: c.club.trim() ? checkMessage(c.club) : null,
 });
 
-/** A club name typed in Latin letters stays whole inside an Arabic sentence (Unicode first-strong isolate). */
+/** Text in Latin letters stays whole inside an Arabic sentence (Unicode first-strong isolate). */
 const isolate = (text: string) => `\u2068${text}\u2069`;
 
 const tagBase = 'inline-flex items-center rounded-full px-2.5 py-0.5 text-[13px] font-semibold';
@@ -113,6 +136,17 @@ function useMoney() {
     }, [intl]);
 }
 
+/** A link to another page that opens in a new tab, so what was typed here stays (B208: nothing is kept on leaving). */
+function NewTabLink({ page, className, children }: { page: PageId; className?: string; children: ReactNode }) {
+    const t = useT();
+    return (
+        <a href={pagePath(page)} target="_blank" rel="noopener noreferrer" className={className}>
+            {children}
+            <span className="sr-only"> {t('compare_offers.new_tab')}</span>
+        </a>
+    );
+}
+
 export default function CompareOffers({ stats, viewer, options }: Props) {
     const t = useT();
     const { number } = useLocale();
@@ -121,15 +155,17 @@ export default function CompareOffers({ stats, viewer, options }: Props) {
     const addRef = useRef<HTMLButtonElement>(null);
     const [columns, setColumns] = useState<Column[]>(() => EXAMPLE_OFFERS.map((offer, i) => toColumn(offer, i, true)));
     const [ticked, setTicked] = useState(viewer.minor);
+    // Own country chosen on the page (B201) when the passport has none, and always the child's country for a parent
+    // (B207: never guessed from the parent's own passport). Stays in the browser like everything typed here.
+    const [chosenHome, setChosenHome] = useState('');
     const [focusKey, setFocusKey] = useState<number | null>(null);
     // An account under 18 by date of birth can't untick the box (FIFA rules on minors always apply to it).
     const minor = viewer.minor || ticked;
+    const askCountry = viewer.guardian || !viewer.homeCountry;
+    const homeCountry = askCountry ? chosenHome || null : viewer.homeCountry;
 
     const offers = useMemo(() => columns.map(toOffer), [columns]);
-    const { results, strongest } = useMemo(
-        () => compareOffers(offers, { minor, homeCountry: viewer.homeCountry }),
-        [offers, minor, viewer.homeCountry],
-    );
+    const { results, strongest } = useMemo(() => compareOffers(offers, { minor, homeCountry }), [offers, minor, homeCountry]);
 
     const labelOf = (index: number) => `${t('compare_offers.offer')} ${String.fromCharCode(65 + index)}`;
 
@@ -138,9 +174,9 @@ export default function CompareOffers({ stats, viewer, options }: Props) {
         setColumns((cs) => cs.map((c) => (c.key === key ? { ...c, ...patch, example: false } : c)));
 
     const add = () => {
-        if (columns.length >= MAX_OFFERS) return;
         const key = nextKey.current++;
-        setColumns((cs) => [...cs, toColumn(newOffer(), key, false)]);
+        // The limit is read inside the update (B212: two clicks handled together still stop at three offers).
+        setColumns((cs) => (cs.length >= MAX_OFFERS ? cs : [...cs, toColumn(newOffer(), key, false)]));
         setFocusKey(key);
     };
 
@@ -149,6 +185,20 @@ export default function CompareOffers({ stats, viewer, options }: Props) {
         // The button that had the focus is gone: "Add an offer" is always there after a removal.
         requestAnimationFrame(() => addRef.current?.focus());
     };
+
+    // The note under the box: locked by the date of birth, a parent comparing for a child (B207), or no date of birth.
+    const note = viewer.minor ? (
+        t('compare_offers.minor_locked')
+    ) : viewer.guardian ? (
+        t('compare_offers.guardian_hint')
+    ) : viewer.noBirthDate ? (
+        <>
+            {t('compare_offers.no_birth_date')}{' '}
+            <NewTabLink page="passport" className={cn(linkBtn, 'text-[13px]')}>
+                {t('nav.passport')}
+            </NewTabLink>
+        </>
+    ) : null;
 
     return (
         <SiteLayout
@@ -177,23 +227,23 @@ export default function CompareOffers({ stats, viewer, options }: Props) {
                             checked={minor}
                             disabled={viewer.minor}
                             onChange={(e) => setTicked(e.target.checked)}
-                            aria-describedby={viewer.minor || viewer.noBirthDate ? 'co-minor-note' : undefined}
+                            aria-describedby={note ? 'co-minor-note' : undefined}
                         />
                         {t('compare_offers.under_18')}
                     </label>
-                    {viewer.minor ? (
-                        <p id="co-minor-note" className="text-mute text-[13px]">
-                            {t('compare_offers.minor_locked')}
+                    {note && (
+                        <p id="co-minor-note" className="text-mute max-w-[60ch] text-[13px]">
+                            {note}
                         </p>
-                    ) : (
-                        viewer.noBirthDate && (
-                            <p id="co-minor-note" className="text-mute max-w-[60ch] text-[13px]">
-                                {t('compare_offers.no_birth_date')}{' '}
-                                <Link href={pagePath('passport')} className={cn(linkBtn, 'text-[13px]')}>
-                                    {t('nav.passport')}
-                                </Link>
-                            </p>
-                        )
+                    )}
+                    {minor && askCountry && (
+                        <label className={cn(fieldLabel, 'mt-2 max-w-xs')}>
+                            {t(viewer.guardian ? 'compare_offers.home_country_child' : 'compare_offers.home_country')}
+                            <select className={inputClass} value={chosenHome} onChange={(e) => setChosenHome(e.target.value)}>
+                                <option value="">{t('compare_offers.choose')}</option>
+                                <CountryOptions options={options} />
+                            </select>
+                        </label>
                     )}
                 </div>
                 <div className="flex flex-wrap items-center gap-2.5">
@@ -228,14 +278,15 @@ export default function CompareOffers({ stats, viewer, options }: Props) {
             <p
                 role="status"
                 className={cn(
-                    'mt-4 rounded-[12px] px-4 py-3 font-semibold',
+                    'mt-4 rounded-[12px] px-4 py-3 font-semibold break-words',
                     strongest.kind === 'offer' ? 'bg-mint text-pitch' : strongest.kind === 'all_red' ? 'bg-alert/15 text-ink' : 'bg-soft text-mute',
                 )}
             >
                 {strongest.kind === 'offer'
                     ? t('compare_offers.strongest', {
-                          offer: labelOf(strongest.index),
-                          club: isolate(columns[strongest.index].club.trim() || '—'),
+                          // Both isolated (B206): in Arabic the Latin letter of "Offer A" stays next to its word.
+                          offer: isolate(labelOf(strongest.index)),
+                          club: isolate(cleanClubName(columns[strongest.index].club).trim() || '—'),
                           score: strongest.score,
                       })
                     : strongest.kind === 'all_red'
@@ -271,9 +322,9 @@ function MinorRules() {
             </ul>
             <p className="mt-3 text-sm font-semibold">
                 {t('compare_offers.minor.help')}{' '}
-                <Link href={pagePath('protect')} className={linkBtn}>
+                <NewTabLink page="protect" className={linkBtn}>
                     {t('nav.protect')}
-                </Link>
+                </NewTabLink>
             </p>
         </section>
     );
@@ -303,19 +354,19 @@ function OfferColumn({
     const t = useT();
     const money = useMoney();
     const id = `co-${column.key}`;
-    const filled = isFilled(offer);
-    // The club name is the page's only free text: the shared scam checker reads it, as on Contactfoot Protect.
-    const signs = useMemo(() => (column.club.trim() ? checkMessage(column.club) : null), [column.club]);
+    const signs = offer.clubSigns;
     const signKeys = signs
         ? [...signs.flags.map((f) => `opportunities.checker.flags.${f}`), ...(signs.outsideContact ? ['messages.warn.outside_contact'] : [])]
         : [];
 
-    // Leaving a number field writes back the number that counts ("1 800 €" → 1800, 99 months → 72).
-    const tidy = (field: 'salary' | 'months', max: number) => {
+    // Leaving a number field writes back the number that counts ("1 800 €" → 1800, "5 years" → 60, 99 months → 72);
+    // 0 shows as an empty field (B213: also when "0" itself was typed).
+    const tidy = (field: 'salary' | 'months', parse: (text: string) => number) => {
         const text = column[field];
         if (text.trim() === '') return;
-        const value = String(parseWholeNumber(text, max));
-        if (value !== text) onChange({ [field]: value === '0' ? '' : value } as Partial<Column>);
+        const n = parse(text);
+        const shown = n > 0 ? String(n) : '';
+        if (shown !== text) onChange({ [field]: shown } as Partial<Column>);
     };
 
     return (
@@ -353,37 +404,50 @@ function OfferColumn({
                         <CountryOptions options={options} />
                     </select>
                 </label>
-                <div className="grid grid-cols-2 gap-x-3 gap-y-1">
-                    <label htmlFor={`${id}-salary`} className="self-end text-sm font-semibold">
+                <div className="grid grid-cols-[minmax(0,1.4fr)_auto_minmax(0,1fr)] gap-x-3 gap-y-1">
+                    <label htmlFor={`${id}-salary`} className="col-span-2 self-end text-sm font-semibold">
                         {t('compare_offers.salary')}
                     </label>
                     <label htmlFor={`${id}-months`} className="self-end text-sm font-semibold">
                         {t('compare_offers.months')}
                     </label>
+                    {/* dir="auto" (B215): "1 500 000" keeps its order in an Arabic page; "٣ سنوات" stays right-to-left. */}
                     <input
                         id={`${id}-salary`}
                         className={inputClass}
                         inputMode="numeric"
                         autoComplete="off"
-                        maxLength={12}
+                        dir="auto"
+                        maxLength={20}
                         value={column.salary}
                         onChange={(e) => onChange({ salary: e.target.value })}
-                        onBlur={() => tidy('salary', MAX_SALARY_EUR)}
-                        aria-describedby={offer.salary > 0 ? `${id}-xof` : undefined}
+                        onBlur={() => tidy('salary', (text) => parseAmount(text, column.currency === 'XOF' ? MAX_SALARY_XOF : MAX_SALARY_EUR))}
+                        aria-describedby={offer.salary > 0 ? `${id}-other` : undefined}
                     />
+                    {/* B203: many players are paid in CFA francs; the score counts euros (fixed parity 655.957). */}
+                    <select
+                        className={cn(inputClass, 'w-auto px-2')}
+                        aria-label={t('compare_offers.currency')}
+                        value={column.currency}
+                        onChange={(e) => onChange({ currency: e.target.value as Currency })}
+                    >
+                        <option value="EUR">€</option>
+                        <option value="XOF">F CFA</option>
+                    </select>
                     <input
                         id={`${id}-months`}
                         className={inputClass}
                         inputMode="numeric"
                         autoComplete="off"
-                        maxLength={6}
+                        dir="auto"
+                        maxLength={20}
                         value={column.months}
                         onChange={(e) => onChange({ months: e.target.value })}
-                        onBlur={() => tidy('months', MAX_MONTHS)}
+                        onBlur={() => tidy('months', parseMonths)}
                     />
                     {offer.salary > 0 && (
-                        <small id={`${id}-xof`} className="text-mute text-[13px]">
-                            ≈ {money.xof(eurToXof(offer.salary))}
+                        <small id={`${id}-other`} className="text-mute col-span-2 text-[13px]">
+                            ≈ {column.currency === 'XOF' ? money.eur(offer.salary) : money.xof(eurToXof(offer.salary))}
                         </small>
                     )}
                 </div>
@@ -413,7 +477,8 @@ function OfferColumn({
             </div>
 
             <div className="mt-3">
-                {filled ? (
+                {/* B200: an offer with a red warning counts even without a club or a salary, so its warnings show. */}
+                {result.counted ? (
                     <>
                         <p className={cn('font-display leading-none font-extrabold', result.red ? 'text-alert' : 'text-pitch dark:text-sun')}>
                             <span aria-hidden className="text-[44px]">
@@ -427,30 +492,29 @@ function OfferColumn({
                         <ul className="mt-3 space-y-2">
                             {result.warnings.map((w) => (
                                 <li key={w.code} className={cn(box, w.level === 'red' ? redBox : amberBox)}>
-                                    {t(`compare_offers.warnings.${w.code}`)}
-                                    {w.code === 'asked_for_money' && (
+                                    {w.code === 'club_signs' ? (
+                                        <>
+                                            <b>{t('compare_offers.club_signs')}</b>
+                                            <ul className="mt-1 list-disc ps-5">
+                                                {signKeys.map((key) => (
+                                                    <li key={key}>{t(key)}</li>
+                                                ))}
+                                            </ul>
+                                        </>
+                                    ) : (
+                                        t(`compare_offers.warnings.${w.code}`)
+                                    )}
+                                    {(w.code === 'asked_for_money' || (w.code === 'club_signs' && w.level === 'red')) && (
                                         <>
                                             {' '}
-                                            <Link href={pagePath('protect')} className="underline underline-offset-2">
+                                            <NewTabLink page="protect" className="underline underline-offset-2">
                                                 {t('compare_offers.report')}
-                                            </Link>
+                                            </NewTabLink>
                                         </>
                                     )}
                                 </li>
                             ))}
-                            {signKeys.length > 0 && (
-                                <li className={cn(box, amberBox)}>
-                                    <b>{t('compare_offers.club_signs')}</b>
-                                    <ul className="mt-1 list-disc ps-5">
-                                        {signKeys.map((key) => (
-                                            <li key={key}>{t(key)}</li>
-                                        ))}
-                                    </ul>
-                                </li>
-                            )}
-                            {result.warnings.length === 0 && signKeys.length === 0 && (
-                                <li className={cn(box, okBox)}>{t('compare_offers.no_warnings')}</li>
-                            )}
+                            {result.warnings.length === 0 && <li className={cn(box, okBox)}>{t('compare_offers.no_warnings')}</li>}
                         </ul>
                     </>
                 ) : (
