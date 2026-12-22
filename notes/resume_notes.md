@@ -10,7 +10,7 @@ How to resume: open the project and tell Claude "read notes/resume_notes.md and 
 
 ## 2026-12-22 (Tue) 18:30 — tar made; START HERE
 - Tar `releases/contactfoot-2026-12-22_182948-update.tar.gz` (commit 223287b, since dd755b6; 95 files, 652 KB; migration 2026_12_22_200001; nothing to delete): "Compare players" and "Compare offers". Pushed to GitHub.
-- Not in the tar: "FIFA training rewards": tested, fixed and verified (B216, B218, B219; B217 minor re-opened), merged into main (93591f9; 1292 tests pass), in tasks_done_today.md. Goes in the next tar (no migration). Owner deployed the 182948 tar: OK.
+- Not in the tar: "FIFA training rewards": tested, fixed and verified (B216, B218, B219; B217 minor re-opened), merged into main (93591f9; 1292 tests pass), in tasks_done_today.md. In tar `releases/contactfoot-2026-12-22_183710-update.tar.gz` (commit 211a5b4, since 223287b; 82 files, 607 KB; no migration; nothing to delete). Owner deployed the 182948 tar: OK.
 - Paused for the day by the owner (2026-12-22 evening). No agents running.
 - Still to do: re-check of the "Compare players" fixes B124–B140 (not re-checked by a tester); XAMPP subfolder + 8-language pass was skipped for this tar (owner short of time).
 - Next session: "Free agents" (stopped before any code), "Plans", "Administration" part 1; stream B: minor bugs B119, B120, B89, B90, B95, "Administration" parts 2 and 3. One agent at a time when the owner is short of time.
