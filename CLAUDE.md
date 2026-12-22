@@ -41,6 +41,8 @@ The prototype (claude.ai artifact BuwehYBcuJWNV5ETdfR3MH) is the design referenc
 ## Safety with the owner's data (owner, 2026-12-21)
 - Before anything that deletes or overwrites a database or other data file (migrate, seed, restore, copy over), first copy it to `E:\Projects\contactfoot-db-backups\` (outside the repo and outside temp folders), with the date in the name.
 - Agents never pass the real `backend/database/database.sqlite` path to any script as an output/target, and read any script fully before running it (never reuse another agent's scratch scripts unread). Copies: `VACUUM INTO` a new file in the scratchpad, read-only source.
+- Never use `php artisan serve` to test against a copy: it drops env vars such as `DB_DATABASE` and falls back to the `.env` database (in this folder, the owner's real DB). Use `php -S` with `DB_DATABASE` set to your copy (best: a router script that refuses any DB outside your scratchpad) and check which DB it really uses. Artisan commands that write data (migrate, seed, `demo:refresh-dates`, tinker) only with `DB_DATABASE` pointing at your copy. `php artisan test` is safe (in-memory DB).
+- Stream A agents: a shell may start in stream B's folder `E:\Projects\contactfoot-b`; always change to `E:\Projects\contactfoot` first and use absolute paths.
 
 ## Data rules every page must follow
 - Public lists/pages of offers must use `Offer::publiclyVisible()` (or `isPubliclyVisible()`); media shown to anyone but the owner must use `Media::publiclyVisible()` / policies. Never mass-update `offers.status` or `media.visibility` (query-builder updates skip the safety rules).
