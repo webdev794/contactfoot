@@ -8,6 +8,7 @@ Only what was added to the website or app, in words for the client. Newest day o
 2. "Free agents": verified clubs find adult players who are free or whose contract ends soon, once the player's club has confirmed it. No under-18s.
 3. "Administration" (Contactfoot team only): verify or refuse clubs and academies, check agent and coach licences, photographer and sponsor profiles (each refusal with a reason the member sees), and suspend or reactivate accounts. Every decision is recorded.
 4. "Scholarships": verified clubs and academies post their own scholarships (and edit, close or reopen them). Players see them marked "Posted by" the club and track them; their list shows "Deadline in N days" reminders.
+5. Safety fixes: the scam warnings catch more disguised money requests and give fewer false warnings on normal football texts, and the Home page opens correctly in the /ContactFoot folder.
 
 **To test today's pages** (password for all: `password`; full login list under 2026-12-14):
 - Any visitor: Plans (switch Monthly / Yearly, read the plans).
