@@ -26,7 +26,7 @@ use Illuminate\Validation\ValidationException;
  *
  * NEVER mass-update offers.status (or code columns) with Offer::query()->update() or DB::table():
  * builder updates skip model events, so the rules above would not run. Change offers one by one
- * through the model (publish(), publishByClub(), closeByClub(), hide(), remove()). As a second line of defence every public listing
+ * through the model (publish(), publishByClub(), closeByClub(), hide(), remove(), putBack()). As a second line of defence every public listing
  * must use scopePubliclyVisible(), which re-checks the rules at read time.
  */
 class Offer extends Model
@@ -271,6 +271,23 @@ class Offer extends Model
         self::requireAdmin($admin);
         $this->forceFill(['status' => 'removed'])->save();
         AuditLog::record($admin, 'offer.removed', $this, array_filter(['reason' => $reason]));
+    }
+
+    /**
+     * An admin checked the hidden (or removed) offer and puts it back on the board; the publishing rules are checked
+     * again. "Asks for money" reports made before no longer hold its club's messages (B119, isHeldForMoneyReport()).
+     *
+     * @throws OfferNotPublishable not_hidden, or publishBlockReason()'s codes
+     */
+    public function putBack(User $admin): void
+    {
+        self::requireAdmin($admin);
+        if (! in_array($this->status, ['hidden', 'removed'], true)) {
+            throw new OfferNotPublishable('not_hidden');
+        }
+        $from = $this->status;
+        $this->publish();
+        AuditLog::record($admin, 'offer.put_back', $this, ['from' => $from]);
     }
 
     private static function requireAdmin(User $user): void
