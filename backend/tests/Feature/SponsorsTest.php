@@ -365,6 +365,12 @@ it('validates the sponsor form and refuses money or outside contacts in it', fun
         [['offer' => 'Free kit, write to us on WhatsApp +225 07 12 34 56 78'], 'offer', 'sponsors.errors.contact'],
         [['offer' => 'Free kit, details at www.example.com'], 'offer', 'sponsors.errors.contact'],
         [['name' => 'kit@gmail.com'], 'name', 'sponsors.errors.contact'],
+        // B89: evasions the form used to accept (a number split by a word, a dash before a handle, a middle dot, Wave, "20k naira").
+        [['offer' => 'Free kit. Mon num c 77 123 puis 45 67'], 'offer', 'sponsors.errors.contact'],
+        [['offer' => 'Free kit. IG — sahel_tel'], 'offer', 'sponsors.errors.contact'],
+        [['offer' => 'Free kit, details at sahel·com'], 'offer', 'sponsors.errors.contact'],
+        [['offer' => 'Free kit for 20 players. Fais-moi un Wave de 10 000 pour la livraison.'], 'offer', 'sponsors.errors.money'],
+        [['offer' => 'Data bundle for players: registration is 20k naira.'], 'offer', 'sponsors.errors.money'],
         [['listed' => 'maybe'], 'listed', 'sponsors.errors.invalid'],
         [['pack' => 'gold'], 'pack', 'sponsors.errors.pack'],
     ];
@@ -374,6 +380,9 @@ it('validates the sponsor form and refuses money or outside contacts in it', fun
     expect(SponsorProfile::count())->toBe(0);
     // Arabic and accented texts are fine.
     $this->actingAs($sponsor)->put(route('sponsors.profile'), spForm(['name' => 'Fondation Étoile — نجمة', 'offer' => 'Équipement complet offert à 20 jeunes talents par saison.']))
+        ->assertSessionHasNoErrors();
+    // B90: a list of boot sizes and advice not to pay are fine too.
+    $this->actingAs($sponsor)->put(route('sponsors.profile'), spForm(['offer' => 'Free boots for 20 players, sizes 40 41 42 43 44 45. Never pay anyone for a trial.']))
         ->assertSessionHasNoErrors();
 });
 
