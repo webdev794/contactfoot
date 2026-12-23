@@ -51,7 +51,7 @@ Click **Sign in** (top right), then enter the email and `password`.
 | test@example.com | Player | Yaya Kouamé: notifications, saved offer, 2 applications, demo conversations in Messages (agent, club, photographer) |
 | coach@example.com | Coach | Coach account |
 | salma.benjelloun@example.com | Coach | Salma Benjelloun: coaches in women's football (My passport), listed on Network › Coaches and Football › Women's football |
-| club@example.com | Club | Verified club FC Rivière-Nord, with applicants: My space › My posted offers (post, close/reopen, applicants); Network › For clubs (talent search, shortlist, scouting notes, academy, one trial invitation sent); Data › Compare players (shortlist Aïcha Koné and Yaya Kouamé first, contracts shown by Yaya, Aïcha and Youssef El Idrissi) |
+| club@example.com | Club | Verified club FC Rivière-Nord, with applicants: My space › My posted offers (post, close/reopen, applicants); Network › For clubs (talent search, shortlist, scouting notes, academy, one trial invitation sent); Data › Compare players (shortlist Aïcha Koné, Grace Wanjiru and Yaya Kouamé first; Grace's contract confirmed, Yaya's, Aïcha's and Youssef El Idrissi's "Not confirmed by the club"); Data › Free agents (8 confirmed free agents / expiring contracts; Contract confirmations: Jean Mukendi waiting) |
 | newclub@example.com | Club | Club still waiting for verification |
 | academy@example.com | Academy | Académie Horizon |
 | agent@example.com | Agent | Agent account |

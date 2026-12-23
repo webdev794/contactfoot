@@ -562,7 +562,8 @@ it('seeds the demo talent search once and keeps the club\'s later changes', func
     expect($names)->toContain('Aïcha Koné', 'Youssef El Idrissi', 'Tendai Moyo', 'Yaya Kouamé', 'Kofi Mensah')
         // Q18: ward@ (consented guardian) is listed, minor@ (no guardian) is not.
         ->and($names)->not->toContain('Ibrahima Sow')
-        ->and($props['search']['shortlistCount'])->toBe(2)
+        // 2 from the talent search demo + Grace Wanjiru from the Free agents demo (2026-12-23).
+        ->and($props['search']['shortlistCount'])->toBe(3)
         ->and($props['notes'])->toHaveCount(2)
         ->and($props['academy'])->toHaveCount(3)
         ->and(TrialInvitation::count())->toBe(1)

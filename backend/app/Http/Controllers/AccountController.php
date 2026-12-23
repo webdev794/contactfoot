@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ContractConfirmation;
 use App\Models\ConversationParticipant;
 use App\Models\Guardian;
 use App\Models\GuardianInvitation;
@@ -88,6 +89,20 @@ class AccountController extends Controller
         // As on the panel (B97): never to an account under 18, the child's name only if it passes the contact checker.
         $data['guardian_invitations_received'] = GuardianInvitation::shownTo($user)->with('minor.playerProfile', 'minor.coachProfile')->orderBy('id')->get()
             ->map(fn (GuardianInvitation $i) => ['from' => GuardianInvitation::shownName($i->minor), 'sent_at' => $i->updated_at?->toIso8601String()])->all();
+
+        // Data › Free agents: the club's decision on the contract status this player declared (the club's name, never who
+        // decided), and the decisions this account took for its club (no player data: the players' own exports have it).
+        $confirmation = $user->contractConfirmation()->with('club')->first();
+        $data['contract_confirmation'] = $confirmation ? [
+            'club' => $confirmation->club?->name,
+            'status' => $confirmation->status,
+            'contract_months' => $confirmation->contract_months,
+            'declared_on' => $confirmation->declared_on?->toDateString(),
+            'contract_ends_on' => $confirmation->contract_ends_on?->toDateString(),
+            'decided_at' => $confirmation->decided_at?->toIso8601String(),
+        ] : null;
+        $data['contract_decisions_made'] = ContractConfirmation::where('decided_by', $user->id)->with('club')->orderBy('id')->get()
+            ->map(fn (ContractConfirmation $c) => ['club' => $c->club?->name, 'status' => $c->status, 'decided_at' => $c->decided_at?->toIso8601String()])->all();
 
         $data['notifications'] = $user->notifications()->latest()->get()
             ->map(fn ($n) => ['type' => $n->type, 'data' => $n->data, 'read_at' => $n->read_at, 'created_at' => $n->created_at])

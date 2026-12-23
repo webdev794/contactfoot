@@ -309,8 +309,9 @@ it('adds the demo settings once (Yaya with a full estimate, Kofi for his parent)
     $this->seed(DemoSeeder::class);
 
     $yaya = User::firstWhere('email', 'test@example.com');
-    // 2 here + 2 from the Compare players demo (Aïcha Koné, Youssef El Idrissi: contract shown to clubs only).
-    expect(ValueSetting::count())->toBe(4)
+    // 2 here + 2 from the Compare players demo (Aïcha Koné, Youssef El Idrissi: contract shown to clubs only) + 9 from
+    // the Free agents demo (contract status only, confirmed by their clubs but Jean Mukendi's).
+    expect(ValueSetting::count())->toBe(13)
         ->and(AuditLog::where('action', DemoSeeder::VALUE_SEEDED_ACTION)->count())->toBe(1)
         ->and($yaya->valueSetting->only(['league_level', 'playing_time_pct', 'contract_months']))
         ->toBe(['league_level' => 'african_second_tier', 'playing_time_pct' => 75, 'contract_months' => 12]);

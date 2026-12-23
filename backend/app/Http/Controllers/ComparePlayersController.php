@@ -8,7 +8,7 @@ use App\Models\ClubShortlist;
 use App\Models\Media;
 use App\Models\PlayerProfile;
 use App\Models\User;
-use App\Models\ValueSetting;
+use App\Services\ContractStatus;
 use App\Services\EstimatedValue;
 use App\Services\OfferBoard;
 use Illuminate\Http\Request;
@@ -27,9 +27,10 @@ use Inertia\Response;
  * - Players: only a "compare me" view of their own column (what clubs see). A player never sees or picks another player.
  * - Everyone else (guests, other roles, unverified or suspended clubs): the explanation, as on /clubs. No player data.
  * - Rows: real data only. Position, age (from the date of birth, never the date itself), country of origin, height,
- *   strong foot, men's or women's football, contract months left (only when the player chose to show them to clubs,
- *   ValueSetting::contractForClubs; never for under-18s), latest season with matches in My career (matches, goals,
- *   assists), passport completeness, best check level of the career entries ("none" without entries), has a video.
+ *   strong foot, men's or women's football, contract status (only when the player chose to show it to clubs and the
+ *   player's current club confirmed it, ContractStatus; never for under-18s), latest season with matches in My career
+ *   (matches, goals, assists), passport completeness, best check level of the career entries ("none" without entries),
+ *   has a video.
  *   Never email, phone, the date of birth, user ids or the estimated value (private to the player). No pace / shooting /
  *   … ratings and no radar: those would be AI ratings from video (Q15), the page says they will come later.
  * - Pickers keep their place (B128): ?players=8,,10 leaves picker 2 empty, so a player keeps their picker and colour.
@@ -70,7 +71,7 @@ class ComparePlayersController extends Controller
                 'myStatus' => [
                     'hasProfile' => $profile !== null,
                     'listed' => $profile !== null && PlayerProfile::inTalentSearch()->whereKey($profile->id)->exists(),
-                    'contract' => ValueSetting::contractForClubs(ValueSetting::where('user_id', $user->id)->first(), $profile)['state'],
+                    'contract' => ContractStatus::forClubs(ContractStatus::of($profile))['state'],
                 ],
             ]);
         }
@@ -175,9 +176,9 @@ class ComparePlayersController extends Controller
     {
         $userIds = $profiles->pluck('user_id')->all();
         $withVideo = Media::whereIn('user_id', $userIds)->where('kind', 'video')->distinct()->pluck('user_id')->all();
-        $settings = ValueSetting::whereIn('user_id', $userIds)->get()->keyBy('user_id');
+        $contracts = ContractStatus::forProfiles($profiles);
 
-        return $profiles->map(function (PlayerProfile $p) use ($withVideo, $settings) {
+        return $profiles->map(function (PlayerProfile $p) use ($withVideo, $contracts) {
             $season = self::latestSeason($p);
             [$reliability, , $entries] = EstimatedValue::reliability($p);
 
@@ -191,7 +192,9 @@ class ComparePlayersController extends Controller
                 'height_cm' => $p->height_cm,
                 'strong_foot' => $p->strong_foot,
                 'sex' => $p->sex,
-                'contract' => ValueSetting::contractForClubs($settings->get($p->user_id), $p),
+                // Free agents (decisions.md 2026-12-23): only a status the player's current club confirmed, with that
+                // club's name and the day; "unconfirmed" never says why; never for under-18s or without a date of birth.
+                'contract' => ContractStatus::forClubs($contracts[$p->id]),
                 // Latest season / academy year with matches in My career; goals and assists null when left blank.
                 'season' => $season === null ? null : [
                     'matches' => (int) $season->matches,

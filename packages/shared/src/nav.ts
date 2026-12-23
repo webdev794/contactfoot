@@ -71,7 +71,7 @@ export const PAGES: readonly Page[] = [
     { id: 'womens_football', path: '/womens-football', built: true },
     { id: 'value', path: '/value', built: true },
     { id: 'compare_players', path: '/compare-players', built: true },
-    { id: 'free_agents', path: '/free-agents', built: false },
+    { id: 'free_agents', path: '/free-agents', built: true },
     { id: 'compare_offers', path: '/compare-offers', built: true },
     { id: 'training_rewards', path: '/training-rewards', built: true },
     { id: 'plans', path: '/plans', built: false },

@@ -73,9 +73,10 @@ class PlayerProfile extends Model
             if ($profile->wasChanged('date_of_birth') || ($profile->wasRecentlyCreated && $profile->date_of_birth !== null)) {
                 GuardianInvitation::forgetBellsIfMinor($profile->user_id);
             }
-            // B137: the contract months are shown to verified clubs (Data › Compare players) only for an adult who chose it
-            // (ValueSetting::contractForClubs). A passport saved under 18 or without a date of birth (e.g. an adult date
-            // corrected to the real, under-18 one) withdraws the choice, so it never switches itself back on at 18.
+            // B137: the contract status is shown to verified clubs (Compare players, Free agents) only for an adult who
+            // chose it (ValueSetting::shareableFor, ContractStatus). A passport saved under 18 or without a date of birth
+            // (e.g. an adult date corrected to the real, under-18 one) withdraws the choice, so it never switches itself
+            // back on at 18.
             if ($profile->date_of_birth === null || $profile->isMinor()) {
                 ValueSetting::where('user_id', $profile->user_id)->where('contract_visible_to_clubs', true)
                     ->update(['contract_visible_to_clubs' => false]);

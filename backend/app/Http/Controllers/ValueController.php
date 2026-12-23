@@ -20,8 +20,9 @@ use Inertia\Response;
  * Private (decisions.md): only the player sees their own estimate, and a parent or guardian whose link counts
  * (Guardian::scopeCounting) sees their under-18 child's, read only. Clubs, agents and everyone else never do: no other
  * page or prop carries it. Guests get "sign in"; other roles an explanation. Only players change their settings.
- * One setting is shared by the player's explicit choice: the months left on the contract, with verified clubs in
- * Data › Compare players (contract_visible_to_clubs, off by default, adults only).
+ * One setting is shared by the player's explicit choice: the contract status (months left, or free agent), with
+ * verified clubs in Data › Compare players and Free agents once the player's club has confirmed it
+ * (contract_visible_to_clubs, off by default, adults only; App\Services\ContractStatus).
  * Validation errors are translation keys (value.errors.*; scripts/i18n/specs/60-value.json).
  */
 class ValueController extends Controller
@@ -66,10 +67,11 @@ class ValueController extends Controller
                 // months left now (a 0 for "free agent" is then a new choice, never the end of a countdown).
                 'contract_months' => $settings?->contractRanOut() ? null : $settings?->monthsLeft(),
                 'contract_ran_out' => (bool) $settings?->contractRanOut(),
-                // Data › Compare players: the months left shown to verified clubs, only by the player's choice.
+                // Compare players and Free agents: the contract status shown to verified clubs, only by the player's
+                // choice and once the player's club has confirmed it (App\Services\ContractStatus).
                 'contract_visible_to_clubs' => (bool) $settings?->contract_visible_to_clubs,
-                // Never for an under-18 or without a date of birth (ValueSetting::contractForClubs): no box then.
-                'contract_shareable' => ValueSetting::contractForClubs(null, $user->playerProfile()->first())['state'] !== 'minor',
+                // Never for an under-18 or without a date of birth (ValueSetting::shareableFor): no box then.
+                'contract_shareable' => ValueSetting::shareableFor($user->playerProfile()->first()),
             ] : null,
             // The guardian's own children whose link counts (ids only for links to ?child=).
             'children' => $children->map(fn (User $c) => [
@@ -108,8 +110,7 @@ class ValueController extends Controller
         ]);
 
         // Showing the contract to clubs: adults with a date of birth only (an under-18's contract is never shown).
-        if (($data['contract_visible_to_clubs'] ?? false)
-            && ValueSetting::contractForClubs(null, $user->playerProfile()->first())['state'] === 'minor') {
+        if (($data['contract_visible_to_clubs'] ?? false) && ! ValueSetting::shareableFor($user->playerProfile()->first())) {
             throw ValidationException::withMessages(['contract_visible_to_clubs' => 'value.errors.share_minor']);
         }
 

@@ -10,6 +10,7 @@ use App\Http\Controllers\ComingSoonController;
 use App\Http\Controllers\CommunityController;
 use App\Http\Controllers\CompareOffersController;
 use App\Http\Controllers\ComparePlayersController;
+use App\Http\Controllers\FreeAgentsController;
 use App\Http\Controllers\GuardianController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\LocaleController;
@@ -211,6 +212,13 @@ Route::put('value/settings', [ValueController::class, 'update'])->middleware(['a
 // (Club::recruitingFor); players see only their own column ("compare me"); everyone else an explanation. Each selection
 // is a page visit, so the page has its own limiter (stops scripts reading the talent search through it).
 Route::get('compare-players', [ComparePlayersController::class, 'show'])->middleware('throttle:compare')->name('compare_players');
+
+// Data › Free agents: adults of the talent search whose contract status (free agent / months left) their current club
+// confirmed, for members of a verified club/academy (Club::recruitingFor); players see their own status; everyone else an
+// explanation. The club's staff confirm or reject what players declared (Contract confirmations; ContractStatus).
+Route::get('free-agents', [FreeAgentsController::class, 'show'])->middleware('throttle:free-agents')->name('free_agents');
+Route::post('free-agents/confirmations/{player}', [FreeAgentsController::class, 'decide'])
+    ->middleware(['auth', 'throttle:contract-confirmations'])->name('free_agents.decide');
 
 // Network › For clubs: talent search, shortlist, scouting notes, academy tracker and trial invitations, for members of a
 // verified club/academy only (Club::recruitingFor; everyone else sees an explanation and gets 403). Invitations go

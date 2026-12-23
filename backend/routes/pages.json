@@ -119,7 +119,7 @@
     {
         "id": "free_agents",
         "path": "/free-agents",
-        "built": false
+        "built": true
     },
     {
         "id": "compare_offers",

@@ -8,11 +8,12 @@ import { useLabels } from '@/lib/labels';
 import { pagePath } from '@/lib/site';
 import { cn } from '@/lib/utils';
 import { Head, Link, router } from '@inertiajs/react';
+import { shortDate } from '@shared/i18n';
 import { Fragment, ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 
 type Mode = 'guest' | 'recruiter' | 'self' | 'club_unverified' | 'other';
 type Reliability = 'declared' | 'trial_day' | 'club_confirmed';
-type ContractState = 'months' | 'not_given' | 'not_shared' | 'out_of_date' | 'minor';
+type ContractState = 'months' | 'free_agent' | 'unconfirmed' | 'not_given' | 'not_shared' | 'out_of_date' | 'minor';
 
 /**
  * One column: what a verified club may see (ComparePlayersController::columns). Never email, phone, the date of birth,
@@ -30,10 +31,12 @@ interface Column {
     strong_foot: string | null;
     sex: string | null;
     /**
-     * Months left, only when the player chose to show them to clubs (never for under-18s or without a date of birth:
-     * "minor"). 0 = free agent (typed by the player); "out_of_date" when the months given have all been counted down.
+     * Contract status (App\Services\ContractStatus::forClubs), only when the player chose to show it to clubs and the
+     * player's current club confirmed it: "free_agent" or "months" (left to the confirmed end), with that club's name
+     * and the day; "unconfirmed" otherwise (never says why). Never for under-18s or without a date of birth ("minor");
+     * "out_of_date" when the months have run out or a free agent status is more than 6 months old.
      */
-    contract: { state: ContractState; months: number | null };
+    contract: { state: ContractState; months: number | null; club: string | null; confirmed_on: string | null };
     /** Latest season / academy year with matches in My career; goals and assists null when left blank (B125). */
     season: {
         matches: number;
@@ -328,11 +331,12 @@ function SelfView({ me, status }: { me: Column | null; status: NonNullable<Props
                                 ) : (
                                     <>
                                         {t(`compare.self.contract.${status.contract}`)}
+                                        {/* Not confirmed yet: Free agents says where it stands (pending, club not on Contactfoot…). */}
                                         {status.contract !== 'minor' && (
                                             <>
                                                 {' '}
-                                                <Link href={pagePath('value')} className={link}>
-                                                    {t('nav.value')}
+                                                <Link href={pagePath(status.contract === 'unconfirmed' ? 'free_agents' : 'value')} className={link}>
+                                                    {t(status.contract === 'unconfirmed' ? 'nav.free_agents' : 'nav.value')}
                                                 </Link>
                                             </>
                                         )}
@@ -416,8 +420,22 @@ function CompareTable({ players, colours }: { players: Column[]; colours: number
         const c = p.contract;
         // B131: "minor" also covers a passport without a date of birth (only the player's own column can show that).
         if (c.state === 'minor' && p.age === null) return <span className="text-mute">{t('compare.contract.no_birth_date')}</span>;
-        if (c.state !== 'months' || c.months === null) return <span className="text-mute">{t(`compare.contract.${c.state}`)}</span>;
-        return c.months === 0 ? t('compare.contract.free_agent') : t('compare.contract.months', { count: c.months });
+        if (c.state !== 'free_agent' && (c.state !== 'months' || c.months === null)) {
+            return <span className="text-mute">{t(`compare.contract.${c.state}`)}</span>;
+        }
+        // Free agents: only a status the player's current club confirmed, with the club and the day.
+        return (
+            <>
+                <span className="block">
+                    {c.state === 'free_agent' ? t('compare.contract.free_agent') : t('compare.contract.months', { count: c.months ?? 0 })}
+                </span>
+                {c.club && c.confirmed_on && (
+                    <span className="text-mute mt-0.5 block text-[13px]">
+                        {t('free_agents.card.confirmed_by', { club: `\u2068${c.club}\u2069`, date: shortDate(c.confirmed_on, intl) })}
+                    </span>
+                )}
+            </>
+        );
     };
 
     const levelTag = (level: Reliability) => (

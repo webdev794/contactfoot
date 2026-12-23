@@ -232,6 +232,12 @@ class User extends Authenticatable
         return $this->hasOne(ValueSetting::class);
     }
 
+    /** Data › Free agents: the current club's decision on the contract status this player declared (one at most). */
+    public function contractConfirmation(): HasOne
+    {
+        return $this->hasOne(ContractConfirmation::class, 'player_user_id');
+    }
+
     public function trainingCompletions(): HasMany
     {
         return $this->hasMany(TrainingLessonCompletion::class);

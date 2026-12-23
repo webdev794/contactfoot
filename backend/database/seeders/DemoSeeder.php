@@ -12,6 +12,7 @@ use App\Models\ClubDocument;
 use App\Models\ClubShortlist;
 use App\Models\CoachProfile;
 use App\Models\CommunityPost;
+use App\Models\ContractConfirmation;
 use App\Models\Conversation;
 use App\Models\ConversationParticipant;
 use App\Models\FootballMatch;
@@ -86,6 +87,9 @@ class DemoSeeder extends Seeder
 
     /** Audit-log action written when comparePlayers() fills in the demo data of Data › Compare players: its "done once" marker. */
     public const COMPARE_SEEDED_ACTION = 'demo.compare_players';
+
+    /** Audit-log action written when freeAgents() adds the demo contract statuses of Data › Free agents: its "done once" marker. */
+    public const FREE_AGENTS_SEEDED_ACTION = 'demo.free_agents';
 
     /**
      * Example articles of Football › News and scores (the prototype's headlines, in its 8 languages):
@@ -177,6 +181,7 @@ class DemoSeeder extends Seeder
             $this->womensFootball();    // idempotent: Football › Women's football demo coach and trial day, once
             $this->valueSettings();     // idempotent: Data › My estimated value settings of Yaya and Kofi, once
             $this->comparePlayers();    // idempotent: Data › Compare players contracts shown to clubs and seasons, once
+            $this->freeAgents();        // idempotent: Data › Free agents contract statuses confirmed by demo clubs, once
             $this->command?->warn('Demo data already present; run "php artisan migrate:fresh --seed" to rebuild it.');
 
             return;
@@ -364,6 +369,7 @@ class DemoSeeder extends Seeder
         $this->womensFootball();
         $this->valueSettings();
         $this->comparePlayers();
+        $this->freeAgents();
 
         $this->notification($yaya, 'new_match', ['percent' => 88, 'club' => 'Kristall FK', 'country' => 'LV'], now()->subMinutes(10));
         $this->notification($yaya, 'video_viewed', ['club' => 'SK Nordvik'], now()->subHours(3));
@@ -812,6 +818,61 @@ class DemoSeeder extends Seeder
         }
 
         AuditLog::record(null, self::COMPARE_SEEDED_ACTION, $done);
+    }
+
+    /**
+     * Data › Free agents (data_freeagents.png): nine demo players declare their contract status (shown to verified
+     * clubs) and name their club on a 2025 season in My career; for eight of them that verified demo club confirmed it
+     * (no staff member: decided_by null, audit rows without actor). Jean Mukendi's status waits for FC Rivière-Nord,
+     * so club@example.com has one line to confirm or reject; Grace Wanjiru joins club@'s shortlist. Yaya, Aïcha and
+     * Youssef keep their clubs that are not on Contactfoot (not listed: test@ sees why). Only for players without value
+     * settings and career entries yet. Done once (marker row FREE_AGENTS_SEEDED_ACTION): later changes by players or
+     * clubs are kept. Declared a few days ago, so the counts down start now (demo:refresh-dates does not move them, B134).
+     */
+    private function freeAgents(): void
+    {
+        if (AuditLog::where('action', self::FREE_AGENTS_SEEDED_ACTION)->exists()) {
+            return;
+        }
+        $done = null;
+        // [email, club named on the 2025 season, months left (0 = free agent), declared days ago, confirmed by the club,
+        //  [matches, goals, assists]]
+        foreach ([
+            ['grace.wanjiru@example.com', 'FC Lysa Féminines', 0, 12, true, [21, 4, 7]],
+            ['tendai.moyo@example.com', 'Simba Nova SC', 0, 20, true, [26, 0, 0]],
+            ['chinedu.okafor@example.com', 'Kristall FK', 2, 9, true, [24, 3, 5]],
+            ['samuel.owusu@example.com', 'SK Nordvik', 4, 15, true, [19, 5, 6]],
+            ['lungile.dlamini@example.com', 'Harbour City FC', 5, 6, true, [22, 0, 0]],
+            ['ousmane.camara@example.com', 'Al-Sahel SC', 9, 21, true, [23, 11, 3]],
+            ['awa.diallo@example.com', 'FC Lysa Féminines', 11, 25, true, [18, 7, 5]],
+            ['karim.haddad@example.com', 'Atlas Union FC', 30, 18, true, [25, 6, 9]],
+            ['jean.mukendi@example.com', 'FC Rivière-Nord', 24, 3, false, [17, 1, 4]],
+        ] as [$email, $clubName, $months, $daysAgo, $confirmed, [$matches, $goals, $assists]]) {
+            $player = User::where('email', $email)->where('role', 'player')->first();
+            $profile = $player?->playerProfile()->first();
+            $club = Club::where('name', $clubName)->where('verification_status', 'verified')->first();
+            if (! $player || ! $profile || ! $club || ValueSetting::where('user_id', $player->id)->exists()
+                || $profile->careerEntries()->exists()) {
+                continue;
+            }
+            $this->career($profile, 2025, 'season', $clubName, $matches, $goals, $assists, 'declared');
+            $settings = ValueSetting::create(['user_id' => $player->id, 'contract_months' => $months,
+                'contract_set_on' => today()->subDays($daysAgo), 'contract_visible_to_clubs' => true]);
+            $done = $settings;
+            if ($confirmed) {
+                $decision = ContractConfirmation::decide($club, $player, $settings, ContractConfirmation::CONFIRMED, null);
+                $decision->forceFill(['decided_at' => now()->subDays(max(0, $daysAgo - 2))])->save();
+            }
+        }
+
+        $club = Club::where('name', 'FC Rivière-Nord')->first();
+        $clubUser = User::where('email', 'club@example.com')->first();
+        $grace = User::where('email', 'grace.wanjiru@example.com')->where('role', 'player')->first();
+        if ($club && $clubUser && $grace) {
+            ClubShortlist::firstOrCreate(['club_id' => $club->id, 'player_user_id' => $grace->id], ['added_by' => $clubUser->id]);
+        }
+
+        AuditLog::record(null, self::FREE_AGENTS_SEEDED_ACTION, $done);
     }
 
     /** One account per extra "I am" role; academy@ manages the verified Académie Horizon. Safe to run twice. */

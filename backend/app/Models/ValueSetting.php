@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\ValidatesCodes;
+use App\Services\ContractStatus;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -10,11 +11,13 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 /**
  * Data › "My estimated value": the player's own settings (one row per account). Private: only the value page reads
  * it, for the player and a consented guardian of an under-18 (ValueController). Never put it in another page's props.
- * One exception, by the player's explicit choice (contract_visible_to_clubs, off by default): the months left on the
- * contract are shown to verified clubs in Data › "Compare players" (adults with a date of birth only, contractForClubs).
+ * One exception, by the player's explicit choice (contract_visible_to_clubs, off by default): the contract status
+ * (months left, or free agent) is shown to verified clubs in Data › "Compare players" and "Free agents", adults with a
+ * date of birth only, and only once the player's current club has confirmed it (App\Services\ContractStatus).
  *
  * contract_months is what the player typed on contract_set_on; monthsLeft() counts it down month by month, so the
- * figure does not stay at "12 months" for ever.
+ * figure does not stay at "12 months" for ever. A new figure is a new declaration: the club's confirmation of the
+ * previous one is removed (saved hook below).
  */
 class ValueSetting extends Model
 {
@@ -38,6 +41,16 @@ class ValueSetting extends Model
         ];
     }
 
+    protected static function booted(): void
+    {
+        // Free agents: changing the declaration (months or the day they were given) resets the club's confirmation.
+        static::saved(function (ValueSetting $settings) {
+            if (! $settings->wasRecentlyCreated && $settings->wasChanged(['contract_months', 'contract_set_on'])) {
+                ContractConfirmation::where('player_user_id', $settings->user_id)->delete();
+            }
+        });
+    }
+
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
@@ -56,37 +69,21 @@ class ValueSetting extends Model
     }
 
     /**
-     * The months the player gave have all been counted down (B136): no longer a current figure. Only a 0 the player typed
-     * means "free agent"; My estimated value asks for the months left now.
+     * The contract status given is out of date (B136, Free agents): the months have all been counted down (the contract
+     * may have been renewed: no "free agent" declaration), or a free agent status (0) was given more than
+     * ContractStatus::FREE_AGENT_VALID_MONTHS ago. My estimated value then asks for the months left now.
      */
     public function contractRanOut(?CarbonInterface $today = null): bool
     {
-        return $this->contract_months > 0 && $this->monthsLeft($today) === 0;
+        return $this->contract_months !== null && ContractStatus::isOutOfDate($this, $today);
     }
 
     /**
-     * What a verified club may see of this player's contract (Data › Compare players): 'minor' for an under-18 or a
-     * player without a date of birth (never shown), 'not_shared' unless the player chose to show it, else 'not_given',
-     * 'out_of_date' when the months the player gave have all been counted down (B136: that is no "free agent" declaration,
-     * the contract may have been renewed), or 'months' with the months left (0 only when the player typed 0 = free
-     * agent). Never reveals whether a hidden setting exists.
-     *
-     * @return array{state: string, months: int|null}
+     * Whether this passport may show its contract status to clubs at all: adults with a date of birth (an under-18's
+     * contract is never shown, and without a date of birth the player could be under 18).
      */
-    public static function contractForClubs(?self $settings, ?PlayerProfile $profile): array
+    public static function shareableFor(?PlayerProfile $profile): bool
     {
-        if ($profile?->date_of_birth === null || $profile->isMinor()) {
-            return ['state' => 'minor', 'months' => null];
-        }
-        if (! $settings?->contract_visible_to_clubs) {
-            return ['state' => 'not_shared', 'months' => null];
-        }
-        $months = $settings->monthsLeft();
-
-        return match (true) {
-            $months === null => ['state' => 'not_given', 'months' => null],
-            $settings->contractRanOut() => ['state' => 'out_of_date', 'months' => null],
-            default => ['state' => 'months', 'months' => $months],
-        };
+        return $profile?->date_of_birth !== null && ! $profile->isMinor();
     }
 }

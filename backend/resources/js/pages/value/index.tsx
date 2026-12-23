@@ -489,18 +489,29 @@ function SettingsPanel({ settings, options }: { settings: Settings; options: Pro
                 <small className="text-mute font-normal">{t('value.settings.months_hint')}</small>
             </label>
             {settings.contract_shareable ? (
-                <label className="mt-3 flex items-start gap-2.5 text-sm">
-                    <input
-                        type="checkbox"
-                        className={cn('accent-pitch-2 mt-0.5 size-5 shrink-0', sharing && 'cursor-wait opacity-60')}
-                        checked={share}
-                        onChange={(ev) => saveShare(ev.target.checked)}
-                    />
-                    <span>
-                        <span className="font-semibold">{t('value.settings.share_contract')}</span>
-                        <small className="text-mute block">{t('value.settings.share_contract_hint')}</small>
-                    </span>
-                </label>
+                <>
+                    <label className="mt-3 flex items-start gap-2.5 text-sm">
+                        <input
+                            type="checkbox"
+                            className={cn('accent-pitch-2 mt-0.5 size-5 shrink-0', sharing && 'cursor-wait opacity-60')}
+                            checked={share}
+                            onChange={(ev) => saveShare(ev.target.checked)}
+                        />
+                        <span>
+                            <span className="font-semibold">{t('value.settings.share_contract')}</span>
+                            <small className="text-mute block">{t('value.settings.share_contract_hint')}</small>
+                        </span>
+                    </label>
+                    {/* Free agents: the club confirms the status before clubs see it; that page says where it stands. */}
+                    {share && (
+                        <p className="text-mute mt-1.5 ps-[1.875rem] text-[13px]">
+                            {t('free_agents.value_link')}{' '}
+                            <Link href={pagePath('free_agents')} className="text-pitch-2 dark:text-sun font-semibold underline underline-offset-2">
+                                {t('nav.free_agents')}
+                            </Link>
+                        </p>
+                    )}
+                </>
             ) : (
                 <p className="text-mute mt-3 text-[13px]">{t('value.settings.share_contract_minor')}</p>
             )}

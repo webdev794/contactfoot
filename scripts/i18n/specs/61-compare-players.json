@@ -230,14 +230,38 @@
     },
     "compare.self.contract.months": {
         "manual": {
-            "fr": "Vous montrez aux clubs vérifiés les mois restants de votre contrat. À changer dans :",
-            "en": "You show the months left on your contract to verified clubs. Change it in:",
-            "es": "Muestras a los clubes verificados los meses que quedan de tu contrato. Cámbialo en:",
-            "pt": "Mostra aos clubes verificados os meses que faltam do seu contrato. Altere em:",
-            "de": "Du zeigst geprüften Vereinen die Restlaufzeit deines Vertrags. Ändern unter:",
-            "ru": "Вы показываете проверенным клубам, сколько месяцев осталось по контракту. Изменить:",
-            "zh": "您向已认证俱乐部展示合同剩余月数。可在此更改：",
-            "ar": "أنت تُظهر للأندية الموثّقة الأشهر المتبقية في عقدك. غيّر ذلك في:"
+            "fr": "Les clubs voient les mois restants de votre contrat, confirmés par votre club. À changer dans :",
+            "en": "Clubs see the months left on your contract, confirmed by your club. Change it in:",
+            "es": "Los clubes ven los meses que quedan de tu contrato, confirmados por tu club. Cámbialo en:",
+            "pt": "Os clubes veem os meses que faltam do seu contrato, confirmados pelo seu clube. Altere em:",
+            "de": "Vereine sehen die Restlaufzeit deines Vertrags, von deinem Verein bestätigt. Ändern unter:",
+            "ru": "Клубы видят, сколько месяцев осталось по вашему контракту, — это подтвердил ваш клуб. Изменить:",
+            "zh": "俱乐部看到您的合同剩余月数（已由您的俱乐部确认）。可在此更改：",
+            "ar": "ترى الأندية الأشهر المتبقية في عقدك، بتأكيد من ناديك. غيّر ذلك في:"
+        }
+    },
+    "compare.self.contract.free_agent": {
+        "manual": {
+            "fr": "Les clubs vous voient comme joueur libre, confirmé par votre club. À changer dans :",
+            "en": "Clubs see you as a free agent, confirmed by your club. Change it in:",
+            "es": "Los clubes te ven como jugador libre, confirmado por tu club. Cámbialo en:",
+            "pt": "Os clubes veem-no como jogador livre, confirmado pelo seu clube. Altere em:",
+            "de": "Vereine sehen dich als vereinslos, von deinem Verein bestätigt. Ändern unter:",
+            "ru": "Клубы видят вас как свободного агента — это подтвердил ваш клуб. Изменить:",
+            "zh": "俱乐部看到您是自由球员（已由您的俱乐部确认）。可在此更改：",
+            "ar": "تراك الأندية لاعبًا حرًا، بتأكيد من ناديك. غيّر ذلك في:"
+        }
+    },
+    "compare.self.contract.unconfirmed": {
+        "manual": {
+            "fr": "Les clubs voient « Non confirmé par le club » tant que votre club n'a pas confirmé votre statut de contrat. Voir où il en est dans :",
+            "en": "Clubs see \"Not confirmed by the club\" until your club confirms your contract status. See where it stands in:",
+            "es": "Los clubes ven «No confirmado por el club» hasta que tu club confirme tu situación contractual. Mira en qué punto está en:",
+            "pt": "Os clubes veem «Não confirmado pelo clube» até o seu clube confirmar a sua situação contratual. Veja em que ponto está em:",
+            "de": "Vereine sehen „Nicht vom Verein bestätigt“, bis dein Verein deinen Vertragsstatus bestätigt. Wo er steht:",
+            "ru": "Клубы видят «Не подтверждено клубом», пока ваш клуб не подтвердит статус контракта. Где он сейчас:",
+            "zh": "在您的俱乐部确认合同状态之前，俱乐部看到的是“未经俱乐部确认”。查看进展：",
+            "ar": "ترى الأندية «غير مؤكَّد من النادي» إلى أن يؤكّد ناديك حالة عقدك. اعرف أين وصلت في:"
         }
     },
     "compare.self.contract.not_given": {
@@ -266,14 +290,14 @@
     },
     "compare.self.contract.out_of_date": {
         "manual": {
-            "fr": "Les mois restants que vous avez indiqués sont écoulés : les clubs voient « Pas à jour ». À mettre à jour dans :",
-            "en": "The months left you gave have run out, so clubs see \"Out of date\". Update them in:",
-            "es": "Los meses restantes que indicaste ya han pasado: los clubes ven «Desactualizado». Actualízalos en:",
-            "pt": "Os meses restantes que indicou já passaram: os clubes veem «Desatualizado». Atualize-os em:",
-            "de": "Die angegebene Restlaufzeit ist abgelaufen: Vereine sehen „Nicht aktuell“. Aktualisieren unter:",
-            "ru": "Указанные вами оставшиеся месяцы истекли: клубы видят «Устарело». Обновите их:",
-            "zh": "您填写的剩余月数已到期：俱乐部看到的是“未更新”。可在此更新：",
-            "ar": "انقضت الأشهر المتبقية التي ذكرتها: ترى الأندية «غير محدَّث». حدّثها في:"
+            "fr": "Votre statut de contrat n'est plus à jour : les clubs voient « Pas à jour ». À mettre à jour dans :",
+            "en": "Your contract status is out of date, so clubs see \"Out of date\". Update it in:",
+            "es": "Tu situación contractual está desactualizada: los clubes ven «Desactualizado». Actualízala en:",
+            "pt": "A sua situação contratual está desatualizada: os clubes veem «Desatualizado». Atualize-a em:",
+            "de": "Dein Vertragsstatus ist nicht mehr aktuell: Vereine sehen „Nicht aktuell“. Aktualisieren unter:",
+            "ru": "Статус вашего контракта устарел: клубы видят «Устарело». Обновите его:",
+            "zh": "您的合同状态已过时：俱乐部看到的是“未更新”。可在此更新：",
+            "ar": "حالة عقدك غير محدَّثة: ترى الأندية «غير محدَّث». حدّثها في:"
         }
     },
     "compare.self.contract.minor": {
@@ -523,6 +547,18 @@
             "ru": "Свободный агент",
             "zh": "自由球员",
             "ar": "لاعب حر"
+        }
+    },
+    "compare.contract.unconfirmed": {
+        "manual": {
+            "fr": "Non confirmé par le club",
+            "en": "Not confirmed by the club",
+            "es": "No confirmado por el club",
+            "pt": "Não confirmado pelo clube",
+            "de": "Nicht vom Verein bestätigt",
+            "ru": "Не подтверждено клубом",
+            "zh": "未经俱乐部确认",
+            "ar": "غير مؤكَّد من النادي"
         }
     },
     "compare.contract.not_given": {
@@ -791,14 +827,14 @@
     },
     "compare.notes.contract": {
         "manual": {
-            "fr": "Le contrat (mois restants) n'apparaît que si le joueur a choisi de le montrer aux clubs vérifiés, jamais pour les moins de 18 ans.",
-            "en": "The contract (months left) only appears when the player chose to show it to verified clubs, never for under-18s.",
-            "es": "El contrato (meses restantes) solo aparece si el jugador eligió mostrarlo a los clubes verificados, nunca para menores de 18 años.",
-            "pt": "O contrato (meses restantes) só aparece se o jogador escolheu mostrá-lo aos clubes verificados, nunca para menores de 18 anos.",
-            "de": "Der Vertrag (Restlaufzeit) erscheint nur, wenn der Spieler ihn geprüften Vereinen zeigen will, nie bei unter 18-Jährigen.",
-            "ru": "Контракт (оставшиеся месяцы) виден, только если игрок решил показывать его проверенным клубам, и никогда — для игроков до 18 лет.",
-            "zh": "合同（剩余月数）仅在球员选择向已认证俱乐部展示时出现，未满 18 岁的球员绝不展示。",
-            "ar": "لا يظهر العقد (الأشهر المتبقية) إلا إذا اختار اللاعب إظهاره للأندية الموثّقة، ولا يظهر أبدًا لمن هم دون 18 عامًا."
+            "fr": "Le statut de contrat n'apparaît que si le joueur a choisi de le montrer aux clubs vérifiés et que son club l'a confirmé ; jamais pour les moins de 18 ans.",
+            "en": "The contract status only appears when the player chose to show it to verified clubs and the player's club confirmed it; never for under-18s.",
+            "es": "La situación contractual solo aparece si el jugador eligió mostrarla a los clubes verificados y su club la confirmó; nunca para menores de 18 años.",
+            "pt": "A situação contratual só aparece se o jogador escolheu mostrá-la aos clubes verificados e o seu clube a confirmou; nunca para menores de 18 anos.",
+            "de": "Der Vertragsstatus erscheint nur, wenn der Spieler ihn geprüften Vereinen zeigen will und sein Verein ihn bestätigt hat; nie bei unter 18-Jährigen.",
+            "ru": "Статус контракта виден, только если игрок решил показывать его проверенным клубам и его клуб это подтвердил; никогда — для игроков до 18 лет.",
+            "zh": "合同状态仅在球员选择向已认证俱乐部展示且其俱乐部已确认时出现；未满 18 岁的球员绝不展示。",
+            "ar": "لا تظهر حالة العقد إلا إذا اختار اللاعب إظهارها للأندية الموثّقة وأكّدها ناديه؛ ولا تظهر أبدًا لمن هم دون 18 عامًا."
         }
     },
     "compare.notes.value": {
@@ -815,26 +851,26 @@
     },
     "value.settings.share_contract": {
         "manual": {
-            "fr": "Montrer les mois restants de mon contrat aux clubs vérifiés",
-            "en": "Show the months left on my contract to verified clubs",
-            "es": "Mostrar a los clubes verificados los meses que quedan de mi contrato",
-            "pt": "Mostrar aos clubes verificados os meses que faltam do meu contrato",
-            "de": "Restlaufzeit meines Vertrags geprüften Vereinen zeigen",
-            "ru": "Показывать проверенным клубам, сколько месяцев осталось по моему контракту",
-            "zh": "向已认证俱乐部展示我的合同剩余月数",
-            "ar": "إظهار الأشهر المتبقية في عقدي للأندية الموثّقة"
+            "fr": "Montrer mon statut de contrat aux clubs vérifiés",
+            "en": "Show my contract status to verified clubs",
+            "es": "Mostrar mi situación contractual a los clubes verificados",
+            "pt": "Mostrar a minha situação contratual aos clubes verificados",
+            "de": "Meinen Vertragsstatus geprüften Vereinen zeigen",
+            "ru": "Показывать статус моего контракта проверенным клубам",
+            "zh": "向已认证俱乐部展示我的合同状态",
+            "ar": "إظهار حالة عقدي للأندية الموثّقة"
         }
     },
     "value.settings.share_contract_hint": {
         "manual": {
-            "fr": "Dans « Comparer des joueurs ». Seulement les mois restants : jamais votre valeur estimée ni vos autres réglages.",
-            "en": "In \"Compare players\". Only the months left: never your estimated value or your other settings.",
-            "es": "En «Comparar jugadores». Solo los meses restantes: nunca tu valor estimado ni tus otros ajustes.",
-            "pt": "Em «Comparar jogadores». Apenas os meses restantes: nunca o seu valor estimado nem as outras definições.",
-            "de": "In „Spieler vergleichen“. Nur die Restlaufzeit: nie dein geschätzter Wert oder deine anderen Einstellungen.",
-            "ru": "В разделе «Сравнить игроков». Только оставшиеся месяцы — никогда ваша оценочная стоимость или другие настройки.",
-            "zh": "在“球员对比”中。仅展示剩余月数：绝不展示您的估值或其他设置。",
-            "ar": "في «قارن اللاعبين». الأشهر المتبقية فقط: لا تُعرض قيمتك التقديرية ولا إعداداتك الأخرى أبدًا."
+            "fr": "Dans « Comparer des joueurs » et « Joueurs libres », une fois confirmé par votre club (dernière saison dans Ma carrière). Seulement les mois restants ou « libre » : jamais votre valeur estimée ni vos autres réglages.",
+            "en": "In \"Compare players\" and \"Free agents\", once your club (latest season in My career) has confirmed it. Only the months left or \"free agent\": never your estimated value or your other settings.",
+            "es": "En «Comparar jugadores» y «Libres», cuando tu club (última temporada en Mi carrera) lo confirme. Solo los meses restantes o «libre»: nunca tu valor estimado ni tus otros ajustes.",
+            "pt": "Em «Comparar jogadores» e «Livres», quando o seu clube (última época em A minha carreira) o confirmar. Apenas os meses restantes ou «livre»: nunca o seu valor estimado nem as outras definições.",
+            "de": "In „Spieler vergleichen“ und „Vereinslos“, sobald dein Verein (letzte Saison in Meine Karriere) ihn bestätigt hat. Nur die Restlaufzeit oder „vereinslos“: nie dein geschätzter Wert oder deine anderen Einstellungen.",
+            "ru": "В разделах «Сравнить игроков» и «Свободные агенты» — после подтверждения вашим клубом (последний сезон в «Моей карьере»). Только оставшиеся месяцы или «свободный агент» — никогда ваша оценочная стоимость или другие настройки.",
+            "zh": "在“球员对比”和“自由球员”中展示，需先经您的俱乐部（“我的职业生涯”中最近一个赛季）确认。仅展示剩余月数或自由球员身份：绝不展示您的估值或其他设置。",
+            "ar": "في «قارن اللاعبين» و«لاعبون أحرار»، بعد أن يؤكّدها ناديك (آخر موسم في «مسيرتي»). الأشهر المتبقية أو «لاعب حر» فقط: لا تُعرض قيمتك التقديرية ولا إعداداتك الأخرى أبدًا."
         }
     },
     "value.settings.share_contract_minor": {
@@ -863,14 +899,14 @@
     },
     "value.settings.months_ran_out": {
         "manual": {
-            "fr": "Les mois que vous aviez indiqués sont écoulés : indiquez les mois restants aujourd'hui.",
-            "en": "The months you gave have run out: enter the months left now.",
-            "es": "Los meses que indicaste ya han pasado: indica los meses que quedan ahora.",
-            "pt": "Os meses que indicou já passaram: indique os meses que faltam agora.",
-            "de": "Die angegebene Restlaufzeit ist abgelaufen: Gib die verbleibenden Monate ab heute ein.",
-            "ru": "Указанные вами месяцы истекли: укажите, сколько месяцев осталось сейчас.",
-            "zh": "您填写的月数已到期：请填写现在剩余的月数。",
-            "ar": "انقضت الأشهر التي ذكرتها: أدخل الأشهر المتبقية الآن."
+            "fr": "Votre statut de contrat n'est plus à jour (les mois sont écoulés, ou vous vous êtes déclaré libre il y a plus de 6 mois) : indiquez les mois restants aujourd'hui.",
+            "en": "Your contract status is out of date (the months have run out, or you said you were a free agent more than 6 months ago): enter the months left now.",
+            "es": "Tu situación contractual está desactualizada (los meses ya han pasado o te declaraste libre hace más de 6 meses): indica los meses que quedan ahora.",
+            "pt": "A sua situação contratual está desatualizada (os meses já passaram ou declarou-se livre há mais de 6 meses): indique os meses que faltam agora.",
+            "de": "Dein Vertragsstatus ist nicht mehr aktuell (die Monate sind abgelaufen, oder du hast dich vor mehr als 6 Monaten als vereinslos angegeben): Gib die verbleibenden Monate ab heute ein.",
+            "ru": "Статус вашего контракта устарел (месяцы истекли, или вы указали, что вы свободный агент, более 6 месяцев назад): укажите, сколько месяцев осталось сейчас.",
+            "zh": "您的合同状态已过时（剩余月数已到期，或您申报自由球员已超过 6 个月）：请填写当前剩余月数。",
+            "ar": "حالة عقدك غير محدَّثة (انقضت الأشهر، أو صرّحت بأنك لاعب حر منذ أكثر من 6 أشهر): اذكر الأشهر المتبقية الآن."
         }
     }
 }

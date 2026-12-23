@@ -4,19 +4,21 @@ use App\Models\AuditLog;
 use App\Models\CareerEntry;
 use App\Models\Club;
 use App\Models\ClubShortlist;
+use App\Models\ContractConfirmation;
 use App\Models\Guardian;
 use App\Models\Media;
 use App\Models\PlayerProfile;
 use App\Models\User;
 use App\Models\ValueSetting;
+use App\Services\ContractStatus;
 use App\Services\EstimatedValue;
 use Database\Seeders\DemoSeeder;
 use Inertia\Testing\AssertableInertia as Assert;
 
 // Data › Compare players: verified clubs compare up to three players of their talent search (same rules as
 // Network › For clubs, Q18); players see only their own column; everyone else an explanation. Real data only: no email,
-// phone, date of birth, user ids or estimated value; contract months only by the player's choice, never for under-18s;
-// no AI ratings (Q15).
+// phone, date of birth, user ids or estimated value; the contract status only by the player's choice and once the
+// player's current club confirmed it (Free agents), never for under-18s; no AI ratings (Q15).
 
 function cpProps($test, ?User $user, array $query = []): array
 {
@@ -58,6 +60,27 @@ function cpValueSettings($test, User $user): ?array
         });
 
     return $out;
+}
+
+/** The contract cell clubs get (ContractStatus::forClubs). */
+function cpContract(string $state, ?int $months = null, ?string $club = null, ?string $on = null): array
+{
+    return ['state' => $state, 'months' => $months, 'club' => $club, 'confirmed_on' => $on];
+}
+
+/** Names $club on the player's latest season (My career) and lets a member of it decide on what the player declared. */
+function cpConfirm(PlayerProfile $player, Club $club, string $status = ContractConfirmation::CONFIRMED): void
+{
+    if (! CareerEntry::where('player_profile_id', $player->id)->where('club_name', $club->name)->exists()) {
+        CareerEntry::factory()->create(['player_profile_id' => $player->id, 'year' => 2026, 'type' => 'season', 'season' => '2026/27',
+            'club_name' => $club->name, 'matches' => 0]);
+    }
+    $staff = $club->members()->first();
+    if ($staff === null) {
+        $staff = User::factory()->create(['role' => 'club']);
+        $club->members()->attach($staff->id, ['member_role' => 'owner']);
+    }
+    ContractConfirmation::decide($club, $player->user, ValueSetting::where('user_id', $player->user_id)->first(), $status, $staff);
 }
 
 function cpNames(array $props, string $list = 'players'): array
@@ -124,7 +147,7 @@ it('offers exactly the players of the talent search, shortlist first, under-18s 
 
     // The minor is marked, and his contract is never shown.
     $minorColumn = collect($props['players'])->firstWhere('name', 'Minor Guarded');
-    expect($minorColumn['minor'])->toBeTrue()->and($minorColumn['contract'])->toBe(['state' => 'minor', 'months' => null]);
+    expect($minorColumn['minor'])->toBeTrue()->and($minorColumn['contract'])->toBe(cpContract('minor'));
 });
 
 it('keeps only picks from the talent search, each in its own picker, without repeats, at most three', function () {
@@ -179,7 +202,7 @@ it('shows real data only: no email, phone, date of birth, user ids or estimated 
         ->and($col)->toMatchArray(['key' => $p->id, 'name' => 'Real Data', 'age' => 23, 'country' => 'SN', 'height_cm' => 183,
             'strong_foot' => 'both', 'sex' => 'female', 'minor' => false, 'has_video' => false, 'reliability' => 'none', 'season' => null])
         // Value settings are private unless the player chose to show the contract.
-        ->and($col['contract'])->toBe(['state' => 'not_shared', 'months' => null]);
+        ->and($col['contract'])->toBe(cpContract('not_shared'));
 
     $json = json_encode($props);
     expect($json)->not->toContain($p->user->email)
@@ -263,45 +286,70 @@ it('shows the latest season with matches even when goals and assists were left b
     expect(EstimatedValue::stats($striker->fresh()))->toMatchArray(['matches' => 14, 'goals' => 9, 'assists' => 2]);
 });
 
-it('shows the contract months only when the player chose to, and never for an under-18', function () {
+it('shows the contract status only when the player chose to and the current club confirmed it, never for an under-18 (B136)', function () {
     $staff = cpStaff();
+    $club = Club::factory()->verified()->create(['name' => 'Confirm FC']);
+    $on = today()->toDateString();
     $shared = cpPlayer('Shared');
     $free = cpPlayer('Free');
     $notGiven = cpPlayer('Not Given');
     ValueSetting::create(['user_id' => $shared->user_id, 'contract_months' => 14, 'contract_set_on' => today()->subMonths(2), 'contract_visible_to_clubs' => true]);
     ValueSetting::create(['user_id' => $free->user_id, 'contract_months' => 0, 'contract_set_on' => today(), 'contract_visible_to_clubs' => true]);
     ValueSetting::create(['user_id' => $notGiven->user_id, 'league_level' => 'local_amateur', 'contract_visible_to_clubs' => true]);
+    $cols = fn (PlayerProfile ...$players) => collect(cpProps($this, $staff, ['players' => implode(',', array_map(fn ($p) => $p->id, $players))])['players'])
+        ->keyBy('name')->map(fn ($c) => $c['contract']);
 
-    $cols = collect(cpProps($this, $staff, ['players' => "{$shared->id},{$free->id},{$notGiven->id}"])['players'])->keyBy('name');
-    // Counted down from the day it was saved (14 two months ago → 12).
-    expect($cols['Shared']['contract'])->toBe(['state' => 'months', 'months' => 12])
-        ->and($cols['Free']['contract'])->toBe(['state' => 'months', 'months' => 0])
-        ->and($cols['Not Given']['contract'])->toBe(['state' => 'not_given', 'months' => null]);
+    // Declared and shown, but no club confirmed it yet: "not confirmed" (never why), no months.
+    expect($cols($shared, $free, $notGiven)->all())->toBe([
+        'Shared' => cpContract('unconfirmed'), 'Free' => cpContract('unconfirmed'), 'Not Given' => cpContract('not_given'),
+    ]);
 
-    // B136: months counted down to 0 are no "free agent" declaration (only a typed 0 is): "out of date" until updated.
+    // Confirmed by the club named on the latest season: counted down from the day it was saved (14 two months ago →
+    // 12), with the club's name and the day; a typed 0 is "free agent".
+    cpConfirm($shared, $club);
+    cpConfirm($free, $club);
+    expect($cols($shared, $free)->all())->toBe([
+        'Shared' => cpContract('months', 12, 'Confirm FC', $on), 'Free' => cpContract('free_agent', null, 'Confirm FC', $on),
+    ]);
+    // Rejected: "not confirmed" too.
+    cpConfirm($shared, $club, ContractConfirmation::REJECTED);
+    expect($cols($shared)['Shared'])->toBe(cpContract('unconfirmed'));
+
+    // Months counted down to 0 are no "free agent" declaration (only a typed 0 is): "out of date" until updated, even
+    // when confirmed; a free agent status is out of date 6 months after it was declared.
     $ran = cpPlayer('Ran Out');
     ValueSetting::create(['user_id' => $ran->user_id, 'contract_months' => 12, 'contract_set_on' => today()->subMonths(12), 'contract_visible_to_clubs' => true]);
     $last = cpPlayer('Last Month');
     ValueSetting::create(['user_id' => $last->user_id, 'contract_months' => 12, 'contract_set_on' => today()->subMonths(11), 'contract_visible_to_clubs' => true]);
-    $cols = collect(cpProps($this, $staff, ['players' => "{$ran->id},{$last->id},{$free->id}"])['players'])->keyBy('name');
-    expect($cols['Ran Out']['contract'])->toBe(['state' => 'out_of_date', 'months' => null])
-        ->and($cols['Last Month']['contract'])->toBe(['state' => 'months', 'months' => 1])
-        ->and($cols['Free']['contract'])->toBe(['state' => 'months', 'months' => 0]);
+    $oldFree = cpPlayer('Old Free');
+    ValueSetting::create(['user_id' => $oldFree->user_id, 'contract_months' => 0, 'contract_set_on' => today()->subMonths(6), 'contract_visible_to_clubs' => true]);
+    foreach ([$ran, $last, $oldFree] as $p) {
+        cpConfirm($p, $club);
+    }
+    expect($cols($ran, $last, $oldFree)->all())->toBe([
+        'Ran Out' => cpContract('out_of_date'), 'Last Month' => cpContract('months', 1, 'Confirm FC', $on), 'Old Free' => cpContract('out_of_date'),
+    ]);
     expect(cpProps($this, $ran->user)['myStatus']['contract'])->toBe('out_of_date')
         // My estimated value asks the player for the months left now (empty box with a note).
-        ->and(cpValueSettings($this, $ran->user))->toMatchArray(['contract_months' => null, 'contract_ran_out' => true]);
-    // Saving the months again starts a new count; a 0 typed now is "free agent".
-    $this->actingAs($ran->user)->put(route('value.settings'), ['contract_months' => 24])->assertSessionHasNoErrors();
-    expect(cpProps($this, $staff, ['players' => (string) $ran->id])['players'][0]['contract'])->toBe(['state' => 'months', 'months' => 24]);
-    $this->actingAs($ran->user)->put(route('value.settings'), ['contract_months' => 0])->assertSessionHasNoErrors();
-    expect(cpProps($this, $staff, ['players' => (string) $ran->id])['players'][0]['contract'])->toBe(['state' => 'months', 'months' => 0]);
+        ->and(cpValueSettings($this, $ran->user))->toMatchArray(['contract_months' => null, 'contract_ran_out' => true])
+        ->and(cpValueSettings($this, $oldFree->user))->toMatchArray(['contract_months' => null, 'contract_ran_out' => true]);
 
-    // An under-18 (with a consented guardian, so in the search) is never shown, even with the flag set.
+    // Saving the months again is a new declaration: not confirmed until the club confirms it again.
+    $this->actingAs($ran->user)->put(route('value.settings'), ['contract_months' => 24])->assertSessionHasNoErrors();
+    expect($cols($ran)['Ran Out'])->toBe(cpContract('unconfirmed'))
+        ->and(ContractConfirmation::where('player_user_id', $ran->user_id)->exists())->toBeFalse();
+    cpConfirm($ran, $club);
+    expect($cols($ran)['Ran Out'])->toBe(cpContract('months', 24, 'Confirm FC', $on));
+    $this->actingAs($ran->user)->put(route('value.settings'), ['contract_months' => 0])->assertSessionHasNoErrors();
+    cpConfirm($ran, $club);
+    expect($cols($ran)['Ran Out'])->toBe(cpContract('free_agent', null, 'Confirm FC', $on));
+
+    // An under-18 (with a consented guardian, so in the search) is never shown, even with the flag set and confirmed.
     $minor = cpPlayer('Minor', 16);
     Guardian::create(['guardian_user_id' => User::factory()->create()->id, 'minor_user_id' => $minor->user_id, 'relationship' => 'parent', 'consent_at' => now()]);
     ValueSetting::create(['user_id' => $minor->user_id, 'contract_months' => 20, 'contract_set_on' => today(), 'contract_visible_to_clubs' => true]);
-    $col = cpProps($this, $staff, ['players' => (string) $minor->id])['players'][0];
-    expect($col['contract'])->toBe(['state' => 'minor', 'months' => null]);
+    cpConfirm($minor, $club);
+    expect($cols($minor)['Minor'])->toBe(cpContract('minor'));
 });
 
 it('lets adults (not under-18s) choose to show their contract on My estimated value', function () {
@@ -339,7 +387,7 @@ it('withdraws the contract choice when the date of birth is corrected to an unde
     expect($settings->contract_visible_to_clubs)->toBeFalse()->and($settings->contract_months)->toBe(10)
         ->and(cpValueSettings($this, $player->user))->toMatchArray(['contract_visible_to_clubs' => false, 'contract_shareable' => false]);
     $this->travel(1)->years();
-    expect(ValueSetting::contractForClubs($settings->fresh(), $player->fresh()))->toBe(['state' => 'not_shared', 'months' => null])
+    expect(ContractStatus::forClubs(ContractStatus::of($player->fresh())))->toBe(cpContract('not_shared'))
         ->and(cpValueSettings($this, $player->user))->toMatchArray(['contract_visible_to_clubs' => false, 'contract_shareable' => true]);
 
     // Any save of a passport without a date of birth or under 18 does the same (model rule, not only My passport);
@@ -364,13 +412,17 @@ it('gives a player only their own column, never other players', function () {
         ->and($props)->not->toHaveKey('pool')->not->toHaveKey('players')
         ->and($props['me']['name'])->toBe('Me Myself')
         ->and($props['myStatus'])->toBe(['hasProfile' => true, 'listed' => true, 'contract' => 'not_shared'])
-        ->and($props['me']['contract'])->toBe(['state' => 'not_shared', 'months' => null])
+        ->and($props['me']['contract'])->toBe(cpContract('not_shared'))
         ->and(json_encode($props))->not->toContain('Someone Else')->not->toContain('"estimate"')->not->toContain('african_top_flight');
 
-    // Shared: the column shows what clubs see.
+    // Shared: the column shows what clubs see (not confirmed until the player's club confirms it).
     ValueSetting::where('user_id', $me->user_id)->update(['contract_visible_to_clubs' => true]);
     $props = cpProps($this, $me->user);
-    expect($props['myStatus']['contract'])->toBe('months')->and($props['me']['contract'])->toBe(['state' => 'months', 'months' => 9]);
+    expect($props['myStatus']['contract'])->toBe('unconfirmed')->and($props['me']['contract'])->toBe(cpContract('unconfirmed'));
+    cpConfirm($me, Club::factory()->verified()->create(['name' => 'My Club']));
+    $props = cpProps($this, $me->user);
+    expect($props['myStatus']['contract'])->toBe('months')
+        ->and($props['me']['contract'])->toBe(cpContract('months', 9, 'My Club', today()->toDateString()));
 
     // Hidden from the search: told so (clubs can't compare them).
     $me->update(['in_talent_search' => false]);
@@ -416,7 +468,7 @@ it('has its own limiter with the translated message', function () {
     $this->actingAs($staff)->get(route('clubs'))->assertOk();
 });
 
-it('seeds the demo once: contracts shown by choice and seasons for club@\'s comparison', function () {
+it('seeds the demo once: contracts shown by choice (confirmed by clubs on Free agents) and seasons for club@\'s comparison', function () {
     $this->seed(DemoSeeder::class);
     $this->seed(DemoSeeder::class);
     expect(AuditLog::where('action', DemoSeeder::COMPARE_SEEDED_ACTION)->count())->toBe(1);
@@ -425,18 +477,23 @@ it('seeds the demo once: contracts shown by choice and seasons for club@\'s comp
     $props = cpProps($this, $club);
     $pool = collect($props['pool']);
     $key = fn (string $name) => $pool->firstWhere('name', $name)['key'];
-    // Shortlist (Aïcha Koné, Yaya Kouamé) first, as the default comparison.
-    expect($pool->take(2)->pluck('name')->all())->toBe(['Aïcha Koné', 'Yaya Kouamé'])
-        ->and($pool->take(2)->pluck('shortlisted')->all())->toBe([true, true]);
+    // Shortlist (Aïcha Koné, Grace Wanjiru from the Free agents demo, Yaya Kouamé) first, as the default comparison.
+    expect($pool->take(3)->pluck('name')->all())->toBe(['Aïcha Koné', 'Grace Wanjiru', 'Yaya Kouamé'])
+        ->and($pool->take(3)->pluck('shortlisted')->all())->toBe([true, true, true])
+        ->and(cpNames($props))->toBe(['Aïcha Koné', 'Grace Wanjiru', 'Yaya Kouamé']);
 
+    // Yaya, Aïcha and Youssef name clubs that are not on Contactfoot: shown by choice, never confirmed.
     $cols = collect(cpProps($this, $club, ['players' => implode(',', [$key('Yaya Kouamé'), $key('Aïcha Koné'), $key('Youssef El Idrissi')])])['players'])->keyBy('name');
-    expect($cols['Yaya Kouamé']['contract'])->toBe(['state' => 'months', 'months' => 12])
+    expect($cols['Yaya Kouamé']['contract'])->toBe(cpContract('unconfirmed'))
         ->and($cols['Yaya Kouamé']['season'])->toMatchArray(['matches' => 14, 'goals' => 5, 'assists' => 4])
         ->and($cols['Yaya Kouamé']['reliability'])->toBe('club_confirmed')
-        ->and($cols['Aïcha Koné']['contract'])->toBe(['state' => 'months', 'months' => 18])
+        ->and($cols['Aïcha Koné']['contract'])->toBe(cpContract('unconfirmed'))
         ->and($cols['Aïcha Koné']['season'])->toMatchArray(['matches' => 16, 'goals' => 11, 'assists' => 4])
-        ->and($cols['Youssef El Idrissi']['contract'])->toBe(['state' => 'months', 'months' => 0])
+        ->and($cols['Youssef El Idrissi']['contract'])->toBe(cpContract('unconfirmed'))
         ->and($cols['Youssef El Idrissi']['reliability'])->toBe('trial_day');
+    // Grace Wanjiru: free agent, confirmed by FC Lysa Féminines.
+    $grace = collect(cpProps($this, $club, ['players' => (string) $key('Grace Wanjiru')])['players'])->first();
+    expect($grace['contract'])->toMatchArray(['state' => 'free_agent', 'months' => null, 'club' => 'FC Lysa Féminines']);
 
     // A player who hides the contract again keeps it hidden after the next seed.
     $yaya = User::firstWhere('email', 'test@example.com');
