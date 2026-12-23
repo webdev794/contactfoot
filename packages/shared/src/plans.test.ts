@@ -120,6 +120,35 @@ test("AI features and features not built yet carry the 'Coming soon' tag (Q15)",
   assert.ok(club.features.every((f) => !f.later));
 });
 
+test("B221: Club / Agent marks what only verified clubs and academies use (not agents or scouts)", () => {
+  const marked = PLAN_CARDS.flatMap((c) =>
+    c.features.filter((f) => f.verifiedClubs).map((f) => `${c.code}.${f.key}`),
+  );
+  // Offers, the talent search, shortlists and invitations, trial days, the verified badge (Q18, trial days, /agents).
+  assert.deepEqual(marked, [
+    "club_agent.post_offers",
+    "club_agent.player_search",
+    "club_agent.shortlist",
+    "club_agent.trial_days",
+    "club_agent.verified_badge",
+  ]);
+  // Messaging is for agents and scouts too (Messages rules); a marked feature exists today (no "Coming soon").
+  const club = PLAN_CARDS.find((c) => c.code === "club_agent")!;
+  assert.equal(
+    club.features.find((f) => f.key === "messaging")?.verifiedClubs,
+    undefined,
+  );
+  assert.ok(
+    club.features.filter((f) => f.verifiedClubs).every((f) => !f.later),
+  );
+  for (const locale of LOCALES) {
+    const note = json(`./i18n/locales/${locale}.json`)[
+      "pricing.verified_clubs_note"
+    ];
+    assert.ok(typeof note === "string" && note.trim() !== "", locale);
+  }
+});
+
 test("every plan name and feature has a text in the 8 languages", () => {
   const keys = new Set<string>(["pricing.name.free", "coming_soon.badge"]);
   for (const card of PLAN_CARDS) {

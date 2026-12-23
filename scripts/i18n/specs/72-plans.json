@@ -28,7 +28,19 @@
             "ar": "أسعار تقديرية بالفرنك الإفريقي واليورو. كل شيء على Contactfoot مجاني حاليًا."
         }
     },
-    "pricing.period_label": "Billing period",
+    "pricing.period_label": {
+        "// note": "Label of the Monthly / Yearly toggle and legend of the period in the \"Choose\" popup, right above \"Send request\". Neutral word (B220): nothing is billed; the prototype's \"Billing period\" belonged to its payment popup (its French \"Période\" was already neutral).",
+        "manual": {
+            "fr": "Période",
+            "en": "Period",
+            "es": "Periodo",
+            "pt": "Período",
+            "de": "Zeitraum",
+            "ru": "Период",
+            "zh": "周期",
+            "ar": "المدة"
+        }
+    },
     "pricing.yearly_free": "Yearly (2 months free)",
     "pricing.popular": "Most popular",
     "pricing.name.free": "Starter",
@@ -87,6 +99,19 @@
             "ru": "Функций с пометкой «Скоро» на Contactfoot пока нет.",
             "zh": "标有“即将推出”的功能尚未在 Contactfoot 上线。",
             "ar": "الميزات التي تحمل علامة «قريبًا» غير متوفرة على Contactfoot بعد."
+        }
+    },
+    "pricing.verified_clubs_note": {
+        "// note": "Under the features of the Club / Agent card, for every viewer (B221): agents and scouts may ask for the plan, but under the site's rules posting offers and trial days, the talent search, shortlists and invitations and the verified badge are for verified clubs and academies only (plans.ts verifiedClubs).",
+        "manual": {
+            "fr": "Les offres, la recherche de joueurs, la shortlist, les détections et le badge vérifié sont réservés aux clubs et académies vérifiés.",
+            "en": "Offers, player search, shortlists, trial days and the verified badge are for verified clubs and academies only.",
+            "es": "Las ofertas, la búsqueda de jugadores, la lista de favoritos, las jornadas de prueba y la insignia verificada son solo para clubes y academias verificados.",
+            "pt": "As ofertas, a pesquisa de jogadores, a lista de favoritos, os dias de testes e o selo verificado são só para clubes e academias verificados.",
+            "de": "Angebote, Spielersuche, Merkliste, Sichtungstage und das Verifiziert-Abzeichen gibt es nur für verifizierte Vereine und Akademien.",
+            "ru": "Предложения, поиск игроков, шорт-лист, дни просмотров и значок проверки доступны только проверенным клубам и академиям.",
+            "zh": "发布机会、球员搜索、候选名单、选拔日和认证标识仅限已认证的俱乐部和青训营使用。",
+            "ar": "الفرص والبحث عن اللاعبين والقائمة المختصرة وأيام الاختبارات وشارة التوثيق مخصّصة للأندية والأكاديميات الموثّقة فقط."
         }
     },
     "pricing.your_plan": {
@@ -162,6 +187,19 @@
             "ru": "Если вам нет 18 лет, вы не можете сами запросить тариф. Ваш родитель или опекун, привязанный к вашему аккаунту (согласие дано), может со своего аккаунта запросить подарок «Игрок Про» для вас.",
             "zh": "未满 18 岁不能自己申请套餐。与您账户关联的家长或监护人（已给予同意）可以从其本人的账户申请赠送您球员专业版。",
             "ar": "إذا كنت دون 18 عامًا، لا يمكنك طلب اشتراك بنفسك. يمكن لوليّ أمرك المرتبط بحسابك (بعد إعطاء الموافقة) أن يطلب إهداءك «لاعب برو» من حسابه الخاص."
+        }
+    },
+    "pricing.errors.minor_coach": {
+        "// note": "A coach under 18 (B222): no plan and no gift (gifts are Player Pro, for player accounts only), so no guardian sentence.",
+        "manual": {
+            "fr": "Avant 18 ans, vous ne pouvez pas demander d'abonnement.",
+            "en": "Under 18, you can't ask for a plan.",
+            "es": "Si tienes menos de 18 años, no puedes solicitar un plan.",
+            "pt": "Com menos de 18 anos, não pode pedir um plano.",
+            "de": "Unter 18 können Sie keinen Tarif anfragen.",
+            "ru": "Если вам нет 18 лет, вы не можете запросить тариф.",
+            "zh": "未满 18 岁不能申请套餐。",
+            "ar": "إذا كنت دون 18 عامًا، لا يمكنك طلب اشتراك."
         }
     },
     "pricing.errors.gift_minor": {

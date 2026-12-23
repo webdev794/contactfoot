@@ -7,7 +7,7 @@ use App\Models\PlanRequest;
 use App\Models\User;
 use App\Services\Codes;
 use App\Services\OfferBoard;
-use Illuminate\Database\QueryException;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -150,8 +150,9 @@ class PlansController extends Controller
                     'months' => (int) $data['months'],
                 ]);
             });
-        } catch (QueryException) {
-            // The same child asked for twice at the same moment (unique index).
+        } catch (UniqueConstraintViolationException) {
+            // The same child asked for twice at the same moment (unique index user_id + for_user_id). Any other database
+            // error (e.g. "database is locked", another constraint) stays an error, never "already asked" (B226).
             throw ValidationException::withMessages(['gift' => 'pricing.errors.already_asked']);
         }
 
@@ -179,6 +180,22 @@ class PlansController extends Controller
         $plan = PlanRequest::planFor($user);
         $request = $user->planRequest()->first();
         $photographer = $user->isPhotographer() ? $user->photographerProfile()->first() : null;
+        $gifts = $user->planGifts()->with('user', 'forUser')->latest('id')->get()
+            ->map(function (PlanGift $g) {
+                $counts = $g->linkCounts();
+
+                return [
+                    'id' => $g->id,
+                    'for_child' => $g->for_user_id !== null,
+                    // Another player: the name or number the giver typed. The giver's child: the first name only while
+                    // the parent or guardian link counts (B223); once it is on hold, ended or the child is 18, this adult
+                    // gets nothing new about the child (not even a changed name): the row says "Your child".
+                    'name' => $g->for_user_id === null ? $g->recipient : ($counts ? $this->firstName($g->forUser?->name) : null),
+                    'months' => $g->months,
+                    'requested_at' => $g->created_at?->toIso8601String(),
+                    'link_counts' => $counts,
+                ];
+            })->values()->all();
 
         return [
             'plan' => $plan,
@@ -196,20 +213,13 @@ class PlansController extends Controller
                 'hasProfile' => $photographer !== null,
                 'requested_at' => $photographer?->pro_requested_at?->toIso8601String(),
             ] : null,
-            'giftBlock' => PlanGift::blockReason($user),
+            // With PlanGift::MAX_WAITING requests waiting, the gift popup says so before anything is typed (B224; the
+            // server checks again when a gift is sent).
+            'giftBlock' => PlanGift::blockReason($user) ?? (count($gifts) >= PlanGift::MAX_WAITING ? 'too_many' : null),
             'children' => PlanGift::childrenOf($user)
                 ->map(fn (User $child) => ['id' => $child->id, 'name' => $this->firstName($child->name)])
                 ->values()->all(),
-            'gifts' => $user->planGifts()->with('user', 'forUser')->latest('id')->get()
-                ->map(fn (PlanGift $g) => [
-                    'id' => $g->id,
-                    'for_child' => $g->for_user_id !== null,
-                    // The child's first name (the parent's own view), or the name or number the giver typed.
-                    'name' => $g->for_user_id !== null ? $this->firstName($g->forUser?->name) : $g->recipient,
-                    'months' => $g->months,
-                    'requested_at' => $g->created_at?->toIso8601String(),
-                    'link_counts' => $g->linkCounts(),
-                ])->values()->all(),
+            'gifts' => $gifts,
         ];
     }
 

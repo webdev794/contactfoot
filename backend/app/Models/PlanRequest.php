@@ -13,9 +13,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * Who asks for what (planFor, same as packages/shared/src/plans.ts planForRole): players Player Pro, coaches Coach Pro,
  * clubs, academies, agents and scouts Club / Agent. Photographer Pro is asked for on the Photographers page
  * (photographer_profiles.pro_requested_at), sponsors ask for a sponsor pack on the Sponsors page, admins for nothing.
- * Safety (B50/Q19 rules, decisions.md 2026-12-22): an account under 18 by date of birth never asks for a plan itself (a
- * parent or guardian whose link counts asks for a Player Pro gift for the child, PlanGift); a player without a date of
- * birth adds it first (it could be a child). Ask only through blockReason() first.
+ * Safety (B50/Q19 rules, decisions.md 2026-12-22): an account under 18 by date of birth never asks for a plan itself (for
+ * a player, a parent or guardian whose link counts asks for a Player Pro gift, PlanGift; a coach under 18 gets no plan
+ * at all, B222); a player without a date of birth adds it first (it could be a child). Ask only through blockReason().
  */
 class PlanRequest extends Model
 {
@@ -64,8 +64,10 @@ class PlanRequest extends Model
 
     /**
      * Why $user may not ask for $plan here, null when allowed. Codes (pricing.errors.*): suspended, wrong_role (not the
-     * plan of this account type), photographer (Photographer Pro is asked for on the Photographers page), minor,
-     * date_of_birth_required (players), current_plan (already the member's plan).
+     * plan of this account type), photographer (Photographer Pro is asked for on the Photographers page), minor (a player
+     * under 18: their parent or guardian can ask for a Player Pro gift), minor_coach (a coach under 18: no plan and no
+     * gift, gifts are Player Pro for player accounts only, B222), date_of_birth_required (players), current_plan (already
+     * the member's plan).
      */
     public static function blockReason(User $user, string $plan): ?string
     {
@@ -79,7 +81,7 @@ class PlanRequest extends Model
             return 'photographer';
         }
         if ($user->isMinor()) {
-            return 'minor';
+            return $user->isPlayer() ? 'minor' : 'minor_coach';
         }
         // B50: a player without a date of birth may be a child (a consented guardian asks for themselves with one too,
         // as for Sponsors; for their child they use a gift).

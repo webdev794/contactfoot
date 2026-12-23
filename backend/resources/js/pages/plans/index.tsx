@@ -20,6 +20,7 @@ interface Gift {
     id: number;
     /** For the viewer's own child (first name), or for another player named in free text. */
     for_child: boolean;
+    /** The name typed, or the child's first name only while the link counts (B223: null once it no longer counts). */
     name: string | null;
     months: number;
     requested_at: string | null;
@@ -196,6 +197,9 @@ function PlanCardView({ card, period, viewer, onChoose }: { card: PlanCard; peri
                 {t('pricing.cta.free')}
             </Link>
         ) : null;
+    } else if (viewer?.currentPlan === card.code) {
+        // Already the member's plan (demo Yaya Kouamé: Player Pro): "Your plan" and no button (B225).
+        button = null;
     } else if (photographer) {
         button = (
             <Link href={`${pagePath('photographers')}?edit=1`} className={cn(btnPitch, 'w-full text-center')}>
@@ -244,6 +248,10 @@ function PlanCardView({ card, period, viewer, onChoose }: { card: PlanCard; peri
                     </li>
                 ))}
             </ul>
+            {card.features.some((feature) => feature.verifiedClubs) && (
+                // B221: agents and scouts may ask for Club / Agent, but these features are for verified clubs and academies.
+                <p className="text-mute mt-2 text-[13px]">{t('pricing.verified_clubs_note')}</p>
+            )}
 
             <div className="mt-auto flex flex-col gap-2 pt-4">
                 {viewer?.currentPlan === card.code && (
@@ -451,9 +459,11 @@ function GiftPanel({ viewer, onGift }: { viewer: Viewer | null; onGift: () => vo
                             >
                                 <div className="min-w-0">
                                     <p className="flex flex-wrap items-center gap-2">
-                                        <span className="font-semibold break-words" dir="auto">
-                                            {g.name}
-                                        </span>
+                                        {g.name !== null && (
+                                            <span className="font-semibold break-words" dir="auto">
+                                                {g.name}
+                                            </span>
+                                        )}
                                         {g.for_child && <span className={chip}>{t('pricing.gift.your_child')}</span>}
                                     </p>
                                     <p className="text-mute text-[13px]">

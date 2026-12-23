@@ -82,6 +82,12 @@ export function giftPrice(months: number): PlanPrice | null {
 export interface PlanFeature {
   key: string;
   later: boolean;
+  /**
+   * Under the site's rules only members of a verified club or academy use it (posting offers and trial days, the
+   * talent search, shortlists and invitations, the verified badge), never agents or scouts, who may still ask for
+   * Club / Agent: the card says so in one note, `pricing.verified_clubs_note` (B221).
+   */
+  verifiedClubs?: boolean;
 }
 
 export interface PlanCard {
@@ -93,6 +99,11 @@ export interface PlanCard {
 
 const now = (key: string): PlanFeature => ({ key, later: false });
 const later = (key: string): PlanFeature => ({ key, later: true });
+const verifiedClub = (key: string): PlanFeature => ({
+  key,
+  later: false,
+  verifiedClubs: true,
+});
 
 /** The plans in the design's order, with the prototype's features. */
 export const PLAN_CARDS: readonly PlanCard[] = [
@@ -128,12 +139,12 @@ export const PLAN_CARDS: readonly PlanCard[] = [
     code: "club_agent",
     popular: false,
     features: [
-      now("post_offers"),
-      now("player_search"),
-      now("messaging"),
-      now("shortlist"),
-      now("trial_days"),
-      now("verified_badge"), // clubs are verified by Contactfoot
+      verifiedClub("post_offers"),
+      verifiedClub("player_search"), // the talent search (Q18)
+      now("messaging"), // agents and scouts too, under the Messages rules (B50)
+      verifiedClub("shortlist"),
+      verifiedClub("trial_days"),
+      verifiedClub("verified_badge"), // clubs are verified by Contactfoot; agents never shown as "verified"
     ],
   },
   {

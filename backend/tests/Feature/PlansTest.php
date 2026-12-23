@@ -11,7 +11,9 @@ use App\Models\PlayerProfile;
 use App\Models\User;
 use App\Services\Codes;
 use App\Services\OfferBoard;
+use Illuminate\Database\QueryException;
 use Illuminate\Notifications\DatabaseNotification;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -153,7 +155,8 @@ it('refuses other account types\' plans, photographers, minors, players without 
         // Photographer Pro is asked for in the photographer's profile (Network › Photographers).
         ['photographer', User::factory()->role('photographer')->create(), 'photographer_pro'],
         ['minor', plansPlayer(16), 'player_pro'],
-        ['minor', plansCoach(17), 'coach_pro'],
+        // B222: a coach under 18 gets no gift hint (gifts are Player Pro, for player accounts only).
+        ['minor_coach', plansCoach(17), 'coach_pro'],
         ['date_of_birth_required', User::factory()->role('player')->create(), 'player_pro'],
         ['suspended', tap(plansPlayer(), fn (User $u) => $u->forceFill(['status' => 'suspended'])->save()), 'player_pro'],
         // The demo player Yaya Kouamé shows Player Pro on his passport, as in the design.
@@ -176,7 +179,32 @@ it('refuses other account types\' plans, photographers, minors, players without 
 
     // The page tells each one why before they send anything.
     expect(plansProps($this, plansPlayer(16))['viewer']['requestBlock'])->toBe('minor')
+        ->and(plansProps($this, plansCoach(16))['viewer']['requestBlock'])->toBe('minor_coach')
         ->and(plansProps($this, plansPlayer(23, ['plan' => 'player_pro']))['viewer'])->toMatchArray(['currentPlan' => 'player_pro', 'requestBlock' => 'current_plan']);
+});
+
+it('tells a coach under 18 only that plans are not for them: no Player Pro gift from a guardian (B222)', function () {
+    // A coach under 18 whose parent link counts (Guardian::scopeCounting reads a coach's date of birth too).
+    $coach = plansCoach(16);
+    $parent = plansPlayer(44);
+    Guardian::create(['guardian_user_id' => $parent->id, 'minor_user_id' => $coach->id, 'relationship' => 'parent', 'consent_at' => now()]);
+    expect($parent->isGuardianOf($coach))->toBeTrue()
+        ->and(plansProps($this, $coach)['viewer'])->toMatchArray(['plan' => 'coach_pro', 'requestBlock' => 'minor_coach', 'giftBlock' => 'gift_minor'])
+        // The parent can't gift anything to a coach account: their gift popup lists no child.
+        ->and(plansProps($this, $parent)['viewer']['children'])->toBe([]);
+    $this->actingAs($coach)->post(route('plans.request'), ['plan' => 'coach_pro', 'period' => 'yearly'])
+        ->assertSessionHasErrors(['plan' => 'pricing.errors.minor_coach']);
+    expect(PlanRequest::count())->toBe(0);
+
+    // The coach's text never mentions a gift; the player's keeps the guardian's Player Pro gift.
+    $dir = base_path('../packages/shared/src/i18n/locales');
+    foreach (['fr' => 'Joueur Pro', 'en' => 'Player Pro', 'es' => 'Jugador Pro', 'pt' => 'Jogador Pro', 'de' => 'Spieler Pro',
+        'ru' => 'Игрок Про', 'zh' => '球员专业版', 'ar' => 'لاعب برو'] as $lang => $playerPro) {
+        $texts = json_decode(file_get_contents("$dir/$lang.json"), true);
+        expect($texts['pricing.errors.minor_coach'])->not->toContain($playerPro)->toContain('18')
+            ->and($texts['pricing.errors.minor'])->toContain($playerPro);
+    }
+    expect(json_decode(file_get_contents("$dir/en.json"), true)['pricing.errors.minor_coach'])->toBe("Under 18, you can't ask for a plan.");
 });
 
 it('shows a photographer\'s Photographer Pro request from their profile, without a second copy', function () {
@@ -216,9 +244,19 @@ it('lets a parent whose link counts ask to gift Player Pro to their child: nothi
     $this->actingAs($guardian)->post(route('plans.gift'), ['for' => 'child', 'child_id' => $child->id, 'months' => 3])
         ->assertSessionHasErrors(['gift' => 'pricing.errors.already_asked']);
 
-    // When the link no longer counts, the request says so and no new one is taken.
+    // When the link no longer counts, the request says so and no new one is taken. B223: the adult then gets nothing
+    // new about the child, not even the first name (on hold after a report, ended, child turned 18 or renamed).
     Guardian::where('guardian_user_id', $guardian->id)->update(['on_hold_at' => now()]);
-    expect(plansProps($this, $guardian)['viewer']['gifts'][0]['link_counts'])->toBeFalse();
+    $child->forceFill(['name' => 'Kwame Mensah'])->save();
+    $held = plansProps($this, $guardian)['viewer'];
+    expect($held['gifts'])->toBe([[
+        'id' => $gift->id, 'for_child' => true, 'name' => null, 'months' => 6,
+        'requested_at' => $gift->created_at->toIso8601String(), 'link_counts' => false,
+    ]])->and($held['children'])->toBe([])->and(json_encode($held))->not->toContain('Kofi')->not->toContain('Kwame');
+    // The link counts again (the admin released the hold): the parent sees the child's first name again.
+    Guardian::where('guardian_user_id', $guardian->id)->update(['on_hold_at' => null]);
+    expect(plansProps($this, $guardian)['viewer']['gifts'][0])->toMatchArray(['name' => 'Kwame', 'link_counts' => true]);
+    Guardian::where('guardian_user_id', $guardian->id)->update(['on_hold_at' => now()]);
     PlanGift::query()->delete();
     // Without a link that counts, this parent (no date of birth) no longer counts as an adult either (Q19).
     $this->actingAs($guardian)->post(route('plans.gift'), ['for' => 'child', 'child_id' => $child->id, 'months' => 3])
@@ -306,6 +344,44 @@ it('keeps at most ten gift requests waiting per giver', function () {
     }
     $this->actingAs($sponsor)->post(route('plans.gift'), plansGiftForOther())->assertSessionHasErrors(['gift' => 'pricing.errors.too_many']);
     expect(PlanGift::count())->toBe(10);
+
+    // B224: the gift popup says so before anything is typed; cancelling one opens it again.
+    expect(plansProps($this, $sponsor)['viewer']['giftBlock'])->toBe('too_many');
+    $this->actingAs($sponsor)->delete(route('plans.gift.cancel', PlanGift::first()))->assertRedirect(route('plans'));
+    expect(plansProps($this, $sponsor)['viewer']['giftBlock'])->toBeNull();
+    $this->actingAs($sponsor)->post(route('plans.gift'), plansGiftForOther())->assertSessionHasNoErrors();
+    expect(PlanGift::count())->toBe(10);
+});
+
+it('answers "already asked" only for a clash on the one-gift-per-child index, never for another database error (B226)', function () {
+    [$guardian, $child] = plansGuardian();
+    $form = ['for' => 'child', 'child_id' => $child->id, 'months' => 3];
+
+    // Any other database error while the request is saved is a real error, not "already asked": another constraint
+    // (SQLSTATE 23000 / SQLite code 19 too), an I/O error, or "database is locked" (B106; inside the test's own
+    // transaction Laravel turns that one into a DeadlockException, so it is not simulated here).
+    $failures = [
+        'not null' => fn (PlanGift $gift) => DB::table('plan_gifts')->insert(['user_id' => $gift->user_id, 'plan' => 'player_pro', 'months' => null]),
+        'disk' => fn () => throw new QueryException('sqlite', 'insert into "plan_gifts" ("user_id") values (?)', [1],
+            new PDOException('SQLSTATE[HY000]: General error: 10 disk I/O error')),
+    ];
+    foreach ($failures as $failure) {
+        PlanGift::creating($failure);
+        $this->actingAs($guardian)->post(route('plans.gift'), $form)->assertServerError()->assertSessionHasNoErrors();
+        PlanGift::flushEventListeners();
+    }
+    expect(PlanGift::count())->toBe(0);
+
+    // The same child asked for twice at the same moment: the second insert hits the unique index → "already asked".
+    PlanGift::creating(function (PlanGift $gift) {
+        DB::table('plan_gifts')->insert(['user_id' => $gift->user_id, 'for_user_id' => $gift->for_user_id, 'plan' => 'player_pro', 'months' => 6]);
+    });
+    $this->actingAs($guardian)->post(route('plans.gift'), $form)->assertSessionHasErrors(['gift' => 'pricing.errors.already_asked']);
+    PlanGift::flushEventListeners();
+    expect(PlanGift::count())->toBe(0);
+
+    $this->actingAs($guardian)->post(route('plans.gift'), $form)->assertSessionHasNoErrors();
+    expect(PlanGift::count())->toBe(1);
 });
 
 it('refuses gifts from minors, players without a date of birth and suspended accounts; other adults may give', function () {
@@ -441,7 +517,7 @@ it('has every plans text in all 8 languages, read from the page', function () {
     preg_match_all("/'((?:pricing|plans|plan_periods|coming_soon|photographers|passport|agents|opportunities|home|nav)(?:\\.[a-z_]+)+)'/", $source, $m);
     // Route names and the plural key are not texts.
     $texts = array_diff($m[1], ['plans.request', 'plans.cancel', 'plans.gift', 'plans.gift.cancel', 'pricing.gift.length']);
-    $reasons = ['suspended', 'wrong_role', 'photographer', 'minor', 'gift_minor', 'date_of_birth_required', 'current_plan', 'invalid',
+    $reasons = ['suspended', 'wrong_role', 'photographer', 'minor', 'minor_coach', 'gift_minor', 'date_of_birth_required', 'current_plan', 'invalid',
         'recipient', 'adult', 'not_guardian', 'months', 'already_asked', 'too_many'];
     $keys = array_unique([...$texts, 'pricing.gift.length.other', 'pages.plans.title',
         ...array_map(fn ($r) => "pricing.errors.$r", $reasons),
@@ -464,4 +540,29 @@ it('has every plans text in all 8 languages, read from the page', function () {
     $en = json_decode(file_get_contents("$dir/en.json"), true);
     expect($en['pricing.note'])->toContain('No payment')->and($en['pricing.subtitle'])->not->toContain('mobile money')
         ->and($en['services.plans'])->toBe('Indicative prices, no payment yet');
+});
+
+it('names the Monthly / Yearly choice with a neutral word, not a billing or payment period (B220)', function () {
+    // Legend of the "Choose" popup (right above "Send request") and label of the toggle: nothing is billed.
+    $dir = base_path('../packages/shared/src/i18n/locales');
+    $labels = ['fr' => 'Période', 'en' => 'Period', 'es' => 'Periodo', 'pt' => 'Período', 'de' => 'Zeitraum', 'ru' => 'Период', 'zh' => '周期', 'ar' => 'المدة'];
+    foreach ($labels as $lang => $label) {
+        expect(json_decode(file_get_contents("$dir/$lang.json"), true)['pricing.period_label'])->toBe($label, $lang);
+    }
+});
+
+it('says on the Club / Agent card which features are for verified clubs and academies only (B221)', function () {
+    // Agents and scouts may ask for Club / Agent, but offers, the talent search, shortlists and invitations, trial days
+    // and the verified badge stay with verified clubs and academies (Q18, trial days, /agents never "verified").
+    $dir = base_path('../packages/shared/src/i18n/locales');
+    foreach (['fr', 'en', 'es', 'pt', 'de', 'ru', 'zh', 'ar'] as $lang) {
+        expect(json_decode(file_get_contents("$dir/$lang.json"), true)['pricing.verified_clubs_note'] ?? '')->not->toBe('', $lang);
+    }
+    // Which features: plans.ts (`verifiedClubs`, node test "B221").
+    expect(file_get_contents(resource_path('js/pages/plans/index.tsx')))->toContain("t('pricing.verified_clubs_note')");
+    // The request itself is still taken (the plan is "Club / Agent"); nothing is paid.
+    foreach (['agent', 'scout'] as $role) {
+        $user = User::factory()->role($role)->create();
+        expect(plansProps($this, $user)['viewer'])->toMatchArray(['plan' => 'club_agent', 'requestBlock' => null]);
+    }
 });
