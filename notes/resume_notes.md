@@ -8,6 +8,21 @@ How to resume: open the project and tell Claude "read notes/resume_notes.md and 
 ---
 
 
+## 2026-12-23 (Wed) 14:00 — session limit; START HERE
+
+**Running when the session stopped** (background workflows; if they died, check `git log` / `git status` in the folder, then resume with `Workflow({scriptPath: ".../workflows/scripts/stream-task-lean-v2.js", resumeFromRunId, args: same})`):
+- Stream A (`E:\Projects\contactfoot`, main): "Administration" part 1 (/admin: moderation console shell, counters, verifications of clubs, agent / coach licences, photographer and sponsor profiles, account suspension, audit_log). Its tester also does the post-merge check of main (merge 9893604). Run wf_08c368aa-948 (args in its first agent prompt / `workflows\wf_08c368aa-948.json`).
+- Stream B (`E:\Projects\contactfoot-b`, stream-b): bug fixes. B119 done (4781082), B120 done (97a0f57), B89/B90/B95 scam checker in progress (uncommitted `offerChecker.ts` at 13:30). Run wf_7f251de8-efa; args in `E:\Projects\contactfoot-streams\stream-b-bugs-args.json`.
+
+**Done today:** "Plans" (stream B 1a17bdd, fixes eae6a9a B220–B226; B217 re-tested OK) · B138 (a14c004, verified) · "Free agents" (d26ac49, fixes 3a00442 B141–B147) · merge 9893604 (Plans into main): 1336 tests, node 74/74, tsc / eslint / mobile tsc clean · owner's DB migrated + seeded (backup `before-plans-freeagents-2026-12-23.sqlite`) · tasks_done_today.md: Plans + Free agents with logins.
+
+**Next:**
+1. When stream B finishes: merge stream-b into main (merge-locales.py + build-locales; notes keep both sides), build, tests, post-merge tester; give stream B its next task at once (Administration part 2 after part 1 is merged, else the phone app).
+2. When stream A finishes: add "Administration" to tasks_done_today.md; migrate the owner's DB after a backup if it adds migrations; next: Administration part 3 or the phone app. Never leave a stream idle.
+3. Tar only when asked: changes since 211a5b4 (B217, Plans, Free agents, Admin part 1, bug fixes); migrations 2026_12_22_500001, 2026_12_23_300001 (+ new); tick demo data; XAMPP subfolder check (also B120) and the 8-language pass first; push to GitHub; give the token.
+4. Unpushed: main commits after 55e8b18.
+5. To check later: a member who is staff of two verified clubs (Club::recruitingFor takes the lowest id, MessagesController::contact the first verified club) — Free agents tester note, not logged as a bug yet.
+
 ## 2026-12-22 (Tue) 18:30 — tar made; START HERE
 - Tar `releases/contactfoot-2026-12-22_182948-update.tar.gz` (commit 223287b, since dd755b6; 95 files, 652 KB; migration 2026_12_22_200001; nothing to delete): "Compare players" and "Compare offers". Pushed to GitHub.
 - Not in the tar: "FIFA training rewards": tested, fixed and verified (B216, B218, B219; B217 minor re-opened), merged into main (93591f9; 1292 tests pass), in tasks_done_today.md. In tar `releases/contactfoot-2026-12-22_183710-update.tar.gz` (commit 211a5b4, since 223287b; 82 files, 607 KB; no migration; nothing to delete). Owner deployed the 182948 tar: OK.
