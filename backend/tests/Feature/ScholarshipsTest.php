@@ -42,7 +42,7 @@ it('opens Scholarships for guests with the open scholarships and no tracker', fu
 
 it('shows a club scholarship only while the club is verified', function () {
     $club = Club::factory()->verified()->create();
-    scScholarship(['club_id' => $club->id, 'is_demo' => false]);
+    scScholarship(['club_id' => $club->id, 'is_demo' => false, 'free_declared' => true]);
     $this->get(route('scholarships'))->assertInertia(fn (Assert $p) => $p->has('scholarships', 1)->where('demo', false));
 
     $club->forceFill(['verification_status' => 'rejected'])->save();
@@ -165,15 +165,17 @@ it('keeps a tracked line when the listing is removed, exports it and erases it w
 
 it('seeds the three demo scholarships once, also on a database seeded before', function () {
     $this->seed(DemoSeeder::class);
-    expect(Scholarship::where('is_demo', true)->pluck('institution')->all())
-        ->toEqualCanonicalizing(['Lakeshore State University', 'Prairie Valley College', 'Northern Lakes University']);
+    // The prototype's three universities, and the two scholarships demo clubs posted (ClubScholarshipsTest).
+    expect(Scholarship::where('is_demo', true)->whereNull('club_id')->pluck('institution')->all())
+        ->toEqualCanonicalizing(['Lakeshore State University', 'Prairie Valley College', 'Northern Lakes University'])
+        ->and(Scholarship::where('is_demo', true)->whereNotNull('club_id')->count())->toBe(2);
     $yaya = User::where('email', 'test@example.com')->first();
     expect($yaya->scholarshipApplications()->pluck('status')->all())->toBe(['sent']);
 
     $this->seed(DemoSeeder::class);
-    expect(Scholarship::count())->toBe(3)->and(ScholarshipApplication::count())->toBe(1);
+    expect(Scholarship::count())->toBe(5)->and(ScholarshipApplication::count())->toBe(3);
 
-    // A database seeded before scholarships existed gets them on the next db:seed.
+    // A database seeded before scholarships existed gets them on the next db:seed (the clubs' ones only once).
     ScholarshipApplication::query()->delete();
     Scholarship::query()->delete();
     $this->seed(DemoSeeder::class);

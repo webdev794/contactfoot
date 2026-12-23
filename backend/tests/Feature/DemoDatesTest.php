@@ -58,7 +58,8 @@ it('reopens the demo offers, trials and scholarships that went stale, and is ide
     $output = Artisan::output();
     expect($output)->toContain('Demo offers: 14 moved (13 back on the board)')
         ->and($output)->toContain('Demo virtual trials: 3 moved')
-        ->and($output)->toContain('Demo scholarships: 3 moved (1 tracker lines)');
+        ->and($output)->toContain('Demo scholarships: 3 moved (1 tracker lines)')
+        ->and($output)->toContain('Demo club scholarships: 2 moved (2 tracker lines), 0 already fine, 0 left as they are');
 
     $riviere = ddOffer('FC Rivière-Nord');
     expect(Offer::open()->count())->toBe(13)
@@ -67,7 +68,8 @@ it('reopens the demo offers, trials and scholarships that went stale, and is ide
         ->and($riviere->applications()->count())->toBe(4)
         ->and(Offer::open()->get()->filter->is_new->count())->toBe(2)
         ->and(VirtualTrial::publiclyVisible()->count())->toBe(3)
-        ->and(Scholarship::publiclyVisible()->count())->toBe(3)
+        // The three Contactfoot demo scholarships and the two the demo clubs posted.
+        ->and(Scholarship::publiclyVisible()->count())->toBe(5)
         // The Étoile de Kribi draft can be published again once its club is verified.
         ->and(Offer::where('status', 'draft')->sole()->deadline->gte(today()->addDays(180)))->toBeTrue();
     $yaya = User::firstWhere('email', 'test@example.com');

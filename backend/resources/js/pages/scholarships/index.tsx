@@ -1,3 +1,4 @@
+import { chip } from '@/components/news/article-meta';
 import { btnGhost, btnPitch } from '@/components/opportunities/offer-card';
 import { FieldError, inputClass } from '@/components/passport/fields';
 import { openAuthDialog } from '@/components/site/account-menu';
@@ -9,15 +10,17 @@ import { useLabels } from '@/lib/labels';
 import { pagePath } from '@/lib/site';
 import { cn } from '@/lib/utils';
 import { Head, Link, router, useForm } from '@inertiajs/react';
+import { shortDate } from '@shared/i18n';
 import { X } from 'lucide-react';
-import { FormEvent, useMemo, useState } from 'react';
+import { FormEvent, useCallback, useState } from 'react';
 
-type Mode = 'guest' | 'player' | 'other';
+type Mode = 'guest' | 'player' | 'club' | 'other';
 
 interface Scholarship {
     id: number;
     institution: string;
     initials: string;
+    /** The club or academy that posted it, null when Contactfoot lists it. */
     club: string | null;
     country: string;
     level: string;
@@ -25,6 +28,11 @@ interface Scholarship {
     deadline: string;
     age_min: number | null;
     age_max: number | null;
+    /** Demo row ("Example" tag). */
+    is_demo: boolean;
+    /** The club's own texts (null for the scholarships Contactfoot lists). */
+    about: string | null;
+    how_to_apply: string | null;
     tracked: boolean;
     /** Why "Track" is refused for this player (scholarships.errors.*), null when allowed. */
     block: string | null;
@@ -39,30 +47,85 @@ interface TrackedApplication {
     deadline: string | null;
     days_left: number | null;
     status: string;
+    /** Why it left the list: closed by the club, deadline passed, or the club is no longer verified. */
+    state: 'closed' | 'passed' | 'unlisted' | null;
+}
+
+/** A scholarship of the signed-in club or academy ("Our scholarships"). */
+interface PostedScholarship {
+    id: number;
+    club_id: number;
+    club: string | null;
+    institution: string;
+    country: string;
+    level: string;
+    funding: string;
+    deadline: string;
+    age_min: number | null;
+    age_max: number | null;
+    description: string | null;
+    how_to_apply: string | null;
+    is_demo: boolean;
+    state: 'open' | 'unlisted' | 'expired' | 'closed';
+    /** How many players track it: a number only, never who. */
+    trackers: number;
+    closed_on: string | null;
+    can_edit: boolean;
+    can_close: boolean;
+    can_reopen: boolean;
+}
+
+interface ClubPanelData {
+    clubs: { id: number; name: string; verified: boolean }[];
+    /** Why posting is refused, null when allowed. */
+    block: 'suspended' | 'no_club' | 'club_not_verified' | null;
+    posted: PostedScholarship[];
+}
+
+interface Options {
+    statuses: string[];
+    today: string;
+    maxInstitution: number;
+    maxLevel: number;
+    /** "Deadline in N days" from this many days before the deadline. */
+    remindDays: number;
+    levels: { code: string; country: string | null }[];
+    funding: string[];
+    maxDeadline: string;
+    minAge: number;
+    maxAge: number;
+    maxDescription: number;
+    maxHowToApply: number;
 }
 
 interface Props {
     stats: { open_offers: number; countries_covered: number; new_today: number };
     mode: Mode;
     scholarships: Scholarship[];
-    /** The list holds the prototype's demo universities. */
+    /** The list holds demo rows (tagged "Example"). */
     demo: boolean;
     applications: TrackedApplication[];
     /** Why adding a line by hand is refused (players), null when allowed. */
     block: string | null;
-    options: { statuses: string[]; today: string; maxInstitution: number; maxLevel: number };
+    /** Clubs and academies: "Our scholarships". */
+    club: ClubPanelData | null;
+    options: Options;
 }
 
 const panel = 'rounded-[14px] border border-line bg-surface p-[18px]';
 const linkBtn = 'text-pitch-2 dark:text-sun min-h-10 text-sm font-semibold underline underline-offset-2';
+const fieldLabel = 'flex flex-col gap-1 text-sm font-semibold';
+const tag = 'inline-flex items-center rounded-full bg-mint px-2.5 py-0.5 text-[13px] font-semibold text-pitch';
+const neutralTag = 'inline-flex items-center rounded-full bg-line px-2.5 py-0.5 text-[13px] font-semibold text-ink';
+const soonTag = 'inline-flex items-center rounded-full bg-sun px-2.5 py-0.5 text-[13px] font-semibold text-[#2b2000]';
 const STEPS = ['level', 'eligibility', 'documents', 'english', 'coaches'] as const;
+/** Isolates a name typed by a member inside a translated sentence. */
+const isolate = (text: string) => `\u2068${text}\u2069`;
 
+/** "23 Oct", with the year when it is not this year (B121). */
 function useDate() {
     const { intl } = useLocale();
-    return useMemo(() => {
-        const f = new Intl.DateTimeFormat(intl, { day: 'numeric', month: 'short', year: 'numeric' });
-        return (d: string | null | undefined) => (d ? f.format(new Date(`${d}T12:00:00`)) : '');
-    }, [intl]);
+    return useCallback((d: string | null | undefined) => (d ? shortDate(d, intl) : ''), [intl]);
 }
 
 /** Level code → "NCAA D2"; a level the player typed is shown as typed. */
@@ -76,16 +139,35 @@ function useLevel() {
     };
 }
 
+/** "Ages 18–22" / "Ages 18+" / "Up to age 20", or null. */
+function useAges() {
+    const t = useT();
+    return (min: number | null, max: number | null) => {
+        const variant = ageRangeVariant(min, max);
+        return variant
+            ? t({ between: 'virtual_trials.ages', from: 'opportunities.ages_from', to: 'opportunities.ages_to' }[variant], {
+                  min: min ?? '',
+                  max: max ?? '',
+              })
+            : null;
+    };
+}
+
+/** A line still to prepare whose deadline is today or within the reminder window (and still listed). */
+function isSoon(a: TrackedApplication, remindDays: number): boolean {
+    return a.state === null && a.status === 'to_prepare' && a.days_left !== null && a.days_left >= 0 && a.days_left <= remindDays;
+}
+
 export default function Scholarships(props: Props) {
-    const { stats, mode, scholarships, demo, applications, block, options } = props;
+    const { stats, mode, scholarships, demo, applications, block, club, options } = props;
     const t = useT();
     const { number } = useLocale();
     const date = useDate();
-    const labels = useLabels();
     const level = useLevel();
     // Error shown under one scholarship row after "Track" (rule refused, client- or server-side).
     const [rowError, setRowError] = useState<{ id: number; message: string } | null>(null);
     const [busyId, setBusyId] = useState<number | null>(null);
+    const soon = mode === 'player' ? applications.filter((a) => isSoon(a, options.remindDays)).length : 0;
 
     const track = (s: Scholarship) => {
         setRowError(null);
@@ -134,6 +216,15 @@ export default function Scholarships(props: Props) {
         >
             <Head title={t('nav.scholarships')} />
 
+            {soon > 0 && (
+                <p role="status" className="bg-sun/40 mb-4 rounded-[12px] p-3 text-sm">
+                    {t('scholarships.reminder', { count: soon })}{' '}
+                    <a href="#my-applications" className={linkBtn}>
+                        {t('scholarships.reminder_link')}
+                    </a>
+                </p>
+            )}
+
             <ol className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
                 {STEPS.map((step, i) => (
                     <li key={step} className={cn(panel, 'flex gap-3 p-[14px] lg:block lg:p-[18px]')}>
@@ -158,86 +249,64 @@ export default function Scholarships(props: Props) {
                         <p className="text-mute mt-2">{t('scholarships.empty')}</p>
                     ) : (
                         <ul className="mt-1">
-                            {scholarships.map((s) => {
-                                const variant = ageRangeVariant(s.age_min, s.age_max);
-                                const ages = variant
-                                    ? t({ between: 'virtual_trials.ages', from: 'opportunities.ages_from', to: 'opportunities.ages_to' }[variant], {
-                                          min: s.age_min ?? '',
-                                          max: s.age_max ?? '',
-                                      })
-                                    : null;
-                                const meta = [
-                                    labels.country(s.country),
-                                    level(s.level),
-                                    t(`scholarships.funding.${s.funding}`),
-                                    ages,
-                                    t('scholarships.by', { date: date(s.deadline) }),
-                                ].filter(Boolean);
-                                const err = rowError?.id === s.id ? rowError.message : null;
-                                return (
-                                    <li key={s.id} className="border-line border-b py-3 last:border-b-0">
-                                        <div className="flex items-center gap-3">
-                                            <span
-                                                aria-hidden
-                                                className="bg-sun flex size-10 flex-none items-center justify-center rounded-full text-sm font-bold text-[#2b2000]"
-                                            >
-                                                {s.initials}
-                                            </span>
-                                            <div className="min-w-0 flex-1">
-                                                <p className="font-semibold" dir="auto">
-                                                    {s.institution}
-                                                </p>
-                                                <p className="text-mute text-sm">{meta.join(' · ')}</p>
-                                                {s.club && (
-                                                    <p className="text-mute text-sm" dir="auto">
-                                                        {t('scholarships.posted_by', { club: s.club })}
-                                                    </p>
-                                                )}
-                                            </div>
-                                            <button
-                                                type="button"
-                                                onClick={() => track(s)}
-                                                disabled={s.tracked || mode === 'other' || busyId === s.id}
-                                                aria-label={`${s.tracked ? t('scholarships.tracked') : t('scholarships.track')}: ${s.institution}`}
-                                                className={cn(btnGhost, 'flex-none')}
-                                            >
-                                                {s.tracked ? t('scholarships.tracked') : t('scholarships.track')}
-                                            </button>
-                                        </div>
-                                        {err && <BlockNote reason={err} scholarship={s} />}
-                                    </li>
-                                );
-                            })}
+                            {scholarships.map((s) => (
+                                <ScholarshipRow
+                                    key={s.id}
+                                    s={s}
+                                    canTrack={mode === 'guest' || mode === 'player'}
+                                    busy={busyId === s.id}
+                                    onTrack={() => track(s)}
+                                    error={rowError?.id === s.id ? rowError.message : null}
+                                />
+                            ))}
                         </ul>
                     )}
-                    {demo && <p className="text-mute mt-3 text-[13px]">{t('scholarships.demo_note')}</p>}
+                    {demo ? (
+                        <p className="text-mute mt-3 text-[13px]">{t('scholarships.example_note')}</p>
+                    ) : (
+                        scholarships.length > 0 && <p className="text-mute mt-3 text-[13px]">{t('scholarships.check_note')}</p>
+                    )}
                 </section>
 
-                <aside className={cn(panel, 'self-start')}>
-                    <h2 className="text-[24px]">{t('scholarships.my_title')}</h2>
-                    {mode === 'guest' && (
+                {/* Clubs manage their own scholarships first: on phones their panel comes before the long list. */}
+                <aside id="my-applications" className={cn(panel, 'scroll-mt-24 self-start', mode === 'club' && 'order-first lg:order-none')}>
+                    {mode === 'club' && club ? (
+                        <ClubPanel club={club} options={options} />
+                    ) : (
                         <>
-                            <p className="text-mute mt-2">{t('scholarships.guest')}</p>
-                            <button type="button" onClick={() => openAuthDialog('signin')} className={cn(btnPitch, 'mt-3 w-full')}>
-                                {t('opportunities.card.sign_in')}
-                            </button>
-                        </>
-                    )}
-                    {mode === 'other' && <p className="text-mute mt-2">{t('scholarships.other')}</p>}
-                    {mode === 'player' && (
-                        <>
-                            {applications.length === 0 ? (
-                                <p className="text-mute mt-2">{t('scholarships.none')}</p>
-                            ) : (
-                                <ul className="mt-1">
-                                    {applications.map((a) => (
-                                        <TrackedRow key={a.id} app={a} statuses={options.statuses} level={level} date={date} />
-                                    ))}
-                                </ul>
+                            <h2 className="text-[24px]">{t('scholarships.my_title')}</h2>
+                            {mode === 'guest' && (
+                                <>
+                                    <p className="text-mute mt-2">{t('scholarships.guest')}</p>
+                                    <button type="button" onClick={() => openAuthDialog('signin')} className={cn(btnPitch, 'mt-3 w-full')}>
+                                        {t('opportunities.card.sign_in')}
+                                    </button>
+                                </>
                             )}
-                            <p className="text-mute mt-2 text-[13px]">{t('scholarships.private')}</p>
-                            {/* The same reason already shown under the row the player just tried to track: show it once. */}
-                            {block ? rowError?.message === block ? null : <BlockNote reason={block} /> : <AddForm options={options} />}
+                            {mode === 'other' && <p className="text-mute mt-2">{t('scholarships.other')}</p>}
+                            {mode === 'player' && (
+                                <>
+                                    {applications.length === 0 ? (
+                                        <p className="text-mute mt-2">{t('scholarships.none')}</p>
+                                    ) : (
+                                        <ul className="mt-1">
+                                            {applications.map((a) => (
+                                                <TrackedRow
+                                                    key={a.id}
+                                                    app={a}
+                                                    statuses={options.statuses}
+                                                    remindDays={options.remindDays}
+                                                    level={level}
+                                                    date={date}
+                                                />
+                                            ))}
+                                        </ul>
+                                    )}
+                                    <p className="text-mute mt-2 text-[13px]">{t('scholarships.private')}</p>
+                                    {/* The same reason already shown under the row the player just tried to track: show it once. */}
+                                    {block ? rowError?.message === block ? null : <BlockNote reason={block} /> : <AddForm options={options} />}
+                                </>
+                            )}
                         </>
                     )}
                 </aside>
@@ -246,14 +315,112 @@ export default function Scholarships(props: Props) {
     );
 }
 
+function ScholarshipRow({
+    s,
+    canTrack,
+    busy,
+    onTrack,
+    error,
+}: {
+    s: Scholarship;
+    canTrack: boolean;
+    busy: boolean;
+    onTrack: () => void;
+    error: string | null;
+}) {
+    const t = useT();
+    const date = useDate();
+    const labels = useLabels();
+    const level = useLevel();
+    const ages = useAges();
+    const [open, setOpen] = useState(false);
+    const meta = [
+        labels.country(s.country),
+        level(s.level),
+        t(`scholarships.funding.${s.funding}`),
+        ages(s.age_min, s.age_max),
+        t('scholarships.by', { date: date(s.deadline) }),
+    ].filter(Boolean);
+    const hasDetails = !!(s.about || s.how_to_apply);
+
+    return (
+        <li className="border-line border-b py-3 last:border-b-0">
+            {/* A long "Track" label (Russian, German) moves the button under the text instead of squeezing it on phones. */}
+            <div className="flex flex-wrap items-center gap-3">
+                <span aria-hidden className="bg-sun flex size-10 flex-none items-center justify-center rounded-full text-sm font-bold text-[#2b2000]">
+                    {s.initials}
+                </span>
+                <div className="min-w-0 flex-1 basis-40">
+                    <p className="font-semibold break-words" dir="auto">
+                        {s.institution}
+                    </p>
+                    <p className="text-mute text-sm">{meta.join(' · ')}</p>
+                    {s.club && <p className="text-mute text-sm break-words">{t('scholarships.posted_by', { club: isolate(s.club) })}</p>}
+                    {(s.club || s.is_demo) && (
+                        <div className="mt-1 flex flex-wrap gap-1.5">
+                            {s.club && <span className={tag}>{t('scholarships.verified_club')}</span>}
+                            {s.is_demo && <span className={chip}>{t('news.example')}</span>}
+                        </div>
+                    )}
+                </div>
+                <button
+                    type="button"
+                    onClick={onTrack}
+                    disabled={s.tracked || !canTrack || busy}
+                    aria-label={`${s.tracked ? t('scholarships.tracked') : t('scholarships.track')}: ${s.institution}`}
+                    className={cn(btnGhost, 'ms-auto flex-none')}
+                >
+                    {s.tracked ? t('scholarships.tracked') : t('scholarships.track')}
+                </button>
+            </div>
+            {hasDetails && (
+                <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} className={cn(linkBtn, 'ms-[52px] mt-1')}>
+                    {open ? t('scholarships.hide_details') : t('scholarships.details')}
+                </button>
+            )}
+            {hasDetails && open && (
+                <div className="bg-soft mt-1 rounded-[10px] p-3 text-sm">
+                    {s.about && (
+                        <>
+                            <h3 className="font-sans text-sm font-bold">{t('scholarships.about')}</h3>
+                            <p className="mt-0.5 break-words" dir="auto">
+                                {s.about}
+                            </p>
+                        </>
+                    )}
+                    {s.how_to_apply && (
+                        <>
+                            <h3 className={cn('font-sans text-sm font-bold', s.about && 'mt-2')}>{t('scholarships.how_to_apply')}</h3>
+                            <p className="mt-0.5 break-words" dir="auto">
+                                {s.how_to_apply}
+                            </p>
+                        </>
+                    )}
+                    {s.club && (
+                        <p className="text-mute mt-2 text-[13px]">
+                            {t('scholarships.club_note')}{' '}
+                            <Link href={pagePath('protect')} className={linkBtn}>
+                                {t('nav.protect')}
+                            </Link>
+                        </p>
+                    )}
+                </div>
+            )}
+            {error && <BlockNote reason={error} scholarship={s} />}
+        </li>
+    );
+}
+
 function TrackedRow({
     app,
     statuses,
+    remindDays,
     level,
     date,
 }: {
     app: TrackedApplication;
     statuses: string[];
+    remindDays: number;
     level: (l: string | null) => string;
     date: (d: string | null) => string;
 }) {
@@ -261,15 +428,20 @@ function TrackedRow({
     const { number } = useLocale();
     const [error, setError] = useState<string | undefined>();
     const [busy, setBusy] = useState(false);
-    const meta = [
-        level(app.level),
-        date(app.deadline),
-        app.days_left === null
+    // Why it left the list, shown as a tag instead of the days left.
+    const stateText = { closed: t('scholarships.closed_by_club'), passed: t('scholarships.deadline_passed'), unlisted: t('scholarships.unlisted') };
+    const days = app.days_left;
+    const deadlineText =
+        app.state !== null || days === null || days < 0
             ? null
-            : app.days_left >= 0
-              ? t('scholarships.days_left', { count: number(app.days_left) })
-              : t('scholarships.deadline_passed'),
-    ].filter(Boolean);
+            : days === 0
+              ? t('scholarships.deadline_today')
+              : days <= remindDays
+                ? t('scholarships.deadline_soon', { count: days })
+                : t('scholarships.days_left', { count: number(days) });
+    // Near the deadline and still to prepare: the reminder tag.
+    const soon = isSoon(app, remindDays);
+    const meta = [level(app.level), date(app.deadline), soon ? null : deadlineText].filter(Boolean);
 
     const send = (method: 'patch' | 'delete', data: Record<string, string> = {}) => {
         setError(undefined);
@@ -287,10 +459,15 @@ function TrackedRow({
         <li className="border-line border-b py-3 last:border-b-0">
             <div className="flex flex-wrap items-center gap-2">
                 <div className="min-w-0 flex-1 basis-40">
-                    <p className="font-semibold" dir="auto">
+                    <p className="font-semibold break-words" dir="auto">
                         {app.institution}
                     </p>
                     <p className="text-mute text-sm">{meta.join(' · ')}</p>
+                    {(app.state || soon) && (
+                        <p className="mt-1">
+                            <span className={app.state ? neutralTag : soonTag}>{app.state ? stateText[app.state] : deadlineText}</span>
+                        </p>
+                    )}
                 </div>
                 <div className="flex flex-none items-center gap-1">
                     <select
@@ -323,7 +500,7 @@ function TrackedRow({
     );
 }
 
-function AddForm({ options }: { options: Props['options'] }) {
+function AddForm({ options }: { options: Options }) {
     const t = useT();
     const form = useForm({ institution: '', level: '', deadline: '' });
     const submit = (e: FormEvent) => {
@@ -334,7 +511,7 @@ function AddForm({ options }: { options: Props['options'] }) {
 
     return (
         <form onSubmit={submit} className="mt-4 flex flex-col gap-3" noValidate>
-            <label className="flex flex-col gap-1 text-sm font-semibold">
+            <label className={fieldLabel}>
                 {t('scholarships.form.institution')}
                 <input
                     className={inputClass}
@@ -348,7 +525,7 @@ function AddForm({ options }: { options: Props['options'] }) {
                 <FieldError message={errors.institution} />
             </label>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <label className="flex flex-col gap-1 text-sm font-semibold">
+                <label className={fieldLabel}>
                     {t('scholarships.form.level')}
                     <input
                         className={inputClass}
@@ -361,7 +538,7 @@ function AddForm({ options }: { options: Props['options'] }) {
                     />
                     <FieldError message={errors.level} />
                 </label>
-                <label className="flex flex-col gap-1 text-sm font-semibold">
+                <label className={fieldLabel}>
                     {t('scholarships.form.deadline')}
                     <input
                         type="date"
@@ -399,5 +576,373 @@ function BlockNote({ reason, scholarship }: { reason: string; scholarship?: Scho
                 </Link>
             )}
         </p>
+    );
+}
+
+// ---- Clubs and academies: "Our scholarships" ---------------------------------
+
+function ClubPanel({ club, options }: { club: ClubPanelData; options: Options }) {
+    const t = useT();
+    // The form: a new scholarship, or the one being edited (shown in place of its row).
+    const [editing, setEditing] = useState<PostedScholarship | 'new' | null>(null);
+    const verified = club.clubs.filter((c) => c.verified);
+
+    return (
+        <>
+            <h2 className="text-[24px]">{t('scholarships.club.title')}</h2>
+            <p className="text-mute mt-1 text-sm">{t('scholarships.club.intro')}</p>
+            {club.block && (
+                <p role="note" className="bg-sun/40 mt-3 rounded-[10px] p-3 text-sm">
+                    {club.block === 'suspended'
+                        ? t('scholarships.errors.suspended')
+                        : club.block === 'no_club'
+                          ? t('club_offers.no_club')
+                          : t('scholarships.club.not_verified')}{' '}
+                    {club.block === 'club_not_verified' && (
+                        <Link href={pagePath('club_offers')} className={linkBtn}>
+                            {t('nav.club_offers')}
+                        </Link>
+                    )}
+                </p>
+            )}
+            {club.posted.length === 0 ? (
+                club.block === null && <p className="text-mute mt-3">{t('scholarships.club.none')}</p>
+            ) : (
+                <>
+                    <ul className="mt-2">
+                        {club.posted.map((s) =>
+                            editing !== null && editing !== 'new' && editing.id === s.id ? (
+                                <li key={s.id} className="border-line border-b py-3 last:border-b-0">
+                                    <ClubForm clubs={verified} options={options} editing={s} onDone={() => setEditing(null)} />
+                                </li>
+                            ) : (
+                                <PostedRow key={s.id} s={s} showClub={club.clubs.length > 1} today={options.today} onEdit={() => setEditing(s)} />
+                            ),
+                        )}
+                    </ul>
+                    <p className="text-mute mt-2 text-[13px]">{t('scholarships.club.private_count')}</p>
+                </>
+            )}
+            {club.block === null &&
+                (editing === 'new' ? (
+                    <div className="border-line mt-3 border-t pt-3">
+                        <ClubForm clubs={verified} options={options} editing={null} onDone={() => setEditing(null)} />
+                    </div>
+                ) : (
+                    <button type="button" onClick={() => setEditing('new')} className={cn(btnPitch, 'mt-4 w-full')}>
+                        {t('scholarships.club.new')}
+                    </button>
+                ))}
+        </>
+    );
+}
+
+function PostedRow({ s, showClub, today, onEdit }: { s: PostedScholarship; showClub: boolean; today: string; onEdit: () => void }) {
+    const t = useT();
+    const date = useDate();
+    const level = useLevel();
+    const ages = useAges();
+    const [error, setError] = useState<string | undefined>();
+    const [busy, setBusy] = useState(false);
+    const meta = [
+        level(s.level),
+        t(`scholarships.funding.${s.funding}`),
+        ages(s.age_min, s.age_max),
+        t('scholarships.by', { date: date(s.deadline) }),
+    ].filter(Boolean);
+    const passed = s.deadline < today;
+
+    const act = (action: 'close' | 'reopen') => {
+        if (action === 'close' && !window.confirm(t('scholarships.club.close_confirm'))) return;
+        setError(undefined);
+        setBusy(true);
+        router.post(
+            route(action === 'close' ? 'scholarships.posted.close' : 'scholarships.posted.reopen', s.id),
+            {},
+            {
+                preserveScroll: true,
+                onError: (e) => setError(Object.values(e)[0]),
+                onFinish: () => setBusy(false),
+            },
+        );
+    };
+
+    return (
+        <li className="border-line border-b py-3 last:border-b-0">
+            <p className="font-semibold break-words" dir="auto">
+                {s.institution}
+            </p>
+            {showClub && s.club && (
+                <p className="text-mute text-sm break-words" dir="auto">
+                    {s.club}
+                </p>
+            )}
+            <p className="text-mute text-sm">{meta.join(' · ')}</p>
+            <div className="mt-1.5 flex flex-wrap gap-1.5">
+                <span className={s.state === 'open' ? tag : s.state === 'unlisted' ? soonTag : neutralTag}>
+                    {t(`scholarships.club.states.${s.state}`)}
+                </span>
+                {s.is_demo && <span className={chip}>{t('news.example')}</span>}
+            </div>
+            <p className="mt-1.5 text-sm">
+                {s.trackers > 0 ? t('scholarships.club.tracked', { count: s.trackers }) : t('scholarships.club.not_tracked')}
+            </p>
+            {s.closed_on && <p className="text-mute text-sm">{t('scholarships.club.closed_on', { date: date(s.closed_on) })}</p>}
+            {s.can_edit && passed && (
+                <p className="text-mute text-[13px]">
+                    {s.state === 'closed' ? t('scholarships.club.new_deadline_closed') : t('scholarships.club.new_deadline')}
+                </p>
+            )}
+            {(s.can_edit || s.can_close || s.can_reopen) && (
+                <div className="mt-2 flex flex-wrap gap-2">
+                    {s.can_edit && (
+                        <button
+                            type="button"
+                            onClick={onEdit}
+                            disabled={busy}
+                            aria-label={`${t('scholarships.club.edit')}: ${s.institution}`}
+                            className={btnGhost}
+                        >
+                            {t('scholarships.club.edit')}
+                        </button>
+                    )}
+                    {s.can_close && (
+                        <button
+                            type="button"
+                            onClick={() => act('close')}
+                            disabled={busy}
+                            aria-label={`${t('scholarships.club.close')}: ${s.institution}`}
+                            className={btnGhost}
+                        >
+                            {t('scholarships.club.close')}
+                        </button>
+                    )}
+                    {s.can_reopen && (
+                        <button
+                            type="button"
+                            onClick={() => act('reopen')}
+                            disabled={busy}
+                            aria-label={`${t('scholarships.club.reopen')}: ${s.institution}`}
+                            className={btnPitch}
+                        >
+                            {t('scholarships.club.reopen')}
+                        </button>
+                    )}
+                </div>
+            )}
+            <FieldError message={error} />
+        </li>
+    );
+}
+
+/** Post a scholarship (editing null) or edit one: verified clubs only; texts checked on the server. */
+function ClubForm({
+    clubs,
+    options,
+    editing,
+    onDone,
+}: {
+    clubs: { id: number; name: string }[];
+    options: Options;
+    editing: PostedScholarship | null;
+    onDone: () => void;
+}) {
+    const t = useT();
+    const labels = useLabels();
+    const level = useLevel();
+    const form = useForm({
+        club_id: String(editing?.club_id ?? clubs[0]?.id ?? ''),
+        institution: editing?.institution ?? '',
+        level: editing?.level ?? '',
+        funding: editing?.funding ?? '',
+        deadline: editing?.deadline ?? '',
+        age_min: editing?.age_min?.toString() ?? '',
+        age_max: editing?.age_max?.toString() ?? '',
+        description: editing?.description ?? '',
+        how_to_apply: editing?.how_to_apply ?? '',
+        free_declared: false as boolean,
+    });
+    const errors = form.errors as Record<string, string | undefined>;
+
+    const submit = (e: FormEvent) => {
+        e.preventDefault();
+        form.transform((d) => ({
+            ...d,
+            club_id: d.club_id === '' ? null : Number(d.club_id),
+            age_min: d.age_min === '' ? null : Number(d.age_min),
+            age_max: d.age_max === '' ? null : Number(d.age_max),
+        }));
+        const opts = { preserveScroll: true, onSuccess: onDone };
+        if (editing) form.put(route('scholarships.posted.update', editing.id), opts);
+        else form.post(route('scholarships.posted.store'), opts);
+    };
+
+    return (
+        <form onSubmit={submit} noValidate className="grid gap-3 sm:grid-cols-2">
+            <h3 className="text-[20px] sm:col-span-2">{editing ? t('scholarships.club.edit_title') : t('scholarships.club.new')}</h3>
+            {!editing && clubs.length > 1 && (
+                <label className={cn(fieldLabel, 'sm:col-span-2')}>
+                    {t('scholarships.form.club')}
+                    <select value={form.data.club_id} onChange={(e) => form.setData('club_id', e.target.value)} className={inputClass}>
+                        {clubs.map((c) => (
+                            <option key={c.id} value={c.id}>
+                                {c.name}
+                            </option>
+                        ))}
+                    </select>
+                    <FieldError message={errors.club_id} />
+                </label>
+            )}
+            <label className={cn(fieldLabel, 'sm:col-span-2')}>
+                {t('scholarships.form.institution')}
+                <input
+                    className={inputClass}
+                    value={form.data.institution}
+                    onChange={(e) => form.setData('institution', e.target.value)}
+                    maxLength={options.maxInstitution}
+                    required
+                    dir="auto"
+                    aria-invalid={!!errors.institution}
+                />
+                <FieldError message={errors.institution} />
+            </label>
+            <label className={fieldLabel}>
+                {t('scholarships.form.level')}
+                <select
+                    value={form.data.level}
+                    onChange={(e) => form.setData('level', e.target.value)}
+                    className={inputClass}
+                    required
+                    aria-invalid={!!errors.level}
+                >
+                    <option value="" disabled>
+                        {t('scholarships.form.choose')}
+                    </option>
+                    {options.levels.map((l) => (
+                        <option key={l.code} value={l.code}>
+                            {[level(l.code), l.country ? labels.country(l.country) : null].filter(Boolean).join(' · ')}
+                        </option>
+                    ))}
+                </select>
+                <FieldError message={errors.level} />
+            </label>
+            <label className={fieldLabel}>
+                {t('scholarships.form.funding')}
+                <select
+                    value={form.data.funding}
+                    onChange={(e) => form.setData('funding', e.target.value)}
+                    className={inputClass}
+                    required
+                    aria-invalid={!!errors.funding}
+                >
+                    <option value="" disabled>
+                        {t('scholarships.form.choose')}
+                    </option>
+                    {options.funding.map((f) => (
+                        <option key={f} value={f}>
+                            {t(`scholarships.funding.${f}`)}
+                        </option>
+                    ))}
+                </select>
+                <FieldError message={errors.funding} />
+            </label>
+            <label className={cn(fieldLabel, 'sm:col-span-2')}>
+                {t('scholarships.form.deadline')}
+                <input
+                    type="date"
+                    className={inputClass}
+                    value={form.data.deadline}
+                    min={options.today}
+                    max={options.maxDeadline}
+                    onChange={(e) => form.setData('deadline', e.target.value)}
+                    required
+                    aria-invalid={!!errors.deadline}
+                />
+                <FieldError message={errors.deadline} />
+            </label>
+            <div className="grid grid-cols-2 gap-3 sm:col-span-2">
+                <label className={fieldLabel}>
+                    {t('scholarships.form.age_min')}
+                    <input
+                        type="number"
+                        inputMode="numeric"
+                        min={options.minAge}
+                        max={options.maxAge}
+                        value={form.data.age_min}
+                        onChange={(e) => form.setData('age_min', e.target.value)}
+                        className={inputClass}
+                        aria-invalid={!!errors.age_min}
+                    />
+                </label>
+                <label className={fieldLabel}>
+                    {t('scholarships.form.age_max')}
+                    <input
+                        type="number"
+                        inputMode="numeric"
+                        min={options.minAge}
+                        max={options.maxAge}
+                        value={form.data.age_max}
+                        onChange={(e) => form.setData('age_max', e.target.value)}
+                        className={inputClass}
+                        aria-invalid={!!errors.age_max}
+                    />
+                </label>
+                <p className="text-mute col-span-2 text-[13px]">{t('scholarships.form.ages_hint', { min: options.minAge, max: options.maxAge })}</p>
+                <div className="col-span-2">
+                    <FieldError message={errors.age_min ?? errors.age_max} />
+                </div>
+            </div>
+            <label className={cn(fieldLabel, 'sm:col-span-2')}>
+                {t('scholarships.about')}
+                <textarea
+                    value={form.data.description}
+                    onChange={(e) => form.setData('description', e.target.value)}
+                    rows={3}
+                    maxLength={options.maxDescription}
+                    className={inputClass}
+                    dir="auto"
+                    aria-invalid={!!errors.description}
+                />
+                <span className="text-mute text-[13px] font-normal">{t('scholarships.form.description_hint')}</span>
+                <FieldError message={errors.description} />
+            </label>
+            <label className={cn(fieldLabel, 'sm:col-span-2')}>
+                {t('scholarships.how_to_apply')}
+                <textarea
+                    value={form.data.how_to_apply}
+                    onChange={(e) => form.setData('how_to_apply', e.target.value)}
+                    rows={3}
+                    maxLength={options.maxHowToApply}
+                    className={inputClass}
+                    required
+                    dir="auto"
+                    aria-invalid={!!errors.how_to_apply}
+                />
+                <span className="text-mute text-[13px] font-normal">{t('scholarships.form.how_to_apply_hint')}</span>
+                <FieldError message={errors.how_to_apply} />
+            </label>
+            {!editing && (
+                <label className="flex items-start gap-2 text-sm sm:col-span-2">
+                    <input
+                        type="checkbox"
+                        checked={form.data.free_declared}
+                        onChange={(e) => form.setData('free_declared', e.target.checked)}
+                        className="mt-1 size-4 flex-none"
+                    />
+                    <span>{t('scholarships.form.free')}</span>
+                </label>
+            )}
+            <div className="sm:col-span-2">
+                <FieldError message={errors.free_declared ?? errors.scholarship} />
+            </div>
+            <div className="flex flex-wrap gap-2 sm:col-span-2">
+                <button type="submit" disabled={form.processing} className={cn(btnPitch, 'flex-1')}>
+                    {editing ? t('scholarships.form.save') : t('scholarships.form.post')}
+                </button>
+                <button type="button" onClick={onDone} className={btnGhost}>
+                    {t('scholarships.club.cancel')}
+                </button>
+            </div>
+        </form>
     );
 }
