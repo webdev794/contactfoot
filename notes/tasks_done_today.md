@@ -4,7 +4,13 @@ Only what was added to the website or app, in words for the client. Newest day o
 
 ## 2026-12-23 (Wednesday)
 
-(Pages finished today will be listed here.)
+1. "Plans": the five plans with indicative prices (monthly or yearly). Members ask for a plan, or gift Player Pro to their child or to an adult player. No payment yet.
+
+**To test today's pages** (password for all: `password`; full login list under 2026-12-14):
+- Any visitor: Plans (switch Monthly / Yearly, read the plans).
+- coach@example.com: "Choose" on Coach Pro, then "Cancel my request".
+- guardian@example.com: "Gift Player Pro" to the child Kofi.
+- test@example.com: Player Pro shows "Your plan". minor@example.com: under 18, can't ask for a plan.
 
 ## 2026-12-22 (Tuesday)
 
