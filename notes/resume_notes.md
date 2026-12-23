@@ -11,8 +11,8 @@ How to resume: open the project and tell Claude "read notes/resume_notes.md and 
 ## 2026-12-23 (Wed) 14:00 — session limit; START HERE
 
 **Running when the session stopped** (background workflows; if they died, check `git log` / `git status` in the folder, then resume with `Workflow({scriptPath: ".../workflows/scripts/stream-task-lean-v2.js", resumeFromRunId, args: same})`):
-- Stream A (`E:\Projects\contactfoot`, main): "Administration" part 1 (/admin: moderation console shell, counters, verifications of clubs, agent / coach licences, photographer and sponsor profiles, account suspension, audit_log). Its tester also does the post-merge check of main (merge 9893604). Run wf_08c368aa-948 (args in its first agent prompt / `workflows\wf_08c368aa-948.json`).
-- Stream B (`E:\Projects\contactfoot-b`, stream-b): bug fixes. B119 done (4781082), B120 done (97a0f57), B89/B90/B95 scam checker in progress (uncommitted `offerChecker.ts` at 13:30). Run wf_7f251de8-efa; args in `E:\Projects\contactfoot-streams\stream-b-bugs-args.json`.
+- Stream A (`E:\Projects\contactfoot`, main): "Administration" part 1 (/admin: moderation console shell, counters, verifications of clubs, agent / coach licences, photographer and sponsor profiles, account suspension, audit_log). Its tester also does the post-merge check of main (merge 9893604). Run wf_81c39cc8-e67 (restarted 15:35 after the usage limit) (args in its first agent prompt / `workflows\wf_08c368aa-948.json`).
+- Stream B (`E:\Projects\contactfoot-b`, stream-b): bug fixes. B119 done (4781082), B120 done (97a0f57), B89/B90/B95 scam checker in progress (uncommitted `offerChecker.ts` at 13:30). Run wf_a57538ca-281 (restarted 15:35 after the usage limit); args in `E:\Projects\contactfoot-streams\stream-b-bugs-args.json`.
 
 **Done today:** "Plans" (stream B 1a17bdd, fixes eae6a9a B220–B226; B217 re-tested OK) · B138 (a14c004, verified) · "Free agents" (d26ac49, fixes 3a00442 B141–B147) · merge 9893604 (Plans into main): 1336 tests, node 74/74, tsc / eslint / mobile tsc clean · owner's DB migrated + seeded (backup `before-plans-freeagents-2026-12-23.sqlite`) · tasks_done_today.md: Plans + Free agents with logins.
 
