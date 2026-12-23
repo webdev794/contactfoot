@@ -123,14 +123,15 @@ class User extends Authenticatable
                 ->get()->each->delete();
         });
         // Administration (B148): the account's name is part of what the Contactfoot team checked on an agent's licence
-        // (Licensed agents and Protect's agent check show it with the badge), and on a coach's while the passport has no
-        // name of its own (the cards then show the account's). A new name must be checked again, as a new licence is
-        // (AdminChecked): else a checked account could take a well-known agent's name and keep "Licence checked".
+        // (Licensed agents and Protect's agent check show it with the badge) and on a coach's (the admin page shows it
+        // next to the passport's; the cards show it when the passport has no name of its own: CoachProfile::displayName).
+        // A new name must be checked again, as a new licence is (AdminChecked): else a checked account could take a
+        // well-known agent's or coach's name and keep "Licence checked". Every rename, whatever the passport's name
+        // (re-opened B148: a passport named "0" was read as no name by one page and as a name by this hook).
         static::updated(function (User $user) {
             if ($user->wasChanged('name')) {
                 AgentProfile::clearStoredChecks(fn (Builder $q) => $q->where('user_id', $user->id));
-                CoachProfile::clearStoredChecks(fn (Builder $q) => $q->where('user_id', $user->id)
-                    ->where(fn (Builder $n) => $n->whereNull('name')->orWhere('name', '')));
+                CoachProfile::clearStoredChecks(fn (Builder $q) => $q->where('user_id', $user->id));
             }
         });
     }

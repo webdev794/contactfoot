@@ -55,7 +55,7 @@ class SponsorProfile extends Model
 
     protected static function booted(): void
     {
-        // An admin checked one profile: a new name, type, country or text must be checked again ("not confirmed" goes too).
+        // An admin checked one profile: a new name, type, country or text must be checked again ("not confirmed" stays).
         static::saving(fn (SponsorProfile $profile) => $profile->clearCheckWhenChanged());
     }
 

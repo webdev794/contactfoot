@@ -307,7 +307,7 @@ final class AdminChecks
                 'listed' => (bool) $s->listed,
             ],
             'coach' => [
-                'name' => TypedText::clean($s->name ?: $s->user?->name),
+                'name' => $s->displayName(),
                 ...$account(),
                 'country' => $s->residence_country ?? $s->origin_country,
                 'licence' => TypedText::clean($s->declared_licence),

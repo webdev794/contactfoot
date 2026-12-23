@@ -8,6 +8,7 @@ use App\Models\Report;
 use App\Models\User;
 use App\Services\Codes;
 use App\Services\OfferBoard;
+use App\Services\TypedText;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
@@ -96,7 +97,8 @@ class CommunityController extends Controller
             throw ValidationException::withMessages(['post' => 'community.errors.'.$reason]);
         }
         // Spaces tidied, at most two line breaks in a row; kept as plain text.
-        $body = trim(preg_replace(["/[ \t]+/u", "/\n{3,}/u"], [' ', "\n\n"], str_replace("\r\n", "\n", $data['body'])));
+        // B154: no direction controls, so the page shows the post in the order the checker read it.
+        $body = trim(preg_replace(["/[ \t]+/u", "/\n{3,}/u"], [' ', "\n\n"], str_replace("\r\n", "\n", TypedText::withoutDirectionControls($data['body']))));
         if ($body === '') {
             throw ValidationException::withMessages(['body' => 'community.errors.body_required']);
         }

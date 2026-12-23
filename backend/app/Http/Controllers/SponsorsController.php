@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Services\Codes;
 use App\Services\OfferBoard;
 use App\Services\ScamSignals;
+use App\Services\TypedText;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -130,9 +131,11 @@ class SponsorsController extends Controller
             'pack.*' => 'sponsors.errors.pack',
         ]);
 
-        $text = fn (string $v) => trim((string) preg_replace('/\s+/u', ' ', $v));
-        $name = $text($data['name']);
-        $offer = $text($data['offer']);
+        // One line each, saved as the checker reads them and as the Administration page shows them (B154): without
+        // invisible or direction-control characters, so a sentence typed backwards after a right-to-left override can't
+        // pass the checker and read forwards on the page.
+        $name = TypedText::clean($data['name']);
+        $offer = TypedText::clean($data['offer']);
         $errors = [];
         foreach (['name' => [$name, 'sponsors.errors.name'], 'offer' => [$offer, 'sponsors.errors.offer']] as $field => [$value, $empty]) {
             $errors[$field] = $value === '' ? $empty : $this->unsafeText($value);
@@ -284,14 +287,17 @@ class SponsorsController extends Controller
         return $name === '' ? null : explode(' ', $name)[0];
     }
 
-    /** @return array<string, mixed> what the page shows of a programme (all declared by the sponsor) */
+    /**
+     * @return array<string, mixed> what the page shows of a programme (all declared by the sponsor; cleaned as when saved,
+     *                              B154, also for a text saved before)
+     */
     private function profileData(SponsorProfile $p): array
     {
         return [
-            'name' => $p->name,
+            'name' => TypedText::clean($p->name),
             'kind' => $p->kind,
             'country' => $p->country,
-            'offer' => $p->offer,
+            'offer' => TypedText::clean($p->offer),
             'checked' => $p->checked_at !== null,
             // The Contactfoot team could not confirm the profile (Administration page).
             'not_confirmed' => $p->not_confirmed_at !== null,

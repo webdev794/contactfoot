@@ -6,6 +6,7 @@ use App\Exceptions\OfferNotPublishable;
 use App\Models\AdminDecision;
 use App\Models\Application;
 use App\Models\Club;
+use App\Models\CoachProfile;
 use App\Models\Offer;
 use App\Models\User;
 use App\Services\Codes;
@@ -346,7 +347,8 @@ class ClubOffersController extends Controller
                     'changed_at' => $a->status_changed_at?->toDateString(),
                     'message' => $a->message,
                     'applicant' => [
-                        'name' => $profile?->name ?: $u?->name,
+                        // A coach: the name the cards show (CoachProfile::displayName, re-opened B148).
+                        'name' => $profile instanceof CoachProfile ? $profile->setRelation('user', $u)->displayName() : ($profile?->name ?: $u?->name),
                         'role' => $u?->role,
                         'age' => $u?->age(),
                         'minor' => (bool) $u?->isMinor(),

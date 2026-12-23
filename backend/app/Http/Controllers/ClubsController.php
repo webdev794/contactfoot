@@ -13,6 +13,7 @@ use App\Models\TrialInvitation;
 use App\Models\User;
 use App\Services\Codes;
 use App\Services\OfferBoard;
+use App\Services\TypedText;
 use App\Services\Video\VideoStorage;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
@@ -154,7 +155,7 @@ class ClubsController extends Controller
             'message.required' => 'clubs.errors.message_required',
             'message.*' => 'clubs.errors.message_invalid',
         ]);
-        $message = trim(preg_replace("/[ \t]+/u", ' ', str_replace("\r\n", "\n", $data['message'])));
+        $message = trim(preg_replace("/[ \t]+/u", ' ', str_replace("\r\n", "\n", TypedText::withoutDirectionControls($data['message']))));
         if ($message === '') {
             throw ValidationException::withMessages(['message' => 'clubs.errors.message_required']);
         }

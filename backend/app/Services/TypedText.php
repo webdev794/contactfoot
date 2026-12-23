@@ -5,7 +5,8 @@ namespace App\Services;
 /**
  * Text typed by members (player names, club names) made safe to show where the browser can't isolate it, such as the
  * options of a <select> (B138): invisible and direction-control characters are left out (a right-to-left override or a
- * typed pop-directional-isolate could turn the rest of the line around), and runs of spaces become one.
+ * typed pop-directional-isolate could turn the rest of the line around), and runs of spaces become one. Also used when
+ * one-line texts are saved (sponsors' name and programme, B154); free texts lose only the DIRECTION characters.
  * The set of cleanClubName (packages/shared/src/compareOffers.ts) and clubLabel (trainingRewards.ts), plus control
  * characters, interlinear annotation characters and tag characters (B143; not in those two yet: V1 of the Compare
  * offers verification, 2026-12-22).
@@ -26,6 +27,15 @@ class TypedText
      */
     private const SPACES = '/[\s\x{001C}-\x{001F}\x{0085}\x{2028}\x{2029}]+/u';
 
+    /**
+     * B154: the characters that change the order a line is shown in without being seen: bidi embeddings, overrides and
+     * isolates with their pops (U+202A–U+202E, U+2066–U+2069) and the direction marks (U+061C, U+200E, U+200F: between
+     * words, they turn the words' order around in a right-to-left line). The checkers (ScamSignals, offerChecker.ts) drop
+     * them before reading, so a sentence typed backwards after a right-to-left override passed them and read forwards on
+     * the page.
+     */
+    public const DIRECTION = '/[\x{061C}\x{200E}\x{200F}\x{202A}-\x{202E}\x{2066}-\x{2069}]/u';
+
     public static function clean(?string $text): string
     {
         if ($text === null || $text === '') {
@@ -34,5 +44,14 @@ class TypedText
         $visible = preg_replace(self::INVISIBLE, '', $text) ?? '';
 
         return trim(preg_replace(self::SPACES, ' ', $visible) ?? '');
+    }
+
+    /**
+     * A free text (several lines, a message, a post, a profile field) as stored and shown: the same letters in the order
+     * the checkers read them (DIRECTION characters left out, B154); line breaks, spaces and joiners stay as typed.
+     */
+    public static function withoutDirectionControls(?string $text): string
+    {
+        return $text === null || $text === '' ? '' : (preg_replace(self::DIRECTION, '', $text) ?? '');
     }
 }

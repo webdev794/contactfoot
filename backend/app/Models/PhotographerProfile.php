@@ -65,7 +65,7 @@ class PhotographerProfile extends Model
 
     protected static function booted(): void
     {
-        // An admin checked one profile: a new name, city or country must be checked again ("not confirmed" goes too).
+        // An admin checked one profile: a new name, city or country must be checked again ("not confirmed" stays).
         static::saving(fn (PhotographerProfile $profile) => $profile->clearCheckWhenChanged());
     }
 

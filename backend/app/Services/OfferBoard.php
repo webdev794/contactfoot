@@ -239,7 +239,8 @@ class OfferBoard
 
         return [
             'role' => $isPlayer ? 'player' : 'coach',
-            'name' => $profile->name ?: $user->name,
+            // A coach: the name the cards show (CoachProfile::displayName, re-opened B148).
+            'name' => $isPlayer ? ($profile->name ?: $user->name) : $profile->setRelation('user', $user)->displayName(),
             'position' => $isPlayer ? $profile->position : $profile->speciality,
             'age' => $profile->age,
             'country' => $profile->origin_country,

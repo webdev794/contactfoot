@@ -9,6 +9,7 @@ use App\Models\PhotographerProfile;
 use App\Models\User;
 use App\Services\Codes;
 use App\Services\OfferBoard;
+use App\Services\TypedText;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -125,7 +126,8 @@ class PhotographersController extends Controller
             'pro_requested.*' => 'photographers.errors.invalid',
         ]);
 
-        $text = fn (?string $v) => ($v = trim(preg_replace('/\s+/u', ' ', (string) $v))) === '' ? null : $v;
+        // B154: stored without direction controls (shown in the order typed, as the Administration page shows them).
+        $text = fn (?string $v) => ($v = trim(preg_replace('/\s+/u', ' ', TypedText::withoutDirectionControls($v)))) === '' ? null : $v;
         $errors = array_filter(['name' => $text($data['name']) ? null : 'photographers.errors.name', 'city' => $text($data['city']) ? null : 'photographers.errors.city']);
         if ($errors) {
             throw ValidationException::withMessages($errors);
@@ -175,8 +177,8 @@ class PhotographersController extends Controller
             'message.required' => 'photographers.errors.message_required',
             'message.*' => 'photographers.errors.message_invalid',
         ]);
-        $venue = trim(preg_replace('/\s+/u', ' ', $data['venue']));
-        $message = trim(preg_replace("/[ \t]+/u", ' ', str_replace("\r\n", "\n", $data['message'])));
+        $venue = trim(preg_replace('/\s+/u', ' ', TypedText::withoutDirectionControls($data['venue'])));
+        $message = trim(preg_replace("/[ \t]+/u", ' ', str_replace("\r\n", "\n", TypedText::withoutDirectionControls($data['message']))));
         if ($venue === '') {
             throw ValidationException::withMessages(['venue' => 'photographers.errors.venue']);
         }

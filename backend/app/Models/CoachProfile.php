@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Models\Concerns\AdminChecked;
 use App\Models\Concerns\ValidatesCodes;
 use App\Services\Codes;
+use App\Services\TypedText;
 use Database\Factories\CoachProfileFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
@@ -23,9 +24,10 @@ class CoachProfile extends Model
     /** @use HasFactory<CoachProfileFactory> */
     use AdminChecked, HasFactory, ValidatesCodes;
 
-    // AdminChecked: the team checks the declared licence of the coach named on the cards (the passport's name, or the
-    // account's while the passport has none: User clears the check when that one changes). A new name clears the check
-    // as a new licence does (B148: else a checked coach could take a well-known coach's name and keep the badge).
+    // AdminChecked: the team checks the declared licence of the coach named on the cards (displayName(): the passport's
+    // name, or the account's while the passport has none). A new passport name clears the check as a new licence does,
+    // and so does every new account name (User; B148: else a checked coach could take a well-known coach's name and
+    // keep the badge). "Not confirmed" stays until the team decides again.
     public const CHECKED_AT = 'licence_checked_at';
 
     public const CHECKED_BY = 'licence_checked_by';
@@ -83,7 +85,7 @@ class CoachProfile extends Model
             if ($profile->listed && $profile->isMinor()) {
                 $profile->listed = false;
             }
-            // An admin checked one licence: a changed licence or name must be checked again ("not confirmed" goes too).
+            // An admin checked one licence: a changed licence or name must be checked again ("not confirmed" stays).
             $profile->clearCheckWhenChanged();
         });
 
@@ -113,6 +115,19 @@ class CoachProfile extends Model
     protected function age(): Attribute
     {
         return Attribute::get(fn () => $this->date_of_birth?->age);
+    }
+
+    /**
+     * The coach's name wherever others see it (Network › Coaches, Women's football, a club's applicants, the
+     * Administration page; the coach's own Home card): the passport's name, else the account's, without invisible or
+     * direction-control characters (TypedText::clean). One rule everywhere (re-opened B148): a passport named "0" is a
+     * name, never "no name" (PHP's `?:` read it as empty and showed the account's name, which the check did not follow).
+     */
+    public function displayName(): string
+    {
+        $own = TypedText::clean($this->name);
+
+        return $own !== '' ? $own : TypedText::clean($this->user?->name);
     }
 
     protected function licenceChecked(): Attribute

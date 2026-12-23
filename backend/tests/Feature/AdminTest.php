@@ -8,9 +8,11 @@ use App\Models\ClubDocument;
 use App\Models\CoachProfile;
 use App\Models\Offer;
 use App\Models\PhotographerProfile;
+use App\Models\PlayerProfile;
 use App\Models\Report;
 use App\Models\SponsorProfile;
 use App\Models\User;
+use App\Services\OfferBoard;
 use Illuminate\Auth\Access\AuthorizationException;
 use Inertia\Testing\AssertableInertia as Assert;
 
@@ -458,13 +460,15 @@ it('checks photographer and sponsor profiles, and a new name clears the check', 
         ->and($this->get(route('sponsors'))->getContent())->not->toContain('does not know this account');
 
     // Copies loaded before the decisions (as a form left open while the team decided): the stored check goes too.
+    // "Not confirmed" stays until the team decides again (V2 of the part 1 verification).
     $photographer->update(['name' => 'Studio Lagune Sport 2']);
     $sponsor->update(['name' => 'Atlas Sportswear Group']);
     expect($photographer->fresh()->checkState())->toBe('declared')
-        ->and($sponsor->fresh()->checkState())->toBe('declared');
+        ->and($sponsor->fresh()->checkState())->toBe('not_confirmed');
     $props = admProps($this, $admin);
     expect(admItem($props, 'photographer', $photographer->id)['decision']['decision'])->toBe('changed')
-        ->and(admItem($props, 'sponsor', $sponsor->id)['decision']['decision'])->toBe('changed');
+        ->and(admItem($props, 'sponsor', $sponsor->id))->toBeNull()
+        ->and(admItem($props, 'sponsor', $sponsor->id, 'decided'))->toMatchArray(['state' => 'not_confirmed', 'name' => 'Atlas Sportswear Group']);
 });
 
 it('asks again for an agent licence check when the account takes another name (B148)', function () {
@@ -479,12 +483,13 @@ it('asks again for an agent licence check when the account takes another name (B
     $rename($agent->user, 'Karim Benali')->assertSessionHasNoErrors();
     expect($agent->fresh()->checkState())->toBe('checked');
 
-    // Settings › Profile: a well-known agent's name. Both states go; the licence waits for the team, "changed since".
+    // Settings › Profile: a well-known agent's name. "Checked" goes; the licence waits for the team, "changed since".
+    // "Not confirmed" stays until the team decides again (V2 of the part 1 verification).
     $rename($agent->user, 'Jorge Mendes')->assertSessionHasNoErrors();
     $rename($other->user, 'Aaron Agent Junior')->assertSessionHasNoErrors();
     expect($agent->fresh()->checkState())->toBe('declared')
         ->and($agent->fresh()->licence_checked_by)->toBeNull()
-        ->and($other->fresh()->checkState())->toBe('declared')
+        ->and($other->fresh()->checkState())->toBe('not_confirmed')
         ->and(collect(admPublic($this, 'agents', 'agents'))->firstWhere('name', 'Jorge Mendes'))->toMatchArray(['licence_checked' => false, 'licence_not_confirmed' => false]);
     $this->getJson(route('protect.agents', ['name' => 'mendes']))->assertJsonPath('agents.0.name', 'Jorge Mendes')->assertJsonPath('agents.0.licence_checked', false);
     $item = admItem(admProps($this, $admin), 'agent', $agent->id);
@@ -520,16 +525,127 @@ it('asks again for a coach licence check when the name on the cards changes (B14
         ->and(admItem(admProps($this, $admin), 'coach', $coach->id)['decision'])->toMatchArray(['decision' => 'changed']);
     $this->actingAs($coach->user->fresh())->get(route('passport'))->assertInertia(fn (Assert $p) => $p->where('profile.licence_checked', false));
 
-    // The account's name is on the cards only while the passport has none: renaming the account then clears the check;
-    // with a passport name of its own, the account's name is not shown with the badge and the check stays.
+    // Every new account name clears the check too (re-opened B148), whatever the passport's name: the admin page shows it
+    // next to the passport's, and the cards show it when the passport has none.
     admDecide($this, $admin, 'coach', $coach->id, 'check')->assertSessionHasNoErrors();
     $this->actingAs($coach->user)->patch(route('profile.update'), ['name' => 'Someone Else', 'email' => $coach->user->email])->assertSessionHasNoErrors();
-    expect($coach->fresh()->checkState())->toBe('checked');
+    $item = admItem(admProps($this, $admin), 'coach', $coach->id);
+    expect($coach->fresh()->checkState())->toBe('declared')
+        ->and($item)->toMatchArray(['state' => 'waiting', 'name' => 'Hervé Renard', 'account' => 'Someone Else'])
+        ->and($item['decision'])->toMatchArray(['decision' => 'changed']);
     $unnamed = admCoach('');
-    admDecide($this, $admin, 'coach', $unnamed->id, 'not_confirmed', 'Licence unknown at the CAF')->assertSessionHasNoErrors();
+    admDecide($this, $admin, 'coach', $unnamed->id, 'check')->assertSessionHasNoErrors();
     $this->actingAs($unnamed->user)->patch(route('profile.update'), ['name' => 'Famous Coach', 'email' => $unnamed->user->email])->assertSessionHasNoErrors();
     expect($unnamed->fresh()->checkState())->toBe('declared')
         ->and(collect(admPublic($this, 'coaches', 'coaches'))->firstWhere('name', 'Famous Coach'))->toMatchArray(['licence_checked' => false, 'licence_not_confirmed' => false]);
+});
+
+it('shows a passport named "0" as "0" everywhere and asks again after any account rename (re-opened B148)', function () {
+    $coach = admCoach('Salma Benjelloun', ['womens_football' => true]);
+    $admin = admAdmin();
+    $passport = fn (string $name) => [
+        'name' => $name, 'speciality' => 'youth_coach', 'declared_licence' => 'CAF B', 'residence_country' => 'SN',
+        'date_of_birth' => $coach->date_of_birth->toDateString(), 'availability_status' => 'available', 'listed' => true,
+        'womens_football' => true,
+    ];
+
+    // My passport accepts "0" (a digit): every page shows "0", never the account's name (PHP's `?:` read "0" as empty).
+    $this->actingAs($coach->user)->put(route('passport.update'), $passport('0'))->assertSessionHasNoErrors();
+    expect($coach->fresh()->name)->toBe('0')
+        ->and(admPublic($this, 'coaches', 'coaches')[0]['name'])->toBe('0')
+        ->and(admPublic($this, 'womens_football', 'coaches')[0]['name'])->toBe('0')
+        ->and(admItem(admProps($this, $admin), 'coach', $coach->id))->toMatchArray(['name' => '0', 'account' => $coach->user->name])
+        ->and(OfferBoard::passportCard($coach->user->fresh())['name'])->toBe('0');
+
+    // Checked under "0", then the account takes a well-known coach's name: the check goes, the cards still read "0",
+    // and the admin page lists it as waiting, "changed".
+    admDecide($this, $admin, 'coach', $coach->id, 'check')->assertSessionHasNoErrors();
+    expect(admPublic($this, 'coaches', 'coaches')[0])->toMatchArray(['name' => '0', 'licence_checked' => true]);
+    $this->actingAs($coach->user)->patch(route('profile.update'), ['name' => 'Hervé Renard', 'email' => $coach->user->email])->assertSessionHasNoErrors();
+    expect($coach->fresh()->checkState())->toBe('declared');
+    foreach ([admPublic($this, 'coaches', 'coaches'), admPublic($this, 'womens_football', 'coaches')] as $list) {
+        expect($list[0])->toMatchArray(['name' => '0', 'licence_checked' => false, 'licence_not_confirmed' => false])
+            ->and(json_encode($list))->not->toContain('Renard');
+    }
+    $props = admProps($this, $admin);
+    expect(admItem($props, 'coach', $coach->id))->toMatchArray(['state' => 'waiting', 'name' => '0', 'account' => 'Hervé Renard'])
+        ->and(admItem($props, 'coach', $coach->id)['decision'])->toMatchArray(['decision' => 'changed'])
+        ->and(admItem($props, 'coach', $coach->id, 'decided'))->toBeNull();
+
+    // A passport name needs a letter or a digit: dots, dashes or direction characters alone are refused (players too).
+    foreach (['...', '- -', "\u{202E}", "\u{2066}\u{2069}", "\u{202E}.\u{202C}"] as $name) {
+        $this->actingAs($coach->user)->put(route('passport.update'), $passport($name))->assertSessionHasErrors(['name' => 'passport.errors.invalid']);
+    }
+    $player = PlayerProfile::factory()->aged(20)->create()->user;
+    $this->actingAs($player)->put(route('passport.update'), ['name' => '..'])->assertSessionHasErrors(['name' => 'passport.errors.invalid']);
+    expect($coach->fresh()->name)->toBe('0');
+});
+
+it('keeps "not confirmed" until the team decides again, while edits still clear "checked" (V2)', function () {
+    $agent = admAgent('Aaron Agent');
+    $coach = admCoach('Moussa Traore');
+    $photographer = admPhotographer();
+    $sponsor = admSponsor();
+    $admin = admAdmin();
+    $agentForm = AgentProfile::find($agent->id); // the agent's form, loaded before the team's decision
+    $subjects = ['agent' => $agent, 'coach' => $coach, 'photographer' => $photographer, 'sponsor' => $sponsor];
+    foreach ($subjects as $kind => $subject) {
+        admDecide($this, $admin, $kind, $subject->id, 'not_confirmed', 'Could not be confirmed')->assertSessionHasNoErrors();
+    }
+    $before = admProps($this, $admin);
+    $passport = fn (string $name) => [
+        'name' => $name, 'speciality' => 'youth_coach', 'declared_licence' => 'CAF B', 'residence_country' => 'SN',
+        'date_of_birth' => $coach->date_of_birth->toDateString(), 'availability_status' => 'available', 'listed' => true,
+    ];
+
+    // Edits of what the team checked, visible or not: the account name with a zero-width joiner, a new licence from the
+    // form loaded before the decision, a new passport name, a new city, the sponsor's text with U+2060 and a new type.
+    $this->actingAs($agent->user)->patch(route('profile.update'), ['name' => "Aaron\u{200D} Agent", 'email' => $agent->user->email])->assertSessionHasNoErrors();
+    $agentForm->update(['licence_number' => 'NEW-9']);
+    $this->actingAs($coach->user)->put(route('passport.update'), $passport('Hervé Renard'))->assertSessionHasNoErrors();
+    $this->actingAs($photographer->user)->put(route('photographers.profile'), [
+        'name' => 'Studio Lagune Sport', 'city' => 'Dakar', 'country' => 'CI', 'services' => ['full_match'], 'rate_from' => 25000,
+        'rate_currency' => 'XOF', 'delivery_hours' => 48, 'listed' => true,
+    ])->assertSessionHasNoErrors();
+    $this->actingAs($sponsor->user)->put(route('sponsors.profile'), [
+        'name' => 'Atlas Sportswear', 'kind' => 'brand', 'country' => 'MA', 'offer' => "Full kit for 20 young\u{2060} players each season.",
+        'listed' => true, 'pack' => null,
+    ])->assertSessionHasNoErrors();
+    expect($agent->fresh()->licence_number)->toBe('NEW-9')->and($photographer->fresh()->city)->toBe('Dakar');
+
+    // Still red everywhere; the admin page keeps them with the decided ones (not waiting).
+    foreach ($subjects as $subject) {
+        expect($subject->fresh()->checkState())->toBe('not_confirmed');
+    }
+    expect(admPublic($this, 'agents', 'agents')[0])->toMatchArray(['licence_checked' => false, 'licence_not_confirmed' => true])
+        ->and(admPublic($this, 'coaches', 'coaches')[0])->toMatchArray(['name' => 'Hervé Renard', 'licence_not_confirmed' => true])
+        ->and(admPublic($this, 'photographers', 'photographers')[0])->toMatchArray(['city' => 'Dakar', 'not_confirmed' => true])
+        ->and(admPublic($this, 'sponsors', 'sponsors')[0])->toMatchArray(['kind' => 'brand', 'not_confirmed' => true]);
+    $this->getJson(route('protect.agents', ['name' => 'aaron']))->assertJsonPath('agents.0.licence_not_confirmed', true);
+    $this->actingAs($coach->user->fresh())->get(route('passport'))->assertInertia(fn (Assert $p) => $p->where('profile.licence_not_confirmed', true));
+    $props = admProps($this, $admin);
+    foreach ($subjects as $kind => $subject) {
+        expect(admItem($props, $kind, $subject->id))->toBeNull()
+            ->and(admItem($props, $kind, $subject->id, 'decided'))->toMatchArray(['state' => 'not_confirmed']);
+    }
+
+    // A decision sent from the page loaded before the edits is refused ("changed"); the team decides again on what it
+    // sees now: Undo (waiting), then Checked. A new edit then clears the green badge, "changed since".
+    admDecide($this, $admin, 'coach', $coach->id, 'undo', null, admItem($before, 'coach', $coach->id, 'decided'))
+        ->assertSessionHasErrors(['decision' => 'admin.errors.changed']);
+    expect($coach->fresh()->checkState())->toBe('not_confirmed');
+    admDecide($this, $admin, 'coach', $coach->id, 'undo')->assertSessionHasNoErrors();
+    admDecide($this, $admin, 'coach', $coach->id, 'check')->assertSessionHasNoErrors();
+    $this->actingAs($coach->user)->put(route('passport.update'), $passport('Moussa Traoré'))->assertSessionHasNoErrors();
+    expect($coach->fresh()->checkState())->toBe('declared')
+        ->and(admItem(admProps($this, $admin), 'coach', $coach->id)['decision'])->toMatchArray(['decision' => 'changed']);
+
+    // A coach whose passport has no name of its own, not confirmed, renames the account: still red on the cards.
+    $unnamed = admCoach('');
+    admDecide($this, $admin, 'coach', $unnamed->id, 'not_confirmed', 'Licence unknown at the CAF')->assertSessionHasNoErrors();
+    $this->actingAs($unnamed->user)->patch(route('profile.update'), ['name' => 'Famous Coach', 'email' => $unnamed->user->email])->assertSessionHasNoErrors();
+    expect($unnamed->fresh()->checkState())->toBe('not_confirmed')
+        ->and(collect(admPublic($this, 'coaches', 'coaches'))->firstWhere('name', 'Famous Coach'))->toMatchArray(['licence_checked' => false, 'licence_not_confirmed' => true]);
 });
 
 it('asks again for a sponsor profile check when its type, country or text changes, and a photographer\'s when it moves (B149)', function () {
@@ -556,13 +672,15 @@ it('asks again for a sponsor profile check when its type, country or text change
         ->and($sponsorState(['listed' => false]))->toBe('checked');
 
     // A new text is never shown under the green badge (the word list misses some money requests, B89): the team reads it
-    // again ("changed since"). The same for a new type or country, from either state.
+    // again ("changed since"). The same for a new type or country. "Not confirmed" stays until the team decides again
+    // (V2 of the part 1 verification).
     $text = 'Free boots for 10 young players each season.';
     expect($sponsorState(['offer' => $text]))->toBe('declared')
         ->and(admPublic($this, 'sponsors', 'sponsors')[0])->toMatchArray(['offer' => $text, 'checked' => false, 'not_confirmed' => false])
         ->and(admItem(admProps($this, $admin), 'sponsor', $sponsor->id)['decision'])->toMatchArray(['decision' => 'changed']);
     admDecide($this, $admin, 'sponsor', $sponsor->id, 'not_confirmed', 'The brand does not know this account')->assertSessionHasNoErrors();
-    expect($sponsorState(['offer' => $text, 'kind' => 'brand']))->toBe('declared');
+    expect($sponsorState(['offer' => $text, 'kind' => 'brand']))->toBe('not_confirmed');
+    admDecide($this, $admin, 'sponsor', $sponsor->id, 'undo')->assertSessionHasNoErrors();
     admDecide($this, $admin, 'sponsor', $sponsor->id, 'check')->assertSessionHasNoErrors();
     expect($sponsorState(['offer' => $text, 'kind' => 'brand', 'country' => 'SN']))->toBe('declared');
 

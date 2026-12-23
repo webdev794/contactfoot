@@ -37,7 +37,7 @@ class CoachesController extends Controller
                 // Licences checked by Contactfoot first, licences the team could not confirm last (Administration).
                 fn (CoachProfile $a, CoachProfile $b) => self::checkRank($a) <=> self::checkRank($b),
                 fn (CoachProfile $a, CoachProfile $b) => ($b->availability_status === 'available') <=> ($a->availability_status === 'available'),
-                fn (CoachProfile $a, CoachProfile $b) => strcasecmp((string) $a->name, (string) $b->name),
+                fn (CoachProfile $a, CoachProfile $b) => strcasecmp($a->displayName(), $b->displayName()),
             ])
             ->take(self::MAX_COACHES)
             ->map(fn (CoachProfile $c) => $this->cardData($c))
@@ -95,7 +95,8 @@ class CoachesController extends Controller
     {
         return [
             'id' => $c->user_id,
-            'name' => $c->name ?: $c->user?->name,
+            // One rule for the name on the cards (CoachProfile::displayName, re-opened B148).
+            'name' => $c->displayName(),
             'country' => $c->residence_country ?? $c->origin_country,
             'licence' => $c->declared_licence,
             'licence_checked' => $c->licence_checked_at !== null,

@@ -58,7 +58,7 @@ class AgentProfile extends Model
 
     protected static function booted(): void
     {
-        // An admin checked one licence: a changed licence must be checked again ("not confirmed" goes too).
+        // An admin checked one licence: a changed licence must be checked again ("not confirmed" stays).
         static::saving(fn (AgentProfile $profile) => $profile->clearCheckWhenChanged());
     }
 

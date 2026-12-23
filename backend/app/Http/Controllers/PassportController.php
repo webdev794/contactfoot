@@ -8,6 +8,7 @@ use App\Models\PlayerProfile;
 use App\Models\User;
 use App\Services\Codes;
 use App\Services\OfferBoard;
+use App\Services\TypedText;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -33,6 +34,15 @@ class PassportController extends Controller
     public const MIN_AGE = 8;
 
     public const MAX_AGE = 80;
+
+    /**
+     * The passport's name needs at least one letter or digit (re-opened B148): a name of dots, spaces or invisible
+     * characters only is refused ("0" is a name, shown as typed: CoachProfile::displayName).
+     */
+    public const NAME_RULE = 'regex:/[\p{L}\p{N}]/u';
+
+    /** Typed texts stored without direction controls (B154: shown in the order they were typed and read). */
+    private const FREE_TEXTS = ['name', 'current_club', 'bio', 'declared_licence', 'availability'];
 
     public function show(Request $request): Response
     {
@@ -90,7 +100,7 @@ class PassportController extends Controller
         if ($user->isPlayer()) {
             $profile = $user->playerProfile()->first() ?? new PlayerProfile(['user_id' => $user->id]);
             $data = $this->validatePassport($request, $profile, [
-                'name' => ['required', 'string', 'max:100'],
+                'name' => ['required', 'string', 'max:100', self::NAME_RULE],
                 'position' => ['nullable', 'string', Rule::in(Codes::positionsFor('player'))],
                 'strong_foot' => ['nullable', 'string', Codes::rule('strong_foot')],
                 // Network › For clubs: men's or women's football (search filter), and whether verified clubs find the passport.
@@ -105,7 +115,7 @@ class PassportController extends Controller
         } else {
             $profile = $user->coachProfile()->first() ?? new CoachProfile(['user_id' => $user->id]);
             $data = $this->validatePassport($request, $profile, [
-                'name' => ['required', 'string', 'max:100'],
+                'name' => ['required', 'string', 'max:100', self::NAME_RULE],
                 'speciality' => ['nullable', 'string', Rule::in(Codes::positionsFor('coach'))],
                 'declared_licence' => ['nullable', 'string', 'max:60'],
                 'languages' => ['nullable', 'array', 'max:8'],
@@ -122,6 +132,12 @@ class PassportController extends Controller
                 'bio' => ['nullable', 'string', 'max:600'],
             ]);
             $data['languages'] = array_values($data['languages'] ?? []) ?: null;
+        }
+        foreach (self::FREE_TEXTS as $field) {
+            if (is_string($data[$field] ?? null)) {
+                $text = trim(TypedText::withoutDirectionControls($data[$field]));
+                $data[$field] = $text === '' && $field !== 'name' ? null : $text;
+            }
         }
 
         // Only the validated passport fields: user_id, plan, completeness and the licence check are never
@@ -200,6 +216,7 @@ class PassportController extends Controller
     {
         return [
             'required' => 'passport.errors.required',
+            'name.regex' => 'passport.errors.invalid',
             'date_of_birth.required' => 'passport.errors.dob_keep',
             'max' => 'passport.errors.too_long',
             'in' => 'passport.errors.invalid_choice',

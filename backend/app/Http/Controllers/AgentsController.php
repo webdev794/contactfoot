@@ -8,6 +8,7 @@ use App\Models\Message;
 use App\Models\User;
 use App\Services\Codes;
 use App\Services\OfferBoard;
+use App\Services\TypedText;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -118,7 +119,8 @@ class AgentsController extends Controller
             'listed.*' => 'agents.errors.invalid',
         ]);
 
-        $text = fn (?string $v) => ($v = trim(preg_replace('/\s+/u', ' ', (string) $v))) === '' ? null : $v;
+        // B154: stored without direction controls (shown in the order typed, as the Administration page shows them).
+        $text = fn (?string $v) => ($v = trim(preg_replace('/\s+/u', ' ', TypedText::withoutDirectionControls($v)))) === '' ? null : $v;
         $licence = $text($data['licence_number']);
         if ($licence === null) {
             return back()->withErrors(['licence_number' => 'agents.errors.licence_number']);

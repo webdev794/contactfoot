@@ -14,6 +14,7 @@ use App\Models\User;
 use App\Models\VirtualTrialSubmission;
 use App\Services\Codes;
 use App\Services\OfferBoard;
+use App\Services\TypedText;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -249,7 +250,8 @@ class MessagesController extends Controller
             ['body' => [$required ? 'required' : 'nullable', 'string', 'max:'.Message::MAX_LENGTH]],
             ['body.required' => 'messages.errors.body_required', 'body.*' => 'messages.errors.body_invalid'],
         );
-        $body = trim(preg_replace("/[ \t]+/u", ' ', str_replace("\r\n", "\n", (string) ($data['body'] ?? ''))));
+        // B154: no direction controls (the warnings read the text without them, so the page shows the same order).
+        $body = trim(preg_replace("/[ \t]+/u", ' ', str_replace("\r\n", "\n", TypedText::withoutDirectionControls($data['body'] ?? null))));
         if ($required && $body === '') {
             throw ValidationException::withMessages(['body' => 'messages.errors.body_required']);
         }

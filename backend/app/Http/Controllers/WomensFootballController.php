@@ -86,7 +86,7 @@ class WomensFootballController extends Controller
                 ->orderByRaw("case when availability_status = 'available' then 0 else 1 end")->orderBy('name')->orderBy('id')
                 ->limit(self::LIST_LIMIT)->get()
                 ->map(fn (CoachProfile $c) => [
-                    'name' => $c->name ?: $c->user?->name,
+                    'name' => $c->displayName(),
                     'country' => $c->residence_country ?? $c->origin_country,
                     'licence' => $c->declared_licence,
                     'licence_checked' => $c->licence_checked_at !== null,
