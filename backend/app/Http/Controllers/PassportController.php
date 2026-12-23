@@ -248,6 +248,7 @@ class PassportController extends Controller
             'speciality' => $c->speciality,
             'declared_licence' => $c->declared_licence,
             'licence_checked' => $c->licence_checked,
+            'licence_not_confirmed' => $c->licence_not_confirmed,
             'languages' => $c->languages ?? [],
             'availability' => $c->availability,
             'availability_status' => $c->availability_status,

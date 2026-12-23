@@ -120,6 +120,10 @@ class AppServiceProvider extends ServiceProvider
             'compare' => [60, 600],
             // Plans: asking for a plan or cancelling it, and gift requests (no payment; each one is read by a person later).
             'plans' => [20, 120],
+            // Administration (admin accounts only): decisions (verify, refuse, check, undo, suspend, reactivate: a person
+            // goes through a queue quickly), and account searches (each one is a page visit listing emails).
+            'admin-actions' => [60, 600],
+            'admin-search' => [60, 600],
         ];
 
         foreach ($limits as $name => [$perMinute, $perHour]) {

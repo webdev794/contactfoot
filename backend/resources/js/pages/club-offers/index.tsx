@@ -28,6 +28,8 @@ interface ClubInfo {
     is_womens: boolean;
     verified: boolean;
     verification: string;
+    /** The reason the Contactfoot team gave when it refused to verify the club (Administration), else null. */
+    refused_reason: string | null;
 }
 
 interface Offer {
@@ -149,7 +151,9 @@ export default function ClubOffers(props: Props) {
     useEffect(() => setSelectedId(props.selectedId), [props.selectedId]);
     const selected = offers.find((o) => o.id === selectedId) ?? offers[0] ?? null;
     const editedOffer = typeof editing === 'number' ? (offers.find((o) => o.id === editing) ?? null) : null;
-    const pending = clubs.filter((c) => !c.verified);
+    // Waiting for Contactfoot's verification, or refused by the team (Administration: with the reason it gave).
+    const pending = clubs.filter((c) => !c.verified && c.verification !== 'rejected');
+    const refused = clubs.filter((c) => c.verification === 'rejected');
 
     // The applicants of an offer come from the server (?offer=<id>).
     const select = (id: number) => {
@@ -190,6 +194,17 @@ export default function ClubOffers(props: Props) {
                             {t('club_offers.pending_note', { club: pending.map((c) => c.name).join(', ') })}
                         </p>
                     )}
+                    {refused.map((c) => (
+                        <div key={c.id} role="note" className="bg-alert/10 border-alert/40 mb-4 rounded-[10px] border p-3 text-sm">
+                            <p className="font-semibold">{t('club_offers.refused_note', { club: `\u2068${c.name}\u2069` })}</p>
+                            {c.refused_reason && (
+                                <p className="mt-1 break-words">
+                                    {t('admin.reason.shown')} <span dir="auto">{c.refused_reason}</span>
+                                </p>
+                            )}
+                            <p className="mt-1">{t('club_offers.refused_help')}</p>
+                        </div>
+                    ))}
                     <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
                         <h2 className="text-[26px]">{t('club_offers.title')}</h2>
                         {editing === null && (

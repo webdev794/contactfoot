@@ -272,13 +272,14 @@ function ReportForm({
 }
 
 /** One agent account found by name; licence flags as on Network › Licensed agents (B70). */
-type AgentFound = { name: string; licence_checked: boolean; licence_declared: boolean };
+type AgentFound = { name: string; licence_checked: boolean; licence_not_confirmed: boolean; licence_declared: boolean };
 
 type AgentResult = { kind: 'found'; agents: AgentFound[] } | { kind: 'none'; name: string } | { kind: 'error'; message: string } | null;
 
 /**
- * Agent accounts on Contactfoot by name, with the directory's licence badge ("Licence checked by Contactfoot" only when an
- * admin checked it; nothing for an agent without a profile). Always points to FIFA's directory too.
+ * Agent accounts on Contactfoot by name, with the directory's licence badge ("Licence checked by Contactfoot" or "not
+ * confirmed" only after the team's check on the Administration page; nothing for an agent without a profile). Always
+ * points to FIFA's directory too.
  */
 function AgentCheck({ minLength, onReport }: { minLength: number; onReport: (name: string) => void }) {
     const t = useT();
@@ -336,7 +337,7 @@ function AgentCheck({ minLength, onReport }: { minLength: number; onReport: (nam
                                 <li key={i} className="flex flex-wrap items-center justify-between gap-x-3">
                                     <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
                                         <b dir="auto">{a.name}</b>
-                                        {a.licence_declared && <LicenceBadge checked={a.licence_checked} />}
+                                        {a.licence_declared && <LicenceBadge checked={a.licence_checked} notConfirmed={a.licence_not_confirmed} />}
                                     </span>
                                     {/* ms-auto: stays at the end side when the badge wraps it to its own line (B72). */}
                                     <button type="button" onClick={() => onReport(a.name)} className={cn(linkBtn, 'ms-auto min-h-10')}>

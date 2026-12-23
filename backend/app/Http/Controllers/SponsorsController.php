@@ -51,7 +51,8 @@ class SponsorsController extends Controller
         $sponsors = SponsorProfile::inDirectory()
             ->get()
             ->sortBy([
-                fn (SponsorProfile $a, SponsorProfile $b) => ($b->checked_at !== null) <=> ($a->checked_at !== null),
+                // Profiles checked by Contactfoot first, profiles the team could not confirm last (Administration).
+                fn (SponsorProfile $a, SponsorProfile $b) => self::checkRank($a) <=> self::checkRank($b),
                 fn (SponsorProfile $a, SponsorProfile $b) => strcasecmp($a->name, $b->name),
             ])
             ->take(self::MAX_SPONSORS)
@@ -292,6 +293,14 @@ class SponsorsController extends Controller
             'country' => $p->country,
             'offer' => $p->offer,
             'checked' => $p->checked_at !== null,
+            // The Contactfoot team could not confirm the profile (Administration page).
+            'not_confirmed' => $p->not_confirmed_at !== null,
         ];
+    }
+
+    /** Page order: checked (0), declared (1), not confirmed (2). */
+    private static function checkRank(SponsorProfile $p): int
+    {
+        return ['checked' => 0, 'declared' => 1, 'not_confirmed' => 2][$p->checkState()];
     }
 }

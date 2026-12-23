@@ -25,8 +25,9 @@ export interface CoachPassport {
     name: string;
     speciality: string | null;
     declared_licence: string | null;
-    /** Set only by an admin (CoachProfile::markLicenceChecked()). */
+    /** Set only by the Contactfoot team on the Administration page (checked, or could not be confirmed). */
     licence_checked: boolean;
+    licence_not_confirmed: boolean;
     languages: string[];
     availability: string | null;
     /** codes/coach_availability.json (available | employed), shown on Network › Coaches. */

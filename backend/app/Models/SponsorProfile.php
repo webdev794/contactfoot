@@ -2,8 +2,8 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\AdminChecked;
 use App\Models\Concerns\ValidatesCodes;
-use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -11,14 +11,26 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * Network › Sponsors: a sponsor account's programme for players (brand, type, country, what players get). Everything
- * is declared by the sponsor; Contactfoot does not check sponsors yet, so the page says "Profile declared, not checked"
- * unless an admin marked it checked (checked_at, Administration page later). Changing the name clears the check.
+ * is declared by the sponsor; the page says "Profile declared, not checked" until the Contactfoot team checks it on the
+ * Administration page: "Profile checked by Contactfoot" (checked_at) or "not confirmed" (not_confirmed_at), see
+ * AdminChecked. Changing the name clears the check.
  * No email/phone is ever shown: players apply on the page and the sponsor answers in Messages (safety rules there).
  * pack / pack_requested_at: the sponsor asked for a sponsor pack (no payment system yet; Plans page later).
  */
 class SponsorProfile extends Model
 {
-    use ValidatesCodes;
+    use AdminChecked, ValidatesCodes;
+
+    // AdminChecked: the profile (who it is: the name) is what the team checks.
+    public const CHECKED_AT = 'checked_at';
+
+    public const CHECKED_BY = 'checked_by';
+
+    public const NOT_CONFIRMED_AT = 'not_confirmed_at';
+
+    public const CHECKED_FIELDS = ['name'];
+
+    public const AUDIT_PREFIX = 'sponsor.';
 
     protected $fillable = ['user_id', 'name', 'kind', 'country', 'offer', 'listed'];
 
@@ -34,18 +46,14 @@ class SponsorProfile extends Model
             'listed' => 'boolean',
             'pack_requested_at' => 'datetime',
             'checked_at' => 'datetime',
+            'not_confirmed_at' => 'datetime',
         ];
     }
 
     protected static function booted(): void
     {
-        static::saving(function (SponsorProfile $profile) {
-            // An admin checked one profile: a new name must be checked again.
-            if ($profile->exists && $profile->isDirty('name') && $profile->checked_at !== null) {
-                $profile->checked_at = null;
-                $profile->checked_by = null;
-            }
-        });
+        // An admin checked one profile: a new name must be checked again ("not confirmed" goes too).
+        static::saving(fn (SponsorProfile $profile) => $profile->clearCheckWhenChanged());
     }
 
     public function user(): BelongsTo
@@ -70,12 +78,9 @@ class SponsorProfile extends Model
         return self::inDirectory()->whereKey($this->id)->exists();
     }
 
+    /** "Profile checked by Contactfoot" (audit sponsor.checked); the Administration page goes through AdminChecks. */
     public function markChecked(User $admin): void
     {
-        if (! $admin->isAdmin()) {
-            throw new AuthorizationException('Only admins check sponsor profiles.');
-        }
-        $this->forceFill(['checked_at' => now(), 'checked_by' => $admin->id])->save();
-        AuditLog::record($admin, 'sponsor.checked', $this);
+        $this->markCheckedBy($admin);
     }
 }

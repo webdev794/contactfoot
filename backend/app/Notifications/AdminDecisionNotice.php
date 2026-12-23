@@ -1,0 +1,58 @@
+<?php
+
+namespace App\Notifications;
+
+use Illuminate\Notifications\Notification;
+
+/**
+ * Bell notifications of the Administration page (part 1, decisions.md 2026-12-23), database only, in the bell's format
+ * {"key", "params"}: the member or the club's staff learn the Contactfoot team's decision about them, with the reason the
+ * team typed for a refusal, a licence or profile not confirmed, a suspension or a reactivation (the admin form says it is
+ * shown to them).
+ * Never who decided. `admin_page` tells the bell where to link (NotificationController builds the base-aware link):
+ * club_offers (the club's staff: My posted offers), agents / photographers / sponsors (the member's own profile there),
+ * passport (a coach's licence), none for an account. Kinds:
+ * - club_verified, club_refused (reason), club_pending (a refusal undone: waiting again), club_unverified (a verification
+ *   undone: waiting again, its published offers hidden, Q11) — params club, reason;
+ * - licence_checked, licence_not_confirmed, licence_reset (undone) — agents and coaches;
+ * - profile_checked, profile_not_confirmed, profile_reset (undone) — photographers and sponsors;
+ * - account_suspended, account_reactivated — param reason.
+ */
+class AdminDecisionNotice extends Notification
+{
+    public const KINDS = [
+        'club_verified', 'club_refused', 'club_pending', 'club_unverified',
+        'licence_checked', 'licence_not_confirmed', 'licence_reset',
+        'profile_checked', 'profile_not_confirmed', 'profile_reset',
+        'account_suspended', 'account_reactivated',
+    ];
+
+    /** @param array<string, string> $params */
+    public function __construct(public string $kind, public array $params = [], public ?string $page = null) {}
+
+    public static function typeFor(string $kind): string
+    {
+        return 'notifications.admin_'.$kind;
+    }
+
+    /** @return list<string> */
+    public function via(object $notifiable): array
+    {
+        return ['database'];
+    }
+
+    public function databaseType(object $notifiable): string
+    {
+        return self::typeFor($this->kind);
+    }
+
+    /** @return array<string, mixed> */
+    public function toDatabase(object $notifiable): array
+    {
+        return array_filter([
+            'key' => self::typeFor($this->kind),
+            'params' => $this->params,
+            'admin_page' => $this->page,
+        ], fn ($v) => $v !== null);
+    }
+}

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Exceptions\OfferNotPublishable;
+use App\Models\AdminDecision;
 use App\Models\Application;
 use App\Models\Club;
 use App\Models\Offer;
@@ -68,6 +69,8 @@ class ClubOffersController extends Controller
                     'id' => $c->id, 'name' => $c->name, 'country' => $c->country, 'city' => $c->city,
                     'level' => $c->level, 'league' => $c->league, 'is_womens' => (bool) $c->is_womens,
                     'verified' => $c->isVerified(), 'verification' => $c->verification_status,
+                    // Administration: the reason the Contactfoot team gave when it refused to verify the club.
+                    'refused_reason' => $c->verification_status === 'rejected' ? $this->refusalReason($c) : null,
                 ])->values() : [],
             'offers' => $offers->map(fn (Offer $o) => $this->offerData($o))->values(),
             'selectedId' => $selected?->id,
@@ -389,5 +392,13 @@ class ClubOffersController extends Controller
         $id = $selected();
 
         return to_route('club_offers', $id ? ['offer' => $id] : []);
+    }
+
+    /** The reason of the latest Administration decision about the club when that decision is a refusal, else null. */
+    private function refusalReason(Club $club): ?string
+    {
+        $last = AdminDecision::where('kind', AdminDecision::CLUB)->where('club_id', $club->id)->latest('id')->first();
+
+        return $last?->decision === AdminDecision::REFUSED ? $last->reason : null;
     }
 }

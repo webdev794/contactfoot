@@ -46,7 +46,8 @@ class HandleInertiaRequests extends Middleware
             'basePath' => rtrim((string) parse_url(url('/'), PHP_URL_PATH), '/'),
             'auth' => [
                 'user' => $user,
-                'isAdmin' => (bool) $user?->isAdmin(),
+                // The Administration menu link (a suspended admin account can't open the page).
+                'isAdmin' => (bool) $user?->isActiveAdmin(),
             ],
             'locale' => $locale,
             'dir' => SetLocale::dir($locale),

@@ -2,23 +2,34 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\AdminChecked;
 use App\Models\Concerns\ValidatesCodes;
-use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * Network › Photographers: a photographer account's directory profile. Everything is declared by the photographer
- * (name or studio, city, services, starting rate, delivery time); Contactfoot takes no payment and does not check
- * profiles yet, so the directory says "not checked by Contactfoot" unless an admin marked it checked (checked_at,
- * Administration page later). Changing the name clears the check. No email/phone is ever shown: contact and booking
+ * (name or studio, city, services, starting rate, delivery time); Contactfoot takes no payment. The directory says
+ * "Profile declared, not checked" until the Contactfoot team checks it on the Administration page: "Profile checked by
+ * Contactfoot" (checked_at) or "not confirmed" (not_confirmed_at), see AdminChecked. Changing the name clears the check. No email/phone is ever shown: contact and booking
  * requests go through Messages. pro_requested_at: the photographer asked for the Photographer Pro plan (no payment
  * system yet; Plans page later).
  */
 class PhotographerProfile extends Model
 {
-    use ValidatesCodes;
+    use AdminChecked, ValidatesCodes;
+
+    // AdminChecked: the profile (who it is: the name) is what the team checks.
+    public const CHECKED_AT = 'checked_at';
+
+    public const CHECKED_BY = 'checked_by';
+
+    public const NOT_CONFIRMED_AT = 'not_confirmed_at';
+
+    public const CHECKED_FIELDS = ['name'];
+
+    public const AUDIT_PREFIX = 'photographer.';
 
     /** Delivery times offered in the form, in hours. */
     public const DELIVERY_HOURS = [24, 48, 72, 96, 120];
@@ -45,18 +56,14 @@ class PhotographerProfile extends Model
             'listed' => 'boolean',
             'pro_requested_at' => 'datetime',
             'checked_at' => 'datetime',
+            'not_confirmed_at' => 'datetime',
         ];
     }
 
     protected static function booted(): void
     {
-        static::saving(function (PhotographerProfile $profile) {
-            // An admin checked one profile: a new name must be checked again.
-            if ($profile->exists && $profile->isDirty('name') && $profile->checked_at !== null) {
-                $profile->checked_at = null;
-                $profile->checked_by = null;
-            }
-        });
+        // An admin checked one profile: a new name must be checked again ("not confirmed" goes too).
+        static::saving(fn (PhotographerProfile $profile) => $profile->clearCheckWhenChanged());
     }
 
     public function user(): BelongsTo
@@ -76,12 +83,9 @@ class PhotographerProfile extends Model
         return self::inDirectory()->whereKey($this->id)->exists();
     }
 
+    /** "Profile checked by Contactfoot" (audit photographer.checked); the Administration page goes through AdminChecks. */
     public function markChecked(User $admin): void
     {
-        if (! $admin->isAdmin()) {
-            throw new AuthorizationException('Only admins check photographer profiles.');
-        }
-        $this->forceFill(['checked_at' => now(), 'checked_by' => $admin->id])->save();
-        AuditLog::record($admin, 'photographer.checked', $this);
+        $this->markCheckedBy($admin);
     }
 }

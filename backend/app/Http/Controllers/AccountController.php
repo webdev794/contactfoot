@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\AdminDecision;
 use App\Models\ContractConfirmation;
 use App\Models\ConversationParticipant;
 use App\Models\Guardian;
@@ -105,6 +106,23 @@ class AccountController extends Controller
         ] : null;
         $data['contract_decisions_made'] = ContractConfirmation::where('decided_by', $user->id)->with('club')->orderBy('id')->get()
             ->map(fn (ContractConfirmation $c) => ['club' => $c->club?->name, 'status' => $c->status, 'decided_at' => $c->decided_at?->toIso8601String()])->all();
+
+        // Administration (decisions.md 2026-12-23): the Contactfoot team's decisions about this account, its profile and
+        // its clubs, with the reason shown to the member (never who decided); and, for the team, the decisions this
+        // account took (no member data: the members' own exports have it).
+        $data['admin_decisions'] = AdminDecision::where('user_id', $user->id)
+            ->orWhereIn('club_id', $user->clubs()->pluck('clubs.id'))
+            ->with('club:id,name')->orderBy('id')->get()
+            ->map(fn (AdminDecision $d) => [
+                'about' => $d->kind,
+                'club' => $d->club?->name,
+                'decision' => $d->decision,
+                'reason' => $d->reason,
+                'decided_at' => $d->created_at?->toIso8601String(),
+            ])->all();
+        $data['admin_decisions_made'] = AdminDecision::where('decided_by', $user->id)->orderBy('id')->get()
+            ->map(fn (AdminDecision $d) => ['about' => $d->kind, 'decision' => $d->decision, 'decided_at' => $d->created_at?->toIso8601String()])
+            ->all();
 
         $data['notifications'] = $user->notifications()->latest()->get()
             ->map(fn ($n) => ['type' => $n->type, 'data' => $n->data, 'read_at' => $n->read_at, 'created_at' => $n->created_at])

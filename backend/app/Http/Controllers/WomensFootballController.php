@@ -90,6 +90,7 @@ class WomensFootballController extends Controller
                     'country' => $c->residence_country ?? $c->origin_country,
                     'licence' => $c->declared_licence,
                     'licence_checked' => $c->licence_checked_at !== null,
+                    'licence_not_confirmed' => $c->licence_not_confirmed_at !== null,
                     'speciality' => $c->speciality,
                     'availability_status' => $c->availability_status,
                 ])->values(),

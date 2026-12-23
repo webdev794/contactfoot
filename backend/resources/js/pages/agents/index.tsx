@@ -1,6 +1,6 @@
+import { fieldLabel, fold, LicenceBadge, licenceStateKey, linkBtn, panel, DirectoryDialog as Shell } from '@/components/network/directory';
 import { btnGhost, btnPitch, btnSun } from '@/components/opportunities/offer-card';
 import { CountryOptions, FieldError, inputClass, useLanguageName } from '@/components/passport/fields';
-import { DirectoryDialog as Shell, fieldLabel, fold, LicenceBadge, linkBtn, panel } from '@/components/network/directory';
 import { openAuthDialog } from '@/components/site/account-menu';
 import { HeroStat, SiteHero } from '@/components/site/site-hero';
 import SiteLayout from '@/layouts/site-layout';
@@ -22,8 +22,10 @@ interface ProfileData {
     licence_body: string | null;
     specialities: string | null;
     represents_minors: boolean;
-    /** An admin checked the licence in FIFA's directory (none yet: Administration page later). */
+    /** The Contactfoot team checked the licence in FIFA's directory (Administration page). */
     licence_checked: boolean;
+    /** The Contactfoot team could not confirm the licence (Administration page). */
+    licence_not_confirmed: boolean;
 }
 
 interface Agent extends ProfileData {
@@ -81,9 +83,7 @@ export default function Agents({ stats, agents, viewer, myProfile, options, open
         const byCountry = count(agents.map(countriesOf));
         const byLanguage = count(agents.map((a) => a.languages));
         return {
-            countryList: [...byCountry]
-                .map(([code, n]) => ({ code, n, name: label.country(code) }))
-                .sort((a, b) => collator.compare(a.name, b.name)),
+            countryList: [...byCountry].map(([code, n]) => ({ code, n, name: label.country(code) })).sort((a, b) => collator.compare(a.name, b.name)),
             languageList: [...byLanguage]
                 .map(([code, n]) => ({ code, n, name: languageName(code) }))
                 .sort((a, b) => collator.compare(a.name, b.name)),
@@ -166,7 +166,12 @@ export default function Agents({ stats, agents, viewer, myProfile, options, open
                         </option>
                     ))}
                 </select>
-                <select className={inputClass} value={language} onChange={(e) => setLanguage(e.target.value)} aria-label={t('agents.filters.language')}>
+                <select
+                    className={inputClass}
+                    value={language}
+                    onChange={(e) => setLanguage(e.target.value)}
+                    aria-label={t('agents.filters.language')}
+                >
                     <option value="">{t('agents.filters.all_languages')}</option>
                     {languageList.map((l) => (
                         <option key={l.code} value={l.code}>
@@ -209,7 +214,10 @@ export default function Agents({ stats, agents, viewer, myProfile, options, open
 /** Country · other countries, e.g. "Morocco · Spain". */
 function useCountriesLine() {
     const label = useLabels();
-    return (a: ProfileData) => countriesOf(a).map((c) => label.country(c)).join(' · ');
+    return (a: ProfileData) =>
+        countriesOf(a)
+            .map((c) => label.country(c))
+            .join(' · ');
 }
 
 function AgentCard({ agent: a, own, onContact }: { agent: Agent; own: boolean; onContact: () => void }) {
@@ -222,7 +230,7 @@ function AgentCard({ agent: a, own, onContact }: { agent: Agent; own: boolean; o
     return (
         <article className={cn(panel, 'flex h-full flex-col')}>
             <div>
-                <LicenceBadge checked={a.licence_checked} />
+                <LicenceBadge checked={a.licence_checked} notConfirmed={a.licence_not_confirmed} />
             </div>
             <h3 className="mt-2.5 text-[22px] leading-tight break-words" dir="auto">
                 {a.name}
@@ -236,13 +244,11 @@ function AgentCard({ agent: a, own, onContact }: { agent: Agent; own: boolean; o
                 )}
                 {languages && (
                     <p className="break-words">
-                        {t('agents.card.languages')}{' '}
-                        <span dir="auto">{languages}</span>
+                        {t('agents.card.languages')} <span dir="auto">{languages}</span>
                     </p>
                 )}
                 <p className="break-words">
-                    {t('agents.card.licence')}{' '}
-                    <span dir="auto">{[a.licence_body, a.licence_number].filter(Boolean).join(' · ')}</span>
+                    {t('agents.card.licence')} <span dir="auto">{[a.licence_body, a.licence_number].filter(Boolean).join(' · ')}</span>
                 </p>
                 {a.represents_minors && <p>{t('agents.card.minors')}</p>}
             </div>
@@ -282,7 +288,17 @@ function MyProfilePanel({ profile, onEdit }: { profile: Props['myProfile']; onEd
  * Contact popup (agents_contact.png): opens a conversation in My space › Messages (messages.contact). Guests sign in;
  * under-18s and players without a date of birth see why they can't write to agents (Messages safety rules).
  */
-function ContactDialog({ agent, viewer, maxMessage, onClose }: { agent: Agent | null; viewer: Props['viewer']; maxMessage: number; onClose: () => void }) {
+function ContactDialog({
+    agent,
+    viewer,
+    maxMessage,
+    onClose,
+}: {
+    agent: Agent | null;
+    viewer: Props['viewer'];
+    maxMessage: number;
+    onClose: () => void;
+}) {
     const t = useT();
     const countriesLine = useCountriesLine();
     const [subject, setSubject] = useState<(typeof SUBJECTS)[number]>('representation');
@@ -330,7 +346,7 @@ function ContactDialog({ agent, viewer, maxMessage, onClose }: { agent: Agent | 
             {agent && (
                 <>
                     <p className="text-mute mt-1.5 text-sm">
-                        {countriesLine(agent)} · {agent.licence_checked ? t('agents.card.checked') : t('agents.card.declared')}
+                        {countriesLine(agent)} · {t(licenceStateKey(agent))}
                     </p>
                     {viewer.id === null ? (
                         <>
@@ -366,7 +382,11 @@ function ContactDialog({ agent, viewer, maxMessage, onClose }: { agent: Agent | 
                         <form onSubmit={send} className="mt-4 flex flex-col gap-3" noValidate>
                             <label className={fieldLabel}>
                                 {t('agents.contact.subject')}
-                                <select className={inputClass} value={subject} onChange={(e) => setSubject(e.target.value as (typeof SUBJECTS)[number])}>
+                                <select
+                                    className={inputClass}
+                                    value={subject}
+                                    onChange={(e) => setSubject(e.target.value as (typeof SUBJECTS)[number])}
+                                >
                                     {SUBJECTS.map((s) => (
                                         <option key={s} value={s}>
                                             {t(`agents.contact.subjects.${s}`)}

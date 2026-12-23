@@ -243,10 +243,14 @@ function IdentityCard({
                         <span
                             className={cn(
                                 'ms-2 rounded-full px-2 py-0.5 text-[12px] font-semibold',
-                                coach.licence_checked ? 'bg-sun text-[#2b2000]' : 'bg-white/15',
+                                coach.licence_checked ? 'bg-sun text-[#2b2000]' : coach.licence_not_confirmed ? 'bg-alert text-white' : 'bg-white/15',
                             )}
                         >
-                            {coach.licence_checked ? t('passport.licence_checked') : t('passport.licence_unchecked')}
+                            {coach.licence_checked
+                                ? t('passport.licence_checked')
+                                : coach.licence_not_confirmed
+                                  ? t('passport.licence_not_confirmed')
+                                  : t('passport.licence_unchecked')}
                         </span>
                     )}
                 </p>

@@ -42,7 +42,8 @@ class AgentsController extends Controller
         $agents = AgentProfile::inDirectory()->with('user:id,name')
             ->get()
             ->sortBy([
-                fn (AgentProfile $a, AgentProfile $b) => ($b->licence_checked_at !== null) <=> ($a->licence_checked_at !== null),
+                // Licences checked by Contactfoot first, licences the team could not confirm last (Administration).
+                fn (AgentProfile $a, AgentProfile $b) => self::checkRank($a) <=> self::checkRank($b),
                 fn (AgentProfile $a, AgentProfile $b) => strcasecmp((string) $a->user?->name, (string) $b->user?->name),
             ])
             ->take(self::MAX_AGENTS)
@@ -153,6 +154,14 @@ class AgentsController extends Controller
             'specialities' => $a->specialities,
             'represents_minors' => $a->represents_minors,
             'licence_checked' => $a->licence_checked_at !== null,
+            // The Contactfoot team could not confirm the licence (Administration page).
+            'licence_not_confirmed' => $a->licence_not_confirmed_at !== null,
         ];
+    }
+
+    /** Directory order: checked (0), declared (1), not confirmed (2). */
+    private static function checkRank(AgentProfile $a): int
+    {
+        return ['checked' => 0, 'declared' => 1, 'not_confirmed' => 2][$a->checkState()];
     }
 }

@@ -1,0 +1,41 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\Offer;
+use App\Models\TrialDay;
+use Illuminate\Database\Eloquent\Builder;
+
+/**
+ * Administration (/admin): what every tab of the moderation console shares (part 1, decisions.md 2026-12-23). The tabs
+ * are separate pages (admin/verifications, admin/accounts; later parts add theirs) with the same frame: the hero, the
+ * three counters and the tab bar (resources/js/components/admin/admin-shell.tsx). The counters are read-only counts of
+ * existing data:
+ * - open reports: reports not handled yet (open or in progress), as on the admin's Home;
+ * - verifications waiting: clubs, licences and profiles waiting for a decision (AdminChecks);
+ * - suspicious offers: offers and trial days with a report not handled yet (hidden or not), handled with the reports
+ *   (part 2).
+ */
+final class AdminConsole
+{
+    /** @return array{open_reports: int, verifications: int, suspicious_offers: int} */
+    public static function counters(): array
+    {
+        $open = fn (Builder $q) => $q->whereIn('status', ['open', 'reviewing']);
+
+        return [
+            'open_reports' => OfferBoard::adminCounters()['open_reports'],
+            'verifications' => AdminChecks::waitingTotal(),
+            'suspicious_offers' => Offer::whereHas('reports', $open)->count() + TrialDay::whereHas('reports', $open)->count(),
+        ];
+    }
+
+    /** Props of the console's frame, for every tab. @return array<string, mixed> */
+    public static function frame(): array
+    {
+        return [
+            'stats' => OfferBoard::heroStats(),
+            'counters' => self::counters(),
+        ];
+    }
+}

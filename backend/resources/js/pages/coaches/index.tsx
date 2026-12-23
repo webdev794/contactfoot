@@ -1,4 +1,4 @@
-import { DirectoryDialog, fieldLabel, fold, LicenceBadge, linkBtn, panel } from '@/components/network/directory';
+import { DirectoryDialog, fieldLabel, fold, LicenceBadge, licenceStateKey, linkBtn, panel } from '@/components/network/directory';
 import { btnGhost, btnPitch, btnSun } from '@/components/opportunities/offer-card';
 import { FieldError, inputClass, useLanguageName } from '@/components/passport/fields';
 import { openAuthDialog } from '@/components/site/account-menu';
@@ -18,8 +18,10 @@ interface Coach {
     name: string;
     country: string | null;
     licence: string | null;
-    /** A Contactfoot admin checked the licence (CoachProfile::markLicenceChecked). */
+    /** The Contactfoot team checked the licence (Administration page). */
     licence_checked: boolean;
+    /** The Contactfoot team could not confirm the licence (Administration page). */
+    licence_not_confirmed: boolean;
     speciality: string | null;
     languages: string[];
     /** codes/coach_availability.json: available | employed */
@@ -223,7 +225,7 @@ function CoachCard({ coach: c, own, onMessage }: { coach: Coach; own: boolean; o
             </div>
             {c.licence && (
                 <div className="mt-2.5">
-                    <LicenceBadge checked={c.licence_checked} />
+                    <LicenceBadge checked={c.licence_checked} notConfirmed={c.licence_not_confirmed} />
                 </div>
             )}
             <ul className="mt-2.5 flex flex-wrap gap-1.5">
@@ -414,7 +416,7 @@ function MessageDialog({
                 <>
                     <p className="text-mute mt-1.5 text-sm">
                         {metaLine(coach)}
-                        {coach.licence && ` · ${coach.licence_checked ? t('agents.card.checked') : t('agents.card.declared')}`}
+                        {coach.licence && ` · ${t(licenceStateKey(coach))}`}
                     </p>
                     {viewer.id === null ? (
                         <>

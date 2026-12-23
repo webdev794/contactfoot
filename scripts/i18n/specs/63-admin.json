@@ -1,0 +1,1830 @@
+{
+    "// Administration part 1 (2026-12-23)": "Moderation console: shell, Verifications, Accounts; badges and bells it adds on other pages. Manual texts: native review pending.",
+    "admin.tabs.label": {
+        "manual": {
+            "fr": "Rubriques de l'administration",
+            "en": "Administration sections",
+            "es": "Secciones de la administración",
+            "pt": "Secções da administração",
+            "de": "Bereiche der Verwaltung",
+            "ru": "Разделы администрирования",
+            "zh": "管理栏目",
+            "ar": "أقسام الإدارة"
+        }
+    },
+    "admin.tabs.verifications": "Verifications",
+    "admin.tabs.accounts": {
+        "manual": {
+            "fr": "Comptes",
+            "en": "Accounts",
+            "es": "Cuentas",
+            "pt": "Contas",
+            "de": "Konten",
+            "ru": "Учётные записи",
+            "zh": "账号",
+            "ar": "الحسابات"
+        }
+    },
+    "admin.kpi.open_reports": "open reports",
+    "admin.kpi.verifications": "pending checks",
+    "admin.kpi.suspicious_offers": {
+        "manual": {
+            "fr": "offres suspectes",
+            "en": "suspicious offers",
+            "es": "ofertas sospechosas",
+            "pt": "ofertas suspeitas",
+            "de": "verdächtige Angebote",
+            "ru": "предложения под подозрением",
+            "zh": "可疑机会",
+            "ar": "عروض مشبوهة"
+        }
+    },
+    "admin.kpi.later": {
+        "manual": {
+            "fr": "Offres suspectes : offres et journées de détection avec un signalement pas encore traité. Le traitement des signalements arrive bientôt sur cette page.",
+            "en": "Suspicious offers: offers and trial days with a report not handled yet. Handling reports will be added to this page next.",
+            "es": "Ofertas sospechosas: ofertas y jornadas de pruebas con una denuncia aún sin tratar. La gestión de las denuncias se añadirá pronto a esta página.",
+            "pt": "Ofertas suspeitas: ofertas e dias de captação com uma denúncia ainda por tratar. A gestão das denúncias será adicionada em breve a esta página.",
+            "de": "Verdächtige Angebote: Angebote und Probetrainingstage mit einer noch nicht bearbeiteten Meldung. Die Bearbeitung der Meldungen kommt als Nächstes auf diese Seite.",
+            "ru": "Предложения под подозрением: предложения и дни просмотра с ещё не рассмотренной жалобой. Обработка жалоб скоро появится на этой странице.",
+            "zh": "可疑机会：有尚未处理举报的机会和试训日。举报处理功能即将加入本页。",
+            "ar": "العروض المشبوهة: عروض وأيام اختبار عليها بلاغ لم يُعالَج بعد. ستُضاف معالجة البلاغات إلى هذه الصفحة قريبًا."
+        }
+    },
+    "admin.note": {
+        "manual": {
+            "fr": "Seuls les comptes administrateurs de l'équipe Contactfoot ouvrent cette page, et chaque décision est inscrite au journal d'audit. La double authentification de ces comptes arrivera plus tard.",
+            "en": "Only the Contactfoot team's administrator accounts can open this page, and every decision is written to the audit log. Two-factor sign-in for these accounts will come later.",
+            "es": "Solo las cuentas de administrador del equipo de Contactfoot pueden abrir esta página, y cada decisión queda registrada en el registro de auditoría. La verificación en dos pasos de estas cuentas llegará más adelante.",
+            "pt": "Só as contas de administrador da equipa Contactfoot podem abrir esta página, e cada decisão fica registada no registo de auditoria. A autenticação de dois fatores destas contas chegará mais tarde.",
+            "de": "Nur die Administratorkonten des Contactfoot-Teams können diese Seite öffnen, und jede Entscheidung wird im Prüfprotokoll festgehalten. Die Zwei-Faktor-Anmeldung für diese Konten kommt später.",
+            "ru": "Эту страницу открывают только учётные записи администраторов команды Contactfoot, и каждое решение записывается в журнал аудита. Двухфакторный вход для этих учётных записей появится позже.",
+            "zh": "只有 Contactfoot 团队的管理员账号可以打开本页，每项决定都会记入审计日志。这些账号的双重验证登录稍后推出。",
+            "ar": "لا تفتح هذه الصفحة إلا حسابات المشرفين في فريق Contactfoot، وكل قرار يُسجَّل في سجل التدقيق. سيأتي تسجيل الدخول بخطوتين لهذه الحسابات لاحقًا."
+        }
+    },
+    "admin.cancel": {
+        "manual": {
+            "fr": "Annuler",
+            "en": "Cancel",
+            "es": "Cancelar",
+            "pt": "Cancelar",
+            "de": "Abbrechen",
+            "ru": "Отмена",
+            "zh": "取消",
+            "ar": "إلغاء"
+        }
+    },
+    "admin.reason.label": {
+        "manual": {
+            "fr": "Raison",
+            "en": "Reason",
+            "es": "Motivo",
+            "pt": "Motivo",
+            "de": "Grund",
+            "ru": "Причина",
+            "zh": "原因",
+            "ar": "السبب"
+        }
+    },
+    "admin.reason.count": {
+        "manual": {
+            "fr": "{count} / {max}",
+            "en": "{count} / {max}",
+            "es": "{count} / {max}",
+            "pt": "{count} / {max}",
+            "de": "{count} / {max}",
+            "ru": "{count} / {max}",
+            "zh": "{count} / {max}",
+            "ar": "{count} / {max}"
+        }
+    },
+    "admin.reason.shown": {
+        "manual": {
+            "fr": "Raison :",
+            "en": "Reason:",
+            "es": "Motivo:",
+            "pt": "Motivo:",
+            "de": "Grund:",
+            "ru": "Причина:",
+            "zh": "原因：",
+            "ar": "السبب:"
+        }
+    },
+    "admin.reason.hint_club": {
+        "manual": {
+            "fr": "Montrée au personnel du club (notification et « Mes offres publiées »).",
+            "en": "Shown to the club's staff (notification and \"My posted offers\").",
+            "es": "Se muestra al personal del club (notificación y «Mis ofertas publicadas»).",
+            "pt": "Mostrado à equipa do clube (notificação e «As minhas ofertas publicadas»).",
+            "de": "Wird den Mitarbeitenden des Vereins angezeigt (Benachrichtigung und „Meine veröffentlichten Angebote“).",
+            "ru": "Её увидят сотрудники клуба (уведомление и «Мои опубликованные предложения»).",
+            "zh": "俱乐部工作人员会看到（通知及“我发布的机会”）。",
+            "ar": "يراه طاقم النادي (في الإشعار وفي «عروضي المنشورة»)."
+        }
+    },
+    "admin.reason.hint_member": {
+        "manual": {
+            "fr": "Montrée au membre dans sa notification.",
+            "en": "Shown to the member in their notification.",
+            "es": "Se muestra al miembro en su notificación.",
+            "pt": "Mostrado ao membro na sua notificação.",
+            "de": "Wird dem Mitglied in seiner Benachrichtigung angezeigt.",
+            "ru": "Её увидит участник в своём уведомлении.",
+            "zh": "会员会在通知中看到。",
+            "ar": "يراه العضو في الإشعار الذي يصله."
+        }
+    },
+    "admin.decided.on": {
+        "manual": {
+            "fr": "Décidé le {date}",
+            "en": "Decided on {date}",
+            "es": "Decidido el {date}",
+            "pt": "Decidido a {date}",
+            "de": "Entschieden am {date}",
+            "ru": "Решение от {date}",
+            "zh": "决定于 {date}",
+            "ar": "قرار بتاريخ {date}"
+        }
+    },
+    "admin.decided.on_by": {
+        "manual": {
+            "fr": "Décidé le {date} par {name}",
+            "en": "Decided on {date} by {name}",
+            "es": "Decidido el {date} por {name}",
+            "pt": "Decidido a {date} por {name}",
+            "de": "Entschieden am {date} von {name}",
+            "ru": "Решение от {date}, принял(а) {name}",
+            "zh": "{name} 于 {date} 决定",
+            "ar": "قرار بتاريخ {date} من {name}"
+        }
+    },
+    "admin.verify.intro": {
+        "manual": {
+            "fr": "Vérifiez chaque club, licence et profil avant de décider. Chaque décision est enregistrée avec son auteur et sa date, inscrite au journal d'audit et envoyée en notification au personnel du club ou au membre. Toute décision peut être annulée.",
+            "en": "Check each club, licence and profile before deciding. Every decision is saved with who took it and when, written to the audit log and sent to the club's staff or the member as a notification. Any decision can be undone.",
+            "es": "Comprueba cada club, licencia y perfil antes de decidir. Cada decisión se guarda con quién la tomó y cuándo, queda en el registro de auditoría y se envía como notificación al personal del club o al miembro. Cualquier decisión se puede deshacer.",
+            "pt": "Verifique cada clube, licença e perfil antes de decidir. Cada decisão é guardada com quem a tomou e quando, fica no registo de auditoria e é enviada como notificação à equipa do clube ou ao membro. Qualquer decisão pode ser anulada.",
+            "de": "Prüfen Sie jeden Verein, jede Lizenz und jedes Profil, bevor Sie entscheiden. Jede Entscheidung wird mit Person und Datum gespeichert, im Prüfprotokoll festgehalten und den Mitarbeitenden des Vereins oder dem Mitglied als Benachrichtigung geschickt. Jede Entscheidung kann rückgängig gemacht werden.",
+            "ru": "Проверьте каждый клуб, лицензию и профиль, прежде чем принять решение. Каждое решение сохраняется с указанием, кто и когда его принял, записывается в журнал аудита и отправляется уведомлением сотрудникам клуба или участнику. Любое решение можно отменить.",
+            "zh": "决定之前，请核实每个俱乐部、执照和资料。每项决定都会记录决定人和时间，记入审计日志，并以通知形式发给俱乐部工作人员或会员。任何决定都可以撤销。",
+            "ar": "تحقّق من كل نادٍ وترخيص وملف قبل أن تقرّر. يُحفَظ كل قرار مع صاحبه وتاريخه، ويُسجَّل في سجل التدقيق، ويُرسَل إشعارًا إلى طاقم النادي أو إلى العضو. ويمكن التراجع عن أي قرار."
+        }
+    },
+    "admin.verify.sections": {
+        "manual": {
+            "fr": "Rubriques des vérifications",
+            "en": "Verification sections",
+            "es": "Secciones de las verificaciones",
+            "pt": "Secções das verificações",
+            "de": "Bereiche der Prüfungen",
+            "ru": "Разделы проверок",
+            "zh": "核实栏目",
+            "ar": "أقسام التحقق"
+        }
+    },
+    "admin.verify.waiting": {
+        "manual": {
+            "fr": "En attente d'une décision ({count})",
+            "en": "Waiting for a decision ({count})",
+            "es": "Pendientes de una decisión ({count})",
+            "pt": "A aguardar uma decisão ({count})",
+            "de": "Warten auf eine Entscheidung ({count})",
+            "ru": "Ожидают решения ({count})",
+            "zh": "待决定（{count}）",
+            "ar": "بانتظار قرار ({count})"
+        }
+    },
+    "admin.verify.first": {
+        "manual": {
+            "fr": "Seuls les {shown} plus anciens sont affichés : décidez pour eux pour voir les suivants.",
+            "en": "Only the {shown} oldest are shown: decide on them to see the next ones.",
+            "es": "Solo se muestran los {shown} más antiguos: decide sobre ellos para ver los siguientes.",
+            "pt": "Só são mostrados os {shown} mais antigos: decida sobre eles para ver os seguintes.",
+            "de": "Nur die {shown} ältesten werden angezeigt: Entscheiden Sie über sie, um die nächsten zu sehen.",
+            "ru": "Показаны только {shown} самых старых: примите по ним решение, чтобы увидеть следующие.",
+            "zh": "只显示最早的 {shown} 项：对它们作出决定后才能看到后面的。",
+            "ar": "لا تظهر إلا أقدم {shown}: قرّر بشأنها لترى التالية."
+        }
+    },
+    "admin.verify.decided": {
+        "manual": {
+            "fr": "Dernières décisions ({count})",
+            "en": "Latest decisions ({count})",
+            "es": "Últimas decisiones ({count})",
+            "pt": "Últimas decisões ({count})",
+            "de": "Letzte Entscheidungen ({count})",
+            "ru": "Последние решения ({count})",
+            "zh": "最近的决定（{count}）",
+            "ar": "آخر القرارات ({count})"
+        }
+    },
+    "admin.verify.decided_none": {
+        "manual": {
+            "fr": "Aucune décision pour l'instant.",
+            "en": "No decision yet.",
+            "es": "Todavía no hay ninguna decisión.",
+            "pt": "Ainda não há decisões.",
+            "de": "Noch keine Entscheidung.",
+            "ru": "Решений пока нет.",
+            "zh": "暂无决定。",
+            "ar": "لا قرارات حتى الآن."
+        }
+    },
+    "admin.verify.decided_hint": {
+        "manual": {
+            "fr": "Les {shown} dernières décisions sont affichées, de la plus récente à la plus ancienne. « Revenir sur la décision » remet l'élément parmi ceux qui attendent une décision.",
+            "en": "The {shown} latest decisions are shown, newest first. \"Undo\" puts the item back among those waiting for a decision.",
+            "es": "Se muestran las {shown} últimas decisiones, de la más reciente a la más antigua. «Deshacer» devuelve el elemento a la lista de pendientes.",
+            "pt": "São mostradas as {shown} últimas decisões, da mais recente para a mais antiga. «Anular» devolve o elemento à lista dos que aguardam decisão.",
+            "de": "Die {shown} letzten Entscheidungen werden angezeigt, die neueste zuerst. „Rückgängig“ setzt den Eintrag wieder auf die Liste der wartenden.",
+            "ru": "Показаны {shown} последних решений, сначала новые. «Отозвать решение» возвращает элемент в список ожидающих решения.",
+            "zh": "显示最近的 {shown} 项决定，最新的在前。“撤销”会让该项重新回到待决定列表。",
+            "ar": "تظهر آخر {shown} قرارات، الأحدث أولًا. «تراجع» يعيد العنصر إلى قائمة ما ينتظر قرارًا."
+        }
+    },
+    "admin.verify.since_club": {
+        "manual": {
+            "fr": "En attente depuis le {date}",
+            "en": "Waiting since {date}",
+            "es": "Pendiente desde el {date}",
+            "pt": "A aguardar desde {date}",
+            "de": "Wartet seit {date}",
+            "ru": "Ожидает с {date}",
+            "zh": "自 {date} 起等待",
+            "ar": "بانتظار القرار منذ {date}"
+        }
+    },
+    "admin.verify.since_profile": {
+        "manual": {
+            "fr": "Profil enregistré le {date}",
+            "en": "Profile saved on {date}",
+            "es": "Perfil guardado el {date}",
+            "pt": "Perfil guardado a {date}",
+            "de": "Profil gespeichert am {date}",
+            "ru": "Профиль сохранён {date}",
+            "zh": "资料保存于 {date}",
+            "ar": "حُفظ الملف في {date}"
+        }
+    },
+    "admin.verify.undone": {
+        "manual": {
+            "fr": "Une décision a été retirée le {date}",
+            "en": "A decision was undone on {date}",
+            "es": "Se deshizo una decisión el {date}",
+            "pt": "Uma decisão foi anulada a {date}",
+            "de": "Eine Entscheidung wurde am {date} rückgängig gemacht",
+            "ru": "Решение отозвано {date}",
+            "zh": "有一项决定已于 {date} 撤销",
+            "ar": "أُلغي قرار في {date}"
+        }
+    },
+    "admin.verify.undone_by": {
+        "manual": {
+            "fr": "Une décision a été retirée le {date} par {name}",
+            "en": "A decision was undone on {date} by {name}",
+            "es": "{name} deshizo una decisión el {date}",
+            "pt": "Uma decisão foi anulada a {date} por {name}",
+            "de": "Eine Entscheidung wurde am {date} von {name} rückgängig gemacht",
+            "ru": "Решение отозвано {date}, отозвал(а) {name}",
+            "zh": "{name} 已于 {date} 撤销一项决定",
+            "ar": "ألغى {name} قرارًا في {date}"
+        }
+    },
+    "admin.verify.changed_club": {
+        "manual": {
+            "fr": "Sa vérification a changé après la décision du {date}",
+            "en": "Its verification changed after the decision of {date}",
+            "es": "Su verificación cambió después de la decisión del {date}",
+            "pt": "A sua verificação mudou depois da decisão de {date}",
+            "de": "Seine Verifizierung hat sich nach der Entscheidung vom {date} geändert",
+            "ru": "Его проверка изменилась после решения от {date}",
+            "zh": "{date} 的决定之后，其认证状态已变更",
+            "ar": "تغيّر توثيقه بعد قرار {date}"
+        }
+    },
+    "admin.verify.changed_licence": {
+        "manual": {
+            "fr": "La licence a changé après la décision du {date} : vérifiez-la de nouveau",
+            "en": "The licence changed after the decision of {date}: check it again",
+            "es": "La licencia cambió después de la decisión del {date}: compruébala de nuevo",
+            "pt": "A licença mudou depois da decisão de {date}: verifique-a de novo",
+            "de": "Die Lizenz wurde nach der Entscheidung vom {date} geändert: Prüfen Sie sie erneut",
+            "ru": "Лицензия изменилась после решения от {date}: проверьте её снова",
+            "zh": "{date} 的决定之后执照已更改：请重新核实",
+            "ar": "تغيّر الترخيص بعد قرار {date}: تحقّق منه مجددًا"
+        }
+    },
+    "admin.verify.changed_profile": {
+        "manual": {
+            "fr": "Le nom a changé après la décision du {date} : vérifiez-le de nouveau",
+            "en": "The name changed after the decision of {date}: check it again",
+            "es": "El nombre cambió después de la decisión del {date}: compruébalo de nuevo",
+            "pt": "O nome mudou depois da decisão de {date}: verifique-o de novo",
+            "de": "Der Name wurde nach der Entscheidung vom {date} geändert: Prüfen Sie ihn erneut",
+            "ru": "Имя изменилось после решения от {date}: проверьте его снова",
+            "zh": "{date} 的决定之后名称已更改：请重新核实",
+            "ar": "تغيّر الاسم بعد قرار {date}: تحقّق منه مجددًا"
+        }
+    },
+    "admin.verify.club.title": {
+        "manual": {
+            "fr": "Clubs et académies",
+            "en": "Clubs and academies",
+            "es": "Clubes y academias",
+            "pt": "Clubes e academias",
+            "de": "Vereine und Akademien",
+            "ru": "Клубы и академии",
+            "zh": "俱乐部和青训学院",
+            "ar": "الأندية والأكاديميات"
+        }
+    },
+    "admin.verify.club.hint": {
+        "manual": {
+            "fr": "Vérifiez le club auprès de sa fédération et avec les justificatifs envoyés avant de le valider. Seuls les clubs vérifiés publient des offres et des journées de détection et voient les joueurs.",
+            "en": "Check the club with its federation and the proof it sent before verifying it. Only verified clubs publish offers and trial days and see players.",
+            "es": "Comprueba el club con su federación y con los justificantes enviados antes de verificarlo. Solo los clubes verificados publican ofertas y jornadas de pruebas y ven a los jugadores.",
+            "pt": "Verifique o clube junto da sua federação e com as provas enviadas antes de o validar. Só os clubes verificados publicam ofertas e dias de captação e veem os jogadores.",
+            "de": "Prüfen Sie den Verein bei seinem Verband und anhand der gesendeten Nachweise, bevor Sie ihn verifizieren. Nur verifizierte Vereine veröffentlichen Angebote und Probetrainingstage und sehen Spieler.",
+            "ru": "Перед подтверждением проверьте клуб через его федерацию и по присланным документам. Только проверенные клубы публикуют предложения и дни просмотра и видят игроков.",
+            "zh": "认证前，请向俱乐部所属足协并根据其提交的证明核实该俱乐部。只有已认证的俱乐部才能发布机会和试训日并查看球员。",
+            "ar": "تحقّق من النادي لدى اتحاده ومن الإثباتات التي أرسلها قبل توثيقه. الأندية الموثَّقة وحدها تنشر العروض وأيام الاختبار وترى اللاعبين."
+        }
+    },
+    "admin.verify.club.none": {
+        "manual": {
+            "fr": "Aucun club ni aucune académie n'attend de vérification.",
+            "en": "No club or academy is waiting for verification.",
+            "es": "Ningún club ni academia espera verificación.",
+            "pt": "Nenhum clube nem academia aguarda verificação.",
+            "de": "Kein Verein und keine Akademie wartet auf eine Verifizierung.",
+            "ru": "Нет клубов или академий, ожидающих проверки.",
+            "zh": "没有等待认证的俱乐部或青训学院。",
+            "ar": "لا يوجد نادٍ أو أكاديمية بانتظار التوثيق."
+        }
+    },
+    "admin.verify.agent.title": {
+        "manual": {
+            "fr": "Licences d'agents",
+            "en": "Agent licences",
+            "es": "Licencias de agentes",
+            "pt": "Licenças de agentes",
+            "de": "Spielerberater-Lizenzen",
+            "ru": "Лицензии агентов",
+            "zh": "经纪人执照",
+            "ar": "تراخيص الوكلاء"
+        }
+    },
+    "admin.verify.agent.hint": {
+        "manual": {
+            "fr": "Cherchez le nom de l'agent et son numéro de licence dans l'annuaire officiel de la FIFA avant de décider :",
+            "en": "Look for the agent's name and licence number in FIFA's official directory before deciding:",
+            "es": "Busca el nombre del agente y su número de licencia en el directorio oficial de la FIFA antes de decidir:",
+            "pt": "Procure o nome do agente e o número da licença no diretório oficial da FIFA antes de decidir:",
+            "de": "Suchen Sie Namen und Lizenznummer des Beraters im offiziellen FIFA-Verzeichnis, bevor Sie entscheiden:",
+            "ru": "Прежде чем принять решение, найдите имя агента и номер лицензии в официальном реестре ФИФА:",
+            "zh": "决定之前，请在国际足联官方名录中查找该经纪人的姓名和执照号码：",
+            "ar": "ابحث عن اسم الوكيل ورقم ترخيصه في الدليل الرسمي للفيفا قبل أن تقرّر:"
+        }
+    },
+    "admin.verify.agent.none": {
+        "manual": {
+            "fr": "Aucune licence d'agent n'attend de vérification.",
+            "en": "No agent licence is waiting for a check.",
+            "es": "Ninguna licencia de agente espera comprobación.",
+            "pt": "Nenhuma licença de agente aguarda verificação.",
+            "de": "Keine Beraterlizenz wartet auf eine Prüfung.",
+            "ru": "Нет лицензий агентов, ожидающих проверки.",
+            "zh": "没有等待核实的经纪人执照。",
+            "ar": "لا يوجد ترخيص وكيل بانتظار التحقق."
+        }
+    },
+    "admin.verify.coach.title": {
+        "manual": {
+            "fr": "Licences d'entraîneurs",
+            "en": "Coach licences",
+            "es": "Licencias de entrenadores",
+            "pt": "Licenças de treinadores",
+            "de": "Trainerlizenzen",
+            "ru": "Лицензии тренеров",
+            "zh": "教练执照",
+            "ar": "تراخيص المدربين"
+        }
+    },
+    "admin.verify.coach.hint": {
+        "manual": {
+            "fr": "Demandez une copie de la licence à l'entraîneur et vérifiez-la auprès de la fédération qui l'a délivrée.",
+            "en": "Ask the coach for a copy of the licence and check it with the federation that issued it.",
+            "es": "Pide al entrenador una copia de la licencia y compruébala con la federación que la expidió.",
+            "pt": "Peça ao treinador uma cópia da licença e verifique-a junto da federação que a emitiu.",
+            "de": "Bitten Sie den Trainer um eine Kopie der Lizenz und prüfen Sie sie beim ausstellenden Verband.",
+            "ru": "Попросите у тренера копию лицензии и проверьте её в федерации, которая её выдала.",
+            "zh": "请向教练索取执照副本，并向签发该执照的足协核实。",
+            "ar": "اطلب من المدرب نسخة من الترخيص وتحقّق منه لدى الاتحاد الذي أصدره."
+        }
+    },
+    "admin.verify.coach.none": {
+        "manual": {
+            "fr": "Aucune licence d'entraîneur n'attend de vérification.",
+            "en": "No coach licence is waiting for a check.",
+            "es": "Ninguna licencia de entrenador espera comprobación.",
+            "pt": "Nenhuma licença de treinador aguarda verificação.",
+            "de": "Keine Trainerlizenz wartet auf eine Prüfung.",
+            "ru": "Нет лицензий тренеров, ожидающих проверки.",
+            "zh": "没有等待核实的教练执照。",
+            "ar": "لا يوجد ترخيص مدرب بانتظار التحقق."
+        }
+    },
+    "admin.verify.photographer.title": {
+        "manual": {
+            "fr": "Profils de photographes",
+            "en": "Photographer profiles",
+            "es": "Perfiles de fotógrafos",
+            "pt": "Perfis de fotógrafos",
+            "de": "Fotografenprofile",
+            "ru": "Профили фотографов",
+            "zh": "摄影师资料",
+            "ar": "ملفات المصورين"
+        }
+    },
+    "admin.verify.photographer.hint": {
+        "manual": {
+            "fr": "Vérifiez que le photographe ou le studio existe et travaille sous ce nom (site web, pages sociales, clubs pour lesquels il travaille).",
+            "en": "Check that the photographer or studio exists and works under this name (website, social pages, clubs they work for).",
+            "es": "Comprueba que el fotógrafo o el estudio existe y trabaja con este nombre (sitio web, redes sociales, clubes para los que trabaja).",
+            "pt": "Verifique que o fotógrafo ou o estúdio existe e trabalha com este nome (site, redes sociais, clubes para quem trabalha).",
+            "de": "Prüfen Sie, ob der Fotograf oder das Studio existiert und unter diesem Namen arbeitet (Website, soziale Netzwerke, Vereine, für die er arbeitet).",
+            "ru": "Проверьте, что фотограф или студия существует и работает под этим именем (сайт, страницы в соцсетях, клубы, с которыми работает).",
+            "zh": "请核实该摄影师或工作室确实存在并以此名称工作（网站、社交媒体主页、合作的俱乐部）。",
+            "ar": "تحقّق من أن المصور أو الاستوديو موجود ويعمل بهذا الاسم (الموقع الإلكتروني، صفحات التواصل، الأندية التي يعمل معها)."
+        }
+    },
+    "admin.verify.photographer.none": {
+        "manual": {
+            "fr": "Aucun profil de photographe n'attend de vérification.",
+            "en": "No photographer profile is waiting for a check.",
+            "es": "Ningún perfil de fotógrafo espera comprobación.",
+            "pt": "Nenhum perfil de fotógrafo aguarda verificação.",
+            "de": "Kein Fotografenprofil wartet auf eine Prüfung.",
+            "ru": "Нет профилей фотографов, ожидающих проверки.",
+            "zh": "没有等待核实的摄影师资料。",
+            "ar": "لا يوجد ملف مصور بانتظار التحقق."
+        }
+    },
+    "admin.verify.sponsor.title": {
+        "manual": {
+            "fr": "Profils de sponsors",
+            "en": "Sponsor profiles",
+            "es": "Perfiles de patrocinadores",
+            "pt": "Perfis de patrocinadores",
+            "de": "Sponsorenprofile",
+            "ru": "Профили спонсоров",
+            "zh": "赞助商资料",
+            "ar": "ملفات الرعاة"
+        }
+    },
+    "admin.verify.sponsor.hint": {
+        "manual": {
+            "fr": "Vérifiez que la marque, l'entreprise ou le fonds existe et que ce compte lui appartient. Un sponsor ne demande jamais d'argent aux joueurs.",
+            "en": "Check that the brand, company or fund exists and that this account belongs to it. A sponsor never asks players for money.",
+            "es": "Comprueba que la marca, la empresa o el fondo existe y que esta cuenta le pertenece. Un patrocinador nunca pide dinero a los jugadores.",
+            "pt": "Verifique que a marca, a empresa ou o fundo existe e que esta conta lhe pertence. Um patrocinador nunca pede dinheiro aos jogadores.",
+            "de": "Prüfen Sie, ob die Marke, das Unternehmen oder der Fonds existiert und dieses Konto dazu gehört. Ein Sponsor verlangt nie Geld von Spielern.",
+            "ru": "Проверьте, что бренд, компания или фонд существует и эта учётная запись принадлежит ему. Спонсор никогда не просит денег у игроков.",
+            "zh": "请核实该品牌、公司或基金确实存在，且此账号属于它。赞助商绝不会向球员要钱。",
+            "ar": "تحقّق من أن العلامة التجارية أو الشركة أو الصندوق موجود وأن هذا الحساب تابع له. الراعي لا يطلب المال من اللاعبين أبدًا."
+        }
+    },
+    "admin.verify.sponsor.none": {
+        "manual": {
+            "fr": "Aucun profil de sponsor n'attend de vérification.",
+            "en": "No sponsor profile is waiting for a check.",
+            "es": "Ningún perfil de patrocinador espera comprobación.",
+            "pt": "Nenhum perfil de patrocinador aguarda verificação.",
+            "de": "Kein Sponsorenprofil wartet auf eine Prüfung.",
+            "ru": "Нет профилей спонсоров, ожидающих проверки.",
+            "zh": "没有等待核实的赞助商资料。",
+            "ar": "لا يوجد ملف راعٍ بانتظار التحقق."
+        }
+    },
+    "admin.verify.club.verify": {
+        "manual": {
+            "fr": "Vérifier",
+            "en": "Verify",
+            "es": "Verificar",
+            "pt": "Verificar",
+            "de": "Verifizieren",
+            "ru": "Подтвердить",
+            "zh": "认证",
+            "ar": "توثيق"
+        }
+    },
+    "admin.verify.club.refuse": {
+        "manual": {
+            "fr": "Refuser",
+            "en": "Refuse",
+            "es": "Rechazar",
+            "pt": "Recusar",
+            "de": "Ablehnen",
+            "ru": "Отказать",
+            "zh": "拒绝",
+            "ar": "رفض"
+        }
+    },
+    "admin.verify.club.verify_title": {
+        "manual": {
+            "fr": "Vérifier {name} ?",
+            "en": "Verify {name}?",
+            "es": "¿Verificar {name}?",
+            "pt": "Verificar {name}?",
+            "de": "{name} verifizieren?",
+            "ru": "Подтвердить {name}?",
+            "zh": "认证 {name}？",
+            "ar": "توثيق {name}؟"
+        }
+    },
+    "admin.verify.club.verify_text": {
+        "manual": {
+            "fr": "Son personnel peut publier des offres et des journées de détection tout de suite, et le club apparaît comme vérifié partout sur Contactfoot. Son personnel reçoit une notification.",
+            "en": "Its staff can publish offers and trial days at once, and the club shows as verified everywhere on Contactfoot. Its staff get a notification.",
+            "es": "Su personal puede publicar ofertas y jornadas de pruebas de inmediato, y el club aparece como verificado en todo Contactfoot. Su personal recibe una notificación.",
+            "pt": "A sua equipa pode publicar ofertas e dias de captação de imediato, e o clube aparece como verificado em todo o Contactfoot. A equipa recebe uma notificação.",
+            "de": "Seine Mitarbeitenden können sofort Angebote und Probetrainingstage veröffentlichen, und der Verein erscheint überall auf Contactfoot als verifiziert. Sie erhalten eine Benachrichtigung.",
+            "ru": "Сотрудники клуба сразу смогут публиковать предложения и дни просмотра, а клуб будет отмечен как проверенный во всём Contactfoot. Сотрудники получат уведомление.",
+            "zh": "其工作人员可立即发布机会和试训日，该俱乐部在 Contactfoot 各处都会显示为已认证。其工作人员会收到通知。",
+            "ar": "يستطيع طاقمه نشر العروض وأيام الاختبار فورًا، ويظهر النادي موثَّقًا في كل أنحاء Contactfoot. ويصل إشعار إلى طاقمه."
+        }
+    },
+    "admin.verify.club.verify_send": {
+        "manual": {
+            "fr": "Vérifier le club",
+            "en": "Verify the club",
+            "es": "Verificar el club",
+            "pt": "Verificar o clube",
+            "de": "Verein verifizieren",
+            "ru": "Подтвердить клуб",
+            "zh": "认证该俱乐部",
+            "ar": "توثيق النادي"
+        }
+    },
+    "admin.verify.club.refuse_title": {
+        "manual": {
+            "fr": "Refuser {name}",
+            "en": "Refuse {name}",
+            "es": "Rechazar {name}",
+            "pt": "Recusar {name}",
+            "de": "{name} ablehnen",
+            "ru": "Отказать: {name}",
+            "zh": "拒绝 {name}",
+            "ar": "رفض {name}"
+        }
+    },
+    "admin.verify.club.refuse_text": {
+        "manual": {
+            "fr": "Le club reste non vérifié : son personnel ne peut rien publier. Il voit la raison dans une notification et dans « Mes offres publiées ».",
+            "en": "The club stays unverified: its staff can't publish anything. They see the reason in a notification and on \"My posted offers\".",
+            "es": "El club sigue sin verificar: su personal no puede publicar nada. Verá el motivo en una notificación y en «Mis ofertas publicadas».",
+            "pt": "O clube continua por verificar: a sua equipa não pode publicar nada. Vê o motivo numa notificação e em «As minhas ofertas publicadas».",
+            "de": "Der Verein bleibt unverifiziert: Seine Mitarbeitenden können nichts veröffentlichen. Sie sehen den Grund in einer Benachrichtigung und unter „Meine veröffentlichten Angebote“.",
+            "ru": "Клуб остаётся непроверенным: его сотрудники ничего не могут публиковать. Причину они увидят в уведомлении и в разделе «Мои опубликованные предложения».",
+            "zh": "该俱乐部仍未认证：其工作人员无法发布任何内容。他们会在通知和“我发布的机会”中看到原因。",
+            "ar": "يبقى النادي غير موثَّق: لا يستطيع طاقمه نشر أي شيء. ويرى السبب في إشعار وفي «عروضي المنشورة»."
+        }
+    },
+    "admin.verify.club.refuse_send": {
+        "manual": {
+            "fr": "Refuser le club",
+            "en": "Refuse the club",
+            "es": "Rechazar el club",
+            "pt": "Recusar o clube",
+            "de": "Verein ablehnen",
+            "ru": "Отказать клубу",
+            "zh": "拒绝该俱乐部",
+            "ar": "رفض النادي"
+        }
+    },
+    "admin.verify.licence.check": {
+        "manual": {
+            "fr": "Licence vérifiée",
+            "en": "Licence checked",
+            "es": "Licencia comprobada",
+            "pt": "Licença verificada",
+            "de": "Lizenz geprüft",
+            "ru": "Лицензия проверена",
+            "zh": "执照已核实",
+            "ar": "الترخيص مُتحقَّق منه"
+        }
+    },
+    "admin.verify.licence.not_confirmed": {
+        "manual": {
+            "fr": "Non confirmée",
+            "en": "Not confirmed",
+            "es": "No confirmada",
+            "pt": "Não confirmada",
+            "de": "Nicht bestätigt",
+            "ru": "Не подтверждена",
+            "zh": "未能确认",
+            "ar": "غير مؤكَّد"
+        }
+    },
+    "admin.verify.licence.check_title": {
+        "manual": {
+            "fr": "Licence vérifiée : {name}",
+            "en": "Licence checked: {name}",
+            "es": "Licencia comprobada: {name}",
+            "pt": "Licença verificada: {name}",
+            "de": "Lizenz geprüft: {name}",
+            "ru": "Лицензия проверена: {name}",
+            "zh": "执照已核实：{name}",
+            "ar": "الترخيص مُتحقَّق منه: {name}"
+        }
+    },
+    "admin.verify.licence.check_text": {
+        "manual": {
+            "fr": "Tout le monde verra « Licence vérifiée par Contactfoot » à côté de cette licence. Le membre reçoit une notification.",
+            "en": "Everyone will see \"Licence checked by Contactfoot\" next to this licence. The member gets a notification.",
+            "es": "Todos verán «Licencia comprobada por Contactfoot» junto a esta licencia. El miembro recibe una notificación.",
+            "pt": "Todos verão «Licença verificada pelo Contactfoot» junto a esta licença. O membro recebe uma notificação.",
+            "de": "Alle sehen „Lizenz von Contactfoot geprüft“ neben dieser Lizenz. Das Mitglied erhält eine Benachrichtigung.",
+            "ru": "Все увидят «Лицензия проверена Contactfoot» рядом с этой лицензией. Участник получит уведомление.",
+            "zh": "所有人都会在此执照旁看到“执照已由 Contactfoot 核实”。会员会收到通知。",
+            "ar": "سيرى الجميع «ترخيص تحقّقت منه Contactfoot» بجانب هذا الترخيص. ويصل إشعار إلى العضو."
+        }
+    },
+    "admin.verify.licence.check_send": {
+        "manual": {
+            "fr": "Marquer la licence comme vérifiée",
+            "en": "Mark the licence as checked",
+            "es": "Marcar la licencia como comprobada",
+            "pt": "Marcar a licença como verificada",
+            "de": "Lizenz als geprüft markieren",
+            "ru": "Отметить лицензию как проверенную",
+            "zh": "标记为执照已核实",
+            "ar": "وسم الترخيص بأنه مُتحقَّق منه"
+        }
+    },
+    "admin.verify.licence.not_confirmed_title": {
+        "manual": {
+            "fr": "Licence non confirmée : {name}",
+            "en": "Licence not confirmed: {name}",
+            "es": "Licencia no confirmada: {name}",
+            "pt": "Licença não confirmada: {name}",
+            "de": "Lizenz nicht bestätigt: {name}",
+            "ru": "Лицензия не подтверждена: {name}",
+            "zh": "执照未能确认：{name}",
+            "ar": "ترخيص غير مؤكَّد: {name}"
+        }
+    },
+    "admin.verify.licence.not_confirmed_text": {
+        "manual": {
+            "fr": "Tout le monde verra « Licence non confirmée par Contactfoot » à côté de cette licence. Le membre voit la raison dans une notification.",
+            "en": "Everyone will see \"Licence not confirmed by Contactfoot\" next to this licence. The member sees the reason in a notification.",
+            "es": "Todos verán «Licencia no confirmada por Contactfoot» junto a esta licencia. El miembro verá el motivo en una notificación.",
+            "pt": "Todos verão «Licença não confirmada pelo Contactfoot» junto a esta licença. O membro vê o motivo numa notificação.",
+            "de": "Alle sehen „Lizenz von Contactfoot nicht bestätigt“ neben dieser Lizenz. Das Mitglied sieht den Grund in einer Benachrichtigung.",
+            "ru": "Все увидят «Лицензия не подтверждена Contactfoot» рядом с этой лицензией. Участник увидит причину в уведомлении.",
+            "zh": "所有人都会在此执照旁看到“执照未获 Contactfoot 确认”。会员会在通知中看到原因。",
+            "ar": "سيرى الجميع «ترخيص لم تؤكّده Contactfoot» بجانب هذا الترخيص. ويرى العضو السبب في إشعار."
+        }
+    },
+    "admin.verify.licence.not_confirmed_send": {
+        "manual": {
+            "fr": "Marquer comme non confirmée",
+            "en": "Mark as not confirmed",
+            "es": "Marcar como no confirmada",
+            "pt": "Marcar como não confirmada",
+            "de": "Als nicht bestätigt markieren",
+            "ru": "Отметить как не подтверждённую",
+            "zh": "标记为未能确认",
+            "ar": "وسمه بأنه غير مؤكَّد"
+        }
+    },
+    "admin.verify.profile.check": {
+        "manual": {
+            "fr": "Profil vérifié",
+            "en": "Profile checked",
+            "es": "Perfil comprobado",
+            "pt": "Perfil verificado",
+            "de": "Profil geprüft",
+            "ru": "Профиль проверен",
+            "zh": "资料已核实",
+            "ar": "الملف مُتحقَّق منه"
+        }
+    },
+    "admin.verify.profile.not_confirmed": {
+        "manual": {
+            "fr": "Non confirmé",
+            "en": "Not confirmed",
+            "es": "No confirmado",
+            "pt": "Não confirmado",
+            "de": "Nicht bestätigt",
+            "ru": "Не подтверждён",
+            "zh": "未能确认",
+            "ar": "غير مؤكَّد"
+        }
+    },
+    "admin.verify.profile.check_title": {
+        "manual": {
+            "fr": "Profil vérifié : {name}",
+            "en": "Profile checked: {name}",
+            "es": "Perfil comprobado: {name}",
+            "pt": "Perfil verificado: {name}",
+            "de": "Profil geprüft: {name}",
+            "ru": "Профиль проверен: {name}",
+            "zh": "资料已核实：{name}",
+            "ar": "الملف مُتحقَّق منه: {name}"
+        }
+    },
+    "admin.verify.profile.check_text": {
+        "manual": {
+            "fr": "Tout le monde verra « Profil vérifié par Contactfoot » sur ce profil. Le membre reçoit une notification.",
+            "en": "Everyone will see \"Profile checked by Contactfoot\" on this profile. The member gets a notification.",
+            "es": "Todos verán «Perfil comprobado por Contactfoot» en este perfil. El miembro recibe una notificación.",
+            "pt": "Todos verão «Perfil verificado pelo Contactfoot» neste perfil. O membro recebe uma notificação.",
+            "de": "Alle sehen „Profil von Contactfoot geprüft“ auf diesem Profil. Das Mitglied erhält eine Benachrichtigung.",
+            "ru": "Все увидят «Профиль проверен Contactfoot» в этом профиле. Участник получит уведомление.",
+            "zh": "所有人都会在此资料上看到“资料已由 Contactfoot 核实”。会员会收到通知。",
+            "ar": "سيرى الجميع «ملف تحقق منه Contactfoot» على هذا الملف. ويصل إشعار إلى العضو."
+        }
+    },
+    "admin.verify.profile.check_send": {
+        "manual": {
+            "fr": "Marquer le profil comme vérifié",
+            "en": "Mark the profile as checked",
+            "es": "Marcar el perfil como comprobado",
+            "pt": "Marcar o perfil como verificado",
+            "de": "Profil als geprüft markieren",
+            "ru": "Отметить профиль как проверенный",
+            "zh": "标记为资料已核实",
+            "ar": "وسم الملف بأنه مُتحقَّق منه"
+        }
+    },
+    "admin.verify.profile.not_confirmed_title": {
+        "manual": {
+            "fr": "Profil non confirmé : {name}",
+            "en": "Profile not confirmed: {name}",
+            "es": "Perfil no confirmado: {name}",
+            "pt": "Perfil não confirmado: {name}",
+            "de": "Profil nicht bestätigt: {name}",
+            "ru": "Профиль не подтверждён: {name}",
+            "zh": "资料未能确认：{name}",
+            "ar": "ملف غير مؤكَّد: {name}"
+        }
+    },
+    "admin.verify.profile.not_confirmed_text": {
+        "manual": {
+            "fr": "Tout le monde verra « Profil non confirmé par Contactfoot » sur ce profil. Le membre voit la raison dans une notification.",
+            "en": "Everyone will see \"Profile not confirmed by Contactfoot\" on this profile. The member sees the reason in a notification.",
+            "es": "Todos verán «Perfil no confirmado por Contactfoot» en este perfil. El miembro verá el motivo en una notificación.",
+            "pt": "Todos verão «Perfil não confirmado pelo Contactfoot» neste perfil. O membro vê o motivo numa notificação.",
+            "de": "Alle sehen „Profil von Contactfoot nicht bestätigt“ auf diesem Profil. Das Mitglied sieht den Grund in einer Benachrichtigung.",
+            "ru": "Все увидят «Профиль не подтверждён Contactfoot» в этом профиле. Участник увидит причину в уведомлении.",
+            "zh": "所有人都会在此资料上看到“资料未获 Contactfoot 确认”。会员会在通知中看到原因。",
+            "ar": "سيرى الجميع «ملف لم تؤكّده Contactfoot» على هذا الملف. ويرى العضو السبب في إشعار."
+        }
+    },
+    "admin.verify.profile.not_confirmed_send": {
+        "manual": {
+            "fr": "Marquer comme non confirmé",
+            "en": "Mark as not confirmed",
+            "es": "Marcar como no confirmado",
+            "pt": "Marcar como não confirmado",
+            "de": "Als nicht bestätigt markieren",
+            "ru": "Отметить как не подтверждённый",
+            "zh": "标记为未能确认",
+            "ar": "وسمه بأنه غير مؤكَّد"
+        }
+    },
+    "admin.state.club_verified": {
+        "manual": {
+            "fr": "Vérifié",
+            "en": "Verified",
+            "es": "Verificado",
+            "pt": "Verificado",
+            "de": "Verifiziert",
+            "ru": "Проверен",
+            "zh": "已认证",
+            "ar": "موثَّق"
+        }
+    },
+    "admin.state.club_refused": {
+        "manual": {
+            "fr": "Refusé",
+            "en": "Refused",
+            "es": "Rechazado",
+            "pt": "Recusado",
+            "de": "Abgelehnt",
+            "ru": "Отказано",
+            "zh": "已拒绝",
+            "ar": "مرفوض"
+        }
+    },
+    "admin.state.licence_checked": {
+        "manual": {
+            "fr": "Licence vérifiée par Contactfoot",
+            "en": "Licence checked by Contactfoot",
+            "es": "Licencia comprobada por Contactfoot",
+            "pt": "Licença verificada pelo Contactfoot",
+            "de": "Lizenz von Contactfoot geprüft",
+            "ru": "Лицензия проверена Contactfoot",
+            "zh": "执照已由 Contactfoot 核实",
+            "ar": "ترخيص تحقّقت منه Contactfoot"
+        }
+    },
+    "admin.state.licence_not_confirmed": {
+        "manual": {
+            "fr": "Licence non confirmée par Contactfoot",
+            "en": "Licence not confirmed by Contactfoot",
+            "es": "Licencia no confirmada por Contactfoot",
+            "pt": "Licença não confirmada pelo Contactfoot",
+            "de": "Lizenz von Contactfoot nicht bestätigt",
+            "ru": "Лицензия не подтверждена Contactfoot",
+            "zh": "执照未获 Contactfoot 确认",
+            "ar": "ترخيص لم تؤكّده Contactfoot"
+        }
+    },
+    "admin.state.profile_checked": {
+        "manual": {
+            "fr": "Profil vérifié par Contactfoot",
+            "en": "Profile checked by Contactfoot",
+            "es": "Perfil comprobado por Contactfoot",
+            "pt": "Perfil verificado pelo Contactfoot",
+            "de": "Profil von Contactfoot geprüft",
+            "ru": "Профиль проверен Contactfoot",
+            "zh": "资料已由 Contactfoot 核实",
+            "ar": "ملف تحقق منه Contactfoot"
+        }
+    },
+    "admin.state.profile_not_confirmed": {
+        "manual": {
+            "fr": "Profil non confirmé par Contactfoot",
+            "en": "Profile not confirmed by Contactfoot",
+            "es": "Perfil no confirmado por Contactfoot",
+            "pt": "Perfil não confirmado pelo Contactfoot",
+            "de": "Profil von Contactfoot nicht bestätigt",
+            "ru": "Профиль не подтверждён Contactfoot",
+            "zh": "资料未获 Contactfoot 确认",
+            "ar": "ملف لم تؤكّده Contactfoot"
+        }
+    },
+    "admin.undo.button": {
+        "manual": {
+            "fr": "Revenir sur la décision",
+            "en": "Undo",
+            "es": "Deshacer",
+            "pt": "Anular",
+            "de": "Rückgängig",
+            "ru": "Отозвать решение",
+            "zh": "撤销",
+            "ar": "تراجع"
+        }
+    },
+    "admin.undo.title": {
+        "manual": {
+            "fr": "Revenir sur la décision concernant {name} ?",
+            "en": "Undo the decision on {name}?",
+            "es": "¿Deshacer la decisión sobre {name}?",
+            "pt": "Anular a decisão sobre {name}?",
+            "de": "Entscheidung zu {name} rückgängig machen?",
+            "ru": "Отозвать решение по {name}?",
+            "zh": "撤销对 {name} 的决定？",
+            "ar": "التراجع عن القرار بشأن {name}؟"
+        }
+    },
+    "admin.undo.club_verified": {
+        "manual": {
+            "fr": "Le club revient « en attente de vérification » : son personnel ne peut plus publier et ses offres publiées sont masquées (il pourra les republier une fois le club vérifié). Son personnel reçoit une notification.",
+            "en": "The club goes back to \"waiting for verification\": its staff can no longer publish, and its published offers are hidden (they can publish them again once the club is verified). Its staff get a notification.",
+            "es": "El club vuelve a «pendiente de verificación»: su personal ya no puede publicar y sus ofertas publicadas se ocultan (podrá volver a publicarlas cuando el club esté verificado). Su personal recibe una notificación.",
+            "pt": "O clube volta a «aguardar verificação»: a sua equipa deixa de poder publicar e as ofertas publicadas ficam ocultas (poderá voltar a publicá-las quando o clube estiver verificado). A equipa recebe uma notificação.",
+            "de": "Der Verein wartet wieder auf eine Verifizierung: Seine Mitarbeitenden können nichts mehr veröffentlichen, und seine veröffentlichten Angebote werden ausgeblendet (sie können sie wieder veröffentlichen, sobald der Verein verifiziert ist). Sie erhalten eine Benachrichtigung.",
+            "ru": "Клуб снова «ожидает проверки»: его сотрудники больше не могут публиковать, а опубликованные предложения скрываются (их можно будет опубликовать снова после проверки клуба). Сотрудники получат уведомление.",
+            "zh": "该俱乐部回到“等待认证”状态：其工作人员不能再发布内容，已发布的机会会被隐藏（俱乐部通过认证后可重新发布）。其工作人员会收到通知。",
+            "ar": "يعود النادي إلى «بانتظار التوثيق»: لا يعود طاقمه قادرًا على النشر، وتُخفى عروضه المنشورة (يمكنه نشرها من جديد بعد توثيق النادي). ويصل إشعار إلى طاقمه."
+        }
+    },
+    "admin.undo.club_refused": {
+        "manual": {
+            "fr": "Le club revient « en attente de vérification ». Son personnel reçoit une notification.",
+            "en": "The club goes back to \"waiting for verification\". Its staff get a notification.",
+            "es": "El club vuelve a «pendiente de verificación». Su personal recibe una notificación.",
+            "pt": "O clube volta a «aguardar verificação». A sua equipa recebe uma notificação.",
+            "de": "Der Verein wartet wieder auf eine Verifizierung. Seine Mitarbeitenden erhalten eine Benachrichtigung.",
+            "ru": "Клуб снова «ожидает проверки». Его сотрудники получат уведомление.",
+            "zh": "该俱乐部回到“等待认证”状态。其工作人员会收到通知。",
+            "ar": "يعود النادي إلى «بانتظار التوثيق». ويصل إشعار إلى طاقمه."
+        }
+    },
+    "admin.undo.licence": {
+        "manual": {
+            "fr": "La licence affiche de nouveau « Licence déclarée, non vérifiée » et attend une nouvelle décision. Le membre reçoit une notification.",
+            "en": "The licence shows \"Licence declared, not checked\" again and waits for a new decision. The member gets a notification.",
+            "es": "La licencia vuelve a mostrar «Licencia declarada, no verificada» y espera una nueva decisión. El miembro recibe una notificación.",
+            "pt": "A licença volta a mostrar «Licença declarada, não verificada» e aguarda uma nova decisão. O membro recebe uma notificação.",
+            "de": "Die Lizenz zeigt wieder „Lizenz angegeben, nicht geprüft“ und wartet auf eine neue Entscheidung. Das Mitglied erhält eine Benachrichtigung.",
+            "ru": "У лицензии снова отметка «Лицензия указана, не проверена», она ждёт нового решения. Участник получит уведомление.",
+            "zh": "该执照重新显示“执照为自行填写，未经核实”，等待新的决定。会员会收到通知。",
+            "ar": "يعود الترخيص إلى «ترخيص مُصرَّح به، غير مُتحقَّق منه» وينتظر قرارًا جديدًا. ويصل إشعار إلى العضو."
+        }
+    },
+    "admin.undo.profile": {
+        "manual": {
+            "fr": "Le profil affiche de nouveau « Profil déclaré, non vérifié » et attend une nouvelle décision. Le membre reçoit une notification.",
+            "en": "The profile shows \"Profile declared, not checked\" again and waits for a new decision. The member gets a notification.",
+            "es": "El perfil vuelve a mostrar «Perfil declarado, sin comprobar» y espera una nueva decisión. El miembro recibe una notificación.",
+            "pt": "O perfil volta a mostrar «Perfil declarado, não verificado» e aguarda uma nova decisão. O membro recebe uma notificação.",
+            "de": "Das Profil zeigt wieder „Profil angegeben, nicht geprüft“ und wartet auf eine neue Entscheidung. Das Mitglied erhält eine Benachrichtigung.",
+            "ru": "У профиля снова отметка «Профиль заявлен, не проверен», он ждёт нового решения. Участник получит уведомление.",
+            "zh": "该资料重新显示“资料为自行填写，未经核实”，等待新的决定。会员会收到通知。",
+            "ar": "يعود الملف إلى «ملف مُصرَّح به، غير مُتحقَّق منه» وينتظر قرارًا جديدًا. ويصل إشعار إلى العضو."
+        }
+    },
+    "admin.undo.confirm": {
+        "manual": {
+            "fr": "Revenir sur la décision",
+            "en": "Undo the decision",
+            "es": "Deshacer la decisión",
+            "pt": "Anular a decisão",
+            "de": "Entscheidung rückgängig machen",
+            "ru": "Отозвать решение",
+            "zh": "撤销决定",
+            "ar": "التراجع عن القرار"
+        }
+    },
+    "admin.facts.level": {
+        "manual": {
+            "fr": "Niveau",
+            "en": "Level",
+            "es": "Nivel",
+            "pt": "Nível",
+            "de": "Spielklasse",
+            "ru": "Уровень",
+            "zh": "级别",
+            "ar": "المستوى"
+        }
+    },
+    "admin.facts.federation": {
+        "manual": {
+            "fr": "Fédération",
+            "en": "Federation",
+            "es": "Federación",
+            "pt": "Federação",
+            "de": "Verband",
+            "ru": "Федерация",
+            "zh": "足协",
+            "ar": "الاتحاد"
+        }
+    },
+    "admin.facts.place": {
+        "manual": {
+            "fr": "Lieu",
+            "en": "Place",
+            "es": "Lugar",
+            "pt": "Local",
+            "de": "Ort",
+            "ru": "Место",
+            "zh": "地点",
+            "ar": "المكان"
+        }
+    },
+    "admin.facts.website": {
+        "manual": {
+            "fr": "Site web",
+            "en": "Website",
+            "es": "Sitio web",
+            "pt": "Site",
+            "de": "Website",
+            "ru": "Сайт",
+            "zh": "网站",
+            "ar": "الموقع الإلكتروني"
+        }
+    },
+    "admin.facts.account": {
+        "manual": {
+            "fr": "Compte",
+            "en": "Account",
+            "es": "Cuenta",
+            "pt": "Conta",
+            "de": "Konto",
+            "ru": "Учётная запись",
+            "zh": "账号",
+            "ar": "الحساب"
+        }
+    },
+    "admin.facts.licence": {
+        "manual": {
+            "fr": "Licence",
+            "en": "Licence",
+            "es": "Licencia",
+            "pt": "Licença",
+            "de": "Lizenz",
+            "ru": "Лицензия",
+            "zh": "执照",
+            "ar": "الترخيص"
+        }
+    },
+    "admin.facts.country": {
+        "manual": {
+            "fr": "Pays",
+            "en": "Country",
+            "es": "País",
+            "pt": "País",
+            "de": "Land",
+            "ru": "Страна",
+            "zh": "国家",
+            "ar": "البلد"
+        }
+    },
+    "admin.facts.current_club": {
+        "manual": {
+            "fr": "Club actuel",
+            "en": "Current club",
+            "es": "Club actual",
+            "pt": "Clube atual",
+            "de": "Aktueller Verein",
+            "ru": "Текущий клуб",
+            "zh": "现效力俱乐部",
+            "ar": "النادي الحالي"
+        }
+    },
+    "admin.facts.services": {
+        "manual": {
+            "fr": "Prestations",
+            "en": "Services",
+            "es": "Servicios",
+            "pt": "Serviços",
+            "de": "Leistungen",
+            "ru": "Услуги",
+            "zh": "服务",
+            "ar": "الخدمات"
+        }
+    },
+    "admin.facts.sponsor_kind": {
+        "manual": {
+            "fr": "Type",
+            "en": "Type",
+            "es": "Tipo",
+            "pt": "Tipo",
+            "de": "Art",
+            "ru": "Тип",
+            "zh": "类型",
+            "ar": "النوع"
+        }
+    },
+    "admin.facts.offer": {
+        "manual": {
+            "fr": "Ce que reçoivent les joueurs",
+            "en": "What players get",
+            "es": "Lo que reciben los jugadores",
+            "pt": "O que os jogadores recebem",
+            "de": "Was Spieler bekommen",
+            "ru": "Что получают игроки",
+            "zh": "球员获得",
+            "ar": "ما يحصل عليه اللاعبون"
+        }
+    },
+    "admin.facts.womens": {
+        "manual": {
+            "fr": "Football féminin",
+            "en": "Women's football",
+            "es": "Fútbol femenino",
+            "pt": "Futebol feminino",
+            "de": "Frauenfußball",
+            "ru": "Женский футбол",
+            "zh": "女子足球",
+            "ar": "كرة القدم النسائية"
+        }
+    },
+    "admin.facts.not_listed": {
+        "manual": {
+            "fr": "Pas affiché dans l'annuaire",
+            "en": "Not shown in the directory",
+            "es": "No aparece en el directorio",
+            "pt": "Não aparece no diretório",
+            "de": "Nicht im Verzeichnis sichtbar",
+            "ru": "Не показан в каталоге",
+            "zh": "未在名录中显示",
+            "ar": "غير ظاهر في الدليل"
+        }
+    },
+    "admin.facts.members": {
+        "manual": {
+            "fr": "Comptes du personnel :",
+            "en": "Staff accounts:",
+            "es": "Cuentas del personal:",
+            "pt": "Contas da equipa:",
+            "de": "Konten der Mitarbeitenden:",
+            "ru": "Учётные записи сотрудников:",
+            "zh": "工作人员账号：",
+            "ar": "حسابات الطاقم:"
+        }
+    },
+    "admin.facts.no_members": {
+        "manual": {
+            "fr": "Aucun compte du personnel.",
+            "en": "No staff account.",
+            "es": "Ninguna cuenta del personal.",
+            "pt": "Nenhuma conta da equipa.",
+            "de": "Kein Mitarbeiterkonto.",
+            "ru": "Нет учётных записей сотрудников.",
+            "zh": "没有工作人员账号。",
+            "ar": "لا يوجد حساب للطاقم."
+        }
+    },
+    "admin.facts.member_role.owner": {
+        "manual": {
+            "fr": "responsable",
+            "en": "owner",
+            "es": "responsable",
+            "pt": "responsável",
+            "de": "verantwortlich",
+            "ru": "владелец",
+            "zh": "负责人",
+            "ar": "المسؤول"
+        }
+    },
+    "admin.facts.member_role.staff": {
+        "manual": {
+            "fr": "personnel",
+            "en": "staff",
+            "es": "personal",
+            "pt": "equipa",
+            "de": "Mitarbeiter",
+            "ru": "сотрудник",
+            "zh": "工作人员",
+            "ar": "طاقم"
+        }
+    },
+    "admin.facts.documents": {
+        "manual": {
+            "fr": "Justificatifs envoyés :",
+            "en": "Proof sent:",
+            "es": "Justificantes enviados:",
+            "pt": "Provas enviadas:",
+            "de": "Gesendete Nachweise:",
+            "ru": "Присланные документы:",
+            "zh": "已提交的证明：",
+            "ar": "الإثباتات المرسلة:"
+        }
+    },
+    "admin.facts.no_documents": {
+        "manual": {
+            "fr": "Aucun justificatif envoyé pour l'instant.",
+            "en": "No proof sent yet.",
+            "es": "Todavía no se ha enviado ningún justificante.",
+            "pt": "Ainda não foi enviada nenhuma prova.",
+            "de": "Noch kein Nachweis gesendet.",
+            "ru": "Документы ещё не присланы.",
+            "zh": "尚未提交任何证明。",
+            "ar": "لم يُرسَل أي إثبات بعد."
+        }
+    },
+    "admin.facts.sent_on": {
+        "manual": {
+            "fr": "envoyé le {date}",
+            "en": "sent on {date}",
+            "es": "enviado el {date}",
+            "pt": "enviado a {date}",
+            "de": "gesendet am {date}",
+            "ru": "прислан {date}",
+            "zh": "提交于 {date}",
+            "ar": "أُرسل في {date}"
+        }
+    },
+    "admin.facts.documents_note": {
+        "manual": {
+            "fr": "Les fichiers sont conservés en privé sur le serveur : les ouvrir depuis cette page arrivera plus tard.",
+            "en": "The files are kept privately on the server: opening them from this page will come later.",
+            "es": "Los archivos se guardan de forma privada en el servidor: abrirlos desde esta página llegará más adelante.",
+            "pt": "Os ficheiros são guardados de forma privada no servidor: abri-los a partir desta página chegará mais tarde.",
+            "de": "Die Dateien werden privat auf dem Server gespeichert: Sie von dieser Seite aus zu öffnen, kommt später.",
+            "ru": "Файлы хранятся на сервере в закрытом виде: открывать их с этой страницы можно будет позже.",
+            "zh": "文件以私密方式保存在服务器上：稍后才能从本页打开。",
+            "ar": "تُحفَظ الملفات بشكل خاص على الخادم: سيأتي فتحها من هذه الصفحة لاحقًا."
+        }
+    },
+    "admin.errors.changed": {
+        "manual": {
+            "fr": "Cela a changé entre-temps (une autre décision, ou le membre l'a modifié) : la page le montre maintenant tel qu'il est. Vérifiez de nouveau.",
+            "en": "This changed meanwhile (another decision, or the member edited it): the page now shows it as it is. Check it again.",
+            "es": "Esto ha cambiado mientras tanto (otra decisión, o el miembro lo ha modificado): la página lo muestra ahora tal como está. Compruébalo de nuevo.",
+            "pt": "Isto mudou entretanto (outra decisão, ou o membro alterou-o): a página mostra-o agora tal como está. Verifique de novo.",
+            "de": "Das hat sich inzwischen geändert (eine andere Entscheidung, oder das Mitglied hat es bearbeitet): Die Seite zeigt es jetzt, wie es ist. Prüfen Sie es erneut.",
+            "ru": "За это время что-то изменилось (другое решение или правка участника): теперь страница показывает актуальное состояние. Проверьте ещё раз.",
+            "zh": "此项在此期间已有变化（其他决定，或会员已修改）：页面现在显示的是最新状态。请重新核实。",
+            "ar": "تغيّر هذا في الأثناء (قرار آخر، أو عدّله العضو): تعرضه الصفحة الآن كما هو. تحقّق منه مجددًا."
+        }
+    },
+    "admin.errors.invalid": {
+        "manual": {
+            "fr": "Cette décision n'est pas possible ici.",
+            "en": "This decision is not possible here.",
+            "es": "Esta decisión no es posible aquí.",
+            "pt": "Esta decisão não é possível aqui.",
+            "de": "Diese Entscheidung ist hier nicht möglich.",
+            "ru": "Это решение здесь невозможно.",
+            "zh": "此处无法作出该决定。",
+            "ar": "هذا القرار غير ممكن هنا."
+        }
+    },
+    "admin.errors.reason": {
+        "manual": {
+            "fr": "Indiquez une raison (3 à 300 caractères).",
+            "en": "Give a reason (3 to 300 characters).",
+            "es": "Indica un motivo (de 3 a 300 caracteres).",
+            "pt": "Indique um motivo (3 a 300 caracteres).",
+            "de": "Geben Sie einen Grund an (3 bis 300 Zeichen).",
+            "ru": "Укажите причину (от 3 до 300 символов).",
+            "zh": "请填写原因（3 至 300 个字符）。",
+            "ar": "اذكر سببًا (من 3 إلى 300 حرف)."
+        }
+    },
+    "admin.errors.own_account": {
+        "manual": {
+            "fr": "Vous ne pouvez pas suspendre ni réactiver votre propre compte.",
+            "en": "You can't suspend or reactivate your own account.",
+            "es": "No puedes suspender ni reactivar tu propia cuenta.",
+            "pt": "Não pode suspender nem reativar a sua própria conta.",
+            "de": "Sie können Ihr eigenes Konto nicht sperren oder reaktivieren.",
+            "ru": "Нельзя приостановить или восстановить собственную учётную запись.",
+            "zh": "您不能暂停或恢复自己的账号。",
+            "ar": "لا يمكنك تعليق حسابك أو إعادة تفعيله بنفسك."
+        }
+    },
+    "admin.errors.admin_account": {
+        "manual": {
+            "fr": "Les comptes administrateurs ne peuvent pas être suspendus ici : le propriétaire du site les gère.",
+            "en": "Administrator accounts can't be suspended here: the site owner manages them.",
+            "es": "Las cuentas de administrador no se pueden suspender aquí: las gestiona el propietario del sitio.",
+            "pt": "As contas de administrador não podem ser suspensas aqui: é o proprietário do site que as gere.",
+            "de": "Administratorkonten können hier nicht gesperrt werden: Der Betreiber der Website verwaltet sie.",
+            "ru": "Учётные записи администраторов здесь нельзя приостановить: ими управляет владелец сайта.",
+            "zh": "管理员账号不能在此暂停：由网站所有者管理。",
+            "ar": "لا يمكن تعليق حسابات المشرفين هنا: يديرها مالك الموقع."
+        }
+    },
+    "admin.accounts.title": {
+        "manual": {
+            "fr": "Trouver un membre",
+            "en": "Find a member",
+            "es": "Buscar un miembro",
+            "pt": "Encontrar um membro",
+            "de": "Mitglied suchen",
+            "ru": "Найти участника",
+            "zh": "查找会员",
+            "ar": "البحث عن عضو"
+        }
+    },
+    "admin.accounts.intro": {
+        "manual": {
+            "fr": "Cherchez par nom ou par e-mail. Suspendre garde le compte et tout son contenu : le membre peut encore se connecter et lire, mais ne peut plus postuler, publier, écrire de messages, recruter ni rien demander, et il sort des annuaires et de la recherche de talents. Rien n'est jamais supprimé d'ici.",
+            "en": "Search by name or email. Suspending keeps the account and everything in it: the member can still sign in and read, but can't apply, post, write messages, recruit or ask for anything, and leaves the directories and the talent search. Nothing is ever deleted from here.",
+            "es": "Busca por nombre o correo electrónico. Suspender conserva la cuenta y todo su contenido: el miembro aún puede iniciar sesión y leer, pero no puede postularse, publicar, escribir mensajes, fichar ni pedir nada, y sale de los directorios y de la búsqueda de talentos. Nunca se borra nada desde aquí.",
+            "pt": "Pesquise por nome ou e-mail. Suspender mantém a conta e todo o seu conteúdo: o membro ainda pode entrar e ler, mas não pode candidatar-se, publicar, escrever mensagens, recrutar nem pedir nada, e sai dos diretórios e da pesquisa de talentos. Nada é apagado a partir daqui.",
+            "de": "Suchen Sie nach Name oder E-Mail. Eine Sperre behält das Konto mit allem Inhalt: Das Mitglied kann sich weiter anmelden und lesen, aber sich nicht bewerben, nichts veröffentlichen, keine Nachrichten schreiben, nicht rekrutieren und nichts anfragen, und es verschwindet aus den Verzeichnissen und der Talentsuche. Von hier aus wird nie etwas gelöscht.",
+            "ru": "Ищите по имени или электронной почте. Приостановка сохраняет учётную запись со всем содержимым: участник по-прежнему может войти и читать, но не может откликаться, публиковать, писать сообщения, набирать игроков или что-либо запрашивать, и исчезает из каталогов и поиска талантов. Отсюда ничего не удаляется.",
+            "zh": "按姓名或电子邮箱搜索。暂停会保留账号及其全部内容：会员仍可登录和阅读，但不能申请、发布、发消息、招募或提出任何请求，并会从名录和人才搜索中消失。此处绝不会删除任何内容。",
+            "ar": "ابحث بالاسم أو بالبريد الإلكتروني. التعليق يُبقي الحساب وكل محتواه: يستطيع العضو تسجيل الدخول والقراءة، لكنه لا يستطيع التقدّم أو النشر أو كتابة الرسائل أو الاستقطاب أو طلب أي شيء، ويختفي من الأدلة ومن البحث عن المواهب. لا يُحذَف أي شيء من هنا أبدًا."
+        }
+    },
+    "admin.accounts.search_label": {
+        "manual": {
+            "fr": "Nom ou e-mail",
+            "en": "Name or email",
+            "es": "Nombre o correo electrónico",
+            "pt": "Nome ou e-mail",
+            "de": "Name oder E-Mail",
+            "ru": "Имя или электронная почта",
+            "zh": "姓名或电子邮箱",
+            "ar": "الاسم أو البريد الإلكتروني"
+        }
+    },
+    "admin.accounts.search": {
+        "manual": {
+            "fr": "Rechercher",
+            "en": "Search",
+            "es": "Buscar",
+            "pt": "Pesquisar",
+            "de": "Suchen",
+            "ru": "Найти",
+            "zh": "搜索",
+            "ar": "بحث"
+        }
+    },
+    "admin.accounts.suspended_only": {
+        "manual": {
+            "fr": "Comptes suspendus seulement ({count})",
+            "en": "Suspended accounts only ({count})",
+            "es": "Solo cuentas suspendidas ({count})",
+            "pt": "Só contas suspensas ({count})",
+            "de": "Nur gesperrte Konten ({count})",
+            "ru": "Только приостановленные ({count})",
+            "zh": "仅显示已暂停的账号（{count}）",
+            "ar": "الحسابات المعلّقة فقط ({count})"
+        }
+    },
+    "admin.accounts.too_short": {
+        "manual": {
+            "fr": "Tapez au moins {min} caractères.",
+            "en": "Type at least {min} characters.",
+            "es": "Escribe al menos {min} caracteres.",
+            "pt": "Escreva pelo menos {min} caracteres.",
+            "de": "Geben Sie mindestens {min} Zeichen ein.",
+            "ru": "Введите не менее {min} символов.",
+            "zh": "请至少输入 {min} 个字符。",
+            "ar": "اكتب {min} أحرف على الأقل."
+        }
+    },
+    "admin.accounts.start": {
+        "manual": {
+            "fr": "Tapez un nom ou un e-mail pour trouver un membre, ou cochez « Comptes suspendus seulement ».",
+            "en": "Type a name or an email to find a member, or tick \"Suspended accounts only\".",
+            "es": "Escribe un nombre o un correo electrónico para buscar un miembro, o marca «Solo cuentas suspendidas».",
+            "pt": "Escreva um nome ou um e-mail para encontrar um membro, ou marque «Só contas suspensas».",
+            "de": "Geben Sie einen Namen oder eine E-Mail ein, um ein Mitglied zu finden, oder kreuzen Sie „Nur gesperrte Konten“ an.",
+            "ru": "Введите имя или электронную почту, чтобы найти участника, или отметьте «Только приостановленные».",
+            "zh": "输入姓名或电子邮箱查找会员，或勾选“仅显示已暂停的账号”。",
+            "ar": "اكتب اسمًا أو بريدًا إلكترونيًا للعثور على عضو، أو حدّد «الحسابات المعلّقة فقط»."
+        }
+    },
+    "admin.accounts.none": {
+        "manual": {
+            "fr": "Aucun compte trouvé.",
+            "en": "No account found.",
+            "es": "No se encontró ninguna cuenta.",
+            "pt": "Nenhuma conta encontrada.",
+            "de": "Kein Konto gefunden.",
+            "ru": "Учётные записи не найдены.",
+            "zh": "未找到账号。",
+            "ar": "لم يُعثَر على أي حساب."
+        }
+    },
+    "admin.accounts.found": {
+        "manual": {
+            "fr": "Comptes trouvés : {count}",
+            "en": "Accounts found: {count}",
+            "es": "Cuentas encontradas: {count}",
+            "pt": "Contas encontradas: {count}",
+            "de": "Gefundene Konten: {count}",
+            "ru": "Найдено учётных записей: {count}",
+            "zh": "找到的账号：{count}",
+            "ar": "الحسابات التي عُثر عليها: {count}"
+        }
+    },
+    "admin.accounts.more": {
+        "manual": {
+            "fr": "seuls les {shown} premiers sont affichés : tapez davantage du nom ou de l'e-mail",
+            "en": "only the first {shown} are shown: type more of the name or email",
+            "es": "solo se muestran las {shown} primeras: escribe más del nombre o del correo",
+            "pt": "só são mostradas as {shown} primeiras: escreva mais do nome ou do e-mail",
+            "de": "nur die ersten {shown} werden angezeigt: Geben Sie mehr vom Namen oder der E-Mail ein",
+            "ru": "показаны только первые {shown}: введите больше букв имени или почты",
+            "zh": "只显示前 {shown} 个：请多输入一些姓名或邮箱内容",
+            "ar": "لا تظهر إلا أول {shown}: اكتب المزيد من الاسم أو البريد"
+        }
+    },
+    "admin.accounts.email": {
+        "manual": {
+            "fr": "E-mail :",
+            "en": "Email:",
+            "es": "Correo electrónico:",
+            "pt": "E-mail:",
+            "de": "E-Mail:",
+            "ru": "Электронная почта:",
+            "zh": "电子邮箱：",
+            "ar": "البريد الإلكتروني:"
+        }
+    },
+    "admin.accounts.joined": {
+        "manual": {
+            "fr": "Inscrit le {date}",
+            "en": "Joined on {date}",
+            "es": "Registrado el {date}",
+            "pt": "Registado a {date}",
+            "de": "Registriert am {date}",
+            "ru": "Зарегистрирован(а) {date}",
+            "zh": "注册于 {date}",
+            "ar": "انضمّ في {date}"
+        }
+    },
+    "admin.accounts.status.active": {
+        "manual": {
+            "fr": "Actif",
+            "en": "Active",
+            "es": "Activa",
+            "pt": "Ativa",
+            "de": "Aktiv",
+            "ru": "Активна",
+            "zh": "正常",
+            "ar": "نشط"
+        }
+    },
+    "admin.accounts.status.suspended": {
+        "manual": {
+            "fr": "Suspendu",
+            "en": "Suspended",
+            "es": "Suspendida",
+            "pt": "Suspensa",
+            "de": "Gesperrt",
+            "ru": "Приостановлена",
+            "zh": "已暂停",
+            "ar": "معلَّق"
+        }
+    },
+    "admin.accounts.last.suspended": {
+        "manual": {
+            "fr": "Suspendu par l'équipe",
+            "en": "Suspended by the team",
+            "es": "Suspendida por el equipo",
+            "pt": "Suspensa pela equipa",
+            "de": "Vom Team gesperrt",
+            "ru": "Приостановлена командой",
+            "zh": "已被团队暂停",
+            "ar": "علّقه الفريق"
+        }
+    },
+    "admin.accounts.last.reactivated": {
+        "manual": {
+            "fr": "Réactivé par l'équipe",
+            "en": "Reactivated by the team",
+            "es": "Reactivada por el equipo",
+            "pt": "Reativada pela equipa",
+            "de": "Vom Team reaktiviert",
+            "ru": "Восстановлена командой",
+            "zh": "已被团队恢复",
+            "ar": "أعاد الفريق تفعيله"
+        }
+    },
+    "admin.accounts.suspend": {
+        "manual": {
+            "fr": "Suspendre",
+            "en": "Suspend",
+            "es": "Suspender",
+            "pt": "Suspender",
+            "de": "Sperren",
+            "ru": "Приостановить",
+            "zh": "暂停",
+            "ar": "تعليق"
+        }
+    },
+    "admin.accounts.reactivate": {
+        "manual": {
+            "fr": "Réactiver",
+            "en": "Reactivate",
+            "es": "Reactivar",
+            "pt": "Reativar",
+            "de": "Reaktivieren",
+            "ru": "Восстановить",
+            "zh": "恢复",
+            "ar": "إعادة التفعيل"
+        }
+    },
+    "admin.accounts.suspend_title": {
+        "manual": {
+            "fr": "Suspendre {name} ?",
+            "en": "Suspend {name}?",
+            "es": "¿Suspender a {name}?",
+            "pt": "Suspender {name}?",
+            "de": "{name} sperren?",
+            "ru": "Приостановить {name}?",
+            "zh": "暂停 {name}？",
+            "ar": "تعليق {name}؟"
+        }
+    },
+    "admin.accounts.suspend_text": {
+        "manual": {
+            "fr": "Le membre garde son compte et peut encore se connecter, mais ne peut plus postuler, publier, écrire de messages, recruter ni rien demander jusqu'à sa réactivation ; ses profils sortent des annuaires et de la recherche de talents, et ses liens de parent ou tuteur ne comptent plus. Les clubs qu'il gère gardent leur vérification et leurs offres. Le membre reçoit une notification avec la raison.",
+            "en": "The member keeps the account and can still sign in, but can't apply, post, write messages, recruit or ask for anything until the account is reactivated; their profiles leave the directories and the talent search, and their parent or guardian links stop counting. Clubs they manage keep their verification and offers. The member gets a notification with the reason.",
+            "es": "El miembro conserva su cuenta y aún puede iniciar sesión, pero no puede postularse, publicar, escribir mensajes, fichar ni pedir nada hasta que se reactive la cuenta; sus perfiles salen de los directorios y de la búsqueda de talentos, y sus vínculos de padre, madre o tutor dejan de contar. Los clubes que gestiona conservan su verificación y sus ofertas. El miembro recibe una notificación con el motivo.",
+            "pt": "O membro mantém a conta e ainda pode entrar, mas não pode candidatar-se, publicar, escrever mensagens, recrutar nem pedir nada até a conta ser reativada; os seus perfis saem dos diretórios e da pesquisa de talentos, e as suas ligações de pai, mãe ou tutor deixam de contar. Os clubes que gere mantêm a verificação e as ofertas. O membro recebe uma notificação com o motivo.",
+            "de": "Das Mitglied behält sein Konto und kann sich weiter anmelden, kann sich aber bis zur Reaktivierung nicht bewerben, nichts veröffentlichen, keine Nachrichten schreiben, nicht rekrutieren und nichts anfragen; seine Profile verschwinden aus den Verzeichnissen und der Talentsuche, und seine Eltern- oder Vormundverknüpfungen zählen nicht mehr. Vereine, die es verwaltet, behalten ihre Verifizierung und ihre Angebote. Das Mitglied erhält eine Benachrichtigung mit dem Grund.",
+            "ru": "Участник сохраняет учётную запись и может входить, но до восстановления не может откликаться, публиковать, писать сообщения, набирать игроков или что-либо запрашивать; его профили исчезают из каталогов и поиска талантов, а его связи родителя или опекуна перестают действовать. Клубы, которыми он управляет, сохраняют проверку и предложения. Участник получит уведомление с причиной.",
+            "zh": "会员保留账号并仍可登录，但在恢复之前不能申请、发布、发消息、招募或提出任何请求；其资料会从名录和人才搜索中消失，其家长或监护人关联也不再有效。其管理的俱乐部保留认证和机会。会员会收到附有原因的通知。",
+            "ar": "يحتفظ العضو بحسابه ويستطيع تسجيل الدخول، لكنه لا يستطيع التقدّم أو النشر أو كتابة الرسائل أو الاستقطاب أو طلب أي شيء حتى إعادة تفعيل الحساب؛ وتختفي ملفاته من الأدلة ومن البحث عن المواهب، وتتوقف روابط الوالد أو الوصي الخاصة به عن الاحتساب. وتحتفظ الأندية التي يديرها بتوثيقها وعروضها. ويصل إلى العضو إشعار بالسبب."
+        }
+    },
+    "admin.accounts.suspend_send": {
+        "manual": {
+            "fr": "Suspendre le compte",
+            "en": "Suspend the account",
+            "es": "Suspender la cuenta",
+            "pt": "Suspender a conta",
+            "de": "Konto sperren",
+            "ru": "Приостановить учётную запись",
+            "zh": "暂停账号",
+            "ar": "تعليق الحساب"
+        }
+    },
+    "admin.accounts.reactivate_title": {
+        "manual": {
+            "fr": "Réactiver {name} ?",
+            "en": "Reactivate {name}?",
+            "es": "¿Reactivar a {name}?",
+            "pt": "Reativar {name}?",
+            "de": "{name} reaktivieren?",
+            "ru": "Восстановить {name}?",
+            "zh": "恢复 {name}？",
+            "ar": "إعادة تفعيل {name}؟"
+        }
+    },
+    "admin.accounts.reactivate_text": {
+        "manual": {
+            "fr": "Le compte fonctionne de nouveau normalement. Le membre reçoit une notification avec la raison.",
+            "en": "The account works normally again. The member gets a notification with the reason.",
+            "es": "La cuenta vuelve a funcionar con normalidad. El miembro recibe una notificación con el motivo.",
+            "pt": "A conta volta a funcionar normalmente. O membro recebe uma notificação com o motivo.",
+            "de": "Das Konto funktioniert wieder normal. Das Mitglied erhält eine Benachrichtigung mit dem Grund.",
+            "ru": "Учётная запись снова работает как обычно. Участник получит уведомление с причиной.",
+            "zh": "账号恢复正常使用。会员会收到附有原因的通知。",
+            "ar": "يعود الحساب إلى العمل بشكل طبيعي. ويصل إلى العضو إشعار بالسبب."
+        }
+    },
+    "admin.accounts.reactivate_send": {
+        "manual": {
+            "fr": "Réactiver le compte",
+            "en": "Reactivate the account",
+            "es": "Reactivar la cuenta",
+            "pt": "Reativar a conta",
+            "de": "Konto reaktivieren",
+            "ru": "Восстановить учётную запись",
+            "zh": "恢复账号",
+            "ar": "إعادة تفعيل الحساب"
+        }
+    },
+    "admin.accounts.locked.own_account": {
+        "manual": {
+            "fr": "C'est votre compte.",
+            "en": "This is your account.",
+            "es": "Es tu cuenta.",
+            "pt": "É a sua conta.",
+            "de": "Das ist Ihr Konto.",
+            "ru": "Это ваша учётная запись.",
+            "zh": "这是您的账号。",
+            "ar": "هذا حسابك."
+        }
+    },
+    "admin.accounts.locked.admin_account": {
+        "manual": {
+            "fr": "Compte administrateur : géré par le propriétaire du site.",
+            "en": "Administrator account: managed by the site owner.",
+            "es": "Cuenta de administrador: la gestiona el propietario del sitio.",
+            "pt": "Conta de administrador: gerida pelo proprietário do site.",
+            "de": "Administratorkonto: vom Betreiber der Website verwaltet.",
+            "ru": "Учётная запись администратора: управляется владельцем сайта.",
+            "zh": "管理员账号：由网站所有者管理。",
+            "ar": "حساب مشرف: يديره مالك الموقع."
+        }
+    },
+    "notifications.admin_club_verified": {
+        "manual": {
+            "fr": "{club} est vérifié par Contactfoot : vous pouvez publier vos offres.",
+            "en": "{club} is verified by Contactfoot: you can publish your offers.",
+            "es": "{club} ha sido verificado por Contactfoot: ya puedes publicar tus ofertas.",
+            "pt": "{club} foi verificado pela Contactfoot: já pode publicar as suas ofertas.",
+            "de": "{club} ist von Contactfoot verifiziert: Sie können Ihre Angebote veröffentlichen.",
+            "ru": "{club} проверен Contactfoot: вы можете публиковать предложения.",
+            "zh": "{club} 已通过 Contactfoot 认证：您现在可以发布机会。",
+            "ar": "تم توثيق {club} من Contactfoot: يمكنك نشر عروضك."
+        }
+    },
+    "notifications.admin_club_refused": {
+        "manual": {
+            "fr": "Contactfoot n'a pas pu vérifier {club} : {reason}",
+            "en": "Contactfoot could not verify {club}: {reason}",
+            "es": "Contactfoot no pudo verificar {club}: {reason}",
+            "pt": "A Contactfoot não conseguiu verificar {club}: {reason}",
+            "de": "Contactfoot konnte {club} nicht verifizieren: {reason}",
+            "ru": "Contactfoot не смог подтвердить {club}: {reason}",
+            "zh": "Contactfoot 未能认证 {club}：{reason}",
+            "ar": "لم تتمكّن Contactfoot من توثيق {club}: {reason}"
+        }
+    },
+    "notifications.admin_club_pending": {
+        "manual": {
+            "fr": "Contactfoot vérifie de nouveau {club} : il attend la vérification.",
+            "en": "Contactfoot is checking {club} again: it waits for verification.",
+            "es": "Contactfoot vuelve a revisar {club}: está pendiente de verificación.",
+            "pt": "A Contactfoot está a verificar {club} de novo: aguarda verificação.",
+            "de": "Contactfoot prüft {club} erneut: Der Verein wartet auf die Verifizierung.",
+            "ru": "Contactfoot снова проверяет {club}: клуб ожидает проверки.",
+            "zh": "Contactfoot 正在重新审核 {club}：等待认证。",
+            "ar": "تعيد Contactfoot التحقق من {club}: النادي بانتظار التوثيق."
+        }
+    },
+    "notifications.admin_club_unverified": {
+        "manual": {
+            "fr": "{club} n'est plus vérifié : ses offres publiées sont masquées jusqu'à ce que Contactfoot le vérifie de nouveau.",
+            "en": "{club} is no longer verified: its published offers are hidden until Contactfoot verifies it again.",
+            "es": "{club} ya no está verificado: sus ofertas publicadas quedan ocultas hasta que Contactfoot lo verifique de nuevo.",
+            "pt": "{club} já não está verificado: as ofertas publicadas ficam ocultas até a Contactfoot o verificar de novo.",
+            "de": "{club} ist nicht mehr verifiziert: Seine veröffentlichten Angebote sind ausgeblendet, bis Contactfoot ihn erneut verifiziert.",
+            "ru": "{club} больше не проверен: его опубликованные предложения скрыты, пока Contactfoot не проверит клуб снова.",
+            "zh": "{club} 已不再是认证俱乐部：在 Contactfoot 重新认证之前，其已发布的机会会被隐藏。",
+            "ar": "لم يعد {club} موثَّقًا: عروضه المنشورة مخفية حتى توثّقه Contactfoot من جديد."
+        }
+    },
+    "notifications.admin_licence_checked": {
+        "manual": {
+            "fr": "Votre licence est vérifiée par Contactfoot.",
+            "en": "Your licence is checked by Contactfoot.",
+            "es": "Contactfoot ha comprobado tu licencia.",
+            "pt": "A sua licença foi verificada pela Contactfoot.",
+            "de": "Ihre Lizenz ist von Contactfoot geprüft.",
+            "ru": "Ваша лицензия проверена Contactfoot.",
+            "zh": "您的执照已由 Contactfoot 核实。",
+            "ar": "تحقّقت Contactfoot من ترخيصك."
+        }
+    },
+    "notifications.admin_licence_not_confirmed": {
+        "manual": {
+            "fr": "Contactfoot n'a pas pu confirmer votre licence : {reason}",
+            "en": "Contactfoot could not confirm your licence: {reason}",
+            "es": "Contactfoot no pudo confirmar tu licencia: {reason}",
+            "pt": "A Contactfoot não conseguiu confirmar a sua licença: {reason}",
+            "de": "Contactfoot konnte Ihre Lizenz nicht bestätigen: {reason}",
+            "ru": "Contactfoot не смог подтвердить вашу лицензию: {reason}",
+            "zh": "Contactfoot 未能确认您的执照：{reason}",
+            "ar": "لم تتمكّن Contactfoot من تأكيد ترخيصك: {reason}"
+        }
+    },
+    "notifications.admin_licence_reset": {
+        "manual": {
+            "fr": "Contactfoot a annulé la vérification de votre licence : elle affiche de nouveau « Licence déclarée, non vérifiée ».",
+            "en": "Contactfoot took back the check of your licence: it shows \"Licence declared, not checked\" again.",
+            "es": "Contactfoot ha deshecho la comprobación de tu licencia: vuelve a mostrar «Licencia declarada, no verificada».",
+            "pt": "A Contactfoot anulou a verificação da sua licença: volta a mostrar «Licença declarada, não verificada».",
+            "de": "Contactfoot hat die Prüfung Ihrer Lizenz zurückgenommen: Sie zeigt wieder „Lizenz angegeben, nicht geprüft“.",
+            "ru": "Contactfoot отменил проверку вашей лицензии: у неё снова отметка «Лицензия указана, не проверена».",
+            "zh": "Contactfoot 已撤销对您执照的核实：重新显示“执照为自行填写，未经核实”。",
+            "ar": "تراجعت Contactfoot عن التحقق من ترخيصك: يظهر من جديد «ترخيص مُصرَّح به، غير مُتحقَّق منه»."
+        }
+    },
+    "notifications.admin_profile_checked": {
+        "manual": {
+            "fr": "Votre profil est vérifié par Contactfoot.",
+            "en": "Your profile is checked by Contactfoot.",
+            "es": "Contactfoot ha comprobado tu perfil.",
+            "pt": "O seu perfil foi verificado pela Contactfoot.",
+            "de": "Ihr Profil ist von Contactfoot geprüft.",
+            "ru": "Ваш профиль проверен Contactfoot.",
+            "zh": "您的资料已由 Contactfoot 核实。",
+            "ar": "تحقّقت Contactfoot من ملفك."
+        }
+    },
+    "notifications.admin_profile_not_confirmed": {
+        "manual": {
+            "fr": "Contactfoot n'a pas pu confirmer votre profil : {reason}",
+            "en": "Contactfoot could not confirm your profile: {reason}",
+            "es": "Contactfoot no pudo confirmar tu perfil: {reason}",
+            "pt": "A Contactfoot não conseguiu confirmar o seu perfil: {reason}",
+            "de": "Contactfoot konnte Ihr Profil nicht bestätigen: {reason}",
+            "ru": "Contactfoot не смог подтвердить ваш профиль: {reason}",
+            "zh": "Contactfoot 未能确认您的资料：{reason}",
+            "ar": "لم تتمكّن Contactfoot من تأكيد ملفك: {reason}"
+        }
+    },
+    "notifications.admin_profile_reset": {
+        "manual": {
+            "fr": "Contactfoot a annulé la vérification de votre profil : il affiche de nouveau « Profil déclaré, non vérifié ».",
+            "en": "Contactfoot took back the check of your profile: it shows \"Profile declared, not checked\" again.",
+            "es": "Contactfoot ha deshecho la comprobación de tu perfil: vuelve a mostrar «Perfil declarado, sin comprobar».",
+            "pt": "A Contactfoot anulou a verificação do seu perfil: volta a mostrar «Perfil declarado, não verificado».",
+            "de": "Contactfoot hat die Prüfung Ihres Profils zurückgenommen: Es zeigt wieder „Profil angegeben, nicht geprüft“.",
+            "ru": "Contactfoot отменил проверку вашего профиля: у него снова отметка «Профиль заявлен, не проверен».",
+            "zh": "Contactfoot 已撤销对您资料的核实：重新显示“资料为自行填写，未经核实”。",
+            "ar": "تراجعت Contactfoot عن التحقق من ملفك: يظهر من جديد «ملف مُصرَّح به، غير مُتحقَّق منه»."
+        }
+    },
+    "notifications.admin_account_suspended": {
+        "manual": {
+            "fr": "Votre compte est suspendu par l'équipe Contactfoot : {reason}",
+            "en": "Your account is suspended by the Contactfoot team: {reason}",
+            "es": "El equipo de Contactfoot ha suspendido tu cuenta: {reason}",
+            "pt": "A sua conta foi suspensa pela equipa Contactfoot: {reason}",
+            "de": "Ihr Konto wurde vom Contactfoot-Team gesperrt: {reason}",
+            "ru": "Команда Contactfoot приостановила вашу учётную запись: {reason}",
+            "zh": "您的账号已被 Contactfoot 团队暂停：{reason}",
+            "ar": "علّق فريق Contactfoot حسابك: {reason}"
+        }
+    },
+    "notifications.admin_account_reactivated": {
+        "manual": {
+            "fr": "Votre compte est de nouveau actif : {reason}",
+            "en": "Your account is active again: {reason}",
+            "es": "Tu cuenta vuelve a estar activa: {reason}",
+            "pt": "A sua conta está novamente ativa: {reason}",
+            "de": "Ihr Konto ist wieder aktiv: {reason}",
+            "ru": "Ваша учётная запись снова активна: {reason}",
+            "zh": "您的账号已恢复正常：{reason}",
+            "ar": "حسابك نشط من جديد: {reason}"
+        }
+    },
+    "agents.card.not_confirmed": {
+        "manual": {
+            "fr": "Licence non confirmée par Contactfoot",
+            "en": "Licence not confirmed by Contactfoot",
+            "es": "Licencia no confirmada por Contactfoot",
+            "pt": "Licença não confirmada pelo Contactfoot",
+            "de": "Lizenz von Contactfoot nicht bestätigt",
+            "ru": "Лицензия не подтверждена Contactfoot",
+            "zh": "执照未获 Contactfoot 确认",
+            "ar": "ترخيص لم تؤكّده Contactfoot"
+        }
+    },
+    "photographers.card.not_confirmed": {
+        "manual": {
+            "fr": "Profil non confirmé par Contactfoot",
+            "en": "Profile not confirmed by Contactfoot",
+            "es": "Perfil no confirmado por Contactfoot",
+            "pt": "Perfil não confirmado pelo Contactfoot",
+            "de": "Profil von Contactfoot nicht bestätigt",
+            "ru": "Профиль не подтверждён Contactfoot",
+            "zh": "资料未获 Contactfoot 确认",
+            "ar": "ملف لم تؤكّده Contactfoot"
+        }
+    },
+    "passport.licence_not_confirmed": {
+        "manual": {
+            "fr": "Non confirmée par Contactfoot",
+            "en": "Not confirmed by Contactfoot",
+            "es": "No confirmada por Contactfoot",
+            "pt": "Não confirmada pela Contactfoot",
+            "de": "Von Contactfoot nicht bestätigt",
+            "ru": "Не подтверждено Contactfoot",
+            "zh": "未获 Contactfoot 确认",
+            "ar": "لم تؤكّدها Contactfoot"
+        }
+    },
+    "club_offers.refused_note": {
+        "manual": {
+            "fr": "Contactfoot n'a pas pu vérifier {club} : le club ne peut pas publier d'offres.",
+            "en": "Contactfoot could not verify {club}: the club can't publish offers.",
+            "es": "Contactfoot no pudo verificar {club}: el club no puede publicar ofertas.",
+            "pt": "A Contactfoot não conseguiu verificar {club}: o clube não pode publicar ofertas.",
+            "de": "Contactfoot konnte {club} nicht verifizieren: Der Verein kann keine Angebote veröffentlichen.",
+            "ru": "Contactfoot не смог подтвердить {club}: клуб не может публиковать предложения.",
+            "zh": "Contactfoot 未能认证 {club}：该俱乐部无法发布机会。",
+            "ar": "لم تتمكّن Contactfoot من توثيق {club}: لا يستطيع النادي نشر العروض."
+        }
+    },
+    "club_offers.refused_help": {
+        "manual": {
+            "fr": "Vous pouvez encore préparer des brouillons. Si vous pensez que c'est une erreur, écrivez à l'équipe Contactfoot.",
+            "en": "You can still prepare drafts. If you think this is a mistake, write to the Contactfoot team.",
+            "es": "Aún puedes preparar borradores. Si crees que es un error, escribe al equipo de Contactfoot.",
+            "pt": "Ainda pode preparar rascunhos. Se achar que é um erro, escreva à equipa Contactfoot.",
+            "de": "Sie können weiterhin Entwürfe vorbereiten. Wenn Sie glauben, dass es ein Irrtum ist, schreiben Sie dem Contactfoot-Team.",
+            "ru": "Вы по-прежнему можете готовить черновики. Если вы считаете, что это ошибка, напишите команде Contactfoot.",
+            "zh": "您仍可以准备草稿。如认为有误，请联系 Contactfoot 团队。",
+            "ar": "لا يزال بإمكانك تحضير المسودات. إذا كنت تظن أن هذا خطأ، فراسل فريق Contactfoot."
+        }
+    },
+    "club_document_types.federation_registration": {
+        "manual": {
+            "fr": "Affiliation à la fédération",
+            "en": "Federation registration",
+            "es": "Afiliación a la federación",
+            "pt": "Filiação na federação",
+            "de": "Verbandszugehörigkeit",
+            "ru": "Регистрация в федерации",
+            "zh": "足协注册证明",
+            "ar": "تسجيل لدى الاتحاد"
+        }
+    },
+    "club_document_types.company_registration": {
+        "manual": {
+            "fr": "Immatriculation de la société",
+            "en": "Company registration",
+            "es": "Registro de la sociedad",
+            "pt": "Registo da empresa",
+            "de": "Handelsregistereintrag",
+            "ru": "Регистрация организации",
+            "zh": "公司注册证明",
+            "ar": "السجل التجاري"
+        }
+    },
+    "club_document_types.official_letter": {
+        "manual": {
+            "fr": "Lettre officielle",
+            "en": "Official letter",
+            "es": "Carta oficial",
+            "pt": "Carta oficial",
+            "de": "Offizielles Schreiben",
+            "ru": "Официальное письмо",
+            "zh": "正式信函",
+            "ar": "رسالة رسمية"
+        }
+    },
+    "club_document_types.other": {
+        "manual": {
+            "fr": "Autre document",
+            "en": "Other document",
+            "es": "Otro documento",
+            "pt": "Outro documento",
+            "de": "Anderes Dokument",
+            "ru": "Другой документ",
+            "zh": "其他文件",
+            "ar": "مستند آخر"
+        }
+    }
+}

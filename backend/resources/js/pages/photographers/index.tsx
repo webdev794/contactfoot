@@ -24,8 +24,10 @@ interface ProfileData {
     /** codes/currencies.json (XOF/XAF = CFA francs) */
     rate_currency: string | null;
     delivery_hours: number | null;
-    /** A Contactfoot admin checked the profile (none yet: Administration page later). */
+    /** The Contactfoot team checked the profile (Administration page). */
     checked: boolean;
+    /** The Contactfoot team could not confirm the profile (Administration page). */
+    not_confirmed: boolean;
 }
 
 interface Photographer extends ProfileData {
@@ -215,7 +217,13 @@ function PhotographerCard({ photographer: p, own, onBook }: { photographer: Phot
                 </div>
             </div>
             <div className="mt-2.5">
-                <LicenceBadge checked={p.checked} checkedKey="photographers.card.checked" declaredKey="photographers.card.not_checked" />
+                <LicenceBadge
+                    checked={p.checked}
+                    notConfirmed={p.not_confirmed}
+                    checkedKey="photographers.card.checked"
+                    declaredKey="photographers.card.not_checked"
+                    notConfirmedKey="photographers.card.not_confirmed"
+                />
             </div>
             <ul className="mt-2.5 flex flex-1 flex-wrap content-start gap-1.5">
                 {p.services.map((s) => (

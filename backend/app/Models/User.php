@@ -9,6 +9,7 @@ use App\Notifications\TrialDayNotice;
 use App\Services\Codes;
 use Carbon\CarbonInterface;
 use Database\Factories\UserFactory;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -261,6 +262,12 @@ class User extends Authenticatable
         return $this->hasMany(ScholarshipApplication::class);
     }
 
+    /** Administration: the Contactfoot team's decisions about this member (licence / profile checks, suspension), with the reason. */
+    public function adminDecisions(): HasMany
+    {
+        return $this->hasMany(AdminDecision::class);
+    }
+
     /** Reports this user sent (Contactfoot Protect "My reports", offers, conversations), anonymous ones included. */
     public function reportsMade(): HasMany
     {
@@ -390,6 +397,40 @@ class User extends Authenticatable
     public function isSuspended(): bool
     {
         return $this->status === 'suspended';
+    }
+
+    /** An admin account that may act on the Administration page (a suspended admin may not). */
+    public function isActiveAdmin(): bool
+    {
+        return $this->isAdmin() && ! $this->isSuspended();
+    }
+
+    /**
+     * Administration › Accounts (decisions.md 2026-12-23): the Contactfoot team suspends this account. Only the status
+     * changes: every rule the site already has for suspended accounts applies (no applying, posting, writing, recruiting;
+     * left out of directories, the talent search and guardian links). Never an admin account or the admin's own.
+     * Audit user.suspended (the reason is in admin_decisions, AdminAccounts).
+     */
+    public function suspendBy(User $admin): void
+    {
+        self::requireAccountAdmin($admin, $this);
+        $this->forceFill(['status' => 'suspended'])->save();
+        AuditLog::record($admin, 'user.suspended', $this);
+    }
+
+    /** Administration › Accounts: back to active (audit user.reactivated). */
+    public function reactivateBy(User $admin): void
+    {
+        self::requireAccountAdmin($admin, $this);
+        $this->forceFill(['status' => 'active'])->save();
+        AuditLog::record($admin, 'user.reactivated', $this);
+    }
+
+    private static function requireAccountAdmin(User $admin, User $account): void
+    {
+        if (! $admin->isActiveAdmin() || $account->isAdmin() || $account->is($admin)) {
+            throw new AuthorizationException('Only admins suspend or reactivate member accounts.');
+        }
     }
 
     public function isMemberOf(Club|int $club): bool

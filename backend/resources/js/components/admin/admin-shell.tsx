@@ -1,0 +1,238 @@
+import { DirectoryDialog as Shell, panel } from '@/components/network/directory';
+import { btnGhost, btnPitch } from '@/components/opportunities/offer-card';
+import { FieldError, inputClass } from '@/components/passport/fields';
+import { HeroStat, SiteHero } from '@/components/site/site-hero';
+import SiteLayout from '@/layouts/site-layout';
+import { useLocale, useT } from '@/lib/i18n';
+import { cn } from '@/lib/utils';
+import { Head, Link } from '@inertiajs/react';
+import * as Dialog from '@radix-ui/react-dialog';
+import { shortDate } from '@shared/i18n';
+import { FormEvent, ReactNode, useId, useState } from 'react';
+
+/**
+ * Administration (/admin): the frame every tab of the moderation console shares (part 1, decisions.md 2026-12-23) —
+ * the hero, the three read-only counters (AdminConsole::counters), the tab bar and the team-only note. Each tab is its
+ * own page (its own route and props) rendered inside <AdminShell tab="…">. Later parts add their tab to TABS.
+ */
+export interface AdminFrame {
+    stats: { open_offers: number; countries_covered: number; new_today: number };
+    counters: { open_reports: number; verifications: number; suspicious_offers: number };
+}
+
+export type AdminTab = 'verifications' | 'accounts';
+
+/** The console's tabs in order: route name (Ziggy) and label key. Part 2 (reports) and part 3 (content) add theirs. */
+const TABS: { id: AdminTab; route: string; label: string }[] = [
+    { id: 'verifications', route: 'admin', label: 'admin.tabs.verifications' },
+    { id: 'accounts', route: 'admin.accounts', label: 'admin.tabs.accounts' },
+];
+
+export const sub = 'font-display text-[24px] leading-tight';
+export const tag = 'inline-flex items-center rounded-full bg-soft px-2.5 py-0.5 text-[13px] font-semibold text-ink';
+/** Text typed by members (names, licences, reasons), isolated inside translated sentences. */
+export const isolate = (text: string) => `\u2068${text}\u2069`;
+
+export function AdminShell({ tab, frame, children }: { tab: AdminTab; frame: AdminFrame; children: ReactNode }) {
+    const t = useT();
+    const { number } = useLocale();
+    const { stats, counters } = frame;
+    const current = TABS.find((x) => x.id === tab) ?? TABS[0];
+    const kpis: [string, number][] = [
+        ['open_reports', counters.open_reports],
+        ['verifications', counters.verifications],
+        ['suspicious_offers', counters.suspicious_offers],
+    ];
+
+    return (
+        <SiteLayout
+            hero={
+                <SiteHero
+                    title={t('pages.admin.title')}
+                    subtitle={t('pages.admin.subtitle')}
+                    aside={
+                        <div className="flex flex-nowrap gap-4 sm:flex-wrap sm:gap-[22px]">
+                            <HeroStat value={number(stats.open_offers)} label={t('home.stats.open_offers')} />
+                            <HeroStat value={number(stats.countries_covered)} label={t('home.stats.countries_covered')} />
+                            <HeroStat value={number(stats.new_today)} label={t('home.stats.new_today')} />
+                        </div>
+                    }
+                />
+            }
+        >
+            <Head title={`${t(current.label)} · ${t('nav.admin')}`} />
+            <ul className="grid grid-cols-3 gap-2 sm:gap-4">
+                {kpis.map(([key, value]) => (
+                    <li key={key} className={cn(panel, 'min-w-0 px-2.5 py-3 sm:p-[18px]')}>
+                        <b className="font-display text-pitch-2 dark:text-sun block text-[28px] leading-none font-extrabold sm:text-[34px]">
+                            {number(value)}
+                        </b>
+                        <span className="text-mute mt-1.5 block text-[12px] leading-snug break-words hyphens-auto sm:text-sm">
+                            {t(`admin.kpi.${key}`)}
+                        </span>
+                    </li>
+                ))}
+            </ul>
+            <p className="text-mute mt-2 text-[13px]">{t('admin.kpi.later')}</p>
+
+            <nav aria-label={t('admin.tabs.label')} className="mt-5">
+                <ul className="border-line bg-surface flex flex-wrap overflow-hidden rounded-[10px] border sm:inline-flex">
+                    {TABS.map((x) => {
+                        const on = x.id === tab;
+                        return (
+                            <li key={x.id} className="flex-1 sm:flex-none">
+                                <Link
+                                    href={route(x.route)}
+                                    aria-current={on ? 'page' : undefined}
+                                    className={cn(
+                                        'flex min-h-11 items-center justify-center gap-2 px-4 py-2 text-center leading-tight font-semibold',
+                                        on ? 'bg-pitch text-white' : 'text-ink hover:text-pitch-2',
+                                    )}
+                                >
+                                    {t(x.label)}
+                                    {x.id === 'verifications' && counters.verifications > 0 && (
+                                        <span
+                                            className={cn(
+                                                'rounded-full px-2 py-0.5 text-[12px] font-bold',
+                                                on ? 'bg-sun text-[#2b2000]' : 'bg-soft text-ink',
+                                            )}
+                                        >
+                                            {number(counters.verifications)}
+                                        </span>
+                                    )}
+                                </Link>
+                            </li>
+                        );
+                    })}
+                </ul>
+            </nav>
+
+            <div className="mt-5">{children}</div>
+
+            <p className="text-mute mt-6 text-[13px]">{t('admin.note')}</p>
+        </SiteLayout>
+    );
+}
+
+/** What a decision popup's sender calls back: the server refused (a translation key), it finished, it succeeded. */
+export interface DecisionDone {
+    onError: (key: string) => void;
+    onFinish: () => void;
+    onSuccess: () => void;
+}
+
+/**
+ * The console's decision popup: a title, what the decision does, and either a reason to type (shown to the member or
+ * the club's staff: the hint says so) or a plain confirmation. `onSubmit` sends the decision; errors are translation
+ * keys from the server (admin.errors.*). Used by every tab.
+ */
+export function DecisionDialog({
+    open,
+    title,
+    text,
+    reasonHint,
+    confirmLabel,
+    danger = false,
+    limits,
+    onSubmit,
+    onClose,
+}: {
+    open: boolean;
+    title: string;
+    text: string;
+    /** Set when the decision needs a reason: the hint under the field (who will read it). */
+    reasonHint?: string;
+    confirmLabel: string;
+    danger?: boolean;
+    limits: { minReason: number; maxReason: number };
+    onSubmit: (reason: string | null, done: DecisionDone) => void;
+    onClose: () => void;
+}) {
+    const t = useT();
+    const { number } = useLocale();
+    const id = useId();
+    const [reason, setReason] = useState('');
+    const [error, setError] = useState<string | undefined>(undefined);
+    const [busy, setBusy] = useState(false);
+    const [shown, setShown] = useState(false);
+    if (open !== shown) {
+        // A new popup starts empty.
+        setShown(open);
+        if (open) {
+            setReason('');
+            setError(undefined);
+        }
+    }
+
+    const needsReason = reasonHint !== undefined;
+    const trimmed = reason.trim();
+
+    const submit = (e: FormEvent) => {
+        e.preventDefault();
+        if (needsReason && trimmed.length < limits.minReason) {
+            setError('admin.errors.reason');
+            return;
+        }
+        setBusy(true);
+        setError(undefined);
+        onSubmit(needsReason ? trimmed : null, {
+            onError: (key) => setError(key),
+            onFinish: () => setBusy(false),
+            onSuccess: () => onClose(),
+        });
+    };
+
+    return (
+        <Shell open={open} onClose={onClose} title={title}>
+            <form onSubmit={submit} className="mt-3 flex flex-col gap-3" noValidate>
+                <p className="text-[15px]">{text}</p>
+                {needsReason && (
+                    <div className="flex flex-col gap-1">
+                        <label htmlFor={`${id}-reason`} className="text-sm font-semibold">
+                            {t('admin.reason.label')}
+                        </label>
+                        <textarea
+                            id={`${id}-reason`}
+                            className={cn(inputClass, 'min-h-24')}
+                            value={reason}
+                            maxLength={limits.maxReason}
+                            dir="auto"
+                            aria-describedby={`${id}-hint`}
+                            aria-invalid={error === 'admin.errors.reason' || undefined}
+                            onChange={(e) => setReason(e.target.value)}
+                        />
+                        <p id={`${id}-hint`} className="text-mute text-[13px]">
+                            {reasonHint} {t('admin.reason.count', { count: number(reason.length), max: number(limits.maxReason) })}
+                        </p>
+                    </div>
+                )}
+                <FieldError message={error} />
+                <div className="mt-2 flex flex-wrap justify-end gap-2.5">
+                    <Dialog.Close type="button" className={btnGhost}>
+                        {t('admin.cancel')}
+                    </Dialog.Close>
+                    <button type="submit" disabled={busy} className={danger ? cn(btnPitch, 'bg-alert hover:bg-alert hover:brightness-95') : btnPitch}>
+                        {confirmLabel}
+                    </button>
+                </div>
+            </form>
+        </Shell>
+    );
+}
+
+/** "Decided on 23 Dec by Contactfoot Admin", with the reason below it, for the latest decision on an item. */
+export function DecisionLine({ on, by, reason }: { on: string | null; by: string | null; reason?: string | null }) {
+    const t = useT();
+    const { intl } = useLocale();
+    const date = on ? shortDate(on, intl) : '';
+    return (
+        <div className="mt-1 text-sm">
+            {on && <p>{by ? t('admin.decided.on_by', { date, name: isolate(by) }) : t('admin.decided.on', { date })}</p>}
+            {reason && (
+                <p className="text-mute mt-0.5 break-words">
+                    {t('admin.reason.shown')} <span dir="auto">{reason}</span>
+                </p>
+            )}
+        </div>
+    );
+}

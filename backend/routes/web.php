@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\AccountController;
+use App\Http\Controllers\Admin\AccountsController as AdminAccountsController;
+use App\Http\Controllers\Admin\VerificationsController as AdminVerificationsController;
 use App\Http\Controllers\AgentsController;
 use App\Http\Controllers\CareerController;
 use App\Http\Controllers\ClubOffersController;
@@ -32,6 +34,7 @@ use App\Http\Controllers\ValueController;
 use App\Http\Controllers\VideoStudioController;
 use App\Http\Controllers\VirtualTrialsController;
 use App\Http\Controllers\WomensFootballController;
+use App\Services\AdminChecks;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', HomeController::class)->name('home');
@@ -262,6 +265,22 @@ Route::middleware(['auth', 'throttle:plans'])->prefix('plans')->name('plans.')->
     Route::delete('request', [PlansController::class, 'cancel'])->name('cancel');
     Route::post('gifts', [PlansController::class, 'gift'])->name('gift');
     Route::delete('gifts/{gift}', [PlansController::class, 'cancelGift'])->whereNumber('gift')->name('gift.cancel');
+});
+
+// Administration (/admin): the Contactfoot team's moderation console, for admin accounts only (EnsureUserIsAdmin: guests
+// are sent to sign in, every other account and a suspended admin get 403). Each tab is its own page with the same frame
+// (AdminConsole). Part 1: Verifications (clubs and academies, licences of agents and coaches, photographer and sponsor
+// profiles: AdminChecks) and Accounts (find members, suspend or reactivate with a reason: AdminAccounts). Decisions have
+// their own limiter (admin-actions), searches theirs (admin-search). Later parts add their tabs here.
+Route::middleware(['auth', 'admin'])->group(function () {
+    Route::get('admin', [AdminVerificationsController::class, 'show'])->name('admin');
+    Route::get('admin/accounts', [AdminAccountsController::class, 'show'])->middleware('throttle:admin-search')->name('admin.accounts');
+    Route::middleware('throttle:admin-actions')->prefix('admin')->name('admin.')->group(function () {
+        Route::post('verifications/{kind}/{id}', [AdminVerificationsController::class, 'decide'])
+            ->whereIn('kind', array_keys(AdminChecks::KINDS))->whereNumber('id')->name('verifications.decide');
+        Route::post('accounts/{user}/suspend', [AdminAccountsController::class, 'suspend'])->whereNumber('user')->name('accounts.suspend');
+        Route::post('accounts/{user}/reactivate', [AdminAccountsController::class, 'reactivate'])->whereNumber('user')->name('accounts.reactivate');
+    });
 });
 
 Route::post('locale', [LocaleController::class, 'update'])->name('locale.update');

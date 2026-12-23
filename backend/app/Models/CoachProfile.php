@@ -2,10 +2,10 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\AdminChecked;
 use App\Models\Concerns\ValidatesCodes;
 use App\Services\Codes;
 use Database\Factories\CoachProfileFactory;
-use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -14,13 +14,25 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Validation\ValidationException;
 
 /**
- * The coach passport: licence is declared by the coach and checked by an admin (licence_checked_at).
+ * The coach passport: licence is declared by the coach and checked by the Contactfoot team on the Administration page
+ * ("Licence checked by Contactfoot", licence_checked_at, or "not confirmed", licence_not_confirmed_at: AdminChecked).
  * Network › Coaches shows the profiles of coaches who chose to appear (listed), never under-18s.
  */
 class CoachProfile extends Model
 {
     /** @use HasFactory<CoachProfileFactory> */
-    use HasFactory, ValidatesCodes;
+    use AdminChecked, HasFactory, ValidatesCodes;
+
+    // AdminChecked: the declared licence is what the team checks.
+    public const CHECKED_AT = 'licence_checked_at';
+
+    public const CHECKED_BY = 'licence_checked_by';
+
+    public const NOT_CONFIRMED_AT = 'licence_not_confirmed_at';
+
+    public const CHECKED_FIELDS = ['declared_licence'];
+
+    public const AUDIT_PREFIX = 'coach.licence_';
 
     /** Points per filled item; total 100. Computed on the fly (no column), see completenessItems(). */
     public const COMPLETENESS_WEIGHTS = [
@@ -36,7 +48,7 @@ class CoachProfile extends Model
         'womens_football',
     ];
 
-    protected $appends = ['age', 'licence_checked'];
+    protected $appends = ['age', 'licence_checked', 'licence_not_confirmed'];
 
     protected array $codeFields = [
         'speciality' => 'positions',
@@ -53,6 +65,7 @@ class CoachProfile extends Model
             'languages' => 'array',
             'date_of_birth' => 'date',
             'licence_checked_at' => 'datetime',
+            'licence_not_confirmed_at' => 'datetime',
             'listed' => 'boolean',
             'womens_football' => 'boolean',
         ];
@@ -68,11 +81,8 @@ class CoachProfile extends Model
             if ($profile->listed && $profile->isMinor()) {
                 $profile->listed = false;
             }
-            // An admin checked one licence: a changed licence must be checked again.
-            if ($profile->exists && $profile->isDirty('declared_licence') && $profile->licence_checked_at !== null) {
-                $profile->licence_checked_at = null;
-                $profile->licence_checked_by = null;
-            }
+            // An admin checked one licence: a changed licence must be checked again ("not confirmed" goes too).
+            $profile->clearCheckWhenChanged();
         });
 
         // Minors' media is never public (same lock as PlayerProfile).
@@ -106,6 +116,12 @@ class CoachProfile extends Model
     protected function licenceChecked(): Attribute
     {
         return Attribute::get(fn () => $this->licence_checked_at !== null);
+    }
+
+    /** The Contactfoot team could not confirm the licence (Administration page). */
+    protected function licenceNotConfirmed(): Attribute
+    {
+        return Attribute::get(fn () => $this->licence_not_confirmed_at !== null);
     }
 
     /**
@@ -154,12 +170,9 @@ class CoachProfile extends Model
         return min(100, $score);
     }
 
+    /** "Licence checked by Contactfoot" (audit coach.licence_checked); the Administration page goes through AdminChecks. */
     public function markLicenceChecked(User $admin): void
     {
-        if (! $admin->isAdmin()) {
-            throw new AuthorizationException('Only admins check licences.');
-        }
-        $this->forceFill(['licence_checked_at' => now(), 'licence_checked_by' => $admin->id])->save();
-        AuditLog::record($admin, 'coach.licence_checked', $this);
+        $this->markCheckedBy($admin);
     }
 }

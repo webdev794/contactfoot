@@ -44,7 +44,8 @@ class PhotographersController extends Controller
         $photographers = PhotographerProfile::inDirectory()
             ->get()
             ->sortBy([
-                fn (PhotographerProfile $a, PhotographerProfile $b) => ($b->checked_at !== null) <=> ($a->checked_at !== null),
+                // Profiles checked by Contactfoot first, profiles the team could not confirm last (Administration).
+                fn (PhotographerProfile $a, PhotographerProfile $b) => self::checkRank($a) <=> self::checkRank($b),
                 fn (PhotographerProfile $a, PhotographerProfile $b) => strcasecmp($a->name, $b->name),
             ])
             ->take(self::MAX_PHOTOGRAPHERS)
@@ -204,6 +205,14 @@ class PhotographersController extends Controller
             'rate_currency' => $p->rate_currency,
             'delivery_hours' => $p->delivery_hours,
             'checked' => $p->checked_at !== null,
+            // The Contactfoot team could not confirm the profile (Administration page).
+            'not_confirmed' => $p->not_confirmed_at !== null,
         ];
+    }
+
+    /** Page order: checked (0), declared (1), not confirmed (2). */
+    private static function checkRank(PhotographerProfile $p): int
+    {
+        return ['checked' => 0, 'declared' => 1, 'not_confirmed' => 2][$p->checkState()];
     }
 }

@@ -21,8 +21,10 @@ interface ProfileData {
     country: string;
     /** What players get (kit, data, plans…); never money (checked on save). */
     offer: string;
-    /** A Contactfoot admin checked the profile (none yet: Administration page later). */
+    /** The Contactfoot team checked the profile (Administration page). */
     checked: boolean;
+    /** The Contactfoot team could not confirm the profile (Administration page). */
+    not_confirmed: boolean;
 }
 
 /** One of the viewer's own applications (B83: one for themselves and/or one per child). */
@@ -229,7 +231,13 @@ function SponsorCard({ sponsor: s, viewer, own, onApply }: { sponsor: Sponsor; v
                 </div>
             </div>
             <div className="mt-2.5">
-                <LicenceBadge checked={s.checked} checkedKey="photographers.card.checked" declaredKey="photographers.card.not_checked" />
+                <LicenceBadge
+                    checked={s.checked}
+                    notConfirmed={s.not_confirmed}
+                    checkedKey="photographers.card.checked"
+                    declaredKey="photographers.card.not_checked"
+                    notConfirmedKey="photographers.card.not_confirmed"
+                />
             </div>
             <p className="mt-2.5 flex-1 break-words" dir="auto">
                 {s.offer}

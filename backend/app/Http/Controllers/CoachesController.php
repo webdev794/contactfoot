@@ -34,7 +34,8 @@ class CoachesController extends Controller
         $coaches = CoachProfile::inDirectory()->with('user:id,name')
             ->get()
             ->sortBy([
-                fn (CoachProfile $a, CoachProfile $b) => ($b->licence_checked_at !== null) <=> ($a->licence_checked_at !== null),
+                // Licences checked by Contactfoot first, licences the team could not confirm last (Administration).
+                fn (CoachProfile $a, CoachProfile $b) => self::checkRank($a) <=> self::checkRank($b),
                 fn (CoachProfile $a, CoachProfile $b) => ($b->availability_status === 'available') <=> ($a->availability_status === 'available'),
                 fn (CoachProfile $a, CoachProfile $b) => strcasecmp((string) $a->name, (string) $b->name),
             ])
@@ -98,6 +99,8 @@ class CoachesController extends Controller
             'country' => $c->residence_country ?? $c->origin_country,
             'licence' => $c->declared_licence,
             'licence_checked' => $c->licence_checked_at !== null,
+            // The Contactfoot team could not confirm the licence (Administration page).
+            'licence_not_confirmed' => $c->licence_not_confirmed_at !== null,
             'speciality' => $c->speciality,
             'languages' => $c->languages ?? [],
             'availability_status' => $c->availability_status,
@@ -105,5 +108,11 @@ class CoachesController extends Controller
             'current_club' => $c->current_club,
             'womens_football' => (bool) $c->womens_football,
         ];
+    }
+
+    /** Directory order: checked (0), declared (1), not confirmed (2). */
+    private static function checkRank(CoachProfile $c): int
+    {
+        return ['checked' => 0, 'declared' => 1, 'not_confirmed' => 2][$c->checkState()];
     }
 }

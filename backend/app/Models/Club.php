@@ -154,7 +154,8 @@ class Club extends Model
 
     private function decide(User $admin, string $status, ?string $note = null): void
     {
-        if (! $admin->isAdmin()) {
+        // A suspended admin account decides nothing (as the Administration page refuses it).
+        if (! $admin->isActiveAdmin()) {
             throw new AuthorizationException('Only admins verify clubs.');
         }
         $this->forceFill([

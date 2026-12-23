@@ -126,7 +126,7 @@ it('looks up agent accounts by name without saying the licence is verified', fun
     User::factory()->suspended()->create(['role' => 'agent', 'name' => 'Karim Suspended']);
     User::factory()->create(['role' => 'player', 'name' => 'Karim Player']);
 
-    $none = ['licence_checked' => false, 'licence_declared' => false];
+    $none = ['licence_checked' => false, 'licence_not_confirmed' => false, 'licence_declared' => false];
     $this->getJson(route('protect.agents', ['name' => 'karim']))->assertOk()
         ->assertExactJson(['agents' => [['name' => 'Karim Benali'] + $none, ['name' => 'Karima Diop'] + $none]]);
     $this->getJson(route('protect.agents', ['name' => 'BENALI']))->assertOk()->assertExactJson(['agents' => [['name' => 'Karim Benali'] + $none]]);
@@ -147,16 +147,16 @@ it('marks an agent whose licence an admin checked, like the directory (B70)', fu
     $checked->agentProfile->markLicenceChecked($admin);
 
     $res = $this->getJson(route('protect.agents', ['name' => 'fatou']))->assertOk()->assertExactJson(['agents' => [
-        ['name' => 'Fatou Ndiaye', 'licence_checked' => true, 'licence_declared' => true],
-        ['name' => 'Fatou Sarr', 'licence_checked' => false, 'licence_declared' => true],
-        ['name' => 'Fatou Without Profile', 'licence_checked' => false, 'licence_declared' => false],
+        ['name' => 'Fatou Ndiaye', 'licence_checked' => true, 'licence_not_confirmed' => false, 'licence_declared' => true],
+        ['name' => 'Fatou Sarr', 'licence_checked' => false, 'licence_not_confirmed' => false, 'licence_declared' => true],
+        ['name' => 'Fatou Without Profile', 'licence_checked' => false, 'licence_not_confirmed' => false, 'licence_declared' => false],
     ]]);
     expect(strtolower($res->getContent()))->not->toContain('verified');
 
     // A changed licence loses the check, here too.
     $checked->agentProfile->update(['licence_number' => 'X-2']);
     $this->getJson(route('protect.agents', ['name' => 'Ndiaye']))->assertOk()
-        ->assertExactJson(['agents' => [['name' => 'Fatou Ndiaye', 'licence_checked' => false, 'licence_declared' => true]]]);
+        ->assertExactJson(['agents' => [['name' => 'Fatou Ndiaye', 'licence_checked' => false, 'licence_not_confirmed' => false, 'licence_declared' => true]]]);
 });
 
 it('has every Protect text in all 8 languages', function () {

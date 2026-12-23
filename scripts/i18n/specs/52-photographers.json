@@ -77,14 +77,14 @@
     },
     "photographers.note": {
         "manual": {
-            "fr": "Chaque photographe déclare lui-même son profil, ses prestations et son tarif de départ par match. Contactfoot ne les a pas vérifiés et ne prend aucun paiement : convenez du prix avec le photographe dans Messages.",
-            "en": "Each photographer declares their own profile, services and starting rate per match. Contactfoot has not checked them and takes no payment: agree the price with the photographer in Messages.",
-            "es": "Cada fotógrafo declara su propio perfil, sus servicios y su precio de partida por partido. Contactfoot no los ha comprobado y no cobra ningún pago: acuerda el precio con el fotógrafo en Mensajes.",
-            "pt": "Cada fotógrafo declara o seu próprio perfil, serviços e preço inicial por jogo. O Contactfoot não os verificou e não recebe qualquer pagamento: combine o preço com o fotógrafo nas Mensagens.",
-            "de": "Jeder Fotograf gibt sein Profil, seine Leistungen und seinen Einstiegspreis pro Spiel selbst an. Contactfoot hat sie nicht geprüft und nimmt keine Zahlungen an: Vereinbaren Sie den Preis mit dem Fotografen über Nachrichten.",
-            "ru": "Каждый фотограф сам указывает свой профиль, услуги и начальную цену за матч. Contactfoot их не проверял и не принимает оплату: договоритесь о цене с фотографом в «Сообщениях».",
-            "zh": "每位摄影师自行填写资料、服务和每场起价。Contactfoot 未核实这些信息，也不收取任何款项：请在消息中与摄影师商定价格。",
-            "ar": "يُصرّح كل مصور بنفسه عن ملفه وخدماته وسعره الابتدائي لكل مباراة. لم يتحقق Contactfoot منها ولا يتلقى أي دفعة: اتفق على السعر مع المصور في الرسائل."
+            "fr": "Chaque photographe déclare lui-même son profil, ses prestations et son tarif de départ par match. Sauf mention « Profil vérifié par Contactfoot », Contactfoot ne l'a pas vérifié. Contactfoot ne prend aucun paiement : convenez du prix avec le photographe dans Messages.",
+            "en": "Each photographer declares their own profile, services and starting rate per match. Unless a profile is marked \"Profile checked by Contactfoot\", Contactfoot has not checked it. Contactfoot takes no payment: agree the price with the photographer in Messages.",
+            "es": "Cada fotógrafo declara su propio perfil, sus servicios y su precio de partida por partido. Salvo que figure «Perfil comprobado por Contactfoot», Contactfoot no lo ha comprobado. Contactfoot no cobra ningún pago: acuerda el precio con el fotógrafo en Mensajes.",
+            "pt": "Cada fotógrafo declara o seu próprio perfil, serviços e preço inicial por jogo. Salvo indicação «Perfil verificado pelo Contactfoot», o Contactfoot não o verificou. O Contactfoot não recebe qualquer pagamento: combine o preço com o fotógrafo nas Mensagens.",
+            "de": "Jeder Fotograf gibt sein Profil, seine Leistungen und seinen Einstiegspreis pro Spiel selbst an. Wenn nicht „Profil von Contactfoot geprüft“ dabeisteht, hat Contactfoot es nicht geprüft. Contactfoot nimmt keine Zahlungen an: Vereinbaren Sie den Preis mit dem Fotografen über Nachrichten.",
+            "ru": "Каждый фотограф сам указывает свой профиль, услуги и начальную цену за матч. Если нет отметки «Профиль проверен Contactfoot», Contactfoot его не проверял. Contactfoot не принимает оплату: договоритесь о цене с фотографом в «Сообщениях».",
+            "zh": "每位摄影师自行填写资料、服务和每场起价。除非标有“资料已由 Contactfoot 核实”，否则 Contactfoot 并未核实。Contactfoot 不收取任何款项：请在消息中与摄影师商定价格。",
+            "ar": "يُصرّح كل مصور بنفسه عن ملفه وخدماته وسعره الابتدائي لكل مباراة. ما لم تظهر عبارة «ملف تحقق منه Contactfoot»، فإن Contactfoot لم يتحقق منه. لا يتلقى Contactfoot أي دفعة: اتفق على السعر مع المصور في الرسائل."
         }
     },
     "photographers.empty.none": {

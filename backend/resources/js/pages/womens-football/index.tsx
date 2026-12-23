@@ -42,6 +42,8 @@ interface WomensCoach {
     country: string | null;
     licence: string | null;
     licence_checked: boolean;
+    /** The Contactfoot team could not confirm the licence (Administration page). */
+    licence_not_confirmed: boolean;
     speciality: string | null;
     availability_status: string | null;
 }
@@ -331,7 +333,7 @@ function CoachesPanel({ coaches, total }: { coaches: WomensCoach[]; total: numbe
                                 </span>
                                 {c.licence && (
                                     <span className="mt-1 block">
-                                        <LicenceBadge checked={c.licence_checked} />
+                                        <LicenceBadge checked={c.licence_checked} notConfirmed={c.licence_not_confirmed} />
                                     </span>
                                 )}
                             </span>

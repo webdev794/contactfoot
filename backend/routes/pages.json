@@ -58,7 +58,7 @@
     {
         "id": "admin",
         "path": "/admin",
-        "built": false,
+        "built": true,
         "adminOnly": true
     },
     {

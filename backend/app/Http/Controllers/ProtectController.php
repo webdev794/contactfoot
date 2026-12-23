@@ -118,11 +118,13 @@ class ProtectController extends Controller
 
         $agents = User::where('role', 'agent')->where('status', '!=', 'suspended')
             ->whereRaw("LOWER(name) LIKE ? ESCAPE '!'", [$like])
-            ->with('agentProfile:id,user_id,licence_checked_at')
+            ->with('agentProfile:id,user_id,licence_checked_at,licence_not_confirmed_at')
             ->orderBy('name')->limit(self::AGENT_RESULTS)->get(['id', 'name'])
             ->map(fn (User $u) => [
                 'name' => $u->name,
                 'licence_checked' => $u->agentProfile?->licence_checked_at !== null,
+                // The Contactfoot team could not confirm the licence (Administration page).
+                'licence_not_confirmed' => $u->agentProfile?->licence_not_confirmed_at !== null,
                 'licence_declared' => $u->agentProfile !== null,
             ]);
 

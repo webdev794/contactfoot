@@ -161,16 +161,16 @@
         }
     },
     "sponsors.note": {
-        "// note": "Replaces the prototype's \"Every sponsor is checked\" (sponsors are not checked yet: temporary wording).",
+        "// note": "Replaces the prototype's \"Every sponsor is checked\": since Administration part 1 (2026-12-23) the team checks sponsor profiles one by one, so only those marked are checked.",
         "manual": {
-            "fr": "Les profils des sponsors sont déclarés par les sponsors et ne sont pas encore vérifiés par Contactfoot. Un sponsor ne demande jamais d'argent aux joueurs et aucun argent ne passe par Contactfoot : signalez toute demande.",
-            "en": "Sponsor profiles are declared by the sponsors and not checked by Contactfoot yet. A sponsor never asks players for money and no money goes through Contactfoot: report any request.",
-            "es": "Los perfiles de los patrocinadores los declaran ellos mismos y Contactfoot aún no los ha comprobado. Un patrocinador nunca pide dinero a los jugadores y ningún dinero pasa por Contactfoot: denuncia cualquier petición.",
-            "pt": "Os perfis dos patrocinadores são declarados por eles e ainda não foram verificados pela Contactfoot. Um patrocinador nunca pede dinheiro aos jogadores e nenhum dinheiro passa pela Contactfoot: denuncie qualquer pedido.",
-            "de": "Sponsorenprofile werden von den Sponsoren selbst angegeben und sind noch nicht von Contactfoot geprüft. Ein Sponsor verlangt nie Geld von Spielern, und über Contactfoot fließt kein Geld: Melden Sie jede solche Forderung.",
-            "ru": "Профили спонсоров заполняют сами спонсоры, Contactfoot их пока не проверял. Спонсор никогда не просит денег у игроков, и никакие деньги не проходят через Contactfoot: сообщайте о любой такой просьбе.",
-            "zh": "赞助商资料由赞助商自行填写，Contactfoot 尚未核实。赞助商绝不会向球员要钱，也没有任何钱款经过 Contactfoot：如有此类要求请举报。",
-            "ar": "ملفات الرعاة يصرّح بها الرعاة أنفسهم ولم تتحقق منها Contactfoot بعد. الراعي لا يطلب المال من اللاعبين أبدًا ولا يمرّ أي مال عبر Contactfoot: أبلغ عن أي طلب."
+            "fr": "Les profils des sponsors sont déclarés par les sponsors : sauf mention « Profil vérifié par Contactfoot », Contactfoot ne l'a pas vérifié. Un sponsor ne demande jamais d'argent aux joueurs et aucun argent ne passe par Contactfoot : signalez toute demande.",
+            "en": "Sponsor profiles are declared by the sponsors: unless a profile is marked \"Profile checked by Contactfoot\", Contactfoot has not checked it. A sponsor never asks players for money and no money goes through Contactfoot: report any request.",
+            "es": "Los perfiles de los patrocinadores los declaran ellos mismos: salvo que figure «Perfil comprobado por Contactfoot», Contactfoot no lo ha comprobado. Un patrocinador nunca pide dinero a los jugadores y ningún dinero pasa por Contactfoot: denuncia cualquier petición.",
+            "pt": "Os perfis dos patrocinadores são declarados por eles: salvo indicação «Perfil verificado pelo Contactfoot», a Contactfoot não o verificou. Um patrocinador nunca pede dinheiro aos jogadores e nenhum dinheiro passa pela Contactfoot: denuncie qualquer pedido.",
+            "de": "Sponsorenprofile werden von den Sponsoren selbst angegeben: Wenn nicht „Profil von Contactfoot geprüft“ dabeisteht, hat Contactfoot es nicht geprüft. Ein Sponsor verlangt nie Geld von Spielern, und über Contactfoot fließt kein Geld: Melden Sie jede solche Forderung.",
+            "ru": "Профили спонсоров заполняют сами спонсоры: если нет отметки «Профиль проверен Contactfoot», Contactfoot его не проверял. Спонсор никогда не просит денег у игроков, и никакие деньги не проходят через Contactfoot: сообщайте о любой такой просьбе.",
+            "zh": "赞助商资料由赞助商自行填写：除非标有“资料已由 Contactfoot 核实”，否则 Contactfoot 并未核实。赞助商绝不会向球员要钱，也没有任何钱款经过 Contactfoot：如有此类要求请举报。",
+            "ar": "ملفات الرعاة يصرّح بها الرعاة أنفسهم: ما لم تظهر عبارة «ملف تحقق منه Contactfoot»، فإن Contactfoot لم تتحقق منه. الراعي لا يطلب المال من اللاعبين أبدًا ولا يمرّ أي مال عبر Contactfoot: أبلغ عن أي طلب."
         }
     },
     "sponsors.brands.note": {

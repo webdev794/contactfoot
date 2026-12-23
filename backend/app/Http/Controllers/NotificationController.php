@@ -30,6 +30,15 @@ class NotificationController extends Controller
                     isset($n->data['community_post_id']) => route('community'),
                     isset($n->data['sponsor_application_id']) => route('sponsors'),
                     isset($n->data['guardian']) => route('passport', ['guardian' => 1]),
+                    // Administration (AdminDecisionNotice): the page where the member sees the decision.
+                    isset($n->data['admin_page']) => match ($n->data['admin_page']) {
+                        'club_offers' => route('club_offers'),
+                        'agents' => route('agents'),
+                        'passport' => route('passport'),
+                        'photographers' => route('photographers'),
+                        'sponsors' => route('sponsors'),
+                        default => null,
+                    },
                     default => null,
                 },
                 'read' => $n->read_at !== null,

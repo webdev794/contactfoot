@@ -2,20 +2,32 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\AdminChecked;
 use App\Models\Concerns\ValidatesCodes;
-use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
- * Network › Licensed agents: an agent account's directory profile. Everything is declared by the agent; Contactfoot
- * does not check licences yet, so the directory says "licence declared, not checked" unless an admin marked the
- * licence as checked (licence_checked_at, Administration page later). Changing the licence clears the check.
+ * Network › Licensed agents: an agent account's directory profile. Everything is declared by the agent; the directory
+ * says "licence declared, not checked" until the Contactfoot team checks the licence on the Administration page:
+ * "Licence checked by Contactfoot" (licence_checked_at) or "not confirmed" (licence_not_confirmed_at), see AdminChecked.
+ * Changing the licence clears the check.
  */
 class AgentProfile extends Model
 {
-    use ValidatesCodes;
+    use AdminChecked, ValidatesCodes;
+
+    // AdminChecked: the licence (number and issuer) is what the team checks.
+    public const CHECKED_AT = 'licence_checked_at';
+
+    public const CHECKED_BY = 'licence_checked_by';
+
+    public const NOT_CONFIRMED_AT = 'licence_not_confirmed_at';
+
+    public const CHECKED_FIELDS = ['licence_number', 'licence_body'];
+
+    public const AUDIT_PREFIX = 'agent.licence_';
 
     public const MAX_WORK_COUNTRIES = 3;
 
@@ -38,18 +50,14 @@ class AgentProfile extends Model
             'represents_minors' => 'boolean',
             'listed' => 'boolean',
             'licence_checked_at' => 'datetime',
+            'licence_not_confirmed_at' => 'datetime',
         ];
     }
 
     protected static function booted(): void
     {
-        static::saving(function (AgentProfile $profile) {
-            // An admin checked one licence: a changed licence must be checked again.
-            if ($profile->exists && $profile->isDirty(['licence_number', 'licence_body']) && $profile->licence_checked_at !== null) {
-                $profile->licence_checked_at = null;
-                $profile->licence_checked_by = null;
-            }
-        });
+        // An admin checked one licence: a changed licence must be checked again ("not confirmed" goes too).
+        static::saving(fn (AgentProfile $profile) => $profile->clearCheckWhenChanged());
     }
 
     public function user(): BelongsTo
@@ -64,12 +72,9 @@ class AgentProfile extends Model
             ->whereHas('user', fn (Builder $u) => $u->where('role', 'agent')->where('status', '!=', 'suspended'));
     }
 
+    /** "Licence checked by Contactfoot" (audit agent.licence_checked); the Administration page goes through AdminChecks. */
     public function markLicenceChecked(User $admin): void
     {
-        if (! $admin->isAdmin()) {
-            throw new AuthorizationException('Only admins check licences.');
-        }
-        $this->forceFill(['licence_checked_at' => now(), 'licence_checked_by' => $admin->id])->save();
-        AuditLog::record($admin, 'agent.licence_checked', $this);
+        $this->markCheckedBy($admin);
     }
 }
