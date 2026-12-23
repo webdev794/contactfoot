@@ -74,7 +74,7 @@ export const PAGES: readonly Page[] = [
     { id: 'free_agents', path: '/free-agents', built: true },
     { id: 'compare_offers', path: '/compare-offers', built: true },
     { id: 'training_rewards', path: '/training-rewards', built: true },
-    { id: 'plans', path: '/plans', built: false },
+    { id: 'plans', path: '/plans', built: true },
 ];
 
 export const pageById = (id: PageId): Page => {

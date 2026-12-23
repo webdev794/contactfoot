@@ -191,6 +191,18 @@ class User extends Authenticatable
         return $this->hasManyThrough(SponsorApplication::class, SponsorProfile::class);
     }
 
+    /** Plans: this member's request for the plan of their account type (no payment for now). */
+    public function planRequest(): HasOne
+    {
+        return $this->hasOne(PlanRequest::class);
+    }
+
+    /** Plans › "Gift a plan": gift requests this member made (also those for their child). */
+    public function planGifts(): HasMany
+    {
+        return $this->hasMany(PlanGift::class);
+    }
+
     /** Network › Community posts written by this account (also those posted for its club). */
     public function communityPosts(): HasMany
     {

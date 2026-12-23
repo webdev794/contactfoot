@@ -134,6 +134,6 @@
     {
         "id": "plans",
         "path": "/plans",
-        "built": false
+        "built": true
     }
 ]

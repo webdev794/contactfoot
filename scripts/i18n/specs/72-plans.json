@@ -1,0 +1,661 @@
+{
+    "// note": "Plans (plans.png, gift popup giftplayerproplans_popup.png). Prototype texts where they exist and are accurate. There is no payment on Contactfoot for now (decisions.md 2026-12-22): the hero subtitle (pages.plans.subtitle, \"Pay by mobile money or card\"), the note under the cards (\"Pay with Orange Money…\"), the gift panel text (anyone could pay for a young player) and the \"Protecting minors\" text (agents authorised for minors) are replaced by the manual texts below. Manual texts: review by native speakers.",
+    "plans.club_agent": "Club / Agent",
+    "plans.photographer_pro": "Photographer Pro",
+    "plan_periods.monthly": "Monthly",
+    "plan_periods.yearly": {
+        "manual": {
+            "fr": "Annuel",
+            "en": "Yearly",
+            "es": "Anual",
+            "pt": "Anual",
+            "de": "Jährlich",
+            "ru": "Ежегодно",
+            "zh": "按年",
+            "ar": "سنوي"
+        }
+    },
+    "pricing.subtitle": {
+        "// note": "Hero subtitle of the page, instead of the design's \"Pay by mobile money or card. Cancel any time.\" (no payment yet).",
+        "manual": {
+            "fr": "Prix indicatifs en francs CFA et en euros. Tout est gratuit sur Contactfoot pour l'instant.",
+            "en": "Indicative prices in CFA francs and euros. Everything on Contactfoot is free for now.",
+            "es": "Precios orientativos en francos CFA y en euros. Por ahora, todo es gratis en Contactfoot.",
+            "pt": "Preços indicativos em francos CFA e em euros. Por agora, tudo é grátis no Contactfoot.",
+            "de": "Richtpreise in CFA-Franc und Euro. Auf Contactfoot ist vorerst alles kostenlos.",
+            "ru": "Ориентировочные цены во франках КФА и евро. Пока всё на Contactfoot бесплатно.",
+            "zh": "参考价格，以非洲法郎和欧元显示。目前 Contactfoot 上的一切都是免费的。",
+            "ar": "أسعار تقديرية بالفرنك الإفريقي واليورو. كل شيء على Contactfoot مجاني حاليًا."
+        }
+    },
+    "pricing.period_label": {
+        "// note": "Label of the Monthly / Yearly toggle and legend of the period in the \"Choose\" popup, right above \"Send request\". Neutral word (B220): nothing is billed; the prototype's \"Billing period\" belonged to its payment popup (its French \"Période\" was already neutral).",
+        "manual": {
+            "fr": "Période",
+            "en": "Period",
+            "es": "Periodo",
+            "pt": "Período",
+            "de": "Zeitraum",
+            "ru": "Период",
+            "zh": "周期",
+            "ar": "المدة"
+        }
+    },
+    "pricing.yearly_free": "Yearly (2 months free)",
+    "pricing.popular": "Most popular",
+    "pricing.name.free": "Starter",
+    "pricing.unit.month": "month",
+    "pricing.unit.year": "year",
+    "pricing.cta.free": "Get started",
+    "pricing.cta.player_pro": "Choose Pro",
+    "pricing.cta.coach_pro": "Choose Coach",
+    "pricing.cta.club_agent": "Contact us",
+    "pricing.cta.photographer_pro": "Become a Photographer Pro",
+    "pricing.feature.profile": "Player or coach profile",
+    "pricing.feature.offers_per_week": "3 offers viewed per week",
+    "pricing.feature.news": "Football news",
+    "pricing.feature.every_offer": "Every offer, real-time alerts",
+    "pricing.feature.ai_match": "AI match score",
+    "pricing.feature.unlimited_applications": "Unlimited applications",
+    "pricing.feature.agents": "Contact licensed agents",
+    "pricing.feature.ai_video": "AI video analysis",
+    "pricing.feature.player_card": "Shareable player card",
+    "pricing.feature.featured": "Featured profile",
+    "pricing.feature.coach_roles": "Coaching and staff roles",
+    "pricing.feature.coach_cv": "Coach CV and verified diplomas",
+    "pricing.feature.club_contact": "Direct contact with clubs",
+    "pricing.feature.alerts": "Alerts by country and level",
+    "pricing.feature.post_offers": "Post unlimited offers",
+    "pricing.feature.player_search": "Advanced player search",
+    "pricing.feature.messaging": "Messaging with players",
+    "pricing.feature.shortlist": "Shortlist and trial invitations",
+    "pricing.feature.trial_days": "Run trial days",
+    "pricing.feature.verified_badge": "Verified badge",
+    "pricing.feature.profile_visible": "Profile visible to players and clubs",
+    "pricing.feature.bookings": "Booking requests",
+    "pricing.feature.portfolio": "Portfolio of videos and photos",
+    "pricing.feature.photographer_badge": "Verified badge",
+    "pricing.note": {
+        "// note": "Under the cards, instead of the design's \"Pay with Orange Money, Mtn Momo, Wave, Card or Paypal…\" (no payment yet; the payment service is a client question, requirements.md section 3).",
+        "manual": {
+            "fr": "Prix indicatifs en francs CFA et en euros. Aucun paiement n'est pris sur Contactfoot pour l'instant : choisir un abonnement enregistre seulement votre demande, et nous vous contacterons à l'ouverture des abonnements.",
+            "en": "Indicative prices in CFA francs and euros. No payment is taken on Contactfoot for now: choosing a plan only records your request, and we will contact you when plans open.",
+            "es": "Precios orientativos en francos CFA y en euros. Por ahora Contactfoot no cobra ningún pago: elegir un plan solo registra tu solicitud, y te contactaremos cuando se abran los planes.",
+            "pt": "Preços indicativos em francos CFA e em euros. Por agora o Contactfoot não cobra nenhum pagamento: escolher um plano apenas regista o seu pedido, e entraremos em contacto quando os planos abrirem.",
+            "de": "Richtpreise in CFA-Franc und Euro. Contactfoot nimmt vorerst keine Zahlungen an: Mit der Wahl eines Tarifs wird nur Ihre Anfrage gespeichert, und wir melden uns, wenn die Tarife starten.",
+            "ru": "Ориентировочные цены во франках КФА и евро. Сейчас Contactfoot не принимает оплату: выбор тарифа только сохраняет ваш запрос, и мы свяжемся с вами, когда тарифы откроются.",
+            "zh": "参考价格，以非洲法郎和欧元显示。Contactfoot 目前不收取任何费用：选择套餐只会记录您的申请，套餐开放时我们会联系您。",
+            "ar": "أسعار تقديرية بالفرنك الإفريقي واليورو. لا يتقاضى Contactfoot أي دفعة حاليًا: اختيار الاشتراك يسجّل طلبك فقط، وسنتواصل معك عند فتح الاشتراكات."
+        }
+    },
+    "pricing.later_note": {
+        "// note": "The tag is coming_soon.badge.",
+        "manual": {
+            "fr": "Les fonctions marquées « Bientôt disponible » ne sont pas encore sur Contactfoot.",
+            "en": "Features marked \"Coming soon\" are not on Contactfoot yet.",
+            "es": "Las funciones marcadas como «Próximamente» aún no están en Contactfoot.",
+            "pt": "As funções marcadas com «Em breve» ainda não estão no Contactfoot.",
+            "de": "Mit „Demnächst verfügbar“ markierte Funktionen gibt es auf Contactfoot noch nicht.",
+            "ru": "Функций с пометкой «Скоро» на Contactfoot пока нет.",
+            "zh": "标有“即将推出”的功能尚未在 Contactfoot 上线。",
+            "ar": "الميزات التي تحمل علامة «قريبًا» غير متوفرة على Contactfoot بعد."
+        }
+    },
+    "pricing.verified_clubs_note": {
+        "// note": "Under the features of the Club / Agent card, for every viewer (B221): agents and scouts may ask for the plan, but under the site's rules posting offers and trial days, the talent search, shortlists and invitations and the verified badge are for verified clubs and academies only (plans.ts verifiedClubs).",
+        "manual": {
+            "fr": "Les offres, la recherche de joueurs, la shortlist, les détections et le badge vérifié sont réservés aux clubs et académies vérifiés.",
+            "en": "Offers, player search, shortlists, trial days and the verified badge are for verified clubs and academies only.",
+            "es": "Las ofertas, la búsqueda de jugadores, la lista de favoritos, las jornadas de prueba y la insignia verificada son solo para clubes y academias verificados.",
+            "pt": "As ofertas, a pesquisa de jogadores, a lista de favoritos, os dias de testes e o selo verificado são só para clubes e academias verificados.",
+            "de": "Angebote, Spielersuche, Merkliste, Sichtungstage und das Verifiziert-Abzeichen gibt es nur für verifizierte Vereine und Akademien.",
+            "ru": "Предложения, поиск игроков, шорт-лист, дни просмотров и значок проверки доступны только проверенным клубам и академиям.",
+            "zh": "发布机会、球员搜索、候选名单、选拔日和认证标识仅限已认证的俱乐部和青训营使用。",
+            "ar": "الفرص والبحث عن اللاعبين والقائمة المختصرة وأيام الاختبارات وشارة التوثيق مخصّصة للأندية والأكاديميات الموثّقة فقط."
+        }
+    },
+    "pricing.your_plan": {
+        "manual": {
+            "fr": "Votre abonnement",
+            "en": "Your plan",
+            "es": "Tu plan",
+            "pt": "O seu plano",
+            "de": "Ihr Tarif",
+            "ru": "Ваш тариф",
+            "zh": "您的套餐",
+            "ar": "اشتراكك"
+        }
+    },
+    "pricing.requested": {
+        "// note": "{period}: plan_periods.monthly or plan_periods.yearly.",
+        "manual": {
+            "fr": "Demandé le {date} ({period}). Nous vous contacterons à l'ouverture des abonnements : aucun paiement pour l'instant.",
+            "en": "Requested on {date} ({period}). We will contact you when plans open: no payment for now.",
+            "es": "Solicitado el {date} ({period}). Te contactaremos cuando se abran los planes: por ahora no hay ningún pago.",
+            "pt": "Pedido em {date} ({period}). Entraremos em contacto quando os planos abrirem: por agora não há pagamento.",
+            "de": "Angefragt am {date} ({period}). Wir melden uns, wenn die Tarife starten: vorerst keine Zahlung.",
+            "ru": "Запрошено {date} ({period}). Мы свяжемся с вами, когда тарифы откроются: пока без оплаты.",
+            "zh": "已于 {date} 申请（{period}）。套餐开放时我们会联系您：目前无需付款。",
+            "ar": "طُلب في {date} ({period}). سنتواصل معك عند فتح الاشتراكات: لا دفع حاليًا."
+        }
+    },
+    "pricing.cancel_request": {
+        "manual": {
+            "fr": "Annuler ma demande",
+            "en": "Cancel my request",
+            "es": "Cancelar mi solicitud",
+            "pt": "Cancelar o meu pedido",
+            "de": "Meine Anfrage zurückziehen",
+            "ru": "Отменить мой запрос",
+            "zh": "取消我的申请",
+            "ar": "إلغاء طلبي"
+        }
+    },
+    "pricing.request.text": {
+        "// note": "Popup of \"Choose\": {plan} is the plan's name (plans.<code>).",
+        "manual": {
+            "fr": "Aucun paiement n'est pris : cela enregistre seulement votre demande pour {plan}. Nous vous contacterons à l'ouverture des abonnements. Les prix affichés sont indicatifs.",
+            "en": "No payment is taken: this only records your request for {plan}. We will contact you when plans open. The prices shown are indicative.",
+            "es": "No se cobra nada: esto solo registra tu solicitud de {plan}. Te contactaremos cuando se abran los planes. Los precios mostrados son orientativos.",
+            "pt": "Não é cobrado nenhum pagamento: isto apenas regista o seu pedido de {plan}. Entraremos em contacto quando os planos abrirem. Os preços apresentados são indicativos.",
+            "de": "Es wird nichts bezahlt: Nur Ihre Anfrage für den Tarif {plan} wird gespeichert. Wir melden uns, wenn die Tarife starten. Die angezeigten Preise sind Richtpreise.",
+            "ru": "Оплата не берётся: сохраняется только ваш запрос на тариф «{plan}». Мы свяжемся с вами, когда тарифы откроются. Указанные цены ориентировочные.",
+            "zh": "不会收取任何费用：这只会记录您对“{plan}”的申请。套餐开放时我们会联系您。所示价格仅供参考。",
+            "ar": "لا يُدفع أي مبلغ: هذا يسجّل طلبك لاشتراك «{plan}» فقط. سنتواصل معك عند فتح الاشتراكات. الأسعار المعروضة تقديرية."
+        }
+    },
+    "pricing.request.send": "Send request",
+    "pricing.errors.suspended": {
+        "manual": {
+            "fr": "Votre compte est suspendu.",
+            "en": "Your account is suspended.",
+            "es": "Tu cuenta está suspendida.",
+            "pt": "A sua conta está suspensa.",
+            "de": "Ihr Konto ist gesperrt.",
+            "ru": "Ваш аккаунт заблокирован.",
+            "zh": "您的账户已被暂停。",
+            "ar": "حسابك معلّق."
+        }
+    },
+    "pricing.errors.minor": {
+        "manual": {
+            "fr": "Avant 18 ans, vous ne pouvez pas demander d'abonnement vous-même. Votre parent ou tuteur lié à votre compte (consentement donné) peut demander à vous offrir Joueur Pro depuis son propre compte.",
+            "en": "Under 18, you can't ask for a plan yourself. Your parent or guardian linked to your account (consent given) can ask to gift you Player Pro from their own account.",
+            "es": "Si tienes menos de 18 años, no puedes solicitar un plan tú mismo. Tu padre, madre o tutor vinculado a tu cuenta (con consentimiento dado) puede pedir regalarte Jugador Pro desde su propia cuenta.",
+            "pt": "Com menos de 18 anos, não pode pedir um plano sozinho. O seu pai, mãe ou tutor ligado à sua conta (com consentimento dado) pode pedir para lhe oferecer Jogador Pro a partir da própria conta.",
+            "de": "Unter 18 können Sie selbst keinen Tarif anfragen. Ihr mit Ihrem Konto verknüpfter Elternteil oder Vormund (mit erteilter Einwilligung) kann über sein eigenes Konto anfragen, Ihnen Spieler Pro zu schenken.",
+            "ru": "Если вам нет 18 лет, вы не можете сами запросить тариф. Ваш родитель или опекун, привязанный к вашему аккаунту (согласие дано), может со своего аккаунта запросить подарок «Игрок Про» для вас.",
+            "zh": "未满 18 岁不能自己申请套餐。与您账户关联的家长或监护人（已给予同意）可以从其本人的账户申请赠送您球员专业版。",
+            "ar": "إذا كنت دون 18 عامًا، لا يمكنك طلب اشتراك بنفسك. يمكن لوليّ أمرك المرتبط بحسابك (بعد إعطاء الموافقة) أن يطلب إهداءك «لاعب برو» من حسابه الخاص."
+        }
+    },
+    "pricing.errors.minor_coach": {
+        "// note": "A coach under 18 (B222): no plan and no gift (gifts are Player Pro, for player accounts only), so no guardian sentence.",
+        "manual": {
+            "fr": "Avant 18 ans, vous ne pouvez pas demander d'abonnement.",
+            "en": "Under 18, you can't ask for a plan.",
+            "es": "Si tienes menos de 18 años, no puedes solicitar un plan.",
+            "pt": "Com menos de 18 anos, não pode pedir um plano.",
+            "de": "Unter 18 können Sie keinen Tarif anfragen.",
+            "ru": "Если вам нет 18 лет, вы не можете запросить тариф.",
+            "zh": "未满 18 岁不能申请套餐。",
+            "ar": "إذا كنت دون 18 عامًا، لا يمكنك طلب اشتراك."
+        }
+    },
+    "pricing.errors.gift_minor": {
+        "manual": {
+            "fr": "Avant 18 ans, vous ne pouvez pas offrir d'abonnement.",
+            "en": "Under 18, you can't gift a plan.",
+            "es": "Si tienes menos de 18 años, no puedes regalar un plan.",
+            "pt": "Com menos de 18 anos, não pode oferecer um plano.",
+            "de": "Unter 18 können Sie keinen Tarif verschenken.",
+            "ru": "Если вам нет 18 лет, вы не можете дарить тариф.",
+            "zh": "未满 18 岁不能赠送套餐。",
+            "ar": "إذا كنت دون 18 عامًا، لا يمكنك إهداء اشتراك."
+        }
+    },
+    "pricing.errors.date_of_birth_required": {
+        "manual": {
+            "fr": "Ajoutez d'abord votre date de naissance dans Mon passeport : les abonnements et les cadeaux ne sont pas pour les moins de 18 ans.",
+            "en": "Add your date of birth in My passport first: plans and gifts are not for under-18s.",
+            "es": "Añade primero tu fecha de nacimiento en Mi pasaporte: los planes y los regalos no son para menores de 18 años.",
+            "pt": "Adicione primeiro a sua data de nascimento em O meu passaporte: os planos e as ofertas não são para menores de 18 anos.",
+            "de": "Tragen Sie zuerst Ihr Geburtsdatum in Mein Pass ein: Tarife und Geschenke sind nicht für unter 18-Jährige.",
+            "ru": "Сначала добавьте дату рождения в «Мой паспорт»: тарифы и подарки не для тех, кому нет 18 лет.",
+            "zh": "请先在“我的护照”中添加出生日期：套餐和赠送不面向未满 18 岁的用户。",
+            "ar": "أضف أولًا تاريخ ميلادك في «جوازي»: الاشتراكات والهدايا ليست لمن هم دون 18 عامًا."
+        }
+    },
+    "pricing.errors.current_plan": {
+        "manual": {
+            "fr": "C'est déjà votre abonnement.",
+            "en": "This is already your plan.",
+            "es": "Este ya es tu plan.",
+            "pt": "Este já é o seu plano.",
+            "de": "Das ist bereits Ihr Tarif.",
+            "ru": "Это уже ваш тариф.",
+            "zh": "这已经是您的套餐。",
+            "ar": "هذا اشتراكك بالفعل."
+        }
+    },
+    "pricing.errors.invalid": {
+        "manual": {
+            "fr": "Ce choix n'est pas disponible. Rechargez la page et réessayez.",
+            "en": "This choice is not available. Reload the page and try again.",
+            "es": "Esta opción no está disponible. Recarga la página e inténtalo de nuevo.",
+            "pt": "Esta opção não está disponível. Recarregue a página e tente novamente.",
+            "de": "Diese Auswahl ist nicht verfügbar. Laden Sie die Seite neu und versuchen Sie es noch einmal.",
+            "ru": "Этот вариант недоступен. Обновите страницу и попробуйте снова.",
+            "zh": "此选项不可用。请刷新页面后重试。",
+            "ar": "هذا الخيار غير متاح. أعد تحميل الصفحة وحاول مرة أخرى."
+        }
+    },
+    "pricing.errors.wrong_role": {
+        "manual": {
+            "fr": "Cet abonnement ne correspond pas à votre type de compte.",
+            "en": "This plan is not for your account type.",
+            "es": "Este plan no es para tu tipo de cuenta.",
+            "pt": "Este plano não é para o seu tipo de conta.",
+            "de": "Dieser Tarif ist nicht für Ihre Kontoart.",
+            "ru": "Этот тариф не для вашего типа аккаунта.",
+            "zh": "此套餐不适用于您的账户类型。",
+            "ar": "هذا الاشتراك ليس لنوع حسابك."
+        }
+    },
+    "pricing.errors.photographer": {
+        "manual": {
+            "fr": "Photographe Pro se demande dans votre profil de photographe, page Photographes.",
+            "en": "Photographer Pro is asked for in your photographer profile, on the Photographers page.",
+            "es": "Fotógrafo Pro se solicita en tu perfil de fotógrafo, en la página Fotógrafos.",
+            "pt": "Fotógrafo Pro pede-se no seu perfil de fotógrafo, na página Fotógrafos.",
+            "de": "Fotograf Pro fragen Sie in Ihrem Fotografenprofil auf der Seite Fotografen an.",
+            "ru": "«Фотограф Про» запрашивается в вашем профиле фотографа, на странице «Фотографы».",
+            "zh": "摄影师专业版请在“摄影师”页面的摄影师资料中申请。",
+            "ar": "يُطلب «مصور برو» من ملفك كمصور، في صفحة «المصورون»."
+        }
+    },
+    "pricing.errors.recipient": {
+        "manual": {
+            "fr": "Saisissez le nom ou le numéro du joueur (80 caractères au plus).",
+            "en": "Type the player's name or number (up to 80 characters).",
+            "es": "Escribe el nombre o el número del jugador (80 caracteres como máximo).",
+            "pt": "Escreva o nome ou o número do jogador (80 caracteres no máximo).",
+            "de": "Geben Sie den Namen oder die Nummer des Spielers ein (höchstens 80 Zeichen).",
+            "ru": "Введите имя или номер игрока (не более 80 символов).",
+            "zh": "请输入球员姓名或号码（最多 80 个字符）。",
+            "ar": "اكتب اسم اللاعب أو رقمه (80 حرفًا كحد أقصى)."
+        }
+    },
+    "pricing.errors.adult": {
+        "manual": {
+            "fr": "Cochez la case pour confirmer que ce joueur a 18 ans ou plus. Un joueur de moins de 18 ans ne reçoit un cadeau que de son parent ou tuteur.",
+            "en": "Tick the box to confirm this player is 18 or over. A player under 18 gets a gift only from their own parent or guardian.",
+            "es": "Marca la casilla para confirmar que este jugador tiene 18 años o más. Un jugador menor de 18 años solo recibe un regalo de su propio padre, madre o tutor.",
+            "pt": "Marque a caixa para confirmar que este jogador tem 18 anos ou mais. Um jogador com menos de 18 anos só recebe uma oferta do seu próprio pai, mãe ou tutor.",
+            "de": "Kreuzen Sie das Kästchen an, um zu bestätigen, dass dieser Spieler mindestens 18 Jahre alt ist. Ein Spieler unter 18 Jahren bekommt ein Geschenk nur von seinem eigenen Elternteil oder Vormund.",
+            "ru": "Отметьте галочку, чтобы подтвердить, что игроку 18 лет или больше. Игрок младше 18 лет получает подарок только от своего родителя или опекуна.",
+            "zh": "请勾选以确认该球员已年满 18 岁。未满 18 岁的球员只能接受自己家长或监护人的赠送。",
+            "ar": "ضع علامة في المربع لتأكيد أن هذا اللاعب يبلغ 18 عامًا أو أكثر. اللاعب دون 18 عامًا لا يتلقى هدية إلا من والده أو وصيّه."
+        }
+    },
+    "pricing.errors.not_guardian": {
+        "manual": {
+            "fr": "Vous ne pouvez offrir un abonnement à un enfant qu'en tant que son parent ou tuteur, par un lien qui compte sur Contactfoot (consentement donné).",
+            "en": "You can gift a plan to a child only as their parent or guardian, through a link that counts on Contactfoot (consent given).",
+            "es": "Solo puedes regalar un plan a un menor como su padre, madre o tutor, mediante un vínculo válido en Contactfoot (con consentimiento dado).",
+            "pt": "Só pode oferecer um plano a uma criança como seu pai, mãe ou tutor, através de uma ligação válida no Contactfoot (com consentimento dado).",
+            "de": "Einem Kind können Sie einen Tarif nur als dessen Elternteil oder Vormund schenken, über eine gültige Verknüpfung auf Contactfoot (mit erteilter Einwilligung).",
+            "ru": "Подарить тариф ребёнку можно только как его родитель или опекун, через действующую связь на Contactfoot (согласие дано).",
+            "zh": "只有作为孩子的家长或监护人，并通过 Contactfoot 上有效的关联（已给予同意），才能向孩子赠送套餐。",
+            "ar": "لا يمكنك إهداء اشتراك لطفل إلا بصفتك والده أو وصيّه، عبر صلة سارية على Contactfoot (بعد إعطاء الموافقة)."
+        }
+    },
+    "pricing.errors.months": {
+        "manual": {
+            "fr": "Choisissez 3, 6 ou 12 mois.",
+            "en": "Choose 3, 6 or 12 months.",
+            "es": "Elige 3, 6 o 12 meses.",
+            "pt": "Escolha 3, 6 ou 12 meses.",
+            "de": "Wählen Sie 3, 6 oder 12 Monate.",
+            "ru": "Выберите 3, 6 или 12 месяцев.",
+            "zh": "请选择 3、6 或 12 个月。",
+            "ar": "اختر 3 أو 6 أو 12 شهرًا."
+        }
+    },
+    "pricing.errors.already_asked": {
+        "manual": {
+            "fr": "Vous avez déjà demandé un cadeau pour ce joueur.",
+            "en": "You have already asked for a gift for this player.",
+            "es": "Ya has solicitado un regalo para este jugador.",
+            "pt": "Já pediu uma oferta para este jogador.",
+            "de": "Sie haben für diesen Spieler bereits ein Geschenk angefragt.",
+            "ru": "Вы уже запросили подарок для этого игрока.",
+            "zh": "您已为该球员申请过赠送。",
+            "ar": "لقد طلبت بالفعل هدية لهذا اللاعب."
+        }
+    },
+    "pricing.errors.too_many": {
+        "manual": {
+            "fr": "Vous avez déjà 10 demandes de cadeau en attente : annulez-en une d'abord.",
+            "en": "You already have 10 gift requests waiting: cancel one first.",
+            "es": "Ya tienes 10 solicitudes de regalo pendientes: cancela una primero.",
+            "pt": "Já tem 10 pedidos de oferta pendentes: cancele um primeiro.",
+            "de": "Sie haben bereits 10 offene Geschenkanfragen: Ziehen Sie zuerst eine zurück.",
+            "ru": "У вас уже 10 ожидающих запросов подарков: сначала отмените один.",
+            "zh": "您已有 10 个待处理的赠送申请：请先取消一个。",
+            "ar": "لديك بالفعل 10 طلبات إهداء قيد الانتظار: ألغِ واحدًا أولًا."
+        }
+    },
+    "pricing.wrong_role.player_pro": {
+        "manual": {
+            "fr": "Joueur Pro est pour les comptes joueur.",
+            "en": "Player Pro is for player accounts.",
+            "es": "Jugador Pro es para cuentas de jugador.",
+            "pt": "Jogador Pro é para contas de jogador.",
+            "de": "Spieler Pro ist für Spielerkonten.",
+            "ru": "«Игрок Про» — для аккаунтов игроков.",
+            "zh": "球员专业版适用于球员账户。",
+            "ar": "«لاعب برو» لحسابات اللاعبين."
+        }
+    },
+    "pricing.wrong_role.coach_pro": {
+        "manual": {
+            "fr": "Coach Pro est pour les comptes coach.",
+            "en": "Coach Pro is for coach accounts.",
+            "es": "Entrenador Pro es para cuentas de entrenador.",
+            "pt": "Treinador Pro é para contas de treinador.",
+            "de": "Trainer Pro ist für Trainerkonten.",
+            "ru": "«Тренер Про» — для аккаунтов тренеров.",
+            "zh": "教练专业版适用于教练账户。",
+            "ar": "«مدرب برو» لحسابات المدربين."
+        }
+    },
+    "pricing.wrong_role.club_agent": {
+        "manual": {
+            "fr": "Club / Agent est pour les comptes club, académie, agent et scout.",
+            "en": "Club / Agent is for club, academy, agent and scout accounts.",
+            "es": "Club / Agente es para cuentas de club, academia, agente y ojeador.",
+            "pt": "Clube / Agente é para contas de clube, academia, agente e olheiro.",
+            "de": "Verein / Berater ist für Vereins-, Akademie-, Berater- und Scoutkonten.",
+            "ru": "«Клуб / Агент» — для аккаунтов клубов, академий, агентов и скаутов.",
+            "zh": "俱乐部 / 经纪人适用于俱乐部、青训营、经纪人和球探账户。",
+            "ar": "«نادٍ / وكيل» لحسابات الأندية والأكاديميات والوكلاء والكشّافين."
+        }
+    },
+    "pricing.wrong_role.photographer_pro": {
+        "manual": {
+            "fr": "Photographe Pro est pour les comptes photographe.",
+            "en": "Photographer Pro is for photographer accounts.",
+            "es": "Fotógrafo Pro es para cuentas de fotógrafo.",
+            "pt": "Fotógrafo Pro é para contas de fotógrafo.",
+            "de": "Fotograf Pro ist für Fotografenkonten.",
+            "ru": "«Фотограф Про» — для аккаунтов фотографов.",
+            "zh": "摄影师专业版适用于摄影师账户。",
+            "ar": "«مصور برو» لحسابات المصورين."
+        }
+    },
+    "pricing.wrong_role.sponsor": {
+        "manual": {
+            "fr": "Les sponsors demandent un pack sponsor sur la page Sponsors.",
+            "en": "Sponsors ask for a sponsor pack on the Sponsors page.",
+            "es": "Los patrocinadores solicitan un paquete de patrocinio en la página Patrocinadores.",
+            "pt": "Os patrocinadores pedem um pacote de patrocínio na página Patrocinadores.",
+            "de": "Sponsoren fragen auf der Seite Sponsoren ein Sponsorenpaket an.",
+            "ru": "Спонсоры запрашивают спонсорский пакет на странице «Спонсоры».",
+            "zh": "赞助商请在“赞助商”页面申请赞助套餐。",
+            "ar": "يطلب الرعاة باقة رعاية من صفحة «الرعاة»."
+        }
+    },
+    "pricing.photographer.hint": {
+        "manual": {
+            "fr": "Vous le demandez dans votre profil de photographe, page Photographes.",
+            "en": "You ask for it in your photographer profile, on the Photographers page.",
+            "es": "Lo solicitas en tu perfil de fotógrafo, en la página Fotógrafos.",
+            "pt": "Pede-o no seu perfil de fotógrafo, na página Fotógrafos.",
+            "de": "Sie fragen ihn in Ihrem Fotografenprofil auf der Seite Fotografen an.",
+            "ru": "Запрос подаётся в вашем профиле фотографа, на странице «Фотографы».",
+            "zh": "请在“摄影师”页面的摄影师资料中申请。",
+            "ar": "تطلبه من ملفك كمصور، في صفحة «المصورون»."
+        }
+    },
+    "pricing.refer.title": "Refer a friend",
+    "pricing.refer.text": "Invite 3 teammates who subscribe: you get 1 month of Player Pro.",
+    "pricing.refer.later": {
+        "// note": "Instead of the design's code and \"Copy code\" button: no referral codes until plans open.",
+        "manual": {
+            "fr": "Les codes de parrainage arriveront à l'ouverture des abonnements.",
+            "en": "Referral codes will come when plans open.",
+            "es": "Los códigos de invitación llegarán cuando se abran los planes.",
+            "pt": "Os códigos de convite chegarão quando os planos abrirem.",
+            "de": "Einladungscodes kommen, wenn die Tarife starten.",
+            "ru": "Пригласительные коды появятся, когда тарифы откроются.",
+            "zh": "邀请码将在套餐开放时推出。",
+            "ar": "ستتوفر رموز الدعوة عند فتح الاشتراكات."
+        }
+    },
+    "pricing.gift.title": "Gift a plan",
+    "pricing.gift.text": {
+        "// note": "Instead of the prototype's \"A parent in Europe or the US, a former player or a sponsor can pay for a young player's plan\": a gift for a child goes only through their parent or guardian (B50/Q19), and nothing is paid yet.",
+        "manual": {
+            "fr": "Offrez un abonnement Joueur Pro de 3 à 12 mois : à votre enfant (comme parent ou tuteur sur Contactfoot) ou à un joueur de 18 ans ou plus. Pour l'instant, cela enregistre seulement votre demande : rien n'est payé et rien n'est envoyé au joueur.",
+            "en": "Give a Player Pro plan for 3 to 12 months: to your own child (as their parent or guardian on Contactfoot) or to a player aged 18 or over. For now this only records your request: nothing is paid and nothing is sent to the player.",
+            "es": "Regala un plan Jugador Pro de 3 a 12 meses: a tu hijo o hija (como su padre, madre o tutor en Contactfoot) o a un jugador de 18 años o más. Por ahora esto solo registra tu solicitud: no se paga nada y no se envía nada al jugador.",
+            "pt": "Ofereça um plano Jogador Pro de 3 a 12 meses: ao seu filho ou filha (como pai, mãe ou tutor no Contactfoot) ou a um jogador com 18 anos ou mais. Por agora isto apenas regista o seu pedido: nada é pago e nada é enviado ao jogador.",
+            "de": "Verschenken Sie Spieler Pro für 3 bis 12 Monate: an Ihr eigenes Kind (als Elternteil oder Vormund auf Contactfoot) oder an einen Spieler ab 18 Jahren. Vorerst wird nur Ihre Anfrage gespeichert: Es wird nichts bezahlt und dem Spieler nichts geschickt.",
+            "ru": "Подарите тариф «Игрок Про» на срок от 3 до 12 месяцев: своему ребёнку (как его родитель или опекун на Contactfoot) или игроку от 18 лет. Пока это только сохраняет ваш запрос: ничего не оплачивается и игроку ничего не отправляется.",
+            "zh": "赠送 3 到 12 个月的球员专业版：送给您自己的孩子（作为其在 Contactfoot 上的家长或监护人），或送给年满 18 岁的球员。目前这只会记录您的申请：不会付款，也不会向球员发送任何内容。",
+            "ar": "أهدِ اشتراك «لاعب برو» لمدة من 3 إلى 12 شهرًا: لطفلك (بصفتك والده أو وصيّه على Contactfoot) أو للاعب يبلغ 18 عامًا أو أكثر. حاليًا يسجّل هذا طلبك فقط: لا يُدفع شيء ولا يُرسل أي شيء إلى اللاعب."
+        }
+    },
+    "pricing.gift.button": "Gift Player Pro",
+    "pricing.gift.for": {
+        "manual": {
+            "fr": "Pour qui ?",
+            "en": "Who is it for?",
+            "es": "¿Para quién?",
+            "pt": "Para quem?",
+            "de": "Für wen?",
+            "ru": "Для кого?",
+            "zh": "送给谁？",
+            "ar": "لمن الهدية؟"
+        }
+    },
+    "pricing.gift.for_child": {
+        "// note": "{name}: the first name of the viewer's own child (parent or guardian link that counts).",
+        "manual": {
+            "fr": "Mon enfant {name}",
+            "en": "My child {name}",
+            "es": "Mi hijo o hija {name}",
+            "pt": "O meu filho ou filha {name}",
+            "de": "Mein Kind {name}",
+            "ru": "Мой ребёнок: {name}",
+            "zh": "我的孩子{name}",
+            "ar": "طفلي {name}"
+        }
+    },
+    "pricing.gift.for_other": {
+        "manual": {
+            "fr": "Un autre joueur (18 ans ou plus)",
+            "en": "Another player (18 or over)",
+            "es": "Otro jugador (18 años o más)",
+            "pt": "Outro jogador (18 anos ou mais)",
+            "de": "Ein anderer Spieler (ab 18 Jahren)",
+            "ru": "Другой игрок (от 18 лет)",
+            "zh": "其他球员（年满 18 岁）",
+            "ar": "لاعب آخر (18 عامًا أو أكثر)"
+        }
+    },
+    "pricing.gift.recipient": "Player's name or number",
+    "pricing.gift.adult": {
+        "manual": {
+            "fr": "Je confirme que ce joueur a 18 ans ou plus",
+            "en": "I confirm this player is 18 or over",
+            "es": "Confirmo que este jugador tiene 18 años o más",
+            "pt": "Confirmo que este jogador tem 18 anos ou mais",
+            "de": "Ich bestätige, dass dieser Spieler mindestens 18 Jahre alt ist",
+            "ru": "Подтверждаю, что этому игроку 18 лет или больше",
+            "zh": "我确认该球员已年满 18 岁",
+            "ar": "أؤكد أن هذا اللاعب يبلغ 18 عامًا أو أكثر"
+        }
+    },
+    "pricing.gift.minor_hint": {
+        "manual": {
+            "fr": "Un joueur de moins de 18 ans ne reçoit un cadeau que de son parent ou tuteur, depuis le compte de celui-ci.",
+            "en": "A player under 18 gets a gift only from their own parent or guardian, from the parent's own account.",
+            "es": "Un jugador menor de 18 años solo recibe un regalo de su propio padre, madre o tutor, desde la cuenta de este.",
+            "pt": "Um jogador com menos de 18 anos só recebe uma oferta do seu próprio pai, mãe ou tutor, a partir da conta deste.",
+            "de": "Ein Spieler unter 18 Jahren bekommt ein Geschenk nur von seinem eigenen Elternteil oder Vormund, über dessen eigenes Konto.",
+            "ru": "Игрок младше 18 лет получает подарок только от своего родителя или опекуна, с его собственного аккаунта.",
+            "zh": "未满 18 岁的球员只能通过自己家长或监护人的账户接受赠送。",
+            "ar": "اللاعب دون 18 عامًا لا يتلقى هدية إلا من والده أو وصيّه، من حساب هذا الأخير."
+        }
+    },
+    "pricing.gift.months": "Length",
+    "pricing.gift.length": {
+        "// note": "Plural forms: t('pricing.gift.length', { count: months }) (3, 6 or 12).",
+        "plural": {
+            "fr": {
+                "one": "{count} mois",
+                "many": "{count} mois",
+                "other": "{count} mois"
+            },
+            "en": {
+                "one": "{count} month",
+                "other": "{count} months"
+            },
+            "es": {
+                "one": "{count} mes",
+                "many": "{count} meses",
+                "other": "{count} meses"
+            },
+            "pt": {
+                "one": "{count} mês",
+                "many": "{count} meses",
+                "other": "{count} meses"
+            },
+            "de": {
+                "one": "{count} Monat",
+                "other": "{count} Monate"
+            },
+            "ru": {
+                "one": "{count} месяц",
+                "few": "{count} месяца",
+                "many": "{count} месяцев",
+                "other": "{count} месяца"
+            },
+            "zh": {
+                "other": "{count} 个月"
+            },
+            "ar": {
+                "zero": "{count} شهر",
+                "one": "شهر واحد",
+                "two": "شهران",
+                "few": "{count} أشهر",
+                "many": "{count} شهرًا",
+                "other": "{count} شهر"
+            }
+        }
+    },
+    "pricing.gift.note": {
+        "manual": {
+            "fr": "Rien n'est payé et rien n'est envoyé au joueur : cela enregistre seulement votre demande. Nous vous contacterons à l'ouverture des cadeaux.",
+            "en": "Nothing is paid and nothing is sent to the player: this only records your request. We will contact you when gifts open.",
+            "es": "No se paga nada y no se envía nada al jugador: esto solo registra tu solicitud. Te contactaremos cuando se abran los regalos.",
+            "pt": "Nada é pago e nada é enviado ao jogador: isto apenas regista o seu pedido. Entraremos em contacto quando as ofertas abrirem.",
+            "de": "Es wird nichts bezahlt und dem Spieler nichts geschickt: Nur Ihre Anfrage wird gespeichert. Wir melden uns, wenn Geschenke möglich sind.",
+            "ru": "Ничего не оплачивается, и игроку ничего не отправляется: сохраняется только ваш запрос. Мы свяжемся с вами, когда подарки станут доступны.",
+            "zh": "不会付款，也不会向球员发送任何内容：这只会记录您的申请。赠送功能开放时我们会联系您。",
+            "ar": "لا يُدفع شيء ولا يُرسل أي شيء إلى اللاعب: هذا يسجّل طلبك فقط. سنتواصل معك عند فتح الإهداء."
+        }
+    },
+    "pricing.gift.guest": {
+        "manual": {
+            "fr": "Connectez-vous pour demander un cadeau.",
+            "en": "Sign in to ask for a gift.",
+            "es": "Inicia sesión para solicitar un regalo.",
+            "pt": "Inicie sessão para pedir uma oferta.",
+            "de": "Melden Sie sich an, um ein Geschenk anzufragen.",
+            "ru": "Войдите, чтобы запросить подарок.",
+            "zh": "请登录以申请赠送。",
+            "ar": "سجّل الدخول لطلب هدية."
+        }
+    },
+    "pricing.gift.mine": {
+        "manual": {
+            "fr": "Mes demandes de cadeau",
+            "en": "My gift requests",
+            "es": "Mis solicitudes de regalo",
+            "pt": "Os meus pedidos de oferta",
+            "de": "Meine Geschenkanfragen",
+            "ru": "Мои запросы подарков",
+            "zh": "我的赠送申请",
+            "ar": "طلبات الإهداء الخاصة بي"
+        }
+    },
+    "pricing.gift.your_child": {
+        "manual": {
+            "fr": "Votre enfant",
+            "en": "Your child",
+            "es": "Tu hijo o hija",
+            "pt": "O seu filho ou filha",
+            "de": "Ihr Kind",
+            "ru": "Ваш ребёнок",
+            "zh": "您的孩子",
+            "ar": "طفلك"
+        }
+    },
+    "pricing.gift.asked_on": {
+        "manual": {
+            "fr": "Demandé le {date}",
+            "en": "Asked on {date}",
+            "es": "Solicitado el {date}",
+            "pt": "Pedido em {date}",
+            "de": "Angefragt am {date}",
+            "ru": "Запрошено {date}",
+            "zh": "申请于 {date}",
+            "ar": "طُلب في {date}"
+        }
+    },
+    "pricing.gift.ended": {
+        "manual": {
+            "fr": "Votre lien de parent ou tuteur avec cet enfant ne compte plus : cette demande ne sera pas utilisée.",
+            "en": "Your parent or guardian link to this child no longer counts: this request will not be used.",
+            "es": "Tu vínculo de padre, madre o tutor con este menor ya no cuenta: esta solicitud no se usará.",
+            "pt": "A sua ligação de pai, mãe ou tutor a esta criança já não conta: este pedido não será usado.",
+            "de": "Ihre Verknüpfung als Elternteil oder Vormund mit diesem Kind zählt nicht mehr: Diese Anfrage wird nicht verwendet.",
+            "ru": "Ваша связь родителя или опекуна с этим ребёнком больше не действует: этот запрос не будет использован.",
+            "zh": "您与该孩子的家长或监护人关联已不再有效：此申请将不会被使用。",
+            "ar": "لم تعد صلتك بهذا الطفل كوالد أو وصي سارية: لن يُستخدم هذا الطلب."
+        }
+    },
+    "pricing.gift.cancel": {
+        "manual": {
+            "fr": "Annuler cette demande",
+            "en": "Cancel this request",
+            "es": "Cancelar esta solicitud",
+            "pt": "Cancelar este pedido",
+            "de": "Diese Anfrage zurückziehen",
+            "ru": "Отменить этот запрос",
+            "zh": "取消此申请",
+            "ar": "إلغاء هذا الطلب"
+        }
+    },
+    "pricing.safe.fee.title": "Never a trial fee",
+    "pricing.safe.fee.text": "A real club never charges for a trial. Any offer that asks for money is removed and reported.",
+    "pricing.safe.minors.title": "Protecting minors",
+    "pricing.safe.minors.text": {
+        "// note": "Instead of the prototype's \"a guardian account is required, and only agents authorised for minors can make contact\": the site's rules (B50, Q20).",
+        "manual": {
+            "fr": "Moins de 18 ans : un parent ou tuteur est lié au compte, seuls les clubs et académies vérifiés peuvent écrire, et le parent reçoit une copie. Les vidéos et photos ne sont jamais publiques.",
+            "en": "Under 18: a parent or guardian is linked to the account, only verified clubs and academies can write, and the parent gets a copy. Videos and photos are never public.",
+            "es": "Menores de 18 años: un padre, madre o tutor está vinculado a la cuenta, solo los clubes y academias verificados pueden escribir, y el padre o la madre recibe una copia. Los vídeos y fotos nunca son públicos.",
+            "pt": "Menores de 18 anos: um pai, mãe ou tutor está ligado à conta, só clubes e academias verificados podem escrever, e o pai ou a mãe recebe uma cópia. Os vídeos e fotos nunca são públicos.",
+            "de": "Unter 18: Ein Elternteil oder Vormund ist mit dem Konto verknüpft, nur verifizierte Vereine und Akademien können schreiben, und der Elternteil erhält eine Kopie. Videos und Fotos sind nie öffentlich.",
+            "ru": "До 18 лет: к аккаунту привязан родитель или опекун, писать могут только проверенные клубы и академии, а родитель получает копию. Видео и фото никогда не бывают публичными.",
+            "zh": "未满 18 岁：账户关联家长或监护人，只有已认证的俱乐部和青训营可以发消息，家长会收到副本。视频和照片从不公开。",
+            "ar": "دون 18 عامًا: يرتبط وليّ الأمر أو الوصي بالحساب، ولا يراسل إلا الأندية والأكاديميات الموثّقة، ويتلقى وليّ الأمر نسخة. الفيديوهات والصور ليست علنية أبدًا."
+        }
+    },
+    "pricing.safe.verified.title": "Verified clubs",
+    "pricing.safe.verified.text": "Every club and academy is checked with its federation before it can post."
+}

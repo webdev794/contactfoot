@@ -28,6 +28,7 @@ import offerStatuses from './codes/offer_statuses.json';
 import offerTypes from './codes/offer_types.json';
 import photoServices from './codes/photo_services.json';
 import playerSexes from './codes/player_sexes.json';
+import planPeriods from './codes/plan_periods.json';
 import plans from './codes/plans.json';
 import positions from './codes/positions.json';
 import reportStatuses from './codes/report_statuses.json';
@@ -205,8 +206,13 @@ export const CURRENCIES = currencies as readonly Currency[];
 export type AfricanRegion = 'west_africa' | 'north_africa' | 'east_africa' | 'central_africa' | 'southern_africa';
 export const AFRICAN_REGIONS = africanRegions as readonly { code: AfricanRegion; countries: string[] }[];
 
-export type Plan = 'free' | 'player_pro' | 'coach_pro';
+/** Plans page: the five plans of the design (prices and features in ./plans.ts; no payment on Contactfoot for now). */
+export type Plan = 'free' | 'player_pro' | 'coach_pro' | 'club_agent' | 'photographer_pro';
 export const PLANS = plans as readonly Plan[];
+
+/** Plans page: monthly, or yearly (the price of ten months). */
+export type PlanPeriod = 'monthly' | 'yearly';
+export const PLAN_PERIODS = planPeriods as readonly PlanPeriod[];
 
 export type Continent = 'africa' | 'europe' | 'middle_east' | 'asia' | 'north_america' | 'south_america' | 'oceania';
 export const CONTINENTS = continents as readonly Continent[];

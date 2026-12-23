@@ -302,3 +302,44 @@ export const EXAMPLE_ROWS: readonly TrainingRow[] = [
   { club: "AS Lagune", from: 16, to: 18 },
   { club: "FC Rivière-Nord", from: 19, to: 21 },
 ];
+
+/**
+ * The fee field as typed (B217). `typed` is set only by typing in the fee field: until then the fee is the design's
+ * example, whatever the currency (choosing F CFA first is not typing a fee). "Fill in from My career" empties a fee
+ * that is still the example, so a player's own clubs never get amounts from a fee nobody typed; a typed fee stays.
+ */
+export interface FeeState {
+  text: string;
+  typed: boolean;
+}
+
+export const EXAMPLE_FEE_STATE: FeeState = {
+  text: String(EXAMPLE_FEE),
+  typed: false,
+};
+
+/**
+ * What changes the fee field: typing in it, leaving it (the number that counts is written back: not typing), the
+ * currency choice next to it, and "Fill in from My career".
+ */
+export type FeeEvent =
+  | { type: "type"; text: string }
+  | { type: "tidy"; text: string }
+  | { type: "currency" }
+  | { type: "fill" };
+
+/** The fee field after an event (the page's reducer). */
+export function feeAfter(state: FeeState, event: FeeEvent): FeeState {
+  switch (event.type) {
+    case "type":
+      return { text: event.text, typed: true };
+    case "tidy":
+      return event.text === state.text ? state : { ...state, text: event.text };
+    case "currency":
+      return state;
+    case "fill":
+      return state.typed || state.text === ""
+        ? state
+        : { text: "", typed: false };
+  }
+}
