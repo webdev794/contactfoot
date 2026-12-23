@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Exceptions\OfferNotPublishable;
+use App\Exceptions\ScholarshipRefused;
 use App\Exceptions\TrialActionRefused;
 use App\Exceptions\TrialDayRefused;
 use App\Models\AuditLog;
@@ -33,6 +34,7 @@ use RuntimeException;
  *   (the seeder's offers), same role/type/position; the Étoile de Kribi draft by newclub@example.com;
  * - virtual trials: the first trial with the demo title in a demo club, created by nobody or a demo account;
  * - scholarships: is_demo, no club; demo accounts' tracker rows that still carry the copied deadline;
+ * - club scholarships: is_demo, the demo institution, in a demo club (My space › Scholarships for clubs);
  * - trial days: is_example, with the demo title, in a demo club (Football › Trial days).
  * Offers posted through the site, even by club@example.com, are never touched.
  *
@@ -86,6 +88,12 @@ class DemoDates
         'Lakeshore State University' => 214,
         'Prairie Valley College' => 200,
         'Northern Lakes University' => 254,
+    ];
+
+    /** Demo scholarships posted by demo clubs (My space › Scholarships for clubs): institution => [club, club country, closes in days]. */
+    public const CLUB_SCHOLARSHIPS = [
+        'Maple Crest University' => ['FC Rivière-Nord', 'BE', 232],
+        'Silver Pine College' => ['Académie Horizon', 'PT', 276],
     ];
 
     /** Example news (Football › News and scores, is_example): English title => published this many hours ago. */
@@ -220,6 +228,7 @@ class DemoDates
 
         $examples = self::refreshNewsExamples();
         $trialDays = self::refreshTrialDays($notes);
+        $clubScholarships = self::refreshClubScholarships($notes);
 
         return [
             "Demo offers: {$offers['moved']} moved ({$offers['reopened']} back on the board), {$offers['unchanged']} already fine, {$offers['kept']} left as they are (hidden, removed, reported or refused).",
@@ -227,6 +236,7 @@ class DemoDates
             "Demo scholarships: {$scholarships['moved']} moved ({$scholarships['tracked']} tracker lines), {$scholarships['unchanged']} already fine.",
             "Example news and scores: {$examples['articles']} articles and {$examples['matches']} matches moved, {$examples['kept']} changed by an admin left as they are.",
             "Example trial days: {$trialDays['moved']} moved, {$trialDays['unchanged']} already fine, {$trialDays['kept']} left as they are (cancelled, hidden, removed or refused).",
+            "Demo club scholarships: {$clubScholarships['moved']} moved ({$clubScholarships['tracked']} tracker lines), {$clubScholarships['unchanged']} already fine, {$clubScholarships['kept']} left as they are (refused).",
             ...$notes,
         ];
     }
@@ -311,6 +321,51 @@ class DemoDates
                 } catch (TrialDayRefused|ValidationException $e) {
                     $count['kept']++;
                     $notes[] = "Trial day #{$day->id} ($title) kept: ".self::reason($e);
+                }
+            }
+        }
+
+        return $count;
+    }
+
+    /**
+     * The scholarships demo clubs posted (is_demo, the demo institution, in a demo club): the deadline moves ahead; an open
+     * one re-checks the listing rules (a club no longer verified keeps it as it is), a closed one stays closed (only
+     * its deadline moves, so the club can reopen it). Demo accounts' tracker lines with the copied deadline follow.
+     *
+     * @param  list<string>  $notes
+     * @return array{moved: int, unchanged: int, kept: int, tracked: int}
+     */
+    private static function refreshClubScholarships(array &$notes): array
+    {
+        $count = ['moved' => 0, 'unchanged' => 0, 'kept' => 0, 'tracked' => 0];
+        foreach (self::CLUB_SCHOLARSHIPS as $institution => [$club, $clubCountry, $days]) {
+            $rows = Scholarship::where('is_demo', true)->where('institution', $institution)
+                ->whereIn('club_id', self::demoClubIds($club, $clubCountry))->get();
+            foreach ($rows as $s) {
+                $target = self::deadline($days);
+                if ($s->deadline !== null && $s->deadline->gte($target)) {
+                    $count['unchanged']++;
+
+                    continue;
+                }
+                $old = $s->deadline?->toDateString();
+                try {
+                    $s->deadline = $target;
+                    $s->save(); // an open one re-checks the listing rules
+                    $count['moved']++;
+                } catch (ScholarshipRefused|ValidationException $e) {
+                    $count['kept']++;
+                    $notes[] = "Club scholarship #{$s->id} ($institution) kept: ".($e instanceof ScholarshipRefused ? $e->reason : $e->getMessage());
+
+                    continue;
+                }
+                $tracked = ScholarshipApplication::where('scholarship_id', $s->id)->whereIn('user_id', self::demoUserIds())
+                    ->whereDate('deadline', $old)->get();
+                foreach ($tracked as $line) {
+                    $line->deadline = $target;
+                    $line->save();
+                    $count['tracked']++;
                 }
             }
         }

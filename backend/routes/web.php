@@ -119,6 +119,11 @@ Route::middleware(['auth', 'throttle:scholarships'])->prefix('scholarships')->na
     Route::patch('applications/{application}', [ScholarshipsController::class, 'update'])->name('update');
     Route::delete('applications/{application}', [ScholarshipsController::class, 'destroy'])->name('destroy');
     Route::post('{scholarship}/track', [ScholarshipsController::class, 'track'])->name('track');
+    // Clubs and academies post, edit, close and reopen their own scholarships ("Our scholarships", 2026-12-23).
+    Route::post('posted', [ScholarshipsController::class, 'postScholarship'])->name('posted.store');
+    Route::put('posted/{scholarship}', [ScholarshipsController::class, 'editScholarship'])->name('posted.update');
+    Route::post('posted/{scholarship}/close', [ScholarshipsController::class, 'closeScholarship'])->name('posted.close');
+    Route::post('posted/{scholarship}/reopen', [ScholarshipsController::class, 'reopenScholarship'])->name('posted.reopen');
 });
 
 // My space › Messages: the protected inbox (rules in App\Models\Conversation). Guests see a sign-in prompt.

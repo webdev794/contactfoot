@@ -91,6 +91,9 @@ class DemoSeeder extends Seeder
     /** Audit-log action written when freeAgents() adds the demo contract statuses of Data › Free agents: its "done once" marker. */
     public const FREE_AGENTS_SEEDED_ACTION = 'demo.free_agents';
 
+    /** Audit-log action written when clubScholarships() adds the scholarships demo clubs posted: its "done once" marker. */
+    public const CLUB_SCHOLARSHIPS_SEEDED_ACTION = 'demo.club_scholarships';
+
     /**
      * Example articles of Football › News and scores (the prototype's headlines, in its 8 languages):
      * [category, [locale => [title, summary or null]]]. Publication times: DemoDates::NEWS.
@@ -182,6 +185,7 @@ class DemoSeeder extends Seeder
             $this->valueSettings();     // idempotent: Data › My estimated value settings of Yaya and Kofi, once
             $this->comparePlayers();    // idempotent: Data › Compare players contracts shown to clubs and seasons, once
             $this->freeAgents();        // idempotent: Data › Free agents contract statuses confirmed by demo clubs, once
+            $this->clubScholarships();  // idempotent: My space › Scholarships posted by FC Rivière-Nord and Académie Horizon, once
             $this->command?->warn('Demo data already present; run "php artisan migrate:fresh --seed" to rebuild it.');
 
             return;
@@ -370,6 +374,7 @@ class DemoSeeder extends Seeder
         $this->valueSettings();
         $this->comparePlayers();
         $this->freeAgents();
+        $this->clubScholarships();
 
         $this->notification($yaya, 'new_match', ['percent' => 88, 'club' => 'Kristall FK', 'country' => 'LV'], now()->subMinutes(10));
         $this->notification($yaya, 'video_viewed', ['club' => 'SK Nordvik'], now()->subHours(3));
@@ -873,6 +878,58 @@ class DemoSeeder extends Seeder
         }
 
         AuditLog::record(null, self::FREE_AGENTS_SEEDED_ACTION, $done);
+    }
+
+    /**
+     * My space › Scholarships for clubs (decisions.md 2026-12-23): FC Rivière-Nord (club@example.com) and Académie
+     * Horizon (academy@example.com) each post one demo scholarship with a made-up university (is_demo: "Example" tag),
+     * saved through the model so the listing rules run (verified club, no-money declaration, texts checked).
+     * awa.diallo@ (20) and samuel.owusu@ (19) track Maple Crest University, so club@ sees "Tracked by 2 players";
+     * Silver Pine College is not tracked yet, and test@ is left free to track both. Done once (marker row
+     * CLUB_SCHOLARSHIPS_SEEDED_ACTION): a scholarship a club closed or a line a player removed never comes back.
+     * Deadlines: DemoDates::CLUB_SCHOLARSHIPS (moved ahead by demo:refresh-dates).
+     */
+    private function clubScholarships(): void
+    {
+        if (AuditLog::where('action', self::CLUB_SCHOLARSHIPS_SEEDED_ACTION)->exists()) {
+            return;
+        }
+        // institution => [level, funding, age min, age max, about, how to apply]
+        $texts = [
+            'Maple Crest University' => ['u_sports', 'full', 18, 22,
+                'One full scholarship (tuition, housing and meals) for a goalkeeper or centre-back joining the 2027 intake. Our coaches have followed the university\'s soccer programme for years.',
+                'Apply on the university\'s official website before the deadline and name FC Rivière-Nord as your club in the athletics form.'],
+            'Silver Pine College' => ['njcaa', 'partial', 17, 20,
+                'A partial scholarship for a winger or a striker of our academy teams, for the autumn 2027 season.',
+                'Apply on the college\'s official website before the deadline and name Académie Horizon as your academy.'],
+        ];
+        $first = null;
+        foreach (DemoDates::CLUB_SCHOLARSHIPS as $institution => [$clubName, $clubCountry, $days]) {
+            $club = Club::where('name', $clubName)->where('country', $clubCountry)->where('verification_status', 'verified')->first();
+            if (! $club || ! isset($texts[$institution])) {
+                continue;
+            }
+            [$level, $funding, $min, $max, $about, $howToApply] = $texts[$institution];
+            $scholarship = new Scholarship([
+                'club_id' => $club->id, 'institution' => $institution, 'country' => Scholarship::LEVEL_COUNTRIES[$level],
+                'level' => $level, 'funding' => $funding, 'deadline' => DemoDates::deadline($days)->toDateString(),
+                'age_min' => $min, 'age_max' => $max, 'description' => $about, 'how_to_apply' => $howToApply, 'free_declared' => true,
+            ]);
+            $scholarship->is_demo = true;
+            $scholarship->save(); // the saving hook checks the listing rules
+            $first ??= $scholarship;
+        }
+
+        $maple = Scholarship::where('is_demo', true)->where('institution', 'Maple Crest University')->whereNotNull('club_id')->first();
+        foreach (['awa.diallo@example.com', 'samuel.owusu@example.com'] as $email) {
+            $player = User::where('email', $email)->first();
+            if ($maple && $player && $player->scholarshipBlockReason($maple) === null) {
+                $player->scholarshipApplications()->create(['scholarship_id' => $maple->id, 'institution' => $maple->institution,
+                    'level' => $maple->level, 'deadline' => $maple->deadline->toDateString()]);
+            }
+        }
+
+        AuditLog::record(null, self::CLUB_SCHOLARSHIPS_SEEDED_ACTION, $first);
     }
 
     /** One account per extra "I am" role; academy@ manages the verified Académie Horizon. Safe to run twice. */

@@ -7,6 +7,7 @@ use App\Models\ContractConfirmation;
 use App\Models\ConversationParticipant;
 use App\Models\Guardian;
 use App\Models\GuardianInvitation;
+use App\Models\Scholarship;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -123,6 +124,25 @@ class AccountController extends Controller
         $data['admin_decisions_made'] = AdminDecision::where('decided_by', $user->id)->orderBy('id')->get()
             ->map(fn (AdminDecision $d) => ['about' => $d->kind, 'decision' => $d->decision, 'decided_at' => $d->created_at?->toIso8601String()])
             ->all();
+
+        // My space › Scholarships (2026-12-23): the scholarships this account's clubs posted. They belong to the club and
+        // stay when the account is erased; no tracker data (players' own exports have their lines).
+        $data['club_scholarships'] = Scholarship::whereIn('club_id', $user->clubs()->pluck('clubs.id'))
+            ->with('club:id,name')->orderBy('id')->get()
+            ->map(fn (Scholarship $s) => [
+                'club' => $s->club?->name,
+                'institution' => $s->institution,
+                'country' => $s->country,
+                'level' => $s->level,
+                'funding' => $s->funding,
+                'deadline' => $s->deadline?->toDateString(),
+                'age_min' => $s->age_min,
+                'age_max' => $s->age_max,
+                'description' => $s->description,
+                'how_to_apply' => $s->how_to_apply,
+                'closed_at' => $s->closed_at?->toIso8601String(),
+                'posted_at' => $s->created_at?->toIso8601String(),
+            ])->all();
 
         $data['notifications'] = $user->notifications()->latest()->get()
             ->map(fn ($n) => ['type' => $n->type, 'data' => $n->data, 'read_at' => $n->read_at, 'created_at' => $n->created_at])
