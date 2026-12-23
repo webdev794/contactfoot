@@ -371,6 +371,11 @@ it('validates the sponsor form and refuses money or outside contacts in it', fun
         [['offer' => 'Free kit, details at sahel·com'], 'offer', 'sponsors.errors.contact'],
         [['offer' => 'Free kit for 20 players. Fais-moi un Wave de 10 000 pour la livraison.'], 'offer', 'sponsors.errors.money'],
         [['offer' => 'Data bundle for players: registration is 20k naira.'], 'offer', 'sponsors.errors.money'],
+        // B89 (review 2026-12-23): "Cash" before an amount, a French "paie" order after "pour rejoindre le club", a phone
+        // number after a year and "Licence".
+        [['offer' => 'Free kit. Cash 50 000 F before the trial.'], 'offer', 'sponsors.errors.money'],
+        [['offer' => 'Équipement offert. Pour rejoindre le club paie l\'inscription de 25 000 F.'], 'offer', 'sponsors.errors.money'],
+        [['offer' => 'Free kit. Licence 2026 77 123 45 67'], 'offer', 'sponsors.errors.contact'],
         [['listed' => 'maybe'], 'listed', 'sponsors.errors.invalid'],
         [['pack' => 'gold'], 'pack', 'sponsors.errors.pack'],
     ];

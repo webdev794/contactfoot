@@ -420,5 +420,16 @@
   {"text":"coachs spécialisé·es","flags":[],"score":0,"level":"low","outsideContact":false},
   {"text":"L'inscription n'est pas payante","flags":[],"score":0,"level":"low","outsideContact":false},
   {"text":"Entrée payante pour le match : 1000 F","flags":[],"score":0,"level":"low","outsideContact":false},
-  {"text":"Billet d'avion et visa 100% pris en charge","flags":[],"score":0,"level":"low","outsideContact":false}
+  {"text":"Billet d'avion et visa 100% pris en charge","flags":[],"score":0,"level":"low","outsideContact":false},
+  {"text":"Cash 50 000 F before the trial","flags":["asks_for_money"],"score":35,"level":"medium","outsideContact":false},
+  {"text":"Pour rejoindre le club paie l'inscription de 25 000 F","flags":["asks_for_money"],"score":35,"level":"medium","outsideContact":false},
+  {"text":"Pour rejoindre le club, paie l'inscription de 25 000 F","flags":["asks_for_money"],"score":35,"level":"medium","outsideContact":false},
+  {"text":"Paie l'inscription de 25 000 F avant le test","flags":["asks_for_money"],"score":35,"level":"medium","outsideContact":false},
+  {"text":"Le club paie le voyage et tu paies l'inscription de 25 000 F","flags":["asks_for_money"],"score":35,"level":"medium","outsideContact":false},
+  {"text":"Licence 2026 77 123 45 67","flags":[],"score":0,"level":"low","outsideContact":true},
+  {"text":"Matty Cash 2019 season","flags":[],"score":0,"level":"low","outsideContact":false},
+  {"text":"Salaire cash 300 000 F par mois","flags":[],"score":0,"level":"low","outsideContact":false},
+  {"text":"Paie mensuelle de 300 000 F","flags":[],"score":0,"level":"low","outsideContact":false},
+  {"text":"Le club, qui paie l'inscription de 25 000 F, attend les joueurs","flags":[],"score":0,"level":"low","outsideContact":false},
+  {"text":"Licence FIFA 2023 12345","flags":[],"score":0,"level":"low","outsideContact":false}
 ]

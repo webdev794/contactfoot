@@ -282,8 +282,9 @@ class ScamSignals
             'deposit',
             'send (?:(?:us|me|him|her|the) )?(?:money|cash|[$€£])',
             '(?:wire|bank|money) transfer|wire (?:the )?money|transfer (?:the )?(?:money|fee|funds)',
-            // B90: "cash" next to a payment, not a player called Cash ("Matty Cash"). B89: iTunes and other gift cards.
-            $b.'cash ?app'.$end.'|'.$b.'cash (?:prize|only|payment|money|deposit|transfer|reward|bonus)'.$end.'|'.$b.'(?:in|pay|paid|bring|send|en|payer|payez|pagar|paga|pague|em) cash'.$end.'|[0-9] ?(?:[$€£₦₵₽¥]|k|f|f ?cfa|cfa|euros?|dollars?|naira|cedis?)? cash'.$end.'|'.$b.'cash ?[:=]',
+            // B90: "cash" next to a payment, not a player called Cash ("Matty Cash"); also before an amount ("Cash 50 000 F
+            // before the trial", as "Momo 50 000"; not a salary). B89: iTunes and other gift cards.
+            $b.'cash ?app'.$end.'|'.$b.'cash (?:prize|only|payment|money|deposit|transfer|reward|bonus)'.$end.'|'.$b.'(?:in|pay|paid|bring|send|en|payer|payez|pagar|paga|pague|em) cash'.$end.'|[0-9] ?(?:[$€£₦₵₽¥]|k|f|f ?cfa|cfa|euros?|dollars?|naira|cedis?)? cash'.$end.'|'.$b.'cash ?[:=]|'.$b.'cash (?:[$€£₦₵₽¥] ?)?'.$bare.$notSalary,
             'prize money|gift ?card|itunes|(?:apple|google ?play|steam|amazon) ?(?:store )?(?:gift )?cards?|bitcoin|crypto|usdt|binance|paypal|skrill',
             // Spanish
             $b.'pag(?:ar|ue|uen|a|as|an|o|ando|ad)'.$end,
@@ -329,6 +330,11 @@ class ScamSignals
             $b.'(?:registration|inscription|inscripci[óo]n|inscri[çc][ãa]o|anmeldung|registrierung|регистраци\p{L}*)'.$end.'(?: fees?)?(?: (?:is|est|es|é|ist|costs?|co[ûu]te|cuesta|custa|kostet|стоит)(?: (?:of|de|von))?)?[ :]+(?:[$€£₦₵₽¥] ?|n)?'.$bare.$notSalary.'|(?:^|[.!?:;\n] ?)(?:registration|inscription|inscripci[óo]n|inscri[çc][ãa]o|anmeldung|registrierung) (?:of|de|von) (?:[$€£₦₵₽¥] ?|n)?'.$bare.$notSalary,
             $b.'remit(?:s|ted)?(?: \p{L}+){0,3} (?:[$€£₦₵₽¥] ?|n)?'.$bare.$notSalary,
             '(?:'.$b.'(?:must|have to|has to|need to|needs to|should|faut|dois|doit|devez|devras|devrez|hay que|tienes que|tiene que|tienen que|debes|debe|deben|tem que|tens que|t[êe]m que|precisa|precisas|precisam|нужно|надо|должен|должна|должны)(?: \p{L}+)? (?:give|donner|dar|geben|дать|отдать)|'.$b.'(?:give|donne|donnez|gib|gebt|дай|дайте)[ -](?:me|moi|nous|us|mir|uns|мне|нам))(?: \p{L}+){0,2} (?:[$€£₦₵₽¥] ?)?'.$bare.$notSalary,
+            // B89: French "paie" as an order (at the start of a sentence, also after "pour rejoindre le club": "rejoindre le
+            // club" is taken out first) or after "tu", then what is paid and an amount ("Paie l'inscription de 25 000 F",
+            // "Pour rejoindre le club paie l'inscription de 25 000 F", "tu paies ta place 20 000 F"); not "Le club paie
+            // l'inscription de 25 000 F" (the club pays) nor a salary ("Paie mensuelle de 300 000 F").
+            '(?:(?:^|[.!?:;,\n]) ?(?:pour |afin de )?|'.$b.'(?:tu|toi) )pa(?:ie|ies|ye|yes) (?:l[\'’] ?|(?:la|le|les|ton|ta|tes|votre|vos|un|une|des|ce|cet|cette|ces) )(?!(?:salaire|mois|mensu)\p{L}*)[\p{L}\'’-]+(?: [\p{L}\'’-]+){0,2} (?:[$€£₦₵₽¥] ?)?'.$bare.$notSalary,
             // B84: an amount for the trial, the file or the registration ("Kosten von 200 Euro für die Probe"). Only the
             // last 3 digits of a long number are read (same matches as "[0-9]{3,}" or "12 000"; B92).
             '(?:[0-9]{3}|[0-9] ?(?:[$€£₦₵₽¥]|euros?|eur|usd|dollars?|naira|f ?cfa|cfa|francs?|f'.$end.')|[$€£₦₵₽¥] ?[0-9]+)(?: \p{L}+){0,2} (?:for (?:the )?(?:trial|test|registration|form|application|file)|pour (?:l[\'’] ?|le |la )?(?:essai|test|dossier|inscription|formulaire)|para (?:la |el |a |o )?(?:prueba|inscripci[óo]n|registro|teste|inscri[çc][ãa]o|formulario|formul[áa]rio)|f[üu]r (?:die |das |den )?(?:probe\p{L}*|anmeldung|registrierung|bewerbung|test)|за (?:просмотр|регистрац\p{L}*|участие|оформлени\p{L}*)|(?:مقابل|من اجل) (?:الاختبار|التسجيل|التجرب[ةه]))'.$end,
@@ -903,10 +909,13 @@ class ScamSignals
         return false;
     }
 
-    /** B90: a licence number that starts with a year ("FIFA licence number 202312345") is not a phone number. */
+    /**
+     * B90: a licence number that starts with a year ("FIFA licence number 202312345") is not a phone number: one block of
+     * digits, at most one separator ("Licence 2026 77 123 45 67" stays a phone number).
+     */
     private static function isLicenceNumber(string $run, string $before): bool
     {
-        return preg_match('~^(?:19|20)[0-9]{2}~', $run) === 1 && preg_match(self::LICENCE_BEFORE, $before) === 1;
+        return preg_match('~^(?:19|20)[0-9]{2}[0-9]*(?:[ .\/-][0-9]+)?$~u', $run) === 1 && preg_match(self::LICENCE_BEFORE, $before) === 1;
     }
 
     /** B90: a list of team formations ("4-2-3-1 / 4-3-3 / 3-5-2"): groups of 3-5 digits from 1 to 6 that add up to 10. */
