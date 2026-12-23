@@ -23,7 +23,7 @@ How to resume: open the project and tell Claude "read notes/resume_notes.md and 
 4. Open bugs: B155 (offers, trial days and account names still save direction controls), B156 (invisible characters the checker does not drop: ScamSignals.php and offerChecker.ts), B229 (three evasions).
 5. If 1–3 find problems: fix them and give a small update tar.
 
-**Then the queue:** "Administration" part 2 (reports queue, guardian links on hold, sponsor texts held for review, news and scores editor; part 1 is merged, so it can start), part 3, then the phone app. Two agents on separate tasks unless the owner asks for a third (he stopped the third one today). Workflow script: `stream-task-lean-v3` (streams A, B, C).
+**Then the queue:** "Administration" part 2 (reports queue, guardian links on hold, sponsor texts held for review, news and scores editor; part 1 is merged, so it can start), part 3, then the phone app. Two agents on separate tasks unless the owner asks for a third (the owner stopped the third one today). Workflow script: `stream-task-lean-v3` (streams A, B, C).
 
 **Time estimate:** items 1–3 about 1.5 hours with two agents; Administration part 2 about 3 hours.
 
