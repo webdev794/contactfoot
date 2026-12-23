@@ -244,6 +244,52 @@ it('lets the club write through an offer put back and hidden later when the club
     expect(AuditLog::where('action', 'offer.put_back')->pluck('meta')->all())->toBe([['from' => 'hidden'], ['from' => 'hidden']]);
 });
 
+it('lets the club write to an under-18 applicant through an offer put back and hidden later by an admin, until a new money report; the guardian copy stays read only (B119)', function () {
+    [$club, $staff] = b117Club();
+    $offer = Offer::factory()->published()->create(['club_id' => $club->id, 'position' => 'striker', 'age_min' => 16, 'age_max' => 23]);
+    $admin = User::factory()->admin()->create();
+    $minor = PlayerProfile::factory()->minor(16)->create(['position' => 'striker'])->user->fresh();
+    $guardian = User::factory()->create(['role' => 'player']);
+    Guardian::factory()->create(['guardian_user_id' => $guardian->id, 'minor_user_id' => $minor->id]);
+    $application = Application::submit($minor, $offer);
+    $this->actingAs($staff)->post(route('messages.application', $application), ['body' => 'Thanks for applying.'])->assertSessionHasNoErrors();
+    $conversation = Conversation::sole();
+
+    $check = function (bool $held, string $step) use ($staff, $minor, $guardian, $conversation, $application, $offer) {
+        expect(Conversation::contextHeldForMoney($application->fresh()))->toBe($held, $step)
+            ->and(msgProps($this, $staff, ['c' => $conversation->id])['thread']['block'])->toBe($held ? 'under_review' : null, $step)
+            ->and(b117Page($this, $staff, 'club_offers', ['offer' => $offer->id])['applicants']['messaging_blocked'])->toBe($held, $step);
+        $club = $this->actingAs($staff)->post(route('messages.send', $conversation), ['body' => "Club, $step"]);
+        $held ? $club->assertSessionHasErrors(['message' => 'messages.errors.under_review']) : $club->assertSessionHasNoErrors();
+        expect(msgProps($this, $minor, ['c' => $conversation->id])['thread']['block'])->toBeNull($step)
+            ->and(msgProps($this, $guardian, ['c' => $conversation->id])['thread']['block'])->toBe('read_only', $step);
+        $this->actingAs($minor)->post(route('messages.send', $conversation), ['body' => "Player, $step"])->assertSessionHasNoErrors();
+        $this->actingAs($guardian)->post(route('messages.send', $conversation), ['body' => "Guardian, $step"])
+            ->assertSessionHasErrors(['message' => 'messages.errors.read_only']);
+    };
+
+    // 1. The guardian reports it for money: hidden, the club is refused.
+    b117Report($guardian, $offer);
+    expect($offer->fresh()->status)->toBe('hidden');
+    $check(true, 'reported');
+
+    // 2. An admin puts it back: the club writes again.
+    $this->travel(10)->minutes();
+    $offer->refresh()->putBack($admin);
+    $check(false, 'put back');
+
+    // 3. An admin hides it later for another reason: no hold, no "asks for money" reason.
+    $this->travel(10)->minutes();
+    $offer->refresh()->hide($admin, 'checking the club documents');
+    $check(false, 'hidden for another reason');
+
+    // 4. A new money report after that: held again.
+    $this->travel(10)->minutes();
+    b117Report(b117Player(23), $offer);
+    $check(true, 'new money report');
+    expect(Message::where('conversation_id', $conversation->id)->count())->toBe(7);
+});
+
 it('does not stop the club for a trial day hidden for another reason or cancelled (B117)', function () {
     [$club, $staff] = b117Club();
     $day = b117Day($club);
