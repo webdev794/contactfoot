@@ -326,7 +326,7 @@ function Conversation({ thread, options }: { thread: Thread; options?: Props['op
                         <div key={m.id} className={cn('flex max-w-[88%] flex-col', m.mine ? 'items-end self-end' : 'items-start self-start')}>
                             <div
                                 className={cn(
-                                    'rounded-xl px-3 py-2 text-[15px] break-words whitespace-pre-line',
+                                    'rounded-xl px-3 py-2 text-[15px] [overflow-wrap:anywhere] whitespace-pre-line',
                                     m.mine ? 'bg-pitch text-white' : 'bg-mint text-ink dark:bg-soft',
                                 )}
                                 dir="auto"

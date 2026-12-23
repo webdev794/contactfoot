@@ -149,6 +149,62 @@ class ScamSignals
     private const SALARY = '(?:par mois|\/ ?mois|per month|a month|\/ ?month|monthly|mensuel|por mes|al mes|mensual|por m[êe]s|mensal|im monat|pro monat|monatlich|в месяц|ежемесячн|每月|月薪|شهري|في الشهر|salaire|salary|salario|sal[áa]rio|gehalt|зарплат|工资|راتب)';
 
     /**
+     * B84: an amount written without a currency ("20 000", "5000", "50k"). Not a year, and not a number of videos, photos,
+     * minutes, players, matches, seats… ("Send 100 videos", "takes 60 000 fans"), nor a percentage ("give 100%").
+     */
+    private const BARE_AMOUNT = '(?!(?:19|20)[0-9]{2}(?![0-9]|[ .,][0-9]{3}))(?:[0-9]{1,3}(?:[ .,][0-9]{3})+|[0-9]{3,}|[0-9]+ ?k'.self::ENDL.')(?![0-9]| ?(?:%|percent|pour ?cent|por ?cien\p{L}*|por ?cento|prozent|процент|videos?|vid[ée]os?|v[íi]deos?|photos?|fotos?|clips?|images?|pictures?|pics?|minutes?|mins?|km|m'.self::END.'|cm|kg|players?|joueurs?|jugador\p{L}*|jogador\p{L}*|spieler|followers?|abonn\p{L}*|seguidor\p{L}*|views?|vues|likes?|matches|matchs?|games?|partidos?|jogos?|spiele|goals?|buts?|hours?|heures?|horas?|stunden|days?|jours|d[íi]as|tage|places?|plazas|lugares|pl[äa]tze|seats|spectat\p{L}*|espectador\p{L}*|zuschauer|fans|supporters|personnes|people|personas|pessoas|видео|фото|минут|игрок\p{L}*|матч\p{L}*|мест\p{L}*|зрител\p{L}*|человек|час\p{L}*|дн\p{L}*|视频|照片|分钟|球员|比赛|小时|天|فيديو|صور|دقيق|لاعب|مباري|مباراة|ساع\p{L}*|يوم))';
+
+    /** B227: an amount with a currency ("50 cedis", "$50", "500元") or without one (offerChecker.ts AMOUNT). */
+    private const AMOUNT = '(?:(?:[$€£₦₵₽¥]|us\$|r\$) ?[0-9]+(?:[ .,][0-9]{3})*|[0-9]+(?:[.,][0-9]+)? ?(?:[$€£₦₵₽¥]|euros?|eur|usd|dollars?|d[óo]lar(?:es)?|francs?|f ?cfa|cfa|xof|xaf|ghs|ngn|kes|ksh|shillings?|zar|rands?|mad|dzd|tnd|egp|gnf|cdf|gbp|dirhams?|dinars?|reais|kwanzas?|naira|cedis?|руб\p{L}*|долл\p{L}*|евро|франк\p{L}*|دولار|يورو|فرنك|درهم|دينار|جنيه|نايرا)'.self::END.'|[0-9]+ ?(?:元|块|美元|欧元)|'.self::BARE_AMOUNT.')';
+
+    /**
+     * B227: an amount soon after a phrase that notSigns() takes out (advice not to pay, a salary payment, the filing of
+     * applications) keeps the phrase in: "Never pay late: 25 000 F before Friday", "Délai de dépôt : 25 000 F" stay
+     * requests to pay. Soon = in the next 40 characters, not past a salary word, not a phone number in groups: two tests
+     * (one window of 40 characters each tested for a salary word was too long for PCRE, which copies it 40 times). For
+     * salary payments, an amount followed by a salary word or a period is the salary ("Salary payment: 300 000 F per
+     * month"). offerChecker.ts AMOUNT_SOON, PAY_PERIOD, NOT_PERIOD, SALARY_AMOUNT_AHEAD.
+     */
+    private const AMOUNT_SOON = '(?=[\s\S]{0,40}?[^0-9]'.self::AMOUNT.'(?! ?[0-9]))(?:(?!'.self::SALARY.')[\s\S])*?[^0-9]'.self::AMOUNT.'(?! ?[0-9])';
+
+    private const PAY_PERIOD = '(?:'.self::SALARY.'|every month|each month|chaque mois|tous les mois|cada mes|todos los meses|cada m[êe]s|todos os meses|jeden monat|каждый месяц|每个月|كل شهر)';
+
+    private const NOT_PERIOD = '(?![^.!?\n]{0,30}'.self::PAY_PERIOD.')';
+
+    private const SALARY_AMOUNT_AHEAD = '(?!(?=[\s\S]{0,40}?[^0-9]'.self::AMOUNT.'(?! ?[0-9])'.self::NOT_PERIOD.')(?:(?!'.self::SALARY.')[\s\S])*?[^0-9]'.self::AMOUNT.'(?! ?[0-9])'.self::NOT_PERIOD.')';
+
+    /**
+     * B229: an amount written in words before a currency ("vingt-cinq mille francs", "doscientos euros", "пять тысяч
+     * рублей", "خمسمائة دولار"; offerChecker.ts WORDS_AMOUNT).
+     */
+    private const WORDS_AMOUNT = '(?:'.self::B.'(?:mille|mil|thousand|тысяч\p{L}*|тыс|الف|الاف|cents?|hundred|сто)|cientos|[ae]ntos|hundert|tausend|сот|ста|сти|مائ[ةه]|مئ[ةه]|مي[ةه]|مائتين|مئتين|مائتان|مئتان) (?:de |d[\'’] ?)?(?:francs?|f ?cfa|cfa|euros?|dollars?|d[óo]lar(?:es)?|naira|cedis?|reais|руб\p{L}*|долл\p{L}*|евро|دولار|يورو|فرنك|درهم|دينار|جنيه)'.self::END;
+
+    /** The first character of Chinese advice not to pay ("不要", "别", "切勿", "绝不", "永远不要", "千万不要", "请勿", "无需"). */
+    private const CHINESE_ADVICE = '[不别切绝永千请无]';
+
+    /**
+     * Phrases that notSigns() takes out unless an amount comes soon after (B227), read at the start of a word (Chinese
+     * anywhere): the words, then what may follow them (offerChecker.ts NOT_BEFORE_AMOUNT). B90: advice not to pay or send
+     * money ("Never send money to an agent", "Ne payez jamais pour un essai", "Nunca pague", "Zahlen Sie nie", "Никогда
+     * не платите", "不要付钱", "لا تدفع"; B228: "Never pay any fees", "不要给任何人转账"), the filing of applications ("Date
+     * limite de dépôt des candidatures").
+     */
+    private const NOT_BEFORE_AMOUNT = [
+        ['(?:never|do not|don[\'’]t|dont|no need to)(?: ever)? (?:send|pay|transfer|wire|give)', '(?: (?:any|the|a|an|your))?(?: (?:money|cash|fees?))?'.self::END],
+        ['(?:ne|n[\'’]) ?(?:pay(?:ez|e|er|es)|envoy(?:ez|er)|envoies?|vers(?:ez|e|er|es)|transf[ée]r(?:ez|e|er)|donn(?:ez|e|er|es))(?: (?:jamais|pas|rien|aucun\p{L}*))', '(?: (?:d[\'’] ?argent|de l[\'’] ?argent|de frais|rien))?'.self::END],
+        ['(?:ne )?jamais (?:payer|envoyer|verser|donner)', '(?: (?:d[\'’] ?argent|de l[\'’] ?argent))?'.self::END],
+        ['(?:nunca|jam[áa]s|jamais)(?: (?:le|les|te|se|lo|lhe|lhes))? (?:pagu(?:e|es|en|em)|pagar|env[íi](?:e|es|en|em|ar)|mand(?:e|es|en|em|ar)|transfier(?:a|as|an)|transfir(?:a|am)|transferir|deposit(?:e|es|en|em|ar))', '(?: (?:dinero|dinheiro|nada))?'.self::END],
+        ['(?:no|n[ãa]o) (?:le |les |te |se |lhe |lhes )?(?:pagu(?:e|es|en|em)|env[íi](?:e|es|en|em)|mand(?:e|es|en|em)|transfier(?:a|as|an)|transfir(?:a|am)|deposit(?:e|es|en|em))', '(?: (?:dinero|dinheiro|nada))?'.self::END],
+        ['(?:zahl(?:en|e)?|bezahl(?:en|e)?|[üu]berweis(?:en|e)|send(?:en|e)|schick(?:en|e))(?: sie| du| ihr)? (?:nie|niemals|nichts|kein(?:en|e)? geld)'.self::END, ''],
+        ['(?:nie|niemals)(?: \p{L}+)? (?:zahlen|bezahlen|[üu]berweisen|senden|schicken)'.self::END, ''],
+        ['(?:никогда )?не (?:плати\p{L}*|оплачива\p{L}*|переводи\p{L}*|отправля\p{L}*|перечисля\p{L}*|давай\p{L}*|сдава\p{L}*)', '(?: (?:деньги|денег|ничего|никому))?'.self::END],
+        ['لا (?:تدفع|تدفعوا|تدفعي|ترسل|ترسلوا|تحول|تحولوا|تبعت)', '(?: (?:اي|ابدا|اية))?(?: (?:مال|فلوس|اموال|مبلغ|رسوم))?'],
+        ['(?:不要|别|切勿|绝不|永远不要|千万不要|请勿|不必|无需|不用)(?:[向给][^。，,！？!?\n]{1,6})?(?:付钱|付款|交钱|转账|汇款|打款|打钱|支付|缴费)', ''],
+        ['d[ée]p[ôo]t (?:de la |de |des |du |d[\'’] ?)?(?:candidatures?|dossiers?|cv|vid[ée]os?|plaintes?)'.self::END, ''],
+        ['(?:date limite|d[ée]lai|cl[ôo]ture|ouverture) (?:de |du |des |d[\'’] ?)?d[ée]p[ôo]t'.self::END, ''],
+    ];
+
+    /**
      * Words about goals, matches, seasons, shirts or sizes before or after a list of small numbers (offerChecker.ts STATS;
      * B90: also boots, "boots 40 41 42 43 44 45").
      */
@@ -175,9 +231,10 @@ class ScamSignals
 
     /**
      * B90: a licence number that starts with a year ("FIFA licence number 202312345", "Licence n° 202307-5869") is not a
-     * phone number (offerChecker.ts LICENCE_BEFORE).
+     * phone number (offerChecker.ts LICENCE_BEFORE). B228: also after a federation's short name ("Licence FFF n°"), not
+     * after a phone word ("Licence call 8031234567" stays a phone number).
      */
-    private const LICENCE_BEFORE = '~(?:licen[cs]e|licencia|licen[çc]a|lizenz|лицензи\p{L}*)(?: fifa)?(?: (?:number|num[ée]ro|n[úu]mero|nummer|номер|no|nr|n[°º]|#))?[ :.,#-]*(?![\s\S])~u';
+    private const LICENCE_BEFORE = '~(?:licen[cs]e|licencia|licen[çc]a|lizenz|лицензи\p{L}*)(?: (?!(?:call|tel|phone|appel\p{L}*|contact\p{L}*|whatsapp|wa)(?![\p{L}]))[a-z]{2,8})?(?: (?:number|num[ée]ro|n[úu]mero|nummer|номер|no|nr|n[°º]|#))?[ :.,#-]*(?![\s\S])~u';
 
     private const CURRENCY = '(?:f ?cfa|cfa|xof|xaf|francs?|fr|f|eur|euros?|€|usd|us\$|\$|dollars?|gbp|£|pounds?|livres?|mad|dirhams?|dh|ngn|naira|₦|ghs|cedis?|₵|kes|zar|rands?|dzd|tnd|egp|gnf|cdf)';
 
@@ -226,9 +283,12 @@ class ScamSignals
         $endl = self::ENDL;
         // B84: an amount written without a currency ("20 000", "5000", "50k"). Not a year, and not a number of videos,
         // photos, minutes, players, matches, seats… ("Send 100 videos", "takes 60 000 fans"), nor a percentage ("give 100%").
-        $bare = '(?!(?:19|20)[0-9]{2}(?![0-9]|[ .,][0-9]{3}))(?:[0-9]{1,3}(?:[ .,][0-9]{3})+|[0-9]{3,}|[0-9]+ ?k'.$endl.')(?![0-9]| ?(?:%|percent|pour ?cent|por ?cien\p{L}*|por ?cento|prozent|процент|videos?|vid[ée]os?|v[íi]deos?|photos?|fotos?|clips?|images?|pictures?|pics?|minutes?|mins?|km|m'.$end.'|cm|kg|players?|joueurs?|jugador\p{L}*|jogador\p{L}*|spieler|followers?|abonn\p{L}*|seguidor\p{L}*|views?|vues|likes?|matches|matchs?|games?|partidos?|jogos?|spiele|goals?|buts?|hours?|heures?|horas?|stunden|days?|jours|d[íi]as|tage|places?|plazas|lugares|pl[äa]tze|seats|spectat\p{L}*|espectador\p{L}*|zuschauer|fans|supporters|personnes|people|personas|pessoas|видео|фото|минут|игрок\p{L}*|матч\p{L}*|мест\p{L}*|зрител\p{L}*|человек|час\p{L}*|дн\p{L}*|视频|照片|分钟|球员|比赛|小时|天|فيديو|صور|دقيق|لاعب|مباري|مباراة|ساع\p{L}*|يوم))';
+        $bare = self::BARE_AMOUNT;
         // A salary or a monthly price after the amount is not a request to pay ("On paie 300 000 F par mois").
         $notSalary = '(?![^.!?\n]{0,30}'.self::SALARY.')';
+        // What an amount is for ($money: "200 Euro für die Probe", "15 000 F to confirm your place"), also after a comma
+        // ("15 000 рублей, чтобы подтвердить место"; offerChecker.ts AMOUNT_PURPOSE).
+        $purpose = '(?: \p{L}+){0,2},? (?:for (?:the )?(?:trial|test|registration|form|application|file)|pour (?:l[\'’] ?|le |la )?(?:essai|test|dossier|inscription|formulaire)|para (?:la |el |a |o )?(?:prueba|inscripci[óo]n|registro|teste|inscri[çc][ãa]o|formulario|formul[áa]rio)|f[üu]r (?:die |das |den )?(?:probe\p{L}*|anmeldung|registrierung|bewerbung|test)|за (?:просмотр|регистрац\p{L}*|участие|оформлени\p{L}*)|(?:مقابل|من اجل) (?:الاختبار|التسجيل|التجرب[ةه])|لل(?:تسجيل|اختبار|تجرب[ةه])|to (?:confirm|secure|book|reserve|keep|guarantee) (?:your|ur|the|a|his|her) (?:place|spot|seat|slot)|pour (?:confirmer|r[ée]server|garantir|valider|bloquer|s[ée]curiser|garder) (?:ta|votre|sa|la) place|para (?:confirmar|reservar|asegurar|garantizar|guardar) (?:tu|su|la) (?:plaza|lugar|puesto)|para (?:confirmar|reservar|garantir|assegurar|guardar) (?:a (?:sua |tua )?|o (?:seu |teu )?|sua |tua |seu |teu )?(?:vaga|lugar)|um (?:deinen|ihren|den|seinen) platz zu (?:sichern|best[äa]tigen|reservieren|halten)|чтобы (?:подтвердить|забронировать|закрепить|сохранить) (?:сво[её] |за собой )?место|ل(?:تاكيد|حجز|ضمان) (?:مكانك|مكانه|المكان|حجزك))'.$end;
         // An amount or a currency on its own is not a warning sign: a salary in an offer ("Salaire 300 000 F") or a
         // photographer's price ("25 000 F") is normal. It counts only when the same text also asks to pay or send
         // ($request); the $money words (fee, pay, frais, mobile money…) count on their own, with or without an amount.
@@ -242,6 +302,7 @@ class ScamSignals
             // B89: naira written "N50,000"; an amount in words before a currency ("20 mille francs", "2 millions de FCFA").
             $b.'n[0-9]{1,3}(?:,[0-9]{3})+(?![0-9])',
             '[0-9] ?(?:mille|mil|thousand|tausend|millions?|mill[oó]n(?:es)?|milh[ãa]o|milh[õo]es|тысяч\p{L}*|тыс|миллион\p{L}*|الف|الاف|مليون) (?:de |d[\'’] ?)?(?:francs?|f|f ?cfa|cfa|euros?|dollars?|naira|cedis?|reais|руб\p{L}*|долл\p{L}*|евро|دولار|يورو|فرنك|درهم|دينار|جنيه)'.$end,
+            self::WORDS_AMOUNT,
         ];
         // Words asking to pay or send, that count only together with an amount ("send", "envoyez", "cuota", "переведите"…).
         $request = [
@@ -300,8 +361,8 @@ class ScamSignals
             'bezahl|zahlung|zahlen sie|geb[üu]hr|[üu]berweis|kaution|anzahlung|bargeld|vorkasse|vorauszahlung|(?:bearbeitungs|verwaltungs|vermittlungs|anmelde|registrierungs)kosten',
             'geld (?:senden|schicken)|(?:senden|schicken) sie (?:\p{L}+ )?geld',
             '[0-9] ?(?:€|euros?|eur|\$|dollars?|franken|chf)(?: \p{L}+){0,2} mit(?:zu)?bringen'.$end,
-            // Russian (B89: "Стоимость просмотра", "задонатить")
-            'оплат|заплат|плат[её]ж|взнос|залог|депозит|наличн|задонат',
+            // Russian (B89: "Стоимость просмотра", "задонатить"; B229: "Скинь … на Сбер", to a Sberbank card)
+            'оплат|заплат|плат[её]ж|взнос|залог|депозит|наличн|задонат|'.$b.'на сбер\p{L}*',
             'регистрационн\p{L}* сбор|стоимост\p{L}* (?:просмотр|участи|регистрац|тестирован)\p{L}*',
             '(?:отправ|перевед|переве|скин|вышл|пришл)\p{L}* (?:\p{L}+ )?(?:деньг|денег|сумм)|денежн\p{L}* перевод|перевод\p{L}* денег',
             // Arabic (alef forms are written "ا": see normalizeText; B89: "سعر الاختبار", the price of the trial)
@@ -310,15 +371,21 @@ class ScamSignals
             // Chinese (B89: "发个红包", "转我300", "试训需要500元", "给我500元")
             '付款|支付|缴费|缴纳|交费|报名费|试训费|测试费|注册费|手续费|中介费|押金|保证金|定金|订金|转账|汇款|打款|打钱|西联|现金|奖金|速汇金',
             '发(?:个|一个|一下)红包|红包 ?[0-9]|(?:转|汇)(?:我|给我)[0-9]{2,}|(?:试训|测试|报名|注册|训练营|考察)(?:需要|要|得|须|必须)(?:交|付|缴)?[0-9][0-9,.]* ?(?:元|块|美元|欧元|万)|给我[0-9][0-9,.]* ?(?:元|块|美元|欧元|万)',
-            // Transfer services and mobile money (B90: "Momo" only as the payment, not a player called Momo)
-            'western ?union|money ?gram|ria money|world ?remit|remitly|taptap ?send|lemfi|express union',
-            'mobile ?money|orange ?money|mtn ?momo|'.$b.'(?:par|via|by|sur|on|por|pelo|per|through|en|au|mon|ton|my|your|ur|son|votre|un|une|le|du|the) momo'.$end.'|'.$b.'momo (?:number|num[ée]ro|n[°º]|account|compte|wallet|code|pay|transfer|transfert)'.$end.'|'.$b.'momo ?(?:[:=]|\+?[0-9])|m-?pesa|airtel money|moov money|free money|ecocash|flooz|'.$b.'t-?money'.$end.'|wizall',
+            // Transfer services and mobile money (B90: "Momo" only as the payment, not a player called Momo; B229: Wari, Bizum)
+            'western ?union|money ?gram|ria money|world ?remit|remitly|taptap ?send|lemfi|express union|'.$b.'(?:par|via|by|sur|on|avec|with|en|por) wari'.$end.'|'.$b.'wari ?[:=]|'.$b.'bizum'.$end,
+            // B228: "Momo" before an amount ("Momo 50 000", "Send it momo, 25k"), not before a minute, a goal count or an
+            // age ("Goals: Momo 23'", "Momo 2 goals", "Momo 17 ans", "AS Momo 1990"). B227: "momo" / "cash" as a verb before
+            // an amount ("Momo me 20k", "momo-moi 20 000 F", "Pls momo me the 50 cedis", "Momo 2 me 20k", "Cash me 20k").
+            'mobile ?money|orange ?money|mtn ?momo|'.$b.'(?:par|via|by|sur|on|por|pelo|per|through|en|au|mon|ton|my|your|ur|son|votre|un|une|le|du|the) momo'.$end.'|'.$b.'momo (?:number|num[ée]ro|n[°º]|account|compte|wallet|code|pay|transfer|transfert)'.$end.'|'.$b.'momo ?(?:[:=]|\+[0-9])|'.$b.'(?:momo[ ,]+|(?:momo|cash)[ -]?(?:2 |to )?(?:me|moi|us|nous|him|her|lui)'.$end.'(?: \p{L}+){0,2}[ :]+)'.self::AMOUNT.$notSalary.'|m-?pesa|airtel money|moov money|free money|ecocash|flooz|'.$b.'t-?money'.$end.'|wizall',
+            // B229: Orange Money written "OM" ("Fais un OM de 25 000 au coach"; not the club "l'OM")
+            $b.'(?:un|ton|mon) om de [0-9]|'.$b.'(?:fais|faites|fait|envoie|envoyez|envoi)(?:-moi| moi)? un om'.$end,
             // B89: Wave, Senegal's main mobile money ("Fais-moi un Wave de 10 000", "Wave : 77 …")
             'wave (?:money|mobile)|(?:par|via|by|sur|on|por|pelo|per|через|عبر) wave'.$end.'|'.$b.'(?:un|le|ton|mon|ce|via|par) wave de [0-9]|'.$b.'wave(?:-moi| moi)'.$end.'|'.$b.'(?:fais|faites|fait|envoie|envoyez|envoi)(?:-moi| moi)? (?:un |le )?wave'.$end.'|'.$b.'wave ?[:=] ?\+?[0-9]',
             // B84: a request to pay or send right before an amount without a currency ("verser 20 000", "Envoie-moi
             // 50 000", "Send 50k", "Кинь 500", "حول 5000"); in Chinese with 元/块 ("先交500元", "转500元给我"). B91: also
-            // someone who takes, asks or charges an amount ("Le club prend 50 000 F", "El club cobra 200 euros").
-            $b.'(?:vers(?:er|ez|e)|envoi(?:e|es)?|envoy(?:er|ez|ons)|pa(?:ie|ye|yez|yer)|d[ée]pos(?:e|ez|er)|transf[ée]r(?:e|ez|er)|r[ée]gl(?:e|ez|er)|prend(?:s|ent|re)?|demand(?:e|es|ent|er)|exig(?:e|es|ent|er)|r[ée]clam(?:e|es|ent|er)|send|pay|transfer|wire|drop|deposit|takes?|charges?|asks?(?: for)?|demands?|env[íi](?:a|e|en|ar|ame)|mand(?:a|e|en|ar|ame)|pag(?:a|ue|uen|ar)|abon(?:a|e|en|ar)|ingres(?:a|e|en|ar)|deposit(?:a|e|en|ar)|transfier(?:a|e|en)|transfir(?:a|am)|cobr(?:a|an|am|ar|o)|pid(?:e|en)|ped(?:e|em)|exig(?:e|en|em)|adelant(?:a|ar|e|en|ad|as)|adiant(?:a|ar|e|em)|[üu]berweis(?:e|en|t)|schick(?:e|en|t)?|sende|senden|verlang(?:t|en)|nimmt|nehmen|перевед\p{L}*|переве(?:ди|дите)|скин\p{L}*|кин(?:ь|ьте)|закин\p{L}*|задонат\p{L}*|отправ\p{L}*|внес(?:и|ите|ти)|заплат\p{L}*|оплат\p{L}*|бер[её](?:т|м)|берут|возьм(?:ёт|ет|ут)|требу(?:ет|ют)|прос(?:ит|ят)|حول|حولي|حولوا|ارسل|ارسلي|ابعث|ابعت|ادفع|تحويل|ياخذ|ياخذون|يطلب|يطلبون)(?:[ -](?:me|moi|nous|us|him|her|lui|leur|mir|uns|мне|нам|لي))? '.$bare.$notSalary,
+            // someone who takes, asks or charges an amount ("Le club prend 50 000 F", "El club cobra 200 euros"). B229: also
+            // "Règle 25 000 F".
+            $b.'(?:vers(?:er|ez|e)|envoi(?:e|es)?|envoy(?:er|ez|ons)|pa(?:ie|ye|yez|yer)|d[ée]pos(?:e|ez|er)|transf[ée]r(?:e|ez|er)|r[éèe]gl(?:e|ez|er)|prend(?:s|ent|re)?|demand(?:e|es|ent|er)|exig(?:e|es|ent|er)|r[ée]clam(?:e|es|ent|er)|send|pay|transfer|wire|drop|deposit|takes?|charges?|asks?(?: for)?|demands?|env[íi](?:a|e|en|ar|ame)|mand(?:a|e|en|ar|ame)|pag(?:a|ue|uen|ar)|abon(?:a|e|en|ar)|ingres(?:a|e|en|ar)|deposit(?:a|e|en|ar)|transfier(?:a|e|en)|transfir(?:a|am)|cobr(?:a|an|am|ar|o)|pid(?:e|en)|ped(?:e|em)|exig(?:e|en|em)|adelant(?:a|ar|e|en|ad|as)|adiant(?:a|ar|e|em)|[üu]berweis(?:e|en|t)|schick(?:e|en|t)?|sende|senden|verlang(?:t|en)|nimmt|nehmen|перевед\p{L}*|переве(?:ди|дите)|скин\p{L}*|кин(?:ь|ьте)|закин\p{L}*|задонат\p{L}*|отправ\p{L}*|внес(?:и|ите|ти)|заплат\p{L}*|оплат\p{L}*|бер[её](?:т|м)|берут|возьм(?:ёт|ет|ут)|требу(?:ет|ют)|прос(?:ит|ят)|حول|حولي|حولوا|ارسل|ارسلي|ابعث|ابعت|ادفع|تحويل|ياخذ|ياخذون|يطلب|يطلبون)(?:[ -](?:me|moi|nous|us|him|her|lui|leur|mir|uns|мне|нам|لي))? '.$bare.$notSalary,
             '(?:交|转|付|打|汇|充|收取?)(?:我|给我)?[0-9][0-9,.]* ?(?:元|块|美元|欧元|万)',
             // B84: a contribution, charge, cost or phone credit with an amount ("Participation de 25 000 F", "processing
             // cost 100$", "Top up my airtime with 5000"; B89: "charges of N50,000").
@@ -329,15 +396,18 @@ class ScamSignals
             // "Give me 30 000"), not "the club will give 100 000 F to the winner".
             $b.'(?:registration|inscription|inscripci[óo]n|inscri[çc][ãa]o|anmeldung|registrierung|регистраци\p{L}*)'.$end.'(?: fees?)?(?: (?:is|est|es|é|ist|costs?|co[ûu]te|cuesta|custa|kostet|стоит)(?: (?:of|de|von))?)?[ :]+(?:[$€£₦₵₽¥] ?|n)?'.$bare.$notSalary.'|(?:^|[.!?:;\n] ?)(?:registration|inscription|inscripci[óo]n|inscri[çc][ãa]o|anmeldung|registrierung) (?:of|de|von) (?:[$€£₦₵₽¥] ?|n)?'.$bare.$notSalary,
             $b.'remit(?:s|ted)?(?: \p{L}+){0,3} (?:[$€£₦₵₽¥] ?|n)?'.$bare.$notSalary,
-            '(?:'.$b.'(?:must|have to|has to|need to|needs to|should|faut|dois|doit|devez|devras|devrez|hay que|tienes que|tiene que|tienen que|debes|debe|deben|tem que|tens que|t[êe]m que|precisa|precisas|precisam|нужно|надо|должен|должна|должны)(?: \p{L}+)? (?:give|donner|dar|geben|дать|отдать)|'.$b.'(?:give|donne|donnez|gib|gebt|дай|дайте)[ -](?:me|moi|nous|us|mir|uns|мне|нам))(?: \p{L}+){0,2} (?:[$€£₦₵₽¥] ?)?'.$bare.$notSalary,
+            $b.'(?:(?:must|have to|has to|need to|needs to|should|faut|dois|doit|devez|devras|devrez|hay que|tienes que|tiene que|tienen que|debes|debe|deben|tem que|tens que|t[êe]m que|precisa|precisas|precisam|нужно|надо|должен|должна|должны)(?: \p{L}+)? (?:give|donner|dar|geben|дать|отдать)|(?:give|donne|donnez|gib|gebt|дай|дайте)[ -](?:me|moi|nous|us|mir|uns|мне|нам))(?: \p{L}+){0,2} (?:[$€£₦₵₽¥] ?)?'.$bare.$notSalary,
             // B89: French "paie" as an order (at the start of a sentence, also after "pour rejoindre le club": "rejoindre le
             // club" is taken out first) or after "tu", then what is paid and an amount ("Paie l'inscription de 25 000 F",
             // "Pour rejoindre le club paie l'inscription de 25 000 F", "tu paies ta place 20 000 F"); not "Le club paie
             // l'inscription de 25 000 F" (the club pays) nor a salary ("Paie mensuelle de 300 000 F").
             '(?:(?:^|[.!?:;,\n]) ?(?:pour |afin de )?|'.$b.'(?:tu|toi) )pa(?:ie|ies|ye|yes) (?:l[\'’] ?|(?:la|le|les|ton|ta|tes|votre|vos|un|une|des|ce|cet|cette|ces) )(?!(?:salaire|mois|mensu)\p{L}*)[\p{L}\'’-]+(?: [\p{L}\'’-]+){0,2} (?:[$€£₦₵₽¥] ?)?'.$bare.$notSalary,
-            // B84: an amount for the trial, the file or the registration ("Kosten von 200 Euro für die Probe"). Only the
-            // last 3 digits of a long number are read (same matches as "[0-9]{3,}" or "12 000"; B92).
-            '(?:[0-9]{3}|[0-9] ?(?:[$€£₦₵₽¥]|euros?|eur|usd|dollars?|naira|f ?cfa|cfa|francs?|f'.$end.')|[$€£₦₵₽¥] ?[0-9]+)(?: \p{L}+){0,2} (?:for (?:the )?(?:trial|test|registration|form|application|file)|pour (?:l[\'’] ?|le |la )?(?:essai|test|dossier|inscription|formulaire)|para (?:la |el |a |o )?(?:prueba|inscripci[óo]n|registro|teste|inscri[çc][ãa]o|formulario|formul[áa]rio)|f[üu]r (?:die |das |den )?(?:probe\p{L}*|anmeldung|registrierung|bewerbung|test)|за (?:просмотр|регистрац\p{L}*|участие|оформлени\p{L}*)|(?:مقابل|من اجل) (?:الاختبار|التسجيل|التجرب[ةه]))'.$end,
+            // B84: an amount for the trial, the file or the registration ("Kosten von 200 Euro für die Probe"); B229: to
+            // confirm a place ("Only 15 000 F to confirm your place"). Only the last 3 digits of a long number are read (same
+            // matches as "[0-9]{3,}" or "12 000"; B92). The amount in words is an entry of its own (as in offerChecker.ts,
+            // where it is read only when a currency in words is in the text; B230).
+            '(?:[0-9]{3}|[0-9] ?(?:[$€£₦₵₽¥]|euros?|eur|usd|dollars?|naira|f ?cfa|cfa|francs?|f'.$end.')|[$€£₦₵₽¥] ?[0-9]+)'.$purpose,
+            self::WORDS_AMOUNT.$purpose,
             // Brazilian Pix transfers and "une petite enveloppe" (a bribe).
             $b.'(?:um|o|no|via|por|de|faz|fazer|manda|mande) pix'.$end.'|'.$b.'pix de [0-9]|chave pix|petite enveloppe',
             // An amount together with a request to pay or send ($amount and $request above, anywhere in the text).
@@ -362,7 +432,9 @@ class ScamSignals
             // "DM me", "in my DMs", "on insta", "écris-moi sur insta", "напиши в личку", "私信我"; B89: "PM me", "Inbox me",
             // "MP-moi", "per DM", "per PN", "al DM" (football positions "in DM or CM" are taken out first: notSigns()),
             // Brazilian "me chama no direct" (Instagram's direct messages; not "no direct flight"), "on the gram" (Instagram)
-            $bl.'(?:dm|inbox|mp)[ -](?:me|moi)'.$endl.'|(?:^|[^a-z0-9 ]|[^0-9 ] )pm[ -](?:me|moi)'.$endl.'|'.$bl.'(?:my|mes|en|par|in|by|via|por|em|per|al) dms?'.$endl.'|'.$bl.'per pn'.$endl.'|'.$bl.'(?:on|sur|en|via|par|no|na|em|auf|by|por|pelo) (?:insta|ig|fb|snap|vk|tg)'.$endl.'|'.$b.'(?:en|par) mp'.$end.'|'.$b.'(?:por|al) (?:md|privado)'.$end.'|'.$b.'no (?:pv|privado)'.$end.'|в личк|'.$b.'в лс'.$end.'|私信|私聊|على الخاص|راسلني خاص',
+            $bl.'(?:dm|inbox|mp)[ -](?:me|moi)'.$endl.'|(?:^|[^a-z0-9 ]|[^0-9 ] )pm[ -](?:me|moi)'.$endl.'|'.$bl.'(?:my|mes|en|par|in|by|via|por|em|per|al) dms?'.$endl.'|'.$bl.'per pn'.$endl.'|'.$bl.'(?:on|sur|en|via|par|no|na|em|auf|by|por|pelo) (?:insta|ig|fb|snap|vk|tg)'.$endl.'|'.$b.'(?:en|par) mp'.$end.'|'.$b.'(?:por|al) (?:md|privado)'.$end.'|'.$b.'no (?:pv|privado)'.$end.'|в личк|'.$b.'в лс'.$end.'|私信|私聊|علي الخاص|راسلني خاص',
+            // B229: "Écris-moi en privé", "Schreib mir privat" (as "DM me")
+            $b.'(?:[ée]cri[st]|[ée]crivez|[ée]crire|contacte|contactez|contacter|parle|parlez|viens|venez|envoie|envoyez)(?:[ -](?:moi|nous))? en (?:priv[ée]|mp|pv)'.$end.'|'.$b.'(?:schreib\p{L}*|kontaktier\p{L}*|meld\p{L}*)(?: (?:mir|uns|dich|sich))? privat'.$end,
             $b.'(?:chama|chame|chamar|manda|mande|mandar|fala|fale|falar|escreve|escreva|envia|envie|me)(?: \p{L}+)? (?:no|pelo|por) direct'.$end.'|'.$b.'(?:on|via|by|sur) the gram'.$end,
             // Free email addresses
             $b.'(?:gmail|yahoo|hotmail|ymail|proton ?mail)|@outlook\.|@icloud\.|@live\.|جيميل|جي ميل|هوتميل|ياهو',
@@ -507,7 +579,7 @@ class ScamSignals
             '(?:оплачива\p{L}*|оплачен\p{L}*|покрыва\p{L}*) клубом|за сч[её]т клуба|(?:оплачивает|оплатит|платит|покрывает) клуб',
             // B93: not when an amount follows ("加入俱乐部支付500元"); a monthly salary may ("支付每月5000元工资").
             '(?:俱乐部|球队)(?:将|会|负责)?(?:支付|承担|负担|报销|提供)(?![^。，,！？!?\n月薪资]{0,8}[0-9][0-9,.]* ?(?:元|块|美元|欧元|万)(?!工资|薪))|由(?:俱乐部|球队)(?:支付|承担|负责)',
-            '(?:ال)?نادي(?: \p{L}+)? (?:يدفع|سيدفع|يتكفل|سيتكفل|يتحمل|سيتحمل)|(?:يدفع|سيدفع|يتكفل|سيتكفل|يتحمل|سيتحمل) (?:ال)?نادي|على (?:حساب|نفق[ةه]) (?:ال)?نادي',
+            '(?:ال)?نادي(?: \p{L}+)? (?:يدفع|سيدفع|يتكفل|سيتكفل|يتحمل|سيتحمل)|(?:يدفع|سيدفع|يتكفل|سيتكفل|يتحمل|سيتحمل) (?:ال)?نادي|علي (?:حساب|نفق[ةه]) (?:ال)?نادي',
             '(?:referee|arbitre|[áa]rbitro|schiedsrichter|судь\p{L}*|裁判|الحكم)(?:[\'’]s)? (?:signal|сигнал)',
             // B90: positions ("DM or CM", "CB, FB", "je joue en DM"), "defensive line:", "frais" meaning fresh.
             self::BL.'(?:dm|fb)(?='.self::POSITION_LINK.self::POSITION.self::ENDL.')|'.self::BL.self::POSITION.self::POSITION_LINK.'(?:dm|fb)'.self::ENDL.'(?!'.self::HANDLE_AFTER.')',
@@ -517,18 +589,15 @@ class ScamSignals
             // B88: a fee or payment that is denied ("no fee is ever asked", "aucun frais", "keine Gebühr", "不收任何费用"; B95:
             // "0 € Gebühr").
             self::B.'(?:no|aucune?s?|sans|pas de|jamais de|z[ée]ro|never|without|sin|ning[úu]na?|sem|nenhuma?|keine?n?|ohne|без|никаких|0 ?(?:€|euros?|eur|f|f ?cfa|cfa|francs?|\$|dollars?|reais|naira|руб\p{L}*))(?: (?!pa[yig]|zahl|bezahl|оплат|плат)[\p{L}\'’-]+){0,2} (?:fees?|frais|payments?|paiements?|cuotas?|pagos?|taxas?|pagamentos?|geb[üu]hr\p{L}*|zahlung\p{L}*|взнос\p{L}*|оплат\p{L}*|плат\p{L}*|сбор\p{L}*)'.$end.'|geb[üu]hrenfrei|不(?:收|需要?|用)(?:取|交|付)?(?:任何)?(?:试训|报名|注册)?费用?|(?:بدون|بلا|دون)(?: \p{L}+){0,2} (?:رسوم|دفع|مصاريف)',
-            // B90: advice not to pay or send money ("Never send money to an agent", "Ne payez jamais pour un essai", "Nunca
-            // pague", "Zahlen Sie nie", "Никогда не платите", "不要付钱", "لا تدفع"); a request to pay elsewhere in the text
-            // still counts.
-            self::B.'(?:never|do not|don[\'’]t|dont|no need to)(?: ever)? (?:send|pay|transfer|wire|give)(?: (?:any|the|a|an|your))?(?: (?:money|cash))?'.$end,
-            self::B.'(?:ne|n[\'’]) ?(?:pay(?:ez|e|er|es)|envoy(?:ez|er)|envoies?|vers(?:ez|e|er|es)|transf[ée]r(?:ez|e|er)|donn(?:ez|e|er|es))(?: (?:jamais|pas|rien|aucun\p{L}*))(?: (?:d[\'’] ?argent|de l[\'’] ?argent|de frais|rien))?'.$end.'|'.self::B.'(?:ne )?jamais (?:payer|envoyer|verser|donner)(?: (?:d[\'’] ?argent|de l[\'’] ?argent))?'.$end,
-            self::B.'(?:nunca|jam[áa]s|jamais)(?: (?:le|les|te|se|lo|lhe|lhes))? (?:pagu(?:e|es|en|em)|pagar|env[íi](?:e|es|en|em|ar)|mand(?:e|es|en|em|ar)|transfier(?:a|as|an)|transfir(?:a|am)|transferir|deposit(?:e|es|en|em|ar))(?: (?:dinero|dinheiro|nada))?'.$end.'|'.self::B.'(?:no|n[ãa]o) (?:le |les |te |se |lhe |lhes )?(?:pagu(?:e|es|en|em)|env[íi](?:e|es|en|em)|mand(?:e|es|en|em)|transfier(?:a|as|an)|transfir(?:a|am)|deposit(?:e|es|en|em))(?: (?:dinero|dinheiro|nada))?'.$end,
-            self::B.'(?:zahl(?:en|e)?|bezahl(?:en|e)?|[üu]berweis(?:en|e)|send(?:en|e)|schick(?:en|e))(?: sie| du| ihr)? (?:nie|niemals|nichts|kein(?:en|e)? geld)'.$end.'|'.self::B.'(?:nie|niemals)(?: \p{L}+)? (?:zahlen|bezahlen|[üu]berweisen|senden|schicken)'.$end,
-            self::B.'(?:никогда )?не (?:плати\p{L}*|оплачива\p{L}*|переводи\p{L}*|отправля\p{L}*|перечисля\p{L}*|давай\p{L}*|сдава\p{L}*)(?: (?:деньги|денег|ничего|никому))?'.$end.'|(?:不要|别|切勿|绝不|永远不要|千万不要|请勿|不必|无需|不用)(?:向[^。，,！？!?\n]{1,6})?(?:付钱|付款|交钱|转账|汇款|打款|打钱|支付|缴费)|'.self::B.'لا (?:تدفع|تدفعوا|تدفعي|ترسل|ترسلوا|تحول|تحولوا|تبعت)(?: (?:اي|ابدا|اية))?(?: (?:مال|فلوس|اموال|مبلغ|رسوم))?',
-            // B90: salary payments ("Salary payment every month", "paiement des salaires", "Gehaltszahlung", "يتم الدفع
-            // شهريا"), match and win bonuses ("赢球奖金"), the filing of applications ("Date limite de dépôt des candidatures").
-            self::B.'(?:salary|salaries|wages?|salaires?|sueldos?|salarios?|sal[áa]rios?)(?: \p{L}+)? (?:payments?|paid|paiements?|pagos?|pagamentos?)'.$end.'|'.self::B.'(?:payments?|paiements?|pagos?|pagamentos?) (?:of |du |des |de |del |do |dos |of the |de los |de las )?(?:salary|salaries|wages?|salaires?|sueldos?|salarios?|sal[áa]rios?)'.$end.'|(?:gehalts|lohn)zahlung\p{L}*|الدفع (?:شهري\p{L}*|كل شهر)|دفع (?:ال)?(?:راتب|رواتب)|(?:赢球|进球|比赛|胜场|出场|保级|夺冠|签字|签约)奖金',
-            self::B.'d[ée]p[ôo]t (?:de la |de |des |du |d[\'’] ?)?(?:candidatures?|cv|vid[ée]os?|plaintes?)'.$end.'|(?:date limite|d[ée]lai|cl[ôo]ture|ouverture) (?:de |du |des |d[\'’] ?)?d[ée]p[ôo]t'.$end,
+            // B90: advice not to pay and the filing of applications (NOT_BEFORE_AMOUNT); a request to pay elsewhere in the text
+            // still counts. B227: not when an amount comes soon after ("Never pay late: 25 000 F before Friday", "Délai de dépôt :
+            // 25 000 F" stay requests). The amount is looked for once, before the phrases: PCRE refuses a compiled pattern
+            // over 64 KB, and NOT_SIGNS is close to it (ScamSignalsTest checks it).
+            '(?:'.self::B.'(?!'.self::CHINESE_ADVICE.')|(?='.self::CHINESE_ADVICE.'))(?!(?:'.implode('|', array_column(self::NOT_BEFORE_AMOUNT, 0)).')'.self::AMOUNT_SOON.')(?:'.implode('|', array_map(fn (array $phrase) => $phrase[0].$phrase[1], self::NOT_BEFORE_AMOUNT)).')',
+            // B90: salary payments ("Salary payment every month", "paiement des salaires", "Gehaltszahlung", "يتم الدفع شهريا"), match
+            // and win bonuses ("赢球奖金"). B227: not with an amount soon after, unless it is the salary ("Salary payment: 300 000 F
+            // per month"; "Salary payment: 20 000 F registration first" stays a request).
+            '(?:'.self::B.'(?:salary|salaries|wages?|salaires?|sueldos?|salarios?|sal[áa]rios?)(?: \p{L}+)? (?:payments?|paid|paiements?|pagos?|pagamentos?)|'.self::B.'(?:payments?|paiements?|pagos?|pagamentos?) (?:of |du |des |de |del |do |dos |of the |de los |de las )?(?:salary|salaries|wages?|salaires?|sueldos?|salarios?|sal[áa]rios?)|(?:gehalts|lohn)zahlung\p{L}*|الدفع (?:شهري\p{L}*|كل شهر)|دفع (?:ال)?(?:راتب|رواتب))'.$end.self::SALARY_AMOUNT_AHEAD.'|(?:赢球|进球|比赛|胜场|出场|保级|夺冠|签字|签约)奖金',
         ]).'~u';
     }
 
@@ -821,10 +890,11 @@ class ScamSignals
             // Any ending followed by a path ("linktr.ee/sahel", "sahel.club/apply")
             '[\p{L}\p{N}_-]\.[a-z]{2,10}\/[\p{L}\p{N}]',
             $b.'(?:wa ?\. ?me|(?:t|m|ig|fb)\.me|wa\.link|me ?\. ?wa)(?![\p{L}\p{N}])|'.$b.'(?:t|ig|fb) ?\. ?me ?\/',
-            // A social media handle: "@sahel", "insta: sahel", "Snap: sahel_tel"; B89: "my @ is sahel_tel"
+            // A social media handle: "@sahel", "insta: sahel", "Snap: sahel_tel"; B89: "my @ is sahel_tel"; B229: the short
+            // Russian names ("Мой тг: sahel_tel", "вк: sahel")
             '(?:^|[^\p{L}\p{N}_.@-])@[\p{L}_][\p{L}\p{N}_.]{1,29}',
             $b.'(?:my|mon|ma|mi|meu|mein|мой) @ ?(?:(?:is|est|c[\'’]est|es|é|ist|это) |: ?)[\p{L}\p{N}_][\p{L}\p{N}_.]{1,29}',
-            $b.'(?:insta(?:gram)?|ig|snap(?:chat)?|tik ?tok|fb|facebook|telegram|tg|twitter|vk|skype|line|kakao(?:talk)?) ?[:=] ?@?[\p{L}\p{N}_][\p{L}\p{N}_.]{1,29}',
+            $b.'(?:insta(?:gram)?|ig|snap(?:chat)?|tik ?tok|fb|facebook|telegram|tg|twitter|vk|skype|line|kakao(?:talk)?) ?[:=] ?@?[\p{L}\p{N}_][\p{L}\p{N}_.]{1,29}|'.$b.'(?:тг|телег\p{L}*|инст\p{L}*|вк|фб|снап\p{L}*|тик-?ток) ?[:=] ?@?[\p{L}\p{N}_][\p{L}\p{N}_.]{1,29}',
             // Without ":" when the name has "_", "." or a digit (B84): "insta sahel_tel", "fb sahel.tel", "my snap is
             // sahel_tel"; B89: after a dash or an emoji ("IG — sahel_tel", "Snap 👻 sahel_tel")
             $bl.'(?:insta(?:gram)?|ig|snap(?:chat)?|tik ?tok|fb|facebook|telegram|tg|twitter|vk|skype|kakao(?:talk)?)(?: (?:is|est|es|é|ist|id))?(?: ?[-–—\p{So}]+ ?| )@?[a-z_][a-z0-9_]*(?:[_0-9]|\.[a-z0-9])',
@@ -911,11 +981,12 @@ class ScamSignals
 
     /**
      * B90: a licence number that starts with a year ("FIFA licence number 202312345") is not a phone number: one block of
-     * digits, at most one separator ("Licence 2026 77 123 45 67" stays a phone number).
+     * digits, at most one separator ("Licence 2026 77 123 45 67" stays a phone number). B228: also ten digits not starting
+     * with 0 ("Licence FFF n° 2512345678").
      */
     private static function isLicenceNumber(string $run, string $before): bool
     {
-        return preg_match('~^(?:19|20)[0-9]{2}[0-9]*(?:[ .\/-][0-9]+)?$~u', $run) === 1 && preg_match(self::LICENCE_BEFORE, $before) === 1;
+        return preg_match('~^(?:(?:19|20)[0-9]{2}[0-9]*(?:[ .\/-][0-9]+)?|[1-9][0-9]{9})$~u', $run) === 1 && preg_match(self::LICENCE_BEFORE, $before) === 1;
     }
 
     /** B90: a list of team formations ("4-2-3-1 / 4-3-3 / 3-5-2"): groups of 3-5 digits from 1 to 6 that add up to 10. */

@@ -391,6 +391,27 @@ it('validates the sponsor form and refuses money or outside contacts in it', fun
         ->assertSessionHasNoErrors();
 });
 
+it('refuses the requests the B90 exemptions let through and accepts the texts they were made for (B227–B229)', function () {
+    $sponsor = User::factory()->create(['role' => 'sponsor']);
+    // B227: "momo" as a verb, an amount right after advice not to pay or a filing deadline; B229: Wari, "en privé".
+    $cases = [
+        ['Free kit. Momo me 20k before the trial.', 'sponsors.errors.money'],
+        ['Free kit. Never pay late: 25 000 F before Friday.', 'sponsors.errors.money'],
+        ['Équipement offert. Délai de dépôt : 25 000 F avant vendredi.', 'sponsors.errors.money'],
+        ['Équipement offert. Paye ton inscription par Wari : 30 000 F', 'sponsors.errors.money'],
+        ['Équipement offert. Écris-moi en privé.', 'sponsors.errors.contact'],
+    ];
+    foreach ($cases as [$offer, $error]) {
+        $this->actingAs($sponsor)->put(route('sponsors.profile'), spForm(['offer' => $offer]))->assertSessionHasErrors(['offer' => $error]);
+    }
+    expect(SponsorProfile::count())->toBe(0);
+    // B228: Chinese advice not to pay, a licence number in ten digits, a player called Momo.
+    foreach (['Free kit for 20 players. 试训永远免费，不要给任何人转账。', 'Free kit. Licence FFF n° 2512345678', "Boots for the scorers: Momo 23', Sarr 41'."] as $offer) {
+        $this->actingAs($sponsor)->put(route('sponsors.profile'), spForm(['offer' => $offer]))->assertRedirect(route('sponsors'))->assertSessionHasNoErrors();
+        expect(SponsorProfile::sole()->offer)->toBe($offer);
+    }
+});
+
 it('lets only active sponsor accounts save a programme', function () {
     $this->put(route('sponsors.profile'), spForm())->assertRedirect(route('login'));
     foreach (['player', 'coach', 'club', 'agent', 'photographer', 'admin'] as $role) {

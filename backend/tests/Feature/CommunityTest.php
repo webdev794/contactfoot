@@ -197,6 +197,14 @@ it('flags posts with warning signs for the moderators, without hiding them', fun
     // A low-risk sign alone ("today") is not flagged.
     $calm = cmPost($author, 'We won 3-1 today, great match!', 'result');
     expect($calm->flags)->toBe(['urgency'])->and($calm->flagged_at)->toBeNull();
+
+    // B227: "momo" as a verb before an amount is a request; B228: a player called Momo in a list of scorers is not.
+    $this->actingAs($author)->post(route('community.store'), ['category' => 'announcement', 'body' => 'Momo-moi 20 000 F avant l\'essai'])
+        ->assertSessionHasNoErrors();
+    $momo = CommunityPost::latest('id')->first();
+    expect($momo->flags)->toBe(['asks_for_money'])->and($momo->flagged_at)->not->toBeNull();
+    $scorers = cmPost($author, "Goals: Momo 23', Sarr 41'", 'result');
+    expect($scorers->flags)->toBeNull()->and($scorers->flagged_at)->toBeNull();
 });
 
 it('hides a post reported for money or a minor at risk, or by three people, pending review, and tells the author', function () {
