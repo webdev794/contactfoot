@@ -7,6 +7,7 @@ Only what was added to the website or app, in words for the client. Newest day o
 1. "Plans": the five plans with indicative prices (monthly or yearly). Members ask for a plan, or gift Player Pro to their child or to an adult player. No payment yet.
 2. "Free agents": verified clubs find adult players who are free or whose contract ends soon, once the player's club has confirmed it. No under-18s.
 3. "Administration" (Contactfoot team only): verify or refuse clubs and academies, check agent and coach licences, photographer and sponsor profiles (each refusal with a reason the member sees), and suspend or reactivate accounts. Every decision is recorded.
+4. "Scholarships": verified clubs and academies post their own scholarships (and edit, close or reopen them). Players see them marked "Posted by" the club and track them; their list shows "Deadline in N days" reminders.
 
 **To test today's pages** (password for all: `password`; full login list under 2026-12-14):
 - Any visitor: Plans (switch Monthly / Yearly, read the plans).
@@ -18,6 +19,7 @@ Only what was added to the website or app, in words for the client. Newest day o
 - test@example.com: Data › Free agents shows his own status (his club is not on Contactfoot yet).
 - admin@example.com: Administration › Verifications (Étoile de Kribi, Karim Benali's licence, coaches, photographers and sponsors are waiting) and Accounts (find, suspend, reactivate).
 - newclub@example.com: after the admin refuses Étoile de Kribi, the reason shows in the bell and on "My posted offers". agent@example.com: the licence badge on "Licensed agents" after the admin's check.
+- club@example.com: Scholarships › "Our scholarships" (Maple Crest University, tracked by 2 players): post, edit, close, reopen. academy@example.com: Silver Pine College. newclub@example.com: not verified yet, sees why it can't post. awa.diallo@example.com: tracks Maple Crest University (reminders).
 
 ## 2026-12-22 (Tuesday)
 
