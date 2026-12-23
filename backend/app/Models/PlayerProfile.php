@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Models\Concerns\ValidatesCodes;
 use App\Services\Codes;
+use App\Services\TypedText;
 use Database\Factories\PlayerProfileFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
@@ -100,6 +101,16 @@ class PlayerProfile extends Model
     public function isMinor(): bool
     {
         return $this->age !== null && $this->age < User::ADULT_AGE;
+    }
+
+    /**
+     * The name shown to other members (Compare players, Free agents): the passport name, else the account name, without
+     * invisible or direction-control characters (B138: a typed override or pop-directional-isolate can't turn the rest
+     * of a picker option or a card line around).
+     */
+    public function displayName(): string
+    {
+        return TypedText::clean($this->name) ?: TypedText::clean($this->user?->name);
     }
 
     /**

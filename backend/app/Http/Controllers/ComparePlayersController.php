@@ -90,7 +90,8 @@ class ComparePlayersController extends Controller
             ...$props,
             'pool' => $pool->map(fn (PlayerProfile $p) => [
                 'key' => $p->id,
-                'name' => $p->name ?: $p->user?->name,
+                // B138: without invisible / direction-control characters (an <option> can't isolate its text).
+                'name' => $p->displayName(),
                 'position' => $p->position,
                 'shortlisted' => in_array($p->user_id, $shortlisted, true),
             ])->values(),
@@ -182,7 +183,7 @@ class ComparePlayersController extends Controller
 
             return [
                 'key' => $p->id,
-                'name' => $p->name ?: $p->user?->name,
+                'name' => $p->displayName(),
                 'position' => $p->position,
                 'age' => $p->age,
                 'minor' => $p->isMinor(),

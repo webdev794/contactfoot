@@ -192,6 +192,28 @@ it('shows real data only: no email, phone, date of birth, user ids or estimated 
         ->and($props)->not->toHaveKey('me');
 });
 
+it('leaves invisible and direction-control characters out of the names (B138)', function () {
+    $staff = cpStaff();
+    // A right-to-left override, and a pop-directional-isolate typed before it (it closed the picker's FSI … PDI early).
+    $jean = cpPlayer("Jean \u{202E}idnekuM");
+    $karim = cpPlayer("Karim \u{2069}\u{202E}dadaH");
+    $mixed = cpPlayer("\u{200F}Awa\u{2066} \u{200B}\u{FEFF}Diallo\u{202C}  ");
+    // A name made only of such characters: the account name is shown instead.
+    $blank = cpPlayer("\u{202E}\u{2069}\u{200B}");
+    $blank->user->forceFill(['name' => "Blank \u{202D}Account"])->save();
+
+    $props = cpProps($this, $staff, ['players' => "{$jean->id},{$karim->id},{$mixed->id}"]);
+    $pool = collect($props['pool'])->keyBy('key');
+    expect($pool[$jean->id]['name'])->toBe('Jean idnekuM')
+        ->and($pool[$karim->id]['name'])->toBe('Karim dadaH')
+        ->and($pool[$mixed->id]['name'])->toBe('Awa Diallo')
+        ->and($pool[$blank->id]['name'])->toBe('Blank Account')
+        ->and(cpNames($props))->toBe(['Jean idnekuM', 'Karim dadaH', 'Awa Diallo']);
+    // No bidi control, isolate, zero-width or BOM character anywhere in the names sent.
+    $names = implode('', [...$pool->pluck('name')->all(), ...cpNames($props)]);
+    expect(preg_match('/[\x{061C}\x{200B}-\x{200F}\x{202A}-\x{202E}\x{2060}-\x{206F}\x{FEFF}]/u', $names))->toBe(0);
+});
+
 it('shows the latest season, passport completeness, best check level and video', function () {
     $staff = cpStaff();
     $p = cpPlayer('Career Man');

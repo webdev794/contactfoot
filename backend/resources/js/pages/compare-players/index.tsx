@@ -220,7 +220,8 @@ function Recruiter({ pool, players, selected, max }: { pool: PoolEntry[]; player
 
     const option = (p: PoolEntry, slot: number) => (
         <option key={p.key} value={p.key} disabled={slots.some((k, i) => i !== slot && k === p.key)}>
-            {/* B138: the name is isolated (FSI … PDI) so right-to-left marks typed in it can't turn the position around. */}
+            {/* B138: the name is isolated (FSI … PDI) so right-to-left marks typed in it can't turn the position around; the
+                server leaves direction-control characters out of names (a typed PDI would close the isolate early). */}
             {`\u2068${p.name}\u2069`}
             {p.position ? ` · ${label.position(p.position)}` : ''}
         </option>
