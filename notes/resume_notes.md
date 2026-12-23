@@ -8,7 +8,26 @@ How to resume: open the project and tell Claude "read notes/resume_notes.md and 
 ---
 
 
-## 2026-12-23 (Wed) 18:35 — two streams finishing; stream C stopped; START HERE
+## 2026-12-23 (Wed) 19:00 — end of day, all agents paused; START HERE
+
+**State:** no agent running. `main` = 68a1076, pushed (nothing unpushed). Worktrees: `E:\Projects\contactfoot-b` (`stream-b`, merged) and `E:\Projects\contactfoot-c` (`stream-c`, merged): both are behind `main`, so before a stream's next task the main session runs `git -C <worktree> merge --ff-only main` (only the main session). Test copy `E:\Projects\contactfoot-test-a` is at 1eef1dd.
+
+**Done today** (all in `main` and in the tar): "Plans", "Free agents", "Administration" part 1 (with B148–B154), "Scholarships" for clubs and academies (3b8baa9, merge 1eef1dd), safety fixes B119, B120, B89, B90, B95 and B227–B231 (merge 375375e). 1763 PHP tests, node 74/74, tsc and eslint clean. Owner's DB backed up (`before-admin1-2026-12-23.sqlite`, `before-scholarships-2026-12-23.sqlite`), migrated to 2026_12_23_700001 and seeded.
+
+**Tar given to the owner:** `releases\contactfoot-2026-12-23_184850-update.tar.gz` (commit 375375e, since 211a5b4, 940 KB, nothing to delete): extract in the ContactFoot folder, then `/_deploy` with "Also add the demo data" ticked (migrations 2026_12_22_500001, 2026_12_23_300001, 2026_12_23_310001, 2026_12_23_700001). Ask the owner whether it was uploaded; if not, the next tar must use `-Since 211a5b4`.
+
+**Do first tomorrow** (stopped today because the owner wanted the tar fast; the tar went out without them):
+1. Tester for "Scholarships" for clubs (never tested by a tester), on `main`, then fixes. Its brief and safety list are in the args of run wf_1509bf37-a4b (journal) and `E:\Projects\contactfoot-streams\stream-c-scholarships-args.json`.
+2. Short re-check of B227–B231 (scam checker fixes in bf90e33; the verifier was stopped).
+3. The pre-tar checks skipped for this tar: XAMPP subfolder check (with B120: Home under /ContactFoot with cached routes) and the 8-language pass for today's pages.
+4. Open bugs: B155 (offers, trial days and account names still save direction controls), B156 (invisible characters the checker does not drop: ScamSignals.php and offerChecker.ts), B229 (three evasions).
+5. If 1–3 find problems: fix them and give a small update tar.
+
+**Then the queue:** "Administration" part 2 (reports queue, guardian links on hold, sponsor texts held for review, news and scores editor; part 1 is merged, so it can start), part 3, then the phone app. Two agents on separate tasks unless the owner asks for a third (he stopped the third one today). Workflow script: `stream-task-lean-v3` (streams A, B, C).
+
+**Time estimate:** items 1–3 about 1.5 hours with two agents; Administration part 2 about 3 hours.
+
+## 2026-12-23 (Wed) 18:35 — two streams finishing; stream C stopped
 
 - Owner 18:25: "No need to start 3rd agent today" → stream C stopped at 18:30. "Scholarships" for clubs is built and committed on `stream-c` (3b8baa9) but NOT tested: tomorrow resume its workflow from the tester (command in work_done.md "Agents working now"), then fixes, then merge `stream-c` into main.
 - Stream A: fixer + verifier for the reopened B148 and B154 (run wf_08bfbcd5-744), then pause.
