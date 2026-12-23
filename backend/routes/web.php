@@ -217,7 +217,7 @@ Route::get('compare-players', [ComparePlayersController::class, 'show'])->middle
 // confirmed, for members of a verified club/academy (Club::recruitingFor); players see their own status; everyone else an
 // explanation. The club's staff confirm or reject what players declared (Contract confirmations; ContractStatus).
 Route::get('free-agents', [FreeAgentsController::class, 'show'])->middleware('throttle:free-agents')->name('free_agents');
-Route::post('free-agents/confirmations/{player}', [FreeAgentsController::class, 'decide'])
+Route::post('free-agents/confirmations/{player}', [FreeAgentsController::class, 'decide'])->whereNumber('player')
     ->middleware(['auth', 'throttle:contract-confirmations'])->name('free_agents.decide');
 
 // Network › For clubs: talent search, shortlist, scouting notes, academy tracker and trial invitations, for members of a

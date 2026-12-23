@@ -26,6 +26,7 @@ type SelfState =
     | 'out_of_date'
     | 'no_club'
     | 'club_not_found'
+    | 'club_ambiguous'
     | 'pending'
     | 'rejected'
     | 'confirmed';
@@ -70,7 +71,7 @@ interface Me {
     free_agent: boolean;
     /** Months the player typed on declared_on (null for a free agent or nothing declared). */
     declared_months: number | null;
-    /** Current club (for club_not_found, the name typed in My career). */
+    /** Current club (for club_not_found and club_ambiguous, the name typed in My career). */
     club: string | null;
     declared_on: string | null;
     decided_on: string | null;
@@ -85,6 +86,9 @@ interface Props {
     total?: number;
     counts?: { free: number; soon: number; shortlist: number };
     confirmations?: Confirmation[];
+    /** Players waiting for the club's answer, and rows before the list was cut (the server sends at most 100). */
+    confirmationsWaiting?: number;
+    confirmationsTotal?: number;
     options?: { positions: string[]; regions: string[] };
     // Players
     me?: Me;
@@ -133,6 +137,8 @@ export default function FreeAgents(props: Props) {
                     total={props.total ?? props.players.length}
                     counts={props.counts}
                     confirmations={props.confirmations ?? []}
+                    waiting={props.confirmationsWaiting ?? 0}
+                    confirmationsTotal={props.confirmationsTotal ?? 0}
                     options={props.options}
                     clubName={props.clubName ?? ''}
                 />
@@ -188,6 +194,8 @@ function Recruiter({
     total,
     counts,
     confirmations,
+    waiting,
+    confirmationsTotal,
     options,
     clubName,
 }: {
@@ -195,6 +203,9 @@ function Recruiter({
     total: number;
     counts: NonNullable<Props['counts']>;
     confirmations: Confirmation[];
+    /** Counted by the server before the list is cut (B147). */
+    waiting: number;
+    confirmationsTotal: number;
     options: NonNullable<Props['options']>;
     clubName: string;
 }) {
@@ -206,7 +217,6 @@ function Recruiter({
     const [position, setPosition] = useState('');
     const test = FILTERS.find((f) => f.id === filter)?.test ?? (() => true);
     const shown = players.filter((p) => test(p.contract) && (!region || p.region === region) && (!position || p.position === position));
-    const waiting = confirmations.filter((c) => c.state === 'pending').length;
 
     const segBtn = (on: boolean) =>
         cn('min-h-11 px-3.5 py-2 text-center leading-tight font-semibold', on ? 'bg-pitch text-white' : 'text-ink hover:text-pitch-2 bg-transparent');
@@ -303,7 +313,7 @@ function Recruiter({
             </div>
             <Notes />
 
-            <Confirmations rows={confirmations} clubName={clubName} />
+            <Confirmations rows={confirmations} total={confirmationsTotal} clubName={clubName} />
         </>
     );
 }
@@ -405,10 +415,13 @@ function PlayerCard({ player: p, preview = false }: { player: Card; preview?: bo
     );
 }
 
-/** The club confirms or rejects what players naming it declared; the declaration shown is sent back with the answer. */
-function Confirmations({ rows, clubName }: { rows: Confirmation[]; clubName: string }) {
+/**
+ * The club confirms or rejects what players naming it declared; the declaration shown is sent back with the answer.
+ * `total`: rows before the server cut the list (waiting ones come first, so answering brings up the next ones).
+ */
+function Confirmations({ rows, total, clubName }: { rows: Confirmation[]; total: number; clubName: string }) {
     const t = useT();
-    const { intl } = useLocale();
+    const { intl, number } = useLocale();
     const metaLine = useMetaLine();
     const [busy, setBusy] = useState<number | null>(null);
     const [errors, setErrors] = useState<Record<number, string>>({});
@@ -497,6 +510,7 @@ function Confirmations({ rows, clubName }: { rows: Confirmation[]; clubName: str
                     ))}
                 </ul>
             )}
+            {total > rows.length && <p className="text-mute mt-3 text-sm">{t('free_agents.confirm.first', { shown: number(rows.length) })}</p>}
             <p className="text-mute mt-3 text-[13px]">{t('free_agents.confirm.hint')}</p>
         </section>
     );
@@ -518,7 +532,7 @@ const SELF_LINKS: Partial<Record<SelfState, { page: 'passport' | 'clubs' | 'valu
 };
 
 /** States with a declaration to show (the months or "free agent" and the day). */
-const DECLARED: SelfState[] = ['no_club', 'club_not_found', 'pending', 'rejected', 'confirmed'];
+const DECLARED: SelfState[] = ['no_club', 'club_not_found', 'club_ambiguous', 'pending', 'rejected', 'confirmed'];
 
 /** No contract status can be declared yet (no passport, no date of birth, under 18): no link to My estimated value. */
 const NO_VALUE_LINK: SelfState[] = ['no_profile', 'no_birth_date', 'minor'];

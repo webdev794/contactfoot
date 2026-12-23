@@ -74,14 +74,18 @@ class ContractConfirmation extends Model
 
     /**
      * Months left until the confirmed end, counted from the fixed dates (as ValueSetting::monthsLeft counts the player's
-     * own figure, so both pages show the same number): 0 once the contract has ended; null for a free agent.
+     * own figure, so both pages show the same number): 0 from the stored end day (B145), null for a free agent.
      */
     public function monthsLeft(?CarbonInterface $today = null): ?int
     {
         if ($this->isFreeAgent()) {
             return null;
         }
-        $since = (int) $this->declared_on->diffInMonths($today ?? today(), false);
+        $today ??= today();
+        if ($this->contract_ends_on?->lte($today)) {
+            return 0;
+        }
+        $since = (int) $this->declared_on->diffInMonths($today, false);
 
         return max(0, $this->contract_months - max(0, $since));
     }
@@ -109,9 +113,7 @@ class ContractConfirmation extends Model
             'status' => $status,
             'contract_months' => $settings->contract_months,
             'declared_on' => $settings->contract_set_on->toDateString(),
-            'contract_ends_on' => $settings->contract_months > 0
-                ? $settings->contract_set_on->copy()->addMonthsNoOverflow($settings->contract_months)->toDateString()
-                : null,
+            'contract_ends_on' => $settings->contract_months > 0 ? $settings->contractEndsOn()?->toDateString() : null,
             'decided_by' => $by?->id,
             'decided_at' => now(),
         ])->save();

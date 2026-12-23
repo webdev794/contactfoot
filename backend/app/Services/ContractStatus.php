@@ -21,8 +21,9 @@ use Normalizer;
  *   (contract_visible_to_clubs). Never for an under-18 or a player without a date of birth.
  * - Confirmed by the player's **current club**: the verified Contactfoot club named on the player's latest season or
  *   academy year in My career (by year, then the newest entry; call-ups and awards never), the names compared without
- *   case, accents, punctuation or invisible characters. No entry, a club that is not a verified Contactfoot club, or a
- *   name shared by two verified clubs: nobody can confirm (not listed yet; confirmation by the Contactfoot team later).
+ *   case, accents, punctuation or invisible characters (clubKey()). No entry, a club that is not a verified Contactfoot
+ *   club, or a name shared by two verified clubs (club_ambiguous): nobody can confirm (not listed yet; confirmation by
+ *   the Contactfoot team later).
  *   The academy list of "For clubs" can't be used: its players are names typed by the club, not accounts.
  * - Out of date, whatever was confirmed: months that have all been counted down (the contract has ended: it may have
  *   been renewed, so never "free agent"), or a free agent status declared more than FREE_AGENT_VALID_MONTHS ago.
@@ -41,10 +42,11 @@ class ContractStatus
      * Full status of each passport (the player's own view and the club confirmation list), keyed by passport id.
      *
      * state: minor (under 18 or no date of birth) | not_shared | not_given | out_of_date | no_club | club_not_found |
-     *        pending | rejected | confirmed
+     *        club_ambiguous (two verified clubs have that name) | pending | rejected | confirmed
      * free_agent: the declaration is "0 months"; months: months left now (null for a free agent or nothing declared);
-     * club / club_id / club_level / club_country: the current Contactfoot club (for club_not_found only club, the name
-     * typed in My career); declared_on: day of the declaration; decided_on: day of the club's decision on it.
+     * club / club_id / club_level / club_country: the current Contactfoot club (for club_not_found and club_ambiguous
+     * only club, the name typed in My career); declared_on: day of the declaration; decided_on: day of the club's
+     * decision on it.
      *
      * @param  Collection<int, PlayerProfile>  $profiles
      * @return array<int, array<string, mixed>>
@@ -98,22 +100,34 @@ class ContractStatus
         ];
     }
 
-    /** The name as compared with Contactfoot clubs: no case, accents, punctuation, extra spaces or invisible characters. */
+    /**
+     * Latin letters of African alphabets that have no accent to take off and that portable-ascii (Str::ascii) doesn't
+     * know (it would drop them): their usual spelling in plain letters (B141). Lower case: applied after mb_strtolower.
+     */
+    private const AFRICAN_LETTERS = [
+        'ɛ' => 'e', 'ɔ' => 'o', 'ɓ' => 'b', 'ɗ' => 'd', 'ƙ' => 'k', 'ƴ' => 'y', 'ɖ' => 'd', 'ʋ' => 'v', 'ɣ' => 'g',
+        'ɲ' => 'n', 'ǝ' => 'e', 'ɩ' => 'i',
+    ];
+
+    /**
+     * The name as compared with Contactfoot clubs: no case, accents, punctuation, extra spaces or invisible characters.
+     * Accents and compatibility forms (full-width letters, ligatures, Arabic hamza and madda…) are taken off by Unicode
+     * NFKD: intl's Normalizer, or on hosts without intl Symfony's polyfill of it (symfony/polyfill-intl-normalizer,
+     * installed with Laravel through symfony/string), so the key is the same on every host. Latin letters without an
+     * accent to take off (ø, ß, æ, œ, ł, đ, ı, þ…, and ɛ, ɔ, ɓ, ɗ… of African alphabets) then get their usual plain
+     * spelling, so "Bodo Glimt" names "Bodø/Glimt" (B141); a letter with none stays as typed, never dropped.
+     */
     public static function clubKey(?string $name): string
     {
-        $text = TypedText::clean($name);
-        if (class_exists(Normalizer::class)) {
-            $decomposed = Normalizer::normalize($text, Normalizer::FORM_KD);
-            if (is_string($decomposed)) {
-                $text = preg_replace('/\p{M}+/u', '', $decomposed) ?? $text;
-            }
-        } else {
-            // Hosts without intl: Latin letters with accents through Laravel's ASCII map; other scripts as typed.
-            $text = preg_replace_callback('/\p{Latin}+/u', fn (array $m) => Str::ascii($m[0]), $text) ?? $text;
-        }
-        $text = preg_replace('/[^\p{L}\p{N}]+/u', ' ', mb_strtolower($text, 'UTF-8')) ?? '';
+        $text = Normalizer::normalize(TypedText::clean($name), Normalizer::FORM_KD);
+        $text = preg_replace('/\p{M}+/u', '', mb_strtolower(is_string($text) ? $text : '', 'UTF-8')) ?? '';
+        $text = preg_replace_callback('/(?=\p{Latin})[^\x00-\x7F]/u', function (array $m): string {
+            $plain = self::AFRICAN_LETTERS[$m[0]] ?? Str::ascii($m[0]);
 
-        return trim($text);
+            return $plain === '' ? $m[0] : strtolower($plain);
+        }, $text) ?? $text;
+
+        return trim(preg_replace('/[^\p{L}\p{N}]+/u', ' ', $text) ?? '');
     }
 
     /**
@@ -136,10 +150,11 @@ class ContractStatus
     }
 
     /**
-     * The latest season / academy entry of each passport and the verified club it names.
+     * The latest season / academy entry of each passport and the verified club it names (ambiguous: the name of two or
+     * more verified clubs, so none of them).
      *
      * @param  Collection<int, PlayerProfile>  $profiles
-     * @return array<int, array{entry: CareerEntry|null, club: Club|null}> passport id => current club
+     * @return array<int, array{entry: CareerEntry|null, club: Club|null, ambiguous: bool}> passport id => current club
      */
     public static function currentClubs(Collection $profiles): array
     {
@@ -154,7 +169,11 @@ class ContractStatus
         foreach ($profiles as $p) {
             $entry = $entries->get($p->id);
             $key = $entry ? self::clubKey($entry->club_name) : '';
-            $out[$p->id] = ['entry' => $entry, 'club' => $key === '' ? null : ($clubs[$key] ?? null)];
+            $out[$p->id] = [
+                'entry' => $entry,
+                'club' => $key === '' ? null : ($clubs[$key] ?? null),
+                'ambiguous' => $key !== '' && array_key_exists($key, $clubs) && $clubs[$key] === null,
+            ];
         }
 
         return $out;
@@ -176,7 +195,7 @@ class ContractStatus
     }
 
     /**
-     * @param  array{entry: CareerEntry|null, club: Club|null}  $current
+     * @param  array{entry: CareerEntry|null, club: Club|null, ambiguous: bool}  $current
      * @return array<string, mixed>
      */
     private static function evaluate(PlayerProfile $p, ?ValueSetting $settings, ?ContractConfirmation $decision, array $current): array
@@ -201,7 +220,9 @@ class ContractStatus
         }
         $club = $current['club'];
         if ($club === null) {
-            return self::status('club_not_found', [...$base, 'club' => TypedText::clean($current['entry']->club_name)]);
+            // Told apart for the player only (B142): other clubs see "Not confirmed by the club" either way (forClubs).
+            return self::status($current['ambiguous'] ? 'club_ambiguous' : 'club_not_found',
+                [...$base, 'club' => TypedText::clean($current['entry']->club_name)]);
         }
         $base = [...$base, 'club' => TypedText::clean($club->name), 'club_id' => $club->id, 'club_level' => $club->level, 'club_country' => $club->country];
         if ($decision === null || $decision->club_id !== $club->id || ! $decision->matches($settings)) {

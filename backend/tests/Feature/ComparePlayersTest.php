@@ -235,6 +235,24 @@ it('leaves invisible and direction-control characters out of the names (B138)', 
     // No bidi control, isolate, zero-width or BOM character anywhere in the names sent.
     $names = implode('', [...$pool->pluck('name')->all(), ...cpNames($props)]);
     expect(preg_match('/[\x{061C}\x{200B}-\x{200F}\x{202A}-\x{202E}\x{2060}-\x{206F}\x{FEFF}]/u', $names))->toBe(0);
+
+    // B143: control characters too. U+001C–U+001F end a paragraph or a segment (U+001C ended the option's isolation, so
+    // an Arabic picker turned the words around): they become a space; other C0 / C1 controls, interlinear annotation
+    // characters and tag characters (boxes, or invisible) are left out.
+    $lungile = cpPlayer("Lungile \u{001C}דלמיני Dlamini");
+    $samuel = cpPlayer("Samuel\u{001D}Owusu\u{001E}\u{001F}Jr\u{0085}");
+    $tendai = cpPlayer("Ten\u{0000}dai\u{0007}\u{001B}\u{007F}\u{009B} Moyo\u{FFF9}\u{FFFA}\u{FFFB}\u{E0001}\u{E0041}\u{E007F}");
+    $tagged = cpPlayer("\u{E0001}\u{FFF9}\u{0001}");
+    $tagged->user->forceFill(['name' => "Tagged\u{001E}Account"])->save();
+    $props = cpProps($this, $staff, ['players' => "{$lungile->id},{$samuel->id},{$tendai->id}"]);
+    $pool = collect($props['pool'])->keyBy('key');
+    expect($pool[$lungile->id]['name'])->toBe('Lungile דלמיני Dlamini')
+        ->and($pool[$samuel->id]['name'])->toBe('Samuel Owusu Jr')
+        ->and($pool[$tendai->id]['name'])->toBe('Tendai Moyo')
+        ->and($pool[$tagged->id]['name'])->toBe('Tagged Account')
+        ->and(cpNames($props))->toBe(['Lungile דלמיני Dlamini', 'Samuel Owusu Jr', 'Tendai Moyo']);
+    $names = implode('', [...$pool->pluck('name')->all(), ...cpNames($props)]);
+    expect(preg_match('/[\x{0000}-\x{001F}\x{007F}-\x{009F}\x{FFF9}-\x{FFFB}\x{E0000}-\x{E007F}]/u', $names))->toBe(0);
 });
 
 it('shows the latest season, passport completeness, best check level and video', function () {

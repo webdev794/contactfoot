@@ -32,7 +32,8 @@ use Inertia\Response;
  *   now" / "Contract ends in N months") with the confirming club and day, that club's level, video yes / no, the
  *   club's shortlist star. Never email, phone, the date of birth or the estimated value (private to the player).
  *   User ids are sent, as on /clubs cards, for the star (clubs.shortlist) and Contact (messages.contact: the Messages
- *   safety rules, B50).
+ *   safety rules, B50), and in the club's Contract confirmations rows (free_agents.decide); only to members of
+ *   verified clubs (decisions.md 2026-12-23 "who sees what").
  * - Contract confirmations: the club's staff confirm or reject the status declared by players who name the club on
  *   their latest season in My career (ContractConfirmation::decide, audit_log). The page sends the declaration it
  *   showed, so a decision never applies to a newer one.
@@ -79,6 +80,7 @@ class FreeAgentsController extends Controller
         $shortlisted = ClubShortlist::where('club_id', $club->id)->pluck('player_user_id')->all();
         $listed = $this->listed();
         $cards = $this->cards($listed->take(self::MAX_LISTED), $shortlisted);
+        $confirmations = $this->confirmations($club);
 
         return Inertia::render('free-agents/index', [
             ...$props,
@@ -89,7 +91,10 @@ class FreeAgentsController extends Controller
                 'soon' => $listed->filter(fn (array $l) => ! $l['status']['free_agent'] && $l['status']['months'] <= self::SOON_MONTHS)->count(),
                 'shortlist' => $listed->filter(fn (array $l) => in_array($l['profile']->user_id, $shortlisted, true))->count(),
             ],
-            'confirmations' => $this->confirmations($club),
+            'confirmations' => $confirmations['rows'],
+            // Counted before the list is cut at MAX_CONFIRMATIONS (B147): the waiting notice and "The first … are shown".
+            'confirmationsWaiting' => $confirmations['waiting'],
+            'confirmationsTotal' => $confirmations['total'],
             'options' => [
                 'positions' => Codes::positionsFor('player'),
                 'regions' => Codes::list('african_regions'),
@@ -100,9 +105,10 @@ class FreeAgentsController extends Controller
     /**
      * A member of the verified club confirms or rejects what a player declared (Contract confirmations). Only for a
      * player whose current club is this club, with the very declaration the page showed (declared_on, months);
-     * anything else gets the same "changed" answer (no hint about other players).
+     * anything else gets the same "changed" answer (no hint about other players), also an account id that doesn't
+     * exist (looked up here, not by route binding, so no 404 tells which ids exist: B144).
      */
-    public function decide(Request $request, User $player): RedirectResponse
+    public function decide(Request $request, string $player): RedirectResponse
     {
         /** @var User $user */
         $user = $request->user();
@@ -118,10 +124,11 @@ class FreeAgentsController extends Controller
             'months.*' => 'free_agents.errors.invalid',
         ]);
 
-        $profile = $player->isPlayer() ? $player->playerProfile()->first() : null;
-        $settings = $profile ? ValueSetting::where('user_id', $player->id)->first() : null;
+        $account = User::find($player);
+        $profile = $account?->isPlayer() ? $account->playerProfile()->first() : null;
+        $settings = $profile ? ValueSetting::where('user_id', $account->id)->first() : null;
         $status = $profile && PlayerProfile::inTalentSearch()->whereKey($profile->id)->exists() ? ContractStatus::of($profile) : null;
-        $decidable = $status !== null && $settings !== null
+        $decidable = $account !== null && $status !== null && $settings !== null
             && $status['club_id'] === $club->id
             && in_array($status['state'], ['pending', 'confirmed', 'rejected'], true)
             && $settings->contract_months === (int) $data['months']
@@ -130,7 +137,7 @@ class FreeAgentsController extends Controller
             throw ValidationException::withMessages(['decision' => 'free_agents.errors.changed']);
         }
 
-        ContractConfirmation::decide($club, $player, $settings,
+        ContractConfirmation::decide($club, $account, $settings,
             $data['decision'] === 'confirm' ? ContractConfirmation::CONFIRMED : ContractConfirmation::REJECTED, $user);
 
         return back();
@@ -205,9 +212,10 @@ class FreeAgentsController extends Controller
 
     /**
      * "Contract confirmations" of the club: players of the talent search (adults) who show their contract status, gave
-     * months and name this club on their latest season / academy year. Waiting ones first, then the newest declarations.
+     * months and name this club on their latest season / academy year. Waiting ones first, then the newest declarations;
+     * at most MAX_CONFIRMATIONS rows, with the number waiting and the number of rows before that cut.
      *
-     * @return list<array<string, mixed>>
+     * @return array{rows: list<array<string, mixed>>, waiting: int, total: int}
      */
     private function confirmations(Club $club): array
     {
@@ -217,10 +225,10 @@ class FreeAgentsController extends Controller
             ->with('user')->get();
         $statuses = ContractStatus::forProfiles($profiles);
         $settings = ValueSetting::whereIn('user_id', $profiles->pluck('user_id'))->get()->keyBy('user_id');
+        $mine = $profiles->filter(fn (PlayerProfile $p) => $statuses[$p->id]['club_id'] === $club->id
+            && in_array($statuses[$p->id]['state'], ['pending', 'confirmed', 'rejected'], true));
 
-        return $profiles
-            ->filter(fn (PlayerProfile $p) => $statuses[$p->id]['club_id'] === $club->id
-                && in_array($statuses[$p->id]['state'], ['pending', 'confirmed', 'rejected'], true))
+        $rows = $mine
             ->sort(fn (PlayerProfile $a, PlayerProfile $b) => [$statuses[$a->id]['state'] === 'pending' ? 0 : 1, $statuses[$b->id]['declared_on'], $a->displayName()]
                 <=> [$statuses[$b->id]['state'] === 'pending' ? 0 : 1, $statuses[$a->id]['declared_on'], $b->displayName()])
             ->take(self::MAX_CONFIRMATIONS)
@@ -237,6 +245,12 @@ class FreeAgentsController extends Controller
                 'declared_on' => $statuses[$p->id]['declared_on'],
                 'decided_on' => $statuses[$p->id]['decided_on'],
             ])->values()->all();
+
+        return [
+            'rows' => $rows,
+            'waiting' => $mine->filter(fn (PlayerProfile $p) => $statuses[$p->id]['state'] === 'pending')->count(),
+            'total' => $mine->count(),
+        ];
     }
 
     /**

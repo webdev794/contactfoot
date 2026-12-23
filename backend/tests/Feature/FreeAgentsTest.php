@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\FreeAgentsController;
 use App\Models\AuditLog;
 use App\Models\CareerEntry;
 use App\Models\Club;
@@ -12,6 +13,7 @@ use App\Models\ValueSetting;
 use App\Services\ContractStatus;
 use Carbon\CarbonInterface;
 use Database\Seeders\DemoSeeder;
+use Illuminate\Support\Carbon;
 use Inertia\Testing\AssertableInertia as Assert;
 
 // Data › Free agents (decisions.md 2026-12-23): adults of the talent search whose contract status (declared on My
@@ -284,6 +286,11 @@ it('refuses decisions from anyone but the current club, on another declaration, 
         faDecide($this, $staff, $x)->assertSessionHasErrors($changed);
     }
     $this->actingAs($staff)->post(route('free_agents.decide', $staff->id), $body)->assertSessionHasErrors($changed);
+    // An account id that doesn't exist gets the same answer, so the answers don't tell which ids exist (B144); an id
+    // that is not a number is no route at all.
+    $this->actingAs($staff)->post(route('free_agents.decide', User::max('id') + 1000), $body)->assertSessionHasErrors($changed);
+    $this->actingAs($staff)->post(url('free-agents/confirmations/99999999999999999999'), $body)->assertSessionHasErrors($changed);
+    $this->actingAs($staff)->post(url('free-agents/confirmations/abc'), $body)->assertNotFound();
 
     expect(ContractConfirmation::count())->toBe(0)
         ->and(AuditLog::whereIn('action', [ContractConfirmation::CONFIRMED_ACTION, ContractConfirmation::REJECTED_ACTION])->count())->toBe(0)
@@ -322,7 +329,8 @@ it('takes the current club from the latest season or academy year, never a call-
     faDecide($this, faStaff($academy, 'academy'), $q)->assertSessionHasNoErrors();
     expect(faNames(faProps($this, $viewer)))->toBe(['Academy Player', 'Mover']);
 
-    // A club that is not a verified Contactfoot club, or a name two verified clubs share: nobody can confirm.
+    // A club that is not a verified Contactfoot club, or a name two verified clubs share: nobody can confirm. The player
+    // is told which of the two (B142: the shared name used to read "not a verified club"); other clubs see neither.
     $unverified = Club::factory()->create(['name' => 'Waiting FC']);
     $r = faPlayer('At Waiting', $unverified, 4);
     Club::factory()->verified()->create(['name' => 'Twin FC']);
@@ -330,11 +338,21 @@ it('takes the current club from the latest season or academy year, never a call-
     $s = faPlayer('At Twin', null, 4);
     faSeason($s, 'Twin FC');
     expect(faProps($this, $r->user)['me'])->toMatchArray(['state' => 'club_not_found', 'club' => 'Waiting FC'])
-        ->and(faProps($this, $s->user)['me'])->toMatchArray(['state' => 'club_not_found', 'club' => 'Twin FC']);
+        ->and(faProps($this, $s->user)['me'])->toMatchArray(['state' => 'club_ambiguous', 'club' => 'Twin FC', 'declared_months' => 4])
+        ->and(ContractStatus::forClubs(ContractStatus::of($s->fresh())))->toBe(['state' => 'unconfirmed', 'months' => null, 'club' => null, 'confirmed_on' => null])
+        ->and(ContractStatus::forClubs(ContractStatus::of($r->fresh()))['state'])->toBe('unconfirmed');
     faDecide($this, faStaff($unverified), $r)->assertForbidden();
     foreach (Club::where('name', 'like', 'twin%')->get() as $twin) {
         faDecide($this, faStaff($twin), $s)->assertSessionHasErrors(['decision' => 'free_agents.errors.changed']);
     }
+    // Its own text in the 8 languages, true for that case.
+    foreach (['fr', 'en', 'es', 'pt', 'de', 'ru', 'zh', 'ar'] as $lang) {
+        $texts = json_decode(file_get_contents(base_path("../packages/shared/src/i18n/locales/$lang.json")), true);
+        expect($texts['free_agents.self.state.club_ambiguous'] ?? null)->toBeString()->toContain('{club}')
+            ->not->toBe($texts['free_agents.self.state.club_not_found']);
+    }
+    expect(json_decode(file_get_contents(base_path('../packages/shared/src/i18n/locales/en.json')), true)['free_agents.self.state.club_ambiguous'])
+        ->toContain('More than one verified club on Contactfoot');
 });
 
 it('never shows a stale status: months counted down to the end, or a free agent status older than 6 months', function () {
@@ -481,4 +499,104 @@ it('seeds the demo once: free agents confirmed by demo clubs and one status wait
     faDecide($this, $club, User::firstWhere('email', 'jean.mukendi@example.com')->playerProfile)->assertSessionHasNoErrors();
     $this->seed(DemoSeeder::class);
     expect(faProps($this, User::firstWhere('email', 'academy@example.com'))['players'])->toHaveCount(9);
+});
+
+it('matches club names written with letters that have no accent to take off, the same on every host (B141)', function () {
+    // The club as written on Contactfoot, and the player's usual spelling of it in My career.
+    $pairs = [['Bodø/Glimt', 'Bodo Glimt'], ['Rot-Weiß Essen', 'Rot-Weiss Essen'], ['Œil FC', 'Oeil FC'], ['Łódź KS', 'Lodz KS'],
+        ['Kasımpaşa', 'Kasimpasa'], ['Þór Akureyri', 'Thor Akureyri'], ['Asante Kɔtɔkɔ', 'Asante Kotoko'], ['Ɗan Ƙasa FC', 'Dan Kasa FC'],
+        ['Ɛtoile Ɓɩɣ Ɲɔ', 'Etoile Big No'], ['الأهلي', 'الاهلي'], ['ＦＣ Ｔｏｇｏ', 'FC Togo'], ["FC Rivie\u{0300}re-Nord", 'FC Riviere Nord'],
+        ['Алёшки', 'Алешки'], ['ASC Bouaké', 'asc bouake']];
+    foreach ($pairs as [$club, $typed]) {
+        expect(ContractStatus::clubKey($typed))->toBe(ContractStatus::clubKey($club), $club);
+    }
+    // A letter without a plain spelling stays as typed (never dropped), and other names stay apart.
+    expect(ContractStatus::clubKey('Bodø/Glimt'))->toBe('bodo glimt')
+        ->and(ContractStatus::clubKey('Kaʃa FC'))->toBe('kaʃa fc')
+        ->and(ContractStatus::clubKey('Twin FC'))->not->toBe(ContractStatus::clubKey('Twins FC'))
+        ->and(ContractStatus::clubKey('Динамо Киев'))->not->toBe(ContractStatus::clubKey('Dinamo Kiev'));
+    // The only step that depends on the host: intl's Normalizer, or the Symfony polyfill (installed with Laravel) on
+    // hosts without intl. Both take the same accents off.
+    foreach (array_merge(...$pairs) as $name) {
+        expect(Symfony\Polyfill\Intl\Normalizer\Normalizer::normalize($name, Normalizer::FORM_KD))
+            ->toBe(Normalizer::normalize($name, Normalizer::FORM_KD), $name);
+    }
+
+    // The tester's case: a player naming "Bodo Glimt" waits for Bodø/Glimt, which confirms; the player is listed.
+    $club = Club::factory()->verified()->create(['name' => 'Bodø/Glimt']);
+    $p = faPlayer('Norse Striker', null, 6);
+    faSeason($p, 'Bodo Glimt');
+    expect(faProps($this, $p->user)['me'])->toMatchArray(['state' => 'pending', 'club' => 'Bodø/Glimt']);
+    faDecide($this, faStaff($club), $p)->assertSessionHasNoErrors();
+    expect(faNames(faProps($this, faStaff())))->toBe(['Norse Striker']);
+});
+
+it('leaves control, annotation and tag characters out of the names and club names it sends (B143)', function () {
+    $club = Club::factory()->verified()->create(['name' => "Harbour\u{001F}City\u{FFF9} FC\u{E0001}"]);
+    $staff = faStaff($club);
+    $p = faPlayer("Lungile \u{001C}דלמיני\u{0007} Dlamini", $club, 5);
+    faDecide($this, $staff, $p)->assertSessionHasNoErrors();
+
+    $viewer = faProps($this, faStaff());
+    $mine = faProps($this, $staff);
+    $own = faProps($this, $p->user);
+    expect($viewer['players'][0]['name'])->toBe('Lungile דלמיני Dlamini')
+        ->and($viewer['players'][0]['contract']['club'])->toBe('Harbour City FC')
+        ->and($mine['clubName'])->toBe('Harbour City FC')
+        ->and($mine['confirmations'][0]['name'])->toBe('Lungile דלמיני Dlamini')
+        ->and($own['me']['club'])->toBe('Harbour City FC')
+        ->and($own['card']['name'])->toBe('Lungile דלמיני Dlamini');
+    $texts = implode('|', [$viewer['players'][0]['name'], $viewer['players'][0]['contract']['club'], $mine['clubName'],
+        $mine['confirmations'][0]['name'], $own['me']['club'], $own['card']['name']]);
+    expect(preg_match('/[\x{0000}-\x{001F}\x{007F}-\x{009F}\x{FFF9}-\x{FFFB}\x{E0000}-\x{E007F}]/u', $texts))->toBe(0);
+});
+
+it('counts the months left down to the stored end day, also at the end of a shorter month (B145)', function () {
+    $this->travelTo(Carbon::parse('2026-01-31 10:00'));
+    $club = Club::factory()->verified()->create(['name' => 'Home FC']);
+    $staff = faStaff($club);
+    $viewer = faStaff();
+    $p = faPlayer('Month End', $club, 1);
+    faDecide($this, $staff, $p)->assertSessionHasNoErrors();
+    $settings = ValueSetting::where('user_id', $p->user_id)->first();
+    expect(ContractConfirmation::sole()->contract_ends_on->toDateString())->toBe('2026-02-28')
+        ->and($settings->contractEndsOn()->toDateString())->toBe('2026-02-28');
+
+    $this->travelTo(Carbon::parse('2026-02-27 10:00'));
+    expect(faProps($this, $viewer)['players'][0]['contract'])->toMatchArray(['state' => 'months', 'months' => 1]);
+    // On the stored end day the contract has ended: "Out of date" and off the list (it said "1 month" until 1 March).
+    $this->travelTo(Carbon::parse('2026-02-28 10:00'));
+    expect($settings->monthsLeft())->toBe(0)
+        ->and(ContractConfirmation::sole()->monthsLeft())->toBe(0)
+        ->and(faProps($this, $viewer)['players'])->toBe([])
+        ->and(faProps($this, $p->user)['me']['state'])->toBe('out_of_date');
+    // A day of the month that every month has: unchanged (12 months from 23 December end on 23 December).
+    $this->travelTo(Carbon::parse('2026-12-23 10:00'));
+    $q = faPlayer('Mid Month', $club, 12);
+    faDecide($this, $staff, $q)->assertSessionHasNoErrors();
+    $this->travelTo(Carbon::parse('2027-12-22 10:00'));
+    expect(faProps($this, $viewer)['players'][0]['contract'])->toMatchArray(['state' => 'months', 'months' => 1]);
+    $this->travelTo(Carbon::parse('2027-12-23 10:00'));
+    expect(faProps($this, $viewer)['players'])->toBe([]);
+});
+
+it('counts every player waiting for the club, beyond the rows it sends (B147)', function () {
+    $club = Club::factory()->verified()->create(['name' => 'Big Club FC']);
+    $staff = faStaff($club);
+    $max = FreeAgentsController::MAX_CONFIRMATIONS;
+    for ($i = 0; $i < $max + 2; $i++) {
+        faPlayer("Waiting $i", $club, 6);
+    }
+    $props = faProps($this, $staff);
+    expect($props['confirmations'])->toHaveCount($max)
+        ->and($props['confirmationsWaiting'])->toBe($max + 2)
+        ->and($props['confirmationsTotal'])->toBe($max + 2);
+    // An answer brings the next waiting player into the list.
+    faDecide($this, $staff, PlayerProfile::where('name', $props['confirmations'][0]['name'])->sole())->assertSessionHasNoErrors();
+    $props = faProps($this, $staff);
+    expect($props['confirmationsWaiting'])->toBe($max + 1)
+        ->and($props['confirmationsTotal'])->toBe($max + 2)
+        ->and(collect($props['confirmations'])->where('state', 'pending'))->toHaveCount($max);
+    // Another club: nobody waiting for it.
+    expect(faProps($this, faStaff()))->toMatchArray(['confirmationsWaiting' => 0, 'confirmationsTotal' => 0]);
 });

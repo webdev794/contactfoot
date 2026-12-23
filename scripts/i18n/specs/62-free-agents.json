@@ -188,6 +188,19 @@
             "ar": "لاعبون ذكروا {club} في آخر موسم لهم في «مسيرتي» ويُظهرون حالة عقدهم للأندية الموثّقة. لا تؤكّد إلا ما هو صحيح: سترى الأندية الأخرى الحالة مع اسم ناديك."
         }
     },
+    "free_agents.confirm.first": {
+        "// note": "B147. {shown}: rows of Contract confirmations sent (the list is capped at 100); only when more players name the club.",
+        "manual": {
+            "fr": "Les {shown} premiers sont affichés : d'abord les joueurs qui attendent votre réponse, puis les déclarations les plus récentes.",
+            "en": "The first {shown} are shown: players waiting for your answer first, then the newest declarations.",
+            "es": "Se muestran los {shown} primeros: primero los jugadores que esperan tu respuesta y luego las declaraciones más recientes.",
+            "pt": "São mostrados os {shown} primeiros: primeiro os jogadores que aguardam a sua resposta, depois as declarações mais recentes.",
+            "de": "Die ersten {shown} werden gezeigt: zuerst Spieler, die auf Ihre Antwort warten, dann die neuesten Angaben.",
+            "ru": "Показаны первые {shown}: сначала игроки, ожидающие вашего ответа, затем самые новые заявления.",
+            "zh": "仅显示前 {shown} 名：先显示等待您答复的球员，再显示最新的申报。",
+            "ar": "تُعرض أول {shown} نتيجة: اللاعبون الذين ينتظرون ردّك أولًا، ثم أحدث التصريحات."
+        }
+    },
     "free_agents.confirm.hint": {
         "manual": {
             "fr": "Les autres clubs ne voient jamais un refus ni sa raison : seulement « Non confirmé par le club ». Vous pouvez changer votre réponse plus tard.",
@@ -505,6 +518,19 @@
             "ru": "Ваш клуб «{club}» (последний сезон) пока не является проверенным клубом на Contactfoot: подтвердить статус контракта некому, поэтому пока вас здесь нет. Проверьте название клуба:",
             "zh": "您的俱乐部“{club}”（最近一个赛季）尚不是 Contactfoot 上的已认证俱乐部：无人能确认您的合同状态，因此您暂时不会出现在这里。请核对俱乐部名称：",
             "ar": "ناديك «{club}» (آخر موسم لك) ليس ناديًا موثّقًا على Contactfoot بعد: لا يمكن لأحد تأكيد حالة عقدك، لذلك لا تظهر هنا حاليًا. تحقّق من اسم النادي في:"
+        }
+    },
+    "free_agents.self.state.club_ambiguous": {
+        "// note": "B142. The name of the player's latest season matches two or more verified clubs. Temporary wording (work_done.md), as club_not_found.",
+        "manual": {
+            "fr": "Plusieurs clubs vérifiés sur Contactfoot s'appellent « {club} » (votre dernière saison) : personne ne peut savoir lequel est le vôtre ni confirmer votre statut de contrat, vous n'apparaissez donc pas ici pour l'instant.",
+            "en": "More than one verified club on Contactfoot is called \"{club}\" (your latest season): nobody can tell which one is yours or confirm your contract status, so you are not listed for now.",
+            "es": "Varios clubes verificados en Contactfoot se llaman «{club}» (tu última temporada): nadie puede saber cuál es el tuyo ni confirmar tu situación contractual, así que por ahora no apareces aquí.",
+            "pt": "Vários clubes verificados na Contactfoot chamam-se «{club}» (a sua última época): ninguém consegue saber qual é o seu nem confirmar a sua situação contratual, por isso ainda não aparece aqui.",
+            "de": "Mehrere geprüfte Vereine auf Contactfoot heißen „{club}“ (deine letzte Saison): Niemand kann erkennen, welcher davon dein Verein ist, oder deinen Vertragsstatus bestätigen, deshalb erscheinst du hier vorerst nicht.",
+            "ru": "Несколько проверенных клубов на Contactfoot называются «{club}» (последний сезон): никто не может определить, какой из них ваш, и подтвердить статус контракта, поэтому пока вас здесь нет.",
+            "zh": "Contactfoot 上有不止一家已认证俱乐部名为“{club}”（最近一个赛季）：无法确定哪一家是您的俱乐部，也无人能确认您的合同状态，因此您暂时不会出现在这里。",
+            "ar": "يحمل أكثر من نادٍ موثّق على Contactfoot اسم «{club}» (آخر موسم لك): لا يمكن لأحد معرفة أيّها ناديك ولا تأكيد حالة عقدك، لذلك لا تظهر هنا حاليًا."
         }
     },
     "free_agents.self.state.pending": {

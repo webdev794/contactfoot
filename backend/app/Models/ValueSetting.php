@@ -56,13 +56,29 @@ class ValueSetting extends Model
         return $this->belongsTo(User::class);
     }
 
-    /** Months left on the contract today (never below 0); null when not given. */
+    /**
+     * The day the contract ends: the day the months were given plus those months, on the last day of a shorter month
+     * (31 January + 1 month = 28 February). Free agents' "Contract confirmations" store it (ContractConfirmation).
+     */
+    public function contractEndsOn(): ?CarbonInterface
+    {
+        return $this->contract_months === null || $this->contract_set_on === null
+            ? null : $this->contract_set_on->copy()->addMonthsNoOverflow($this->contract_months);
+    }
+
+    /**
+     * Months left on the contract today, counted down month by month from the day they were given; 0 from the day the
+     * contract ends (B145: also at the end of a shorter month), never below 0; null when not given.
+     */
     public function monthsLeft(?CarbonInterface $today = null): ?int
     {
         if ($this->contract_months === null) {
             return null;
         }
         $today ??= today();
+        if ($this->contractEndsOn()?->lte($today)) {
+            return 0;
+        }
         $since = $this->contract_set_on ? (int) $this->contract_set_on->diffInMonths($today, false) : 0;
 
         return max(0, $this->contract_months - max(0, $since));
