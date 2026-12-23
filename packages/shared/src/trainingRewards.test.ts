@@ -14,7 +14,9 @@ import {
   clubLabel,
   computeTrainingRewards,
   EXAMPLE_FEE,
+  EXAMPLE_FEE_STATE,
   EXAMPLE_ROWS,
+  feeAfter,
   FIRST_AGE,
   hasClubName,
   LAST_AGE,
@@ -26,7 +28,12 @@ import {
   readAgeText,
   SOLIDARITY_PERCENT,
 } from "./trainingRewards.ts";
-import type { TrainingRewardsResult, TrainingRow } from "./trainingRewards.ts";
+import type {
+  FeeEvent,
+  FeeState,
+  TrainingRewardsResult,
+  TrainingRow,
+} from "./trainingRewards.ts";
 
 const row = (club: string, from: number | null, to: number | null) => ({
   club,
@@ -487,4 +494,68 @@ test("B219: a negative age is no age (the row asks for both ages), other ages re
   ]);
   assert.equal(r.rows[0]?.issue, "incomplete");
   assert.equal(r.total, 0);
+});
+
+test("B217: the example fee stays an example until typed in (a currency change is no fee), Fill in empties it", () => {
+  const run = (...events: FeeEvent[]): FeeState =>
+    events.reduce(feeAfter, EXAMPLE_FEE_STATE);
+  assert.deepEqual(EXAMPLE_FEE_STATE, {
+    text: String(EXAMPLE_FEE),
+    typed: false,
+  });
+  // The verifier's repro: "F CFA" first, then "Fill in from My career" (it kept 500000: €2,500 for the own academy).
+  assert.deepEqual(run({ type: "currency" }, { type: "fill" }), {
+    text: "",
+    typed: false,
+  });
+  // F CFA then back to € (it showed €2,500 from the example, with no "Example" tag).
+  assert.equal(
+    run({ type: "currency" }, { type: "currency" }, { type: "fill" }).text,
+    "",
+  );
+  // The original repro (nothing touched), and focusing then leaving the fee (tidy writes the same number back).
+  assert.equal(run({ type: "fill" }).text, "");
+  assert.equal(
+    run({ type: "tidy", text: String(EXAMPLE_FEE) }, { type: "fill" }).text,
+    "",
+  );
+  // A fee the player typed stays, before or after a currency change, also typed between two "Fill in".
+  assert.equal(
+    run({ type: "type", text: "300000" }, { type: "fill" }).text,
+    "300000",
+  );
+  assert.equal(
+    run(
+      { type: "currency" },
+      { type: "type", text: "2 000 000" },
+      { type: "fill" },
+    ).text,
+    "2 000 000",
+  );
+  assert.equal(
+    run(
+      { type: "fill" },
+      { type: "type", text: "200000" },
+      { type: "currency" },
+      { type: "fill" },
+    ).text,
+    "200000",
+  );
+  // Typing the example's own number is typing a fee; clearing the field and filling in keeps it empty.
+  assert.equal(
+    run({ type: "type", text: String(EXAMPLE_FEE) }, { type: "fill" }).text,
+    String(EXAMPLE_FEE),
+  );
+  assert.deepEqual(run({ type: "type", text: "" }, { type: "fill" }), {
+    text: "",
+    typed: true,
+  });
+  // Leaving the field writes back the number that counts and never counts as typing.
+  assert.deepEqual(
+    run({ type: "type", text: "1.5m" }, { type: "tidy", text: "1500000" }),
+    {
+      text: "1500000",
+      typed: true,
+    },
+  );
 });

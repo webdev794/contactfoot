@@ -11,8 +11,9 @@ import { Head } from '@inertiajs/react';
 import { cleanClubName, EUR_TO_XOF, parseAmount, xofToEur } from '@shared/compareOffers';
 import {
     computeTrainingRewards,
-    EXAMPLE_FEE,
+    EXAMPLE_FEE_STATE,
     EXAMPLE_ROWS,
+    feeAfter,
     MAX_CLUB_NAME,
     MAX_FEE_EUR,
     MAX_ROWS,
@@ -22,7 +23,7 @@ import {
     type TrainingRow,
 } from '@shared/trainingRewards';
 import { X } from 'lucide-react';
-import { useMemo, useRef, useState } from 'react';
+import { useMemo, useReducer, useRef, useState } from 'react';
 
 interface CareerRow {
     club: string;
@@ -111,14 +112,15 @@ export default function TrainingRewards({ stats, viewer }: Props) {
     const f = useFormats();
     const nextKey = useRef(EXAMPLE_ROWS.length);
     const addRef = useRef<HTMLButtonElement>(null);
-    const [fee, setFee] = useState(String(EXAMPLE_FEE));
+    // The fee stays the design's example until something is typed in the fee field (a currency change is not typing,
+    // B217): "Fill in from My career" then empties it, so the player's real clubs never get amounts from a fee nobody
+    // typed (feeAfter, trainingRewards.ts).
+    const [feeState, feeEvent] = useReducer(feeAfter, EXAMPLE_FEE_STATE);
+    const fee = feeState.text;
     const [currency, setCurrency] = useState<Currency>('EUR');
     const [rows, setRows] = useState<RowState[]>(() => EXAMPLE_ROWS.map(toState));
     // The design's example (fee and clubs), tagged "Example" until anything is changed.
     const [example, setExample] = useState(true);
-    // The fee is still the design's example until the fee or its currency is changed (B217: "Fill in from My career"
-    // then clears it, so the player's real clubs never get amounts from a fee nobody typed).
-    const [feeIsExample, setFeeIsExample] = useState(true);
     const [filled, setFilled] = useState(false);
     const [focusKey, setFocusKey] = useState<number | null>(null);
 
@@ -158,7 +160,7 @@ export default function TrainingRewards({ stats, viewer }: Props) {
         const career = viewer.career?.rows ?? [];
         if (career.length === 0) return;
         setRows(career.slice(0, MAX_ROWS).map((r) => toState(r, nextKey.current++)));
-        if (feeIsExample) setFee('');
+        feeEvent({ type: 'fill' });
         setFocusKey(null);
         setExample(false);
         setFilled(true);
@@ -167,8 +169,7 @@ export default function TrainingRewards({ stats, viewer }: Props) {
     // Leaving the fee writes back the number that counts ("500 000 €" → 500000, "1.5m" → 1500000); 0 shows empty.
     const tidyFee = () => {
         if (fee.trim() === '') return;
-        const shown = feeValue > 0 ? String(feeValue) : '';
-        if (shown !== fee) setFee(shown);
+        feeEvent({ type: 'tidy', text: feeValue > 0 ? String(feeValue) : '' });
     };
 
     const other = currency === 'XOF' ? `≈ ${f.eur(xofToEur(result.total))}` : f.xof(result.total * EUR_TO_XOF);
@@ -214,8 +215,7 @@ export default function TrainingRewards({ stats, viewer }: Props) {
                             maxLength={24}
                             value={fee}
                             onChange={(e) => {
-                                setFee(e.target.value);
-                                setFeeIsExample(false);
+                                feeEvent({ type: 'type', text: e.target.value });
                                 changed();
                             }}
                             onBlur={tidyFee}
@@ -227,7 +227,8 @@ export default function TrainingRewards({ stats, viewer }: Props) {
                             value={currency}
                             onChange={(e) => {
                                 setCurrency(e.target.value as Currency);
-                                setFeeIsExample(false);
+                                // B217: choosing F CFA (or € again) leaves an example fee an example.
+                                feeEvent({ type: 'currency' });
                                 changed();
                             }}
                         >
