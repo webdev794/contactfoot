@@ -8,7 +8,13 @@ How to resume: open the project and tell Claude "read notes/resume_notes.md and 
 ---
 
 
-## 2026-12-23 (Wed) 17:35 — three streams, then pause; START HERE
+## 2026-12-23 (Wed) 18:35 — two streams finishing; stream C stopped; START HERE
+
+- Owner 18:25: "No need to start 3rd agent today" → stream C stopped at 18:30. "Scholarships" for clubs is built and committed on `stream-c` (3b8baa9) but NOT tested: tomorrow resume its workflow from the tester (command in work_done.md "Agents working now"), then fixes, then merge `stream-c` into main.
+- Stream A: fixer + verifier for the reopened B148 and B154 (run wf_08bfbcd5-744), then pause.
+- Stream B: finisher + short verifier (run wf_f7724a9a-78f), then merge `stream-b` into main (SponsorsTest.php and notes conflict: keep both), full tests, add the bug fixes to today's list, pause.
+
+## 2026-12-23 (Wed) 17:35 — three streams, then pause
 
 - Running: stream A "Administration" part 1 (run wf_81c39cc8-e67, in `E:\Projects\contactfoot`, developer ff31758, fixer at work), stream B bug fixes B119, B120, B89, B90, B95 (run wf_a57538ca-281, `E:\Projects\contactfoot-b`, fixer at work), stream C "Scholarships" for clubs and academies (run wf_1509bf37-a4b, new worktree `E:\Projects\contactfoot-c`, branch `stream-c` from ff31758, own DB copy migrated to 2026_12_23_310001).
 - Owner, 17:25: when each of the three is tested, fixed and added to `tasks_done_today.md` (5 tasks today), merge it (B and C into main) and **pause**: no new tasks today.
