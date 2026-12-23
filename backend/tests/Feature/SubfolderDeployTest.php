@@ -1,13 +1,17 @@
 <?php
 
 use App\Http\Middleware\HandleInertiaRequests;
+use App\Http\SubfolderRequest;
 use App\Models\Offer;
 use App\Models\User;
 use App\Providers\AppServiceProvider;
+use Illuminate\Contracts\Http\Kernel;
 use Illuminate\Http\Request;
+use Illuminate\Routing\CompiledRouteCollection;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Testing\TestResponse;
 use Inertia\Testing\AssertableInertia as Assert;
 
 // Subfolder install (https://host/ContactFoot) and the no-SSH maintenance page {APP_URL}/_deploy.
@@ -71,6 +75,75 @@ test('https APP_URL at the domain root forces https urls', function () {
     AppServiceProvider::useAppUrlAsRoot('https://example.test');
     expect(url('/x'))->toBe('https://example.test/x')
         ->and(app(HandleInertiaRequests::class)->share(Request::create('/'))['basePath'])->toBe('');
+});
+
+// ---- Home of a subfolder install with cached routes (B120) -------------------------------------
+
+// A request as the front controller sees it on the test server: script /ContactFoot/index.php (public/index.php
+// renames /ContactFoot/public/index.php to it). Script /index.php is a site at the domain root.
+function subfolderInstallRequest(string $uri, string $method = 'GET', string $script = '/ContactFoot/index.php'): SubfolderRequest
+{
+    return SubfolderRequest::create('http://localhost'.$uri, $method, server: [
+        'SCRIPT_NAME' => $script,
+        'PHP_SELF' => $script,
+        'SCRIPT_FILENAME' => base_path('public/index.php'),
+    ]);
+}
+
+// The routes as `php artisan route:cache` (also part of `optimize`) leaves them, without writing a cache file.
+function useCachedRoutesInMemory(): void
+{
+    $router = app('router');
+    $router->setCompiledRoutes($router->getRoutes()->compile());
+    expect($router->getRoutes())->toBeInstanceOf(CompiledRouteCollection::class);
+}
+
+test('a subfolder install reads the folder as the base url, with or without the last slash (B120)', function (string $uri, string $base, string $path, string $script = '/ContactFoot/index.php') {
+    $request = subfolderInstallRequest($uri, script: $script);
+
+    expect($request->getBaseUrl())->toBe($base)->and($request->getPathInfo())->toBe($path);
+})->with([
+    'folder' => ['/ContactFoot', '/ContactFoot', '/'],
+    'folder and slash' => ['/ContactFoot/', '/ContactFoot', '/'],
+    'folder and query' => ['/ContactFoot?lang=fr', '/ContactFoot', '/'],
+    'page' => ['/ContactFoot/news', '/ContactFoot', '/news'],
+    'other address starting the same' => ['/ContactFootball', '', '/ContactFootball'],
+    'domain root' => ['/', '', '/', '/index.php'],
+    'domain root page' => ['/news', '', '/news', '/index.php'],
+]);
+
+test('with cached routes, a subfolder install finds Home and the other pages for GET and HEAD (B120)', function (string $uri, string $name, string $method) {
+    useCachedRoutesInMemory();
+
+    expect(app('router')->getRoutes()->match(subfolderInstallRequest($uri, $method))->getName())->toBe($name);
+})->with([
+    'folder and slash' => ['/ContactFoot/', 'home'],
+    'folder' => ['/ContactFoot', 'home'],
+    'folder, slash and query' => ['/ContactFoot/?lang=fr', 'home'],
+    'page' => ['/ContactFoot/opportunities', 'opportunities'],
+])->with(['GET', 'HEAD']);
+
+test('with cached routes, the Home page of a subfolder install opens signed out and signed in (B120)', function () {
+    useCachedRoutesInMemory();
+    $this->withoutVite();
+    $open = function (string $uri, string $method = 'GET') {
+        $request = subfolderInstallRequest($uri, $method);
+
+        return TestResponse::fromBaseResponse(app(Kernel::class)->handle($request), $request);
+    };
+
+    foreach (['/ContactFoot/', '/ContactFoot'] as $uri) {
+        $open($uri)->assertOk()->assertInertia(fn (Assert $page) => $page->component('home')
+            ->where('basePath', '/ContactFoot')->where('auth.user', null));
+        $open($uri, 'HEAD')->assertOk();
+    }
+
+    $user = User::factory()->create();
+    $this->actingAs($user);
+    $open('/ContactFoot/')->assertOk()->assertInertia(fn (Assert $page) => $page->component('home')
+        ->where('auth.user.id', $user->id));
+    $open('/ContactFoot/', 'HEAD')->assertOk();
+    $open('/ContactFoot/opportunities')->assertOk()->assertInertia(fn (Assert $page) => $page->component('opportunities/index'));
 });
 
 // ---- _deploy page ---------------------------------------------------------------------------
