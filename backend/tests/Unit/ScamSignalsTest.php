@@ -53,6 +53,15 @@ it('checks long pathological texts quickly', function (bool $nfkc) {
         '10,000 digits' => $fill('7', 10000),
         'club pays fees (B93)' => $fill('the club pays the fees 20 000 F '), 'handles after line (B93)' => $fill('by line: a1 '),
         'lists after a phone word (B93)' => $fill('call 07.12, 23.04 '),
+        // B230: number words in other alphabets, read as far as MAX_CHECKED; B227: advice, then an amount
+        'Russian number words (B230)' => $fill('семь один два три пять шесть ', 10000),
+        'Chinese numerals in groups (B230)' => $fill('七七一二三四五六七 ', 10000),
+        'Arabic number words (B230)' => $fill('سبعة واحد اثنين ثلاثة خمسة ', 10000),
+        'Russian list after a phone word (B230)' => $fill('Номер: 7, 9, 10, 11, 14, 17, ', 10000),
+        'Russian amounts in words (B230)' => $fill('пять тысяч рублей сто двести ', 10000),
+        'advice then an amount (B227)' => $fill('Never pay late: 25 000 F before Friday. ', 10000),
+        'Chinese advice then an amount (B227)' => $fill('不要给任何人转账，交500元 ', 10000),
+        'Momo before amounts (B227)' => $fill('Momo me 20k momo-moi 20 000 F ', 10000),
     ];
     ScamSignals::$useNfkc = $nfkc;
     try {
@@ -73,6 +82,21 @@ it('checks long pathological texts quickly', function (bool $nfkc) {
         ScamSignals::$useNfkc = true;
     }
 })->with(['with intl' => true, 'without intl' => false]);
+
+// B227: PCRE refuses a compiled pattern over 64K code units ("regular expression is too large"): preg_replace() then
+// returns null, read as an empty text, and every warning sign is lost without an error. The money rule and NOT_SIGNS are
+// the largest (PCRE copies a lookahead with a counted repeat once per count). Each pattern must compile, with room for
+// 2,000 more characters (a host may run another PCRE version).
+it('compiles every pattern within the PCRE size limit', function () {
+    $patterns = (new ReflectionMethod(ScamSignals::class, 'rules'))->invoke(null);
+    $patterns['NOT_SIGNS'] = (new ReflectionMethod(ScamSignals::class, 'notSigns'))->invoke(null);
+    foreach ($patterns as $name => $pattern) {
+        expect($pattern)->toEndWith('~u');
+        $wider = substr($pattern, 0, -2).str_repeat('|(?:abcdefghij|klmnopqrst)', 80).'~u';
+        expect(@preg_match($pattern, 'x'))->not->toBeFalse("$name does not compile (over the PCRE size limit?)")
+            ->and(@preg_match($wider, 'x'))->not->toBeFalse("$name: less than 2,000 characters left under the PCRE size limit");
+    }
+});
 
 it('reads a text longer than MAX_CHECKED at both ends', function () {
     $filler = str_repeat('Training report. ', 1000);

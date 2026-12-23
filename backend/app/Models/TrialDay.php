@@ -26,7 +26,7 @@ use Illuminate\Validation\ValidationException;
  * visa, or give an outside contact (ScamSignals; checked on every Eloquent save while published). A trial day reported
  * for asking money is hidden at once pending review (Report::created). Every list shown to players or guests must use
  * scopePubliclyVisible(), which re-checks the rules at read time. NEVER mass-update trial_days.status: change it one
- * by one through post(), cancelByClub(), hide(), hideBySystem() and remove() (they write audit_log).
+ * by one through post(), cancelByClub(), hide(), hideBySystem(), remove() and putBack() (they write audit_log).
  */
 class TrialDay extends Model
 {
@@ -267,6 +267,23 @@ class TrialDay extends Model
         self::requireAdmin($admin);
         $this->forceFill(['status' => 'removed'])->save();
         AuditLog::record($admin, 'trial_day.removed', $this, array_filter(['reason' => $reason]));
+    }
+
+    /**
+     * An admin checked the hidden (or removed) trial day and puts it back on the list; the publishing rules are checked
+     * again. "Asks for money" reports made before no longer hold its club's messages (B119, isHeldForMoneyReport()).
+     *
+     * @throws TrialDayRefused not_hidden, or publishBlockReason()'s codes
+     */
+    public function putBack(User $admin): void
+    {
+        self::requireAdmin($admin);
+        if (! in_array($this->status, ['hidden', 'removed'], true)) {
+            throw new TrialDayRefused('not_hidden');
+        }
+        $from = $this->status;
+        $this->forceFill(['status' => 'published'])->save();
+        AuditLog::record($admin, 'trial_day.put_back', $this, ['from' => $from]);
     }
 
     private static function requireAdmin(User $user): void

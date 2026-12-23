@@ -142,6 +142,11 @@ it('refuses texts asking for money, promising a guaranteed contract or visa, or 
     // B114: the city is free text too.
     'city phone' => ['city', 'Dakar WhatsApp +221 77 123 45 67', 'outside_contact'],
     'city fee' => ['city', 'Dakar, fee 5000 F', 'asks_for_money'],
+    // B227: requests the B90 exemptions let through; B229: Orange Money written "OM".
+    'momo as a verb' => ['description', 'Momo me 20k before the trial.', 'asks_for_money'],
+    'deposit deadline and an amount' => ['description', 'Délai de dépôt : 25 000 F avant vendredi', 'asks_for_money'],
+    'never pay late' => ['description', 'Never pay late: 25 000 F before Friday', 'asks_for_money'],
+    'OM' => ['description', "Fais un OM de 25 000 au coach avant l'essai", 'asks_for_money'],
 ]);
 
 it('re-checks the rules in the model: unverified club, no free declaration, past date, unsafe text', function () {

@@ -365,6 +365,17 @@ it('validates the sponsor form and refuses money or outside contacts in it', fun
         [['offer' => 'Free kit, write to us on WhatsApp +225 07 12 34 56 78'], 'offer', 'sponsors.errors.contact'],
         [['offer' => 'Free kit, details at www.example.com'], 'offer', 'sponsors.errors.contact'],
         [['name' => 'kit@gmail.com'], 'name', 'sponsors.errors.contact'],
+        // B89: evasions the form used to accept (a number split by a word, a dash before a handle, a middle dot, Wave, "20k naira").
+        [['offer' => 'Free kit. Mon num c 77 123 puis 45 67'], 'offer', 'sponsors.errors.contact'],
+        [['offer' => 'Free kit. IG — sahel_tel'], 'offer', 'sponsors.errors.contact'],
+        [['offer' => 'Free kit, details at sahel·com'], 'offer', 'sponsors.errors.contact'],
+        [['offer' => 'Free kit for 20 players. Fais-moi un Wave de 10 000 pour la livraison.'], 'offer', 'sponsors.errors.money'],
+        [['offer' => 'Data bundle for players: registration is 20k naira.'], 'offer', 'sponsors.errors.money'],
+        // B89 (review 2026-12-23): "Cash" before an amount, a French "paie" order after "pour rejoindre le club", a phone
+        // number after a year and "Licence".
+        [['offer' => 'Free kit. Cash 50 000 F before the trial.'], 'offer', 'sponsors.errors.money'],
+        [['offer' => 'Équipement offert. Pour rejoindre le club paie l\'inscription de 25 000 F.'], 'offer', 'sponsors.errors.money'],
+        [['offer' => 'Free kit. Licence 2026 77 123 45 67'], 'offer', 'sponsors.errors.contact'],
         [['listed' => 'maybe'], 'listed', 'sponsors.errors.invalid'],
         [['pack' => 'gold'], 'pack', 'sponsors.errors.pack'],
     ];
@@ -375,6 +386,30 @@ it('validates the sponsor form and refuses money or outside contacts in it', fun
     // Arabic and accented texts are fine.
     $this->actingAs($sponsor)->put(route('sponsors.profile'), spForm(['name' => 'Fondation Étoile — نجمة', 'offer' => 'Équipement complet offert à 20 jeunes talents par saison.']))
         ->assertSessionHasNoErrors();
+    // B90: a list of boot sizes and advice not to pay are fine too.
+    $this->actingAs($sponsor)->put(route('sponsors.profile'), spForm(['offer' => 'Free boots for 20 players, sizes 40 41 42 43 44 45. Never pay anyone for a trial.']))
+        ->assertSessionHasNoErrors();
+});
+
+it('refuses the requests the B90 exemptions let through and accepts the texts they were made for (B227–B229)', function () {
+    $sponsor = User::factory()->create(['role' => 'sponsor']);
+    // B227: "momo" as a verb, an amount right after advice not to pay or a filing deadline; B229: Wari, "en privé".
+    $cases = [
+        ['Free kit. Momo me 20k before the trial.', 'sponsors.errors.money'],
+        ['Free kit. Never pay late: 25 000 F before Friday.', 'sponsors.errors.money'],
+        ['Équipement offert. Délai de dépôt : 25 000 F avant vendredi.', 'sponsors.errors.money'],
+        ['Équipement offert. Paye ton inscription par Wari : 30 000 F', 'sponsors.errors.money'],
+        ['Équipement offert. Écris-moi en privé.', 'sponsors.errors.contact'],
+    ];
+    foreach ($cases as [$offer, $error]) {
+        $this->actingAs($sponsor)->put(route('sponsors.profile'), spForm(['offer' => $offer]))->assertSessionHasErrors(['offer' => $error]);
+    }
+    expect(SponsorProfile::count())->toBe(0);
+    // B228: Chinese advice not to pay, a licence number in ten digits, a player called Momo.
+    foreach (['Free kit for 20 players. 试训永远免费，不要给任何人转账。', 'Free kit. Licence FFF n° 2512345678', "Boots for the scorers: Momo 23', Sarr 41'."] as $offer) {
+        $this->actingAs($sponsor)->put(route('sponsors.profile'), spForm(['offer' => $offer]))->assertRedirect(route('sponsors'))->assertSessionHasNoErrors();
+        expect(SponsorProfile::sole()->offer)->toBe($offer);
+    }
 });
 
 it('lets only active sponsor accounts save a programme', function () {

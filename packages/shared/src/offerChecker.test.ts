@@ -221,9 +221,10 @@ test("phone numbers are also read in words, Chinese numerals and with letters fo
 });
 
 // B92: every rule takes linear time. The tester's pathological texts (5,000 characters) take 1-16 ms per call; before B92
-// some took 290 ms to 1.8 s. B94: each call is timed on its own, median of 5 runs after 2 warm-up runs, limit 50 ms, so a
-// busy PC (e.g. `php artisan test` running at the same time) does not fail the test, while a real blow-up still does.
-// A longer text is read as its first and last 5,000.
+// some took 290 ms to 1.8 s. B94: each call is timed on its own, 2 warm-up runs, limit 50 ms, so a busy PC (e.g. `php
+// artisan test` running at the same time) does not fail the test, while a real blow-up still does. B230: the best of 5
+// runs, as ScamSignalsTest (B101): with `php artisan test --parallel` running, the median of 5 of the 10,000-character
+// texts reached 53-66 ms (15 ms on an idle PC). A longer text is read as its first and last 5,000.
 test("long pathological texts are checked quickly (B92)", () => {
   const zh =
     "我是一名来自塞内加尔的中场球员今年十九岁速度快传球准确曾在达喀尔青年队效力两个赛季希望获得试训机会";
@@ -250,11 +251,40 @@ test("long pathological texts are checked quickly (B92)", () => {
     ["arobase", fill("a arobase a point ")],
     ["spaces", `a${" ".repeat(4998)}b`],
     ["20,000 characters", fill("Normal football text about training. ", 20000)],
+    // B230: a quick test made of the rest of a rule ("[0-9]{3,} ?f") re-read every run of digits from each digit
+    ["10,000 digits", fill("7", 10000)],
     ["club pays fees (B93)", fill("the club pays the fees 20 000 F ")],
     ["handles after line (B93)", fill("by line: a1 ")],
     ["lists after a phone word (B93)", fill("call 07.12, 23.04 ")],
+    // B230: number words in other alphabets, read as far as MAX_CHECKED (10,000 characters); B227: advice then an amount
+    [
+      "Russian number words (B230)",
+      fill("семь один два три пять шесть ", 10000),
+    ],
+    ["Chinese numerals in groups (B230)", fill("七七一二三四五六七 ", 10000)],
+    ["Arabic number words (B230)", fill("سبعة واحد اثنين ثلاثة خمسة ", 10000)],
+    [
+      "Russian list after a phone word (B230)",
+      fill("Номер: 7, 9, 10, 11, 14, 17, ", 10000),
+    ],
+    [
+      "Russian amounts in words (B230)",
+      fill("пять тысяч рублей сто двести ", 10000),
+    ],
+    [
+      "advice then an amount (B227)",
+      fill("Never pay late: 25 000 F before Friday. ", 10000),
+    ],
+    [
+      "Chinese advice then an amount (B227)",
+      fill("不要给任何人转账，交500元 ", 10000),
+    ],
+    [
+      "Momo before amounts (B227)",
+      fill("Momo me 20k momo-moi 20 000 F ", 10000),
+    ],
   ];
-  const median = (check: (text: string) => unknown, text: string): number => {
+  const best = (check: (text: string) => unknown, text: string): number => {
     check(text);
     check(text);
     const times: number[] = [];
@@ -263,14 +293,14 @@ test("long pathological texts are checked quickly (B92)", () => {
       check(text);
       times.push(performance.now() - start);
     }
-    return times.sort((a, b) => a - b)[2];
+    return Math.min(...times);
   };
   for (const [name, text] of cases) {
     for (const [fn, check] of [
       ["checkMessage", checkMessage],
       ["checkOffer", checkOffer],
     ] as const) {
-      const ms = median(check, text);
+      const ms = best(check, text);
       assert.ok(ms < 50, `${name}, ${fn}: ${ms.toFixed(1)} ms`);
     }
   }
