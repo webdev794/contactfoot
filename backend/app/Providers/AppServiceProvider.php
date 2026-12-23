@@ -114,6 +114,8 @@ class AppServiceProvider extends ServiceProvider
             'value' => [60, 600],
             // Data › Compare players: each change of a picker opens the page again (a club tries many combinations).
             'compare' => [60, 600],
+            // Plans: asking for a plan or cancelling it, and gift requests (no payment; each one is read by a person later).
+            'plans' => [20, 120],
         ];
 
         foreach ($limits as $name => [$perMinute, $perHour]) {

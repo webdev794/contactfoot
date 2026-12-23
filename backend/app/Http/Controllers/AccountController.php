@@ -27,6 +27,8 @@ class AccountController extends Controller
         'sponsorProfile' => [],
         'sponsorApplicationsMade' => [],
         'sponsorApplicationsReceived' => [],
+        'planRequest' => [],
+        'planGifts' => [],
         'communityPosts' => [],
         'communityPostLikes' => [],
         'media' => [],

@@ -85,5 +85,5 @@
     "services.trial_days": { "service": "detections", "part": "subtitle" },
     "services.womens_football": { "service": "feminin", "part": "subtitle" },
     "services.protect": { "service": "protect", "part": "subtitle" },
-    "services.plans": { "service": "abonnements", "part": "subtitle" }
+    "services.plans": { "manual": { "fr": "Prix indicatifs, aucun paiement pour l'instant", "en": "Indicative prices, no payment yet", "es": "Precios orientativos, sin pago por ahora", "pt": "Preços indicativos, sem pagamento por agora", "de": "Richtpreise, noch keine Zahlung", "ru": "Ориентировочные цены, пока без оплаты", "zh": "参考价格，暂不收费", "ar": "أسعار تقديرية، بلا دفع حاليًا" } }
 }

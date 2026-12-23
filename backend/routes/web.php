@@ -20,6 +20,7 @@ use App\Http\Controllers\OfferActionsController;
 use App\Http\Controllers\OpportunitiesController;
 use App\Http\Controllers\PassportController;
 use App\Http\Controllers\PhotographersController;
+use App\Http\Controllers\PlansController;
 use App\Http\Controllers\ProtectController;
 use App\Http\Controllers\ScholarshipsController;
 use App\Http\Controllers\SponsorsController;
@@ -243,6 +244,17 @@ Route::get('compare-offers', CompareOffersController::class)->name('compare_offe
 // Annexe 5, simplified by whole years). Computed in the browser only: nothing typed is sent or stored, so there is no
 // other route; a signed-in player gets their own My career clubs as ages to fill it in (TrainingRewardsController).
 Route::get('training-rewards', TrainingRewardsController::class)->name('training_rewards');
+
+// Plans: public page of the five plans with indicative prices (no payment on Contactfoot for now). Members ask for the
+// plan of their account type and parents or adults ask to gift Player Pro: requests only, nothing paid or sent to anyone
+// (PlanRequest / PlanGift rules: never under 18, a gift for a child only from their parent or guardian).
+Route::get('plans', [PlansController::class, 'show'])->name('plans');
+Route::middleware(['auth', 'throttle:plans'])->prefix('plans')->name('plans.')->group(function () {
+    Route::post('request', [PlansController::class, 'request'])->name('request');
+    Route::delete('request', [PlansController::class, 'cancel'])->name('cancel');
+    Route::post('gifts', [PlansController::class, 'gift'])->name('gift');
+    Route::delete('gifts/{gift}', [PlansController::class, 'cancelGift'])->whereNumber('gift')->name('gift.cancel');
+});
 
 Route::post('locale', [LocaleController::class, 'update'])->name('locale.update');
 
