@@ -28,10 +28,11 @@ class HomeController extends Controller
         // Each kind of account gets its own Home (B28): players/coaches (and guests) see their own numbers and
         // recommended offers, clubs/academies their recruiting, admins the moderation queue, everyone else
         // (agents, scouts, photographers, sponsors) the board. No placeholder numbers for modules not built yet.
+        // A suspended admin gets the board too: its counters and steps would link to the console, which refuses it (B151).
         $mode = match (true) {
             ! $user, OfferBoard::isCandidate($user) => 'candidate',
             $user->isClub() => 'club',
-            $user->isAdmin() => 'admin',
+            $user->isActiveAdmin() => 'admin',
             default => 'member',
         };
         $passport = $user && $mode === 'candidate' ? OfferBoard::passportCard($user) : null;

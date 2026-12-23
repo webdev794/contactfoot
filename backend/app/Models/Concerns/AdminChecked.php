@@ -4,18 +4,22 @@ namespace App\Models\Concerns;
 
 use App\Models\AuditLog;
 use App\Models\User;
+use Closure;
 use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Database\Eloquent\Builder;
 
 /**
  * Administration part 1 (decisions.md 2026-12-23): a licence (agents, coaches) or a profile (photographers, sponsors) the
  * Contactfoot team checks. Three states, shown on the public pages: declared, not checked (no decision); checked by
  * Contactfoot (CHECKED_AT set, with who); not confirmed by Contactfoot (NOT_CONFIRMED_AT set: the team could not confirm
  * it). Each change writes audit_log ("<prefix>checked", "<prefix>not_confirmed", "<prefix>check_undone"); the reason and
- * the history are in admin_decisions (AdminChecks). A changed licence / name clears both states (clearCheckWhenChanged(),
- * called from the model's saving hook): what was checked is no longer what is shown.
+ * the history are in admin_decisions (AdminChecks). A change of what the team checked clears both states
+ * (clearCheckWhenChanged(), called from the model's saving hook; clearStoredChecks() for a change outside the profile,
+ * such as the account's name in User): what was checked is no longer what is shown with the badge.
  *
- * The model defines: CHECKED_AT, CHECKED_BY, NOT_CONFIRMED_AT (column names), CHECKED_FIELDS (fields whose change clears
- * the check) and AUDIT_PREFIX (e.g. "agent.licence_", "photographer.").
+ * The model defines: CHECKED_AT, CHECKED_BY, NOT_CONFIRMED_AT (column names), CHECKED_FIELDS (the profile's fields whose
+ * change clears the check: those the public sees with the badge, decisions.md 2026-12-23, B148 / B149) and AUDIT_PREFIX
+ * (e.g. "agent.licence_", "photographer.").
  */
 trait AdminChecked
 {
@@ -51,7 +55,7 @@ trait AdminChecked
         AuditLog::record($admin, static::AUDIT_PREFIX.'check_undone', $this);
     }
 
-    /** Saving hook: a new licence / name must be checked again (both "checked" and "not confirmed" go). */
+    /** Saving hook: a new licence / name / text must be checked again (both "checked" and "not confirmed" go). */
     protected function clearCheckWhenChanged(): void
     {
         if ($this->exists && $this->isDirty(static::CHECKED_FIELDS)
@@ -71,11 +75,22 @@ trait AdminChecked
     {
         static::saved(function (self $model) {
             if ($model->wasChanged(static::CHECKED_FIELDS)) {
-                static::query()->whereKey($model->getKey())
-                    ->where(fn ($q) => $q->whereNotNull(static::CHECKED_AT)->orWhereNotNull(static::NOT_CONFIRMED_AT))
-                    ->update([static::CHECKED_AT => null, static::CHECKED_BY => null, static::NOT_CONFIRMED_AT => null]);
+                static::clearStoredChecks(fn (Builder $q) => $q->whereKey($model->getKey()));
             }
         });
+    }
+
+    /**
+     * Clears "checked" and "not confirmed" of the profiles $scope selects, with a query, so no copy loaded earlier keeps
+     * them: used after a change of what the team checked (the profile's fields above; the account's name, User).
+     *
+     * @param  Closure(Builder): Builder  $scope
+     */
+    public static function clearStoredChecks(Closure $scope): void
+    {
+        $scope(static::query())
+            ->where(fn (Builder $q) => $q->whereNotNull(static::CHECKED_AT)->orWhereNotNull(static::NOT_CONFIRMED_AT))
+            ->update([static::CHECKED_AT => null, static::CHECKED_BY => null, static::NOT_CONFIRMED_AT => null]);
     }
 
     private static function requireCheckingAdmin(User $admin): void

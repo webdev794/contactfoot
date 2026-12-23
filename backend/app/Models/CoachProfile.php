@@ -23,14 +23,16 @@ class CoachProfile extends Model
     /** @use HasFactory<CoachProfileFactory> */
     use AdminChecked, HasFactory, ValidatesCodes;
 
-    // AdminChecked: the declared licence is what the team checks.
+    // AdminChecked: the team checks the declared licence of the coach named on the cards (the passport's name, or the
+    // account's while the passport has none: User clears the check when that one changes). A new name clears the check
+    // as a new licence does (B148: else a checked coach could take a well-known coach's name and keep the badge).
     public const CHECKED_AT = 'licence_checked_at';
 
     public const CHECKED_BY = 'licence_checked_by';
 
     public const NOT_CONFIRMED_AT = 'licence_not_confirmed_at';
 
-    public const CHECKED_FIELDS = ['declared_licence'];
+    public const CHECKED_FIELDS = ['name', 'declared_licence'];
 
     public const AUDIT_PREFIX = 'coach.licence_';
 
@@ -81,7 +83,7 @@ class CoachProfile extends Model
             if ($profile->listed && $profile->isMinor()) {
                 $profile->listed = false;
             }
-            // An admin checked one licence: a changed licence must be checked again ("not confirmed" goes too).
+            // An admin checked one licence: a changed licence or name must be checked again ("not confirmed" goes too).
             $profile->clearCheckWhenChanged();
         });
 

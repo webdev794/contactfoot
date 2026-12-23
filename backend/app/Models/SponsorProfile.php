@@ -13,7 +13,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * Network › Sponsors: a sponsor account's programme for players (brand, type, country, what players get). Everything
  * is declared by the sponsor; the page says "Profile declared, not checked" until the Contactfoot team checks it on the
  * Administration page: "Profile checked by Contactfoot" (checked_at) or "not confirmed" (not_confirmed_at), see
- * AdminChecked. Changing the name clears the check.
+ * AdminChecked. Changing the name, type, country or text ("What players get") clears the check.
  * No email/phone is ever shown: players apply on the page and the sponsor answers in Messages (safety rules there).
  * pack / pack_requested_at: the sponsor asked for a sponsor pack (no payment system yet; Plans page later).
  */
@@ -21,14 +21,17 @@ class SponsorProfile extends Model
 {
     use AdminChecked, ValidatesCodes;
 
-    // AdminChecked: the profile (who it is: the name) is what the team checks.
+    // AdminChecked: the team checks the brand and the account (its name) and reads the programme the page shows: type,
+    // country and text (AdminChecks::version). A change of any of them clears the check (B149): a text the team never
+    // read never sits under "Profile checked by Contactfoot" (the rule-based checker misses some money requests, B84,
+    // B89; holding new texts until the team reads them is Administration part 2).
     public const CHECKED_AT = 'checked_at';
 
     public const CHECKED_BY = 'checked_by';
 
     public const NOT_CONFIRMED_AT = 'not_confirmed_at';
 
-    public const CHECKED_FIELDS = ['name'];
+    public const CHECKED_FIELDS = ['name', 'kind', 'country', 'offer'];
 
     public const AUDIT_PREFIX = 'sponsor.';
 
@@ -52,7 +55,7 @@ class SponsorProfile extends Model
 
     protected static function booted(): void
     {
-        // An admin checked one profile: a new name must be checked again ("not confirmed" goes too).
+        // An admin checked one profile: a new name, type, country or text must be checked again ("not confirmed" goes too).
         static::saving(fn (SponsorProfile $profile) => $profile->clearCheckWhenChanged());
     }
 

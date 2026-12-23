@@ -389,7 +389,7 @@ it('lets only active sponsor accounts save a programme', function () {
         ->and(spProps($this, spPlayer(), ['edit' => 1])['openEdit'])->toBeFalse();
 });
 
-it('lets only admins mark a programme checked, and a new name clears the check', function () {
+it('lets only admins mark a programme checked, and a new name, type, country or text clears the check', function () {
     $sponsor = spSponsor();
     $profile = $sponsor->sponsorProfile;
     expect(fn () => $profile->markChecked(spPlayer()))->toThrow(AuthorizationException::class);
@@ -397,9 +397,15 @@ it('lets only admins mark a programme checked, and a new name clears the check',
     $profile->markChecked($admin);
     expect(spProps($this, null)['sponsors'][0]['checked'])->toBeTrue()
         ->and(AuditLog::where('action', 'sponsor.checked')->count())->toBe(1);
-    $this->actingAs($sponsor)->put(route('sponsors.profile'), spForm(['name' => 'Atlas Sportswear']))->assertSessionHasNoErrors();
+    // Saved again as it is: still checked. What the team checked changes (B149): checked again.
+    $same = ['name' => 'Atlas Sportswear', 'kind' => 'kit_supplier', 'country' => 'MA', 'offer' => 'Full kit for 20 young players each season.'];
+    $this->actingAs($sponsor)->put(route('sponsors.profile'), spForm($same))->assertSessionHasNoErrors();
     expect($profile->fresh()->checked_at)->not->toBeNull();
-    $this->actingAs($sponsor)->put(route('sponsors.profile'), spForm(['name' => 'Atlas Sport 2']))->assertSessionHasNoErrors();
+    $this->actingAs($sponsor)->put(route('sponsors.profile'), spForm(['name' => 'Atlas Sport 2'] + $same))->assertSessionHasNoErrors();
+    expect($profile->fresh()->checked_at)->toBeNull();
+    $profile->fresh()->markChecked($admin);
+    $this->actingAs($sponsor)->put(route('sponsors.profile'), spForm(['name' => 'Atlas Sport 2', 'offer' => 'Full kit for 30 young players each season.'] + $same))
+        ->assertSessionHasNoErrors();
     expect($profile->fresh()->checked_at)->toBeNull();
 });
 

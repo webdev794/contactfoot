@@ -305,26 +305,26 @@
     },
     "admin.verify.changed_licence": {
         "manual": {
-            "fr": "La licence a changé après la décision du {date} : vérifiez-la de nouveau",
-            "en": "The licence changed after the decision of {date}: check it again",
-            "es": "La licencia cambió después de la decisión del {date}: compruébala de nuevo",
-            "pt": "A licença mudou depois da decisão de {date}: verifique-a de novo",
-            "de": "Die Lizenz wurde nach der Entscheidung vom {date} geändert: Prüfen Sie sie erneut",
-            "ru": "Лицензия изменилась после решения от {date}: проверьте её снова",
-            "zh": "{date} 的决定之后执照已更改：请重新核实",
-            "ar": "تغيّر الترخيص بعد قرار {date}: تحقّق منه مجددًا"
+            "fr": "Le nom ou la licence a changé après la décision du {date} : à vérifier de nouveau",
+            "en": "The name or licence changed after the decision of {date}: check it again",
+            "es": "El nombre o la licencia cambió después de la decisión del {date}: compruébalo de nuevo",
+            "pt": "O nome ou a licença mudou depois da decisão de {date}: verifique de novo",
+            "de": "Name oder Lizenz wurden nach der Entscheidung vom {date} geändert: Bitte erneut prüfen",
+            "ru": "Имя или лицензия изменились после решения от {date}: проверьте снова",
+            "zh": "{date} 的决定之后，姓名或执照已更改：请重新核实",
+            "ar": "تغيّر الاسم أو الترخيص بعد قرار {date}: تحقّق مجددًا"
         }
     },
     "admin.verify.changed_profile": {
         "manual": {
-            "fr": "Le nom a changé après la décision du {date} : vérifiez-le de nouveau",
-            "en": "The name changed after the decision of {date}: check it again",
-            "es": "El nombre cambió después de la decisión del {date}: compruébalo de nuevo",
-            "pt": "O nome mudou depois da decisão de {date}: verifique-o de novo",
-            "de": "Der Name wurde nach der Entscheidung vom {date} geändert: Prüfen Sie ihn erneut",
-            "ru": "Имя изменилось после решения от {date}: проверьте его снова",
-            "zh": "{date} 的决定之后名称已更改：请重新核实",
-            "ar": "تغيّر الاسم بعد قرار {date}: تحقّق منه مجددًا"
+            "fr": "Le profil a changé après la décision du {date} : vérifiez-le de nouveau",
+            "en": "The profile changed after the decision of {date}: check it again",
+            "es": "El perfil cambió después de la decisión del {date}: compruébalo de nuevo",
+            "pt": "O perfil mudou depois da decisão de {date}: verifique-o de novo",
+            "de": "Das Profil wurde nach der Entscheidung vom {date} geändert: Prüfen Sie es erneut",
+            "ru": "Профиль изменился после решения от {date}: проверьте его снова",
+            "zh": "{date} 的决定之后资料已更改：请重新核实",
+            "ar": "تغيّر الملف بعد قرار {date}: تحقّق منه مجددًا"
         }
     },
     "admin.verify.club.title": {
@@ -1613,14 +1613,14 @@
     },
     "notifications.admin_club_unverified": {
         "manual": {
-            "fr": "{club} n'est plus vérifié : ses offres publiées sont masquées jusqu'à ce que Contactfoot le vérifie de nouveau.",
-            "en": "{club} is no longer verified: its published offers are hidden until Contactfoot verifies it again.",
-            "es": "{club} ya no está verificado: sus ofertas publicadas quedan ocultas hasta que Contactfoot lo verifique de nuevo.",
-            "pt": "{club} já não está verificado: as ofertas publicadas ficam ocultas até a Contactfoot o verificar de novo.",
-            "de": "{club} ist nicht mehr verifiziert: Seine veröffentlichten Angebote sind ausgeblendet, bis Contactfoot ihn erneut verifiziert.",
-            "ru": "{club} больше не проверен: его опубликованные предложения скрыты, пока Contactfoot не проверит клуб снова.",
-            "zh": "{club} 已不再是认证俱乐部：在 Contactfoot 重新认证之前，其已发布的机会会被隐藏。",
-            "ar": "لم يعد {club} موثَّقًا: عروضه المنشورة مخفية حتى توثّقه Contactfoot من جديد."
+            "fr": "{club} n'est plus vérifié : ses offres publiées sont masquées. Une fois le club vérifié de nouveau par Contactfoot, rouvrez-les dans « Mes offres publiées ».",
+            "en": "{club} is no longer verified: its published offers are hidden. Once Contactfoot verifies it again, reopen them on \"My posted offers\".",
+            "es": "{club} ya no está verificado: sus ofertas publicadas quedan ocultas. Cuando Contactfoot lo verifique de nuevo, reábrelas en «Mis ofertas publicadas».",
+            "pt": "{club} já não está verificado: as ofertas publicadas ficam ocultas. Quando a Contactfoot o verificar de novo, reabra-as em «As minhas ofertas publicadas».",
+            "de": "{club} ist nicht mehr verifiziert: Seine veröffentlichten Angebote sind ausgeblendet. Sobald Contactfoot ihn erneut verifiziert hat, öffnen Sie sie unter „Meine veröffentlichten Angebote“ wieder.",
+            "ru": "{club} больше не проверен: его опубликованные предложения скрыты. Когда Contactfoot снова проверит клуб, откройте их заново в разделе «Мои предложения».",
+            "zh": "{club} 已不再是认证俱乐部：其已发布的机会已被隐藏。Contactfoot 重新认证该俱乐部后，请在“我发布的机会”中重新开放这些机会。",
+            "ar": "لم يعد {club} موثَّقًا: عروضه المنشورة مخفية. بعد أن توثّقه Contactfoot من جديد، أعد فتحها في «عروضي المنشورة»."
         }
     },
     "notifications.admin_licence_checked": {

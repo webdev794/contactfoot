@@ -171,6 +171,22 @@ it('opens the console only to active admin accounts', function () {
         ->and(fn () => $agent->suspendBy($agent))->toThrow(AuthorizationException::class);
 });
 
+it('gives a suspended admin the ordinary Home, with no counter or step leading to the console (B151)', function () {
+    admClub();
+    Report::create(['reporter_id' => User::factory()->create()->id, 'type' => 'other', 'subject' => 'A user', 'description' => 'Not about an offer']);
+    $suspended = User::factory()->admin()->suspended()->create();
+
+    $this->actingAs($suspended)->get(route('home'))->assertInertia(function (Assert $p) {
+        $props = $p->toArray()['props'];
+        expect($props['mode'])->toBe('member')
+            ->and(collect($props['counters'])->pluck('page')->all())->not->toContain('admin')
+            ->and(collect($props['nextSteps'])->pluck('page')->all())->not->toContain('admin');
+    });
+    // An active admin keeps the moderation queue.
+    $this->actingAs(admAdmin())->get(route('home'))->assertInertia(fn (Assert $p) => $p->where('mode', 'admin')
+        ->where('nextSteps.0.key', 'home.steps.verify_clubs'));
+});
+
 it('shows the console frame with read-only counters and is a built page', function () {
     admClub();
     admAgent();
@@ -280,6 +296,18 @@ it('hides the published offers of a club whose verification is undone (Q11) and 
     admDecide($this, $admin, 'club', $club->id, 'verify')->assertSessionHasNoErrors();
     expect($offer->fresh()->status)->toBe('hidden')
         ->and(AdminDecision::pluck('decision')->all())->toBe(['verified', 'undone', 'verified']);
+});
+
+it('tells the club\'s staff to reopen the hidden offers themselves once the club is verified again (B150)', function () {
+    // Re-verifying never republishes them (Q11, as decided), so the bell must not promise they come back: it names the
+    // page where staff reopen them (My posted offers, by its menu name in each language).
+    $dir = base_path('../packages/shared/src/i18n/locales');
+    foreach (['fr', 'en', 'es', 'pt', 'de', 'ru', 'zh', 'ar'] as $lang) {
+        $texts = json_decode(file_get_contents("$dir/$lang.json"), true);
+        expect($texts['notifications.admin_club_unverified'])->toContain('{club}')->toContain($texts['nav.club_offers']);
+    }
+    expect(json_decode(file_get_contents("$dir/en.json"), true)['notifications.admin_club_unverified'])
+        ->toBe('{club} is no longer verified: its published offers are hidden. Once Contactfoot verifies it again, reopen them on "My posted offers".');
 });
 
 it('applies a decision only to what the admin saw', function () {
@@ -439,6 +467,117 @@ it('checks photographer and sponsor profiles, and a new name clears the check', 
         ->and(admItem($props, 'sponsor', $sponsor->id)['decision']['decision'])->toBe('changed');
 });
 
+it('asks again for an agent licence check when the account takes another name (B148)', function () {
+    $agent = admAgent('Karim Benali');
+    $other = admAgent('Aaron Agent');
+    $admin = admAdmin();
+    admDecide($this, $admin, 'agent', $agent->id, 'check')->assertSessionHasNoErrors();
+    admDecide($this, $admin, 'agent', $other->id, 'not_confirmed', 'Not in the FIFA directory')->assertSessionHasNoErrors();
+    $rename = fn (User $user, string $name) => $this->actingAs($user)->patch(route('profile.update'), ['name' => $name, 'email' => $user->email]);
+
+    // The same name saved again keeps the check.
+    $rename($agent->user, 'Karim Benali')->assertSessionHasNoErrors();
+    expect($agent->fresh()->checkState())->toBe('checked');
+
+    // Settings › Profile: a well-known agent's name. Both states go; the licence waits for the team, "changed since".
+    $rename($agent->user, 'Jorge Mendes')->assertSessionHasNoErrors();
+    $rename($other->user, 'Aaron Agent Junior')->assertSessionHasNoErrors();
+    expect($agent->fresh()->checkState())->toBe('declared')
+        ->and($agent->fresh()->licence_checked_by)->toBeNull()
+        ->and($other->fresh()->checkState())->toBe('declared')
+        ->and(collect(admPublic($this, 'agents', 'agents'))->firstWhere('name', 'Jorge Mendes'))->toMatchArray(['licence_checked' => false, 'licence_not_confirmed' => false]);
+    $this->getJson(route('protect.agents', ['name' => 'mendes']))->assertJsonPath('agents.0.name', 'Jorge Mendes')->assertJsonPath('agents.0.licence_checked', false);
+    $item = admItem(admProps($this, $admin), 'agent', $agent->id);
+    expect($item)->toMatchArray(['state' => 'waiting', 'name' => 'Jorge Mendes'])
+        ->and($item['decision'])->toMatchArray(['decision' => 'changed', 'by' => null]);
+
+    // Checked again under the new name. The country is not part of the check (decisions.md 2026-12-23): moving keeps it.
+    admDecide($this, $admin, 'agent', $agent->id, 'check')->assertSessionHasNoErrors();
+    $this->actingAs($agent->user)->put(route('agents.profile'), [
+        'country' => 'SN', 'work_countries' => ['FR'], 'languages' => ['fr'], 'licence_number' => 'DEMO-'.$agent->user_id,
+        'licence_body' => 'FIFA', 'represents_minors' => false, 'listed' => true,
+    ])->assertSessionHasNoErrors();
+    expect($agent->fresh()->country)->toBe('SN')->and($agent->fresh()->checkState())->toBe('checked');
+});
+
+it('asks again for a coach licence check when the name on the cards changes (B148)', function () {
+    $coach = admCoach('Salma Benjelloun', ['womens_football' => true]);
+    $admin = admAdmin();
+    admDecide($this, $admin, 'coach', $coach->id, 'check')->assertSessionHasNoErrors();
+    $passport = fn (string $name) => [
+        'name' => $name, 'speciality' => 'youth_coach', 'declared_licence' => 'CAF B', 'residence_country' => 'SN',
+        'date_of_birth' => $coach->date_of_birth->toDateString(), 'availability_status' => 'available', 'listed' => true,
+        'womens_football' => true,
+    ];
+
+    // My passport saved with the same name: still checked. A new name: back to "declared, not checked" everywhere.
+    $this->actingAs($coach->user)->put(route('passport.update'), $passport('Salma Benjelloun'))->assertSessionHasNoErrors();
+    expect($coach->fresh()->checkState())->toBe('checked');
+    $this->actingAs($coach->user)->put(route('passport.update'), $passport('Hervé Renard'))->assertSessionHasNoErrors();
+    expect($coach->fresh()->checkState())->toBe('declared')
+        ->and(admPublic($this, 'coaches', 'coaches')[0])->toMatchArray(['name' => 'Hervé Renard', 'licence_checked' => false])
+        ->and(admPublic($this, 'womens_football', 'coaches')[0])->toMatchArray(['name' => 'Hervé Renard', 'licence_checked' => false])
+        ->and(admItem(admProps($this, $admin), 'coach', $coach->id)['decision'])->toMatchArray(['decision' => 'changed']);
+    $this->actingAs($coach->user->fresh())->get(route('passport'))->assertInertia(fn (Assert $p) => $p->where('profile.licence_checked', false));
+
+    // The account's name is on the cards only while the passport has none: renaming the account then clears the check;
+    // with a passport name of its own, the account's name is not shown with the badge and the check stays.
+    admDecide($this, $admin, 'coach', $coach->id, 'check')->assertSessionHasNoErrors();
+    $this->actingAs($coach->user)->patch(route('profile.update'), ['name' => 'Someone Else', 'email' => $coach->user->email])->assertSessionHasNoErrors();
+    expect($coach->fresh()->checkState())->toBe('checked');
+    $unnamed = admCoach('');
+    admDecide($this, $admin, 'coach', $unnamed->id, 'not_confirmed', 'Licence unknown at the CAF')->assertSessionHasNoErrors();
+    $this->actingAs($unnamed->user)->patch(route('profile.update'), ['name' => 'Famous Coach', 'email' => $unnamed->user->email])->assertSessionHasNoErrors();
+    expect($unnamed->fresh()->checkState())->toBe('declared')
+        ->and(collect(admPublic($this, 'coaches', 'coaches'))->firstWhere('name', 'Famous Coach'))->toMatchArray(['licence_checked' => false, 'licence_not_confirmed' => false]);
+});
+
+it('asks again for a sponsor profile check when its type, country or text changes, and a photographer\'s when it moves (B149)', function () {
+    $sponsor = admSponsor();
+    $photographer = admPhotographer();
+    $admin = admAdmin();
+    $programme = fn (array $over = []) => [
+        'name' => 'Atlas Sportswear', 'kind' => 'kit_supplier', 'country' => 'MA', 'offer' => 'Full kit for 20 young players each season.',
+        'listed' => true, 'pack' => null, ...$over,
+    ];
+    $studio = fn (array $over = []) => [
+        'name' => 'Studio Lagune Sport', 'city' => 'Abidjan', 'country' => 'CI', 'services' => ['full_match'], 'rate_from' => 25000,
+        'rate_currency' => 'XOF', 'delivery_hours' => 48, 'listed' => true, ...$over,
+    ];
+    $sponsorState = function (array $over) use ($sponsor, $programme) {
+        $this->actingAs($sponsor->user)->put(route('sponsors.profile'), $programme($over))->assertSessionHasNoErrors();
+
+        return $sponsor->fresh()->checkState();
+    };
+
+    // Saved again with a pack asked for, or hidden from the page: the programme is the same, still checked.
+    admDecide($this, $admin, 'sponsor', $sponsor->id, 'check')->assertSessionHasNoErrors();
+    expect($sponsorState(['pack' => 'visibility']))->toBe('checked')
+        ->and($sponsorState(['listed' => false]))->toBe('checked');
+
+    // A new text is never shown under the green badge (the word list misses some money requests, B89): the team reads it
+    // again ("changed since"). The same for a new type or country, from either state.
+    $text = 'Free boots for 10 young players each season.';
+    expect($sponsorState(['offer' => $text]))->toBe('declared')
+        ->and(admPublic($this, 'sponsors', 'sponsors')[0])->toMatchArray(['offer' => $text, 'checked' => false, 'not_confirmed' => false])
+        ->and(admItem(admProps($this, $admin), 'sponsor', $sponsor->id)['decision'])->toMatchArray(['decision' => 'changed']);
+    admDecide($this, $admin, 'sponsor', $sponsor->id, 'not_confirmed', 'The brand does not know this account')->assertSessionHasNoErrors();
+    expect($sponsorState(['offer' => $text, 'kind' => 'brand']))->toBe('declared');
+    admDecide($this, $admin, 'sponsor', $sponsor->id, 'check')->assertSessionHasNoErrors();
+    expect($sponsorState(['offer' => $text, 'kind' => 'brand', 'country' => 'SN']))->toBe('declared');
+
+    // Photographers: services, rates and delivery are their own offer; a new city or country is checked again.
+    admDecide($this, $admin, 'photographer', $photographer->id, 'check')->assertSessionHasNoErrors();
+    $this->actingAs($photographer->user)->put(route('photographers.profile'), $studio(['services' => ['highlights', 'drone'], 'rate_from' => 30000]))->assertSessionHasNoErrors();
+    expect($photographer->fresh()->checkState())->toBe('checked');
+    $this->actingAs($photographer->user)->put(route('photographers.profile'), $studio(['city' => 'Dakar']))->assertSessionHasNoErrors();
+    expect($photographer->fresh()->checkState())->toBe('declared')
+        ->and(admPublic($this, 'photographers', 'photographers')[0])->toMatchArray(['city' => 'Dakar', 'checked' => false]);
+    admDecide($this, $admin, 'photographer', $photographer->id, 'check')->assertSessionHasNoErrors();
+    $this->actingAs($photographer->user)->put(route('photographers.profile'), $studio(['city' => 'Dakar', 'country' => 'SN']))->assertSessionHasNoErrors();
+    expect($photographer->fresh()->checkState())->toBe('declared');
+});
+
 it('waits only for licences and profiles there is something to decide on', function () {
     $listed = admAgent('Listed Agent');
     $noLicence = admAgent('No Licence', ['licence_number' => '']);
@@ -497,6 +636,35 @@ it('finds members by name or email for admins, never deleting anything', functio
     $many = admProps($this, $admin, 'admin.accounts', ['q' => 'many']);
     expect($many['results']['accounts'])->toHaveCount(50)->and($many['results']['more'])->toBeTrue();
     expect(User::count())->toBe(57)->and($kar->fresh())->not->toBeNull();
+});
+
+it('finds names with capital letters beyond A–Z as written or in another case, also on Protect (B152)', function () {
+    $admin = User::factory()->admin()->create(['name' => 'Team Admin', 'email' => 'team@example.com']);
+    User::factory()->club()->create(['name' => 'Étoile de Kribi staff', 'email' => 'newclub@example.com']);
+    User::factory()->create(['role' => 'player', 'name' => 'Иван Петров', 'email' => 'ivan.petrov@example.com']);
+    User::factory()->create(['role' => 'player', 'name' => 'Etoile Plain', 'email' => 'plain@example.com']);
+    User::factory()->create(['role' => 'agent', 'name' => 'Élodie Ünal', 'email' => 'eu@example.com']);
+    User::factory()->create(['role' => 'agent', 'name' => 'Иван Агентов', 'email' => 'ia@example.com']);
+    $names = fn (string $q) => collect(admProps($this, $admin, 'admin.accounts', ['q' => $q])['results']['accounts'])->pluck('name')->all();
+
+    expect($names('Étoile'))->toBe(['Étoile de Kribi staff'])
+        ->and($names('étoile'))->toBe(['Étoile de Kribi staff'])
+        ->and($names('ÉTOILE DE'))->toBe(['Étoile de Kribi staff'])
+        // "É" typed as "E" and a separate accent is the same letter.
+        ->and($names("E\u{0301}toile"))->toBe(['Étoile de Kribi staff'])
+        ->and($names('Иван'))->toBe(['Иван Агентов', 'Иван Петров'])
+        ->and($names('иван п'))->toBe(['Иван Петров'])
+        ->and($names('ПЕТРОВ'))->toBe(['Иван Петров'])
+        ->and($names('ÜNAL'))->toBe(['Élodie Ünal'])
+        // Accents count as typed; emails and wildcards as before.
+        ->and($names('etoile'))->toBe(['Etoile Plain'])
+        ->and($names('IVAN.P'))->toBe(['Иван Петров'])
+        ->and($names('É%'))->toBe([]);
+
+    // Protect's "Check an agent's licence": the same rule, agent accounts only.
+    $this->getJson(route('protect.agents', ['name' => 'иван']))->assertJsonCount(1, 'agents')->assertJsonPath('agents.0.name', 'Иван Агентов');
+    $this->getJson(route('protect.agents', ['name' => 'ÉLODIE']))->assertJsonPath('agents.0.name', 'Élodie Ünal');
+    $this->getJson(route('protect.agents', ['name' => 'étoile']))->assertExactJson(['agents' => []]);
 });
 
 it('suspends and reactivates an account with a reason, with audit, history, bell and the existing suspension rules', function () {

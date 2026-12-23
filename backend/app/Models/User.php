@@ -10,6 +10,7 @@ use App\Services\Codes;
 use Carbon\CarbonInterface;
 use Database\Factories\UserFactory;
 use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -120,6 +121,17 @@ class User extends Authenticatable
             Conversation::whereIn('id', $user->conversationIdsBeforeDelete)
                 ->whereDoesntHave('participants', fn ($q) => $q->where('role', '!=', ConversationParticipant::GUARDIAN))
                 ->get()->each->delete();
+        });
+        // Administration (B148): the account's name is part of what the Contactfoot team checked on an agent's licence
+        // (Licensed agents and Protect's agent check show it with the badge), and on a coach's while the passport has no
+        // name of its own (the cards then show the account's). A new name must be checked again, as a new licence is
+        // (AdminChecked): else a checked account could take a well-known agent's name and keep "Licence checked".
+        static::updated(function (User $user) {
+            if ($user->wasChanged('name')) {
+                AgentProfile::clearStoredChecks(fn (Builder $q) => $q->where('user_id', $user->id));
+                CoachProfile::clearStoredChecks(fn (Builder $q) => $q->where('user_id', $user->id)
+                    ->where(fn (Builder $n) => $n->whereNull('name')->orWhere('name', '')));
+            }
         });
     }
 

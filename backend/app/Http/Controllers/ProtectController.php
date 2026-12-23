@@ -8,6 +8,7 @@ use App\Models\Offer;
 use App\Models\Report;
 use App\Models\User;
 use App\Services\OfferBoard;
+use App\Services\TextSearch;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -113,13 +114,13 @@ class ProtectController extends Controller
         if (mb_strlen($q) < self::AGENT_QUERY_MIN || mb_strlen($q) > 100) {
             return response()->json(['error' => 'protect.errors.agent_name'], 422);
         }
-        // "!" escapes LIKE wildcards the same way on SQLite and MySQL (a backslash would not).
-        $like = '%'.str_replace(['!', '%', '_'], ['!!', '!%', '!_'], mb_strtolower($q)).'%';
+        // Case aside in every script ("Иван", "Élodie" typed as written, B152); wildcards typed as text.
+        $base = User::where('role', 'agent')->where('status', '!=', 'suspended')->orderBy('name')->orderBy('id');
+        $ids = TextSearch::keys(clone $base, ['name'], $q, self::AGENT_RESULTS);
 
-        $agents = User::where('role', 'agent')->where('status', '!=', 'suspended')
-            ->whereRaw("LOWER(name) LIKE ? ESCAPE '!'", [$like])
+        $agents = $base->whereKey($ids)
             ->with('agentProfile:id,user_id,licence_checked_at,licence_not_confirmed_at')
-            ->orderBy('name')->limit(self::AGENT_RESULTS)->get(['id', 'name'])
+            ->get(['id', 'name'])
             ->map(fn (User $u) => [
                 'name' => $u->name,
                 'licence_checked' => $u->agentProfile?->licence_checked_at !== null,

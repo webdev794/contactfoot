@@ -83,7 +83,7 @@ it('shows listed photographer profiles to guests, without private data, never as
     expect(collect(json_decode(file_get_contents(base_path('routes/pages.json')), true))->firstWhere('id', 'photographers')['built'])->toBeTrue();
 });
 
-it('says "checked" only after an admin checked the profile, and a new name clears it', function () {
+it('says "checked" only after an admin checked the profile, and a new name, city or country clears it', function () {
     $user = phPhotographer();
     $profile = $user->photographerProfile;
     expect(fn () => $profile->markChecked(phPlayer()))->toThrow(AuthorizationException::class);
@@ -93,8 +93,13 @@ it('says "checked" only after an admin checked the profile, and a new name clear
     expect(phProps($this, null)['photographers'][0]['checked'])->toBeTrue()
         ->and(AuditLog::where('action', 'photographer.checked')->count())->toBe(1);
 
-    $profile->update(['city' => 'Bouaké']);
+    // Services, rates and delivery are the photographer's own offer; the studio's name and place are what the team
+    // checked (B149).
+    $profile->update(['services' => ['highlights'], 'rate_from' => 40000, 'delivery_hours' => 24]);
     expect($profile->fresh()->checked_at)->not->toBeNull();
+    $profile->update(['city' => 'Bouaké']);
+    expect($profile->fresh()->checked_at)->toBeNull();
+    $profile->markChecked($admin);
     $profile->update(['name' => 'Another Studio']);
     expect($profile->fresh()->checked_at)->toBeNull();
 });

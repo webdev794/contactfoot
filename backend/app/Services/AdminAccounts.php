@@ -29,24 +29,22 @@ final class AdminAccounts
     public const MAX_RESULTS = 50;
 
     /**
-     * Accounts whose name or email contains $q (case aside, for ASCII letters as on SQLite), or every suspended account
-     * when $suspendedOnly; by name.
+     * Accounts whose name or email contains $q (case aside in every script, wildcards as text: TextSearch, B152), or
+     * every suspended account when $suspendedOnly; by name.
      *
      * @return array{accounts: list<array<string, mixed>>, more: bool}
      */
     public static function search(string $q, bool $suspendedOnly, User $admin): array
     {
-        $query = User::query();
-        if ($q !== '') {
-            // "!" escapes LIKE wildcards the same way on SQLite and MySQL (as ProtectController's agent lookup).
-            $like = '%'.str_replace(['!', '%', '_'], ['!!', '!%', '!_'], mb_strtolower($q)).'%';
-            $query->where(fn ($w) => $w->whereRaw("LOWER(name) LIKE ? ESCAPE '!'", [$like])
-                ->orWhereRaw("LOWER(email) LIKE ? ESCAPE '!'", [$like]));
-        }
+        $query = User::query()->orderBy('name')->orderBy('id');
         if ($suspendedOnly) {
             $query->where('status', 'suspended');
         }
-        $users = $query->with('clubs:id,name')->orderBy('name')->orderBy('id')->limit(self::MAX_RESULTS + 1)->get();
+        if ($q !== '') {
+            $ids = TextSearch::keys(clone $query, ['name', 'email'], $q, self::MAX_RESULTS + 1);
+            $query->whereKey($ids);
+        }
+        $users = $query->with('clubs:id,name')->limit(self::MAX_RESULTS + 1)->get();
         $shown = $users->take(self::MAX_RESULTS);
         $last = self::lastDecisions($shown->pluck('id')->all());
 
@@ -70,7 +68,9 @@ final class AdminAccounts
     public static function decide(User $admin, User $account, string $action, string $reason, string $shownStatus): void
     {
         DB::transaction(function () use ($admin, $account, $action, $reason, $shownStatus) {
-            $account = User::find($account->id);
+            // Locked until the decision is saved (MySQL; SQLite transactions already take the write lock at BEGIN, B106):
+            // a second admin deciding at the same moment reads the new status and gets "changed" (B153).
+            $account = User::lockForUpdate()->find($account->id);
             if ($account === null) {
                 throw ValidationException::withMessages(['reason' => 'admin.errors.changed']);
             }

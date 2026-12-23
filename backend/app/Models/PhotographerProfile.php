@@ -12,7 +12,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * Network › Photographers: a photographer account's directory profile. Everything is declared by the photographer
  * (name or studio, city, services, starting rate, delivery time); Contactfoot takes no payment. The directory says
  * "Profile declared, not checked" until the Contactfoot team checks it on the Administration page: "Profile checked by
- * Contactfoot" (checked_at) or "not confirmed" (not_confirmed_at), see AdminChecked. Changing the name clears the check. No email/phone is ever shown: contact and booking
+ * Contactfoot" (checked_at) or "not confirmed" (not_confirmed_at), see AdminChecked. Changing the name, city or country
+ * clears the check. No email/phone is ever shown: contact and booking
  * requests go through Messages. pro_requested_at: the photographer asked for the Photographer Pro plan (no payment
  * system yet; Plans page later).
  */
@@ -20,14 +21,16 @@ class PhotographerProfile extends Model
 {
     use AdminChecked, ValidatesCodes;
 
-    // AdminChecked: the profile (who it is: the name) is what the team checks.
+    // AdminChecked: the team checks that the studio exists where it says and the account belongs to it: its name, city
+    // and country (what the Administration page shows, AdminChecks::version). A change of any of them clears the check
+    // (B149). Services, rates and delivery time are the photographer's own offer, not checked.
     public const CHECKED_AT = 'checked_at';
 
     public const CHECKED_BY = 'checked_by';
 
     public const NOT_CONFIRMED_AT = 'not_confirmed_at';
 
-    public const CHECKED_FIELDS = ['name'];
+    public const CHECKED_FIELDS = ['name', 'city', 'country'];
 
     public const AUDIT_PREFIX = 'photographer.';
 
@@ -62,7 +65,7 @@ class PhotographerProfile extends Model
 
     protected static function booted(): void
     {
-        // An admin checked one profile: a new name must be checked again ("not confirmed" goes too).
+        // An admin checked one profile: a new name, city or country must be checked again ("not confirmed" goes too).
         static::saving(fn (PhotographerProfile $profile) => $profile->clearCheckWhenChanged());
     }
 

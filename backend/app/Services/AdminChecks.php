@@ -65,14 +65,17 @@ final class AdminChecks
     /** Where the member sees the decision (the bell's link, NotificationController). */
     private const PAGES = ['club' => 'club_offers', 'agent' => 'agents', 'coach' => 'passport', 'photographer' => 'photographers', 'sponsor' => 'sponsors'];
 
-    /** The club, or the profile with its account; null for an unknown id or a profile of another account type. */
-    public static function find(string $kind, int $id): ?Model
+    /**
+     * The club, or the profile with its account; null for an unknown id or a profile of another account type. $lock:
+     * the row stays locked until the transaction ends (decide()).
+     */
+    public static function find(string $kind, int $id, bool $lock = false): ?Model
     {
         if ($kind === 'club') {
-            return Club::find($id);
+            return Club::query()->when($lock, fn (Builder $q) => $q->lockForUpdate())->find($id);
         }
         [$model, $role] = self::PROFILES[$kind];
-        $profile = $model::with('user')->find($id);
+        $profile = $model::with('user')->when($lock, fn (Builder $q) => $q->lockForUpdate())->find($id);
 
         return $profile?->user?->role === $role ? $profile : null;
     }
@@ -127,7 +130,9 @@ final class AdminChecks
     public static function decide(User $admin, string $kind, Model $subject, string $decision, ?string $reason, string $shownState, string $shownVersion): void
     {
         DB::transaction(function () use ($admin, $kind, $subject, $decision, $reason, $shownState, $shownVersion) {
-            $subject = self::find($kind, (int) $subject->getKey());
+            // Read again, locked until the decision is saved (MySQL; SQLite transactions already take the write lock at
+            // BEGIN, B106): a second admin deciding at the same moment reads the new state and gets "changed" (B153).
+            $subject = self::find($kind, (int) $subject->getKey(), true);
             $state = $subject ? self::state($kind, $subject) : null;
             $allowed = match ($decision) {
                 'undo' => $state !== null && $state !== 'waiting',

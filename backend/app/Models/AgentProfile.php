@@ -12,13 +12,15 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * Network › Licensed agents: an agent account's directory profile. Everything is declared by the agent; the directory
  * says "licence declared, not checked" until the Contactfoot team checks the licence on the Administration page:
  * "Licence checked by Contactfoot" (licence_checked_at) or "not confirmed" (licence_not_confirmed_at), see AdminChecked.
- * Changing the licence clears the check.
+ * Changing the licence or the account's name (shown with the badge on Licensed agents and Protect's agent check: User)
+ * clears the check.
  */
 class AgentProfile extends Model
 {
     use AdminChecked, ValidatesCodes;
 
-    // AdminChecked: the licence (number and issuer) is what the team checks.
+    // AdminChecked: the team checks the name (the account's: User clears the check when it changes, B148) with the licence
+    // number and issuer. The country is not part of the check (decisions.md 2026-12-23).
     public const CHECKED_AT = 'licence_checked_at';
 
     public const CHECKED_BY = 'licence_checked_by';
