@@ -5,12 +5,16 @@ Only what was added to the website or app, in words for the client. Newest day o
 ## 2026-12-23 (Wednesday)
 
 1. "Plans": the five plans with indicative prices (monthly or yearly). Members ask for a plan, or gift Player Pro to their child or to an adult player. No payment yet.
+2. "Free agents": verified clubs find adult players who are free or whose contract ends soon, once the player's club has confirmed it. No under-18s.
 
 **To test today's pages** (password for all: `password`; full login list under 2026-12-14):
 - Any visitor: Plans (switch Monthly / Yearly, read the plans).
 - coach@example.com: "Choose" on Coach Pro, then "Cancel my request".
 - guardian@example.com: "Gift Player Pro" to the child Kofi.
 - test@example.com: Player Pro shows "Your plan". minor@example.com: under 18, can't ask for a plan.
+- club@example.com: Data › Free agents (list, star, Contact); in "Contract confirmations", confirm or reject Jean Mukendi.
+- jean.mukendi@example.com: waits for his club to confirm. grace.wanjiru@example.com: listed as a free agent.
+- test@example.com: Data › Free agents shows his own status (his club is not on Contactfoot yet).
 
 ## 2026-12-22 (Tuesday)
 
