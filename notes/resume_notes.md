@@ -8,7 +8,14 @@ How to resume: open the project and tell Claude "read notes/resume_notes.md and 
 ---
 
 
-## 2026-12-23 (Wed) 14:00 — session limit; START HERE
+## 2026-12-23 (Wed) 17:35 — three streams, then pause; START HERE
+
+- Running: stream A "Administration" part 1 (run wf_81c39cc8-e67, in `E:\Projects\contactfoot`, developer ff31758, fixer at work), stream B bug fixes B119, B120, B89, B90, B95 (run wf_a57538ca-281, `E:\Projects\contactfoot-b`, fixer at work), stream C "Scholarships" for clubs and academies (run wf_1509bf37-a4b, new worktree `E:\Projects\contactfoot-c`, branch `stream-c` from ff31758, own DB copy migrated to 2026_12_23_310001).
+- Owner, 17:25: when each of the three is tested, fixed and added to `tasks_done_today.md` (5 tasks today), merge it (B and C into main) and **pause**: no new tasks today.
+- After each finish: add the page to `tasks_done_today.md`; A: back up and migrate the owner's DB (2026_12_23_310001); B and C: merge into main (`merge-locales.py` if locales conflict, then build-locales, `npm run build`), full tests, back up and migrate the owner's DB for new migrations; one tester checks the merged main at the end.
+- Workflow script for all three streams now: `stream-task-lean-v3` (A, B and C settings).
+
+## 2026-12-23 (Wed) 14:00 — session limit
 
 **Running when the session stopped** (background workflows; if they died, check `git log` / `git status` in the folder, then resume with `Workflow({scriptPath: ".../workflows/scripts/stream-task-lean-v2.js", resumeFromRunId, args: same})`):
 - Stream A (`E:\Projects\contactfoot`, main): "Administration" part 1 (/admin: moderation console shell, counters, verifications of clubs, agent / coach licences, photographer and sponsor profiles, account suspension, audit_log). Its tester also does the post-merge check of main (merge 9893604). Run wf_81c39cc8-e67 (restarted 15:35 after the usage limit) (args in its first agent prompt / `workflows\wf_08c368aa-948.json`).
