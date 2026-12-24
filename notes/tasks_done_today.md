@@ -5,6 +5,11 @@ Only what was added to the website or app, in words for the client. Newest day o
 ## 2026-12-24 (Thursday)
 
 1. Safety: hidden characters and reversed-text tricks are removed from offers, trial days and names, so they can't hide a scam.
+2. "Administration": the team checks sponsor texts before players see them, writes the news and enters match scores.
+
+**To test today's pages** (password for all: `password`; full login list under 2026-12-14):
+- admin@example.com: Administration › "Sponsor texts" (approve or refuse the waiting text), "News" (write, publish, hide), "Scores" (add a live match; it shows on "News and scores").
+- sponsor@example.com: change your sponsor text; players see the old one until the team approves it.
 
 ## 2026-12-23 (Wednesday)
 
