@@ -172,3 +172,33 @@ it('refuses a sponsor text and flags a Community post that hide "send" with an i
     ])->assertSessionHasNoErrors();
     expect(CommunityPost::sole()->flags)->toBe(['asks_for_money'])->and(CommunityPost::sole()->flagged_at)->not->toBeNull();
 });
+
+it('drops control characters from free texts and both checkers, keeping tabs and line breaks (B238)', function () {
+    foreach ([0x00, 0x01, 0x08, 0x0E, 0x1B, 0x1F, 0x7F, 0x80, 0x9F] as $cp) {
+        $char = mb_chr($cp, 'UTF-8');
+        expect(TypedText::withoutDirectionControls("se{$char}nd"))->toBe('send', sprintf('U+%04X', $cp))
+            ->and(ScamSignals::normalizeText("se{$char}nd"))->toBe('send', sprintf('U+%04X', $cp))
+            // One-line texts: U+001C–U+001F end a segment, so they keep the words apart there (B143).
+            ->and(TypedText::clean("se{$char}nd"))->toBe($cp >= 0x1C && $cp <= 0x1F ? 'se nd' : 'send', sprintf('U+%04X', $cp));
+    }
+    $lines = "Line one\tA\r\nLine two\u{85}three\u{0B}four\u{0C}five\nsix";
+    expect(TypedText::withoutDirectionControls($lines))->toBe($lines);
+
+    // A Community post (free text): saved without U+0000, and flagged.
+    $player = PlayerProfile::factory()->aged(22)->create(['residence_country' => 'GH'])->user->fresh();
+    $this->actingAs($player)->post(route('community.store'), [
+        'category' => 'tip', 'body' => "Tip: To be selected, se\u{0}nd 20000 F to the coordinator before the test.",
+    ])->assertSessionHasNoErrors();
+    expect(CommunityPost::sole()->only(['body', 'flags']))
+        ->toBe(['body' => 'Tip: To be selected, send 20000 F to the coordinator before the test.', 'flags' => ['asks_for_money']]);
+
+    // An offer description: saved without the control character, its line break kept.
+    [$club, $staff] = icClub();
+    $this->actingAs($staff)->post(route('club_offers.store'), [
+        'club_id' => $club->id, 'role' => 'player', 'type' => 'trial', 'position' => 'striker', 'country' => 'BE',
+        'city' => 'Liège', 'level' => 'second_tier', 'league' => null, 'age_min' => 18, 'age_max' => 23, 'requirement' => null,
+        'description' => "Open trial.\nTwo days\u{0} in\u{1B} March.", 'deadline' => now()->addDays(20)->toDateString(),
+        'free_trial_declared' => true, 'is_womens' => false, 'publish' => true,
+    ])->assertSessionHasNoErrors();
+    expect(Offer::sole()->description)->toBe("Open trial.\nTwo days in March.");
+});

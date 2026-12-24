@@ -159,6 +159,9 @@ it('refuses texts asking for money, promising a guaranteed contract or visa, or 
     'look-alike digits after Llama al' => ['description', 'Llama al 77 l23 4S 67 para la prueba.', 'outside_contact'],
     // B235: a condition is still a request.
     'registration asked in a condition' => ['description', "You can't play if you don't pay the 50 000 F registration.", 'asks_for_money'],
+    // B238: a control character inside a word or a number no longer hides them.
+    'NUL inside send' => ['description', "To be selected, se\u{0}nd 20000 F to the coordinator before the test.", 'asks_for_money'],
+    'control character inside a phone number' => ['description', "For the details call 77 123\u{1F}45 67 tonight.", 'outside_contact'],
 ]);
 
 it('accepts women\'s categories, advice not to pay and a club that pays the registration (B235)', function (string $text) {

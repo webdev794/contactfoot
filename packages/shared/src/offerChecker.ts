@@ -406,9 +406,11 @@ export const offerCheckLevel = (score: number): OfferCheckLevel =>
 // Invisible characters, emoji variation selectors and the keycap mark ("7️⃣" = "7" + U+FE0F + U+20E3). B156: every
 // Unicode Default_Ignorable_Code_Point (browsers draw none of them, so one inside "send" hid the word from the rules):
 // also U+2065, U+FFF0–U+FFF8, the shorthand format controls U+1BCA0–U+1BCA3, the musical format controls
-// U+1D173–U+1D17A, and U+E0000–U+E0FFF (tag characters, variation selectors 17–256). Same list in ScamSignals.php.
+// U+1D173–U+1D17A, and U+E0000–U+E0FFF (tag characters, variation selectors 17–256). B238: also the C0 and C1 control
+// characters other than the tab and the line and page breaks (U+000A–U+000D, U+0085): U+0000 is drawn as nothing, the
+// others as a box inside a word ("se▯nd"). Same list in ScamSignals.php.
 const INVISIBLE =
-  /[\u00AD\u034F\u061C\u0640\u064B-\u065F\u0670\u115F\u1160\u17B4\u17B5\u180B-\u180F\u200B-\u200F\u202A-\u202E\u2060-\u206F\u20E3\u3164\uFE00-\uFE0F\uFEFF\uFFA0\uFFF0-\uFFF8\u{1BCA0}-\u{1BCA3}\u{1D173}-\u{1D17A}\u{E0000}-\u{E0FFF}]/gu;
+  /[\u0000-\u0008\u000E-\u001F\u007F-\u0084\u0086-\u009F\u00AD\u034F\u061C\u0640\u064B-\u065F\u0670\u115F\u1160\u17B4\u17B5\u180B-\u180F\u200B-\u200F\u202A-\u202E\u2060-\u206F\u20E3\u3164\uFE00-\uFE0F\uFEFF\uFFA0\uFFF0-\uFFF8\u{1BCA0}-\u{1BCA3}\u{1D173}-\u{1D17A}\u{E0000}-\u{E0FFF}]/gu;
 const DECIMAL_DIGIT = /^\p{Nd}$/u;
 // Circled and other enclosed digits, superscripts and subscripts (NFKC maps only some of them).
 const DIGIT_RANGES: readonly [number, number, number][] = [

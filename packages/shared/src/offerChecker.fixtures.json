@@ -715,5 +715,17 @@
   {"text":"Call 77 1２3 4Ѕ 67","flags":[],"score":0,"level":"low","outsideContact":true},
   {"text":"Call 77 !23 4S 67","flags":[],"score":0,"level":"low","outsideContact":true},
   {"text":"Call 77 l23 4$ 67","flags":[],"score":0,"level":"low","outsideContact":true},
-  {"text":"Call 7 7 l 2 3 4 S 6 7","flags":[],"score":0,"level":"low","outsideContact":true}
+  {"text":"Call 7 7 l 2 3 4 S 6 7","flags":[],"score":0,"level":"low","outsideContact":true},
+  {"text":"Tip: To be selected, se\u0000nd 20000 F to the coordinator before the test.","flags":["asks_for_money"],"score":35,"level":"medium","outsideContact":false},
+  {"text":"Tip: To be selected, se\u0001nd 20000 F to the coordinator before the test.","flags":["asks_for_money"],"score":35,"level":"medium","outsideContact":false},
+  {"text":"Tip: To be selected, se\u0008nd 20000 F to the coordinator before the test.","flags":["asks_for_money"],"score":35,"level":"medium","outsideContact":false},
+  {"text":"Tip: To be selected, se\u000End 20000 F to the coordinator before the test.","flags":["asks_for_money"],"score":35,"level":"medium","outsideContact":false},
+  {"text":"Tip: To be selected, se\u001Bnd 20000 F to the coordinator before the test.","flags":["asks_for_money"],"score":35,"level":"medium","outsideContact":false},
+  {"text":"Tip: To be selected, se\u001Fnd 20000 F to the coordinator before the test.","flags":["asks_for_money"],"score":35,"level":"medium","outsideContact":false},
+  {"text":"Tip: To be selected, se\u007Fnd 20000 F to the coordinator before the test.","flags":["asks_for_money"],"score":35,"level":"medium","outsideContact":false},
+  {"text":"Tip: To be selected, se\u0080nd 20000 F to the coordinator before the test.","flags":["asks_for_money"],"score":35,"level":"medium","outsideContact":false},
+  {"text":"Tip: To be selected, se\u009Fnd 20000 F to the coordinator before the test.","flags":["asks_for_money"],"score":35,"level":"medium","outsideContact":false},
+  {"text":"For the details call 77 123\u000045 67 tonight.","flags":[],"score":0,"level":"low","outsideContact":true},
+  {"text":"For the details call 77 123\u001F45 67 tonight.","flags":[],"score":0,"level":"low","outsideContact":true},
+  {"text":"For the details call 77 123\u009F45 67 tonight.","flags":[],"score":0,"level":"low","outsideContact":true}
 ]

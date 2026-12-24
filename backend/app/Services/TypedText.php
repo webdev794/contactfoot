@@ -52,11 +52,18 @@ class TypedText
     }
 
     /**
+     * B238: the C0 and C1 control characters other than the tab and the line and page breaks (U+000A–U+000D, U+0085), as
+     * the checkers leave them out: U+0000 is drawn as nothing, so "se" + U+0000 + "nd" showed "send".
+     */
+    public const CONTROLS = '/[\x{0000}-\x{0008}\x{000E}-\x{001F}\x{007F}-\x{0084}\x{0086}-\x{009F}]/u';
+
+    /**
      * A free text (several lines, a message, a post, a profile field) as stored and shown: the same letters in the order
-     * the checkers read them (DIRECTION characters left out, B154); line breaks, spaces and joiners stay as typed.
+     * the checkers read them (DIRECTION characters left out, B154; CONTROLS too, B238); line breaks, spaces and joiners
+     * stay as typed.
      */
     public static function withoutDirectionControls(?string $text): string
     {
-        return $text === null || $text === '' ? '' : (preg_replace(self::DIRECTION, '', $text) ?? '');
+        return $text === null || $text === '' ? '' : (preg_replace([self::DIRECTION, self::CONTROLS], '', $text) ?? '');
     }
 }

@@ -781,8 +781,10 @@ class ScamSignals
         }
         // B156: every Unicode Default_Ignorable_Code_Point (also U+2065, U+FFF0–U+FFF8, U+1BCA0–U+1BCA3, U+1D173–U+1D17A
         // and U+E0000–U+E0FFF: tag characters, variation selectors 17–256), plus Arabic tatweel and short vowels and the
-        // keycap mark; the same list as offerChecker.ts INVISIBLE.
-        $text = (string) preg_replace('/[\x{00AD}\x{034F}\x{061C}\x{0640}\x{064B}-\x{065F}\x{0670}\x{115F}\x{1160}\x{17B4}\x{17B5}\x{180B}-\x{180F}\x{200B}-\x{200F}\x{202A}-\x{202E}\x{2060}-\x{206F}\x{20E3}\x{3164}\x{FE00}-\x{FE0F}\x{FEFF}\x{FFA0}\x{FFF0}-\x{FFF8}\x{1BCA0}-\x{1BCA3}\x{1D173}-\x{1D17A}\x{E0000}-\x{E0FFF}]/u', '', $text);
+        // keycap mark; B238: the C0 and C1 control characters other than the tab and the line and page breaks (U+000A–U+000D,
+        // U+0085): U+0000 is drawn as nothing, the others as a box inside a word ("se▯nd"); the same list as offerChecker.ts
+        // INVISIBLE.
+        $text = (string) preg_replace('/[\x{0000}-\x{0008}\x{000E}-\x{001F}\x{007F}-\x{0084}\x{0086}-\x{009F}\x{00AD}\x{034F}\x{061C}\x{0640}\x{064B}-\x{065F}\x{0670}\x{115F}\x{1160}\x{17B4}\x{17B5}\x{180B}-\x{180F}\x{200B}-\x{200F}\x{202A}-\x{202E}\x{2060}-\x{206F}\x{20E3}\x{3164}\x{FE00}-\x{FE0F}\x{FEFF}\x{FFA0}\x{FFF0}-\x{FFF8}\x{1BCA0}-\x{1BCA3}\x{1D173}-\x{1D17A}\x{E0000}-\x{E0FFF}]/u', '', $text);
         // Only the characters plainChar() can change (B92: a callback for every other non-ASCII character was slow).
         $text = (string) preg_replace_callback(
             '/(?![\x00-\x7F])[\p{Nd}\x{00B2}\x{00B3}\x{00B9}\x{02B0}-\x{02E3}\x{1D2C}-\x{1DBB}\x{2070}-\x{2089}\x{2460}-\x{24FF}\x{2776}-\x{2792}\x{3002}\x{FF01}-\x{FF61}\x{1D400}-\x{1D6A3}\x{1F100}]/u',
