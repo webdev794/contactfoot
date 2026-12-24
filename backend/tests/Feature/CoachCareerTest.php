@@ -257,7 +257,54 @@ it('lets ordinary football words through the checker', function (string $achieve
     'Six U19 players moved up to the first team.',
     'Promotion to the first division in 2021.',
     'Champion régional U19, 2 joueurs en sélection nationale.',
+    // B245: past records the checker warns on elsewhere are not requests in an achievement.
+    'Club record transfer: 2 million euros to FC Metz.',
+    'Won the cash prize at the 2019 U17 tournament.',
+    'Cup winners 2021, prize money 10 million F for the club.',
+    'Orange Money Cup winners 2018.',
+    'Fees paid by the federation for the CAF C licence course.',
+    "Ran the club's WhatsApp group for parents.",
+    "Managed the team's Facebook page and website.",
+    'Vainqueur de la Coupe Orange Money 2018, page Facebook du club.',
+    'Frais de formation payés par la fédération.',
+    // B247: the same in the other site languages, apps written in their own script, "WhatsApp-Gruppe", "微信群".
+    'إدارة مجموعة واتساب لأولياء الأمور.',
+    'إدارة صفحة فيسبوك للنادي.',
+    'Вёл группу в WhatsApp для родителей.',
+    'Вёл группу в ватсапе для родителей.',
+    '管理家长微信群。',
+    'Gestión del grupo de WhatsApp de los padres.',
+    'Gestão do grupo do WhatsApp dos pais.',
+    'Betreuung der WhatsApp-Gruppe der Eltern.',
+    'Gagné le prix en espèces du tournoi U17.',
+    'Ganó el premio en efectivo del torneo U17.',
 ]);
+
+it('still refuses a request or a contact written next to a record phrase in the achievements (B245)', function (string $text, string $key) {
+    $coach = ccCoach();
+    $this->actingAs($coach)->post(route('career.coach.store'), ccForm(['achievements' => $text]))->assertSessionHasErrors(['achievements' => $key]);
+    expect(CoachCareerEntry::count())->toBe(0)
+        ->and(fn () => ccEntry($coach, ['achievements' => $text]))->toThrow(ValidationException::class);
+})->with([
+    ['Orange Money Cup: Momo me 20k', 'coach_career.errors.asks_for_money'],
+    ['Prize money: send 20 000 F before the trial', 'coach_career.errors.asks_for_money'],
+    ['Transfer fee 50 000 F to pay before the trial', 'coach_career.errors.asks_for_money'],
+    ['Fees paid by the player: 20 000 F', 'coach_career.errors.asks_for_money'],
+    ['WhatsApp group: +225 07 12 34 56 78', 'coach_career.errors.outside_contact'],
+    ['Facebook page @coachmoussa', 'coach_career.errors.outside_contact'],
+    ['Join my WhatsApp group', 'coach_career.errors.outside_contact'],
+    // B247: the new forms keep a real contact or request next to them refused.
+    ['مجموعة واتساب: 77 123 45 67', 'coach_career.errors.outside_contact'],
+    ['WhatsApp-Gruppe: +225 07 12 34 56 78', 'coach_career.errors.outside_contact'],
+    ['Prix en espèces : envoie 20 000 F avant l\'essai', 'coach_career.errors.asks_for_money'],
+    ['Вступай в группу в WhatsApp', 'coach_career.errors.outside_contact'],
+]);
+
+it('keeps the full checker on the club name (B245 is for the achievements only)', function () {
+    $coach = ccCoach();
+    $this->actingAs($coach)->post(route('career.coach.store'), ccForm(['club_name' => 'Orange Money Cup FC']))
+        ->assertSessionHasErrors(['club_name' => 'coach_career.errors.asks_for_money']);
+});
 
 it('checks the texts on every save, whatever the path', function () {
     $coach = ccCoach();
@@ -482,7 +529,7 @@ it('has every coach career text in all 8 languages, read from the components', f
     expect(count(array_unique($keys)))->toBeGreaterThan(50);
     foreach (['fr', 'en', 'es', 'pt', 'de', 'ru', 'zh', 'ar'] as $lang) {
         $messages = json_decode(file_get_contents("$dir/$lang.json"), true);
-        expect(array_values(array_filter(array_unique($keys), fn ($k) => ! isset($messages[$k]))))->toBe([], "$lang is missing keys");
+        expect(array_values(array_filter(array_unique($keys), fn ($k) => ! isset($messages[$k]) && ! isset($messages["$k.other"]))))->toBe([], "$lang is missing keys"); // plural keys (B248) have .one/.other forms
         expect($messages['coach_career.since'])->toContain('{year}')
             ->and($messages['coach_career.youth_team'])->toContain('{age}')
             ->and($messages["$plural.other"])->toContain('{count}')
@@ -498,4 +545,39 @@ it('has every coach career text in all 8 languages, read from the components', f
     foreach (['zero', 'one', 'two', 'few', 'many'] as $form) {
         expect($ar)->toHaveKey("$plural.$form");
     }
+});
+
+it('gives the coach counters of My career plural labels in the 8 languages (B248)', function () {
+    $dir = base_path('../packages/shared/src/i18n/locales');
+    $read = fn (string $lang) => json_decode(file_get_contents("$dir/$lang.json"), true);
+    $en = $read('en');
+    $ru = $read('ru');
+    $ar = $read('ar');
+    // "1 country", "3 countries"; Russian 1 страна / 3 страны / 5 стран; Arabic 1 دولة / 2 دولتان / 3 دول.
+    expect($en['coach_career.kpi.countries_count.one'])->toBe('country')
+        ->and($en['coach_career.kpi.countries_count.other'])->toBe('countries')
+        ->and($en['coach_career.kpi.entries_count.one'])->toBe('career entry')
+        ->and($en['coach_career.kpi.clubs_count.one'])->toBe('club or team')
+        ->and($ru['coach_career.kpi.countries_count.one'])->toBe('страна')
+        ->and($ru['coach_career.kpi.countries_count.few'])->toBe('страны')
+        ->and($ru['coach_career.kpi.countries_count.many'])->toBe('стран')
+        ->and($ru['coach_career.kpi.entries_count.few'])->toBe('этапа карьеры')
+        ->and($ru['coach_career.kpi.clubs_count.few'])->toBe('клуба и команды')
+        ->and($ar['coach_career.kpi.countries_count.one'])->toBe('دولة')
+        ->and($ar['coach_career.kpi.countries_count.two'])->toBe('دولتان')
+        ->and($ar['coach_career.kpi.countries_count.few'])->toBe('دول');
+    foreach (['fr', 'en', 'es', 'pt', 'de', 'ru', 'zh', 'ar'] as $lang) {
+        $messages = $read($lang);
+        foreach (['entries_count', 'clubs_count', 'countries_count'] as $key) {
+            expect($messages["coach_career.kpi.$key.other"] ?? '')->not->toBe('', "$lang $key")
+                ->and($messages)->not->toHaveKey("coach_career.kpi.$key");
+        }
+        // The old one-form labels are gone.
+        expect($messages)->not->toHaveKey('coach_career.kpi.countries')->and($messages)->not->toHaveKey('coach_career.kpi.clubs');
+    }
+    // The page passes the number, so the label follows it.
+    $page = file_get_contents(resource_path('js/components/career/coach-career.tsx'));
+    expect($page)->toContain("t('coach_career.kpi.countries_count', { count: countries })")
+        ->and($page)->toContain("t('coach_career.kpi.clubs_count', { count: clubs })")
+        ->and($page)->toContain("t('coach_career.kpi.entries_count', { count: entries.length })");
 });

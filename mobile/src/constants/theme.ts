@@ -1,55 +1,66 @@
 /**
- * Below are the colors that are used in the app. The colors are defined in the light and dark mode.
- * There are many other ways to style your app. For example, [Nativewind](https://www.nativewind.dev/), [Tamagui](https://tamagui.dev/), [unistyles](https://unistyl.es/), etc.
+ * Contactfoot brand, the same as the website (backend/resources/css/app.css, from the prototype): page, card, ink,
+ * muted text, lines and the soft green of light and dark mode, plus the fixed brand colours (pitch green, sun yellow,
+ * alert red, chalk and mint).
  */
 
 import '@/global.css';
 
 import { Platform } from 'react-native';
 
+/** Fixed brand colours (the same in light and dark mode). */
+export const Brand = {
+  pitch: '#0b5d3b',
+  pitch2: '#0f7349',
+  sun: '#ffc531',
+  /** Text on a sun-yellow background. */
+  onSun: '#2b2000',
+  alert: '#d93a2b',
+  chalk: '#cfe6d8',
+  mint: '#e3f1e8',
+  /** Background behind the Home poster while it loads (as the website). */
+  posterBg: '#06311f',
+} as const;
+
 export const Colors = {
   light: {
-    text: '#000000',
-    background: '#ffffff',
-    backgroundElement: '#F0F0F3',
-    backgroundSelected: '#E0E1E6',
-    textSecondary: '#60646C',
+    page: '#f4f6f2',
+    card: '#ffffff',
+    ink: '#10201a',
+    mute: '#566a60',
+    line: '#dbe3dc',
+    soft: '#e7f2ea',
+    /** Links and big numbers: pitch green in light mode, sun yellow in dark mode (as the website). */
+    accent: Brand.pitch2,
   },
   dark: {
-    text: '#ffffff',
-    background: '#000000',
-    backgroundElement: '#212225',
-    backgroundSelected: '#2E3135',
-    textSecondary: '#B0B4BA',
+    page: '#0b1410',
+    card: '#13211a',
+    ink: '#e8efe9',
+    mute: '#9db1a6',
+    line: '#24372d',
+    soft: '#173026',
+    accent: Brand.sun,
   },
 } as const;
 
-export type ThemeColor = keyof typeof Colors.light & keyof typeof Colors.dark;
+export type Palette = (typeof Colors)['light' | 'dark'];
 
+/**
+ * The website's fonts: Barlow for text, Barlow Condensed 800 for headings, Noto for Arabic, Chinese and Cyrillic.
+ * In the browser they come from Google Fonts (src/lib/fonts.web.ts, as the website); on phones the system font is used
+ * until the font packages are added (notes/work_done.md, phone app follow-ups).
+ */
 export const Fonts = Platform.select({
-  ios: {
-    /** iOS `UIFontDescriptorSystemDesignDefault` */
-    sans: 'system-ui',
-    /** iOS `UIFontDescriptorSystemDesignSerif` */
-    serif: 'ui-serif',
-    /** iOS `UIFontDescriptorSystemDesignRounded` */
-    rounded: 'ui-rounded',
-    /** iOS `UIFontDescriptorSystemDesignMonospaced` */
-    mono: 'ui-monospace',
+  web: {
+    sans: "Barlow, 'Noto Sans', 'Noto Sans Arabic', 'Noto Sans SC', ui-sans-serif, system-ui, sans-serif",
+    display: "'Barlow Condensed', Barlow, 'Noto Sans', 'Noto Sans Arabic', 'Noto Sans SC', sans-serif",
   },
   default: {
-    sans: 'normal',
-    serif: 'serif',
-    rounded: 'normal',
-    mono: 'monospace',
+    sans: undefined,
+    display: undefined,
   },
-  web: {
-    sans: 'var(--font-display)',
-    serif: 'var(--font-serif)',
-    rounded: 'var(--font-rounded)',
-    mono: 'var(--font-mono)',
-  },
-});
+}) as { sans: string | undefined; display: string | undefined };
 
 export const Spacing = {
   half: 2,
@@ -61,5 +72,17 @@ export const Spacing = {
   six: 64,
 } as const;
 
-export const BottomTabInset = Platform.select({ ios: 50, android: 80 }) ?? 0;
-export const MaxContentWidth = 800;
+/** Cards and panels (the website's 14 px corners). */
+export const Radius = { panel: 14, button: 10, chip: 999 } as const;
+
+/** Touch targets of at least 44 px (spec: accessibility). */
+export const MinTouch = 44;
+
+export const MaxContentWidth = 900;
+
+/** Headers of the tabs and screens: the website's pitch-green header with white text. */
+export const headerStyle = {
+  headerStyle: { backgroundColor: Brand.pitch },
+  headerTintColor: '#ffffff',
+  headerTitleStyle: { fontWeight: '700' as const },
+};

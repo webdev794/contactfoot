@@ -312,7 +312,7 @@ class CareerController extends Controller
             }
             $achievements = $request->input('achievements');
             if (is_string($achievements) && ! $v->errors()->has('achievements')
-                && ($reason = CoachCareerEntry::textBlockReason(TypedText::clean($achievements)))) {
+                && ($reason = CoachCareerEntry::textBlockReason(TypedText::clean($achievements), true))) {
                 $v->errors()->add('achievements', 'coach_career.errors.'.$reason);
             }
         });

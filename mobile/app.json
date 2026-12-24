@@ -1,42 +1,61 @@
 {
   "expo": {
-    "name": "mobile",
-    "slug": "mobile",
+    "name": "Contactfoot",
+    "slug": "contactfoot",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "mobile",
+    "scheme": "contactfoot",
     "userInterfaceStyle": "automatic",
+    "backgroundColor": "#f4f6f2",
     "ios": {
-      "icon": "./assets/expo.icon"
+      "bundleIdentifier": "com.contactfoot.app",
+      "supportsTablet": true,
+      "infoPlist": {
+        "NSCameraUsageDescription": "Contactfoot uses the camera when you take a photo or film a video to add to your profile.",
+        "NSMicrophoneUsageDescription": "Contactfoot uses the microphone when you film a video to add to your profile.",
+        "NSPhotoLibraryUsageDescription": "Contactfoot opens your photos and videos when you choose one to add to your profile."
+      }
     },
     "android": {
+      "package": "com.contactfoot.app",
+      "versionCode": 1,
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
-        "foregroundImage": "./assets/images/android-icon-foreground.png",
-        "backgroundImage": "./assets/images/android-icon-background.png",
-        "monochromeImage": "./assets/images/android-icon-monochrome.png"
+        "backgroundColor": "#0b5d3b",
+        "foregroundImage": "./assets/images/android-icon-foreground.png"
       },
+      "permissions": [
+        "android.permission.CAMERA"
+      ],
       "predictiveBackGestureEnabled": false
     },
     "web": {
-      "output": "server",
-      "favicon": "./assets/images/favicon.png"
+      "output": "single",
+      "favicon": "./assets/images/favicon.png",
+      "name": "Contactfoot",
+      "themeColor": "#0b5d3b"
+    },
+    "extra": {
+      "supportsRTL": true,
+      "eas": {
+        "projectId": "fcd7130f-3729-491b-9dee-7700cfb0c2ca"
+      }
     },
     "plugins": [
       "expo-router",
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#208AEF",
+          "backgroundColor": "#0b5d3b",
           "image": "./assets/images/splash-icon.png",
-          "imageWidth": 76
+          "imageWidth": 240
         }
       ]
     ],
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
-    }
+    },
+    "owner": "caresort"
   }
 }

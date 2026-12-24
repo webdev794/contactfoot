@@ -138,6 +138,8 @@ class AppServiceProvider extends ServiceProvider
             // Website app mode: the phone app's bell and Messages counts (GET /app/badge), asked on every page the app opens
             // and every ~30 s while it is open; guests by IP (many phones share one address), so the limit is generous.
             'app-badge' => [60, 1800],
+            // Phone app (JSON API, guests): the Home screen's public numbers (each opening or refresh of the app's Home).
+            'api-home' => [60, 600],
         ];
 
         foreach ($limits as $name => [$perMinute, $perHour]) {

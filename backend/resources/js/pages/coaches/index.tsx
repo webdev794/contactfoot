@@ -180,9 +180,9 @@ export default function Coaches({ stats, coaches, viewer, myProfile, options }: 
                         {coaches.length === 0 ? t('coaches.empty.none') : t('coaches.empty.filtered')}
                     </p>
                 ) : (
-                    <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                    <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                         {shown.map((c) => (
-                            <li key={c.id}>
+                            <li key={c.id} className="min-w-0">
                                 <CoachCard coach={c} own={c.id === viewer.id} onMessage={() => setContact(c)} />
                             </li>
                         ))}
@@ -227,7 +227,7 @@ function CoachCard({ coach: c, own, onMessage }: { coach: Coach; own: boolean; o
                     {initials(c.name)}
                 </span>
                 <div className="min-w-0">
-                    <h3 className="text-[22px] leading-tight break-words" dir="auto">
+                    <h3 className="text-[22px] leading-tight [overflow-wrap:anywhere]" dir="auto">
                         {c.name}
                     </h3>
                     <p className="text-mute text-sm break-words">{metaLine(c)}</p>
@@ -264,19 +264,19 @@ function CoachCard({ coach: c, own, onMessage }: { coach: Coach; own: boolean; o
             </ul>
             <div className="text-mute mt-2 flex flex-1 flex-col gap-0.5 text-sm">
                 {c.availability && (
-                    <p className="break-words">
+                    <p className="[overflow-wrap:anywhere]">
                         {t('passport.label_value', { label: t('passport.edit.availability'), value: '' })}
                         <span dir="auto">{c.availability}</span>
                     </p>
                 )}
                 {c.current_role && (
-                    <p className="break-words">
+                    <p className="[overflow-wrap:anywhere]">
                         {t('passport.label_value', { label: t('coaches.card.current_role'), value: '' })}
                         {label.position(c.current_role.role)} · <bdi>{c.current_role.club}</bdi>
                     </p>
                 )}
                 {currentClub && (
-                    <p className="break-words">
+                    <p className="[overflow-wrap:anywhere]">
                         {t('passport.label_value', { label: t('opportunities.card.current_club'), value: '' })}
                         <span dir="auto">{currentClub}</span>
                     </p>

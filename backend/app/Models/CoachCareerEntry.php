@@ -96,7 +96,7 @@ class CoachCareerEntry extends Model
             }
             $errors = [];
             foreach (['club_name', 'achievements'] as $field) {
-                if ($reason = self::textBlockReason($entry->{$field})) {
+                if ($reason = self::textBlockReason($entry->{$field}, $field === 'achievements')) {
                     $errors[$field] = 'coach_career.errors.'.$reason;
                 }
             }
@@ -130,12 +130,12 @@ class CoachCareerEntry extends Model
      * "guaranteed" contract or visa, or an outside contact (phone, email, link, app handle). Codes: asks_for_money,
      * guarantee, outside_contact; null when the text passes (or is empty).
      */
-    public static function textBlockReason(?string $text): ?string
+    public static function textBlockReason(?string $text, bool $achievements = false): ?string
     {
         if ($text === null || trim($text) === '') {
             return null;
         }
-        $check = ScamSignals::check($text);
+        $check = ScamSignals::check($achievements ? self::withoutRecordPhrases($text) : $text);
         foreach (self::BLOCKED_FLAGS as $flag => $reason) {
             if (in_array($flag, $check['flags'], true)) {
                 return $reason;
@@ -143,6 +143,50 @@ class CoachCareerEntry extends Model
         }
 
         return $check['outsideContact'] || in_array('private_contact', $check['flags'], true) ? 'outside_contact' : null;
+    }
+
+    /**
+     * Phrases of a past football record that the checker reads as money or an outside contact on purpose (B85, B90:
+     * a warning elsewhere), but that only describe what happened in an achievement (B245, decisions.md 2026-12-24): a
+     * record transfer or transfer fee, prize money / a cash prize, a competition named after a mobile-money sponsor
+     * ("Orange Money Cup"), fees paid by the federation or the club, and a WhatsApp group or Facebook page named
+     * without a number, handle or link. Each phrase is replaced by a neutral word and the rest of the text is checked
+     * as usual, so a request written next to it ("Orange Money Cup: Momo me 20k") and any real contact detail are
+     * still refused.
+     */
+    public static function withoutRecordPhrases(string $text): string
+    {
+        $money = '(?:orange\s*money|mtn\s*(?:mobile\s*)?mo(?:ney|mo)|momo|moov\s*money|airtel\s*money|free\s*money|wave|wari|cash)';
+        $competition = '(?:cup|league|trophy|tournament|championship|challenge|coupe|ligue|troph[ée]e|tournoi|championnat|copa|liga|torneo|torneio|pokal|turnier|кубок|лига|كأس|دوري|杯|联赛)';
+        // Apps also in Arabic, Cyrillic and Chinese script, with their case endings ("в ватсапе") (B247).
+        $apps = '(?:whats\s*app|facebook|fb|instagram|insta|telegram|tik\s*tok|youtube|twitter|snapchat|linked\s*in|signal|viber|wechat|واتساب|واتس\s*اب|وتساب|فيسبوك|فيس\s*بوك|انستغرام|انستقرام|تيليجرام|تلغرام|يوتيوب|ватсап\w*|вотсап\w*|вацап\w*|телеграм\w*|фейсбук\w*|инстаграм\w*|ютуб\w*|微信|脸书|臉書)';
+        // Russian case forms ("группу", "странице") (B247).
+        $places = '(?:groups?|pages?|channels?|accounts?|community|chat|groupe|cha[iî]ne|compte|communaut[ée]|grupo|p[aá]gina|canal|cuenta|conta|gruppe|seite|kanal|групп\w*|страниц\w*|канал\w*|مجموعة|صفحة|قناة|群|主页)';
+        $payers = '(?:the\s+|our\s+|my\s+|la\s+|le\s+|l\'|notre\s+|mon\s+|ma\s+|el\s+|o\s+|a\s+|der\s+|den\s+|dem\s+|vom\s+)?(?:national\s+)?(?:federation|f[ée]d[ée]ration|federaci[oó]n|federa[cç][aã]o|verband|club|academy|acad[ée]mie|academia|league|ligue|liga|sponsor|ministry|minist[èe]re|university|universit[ée]|school|[ée]cole|caf|fifa|verein)';
+
+        $patterns = [
+            // "Orange Money Cup", "Coupe Orange Money", "Cash League"
+            '/\b'.$money.'\s+'.$competition.'\b/iu' => 'Cup',
+            '/\b'.$competition.'\s+'.$money.'\b/iu' => 'Cup',
+            // "record transfer", "transfer fee(s)", "transfert record", "fichaje récord"
+            '/\b(?:club\s+)?record\s+transfers?\b|\btransfer\s+(?:fees?|record)\b|\btransferts?\s+record\b|\bfichajes?\s+r[ée]cord\b|\btransfer[êe]ncias?\s+recorde\b|\brekordtransfer\b/iu' => 'record move',
+            // "cash prize", "prize money", "prize fund"; "prix en espèces", "premio en efectivo", "Preisgeld" (B247)
+            '/\bcash\s+prizes?\b|\bprize\s+(?:money|fund|pot)\b|\bprix\s+en\s+esp[èe]ces\b|\bpr[eê]mios?\s+(?:en\s+efectivo|em\s+dinheiro)\b|\bpreisgeld\b|денежн\w*\s+при\w*|جائزة\s+(?:مالية|نقدية)/iu' => 'award',
+            // "Fees paid by the federation", "Frais payés par la fédération", "frais pris en charge par le club"
+            '/\b(?:fees?|frais|costs?|gastos|custos|kosten|tuition)\b(?=[^.;!?\d]{0,40}\b(?:paid|covered|funded|sponsored|pay[ée]e?s?|pris\s+en\s+charge|financ[ée]e?s?|pagad[oa]s?|cubiert[oa]s?|bezahlt|übernommen)\s+(?:in\s+full\s+)?(?:by|par|por|pelo|pela|von|vom)\s+'.$payers.'\b)/iu' => 'course',
+            // "WhatsApp group", "Facebook page", "groupe WhatsApp", "page Facebook du club"
+            // Also "WhatsApp-Gruppe" and "微信群" (no space), "grupo de WhatsApp", "группу в ватсапе" (B247). Chinese has no
+            // word boundary, so only a Latin, Cyrillic or Arabic letter or a digit right before the name stops it.
+            '/(?<![\p{Latin}\p{Cyrillic}\p{Arabic}\d])'.$apps.'[\s\-]*'.$places.'(?![\p{Latin}\p{Cyrillic}\p{Arabic}\d])/iu' => 'online group',
+            '/(?<![\p{Latin}\p{Cyrillic}\p{Arabic}\d])'.$places.'\s+(?:(?:on|sur|en|no|na|do|da|de|del|des|du|di|auf|в|во|على)\s+)?'.$apps.'(?![\p{Latin}\p{Arabic}\d])/iu' => 'online group',
+        ];
+
+        // An invitation to join a group or page stays an outside contact ("Join my WhatsApp group").
+        if (preg_match('/\b(?:join|rejoin\w*|[uú]nete|unirse|entra|junte-se|beitreten|tritt|вступ\w*|присоедин\w*|انضم\w*)\b|加入/iu', $text)) {
+            array_splice($patterns, -2);
+        }
+
+        return preg_replace(array_keys($patterns), array_values($patterns), $text) ?? $text;
     }
 
     /**

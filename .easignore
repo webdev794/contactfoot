@@ -1,0 +1,19 @@
+# EAS Build uploads only what the phone app needs (mobile/ and packages/shared/).
+/backend/
+/deploy/
+/notes/
+/scripts/
+/page screenshots/
+/releases/
+/CLAUDE.md
+/dev-shell.ps1
+node_modules/
+.env
+.env.*
+LOGINS.private.md
+*.sqlite
+*.log
+/mobile/android/
+/mobile/ios/
+/mobile/.expo/
+/mobile/dist/

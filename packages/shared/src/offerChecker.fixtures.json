@@ -732,5 +732,18 @@
   {"text":"Tip: To be selected, se\u009Fnd 20000 F to the coordinator before the test.","flags":["asks_for_money"],"score":35,"level":"medium","outsideContact":false},
   {"text":"For the details call 77 123\u000045 67 tonight.","flags":[],"score":0,"level":"low","outsideContact":true},
   {"text":"For the details call 77 123\u001F45 67 tonight.","flags":[],"score":0,"level":"low","outsideContact":true},
-  {"text":"For the details call 77 123\u009F45 67 tonight.","flags":[],"score":0,"level":"low","outsideContact":true}
+  {"text":"For the details call 77 123\u009F45 67 tonight.","flags":[],"score":0,"level":"low","outsideContact":true},
+  {"text":"Salary only after the registration for 50 000 F.","flags":["asks_for_money"],"score":35,"level":"medium","outsideContact":false},
+  {"text":"الراتب بعد التسجيل ب 50000 فرنك","flags":["asks_for_money"],"score":35,"level":"medium","outsideContact":false},
+  {"text":"التسجيل بـ 50000 فرنك للانضمام إلى الفريق","flags":["asks_for_money"],"score":35,"level":"medium","outsideContact":false},
+  {"text":"الراتب بعد التسجيل بـ 50 000 F","flags":["asks_for_money"],"score":35,"level":"medium","outsideContact":false},
+  {"text":"التسجيل 50 000 F إلزامي قبل الجمعة","flags":["asks_for_money","urgency"],"score":45,"level":"medium","outsideContact":false},
+  {"text":"Registration for 3 players is open","flags":[],"score":0,"level":"low","outsideContact":false},
+  {"text":"The registration for the U17 tournament closes Friday","flags":[],"score":0,"level":"low","outsideContact":false},
+  {"text":"The club pays the registration for 50 000 F","flags":[],"score":0,"level":"low","outsideContact":false},
+  {"text":"Registration for 2026 is open","flags":[],"score":0,"level":"low","outsideContact":false},
+  {"text":"التسجيل في 2026 مفتوح","flags":[],"score":0,"level":"low","outsideContact":false},
+  {"text":"التسجيل 2026","flags":[],"score":0,"level":"low","outsideContact":false},
+  {"text":"Registration for U17 F players","flags":[],"score":0,"level":"low","outsideContact":false},
+  {"text":"We never ask for a registration for 50 000 F","flags":[],"score":0,"level":"low","outsideContact":false}
 ]

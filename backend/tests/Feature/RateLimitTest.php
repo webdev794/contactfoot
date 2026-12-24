@@ -15,6 +15,8 @@ it('uses a named limiter with its own counter on every throttled site route', fu
     $named = [...$named, 'admin-settings'];
     // Website app mode: the phone app's badge (GET /app/badge).
     $named = [...$named, 'app-badge'];
+    // Phone app part 1: the Home screen's API.
+    $named = [...$named, 'api-home'];
     foreach ($named as $name) {
         expect(RateLimiter::limiter($name))->not->toBeNull();
     }

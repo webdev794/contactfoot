@@ -1,0 +1,252 @@
+// Home (phone app parts 1 and 2), with the website Home's public content: the hero and its three numbers (from the API,
+// as the website), the poster, the greeting card, "Recommended for you", "Next steps" and "All services" (the 24
+// cards of packages/shared/src/nav.ts). A guest gets "Create my account" and "Sign in" (the website's pages, in the
+// app); a signed-in member (/app/badge) gets "My space", the unread messages and the passport step. Every page opens
+// in the app (lib/pages.ts).
+
+import { SERVICES } from '@shared/nav';
+import { Image } from 'expo-image';
+import { useRouter } from 'expo-router';
+import { useCallback, useEffect, useState } from 'react';
+import { Pressable, RefreshControl, StyleSheet, View } from 'react-native';
+
+import { Hero, HeroStat } from '@/components/hero';
+import { AppText, Button, Panel, Screen, TextLink } from '@/components/ui';
+import { Brand, Fonts, MinTouch, Radius, Spacing } from '@/constants/theme';
+import { useColors } from '@/hooks/use-colors';
+import { fetchHomeStats, type HomeStats } from '@/lib/api';
+import { useI18n } from '@/lib/i18n';
+import { useAccount } from '@/lib/account';
+import { initials, openPage } from '@/lib/pages';
+
+type Load = { state: 'loading' } | { state: 'error' } | { state: 'done'; stats: HomeStats };
+
+export default function HomeScreen() {
+  const { t, number } = useI18n();
+  const { signedIn, badge, refresh: refreshBadge } = useAccount();
+  const unread = signedIn ? (badge?.messages ?? 0) : 0;
+  const colors = useColors();
+  const router = useRouter();
+  const [load, setLoad] = useState<Load>({ state: 'loading' });
+  const [refreshing, setRefreshing] = useState(false);
+
+  const refresh = useCallback(async () => {
+    try {
+      setLoad({ state: 'done', stats: await fetchHomeStats() });
+    } catch {
+      setLoad({ state: 'error' });
+    }
+  }, []);
+
+  useEffect(() => {
+    // Loads the numbers from the website (an outside system): the state changes after the answer comes.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    void refresh();
+  }, [refresh]);
+
+  const stat = (key: keyof HomeStats) => (load.state === 'done' ? number(load.stats[key]) : '—');
+
+  return (
+    <Screen
+      refreshControl={
+        <RefreshControl
+          refreshing={refreshing}
+          onRefresh={() => {
+            setRefreshing(true);
+            void Promise.all([refresh(), refreshBadge()]).finally(() => setRefreshing(false));
+          }}
+        />
+      }>
+      <View style={styles.bleed}>
+        <Hero title={t('pages.home.title')} subtitle={t('pages.home.subtitle')}>
+          <View style={styles.stats} accessibilityLiveRegion="polite">
+            <HeroStat value={stat('open_offers')} label={t('home.stats.open_offers')} />
+            <HeroStat value={stat('countries_covered')} label={t('home.stats.countries_covered')} />
+            <HeroStat value={stat('new_today')} label={t('home.stats.new_today')} />
+          </View>
+        </Hero>
+      </View>
+
+      {load.state === 'error' ? (
+        <Panel style={{ borderColor: Brand.alert, gap: 4 }}>
+          <AppText accessibilityRole="alert">{t('app.load_error')}</AppText>
+          <TextLink
+            label={t('app.retry')}
+            onPress={() => {
+              setLoad({ state: 'loading' });
+              void refresh();
+            }}
+          />
+        </Panel>
+      ) : null}
+
+      <Image
+        source={require('@/assets/images/home-poster.webp')}
+        accessibilityLabel={t('home.poster_alt')}
+        style={styles.poster}
+        contentFit="cover"
+      />
+
+      {/* Greeting card */}
+      <Panel style={{ gap: 14, padding: 14 }}>
+        <View style={styles.greeting}>
+          <View style={styles.avatar}>
+            <AppText style={styles.avatarText}>CF</AppText>
+          </View>
+          <View style={{ flex: 1 }}>
+            <AppText variant="title" accessibilityRole="header">
+              {t('home.hello')}
+            </AppText>
+            <AppText variant="small" mute>
+              {t('home.poster_alt')}
+            </AppText>
+          </View>
+        </View>
+        <View style={styles.buttons}>
+          <Button label={t('home.see_offers')} onPress={() => openPage(router, 'opportunities')} />
+          {signedIn ? (
+            <Button kind="outline" label={t('nav.my_space')} onPress={() => router.navigate('/my-space')} />
+          ) : (
+            <Button kind="outline" label={t('home.create_account')} onPress={() => openPage(router, 'register')} />
+          )}
+        </View>
+      </Panel>
+
+      {/* Recommended for you: for a guest, the website's sign-in text; for a member, the offers board */}
+      <Panel style={{ gap: 10 }}>
+        <AppText variant="heading" accessibilityRole="header">
+          {t('home.recommended')}
+        </AppText>
+        <View style={[styles.empty, { borderColor: colors.line }]}>
+          {signedIn ? (
+            <View style={{ alignSelf: 'center' }}>
+              <TextLink label={t('home.steps.browse_offers')} onPress={() => openPage(router, 'opportunities')} />
+            </View>
+          ) : (
+            <>
+              <AppText mute style={styles.center}>
+                {t('home.recommended_guest')}
+              </AppText>
+              <View style={{ alignSelf: 'center' }}>
+                <TextLink label={t('header.sign_in')} onPress={() => openPage(router, 'login')} />
+              </View>
+            </>
+          )}
+        </View>
+      </Panel>
+
+      {/* Next steps */}
+      <Panel style={{ gap: 4 }}>
+        <AppText variant="heading" accessibilityRole="header">
+          {t('home.next_steps')}
+        </AppText>
+        {signedIn ? (
+          <>
+            {unread > 0 ? (
+              <Step
+                label={t('home.steps.unread', { count: number(unread) })}
+                onPress={() => openPage(router, 'messages')}
+              />
+            ) : null}
+            <Step label={t('home.steps.complete_passport')} onPress={() => openPage(router, 'passport')} />
+            <Step label={t('home.steps.browse_offers')} onPress={() => openPage(router, 'opportunities')} />
+          </>
+        ) : (
+          <Step label={t('home.steps.create_account')} onPress={() => openPage(router, 'register')} />
+        )}
+      </Panel>
+
+      {/* All services */}
+      <AppText variant="heading" accessibilityRole="header" style={{ fontSize: 26, lineHeight: 30 }}>
+        {t('home.all_services')}{' '}
+        <AppText mute style={{ fontFamily: Fonts.sans, fontWeight: '400', fontSize: 16 }}>
+          ({number(SERVICES.length)})
+        </AppText>
+      </AppText>
+      <View style={styles.services}>
+        {SERVICES.map((id, i) => {
+          const title = t(`nav.${id}`);
+          return (
+            <Pressable
+              key={id}
+              accessibilityRole="link"
+              onPress={() => openPage(router, id)}
+              style={({ pressed }) => [
+                styles.service,
+                { backgroundColor: colors.card, borderColor: pressed ? Brand.pitch2 : colors.line },
+              ]}>
+              <View
+                style={[
+                  styles.serviceIcon,
+                  i % 3 === 0 && { backgroundColor: Brand.sun },
+                  i % 3 === 2 && { backgroundColor: colors.soft },
+                ]}>
+                <AppText style={[styles.serviceInitials, i % 3 !== 0 && { color: colors.ink }]}>
+                  {initials(title)}
+                </AppText>
+              </View>
+              <View style={{ flex: 1 }}>
+                <AppText style={{ fontWeight: '600' }}>{title}</AppText>
+                <AppText variant="small" mute>
+                  {t(`services.${id}`)}
+                </AppText>
+              </View>
+            </Pressable>
+          );
+        })}
+      </View>
+    </Screen>
+  );
+}
+
+function Step({ label, onPress }: { label: string; onPress: () => void }) {
+  return (
+    <Pressable accessibilityRole="link" onPress={onPress} style={styles.step}>
+      <View style={styles.stepDot} />
+      <AppText style={{ flex: 1 }}>{label}</AppText>
+    </Pressable>
+  );
+}
+
+const styles = StyleSheet.create({
+  bleed: { marginHorizontal: -Spacing.three },
+  stats: { flexDirection: 'row', flexWrap: 'wrap', gap: 18, marginTop: 10 },
+  poster: { width: '100%', aspectRatio: 3 / 2, borderRadius: 16, backgroundColor: Brand.posterBg },
+  greeting: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  avatar: {
+    width: 56,
+    height: 56,
+    borderRadius: 28,
+    backgroundColor: Brand.sun,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  avatarText: { color: Brand.onSun, fontSize: 24, fontWeight: '800', fontFamily: Fonts.display },
+  buttons: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
+  empty: { borderWidth: 1, borderStyle: 'dashed', borderRadius: 12, padding: 20, gap: 8 },
+  center: { textAlign: 'center' },
+  step: { minHeight: MinTouch, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 6 },
+  stepDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: Brand.sun },
+  services: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
+  service: {
+    flexGrow: 1,
+    flexBasis: 230,
+    minHeight: 64,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    borderWidth: 1,
+    borderRadius: Radius.button + 2,
+    padding: 12,
+  },
+  serviceIcon: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: 'transparent',
+  },
+  serviceInitials: { color: '#10201a', fontSize: 17, fontWeight: '800', fontFamily: Fonts.display },
+});
