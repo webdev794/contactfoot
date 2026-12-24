@@ -22,8 +22,17 @@ interface NotificationItem {
 /**
  * Country codes ("LV") become country names and ISO dates ("2026-12-17") local short dates. Administration bells about an
  * offer send what it is as a translation key (`what`: "positions.striker" or "offer_types.trial"), translated here.
+ * Every text value is isolated (U+2068 … U+2069, B242): a reason typed in English or a Latin club name keeps its full
+ * stops and brackets in place inside an Arabic sentence.
  */
 function localiseParams(params: Record<string, string | number>, intl: string, t: TFunction): Record<string, string | number> {
+    const raw = localiseValues(params, intl, t);
+    const out: Record<string, string | number> = {};
+    for (const [name, value] of Object.entries(raw)) out[name] = typeof value === 'string' && value !== '' ? `\u2068${value}\u2069` : value;
+    return out;
+}
+
+function localiseValues(params: Record<string, string | number>, intl: string, t: TFunction): Record<string, string | number> {
     const out: Record<string, string | number> = {};
     for (const [name, value] of Object.entries(params ?? {})) {
         if (name === 'what' && typeof value === 'string' && /^(positions|offer_types)\.[a-z_]+$/.test(value)) {
