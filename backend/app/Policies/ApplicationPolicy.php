@@ -12,7 +12,7 @@ class ApplicationPolicy
 {
     public function view(User $user, Application $application): bool
     {
-        return $user->isAdmin()
+        return $user->isActiveAdmin()
             || $application->user_id === $user->id
             || $user->isGuardianOf($application->user)
             || $user->isMemberOf($application->offer->club_id);

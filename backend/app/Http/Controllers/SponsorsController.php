@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\SponsorApplication;
 use App\Models\SponsorProfile;
+use App\Models\SponsorText;
 use App\Models\User;
 use App\Services\Codes;
 use App\Services\OfferBoard;
@@ -25,6 +26,9 @@ use Inertia\Response;
  *   sees and writes to the parent only (SponsorApplication).
  * - "Become a sponsor" is a request stored on the sponsor's profile (pack), no payment.
  * - The programme text may not ask for or offer money, nor give a phone/email/link (ScamSignals, same rules as Messages).
+ * - Part 2b (B84): a new or changed name or text waits for the Contactfoot team (SponsorText); players see the last
+ *   approved texts, and a profile never approved is not listed. The sponsor sees their own card as typed, with where
+ *   the review stands in "My sponsor profile" and in the form.
  * Errors are translation keys (sponsors.errors.*).
  */
 class SponsorsController extends Controller
@@ -49,17 +53,24 @@ class SponsorsController extends Controller
         $mine = $user ? $user->sponsorApplicationsMade()->with('forUser:id,name')->get()->groupBy('sponsor_profile_id') : collect();
         $children = $user ? SponsorApplication::childrenOf($user) : collect();
 
-        $sponsors = SponsorProfile::inDirectory()
-            ->get()
+        $own = $user?->isSponsor() ? $user->sponsorProfile()->first() : null;
+        $profiles = SponsorProfile::inDirectory()->with('approvedText')->get();
+        // Part 2b: the sponsor's own programme shows on their page as typed, also while its first texts wait for the team.
+        if ($own !== null && $own->listed && ! $user->isSuspended() && ! $profiles->contains('id', $own->id)) {
+            $profiles->push($own);
+        }
+        $texts = fn (SponsorProfile $p) => $p->user_id === $user?->id ? null : $p->approvedText;
+
+        $sponsors = $profiles
             ->sortBy([
                 // Profiles checked by Contactfoot first, profiles the team could not confirm last (Administration).
                 fn (SponsorProfile $a, SponsorProfile $b) => self::checkRank($a) <=> self::checkRank($b),
-                fn (SponsorProfile $a, SponsorProfile $b) => strcasecmp($a->name, $b->name),
+                fn (SponsorProfile $a, SponsorProfile $b) => strcasecmp($texts($a)->name ?? $a->name, $texts($b)->name ?? $b->name),
             ])
             ->take(self::MAX_SPONSORS)
             ->map(fn (SponsorProfile $p) => [
                 'id' => $p->user_id,
-                ...$this->profileData($p),
+                ...$this->profileData($p, $texts($p)),
                 'applications' => ($mine[$p->id] ?? collect())->map(fn (SponsorApplication $a) => [
                     'id' => $a->id,
                     'for_child' => $a->for_child,
@@ -73,7 +84,6 @@ class SponsorsController extends Controller
 
         $canSelf = $user !== null && SponsorApplication::blockReason($user, false) === null;
         $canChild = $children->isNotEmpty();
-        $own = $user?->isSponsor() ? $user->sponsorProfile()->first() : null;
 
         return Inertia::render('sponsors/index', [
             'stats' => OfferBoard::heroStats(),
@@ -93,6 +103,8 @@ class SponsorsController extends Controller
                 'listed' => $own->listed,
                 'pack' => $own->pack,
                 'pack_requested_at' => $own->pack_requested_at?->toIso8601String(),
+                // Part 2b: approved, pending or refused (with the reason), and the texts players see meanwhile.
+                'review' => $own->textReview(),
             ] : null,
             'received' => $own ? $this->received($own) : [],
             'options' => [
@@ -289,15 +301,16 @@ class SponsorsController extends Controller
 
     /**
      * @return array<string, mixed> what the page shows of a programme (all declared by the sponsor; cleaned as when saved,
-     *                              B154, also for a text saved before)
+     *                              B154, also for a text saved before). $texts: the approved version players see (part 2b);
+     *                              null for the sponsor's own view (their texts as typed).
      */
-    private function profileData(SponsorProfile $p): array
+    private function profileData(SponsorProfile $p, ?SponsorText $texts = null): array
     {
         return [
-            'name' => TypedText::clean($p->name),
+            'name' => TypedText::clean($texts->name ?? $p->name),
             'kind' => $p->kind,
             'country' => $p->country,
-            'offer' => TypedText::clean($p->offer),
+            'offer' => TypedText::clean($texts->offer ?? $p->offer),
             'checked' => $p->checked_at !== null,
             // The Contactfoot team could not confirm the profile (Administration page).
             'not_confirmed' => $p->not_confirmed_at !== null,

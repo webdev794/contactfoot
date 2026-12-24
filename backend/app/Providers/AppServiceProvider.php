@@ -124,6 +124,10 @@ class AppServiceProvider extends ServiceProvider
             // goes through a queue quickly), and account searches (each one is a page visit listing emails).
             'admin-actions' => [60, 600],
             'admin-search' => [60, 600],
+            // Administration part 2b: the News and Scores editors (writing, editing, publishing, hiding articles; entering and
+            // updating matches, often during a live match), apart from the moderation decisions.
+            'admin-news' => [60, 600],
+            'admin-scores' => [60, 600],
         ];
 
         foreach ($limits as $name => [$perMinute, $perHour]) {

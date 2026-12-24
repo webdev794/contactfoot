@@ -6,6 +6,7 @@ use App\Models\Guardian;
 use App\Models\PlayerProfile;
 use App\Models\SponsorApplication;
 use App\Models\SponsorProfile;
+use App\Models\SponsorText;
 use App\Models\User;
 use App\Services\ScamSignals;
 use Database\Seeders\DemoSeeder;
@@ -28,13 +29,17 @@ function spProps($test, ?User $user, array $query = []): array
     return $out;
 }
 
-function spSponsor(string $brand = 'Atlas Sportswear', array $profile = []): User
+/** A sponsor account with its programme; its texts approved by the team (part 2b, B84) unless $approved is false. */
+function spSponsor(string $brand = 'Atlas Sportswear', array $profile = [], bool $approved = true): User
 {
     $user = User::factory()->create(['role' => 'sponsor', 'name' => 'Owner of '.$brand, 'phone' => '+212 6'.random_int(10000000, 99999999)]);
-    SponsorProfile::create([
+    $saved = SponsorProfile::create([
         'user_id' => $user->id, 'name' => $brand, 'kind' => 'kit_supplier', 'country' => 'MA',
         'offer' => 'Full kit for 20 young players each season.', 'listed' => true, ...$profile,
     ]);
+    if ($approved) {
+        SponsorText::where('sponsor_profile_id', $saved->id)->update(['status' => SponsorText::APPROVED, 'decided_at' => now()]);
+    }
 
     return $user->fresh();
 }

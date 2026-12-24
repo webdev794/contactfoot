@@ -10,7 +10,7 @@ class ClubPolicy
     /** Verified clubs are public; pending or rejected ones only for their members and admins. */
     public function view(?User $user, Club $club): bool
     {
-        return $club->isVerified() || ($user && ($user->isAdmin() || $user->isMemberOf($club)));
+        return $club->isVerified() || ($user && ($user->isActiveAdmin() || $user->isMemberOf($club)));
     }
 
     public function update(User $user, Club $club): bool
@@ -21,12 +21,12 @@ class ClubPolicy
     /** Only admins verify or reject clubs (and review their documents). */
     public function verify(User $user, Club $club): bool
     {
-        return $user->isAdmin();
+        return $user->isActiveAdmin();
     }
 
     /** Club members and admins see verification documents. */
     public function viewDocuments(User $user, Club $club): bool
     {
-        return $user->isAdmin() || $user->isMemberOf($club);
+        return $user->isActiveAdmin() || $user->isMemberOf($club);
     }
 }

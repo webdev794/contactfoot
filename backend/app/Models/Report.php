@@ -3,8 +3,11 @@
 namespace App\Models;
 
 use App\Models\Concerns\ValidatesCodes;
+use App\Services\TypedText;
 use Database\Factories\ReportFactory;
 use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -16,15 +19,21 @@ use Illuminate\Database\Eloquent\Relations\MorphTo;
  * reporter_id is kept for signed-in users (rate limit per account) but is never shown when
  * is_anonymous; use visibleReporter(). An offer or trial day reported for asking money is hidden at once; Community posts: see
  * CommunityPost::reported().
+ * Administration › Reports (part 2a, decisions.md 2026-12-24): the team takes reports in hand (reviewing), closes them
+ * (resolved = handled, dismissed) or opens them again (Undo), only through resolve() / reopen() (audit_log). Who closed
+ * a report and the team's note stay with the team: never in the reporter's "copy my data" ($hidden).
  */
 class Report extends Model
 {
     /** @use HasFactory<ReportFactory> */
     use HasFactory, ValidatesCodes;
 
+    /** Statuses of a report the team has not closed yet (Received, In progress). */
+    public const OPEN_STATUSES = ['open', 'reviewing'];
+
     protected $fillable = ['reporter_id', 'is_anonymous', 'type', 'reportable_type', 'reportable_id', 'subject', 'description'];
 
-    protected $hidden = ['reporter_id'];
+    protected $hidden = ['reporter_id', 'handled_by', 'resolution_note'];
 
     protected array $codeFields = [
         'type' => 'report_types',
@@ -39,6 +48,24 @@ class Report extends Model
             'is_anonymous' => 'boolean',
             'handled_at' => 'datetime',
         ];
+    }
+
+    /**
+     * Part 2b: the description is saved cleaned, whatever page sends it (Protect, Messages, Community, offers, trial days,
+     * guardian links): direction controls (TypedText's free-text cleaning, B154) and the other invisible characters
+     * (TypedText::INVISIBLE) are left out, line breaks kept. A description made only of those characters is no description.
+     */
+    protected function description(): Attribute
+    {
+        return Attribute::make(set: fn (?string $value) => self::cleanDescription($value));
+    }
+
+    /** The description as it is saved: see description(). Null when nothing visible is left. */
+    public static function cleanDescription(?string $value): ?string
+    {
+        $text = trim(preg_replace(TypedText::INVISIBLE, '', TypedText::withoutDirectionControls($value)) ?? '');
+
+        return $text === '' ? null : $text;
     }
 
     protected static function booted(): void
@@ -86,16 +113,35 @@ class Report extends Model
         return $this->belongsTo(User::class, 'handled_by');
     }
 
+    /**
+     * One open report per reporter, item and reason (Messages, Community, guardian link): sending it again while the team
+     * has not closed the first adds nothing; once the team closed it (Administration › Reports), a new report is saved and
+     * its rules run again (hide, hold).
+     */
+    public static function openOnce(array $key, array $values = []): self
+    {
+        return self::unhandled()->where($key)->first() ?? self::create([...$key, ...$values]);
+    }
+
     /** The reporter as others may see them: null when anonymous. */
     public function visibleReporter(): ?User
     {
         return $this->is_anonymous ? null : $this->reporter;
     }
 
-    /** Admin decision; written to the audit log. */
+    /** Reports the team has not closed yet (open or in progress). */
+    public function scopeUnhandled(Builder $query): Builder
+    {
+        return $query->whereIn('reports.status', self::OPEN_STATUSES);
+    }
+
+    /**
+     * Admin decision (reviewing = in progress; resolved = handled; dismissed); written to the audit log, without the note.
+     * A suspended admin decides nothing (B151).
+     */
     public function resolve(User $admin, string $status, ?string $note = null): void
     {
-        if (! $admin->isAdmin()) {
+        if (! $admin->isActiveAdmin()) {
             throw new AuthorizationException('Only admins moderate reports.');
         }
         $this->forceFill([
@@ -105,5 +151,15 @@ class Report extends Model
             'resolution_note' => $note,
         ])->save();
         AuditLog::record($admin, "report.$status", $this);
+    }
+
+    /** Undo on the Reports tab: the report is open again (Received), as if the team had not decided. */
+    public function reopen(User $admin): void
+    {
+        if (! $admin->isActiveAdmin()) {
+            throw new AuthorizationException('Only admins moderate reports.');
+        }
+        $this->forceFill(['status' => 'open', 'handled_by' => null, 'handled_at' => null, 'resolution_note' => null])->save();
+        AuditLog::record($admin, 'report.reopened', $this);
     }
 }

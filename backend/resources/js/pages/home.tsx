@@ -16,6 +16,8 @@ interface Counter {
     page: PageId;
     query?: Record<string, string | number>;
     percent?: boolean;
+    /** Admins: the Ziggy name of the console tab where the work waits (Administration part 2b). */
+    route?: string;
 }
 
 interface RecommendedOffer {
@@ -47,6 +49,8 @@ interface NextStep {
     percent?: number;
     page: PageId;
     query?: Record<string, string | number>;
+    /** Admins: the Ziggy name of the console tab where the work waits (Administration part 2b). */
+    route?: string;
 }
 
 interface Props {
@@ -172,7 +176,7 @@ export default function Home({ stats, profile, mode, counters, recommended, reco
                         {counters.map((c) => (
                             <Link
                                 key={c.key}
-                                href={pageHref(c.page, c.query)}
+                                href={c.route ? route(c.route) : pageHref(c.page, c.query)}
                                 className="border-line bg-surface hover:border-pitch-2 flex flex-col gap-0.5 rounded-[14px] border px-4 py-3.5"
                             >
                                 <b className="font-display text-pitch-2 dark:text-sun text-4xl leading-none">
@@ -312,7 +316,7 @@ export default function Home({ stats, profile, mode, counters, recommended, reco
                                             <StepText text={t(s.key, s.params)} />
                                         </button>
                                     ) : (
-                                        <Link href={pageHref(s.page, s.query)} className={stepClass}>
+                                        <Link href={s.route ? route(s.route) : pageHref(s.page, s.query)} className={stepClass}>
                                             <StepText text={t(s.key, s.params) + (s.percent !== undefined ? ` (${percent(s.percent)})` : '')} />
                                         </Link>
                                     )}

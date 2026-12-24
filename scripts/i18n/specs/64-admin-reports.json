@@ -1,0 +1,1013 @@
+{
+    "// Administration part 2a (2026-12-24)": "Reports tab, Guardian links tab, their bells. Manual texts: native review pending.",
+    "admin.tabs.reports": {
+        "manual": {
+            "fr": "Signalements",
+            "en": "Reports",
+            "es": "Denuncias",
+            "pt": "Denúncias",
+            "de": "Meldungen",
+            "ru": "Жалобы",
+            "zh": "举报",
+            "ar": "البلاغات"
+        }
+    },
+    "admin.tabs.guardians": {
+        "manual": {
+            "fr": "Liens parent ou tuteur",
+            "en": "Guardian links",
+            "es": "Vínculos de tutor",
+            "pt": "Ligações de tutor",
+            "de": "Vormund-Verknüpfungen",
+            "ru": "Связи с опекунами",
+            "zh": "监护关联",
+            "ar": "روابط أولياء الأمور"
+        }
+    },
+    "admin.reason.hint_team": {
+        "manual": {
+            "fr": "Pour l'équipe Contactfoot seulement : les membres ne la voient jamais.",
+            "en": "For the Contactfoot team only: members never see it.",
+            "es": "Solo para el equipo de Contactfoot: los miembros nunca lo ven.",
+            "pt": "Apenas para a equipa Contactfoot: os membros nunca o veem.",
+            "de": "Nur für das Contactfoot-Team: Mitglieder sehen ihn nie.",
+            "ru": "Только для команды Contactfoot: участники её не видят.",
+            "zh": "仅供 Contactfoot 团队查看：会员永远看不到。",
+            "ar": "لفريق Contactfoot فقط: لا يراه الأعضاء أبدًا."
+        }
+    },
+    "admin.reason.hint_club_bell": {
+        "manual": {
+            "fr": "Montrée au personnel du club dans sa notification.",
+            "en": "Shown to the club's staff in their notification.",
+            "es": "Se muestra al personal del club en su notificación.",
+            "pt": "Mostrado ao pessoal do clube na sua notificação.",
+            "de": "Wird den Mitarbeitern des Vereins in ihrer Benachrichtigung angezeigt.",
+            "ru": "Её увидят сотрудники клуба в своём уведомлении.",
+            "zh": "俱乐部工作人员会在通知中看到。",
+            "ar": "يراه طاقم النادي في الإشعار الذي يصلهم."
+        }
+    },
+    "admin.reports.title": {
+        "manual": {
+            "fr": "Signalements à traiter",
+            "en": "Reports to check",
+            "es": "Denuncias por revisar",
+            "pt": "Denúncias por verificar",
+            "de": "Zu prüfende Meldungen",
+            "ru": "Жалобы на проверку",
+            "zh": "待处理的举报",
+            "ar": "بلاغات للمراجعة"
+        }
+    },
+    "admin.reports.intro": {
+        "manual": {
+            "fr": "Ce que les membres ont signalé, du plus récent au plus ancien. Chaque décision clôt les signalements (leurs auteurs voient « Clos » dans Contactfoot Protect), est enregistrée avec qui l'a prise et quand, et est écrite dans le journal d'audit. Un signalement anonyme ne montre jamais qui l'a envoyé.",
+            "en": "What members reported, newest first. Each decision closes the reports (the people who sent them see \"Closed\" on Contactfoot Protect), is saved with who took it and when, and is written to the audit log. Anonymous reports never show who sent them.",
+            "es": "Lo que denunciaron los miembros, de lo más reciente a lo más antiguo. Cada decisión cierra las denuncias (quienes las enviaron ven “Cerrada” en Contactfoot Protect), se guarda con quién la tomó y cuándo, y se escribe en el registro de auditoría. Una denuncia anónima nunca muestra quién la envió.",
+            "pt": "O que os membros denunciaram, do mais recente ao mais antigo. Cada decisão encerra as denúncias (quem as enviou vê “Encerrada” no Contactfoot Protect), fica guardada com quem a tomou e quando, e é escrita no registo de auditoria. Uma denúncia anónima nunca mostra quem a enviou.",
+            "de": "Was Mitglieder gemeldet haben, die neuesten zuerst. Jede Entscheidung schließt die Meldungen ab (wer sie geschickt hat, sieht in Contactfoot Protect „Abgeschlossen“), wird mit Person und Zeitpunkt gespeichert und ins Audit-Protokoll geschrieben. Eine anonyme Meldung zeigt nie, wer sie geschickt hat.",
+            "ru": "То, о чём сообщили участники, сначала новые. Каждое решение закрывает жалобы (их авторы видят «Закрыта» в Contactfoot Protect), сохраняется с тем, кто и когда его принял, и записывается в журнал аудита. Анонимная жалоба никогда не показывает, кто её отправил.",
+            "zh": "会员举报的内容，最新的在前。每个决定都会关闭相关举报（举报人在 Contactfoot Protect 中看到“已关闭”），并记录决定人和时间，写入审计日志。匿名举报永远不会显示发送人。",
+            "ar": "ما أبلغ عنه الأعضاء، الأحدث أولًا. كل قرار يُغلق البلاغات (يرى من أرسلها «مغلق» في Contactfoot Protect)، ويُحفظ مع من اتخذه ومتى، ويُكتب في سجل التدقيق. البلاغ المجهول لا يُظهر أبدًا من أرسله."
+        }
+    },
+    "admin.reports.filters": {
+        "manual": {
+            "fr": "Types de signalements",
+            "en": "Types of reports",
+            "es": "Tipos de denuncias",
+            "pt": "Tipos de denúncias",
+            "de": "Arten von Meldungen",
+            "ru": "Виды жалоб",
+            "zh": "举报类型",
+            "ar": "أنواع البلاغات"
+        }
+    },
+    "admin.reports.filter.all": {
+        "manual": { "fr": "Tous", "en": "All", "es": "Todas", "pt": "Todas", "de": "Alle", "ru": "Все", "zh": "全部", "ar": "الكل" }
+    },
+    "admin.reports.filter.protect": { "same": "Contactfoot Protect" },
+    "admin.reports.filter.offers": {
+        "manual": {
+            "fr": "Offres et détections",
+            "en": "Offers and trial days",
+            "es": "Ofertas y jornadas de prueba",
+            "pt": "Ofertas e dias de testes",
+            "de": "Angebote und Sichtungstage",
+            "ru": "Предложения и дни просмотра",
+            "zh": "机会和选拔日",
+            "ar": "العروض وأيام الاختبارات"
+        }
+    },
+    "admin.reports.filter.community": {
+        "manual": { "fr": "Communauté", "en": "Community", "es": "Comunidad", "pt": "Comunidade", "de": "Community", "ru": "Сообщество", "zh": "社区", "ar": "المجتمع" }
+    },
+    "admin.reports.filter.conversations": {
+        "manual": { "fr": "Conversations", "en": "Conversations", "es": "Conversaciones", "pt": "Conversas", "de": "Unterhaltungen", "ru": "Переписки", "zh": "对话", "ar": "المحادثات" }
+    },
+    "admin.reports.filter.guardian": {
+        "manual": {
+            "fr": "Liens parent ou tuteur",
+            "en": "Guardian links",
+            "es": "Vínculos de tutor",
+            "pt": "Ligações de tutor",
+            "de": "Vormund-Verknüpfungen",
+            "ru": "Связи с опекунами",
+            "zh": "监护关联",
+            "ar": "روابط أولياء الأمور"
+        }
+    },
+    "admin.reports.none": {
+        "manual": {
+            "fr": "Rien à traiter ici.",
+            "en": "Nothing to check here.",
+            "es": "Nada que revisar aquí.",
+            "pt": "Nada a verificar aqui.",
+            "de": "Hier gibt es nichts zu prüfen.",
+            "ru": "Здесь нечего проверять.",
+            "zh": "这里没有需要处理的内容。",
+            "ar": "لا شيء للمراجعة هنا."
+        }
+    },
+    "admin.reports.more": {
+        "manual": {
+            "fr": "Seuls les {shown} plus récents sont affichés : décidez sur ceux-ci pour voir les suivants.",
+            "en": "Only the {shown} newest are shown: decide on them to see the next ones.",
+            "es": "Solo se muestran los {shown} más recientes: decide sobre ellos para ver los siguientes.",
+            "pt": "Só são mostrados os {shown} mais recentes: decida sobre eles para ver os seguintes.",
+            "de": "Nur die {shown} neuesten werden angezeigt: Entscheiden Sie über sie, um die nächsten zu sehen.",
+            "ru": "Показаны только {shown} самых новых: примите по ним решения, чтобы увидеть следующие.",
+            "zh": "只显示最新的 {shown} 项：处理后即可看到后面的。",
+            "ar": "تظهر أحدث {shown} فقط: اتخذ القرار بشأنها لترى ما يليها."
+        }
+    },
+    "admin.reports.kind.report": { "same": "Contactfoot Protect" },
+    "admin.reports.kind.other": {
+        "manual": { "fr": "Autre signalement", "en": "Other report", "es": "Otra denuncia", "pt": "Outra denúncia", "de": "Andere Meldung", "ru": "Другая жалоба", "zh": "其他举报", "ar": "بلاغ آخر" }
+    },
+    "admin.reports.kind.offer": {
+        "manual": { "fr": "Offre", "en": "Offer", "es": "Oferta", "pt": "Oferta", "de": "Angebot", "ru": "Предложение", "zh": "机会", "ar": "عرض" }
+    },
+    "admin.reports.kind.trial_day": {
+        "manual": { "fr": "Journée de détection", "en": "Trial day", "es": "Jornada de prueba", "pt": "Dia de testes", "de": "Sichtungstag", "ru": "День просмотра", "zh": "选拔日", "ar": "يوم اختبار" }
+    },
+    "admin.reports.kind.post": {
+        "manual": { "fr": "Publication de la Communauté", "en": "Community post", "es": "Publicación de Comunidad", "pt": "Publicação da Comunidade", "de": "Community-Beitrag", "ru": "Публикация в Сообществе", "zh": "社区帖子", "ar": "منشور في المجتمع" }
+    },
+    "admin.reports.kind.conversation": {
+        "manual": { "fr": "Conversation", "en": "Conversation", "es": "Conversación", "pt": "Conversa", "de": "Unterhaltung", "ru": "Переписка", "zh": "对话", "ar": "محادثة" }
+    },
+    "admin.reports.kind.guardian": {
+        "manual": { "fr": "Lien parent ou tuteur", "en": "Guardian link", "es": "Vínculo de tutor", "pt": "Ligação de tutor", "de": "Vormund-Verknüpfung", "ru": "Связь с опекуном", "zh": "监护关联", "ar": "ربط وليّ الأمر" }
+    },
+    "admin.reports.state.new": {
+        "manual": { "fr": "Nouveau", "en": "New", "es": "Nueva", "pt": "Nova", "de": "Neu", "ru": "Новая", "zh": "新", "ar": "جديد" }
+    },
+    "admin.reports.state.in_progress": {
+        "manual": { "fr": "En cours", "en": "In progress", "es": "En curso", "pt": "Em curso", "de": "In Bearbeitung", "ru": "В работе", "zh": "处理中", "ar": "قيد المعالجة" }
+    },
+    "admin.reports.state.to_check": {
+        "manual": { "fr": "À vérifier", "en": "To check", "es": "Por revisar", "pt": "Por verificar", "de": "Zu prüfen", "ru": "На проверку", "zh": "待核查", "ar": "للمراجعة" }
+    },
+    "admin.reports.report_state.open": {
+        "manual": { "fr": "Reçu", "en": "Received", "es": "Recibida", "pt": "Recebida", "de": "Eingegangen", "ru": "Получена", "zh": "已收到", "ar": "مستلم" }
+    },
+    "admin.reports.report_state.reviewing": {
+        "manual": { "fr": "En cours", "en": "In progress", "es": "En curso", "pt": "Em curso", "de": "In Bearbeitung", "ru": "В работе", "zh": "处理中", "ar": "قيد المعالجة" }
+    },
+    "admin.reports.report_state.resolved": {
+        "manual": { "fr": "Clos (traité)", "en": "Closed (handled)", "es": "Cerrada (tratada)", "pt": "Encerrada (tratada)", "de": "Abgeschlossen (bearbeitet)", "ru": "Закрыта (обработана)", "zh": "已关闭（已处理）", "ar": "مغلق (عولج)" }
+    },
+    "admin.reports.report_state.dismissed": {
+        "manual": { "fr": "Clos (classé)", "en": "Closed (dismissed)", "es": "Cerrada (desestimada)", "pt": "Encerrada (arquivada)", "de": "Abgeschlossen (abgewiesen)", "ru": "Закрыта (отклонена)", "zh": "已关闭（不予处理）", "ar": "مغلق (رُفض)" }
+    },
+    "admin.reports.reports_count": {
+        "manual": { "fr": "Signalements : {count}", "en": "Reports: {count}", "es": "Denuncias: {count}", "pt": "Denúncias: {count}", "de": "Meldungen: {count}", "ru": "Жалоб: {count}", "zh": "举报：{count}", "ar": "البلاغات: {count}" }
+    },
+    "admin.reports.reports_first": {
+        "manual": {
+            "fr": "les {shown} plus récents sont affichés",
+            "en": "the {shown} newest are shown",
+            "es": "se muestran las {shown} más recientes",
+            "pt": "são mostradas as {shown} mais recentes",
+            "de": "die {shown} neuesten werden angezeigt",
+            "ru": "показаны {shown} самых новых",
+            "zh": "显示最新的 {shown} 条",
+            "ar": "تظهر أحدث {shown}"
+        }
+    },
+    "admin.reports.anonymous": {
+        "manual": { "fr": "Envoyé anonymement", "en": "Sent anonymously", "es": "Enviada de forma anónima", "pt": "Enviada de forma anónima", "de": "Anonym gesendet", "ru": "Отправлена анонимно", "zh": "匿名发送", "ar": "أُرسل دون كشف الهوية" }
+    },
+    "admin.reports.by": {
+        "manual": { "fr": "Envoyé par {name} ({role})", "en": "Sent by {name} ({role})", "es": "Enviada por {name} ({role})", "pt": "Enviada por {name} ({role})", "de": "Gesendet von {name} ({role})", "ru": "Отправил(а) {name} ({role})", "zh": "由 {name}（{role}）发送", "ar": "أرسله {name} ({role})" }
+    },
+    "admin.reports.by_deleted": {
+        "manual": {
+            "fr": "Envoyé par un compte supprimé depuis",
+            "en": "Sent by an account that was erased",
+            "es": "Enviada por una cuenta que se eliminó",
+            "pt": "Enviada por uma conta que foi eliminada",
+            "de": "Gesendet von einem inzwischen gelöschten Konto",
+            "ru": "Отправлена учётной записью, которая удалена",
+            "zh": "由已删除的账号发送",
+            "ar": "أرسله حساب حُذف لاحقًا"
+        }
+    },
+    "admin.reports.gone": {
+        "manual": {
+            "fr": "Ce qui a été signalé n'existe plus (supprimé par son auteur ou avec un compte effacé).",
+            "en": "What was reported no longer exists (deleted by its author or with an erased account).",
+            "es": "Lo denunciado ya no existe (lo borró su autor o se eliminó con una cuenta).",
+            "pt": "O que foi denunciado já não existe (apagado pelo autor ou com uma conta eliminada).",
+            "de": "Das Gemeldete gibt es nicht mehr (vom Verfasser gelöscht oder mit einem gelöschten Konto entfernt).",
+            "ru": "Того, на что пожаловались, больше нет (удалено автором или вместе с учётной записью).",
+            "zh": "被举报的内容已不存在（被作者删除，或随账号一起删除）。",
+            "ar": "ما أُبلغ عنه لم يعد موجودًا (حذفه صاحبه أو حُذف مع حساب)."
+        }
+    },
+    "admin.reports.gone_short": {
+        "manual": { "fr": "N'existe plus", "en": "No longer exists", "es": "Ya no existe", "pt": "Já não existe", "de": "Gibt es nicht mehr", "ru": "Больше не существует", "zh": "已不存在", "ar": "لم يعد موجودًا" }
+    },
+    "admin.reports.other_note": {
+        "manual": {
+            "fr": "Ce signalement porte sur une autre partie du site : vérifiez-le à partir de ses détails.",
+            "en": "This report is about another part of the site: check it from its details.",
+            "es": "Esta denuncia trata de otra parte del sitio: revísala a partir de sus detalles.",
+            "pt": "Esta denúncia é sobre outra parte do site: verifique-a a partir dos detalhes.",
+            "de": "Diese Meldung betrifft einen anderen Teil der Website: Prüfen Sie sie anhand ihrer Angaben.",
+            "ru": "Эта жалоба касается другой части сайта: проверьте её по подробностям.",
+            "zh": "此举报涉及网站的其他部分：请根据其详情核查。",
+            "ar": "هذا البلاغ يخص جزءًا آخر من الموقع: راجعه من تفاصيله."
+        }
+    },
+    "admin.reports.status.draft": {
+        "manual": { "fr": "Brouillon", "en": "Draft", "es": "Borrador", "pt": "Rascunho", "de": "Entwurf", "ru": "Черновик", "zh": "草稿", "ar": "مسودة" }
+    },
+    "admin.reports.status.published": {
+        "manual": { "fr": "Publié", "en": "Published", "es": "Publicada", "pt": "Publicada", "de": "Veröffentlicht", "ru": "Опубликовано", "zh": "已发布", "ar": "منشور" }
+    },
+    "admin.reports.status.closed": {
+        "manual": { "fr": "Clôturée par le club", "en": "Closed by the club", "es": "Cerrada por el club", "pt": "Encerrada pelo clube", "de": "Vom Verein geschlossen", "ru": "Закрыто клубом", "zh": "已被俱乐部关闭", "ar": "أغلقه النادي" }
+    },
+    "admin.reports.status.cancelled": {
+        "manual": { "fr": "Annulée par le club", "en": "Cancelled by the club", "es": "Cancelada por el club", "pt": "Cancelado pelo clube", "de": "Vom Verein abgesagt", "ru": "Отменён клубом", "zh": "已被俱乐部取消", "ar": "ألغاه النادي" }
+    },
+    "admin.reports.status.hidden": {
+        "manual": { "fr": "Masqué pendant la vérification", "en": "Hidden while checked", "es": "Oculta durante la revisión", "pt": "Oculta durante a verificação", "de": "Während der Prüfung ausgeblendet", "ru": "Скрыто на время проверки", "zh": "核查期间已隐藏", "ar": "مخفي أثناء المراجعة" }
+    },
+    "admin.reports.status.removed": {
+        "manual": { "fr": "Retiré par Contactfoot", "en": "Removed by Contactfoot", "es": "Retirada por Contactfoot", "pt": "Removida pelo Contactfoot", "de": "Von Contactfoot entfernt", "ru": "Удалено Contactfoot", "zh": "已被 Contactfoot 移除", "ar": "أزالته Contactfoot" }
+    },
+    "admin.reports.status.deleted": {
+        "manual": { "fr": "Supprimé par son auteur", "en": "Deleted by its author", "es": "Borrada por su autor", "pt": "Apagada pelo autor", "de": "Vom Verfasser gelöscht", "ru": "Удалено автором", "zh": "已被作者删除", "ar": "حذفه صاحبه" }
+    },
+    "admin.reports.deadline": {
+        "manual": { "fr": "Date limite : {date}", "en": "Deadline: {date}", "es": "Fecha límite: {date}", "pt": "Prazo: {date}", "de": "Frist: {date}", "ru": "Срок: {date}", "zh": "截止日期：{date}", "ar": "آخر موعد: {date}" }
+    },
+    "admin.reports.event_date": {
+        "manual": { "fr": "Date : {date}", "en": "Date: {date}", "es": "Fecha: {date}", "pt": "Data: {date}", "de": "Datum: {date}", "ru": "Дата: {date}", "zh": "日期：{date}", "ar": "التاريخ: {date}" }
+    },
+    "admin.reports.open_offer": {
+        "manual": { "fr": "Ouvrir l'offre", "en": "Open the offer", "es": "Abrir la oferta", "pt": "Abrir a oferta", "de": "Angebot öffnen", "ru": "Открыть предложение", "zh": "打开机会", "ar": "فتح العرض" }
+    },
+    "admin.reports.open_trial_day": {
+        "manual": { "fr": "Ouvrir la journée de détection", "en": "Open the trial day", "es": "Abrir la jornada de prueba", "pt": "Abrir o dia de testes", "de": "Sichtungstag öffnen", "ru": "Открыть день просмотра", "zh": "打开选拔日", "ar": "فتح يوم الاختبار" }
+    },
+    "admin.reports.post_title": {
+        "manual": { "fr": "Publication de {name}", "en": "Post by {name}", "es": "Publicación de {name}", "pt": "Publicação de {name}", "de": "Beitrag von {name}", "ru": "Публикация: {name}", "zh": "{name} 的帖子", "ar": "منشور {name}" }
+    },
+    "admin.reports.flagged": {
+        "manual": { "fr": "Repéré par la vérification automatique", "en": "Flagged by the automatic check", "es": "Marcada por la revisión automática", "pt": "Assinalada pela verificação automática", "de": "Von der automatischen Prüfung markiert", "ru": "Отмечено автоматической проверкой", "zh": "被自动检查标记", "ar": "رصده الفحص الآلي" }
+    },
+    "admin.reports.conversation_club": {
+        "manual": { "fr": "{club} avec {names}", "en": "{club} with {names}", "es": "{club} con {names}", "pt": "{club} com {names}", "de": "{club} mit {names}", "ru": "{club} и {names}", "zh": "{club} 与 {names}", "ar": "{club} مع {names}" }
+    },
+    "admin.reports.conversation_people": {
+        "manual": { "fr": "Conversation entre {names}", "en": "Conversation between {names}", "es": "Conversación entre {names}", "pt": "Conversa entre {names}", "de": "Unterhaltung zwischen {names}", "ru": "Переписка: {names}", "zh": "{names} 之间的对话", "ar": "محادثة بين {names}" }
+    },
+    "admin.reports.context.application": {
+        "manual": { "fr": "À propos d'une candidature", "en": "About an application", "es": "Sobre una candidatura", "pt": "Sobre uma candidatura", "de": "Zu einer Bewerbung", "ru": "По отклику", "zh": "关于一份申请", "ar": "بشأن طلب" }
+    },
+    "admin.reports.context.virtual_trial": {
+        "manual": { "fr": "À propos d'un essai virtuel", "en": "About a virtual trial", "es": "Sobre una prueba virtual", "pt": "Sobre um teste virtual", "de": "Zu einem virtuellen Probetraining", "ru": "По виртуальному просмотру", "zh": "关于一次线上试训", "ar": "بشأن اختبار افتراضي" }
+    },
+    "admin.reports.context.trial_day": {
+        "manual": { "fr": "À propos d'une inscription à une détection", "en": "About a trial day registration", "es": "Sobre una inscripción a una jornada de prueba", "pt": "Sobre uma inscrição num dia de testes", "de": "Zu einer Anmeldung für einen Sichtungstag", "ru": "По записи на день просмотра", "zh": "关于一次选拔日报名", "ar": "بشأن تسجيل في يوم اختبار" }
+    },
+    "admin.reports.context.trial_invitation": {
+        "manual": { "fr": "À propos d'une invitation à un essai", "en": "About a trial invitation", "es": "Sobre una invitación a una prueba", "pt": "Sobre um convite para um teste", "de": "Zu einer Einladung zum Probetraining", "ru": "По приглашению на просмотр", "zh": "关于一次试训邀请", "ar": "بشأن دعوة إلى اختبار" }
+    },
+    "admin.reports.no_messages": {
+        "manual": { "fr": "Aucun message avant le signalement.", "en": "No message before the report.", "es": "Ningún mensaje antes de la denuncia.", "pt": "Nenhuma mensagem antes da denúncia.", "de": "Keine Nachricht vor der Meldung.", "ru": "До жалобы сообщений не было.", "zh": "举报前没有消息。", "ar": "لا رسائل قبل البلاغ." }
+    },
+    "admin.reports.last_messages": {
+        "manual": {
+            "fr": "Les {shown} derniers des {total} messages avant le signalement :",
+            "en": "Last {shown} of {total} messages before the report:",
+            "es": "Los {shown} últimos de {total} mensajes antes de la denuncia:",
+            "pt": "As {shown} últimas de {total} mensagens antes da denúncia:",
+            "de": "Die letzten {shown} von {total} Nachrichten vor der Meldung:",
+            "ru": "Последние {shown} из {total} сообщений до жалобы:",
+            "zh": "举报前 {total} 条消息中的最后 {shown} 条：",
+            "ar": "آخر {shown} من أصل {total} رسالة قبل البلاغ:"
+        }
+    },
+    "admin.reports.accounts": {
+        "manual": { "fr": "Comptes qui y ont écrit", "en": "Accounts that wrote in it", "es": "Cuentas que escribieron en ella", "pt": "Contas que escreveram nela", "de": "Konten, die darin geschrieben haben", "ru": "Кто писал в переписке", "zh": "在其中发过消息的账号", "ar": "الحسابات التي كتبت فيها" }
+    },
+    "admin.reports.club_side": {
+        "manual": { "fr": "personnel du club", "en": "club staff", "es": "personal del club", "pt": "pessoal do clube", "de": "Vereinsmitarbeiter", "ru": "сотрудник клуба", "zh": "俱乐部工作人员", "ar": "من طاقم النادي" }
+    },
+    "admin.reports.minor": {
+        "manual": { "fr": "moins de 18 ans", "en": "under 18", "es": "menor de 18", "pt": "menor de 18", "de": "unter 18", "ru": "младше 18", "zh": "未满 18 岁", "ar": "دون 18 عامًا" }
+    },
+    "admin.reports.reporter": {
+        "manual": { "fr": "a signalé", "en": "reported it", "es": "la denunció", "pt": "denunciou-a", "de": "hat gemeldet", "ru": "пожаловался(-ась)", "zh": "举报人", "ar": "أبلغ عنها" }
+    },
+    "admin.reports.guardian_title": {
+        "manual": { "fr": "Lien entre {child} et {guardian}", "en": "Link between {child} and {guardian}", "es": "Vínculo entre {child} y {guardian}", "pt": "Ligação entre {child} e {guardian}", "de": "Verknüpfung zwischen {child} und {guardian}", "ru": "Связь: {child} и {guardian}", "zh": "{child} 与 {guardian} 的关联", "ar": "الربط بين {child} و{guardian}" }
+    },
+    "admin.reports.guardian_on_hold": {
+        "manual": {
+            "fr": "Le lien est suspendu : levez la suspension ou mettez fin au lien dans l'onglet Liens parent ou tuteur.",
+            "en": "The link is on hold: release it or end it on the Guardian links tab.",
+            "es": "El vínculo está en suspenso: libéralo o termínalo en la pestaña Vínculos de tutor.",
+            "pt": "A ligação está suspensa: liberte-a ou termine-a no separador Ligações de tutor.",
+            "de": "Die Verknüpfung ist ausgesetzt: Geben Sie sie im Reiter Vormund-Verknüpfungen frei oder beenden Sie sie.",
+            "ru": "Связь приостановлена: восстановите или разорвите её на вкладке «Связи с опекунами».",
+            "zh": "此关联已暂停：请在“监护关联”标签中解除暂停或终止关联。",
+            "ar": "الربط معلّق: ارفع التعليق أو أنهِ الربط في تبويب روابط أولياء الأمور."
+        }
+    },
+    "admin.reports.open_guardians": {
+        "manual": { "fr": "Ouvrir les liens parent ou tuteur", "en": "Open Guardian links", "es": "Abrir Vínculos de tutor", "pt": "Abrir Ligações de tutor", "de": "Vormund-Verknüpfungen öffnen", "ru": "Открыть «Связи с опекунами»", "zh": "打开监护关联", "ar": "فتح روابط أولياء الأمور" }
+    },
+    "admin.reports.action.in_progress": {
+        "manual": { "fr": "Marquer en cours", "en": "Mark in progress", "es": "Marcar en curso", "pt": "Marcar em curso", "de": "In Bearbeitung setzen", "ru": "Взять в работу", "zh": "标记为处理中", "ar": "وضع قيد المعالجة" }
+    },
+    "admin.reports.action.handled": {
+        "manual": { "fr": "Marquer traité", "en": "Mark handled", "es": "Marcar como tratada", "pt": "Marcar como tratada", "de": "Als bearbeitet markieren", "ru": "Отметить обработанной", "zh": "标记为已处理", "ar": "وضع علامة «عولج»" }
+    },
+    "admin.reports.action.dismissed": {
+        "manual": { "fr": "Classer", "en": "Dismiss", "es": "Desestimar", "pt": "Arquivar", "de": "Abweisen", "ru": "Отклонить", "zh": "不予处理", "ar": "رفض البلاغ" }
+    },
+    "admin.reports.action.no_action": {
+        "manual": { "fr": "Aucune mesure", "en": "No action", "es": "Sin medidas", "pt": "Sem medidas", "de": "Keine Maßnahme", "ru": "Без мер", "zh": "不采取措施", "ar": "دون إجراء" }
+    },
+    "admin.reports.action.put_back": {
+        "manual": { "fr": "Remettre en ligne", "en": "Put back", "es": "Volver a publicar", "pt": "Voltar a publicar", "de": "Wieder veröffentlichen", "ru": "Вернуть", "zh": "恢复上线", "ar": "إعادة النشر" }
+    },
+    "admin.reports.action.remove": {
+        "manual": { "fr": "Retirer", "en": "Remove", "es": "Retirar", "pt": "Remover", "de": "Entfernen", "ru": "Удалить", "zh": "移除", "ar": "إزالة" }
+    },
+    "admin.reports.action.keep_hidden": {
+        "manual": { "fr": "Garder masquée", "en": "Keep hidden", "es": "Mantener oculta", "pt": "Manter oculta", "de": "Ausgeblendet lassen", "ru": "Оставить скрытой", "zh": "保持隐藏", "ar": "إبقاؤه مخفيًا" }
+    },
+    "admin.reports.action.restore": {
+        "manual": { "fr": "Afficher à nouveau", "en": "Show again", "es": "Mostrar de nuevo", "pt": "Mostrar de novo", "de": "Wieder anzeigen", "ru": "Показать снова", "zh": "重新显示", "ar": "إظهاره مجددًا" }
+    },
+    "admin.reports.action.keep": {
+        "manual": { "fr": "Garder la publication", "en": "Keep the post", "es": "Mantener la publicación", "pt": "Manter a publicação", "de": "Beitrag behalten", "ru": "Оставить публикацию", "zh": "保留帖子", "ar": "إبقاء المنشور" }
+    },
+    "admin.reports.action.warn": {
+        "manual": { "fr": "Avertir", "en": "Warn", "es": "Advertir", "pt": "Advertir", "de": "Verwarnen", "ru": "Предупредить", "zh": "警告", "ar": "توجيه تحذير" }
+    },
+    "admin.reports.action.suspend": {
+        "manual": { "fr": "Suspendre", "en": "Suspend", "es": "Suspender", "pt": "Suspender", "de": "Sperren", "ru": "Приостановить", "zh": "暂停", "ar": "تعليق" }
+    },
+    "admin.reports.dialog_title": {
+        "manual": { "fr": "{action} : {what}", "en": "{action}: {what}", "es": "{action}: {what}", "pt": "{action}: {what}", "de": "{action}: {what}", "ru": "{action}: {what}", "zh": "{action}：{what}", "ar": "{action}: {what}" }
+    },
+    "admin.reports.does.in_progress": {
+        "manual": {
+            "fr": "Les auteurs des signalements voient « En cours ». Rien d'autre ne change.",
+            "en": "The people who sent the reports see \"In progress\". Nothing else changes.",
+            "es": "Quienes enviaron las denuncias ven “En curso”. Nada más cambia.",
+            "pt": "Quem enviou as denúncias vê “Em curso”. Nada mais muda.",
+            "de": "Wer die Meldungen geschickt hat, sieht „In Bearbeitung“. Sonst ändert sich nichts.",
+            "ru": "Авторы жалоб видят «В работе». Больше ничего не меняется.",
+            "zh": "举报人会看到“处理中”。其他不变。",
+            "ar": "يرى من أرسل البلاغات «قيد المعالجة». لا يتغيّر شيء آخر."
+        }
+    },
+    "admin.reports.does.handled": {
+        "manual": {
+            "fr": "Les signalements sont clos comme traités : leurs auteurs voient « Clos ». Rien d'autre ne change.",
+            "en": "The reports are closed as handled: the people who sent them see \"Closed\". Nothing else changes.",
+            "es": "Las denuncias se cierran como tratadas: quienes las enviaron ven “Cerrada”. Nada más cambia.",
+            "pt": "As denúncias são encerradas como tratadas: quem as enviou vê “Encerrada”. Nada mais muda.",
+            "de": "Die Meldungen werden als bearbeitet abgeschlossen: Wer sie geschickt hat, sieht „Abgeschlossen“. Sonst ändert sich nichts.",
+            "ru": "Жалобы закрываются как обработанные: их авторы видят «Закрыта». Больше ничего не меняется.",
+            "zh": "这些举报以“已处理”关闭：举报人会看到“已关闭”。其他不变。",
+            "ar": "تُغلق البلاغات على أنها عولجت: يرى من أرسلها «مغلق». لا يتغيّر شيء آخر."
+        }
+    },
+    "admin.reports.does.dismissed": {
+        "manual": {
+            "fr": "Les signalements sont clos sans suite : leurs auteurs voient « Clos ».",
+            "en": "The reports are closed without action: the people who sent them see \"Closed\".",
+            "es": "Las denuncias se cierran sin medidas: quienes las enviaron ven “Cerrada”.",
+            "pt": "As denúncias são encerradas sem medidas: quem as enviou vê “Encerrada”.",
+            "de": "Die Meldungen werden ohne Maßnahme abgeschlossen: Wer sie geschickt hat, sieht „Abgeschlossen“.",
+            "ru": "Жалобы закрываются без мер: их авторы видят «Закрыта».",
+            "zh": "这些举报不予处理并关闭：举报人会看到“已关闭”。",
+            "ar": "تُغلق البلاغات دون إجراء: يرى من أرسلها «مغلق»."
+        }
+    },
+    "admin.reports.does.no_action": {
+        "manual": {
+            "fr": "Aucune mesure n'est prise sur la conversation et les signalements sont clos : leurs auteurs voient « Clos ».",
+            "en": "Nothing is done about the conversation and the reports are closed: the people who sent them see \"Closed\".",
+            "es": "No se toma ninguna medida sobre la conversación y las denuncias se cierran: quienes las enviaron ven “Cerrada”.",
+            "pt": "Não é tomada nenhuma medida sobre a conversa e as denúncias são encerradas: quem as enviou vê “Encerrada”.",
+            "de": "Zur Unterhaltung wird nichts unternommen und die Meldungen werden abgeschlossen: Wer sie geschickt hat, sieht „Abgeschlossen“.",
+            "ru": "По переписке не принимается никаких мер, жалобы закрываются: их авторы видят «Закрыта».",
+            "zh": "不对该对话采取任何措施，并关闭举报：举报人会看到“已关闭”。",
+            "ar": "لا يُتخذ أي إجراء بشأن المحادثة وتُغلق البلاغات: يرى من أرسلها «مغلق»."
+        }
+    },
+    "admin.reports.does.put_back_offer": {
+        "manual": {
+            "fr": "L'offre revient sur le tableau si elle respecte toujours les règles de publication (club vérifié, essai gratuit déclaré, date limite non dépassée). Les signalements sont clos. Le personnel du club reçoit une notification avec la raison.",
+            "en": "The offer goes back on the board if it still meets the publishing rules (verified club, free trial declared, deadline not passed). The reports are closed. The club's staff get a notification with the reason.",
+            "es": "La oferta vuelve al tablón si aún cumple las reglas de publicación (club verificado, prueba gratuita declarada, fecha límite no pasada). Las denuncias se cierran. El personal del club recibe una notificación con el motivo.",
+            "pt": "A oferta volta ao quadro se ainda cumprir as regras de publicação (clube verificado, teste gratuito declarado, prazo não ultrapassado). As denúncias são encerradas. O pessoal do clube recebe uma notificação com o motivo.",
+            "de": "Das Angebot kommt zurück auf die Übersicht, wenn es die Veröffentlichungsregeln weiter erfüllt (verifizierter Verein, kostenloses Probetraining erklärt, Frist nicht abgelaufen). Die Meldungen werden abgeschlossen. Die Vereinsmitarbeiter erhalten eine Benachrichtigung mit dem Grund.",
+            "ru": "Предложение возвращается на доску, если по-прежнему соответствует правилам публикации (проверенный клуб, заявлен бесплатный просмотр, срок не истёк). Жалобы закрываются. Сотрудники клуба получат уведомление с причиной.",
+            "zh": "如果该机会仍符合发布规则（俱乐部已认证、已声明免费试训、截止日期未过），它会重新上线。举报会被关闭。俱乐部工作人员会收到附有原因的通知。",
+            "ar": "يعود العرض إلى اللوحة إن كان لا يزال يستوفي قواعد النشر (نادٍ موثّق، تجربة مجانية مُعلنة، آخر موعد لم يمضِ). تُغلق البلاغات. ويصل إلى طاقم النادي إشعار بالسبب."
+        }
+    },
+    "admin.reports.does.put_back_trial_day": {
+        "manual": {
+            "fr": "La journée de détection revient dans la liste si elle respecte toujours les règles (club vérifié, gratuite, date non passée, textes sans demande d'argent ni contact extérieur). Les signalements sont clos. Le personnel du club reçoit une notification avec la raison.",
+            "en": "The trial day goes back on the list if it still meets the rules (verified club, free, date not passed, texts without money requests or outside contacts). The reports are closed. The club's staff get a notification with the reason.",
+            "es": "La jornada de prueba vuelve a la lista si aún cumple las reglas (club verificado, gratuita, fecha no pasada, textos sin pedir dinero ni contactos externos). Las denuncias se cierran. El personal del club recibe una notificación con el motivo.",
+            "pt": "O dia de testes volta à lista se ainda cumprir as regras (clube verificado, gratuito, data não ultrapassada, textos sem pedidos de dinheiro nem contactos externos). As denúncias são encerradas. O pessoal do clube recebe uma notificação com o motivo.",
+            "de": "Der Sichtungstag kommt zurück in die Liste, wenn er die Regeln weiter erfüllt (verifizierter Verein, kostenlos, Datum nicht vorbei, Texte ohne Geldforderung oder externe Kontakte). Die Meldungen werden abgeschlossen. Die Vereinsmitarbeiter erhalten eine Benachrichtigung mit dem Grund.",
+            "ru": "День просмотра возвращается в список, если по-прежнему соответствует правилам (проверенный клуб, бесплатно, дата не прошла, в текстах нет просьб о деньгах и внешних контактов). Жалобы закрываются. Сотрудники клуба получат уведомление с причиной.",
+            "zh": "如果该选拔日仍符合规则（俱乐部已认证、免费、日期未过、文字中没有收费要求或外部联系方式），它会重新回到列表。举报会被关闭。俱乐部工作人员会收到附有原因的通知。",
+            "ar": "يعود يوم الاختبار إلى القائمة إن كان لا يزال يستوفي القواعد (نادٍ موثّق، مجاني، التاريخ لم يمضِ، نصوص بلا طلب مال ولا وسائل اتصال خارجية). تُغلق البلاغات. ويصل إلى طاقم النادي إشعار بالسبب."
+        }
+    },
+    "admin.reports.does.remove_offer": {
+        "manual": {
+            "fr": "L'offre est retirée définitivement : les joueurs ne la voient plus et le club ne peut plus la modifier ni la republier. Les signalements sont clos. Le personnel du club reçoit une notification avec la raison.",
+            "en": "The offer is removed for good: players no longer see it and the club can't change or publish it again. The reports are closed. The club's staff get a notification with the reason.",
+            "es": "La oferta se retira definitivamente: los jugadores ya no la ven y el club no puede cambiarla ni volver a publicarla. Las denuncias se cierran. El personal del club recibe una notificación con el motivo.",
+            "pt": "A oferta é removida definitivamente: os jogadores deixam de a ver e o clube não a pode alterar nem voltar a publicar. As denúncias são encerradas. O pessoal do clube recebe uma notificação com o motivo.",
+            "de": "Das Angebot wird endgültig entfernt: Spieler sehen es nicht mehr, und der Verein kann es weder ändern noch erneut veröffentlichen. Die Meldungen werden abgeschlossen. Die Vereinsmitarbeiter erhalten eine Benachrichtigung mit dem Grund.",
+            "ru": "Предложение удаляется окончательно: игроки его больше не видят, а клуб не может его изменить или опубликовать снова. Жалобы закрываются. Сотрудники клуба получат уведомление с причиной.",
+            "zh": "该机会将被永久移除：球员不再看到它，俱乐部也不能再修改或重新发布。举报会被关闭。俱乐部工作人员会收到附有原因的通知。",
+            "ar": "يُزال العرض نهائيًا: لا يعود اللاعبون يرونه ولا يستطيع النادي تعديله أو نشره مجددًا. تُغلق البلاغات. ويصل إلى طاقم النادي إشعار بالسبب."
+        }
+    },
+    "admin.reports.does.remove_trial_day": {
+        "manual": {
+            "fr": "La journée de détection est retirée définitivement : elle quitte la liste et les joueurs inscrits voient « Inscription bloquée : retirée par Contactfoot ». Les signalements sont clos. Le personnel du club reçoit une notification avec la raison.",
+            "en": "The trial day is removed for good: it leaves the list and registered players see \"Registration blocked: removed by Contactfoot\". The reports are closed. The club's staff get a notification with the reason.",
+            "es": "La jornada de prueba se retira definitivamente: sale de la lista y los jugadores inscritos ven “Inscripción bloqueada: retirada por Contactfoot”. Las denuncias se cierran. El personal del club recibe una notificación con el motivo.",
+            "pt": "O dia de testes é removido definitivamente: sai da lista e os jogadores inscritos veem “Inscrição bloqueada: removido pelo Contactfoot”. As denúncias são encerradas. O pessoal do clube recebe uma notificação com o motivo.",
+            "de": "Der Sichtungstag wird endgültig entfernt: Er verschwindet aus der Liste, und angemeldete Spieler sehen „Anmeldung gesperrt: von Contactfoot entfernt“. Die Meldungen werden abgeschlossen. Die Vereinsmitarbeiter erhalten eine Benachrichtigung mit dem Grund.",
+            "ru": "День просмотра удаляется окончательно: он исчезает из списка, а записавшиеся игроки видят «Запись заблокирована: удалено Contactfoot». Жалобы закрываются. Сотрудники клуба получат уведомление с причиной.",
+            "zh": "该选拔日将被永久移除：它会从列表中消失，已报名的球员会看到“报名已锁定：已被 Contactfoot 移除”。举报会被关闭。俱乐部工作人员会收到附有原因的通知。",
+            "ar": "يُزال يوم الاختبار نهائيًا: يخرج من القائمة ويرى اللاعبون المسجّلون «التسجيل موقوف: أزالته Contactfoot». تُغلق البلاغات. ويصل إلى طاقم النادي إشعار بالسبب."
+        }
+    },
+    "admin.reports.does.keep_hidden": {
+        "manual": {
+            "fr": "La publication reste masquée définitivement : plus personne ne la voit, son auteur non plus. Les signalements sont clos. L'auteur reçoit une notification avec la raison.",
+            "en": "The post stays hidden for good: nobody sees it any more, its author neither. The reports are closed. The author gets a notification with the reason.",
+            "es": "La publicación queda oculta definitivamente: ya nadie la ve, tampoco su autor. Las denuncias se cierran. El autor recibe una notificación con el motivo.",
+            "pt": "A publicação fica oculta definitivamente: já ninguém a vê, nem o autor. As denúncias são encerradas. O autor recebe uma notificação com o motivo.",
+            "de": "Der Beitrag bleibt endgültig ausgeblendet: Niemand sieht ihn mehr, auch der Verfasser nicht. Die Meldungen werden abgeschlossen. Der Verfasser erhält eine Benachrichtigung mit dem Grund.",
+            "ru": "Публикация остаётся скрытой навсегда: её больше никто не видит, включая автора. Жалобы закрываются. Автор получит уведомление с причиной.",
+            "zh": "该帖子将永久隐藏：任何人都看不到，包括作者。举报会被关闭。作者会收到附有原因的通知。",
+            "ar": "يبقى المنشور مخفيًا نهائيًا: لا يراه أحد بعد الآن، ولا صاحبه. تُغلق البلاغات. ويصل إلى صاحبه إشعار بالسبب."
+        }
+    },
+    "admin.reports.does.remove_post": {
+        "manual": {
+            "fr": "La publication est retirée définitivement : plus personne ne la voit, son auteur non plus. Les signalements sont clos. L'auteur reçoit une notification avec la raison.",
+            "en": "The post is removed for good: nobody sees it any more, its author neither. The reports are closed. The author gets a notification with the reason.",
+            "es": "La publicación se retira definitivamente: ya nadie la ve, tampoco su autor. Las denuncias se cierran. El autor recibe una notificación con el motivo.",
+            "pt": "A publicação é removida definitivamente: já ninguém a vê, nem o autor. As denúncias são encerradas. O autor recebe uma notificação com o motivo.",
+            "de": "Der Beitrag wird endgültig entfernt: Niemand sieht ihn mehr, auch der Verfasser nicht. Die Meldungen werden abgeschlossen. Der Verfasser erhält eine Benachrichtigung mit dem Grund.",
+            "ru": "Публикация удаляется окончательно: её больше никто не видит, включая автора. Жалобы закрываются. Автор получит уведомление с причиной.",
+            "zh": "该帖子将被永久移除：任何人都看不到，包括作者。举报会被关闭。作者会收到附有原因的通知。",
+            "ar": "يُزال المنشور نهائيًا: لا يراه أحد بعد الآن، ولا صاحبه. تُغلق البلاغات. ويصل إلى صاحبه إشعار بالسبب."
+        }
+    },
+    "admin.reports.does.restore": {
+        "manual": {
+            "fr": "La publication réapparaît dans la Communauté. Les signalements sont clos. L'auteur reçoit une notification avec la raison.",
+            "en": "The post is shown on Community again. The reports are closed. The author gets a notification with the reason.",
+            "es": "La publicación vuelve a mostrarse en Comunidad. Las denuncias se cierran. El autor recibe una notificación con el motivo.",
+            "pt": "A publicação volta a aparecer na Comunidade. As denúncias são encerradas. O autor recebe uma notificação com o motivo.",
+            "de": "Der Beitrag wird in der Community wieder angezeigt. Die Meldungen werden abgeschlossen. Der Verfasser erhält eine Benachrichtigung mit dem Grund.",
+            "ru": "Публикация снова появляется в Сообществе. Жалобы закрываются. Автор получит уведомление с причиной.",
+            "zh": "该帖子会重新在社区显示。举报会被关闭。作者会收到附有原因的通知。",
+            "ar": "يظهر المنشور في المجتمع مجددًا. تُغلق البلاغات. ويصل إلى صاحبه إشعار بالسبب."
+        }
+    },
+    "admin.reports.does.keep": {
+        "manual": {
+            "fr": "La publication reste dans la Communauté et les signalements sont clos. Les signalements envoyés avant maintenant ne comptent plus pour la masquer.",
+            "en": "The post stays on Community and the reports are closed. Reports sent before now no longer count towards hiding it.",
+            "es": "La publicación sigue en Comunidad y las denuncias se cierran. Las denuncias enviadas antes de ahora ya no cuentan para ocultarla.",
+            "pt": "A publicação continua na Comunidade e as denúncias são encerradas. As denúncias enviadas antes de agora deixam de contar para a ocultar.",
+            "de": "Der Beitrag bleibt in der Community und die Meldungen werden abgeschlossen. Bisher gesendete Meldungen zählen nicht mehr dafür, ihn auszublenden.",
+            "ru": "Публикация остаётся в Сообществе, жалобы закрываются. Жалобы, отправленные до этого момента, больше не учитываются для её скрытия.",
+            "zh": "该帖子保留在社区，举报会被关闭。此前发送的举报不再计入隐藏该帖子的条件。",
+            "ar": "يبقى المنشور في المجتمع وتُغلق البلاغات. البلاغات المرسلة قبل الآن لم تعد تُحتسب لإخفائه."
+        }
+    },
+    "admin.reports.does.warn": {
+        "manual": {
+            "fr": "{name} reçoit un avertissement avec la raison dans ses notifications. Les signalements sont clos. Rien d'autre ne change.",
+            "en": "{name} gets a warning with the reason in their notifications. The reports are closed. Nothing else changes.",
+            "es": "{name} recibe una advertencia con el motivo en sus notificaciones. Las denuncias se cierran. Nada más cambia.",
+            "pt": "{name} recebe uma advertência com o motivo nas suas notificações. As denúncias são encerradas. Nada mais muda.",
+            "de": "{name} erhält eine Verwarnung mit dem Grund in den Benachrichtigungen. Die Meldungen werden abgeschlossen. Sonst ändert sich nichts.",
+            "ru": "{name} получит предупреждение с причиной в уведомлениях. Жалобы закрываются. Больше ничего не меняется.",
+            "zh": "{name} 会在通知中收到附有原因的警告。举报会被关闭。其他不变。",
+            "ar": "يصل إلى {name} تحذير بالسبب في إشعاراته. تُغلق البلاغات. لا يتغيّر شيء آخر."
+        }
+    },
+    "admin.reports.does.suspend": {
+        "manual": {
+            "fr": "{name} garde son compte mais ne peut plus postuler, publier, écrire de messages, recruter ni rien demander jusqu'à sa réactivation dans l'onglet Comptes. Les signalements sont clos. Le membre reçoit une notification avec la raison.",
+            "en": "{name} keeps the account but can't apply, post, write messages, recruit or ask for anything until it is reactivated on the Accounts tab. The reports are closed. The member gets a notification with the reason.",
+            "es": "{name} conserva su cuenta pero no puede postularse, publicar, escribir mensajes, fichar ni pedir nada hasta que se reactive en la pestaña Cuentas. Las denuncias se cierran. El miembro recibe una notificación con el motivo.",
+            "pt": "{name} mantém a conta mas não pode candidatar-se, publicar, escrever mensagens, recrutar nem pedir nada até ser reativada no separador Contas. As denúncias são encerradas. O membro recebe uma notificação com o motivo.",
+            "de": "{name} behält das Konto, kann sich aber nicht bewerben, nichts veröffentlichen, keine Nachrichten schreiben, nicht rekrutieren und nichts anfragen, bis es im Reiter Konten reaktiviert wird. Die Meldungen werden abgeschlossen. Das Mitglied erhält eine Benachrichtigung mit dem Grund.",
+            "ru": "{name} сохраняет учётную запись, но не может откликаться, публиковать, писать сообщения, набирать игроков или что-либо запрашивать, пока её не восстановят на вкладке «Учётные записи». Жалобы закрываются. Участник получит уведомление с причиной.",
+            "zh": "{name} 保留账号，但在“账号”标签中恢复之前不能申请、发布、发消息、招募或提出任何请求。举报会被关闭。会员会收到附有原因的通知。",
+            "ar": "يحتفظ {name} بحسابه لكنه لا يستطيع التقدّم أو النشر أو كتابة الرسائل أو الاستقطاب أو طلب أي شيء حتى إعادة تفعيله في تبويب الحسابات. تُغلق البلاغات. ويصل إلى العضو إشعار بالسبب."
+        }
+    },
+    "admin.reports.decision.in_progress": {
+        "manual": { "fr": "En cours", "en": "In progress", "es": "En curso", "pt": "Em curso", "de": "In Bearbeitung", "ru": "В работе", "zh": "处理中", "ar": "قيد المعالجة" }
+    },
+    "admin.reports.decision.handled": {
+        "manual": { "fr": "Traité", "en": "Handled", "es": "Tratada", "pt": "Tratada", "de": "Bearbeitet", "ru": "Обработано", "zh": "已处理", "ar": "عولج" }
+    },
+    "admin.reports.decision.dismissed": {
+        "manual": { "fr": "Classé", "en": "Dismissed", "es": "Desestimada", "pt": "Arquivada", "de": "Abgewiesen", "ru": "Отклонено", "zh": "不予处理", "ar": "رُفض" }
+    },
+    "admin.reports.decision.no_action": {
+        "manual": { "fr": "Aucune mesure", "en": "No action", "es": "Sin medidas", "pt": "Sem medidas", "de": "Keine Maßnahme", "ru": "Без мер", "zh": "未采取措施", "ar": "دون إجراء" }
+    },
+    "admin.reports.decision.put_back": {
+        "manual": { "fr": "Remis en ligne", "en": "Put back", "es": "Publicada de nuevo", "pt": "Publicada de novo", "de": "Wieder veröffentlicht", "ru": "Возвращено", "zh": "已恢复上线", "ar": "أُعيد نشره" }
+    },
+    "admin.reports.decision.removed": {
+        "manual": { "fr": "Retiré", "en": "Removed", "es": "Retirada", "pt": "Removida", "de": "Entfernt", "ru": "Удалено", "zh": "已移除", "ar": "أُزيل" }
+    },
+    "admin.reports.decision.restored": {
+        "manual": { "fr": "Affiché à nouveau", "en": "Shown again", "es": "Mostrada de nuevo", "pt": "Mostrada de novo", "de": "Wieder angezeigt", "ru": "Показано снова", "zh": "已重新显示", "ar": "أُظهر مجددًا" }
+    },
+    "admin.reports.decision.warned": {
+        "manual": { "fr": "Avertissement envoyé", "en": "Warning sent", "es": "Advertencia enviada", "pt": "Advertência enviada", "de": "Verwarnung gesendet", "ru": "Предупреждение отправлено", "zh": "已发出警告", "ar": "أُرسل تحذير" }
+    },
+    "admin.reports.decision.suspended": {
+        "manual": { "fr": "Compte suspendu", "en": "Account suspended", "es": "Cuenta suspendida", "pt": "Conta suspensa", "de": "Konto gesperrt", "ru": "Учётная запись приостановлена", "zh": "账号已暂停", "ar": "عُلّق الحساب" }
+    },
+    "admin.reports.decision.undone": {
+        "manual": { "fr": "Annulée", "en": "Undone", "es": "Deshecha", "pt": "Anulada", "de": "Rückgängig gemacht", "ru": "Отозвано", "zh": "已撤销", "ar": "تم التراجع" }
+    },
+    "admin.reports.decided": {
+        "manual": { "fr": "Dernières décisions", "en": "Latest decisions", "es": "Últimas decisiones", "pt": "Últimas decisões", "de": "Letzte Entscheidungen", "ru": "Последние решения", "zh": "最近的决定", "ar": "آخر القرارات" }
+    },
+    "admin.reports.decided_hint": {
+        "manual": {
+            "fr": "Les {shown} dernières décisions, de la plus récente à la plus ancienne. « Annuler » rouvre les signalements tant qu'aucun nouveau signalement n'est arrivé ; un avertissement ou une suspension ne s'annule pas ici (réactivez un compte dans l'onglet Comptes).",
+            "en": "The {shown} latest decisions, newest first. Undo opens the reports again while no new report has come in; a warning or a suspension can't be undone here (reactivate an account on the Accounts tab).",
+            "es": "Las {shown} últimas decisiones, de la más reciente a la más antigua. Deshacer vuelve a abrir las denuncias mientras no llegue ninguna nueva; una advertencia o una suspensión no se deshacen aquí (reactiva una cuenta en la pestaña Cuentas).",
+            "pt": "As {shown} últimas decisões, da mais recente à mais antiga. Anular volta a abrir as denúncias enquanto não chegar nenhuma nova; uma advertência ou uma suspensão não se anulam aqui (reative uma conta no separador Contas).",
+            "de": "Die {shown} letzten Entscheidungen, die neuesten zuerst. „Rückgängig“ öffnet die Meldungen wieder, solange keine neue eingegangen ist; eine Verwarnung oder Sperre wird hier nicht rückgängig gemacht (reaktivieren Sie ein Konto im Reiter Konten).",
+            "ru": "Последние {shown} решений, сначала новые. «Отменить» снова открывает жалобы, пока не пришла новая; предупреждение или приостановку здесь не отменить (восстановите учётную запись на вкладке «Учётные записи»).",
+            "zh": "最近的 {shown} 个决定，最新的在前。只要没有新的举报，“撤销”会重新打开举报；警告或暂停不能在这里撤销（请在“账号”标签中恢复账号）。",
+            "ar": "آخر {shown} قرارًا، الأحدث أولًا. «التراجع» يعيد فتح البلاغات ما دام لم يصل بلاغ جديد؛ ولا يمكن التراجع هنا عن تحذير أو تعليق (أعد تفعيل الحساب في تبويب الحسابات)."
+        }
+    },
+    "admin.reports.decided_none": {
+        "manual": { "fr": "Aucune décision pour l'instant.", "en": "No decision yet.", "es": "Aún no hay decisiones.", "pt": "Ainda não há decisões.", "de": "Noch keine Entscheidung.", "ru": "Решений пока нет.", "zh": "暂无决定。", "ar": "لا قرارات بعد." }
+    },
+    "admin.reports.undo_title": {
+        "manual": { "fr": "Annuler la décision sur {what} ?", "en": "Undo the decision on {what}?", "es": "¿Deshacer la decisión sobre {what}?", "pt": "Anular a decisão sobre {what}?", "de": "Entscheidung zu {what} rückgängig machen?", "ru": "Отменить решение по «{what}»?", "zh": "撤销对 {what} 的决定？", "ar": "التراجع عن القرار بشأن {what}؟" }
+    },
+    "admin.reports.undo_reports": {
+        "manual": {
+            "fr": "Les signalements sont rouverts (« Reçu ») et le dossier revient dans la file.",
+            "en": "The reports open again (\"Received\") and the case comes back to the queue.",
+            "es": "Las denuncias se vuelven a abrir (“Recibida”) y el caso vuelve a la cola.",
+            "pt": "As denúncias voltam a abrir (“Recebida”) e o caso regressa à fila.",
+            "de": "Die Meldungen werden wieder geöffnet („Eingegangen“) und der Fall kommt zurück in die Liste.",
+            "ru": "Жалобы снова открываются («Получена»), и случай возвращается в очередь.",
+            "zh": "举报会重新打开（“已收到”），该案例回到队列中。",
+            "ar": "تُفتح البلاغات من جديد («مستلم») وتعود الحالة إلى القائمة."
+        }
+    },
+    "admin.reports.undo_item": {
+        "manual": {
+            "fr": "Les signalements sont rouverts et l'élément revient à son état d'avant cette décision. Le personnel du club ou l'auteur reçoit une notification si cela change ce qu'il voit.",
+            "en": "The reports open again and the item goes back to how it was before this decision. The club's staff or the author get a notification if that changes what they see.",
+            "es": "Las denuncias se vuelven a abrir y el elemento vuelve a estar como antes de esta decisión. El personal del club o el autor recibe una notificación si eso cambia lo que ve.",
+            "pt": "As denúncias voltam a abrir e o elemento volta a ficar como estava antes desta decisão. O pessoal do clube ou o autor recebe uma notificação se isso mudar o que vê.",
+            "de": "Die Meldungen werden wieder geöffnet und der Eintrag ist wieder so wie vor dieser Entscheidung. Die Vereinsmitarbeiter oder der Verfasser erhalten eine Benachrichtigung, wenn sich dadurch für sie etwas ändert.",
+            "ru": "Жалобы снова открываются, а элемент возвращается в состояние до этого решения. Сотрудники клуба или автор получат уведомление, если для них что-то изменится.",
+            "zh": "举报会重新打开，该内容恢复到此决定之前的状态。如果俱乐部工作人员或作者看到的内容因此改变，他们会收到通知。",
+            "ar": "تُفتح البلاغات من جديد ويعود العنصر إلى ما كان عليه قبل هذا القرار. ويصل إشعار إلى طاقم النادي أو إلى صاحب المنشور إذا تغيّر ما يرونه."
+        }
+    },
+    "admin.reports.errors.club_not_verified": {
+        "manual": {
+            "fr": "Impossible de la remettre en ligne : le club n'est plus vérifié.",
+            "en": "It can't be put back: the club is not verified any more.",
+            "es": "No se puede volver a publicar: el club ya no está verificado.",
+            "pt": "Não pode voltar a ser publicada: o clube já não está verificado.",
+            "de": "Kann nicht wieder veröffentlicht werden: Der Verein ist nicht mehr verifiziert.",
+            "ru": "Вернуть нельзя: клуб больше не проверен.",
+            "zh": "无法恢复上线：该俱乐部已不再认证。",
+            "ar": "لا يمكن إعادة النشر: النادي لم يعد موثّقًا."
+        }
+    },
+    "admin.reports.errors.not_free": {
+        "manual": {
+            "fr": "Impossible de la remettre en ligne : le club n'a pas déclaré l'essai gratuit pour les joueurs.",
+            "en": "It can't be put back: the club has not declared the trial free for players.",
+            "es": "No se puede volver a publicar: el club no ha declarado la prueba gratuita para los jugadores.",
+            "pt": "Não pode voltar a ser publicada: o clube não declarou o teste gratuito para os jogadores.",
+            "de": "Kann nicht wieder veröffentlicht werden: Der Verein hat das Probetraining nicht als kostenlos für Spieler erklärt.",
+            "ru": "Вернуть нельзя: клуб не заявил, что просмотр бесплатный для игроков.",
+            "zh": "无法恢复上线：俱乐部没有声明试训对球员免费。",
+            "ar": "لا يمكن إعادة النشر: لم يُعلن النادي أن التجربة مجانية للاعبين."
+        }
+    },
+    "admin.reports.errors.date_passed": {
+        "manual": {
+            "fr": "Impossible de la remettre en ligne : sa date ou sa date limite est passée ou manquante.",
+            "en": "It can't be put back: its date or deadline has passed or is missing.",
+            "es": "No se puede volver a publicar: su fecha o fecha límite ha pasado o falta.",
+            "pt": "Não pode voltar a ser publicada: a data ou o prazo já passou ou está em falta.",
+            "de": "Kann nicht wieder veröffentlicht werden: Datum oder Frist ist vorbei oder fehlt.",
+            "ru": "Вернуть нельзя: дата или срок прошли либо не указаны.",
+            "zh": "无法恢复上线：日期或截止日期已过或缺失。",
+            "ar": "لا يمكن إعادة النشر: التاريخ أو آخر موعد مضى أو غير موجود."
+        }
+    },
+    "admin.reports.errors.texts": {
+        "manual": {
+            "fr": "Impossible de la remettre en ligne : ses textes demandent de l'argent, promettent une garantie ou donnent un contact extérieur.",
+            "en": "It can't be put back: its texts ask for money, promise a guarantee or give an outside contact.",
+            "es": "No se puede volver a publicar: sus textos piden dinero, prometen una garantía o dan un contacto externo.",
+            "pt": "Não pode voltar a ser publicada: os textos pedem dinheiro, prometem uma garantia ou dão um contacto externo.",
+            "de": "Kann nicht wieder veröffentlicht werden: Die Texte verlangen Geld, versprechen eine Garantie oder nennen einen externen Kontakt.",
+            "ru": "Вернуть нельзя: в текстах просят деньги, обещают гарантию или дают внешний контакт.",
+            "zh": "无法恢复上线：其文字要求付款、承诺保证或留有外部联系方式。",
+            "ar": "لا يمكن إعادة النشر: نصوصه تطلب مالًا أو تعد بضمان أو تعطي وسيلة اتصال خارجية."
+        }
+    },
+    "admin.guardians.title": {
+        "manual": { "fr": "Liens parent ou tuteur suspendus", "en": "Guardian links on hold", "es": "Vínculos de tutor en suspenso", "pt": "Ligações de tutor suspensas", "de": "Ausgesetzte Vormund-Verknüpfungen", "ru": "Приостановленные связи с опекунами", "zh": "已暂停的监护关联", "ar": "روابط أولياء الأمور المعلّقة" }
+    },
+    "admin.guardians.intro": {
+        "manual": {
+            "fr": "Un signalement visant un parent ou tuteur suspend son lien avec l'enfant : tant que l'équipe n'a pas décidé, le lien ne compte pour rien (pas de copie des messages de l'enfant, aucun droit par l'enfant). Vérifiez les signalements, puis levez la suspension ou mettez fin au lien. L'enfant et le tuteur reçoivent une notification avec le résultat, jamais avec la raison.",
+            "en": "A report about a parent or guardian puts their link with the child on hold: until the team decides, the link counts for nothing (no copy of the child's messages, no rights through the child). Check the reports, then release the hold or end the link. The child and the guardian get a notification with the result, never with the reason.",
+            "es": "Una denuncia sobre un padre, madre o tutor deja su vínculo con el menor en suspenso: hasta que el equipo decida, el vínculo no cuenta para nada (sin copia de los mensajes del menor, sin derechos a través del menor). Revisa las denuncias y después libera el vínculo o termínalo. El menor y el tutor reciben una notificación con el resultado, nunca con el motivo.",
+            "pt": "Uma denúncia sobre um pai, mãe ou tutor suspende a ligação com a criança: até a equipa decidir, a ligação não conta para nada (sem cópia das mensagens da criança, sem direitos através da criança). Verifique as denúncias e depois liberte a ligação ou termine-a. A criança e o tutor recebem uma notificação com o resultado, nunca com o motivo.",
+            "de": "Eine Meldung über einen Elternteil oder Vormund setzt seine Verknüpfung mit dem Kind aus: Bis das Team entscheidet, zählt die Verknüpfung nichts (keine Kopie der Nachrichten des Kindes, keine Rechte über das Kind). Prüfen Sie die Meldungen und geben Sie die Verknüpfung dann frei oder beenden Sie sie. Kind und Vormund erhalten eine Benachrichtigung mit dem Ergebnis, nie mit dem Grund.",
+            "ru": "Жалоба на родителя или опекуна приостанавливает его связь с ребёнком: пока команда не решит, связь ничего не даёт (нет копии сообщений ребёнка, нет прав через ребёнка). Проверьте жалобы, затем восстановите связь или разорвите её. Ребёнок и опекун получат уведомление с результатом, но не с причиной.",
+            "zh": "针对父母或监护人的举报会暂停其与孩子的关联：在团队决定之前，该关联不起任何作用（不能查看孩子消息的副本，也不能通过孩子获得任何权利）。请核查举报，然后解除暂停或终止关联。孩子和监护人会收到结果通知，但不会看到原因。",
+            "ar": "البلاغ عن وليّ أمر يعلّق ربطه بالطفل: حتى يقرّر الفريق، لا يُحتسب الربط لأي شيء (لا نسخة من رسائل الطفل ولا حقوق عبر الطفل). راجع البلاغات ثم ارفع التعليق أو أنهِ الربط. يصل إلى الطفل ووليّ الأمر إشعار بالنتيجة، وليس بالسبب أبدًا."
+        }
+    },
+    "admin.guardians.none": {
+        "manual": { "fr": "Aucun lien n'est suspendu.", "en": "No link is on hold.", "es": "Ningún vínculo está en suspenso.", "pt": "Nenhuma ligação está suspensa.", "de": "Keine Verknüpfung ist ausgesetzt.", "ru": "Приостановленных связей нет.", "zh": "没有已暂停的关联。", "ar": "لا يوجد ربط معلّق." }
+    },
+    "admin.guardians.first": {
+        "manual": {
+            "fr": "Seuls les {shown} plus anciens sont affichés : décidez sur ceux-ci pour voir les suivants.",
+            "en": "Only the {shown} oldest are shown: decide on them to see the next ones.",
+            "es": "Solo se muestran los {shown} más antiguos: decide sobre ellos para ver los siguientes.",
+            "pt": "Só são mostradas as {shown} mais antigas: decida sobre elas para ver as seguintes.",
+            "de": "Nur die {shown} ältesten werden angezeigt: Entscheiden Sie über sie, um die nächsten zu sehen.",
+            "ru": "Показаны только {shown} самых старых: примите по ним решения, чтобы увидеть следующие.",
+            "zh": "只显示最早的 {shown} 项：处理后即可看到后面的。",
+            "ar": "تظهر أقدم {shown} فقط: اتخذ القرار بشأنها لترى ما يليها."
+        }
+    },
+    "admin.guardians.pair": {
+        "manual": { "fr": "{child} et {guardian}", "en": "{child} and {guardian}", "es": "{child} y {guardian}", "pt": "{child} e {guardian}", "de": "{child} und {guardian}", "ru": "{child} и {guardian}", "zh": "{child} 和 {guardian}", "ar": "{child} و{guardian}" }
+    },
+    "admin.guardians.child": {
+        "manual": { "fr": "Enfant", "en": "Child", "es": "Menor", "pt": "Criança", "de": "Kind", "ru": "Ребёнок", "zh": "孩子", "ar": "الطفل" }
+    },
+    "admin.guardians.guardian": {
+        "manual": { "fr": "Parent ou tuteur", "en": "Parent or guardian", "es": "Padre, madre o tutor", "pt": "Pai, mãe ou tutor", "de": "Elternteil oder Vormund", "ru": "Родитель или опекун", "zh": "父母或监护人", "ar": "وليّ الأمر" }
+    },
+    "admin.guardians.age": {
+        "manual": { "fr": "{age} ans", "en": "{age} years old", "es": "{age} años", "pt": "{age} anos", "de": "{age} Jahre alt", "ru": "Возраст: {age}", "zh": "{age} 岁", "ar": "العمر: {age}" }
+    },
+    "admin.guardians.no_age": {
+        "manual": { "fr": "âge non indiqué", "en": "age not given", "es": "edad no indicada", "pt": "idade não indicada", "de": "Alter nicht angegeben", "ru": "возраст не указан", "zh": "未填写年龄", "ar": "العمر غير مذكور" }
+    },
+    "admin.guardians.linked_since": {
+        "manual": { "fr": "Liés depuis le {date}", "en": "Linked since {date}", "es": "Vinculados desde el {date}", "pt": "Ligados desde {date}", "de": "Verknüpft seit {date}", "ru": "Связаны с {date}", "zh": "自 {date} 起关联", "ar": "مرتبطان منذ {date}" }
+    },
+    "admin.guardians.on_hold_since": {
+        "manual": { "fr": "Suspendu depuis le {date}", "en": "On hold since {date}", "es": "En suspenso desde el {date}", "pt": "Suspensa desde {date}", "de": "Ausgesetzt seit {date}", "ru": "Приостановлена с {date}", "zh": "自 {date} 起暂停", "ar": "معلّق منذ {date}" }
+    },
+    "admin.guardians.held_by_team": {
+        "manual": {
+            "fr": "De nouveau suspendu : une levée de suspension a été annulée.",
+            "en": "On hold again: a release was undone.",
+            "es": "De nuevo en suspenso: se deshizo una liberación.",
+            "pt": "Suspensa de novo: uma libertação foi anulada.",
+            "de": "Wieder ausgesetzt: Eine Freigabe wurde rückgängig gemacht.",
+            "ru": "Снова приостановлена: восстановление было отменено.",
+            "zh": "再次暂停：一次解除暂停已被撤销。",
+            "ar": "معلّق مجددًا: تم التراجع عن رفع التعليق."
+        }
+    },
+    "admin.guardians.no_reports": {
+        "manual": { "fr": "Aucun signalement ouvert sur le lien.", "en": "No open report about the link.", "es": "Ninguna denuncia abierta sobre el vínculo.", "pt": "Nenhuma denúncia aberta sobre a ligação.", "de": "Keine offene Meldung zur Verknüpfung.", "ru": "Открытых жалоб на связь нет.", "zh": "没有关于该关联的待处理举报。", "ar": "لا بلاغات مفتوحة عن الربط." }
+    },
+    "admin.guardians.about.link": {
+        "manual": { "fr": "sur le lien", "en": "about the link", "es": "sobre el vínculo", "pt": "sobre a ligação", "de": "zur Verknüpfung", "ru": "о связи", "zh": "关于该关联", "ar": "عن الربط" }
+    },
+    "admin.guardians.about.conversation": {
+        "manual": { "fr": "sur une conversation", "en": "about a conversation", "es": "sobre una conversación", "pt": "sobre uma conversa", "de": "zu einer Unterhaltung", "ru": "о переписке", "zh": "关于一个对话", "ar": "عن محادثة" }
+    },
+    "admin.guardians.about.account": {
+        "manual": { "fr": "sur le compte du tuteur", "en": "about the guardian's account", "es": "sobre la cuenta del tutor", "pt": "sobre a conta do tutor", "de": "zum Konto des Vormunds", "ru": "об учётной записи опекуна", "zh": "关于监护人的账号", "ar": "عن حساب وليّ الأمر" }
+    },
+    "admin.guardians.about.other": {
+        "manual": { "fr": "sur un autre élément", "en": "about another item", "es": "sobre otro elemento", "pt": "sobre outro elemento", "de": "zu einem anderen Eintrag", "ru": "о другом элементе", "zh": "关于其他内容", "ar": "عن عنصر آخر" }
+    },
+    "admin.guardians.by_child": {
+        "manual": { "fr": "Envoyé par l'enfant", "en": "Sent by the child", "es": "Enviada por el menor", "pt": "Enviada pela criança", "de": "Vom Kind gesendet", "ru": "Отправил(а) ребёнок", "zh": "由孩子发送", "ar": "أرسله الطفل" }
+    },
+    "admin.guardians.conversation_note": {
+        "manual": {
+            "fr": "Décidez sur la conversation dans l'onglet Signalements",
+            "en": "Decide on the conversation on the Reports tab",
+            "es": "Decide sobre la conversación en la pestaña Denuncias",
+            "pt": "Decida sobre a conversa no separador Denúncias",
+            "de": "Über die Unterhaltung im Reiter Meldungen entscheiden",
+            "ru": "Решение по переписке — на вкладке «Жалобы»",
+            "zh": "请在“举报”标签中处理该对话",
+            "ar": "اتخذ القرار بشأن المحادثة في تبويب البلاغات"
+        }
+    },
+    "admin.guardians.release": {
+        "manual": { "fr": "Lever la suspension", "en": "Release", "es": "Liberar", "pt": "Libertar", "de": "Freigeben", "ru": "Восстановить", "zh": "解除暂停", "ar": "رفع التعليق" }
+    },
+    "admin.guardians.end": {
+        "manual": { "fr": "Mettre fin au lien", "en": "End the link", "es": "Terminar el vínculo", "pt": "Terminar a ligação", "de": "Verknüpfung beenden", "ru": "Разорвать связь", "zh": "终止关联", "ar": "إنهاء الربط" }
+    },
+    "admin.guardians.release_title": {
+        "manual": { "fr": "Lever la suspension du lien entre {child} et {guardian} ?", "en": "Release the link between {child} and {guardian}?", "es": "¿Liberar el vínculo entre {child} y {guardian}?", "pt": "Libertar a ligação entre {child} e {guardian}?", "de": "Verknüpfung zwischen {child} und {guardian} freigeben?", "ru": "Восстановить связь: {child} и {guardian}?", "zh": "解除 {child} 与 {guardian} 关联的暂停？", "ar": "رفع التعليق عن الربط بين {child} و{guardian}؟" }
+    },
+    "admin.guardians.release_text": {
+        "manual": {
+            "fr": "Le lien compte de nouveau tout de suite. Les signalements ouverts sur le lien sont clos. L'enfant et le tuteur reçoivent une notification indiquant que Contactfoot a vérifié le lien.",
+            "en": "The link counts again at once. The open reports about the link are closed. The child and the guardian get a notification that Contactfoot checked the link.",
+            "es": "El vínculo vuelve a contar de inmediato. Las denuncias abiertas sobre el vínculo se cierran. El menor y el tutor reciben una notificación de que Contactfoot revisó el vínculo.",
+            "pt": "A ligação volta a contar de imediato. As denúncias abertas sobre a ligação são encerradas. A criança e o tutor recebem uma notificação de que o Contactfoot verificou a ligação.",
+            "de": "Die Verknüpfung zählt sofort wieder. Die offenen Meldungen zur Verknüpfung werden abgeschlossen. Kind und Vormund erhalten eine Benachrichtigung, dass Contactfoot die Verknüpfung geprüft hat.",
+            "ru": "Связь сразу снова действует. Открытые жалобы на связь закрываются. Ребёнок и опекун получат уведомление, что Contactfoot проверил связь.",
+            "zh": "该关联立即恢复有效。关于该关联的待处理举报会被关闭。孩子和监护人会收到 Contactfoot 已核查该关联的通知。",
+            "ar": "يُحتسب الربط مجددًا فورًا. تُغلق البلاغات المفتوحة عن الربط. ويصل إلى الطفل ووليّ الأمر إشعار بأن Contactfoot تحقّقت من الربط."
+        }
+    },
+    "admin.guardians.end_title": {
+        "manual": { "fr": "Mettre fin au lien entre {child} et {guardian} ?", "en": "End the link between {child} and {guardian}?", "es": "¿Terminar el vínculo entre {child} y {guardian}?", "pt": "Terminar a ligação entre {child} e {guardian}?", "de": "Verknüpfung zwischen {child} und {guardian} beenden?", "ru": "Разорвать связь: {child} и {guardian}?", "zh": "终止 {child} 与 {guardian} 的关联？", "ar": "إنهاء الربط بين {child} و{guardian}؟" }
+    },
+    "admin.guardians.end_text": {
+        "manual": {
+            "fr": "Le lien est supprimé : le tuteur perd la copie des conversations de l'enfant et tout droit par l'enfant. Les signalements sur le lien sont clos. Tous deux reçoivent une notification indiquant que Contactfoot a mis fin au lien. Impossible d'annuler : l'enfant pourra inviter de nouveau un parent ou tuteur.",
+            "en": "The link is deleted: the guardian loses the copy of the child's conversations and every right through the child. The reports about the link are closed. Both get a notification that Contactfoot ended the link. This can't be undone: the child can invite a parent or guardian again.",
+            "es": "El vínculo se elimina: el tutor pierde la copia de las conversaciones del menor y todo derecho a través del menor. Las denuncias sobre el vínculo se cierran. Ambos reciben una notificación de que Contactfoot terminó el vínculo. No se puede deshacer: el menor podrá invitar de nuevo a un padre, madre o tutor.",
+            "pt": "A ligação é eliminada: o tutor perde a cópia das conversas da criança e todos os direitos através da criança. As denúncias sobre a ligação são encerradas. Ambos recebem uma notificação de que o Contactfoot terminou a ligação. Não pode ser anulado: a criança pode convidar de novo um pai, mãe ou tutor.",
+            "de": "Die Verknüpfung wird gelöscht: Der Vormund verliert die Kopie der Unterhaltungen des Kindes und alle Rechte über das Kind. Die Meldungen zur Verknüpfung werden abgeschlossen. Beide erhalten eine Benachrichtigung, dass Contactfoot die Verknüpfung beendet hat. Das lässt sich nicht rückgängig machen: Das Kind kann erneut einen Elternteil oder Vormund einladen.",
+            "ru": "Связь удаляется: опекун теряет копию переписок ребёнка и все права через ребёнка. Жалобы на связь закрываются. Оба получат уведомление, что Contactfoot разорвал связь. Отменить нельзя: ребёнок сможет снова пригласить родителя или опекуна.",
+            "zh": "该关联将被删除：监护人失去孩子对话的副本以及通过孩子获得的所有权利。关于该关联的举报会被关闭。双方都会收到 Contactfoot 已终止关联的通知。此操作无法撤销：孩子可以重新邀请父母或监护人。",
+            "ar": "يُحذف الربط: يفقد وليّ الأمر نسخة محادثات الطفل وكل حق عبر الطفل. تُغلق البلاغات عن الربط. ويصل إلى الاثنين إشعار بأن Contactfoot أنهت الربط. لا يمكن التراجع: يستطيع الطفل دعوة وليّ أمر من جديد."
+        }
+    },
+    "admin.guardians.decided": {
+        "manual": { "fr": "Dernières décisions", "en": "Latest decisions", "es": "Últimas decisiones", "pt": "Últimas decisões", "de": "Letzte Entscheidungen", "ru": "Последние решения", "zh": "最近的决定", "ar": "آخر القرارات" }
+    },
+    "admin.guardians.decided_hint": {
+        "manual": {
+            "fr": "Les {shown} dernières décisions, de la plus récente à la plus ancienne. Une levée de suspension peut être annulée tant que le lien n'est pas de nouveau suspendu.",
+            "en": "The {shown} latest decisions, newest first. A release can be undone while the link is not on hold again.",
+            "es": "Las {shown} últimas decisiones, de la más reciente a la más antigua. Una liberación se puede deshacer mientras el vínculo no vuelva a estar en suspenso.",
+            "pt": "As {shown} últimas decisões, da mais recente à mais antiga. Uma libertação pode ser anulada enquanto a ligação não voltar a ficar suspensa.",
+            "de": "Die {shown} letzten Entscheidungen, die neuesten zuerst. Eine Freigabe kann rückgängig gemacht werden, solange die Verknüpfung nicht wieder ausgesetzt ist.",
+            "ru": "Последние {shown} решений, сначала новые. Восстановление можно отменить, пока связь снова не приостановлена.",
+            "zh": "最近的 {shown} 个决定，最新的在前。只要该关联没有再次暂停，解除暂停可以撤销。",
+            "ar": "آخر {shown} قرارًا، الأحدث أولًا. يمكن التراجع عن رفع التعليق ما دام الربط لم يُعلَّق مجددًا."
+        }
+    },
+    "admin.guardians.decided_none": {
+        "manual": { "fr": "Aucune décision pour l'instant.", "en": "No decision yet.", "es": "Aún no hay decisiones.", "pt": "Ainda não há decisões.", "de": "Noch keine Entscheidung.", "ru": "Решений пока нет.", "zh": "暂无决定。", "ar": "لا قرارات بعد." }
+    },
+    "admin.guardians.decision.released": {
+        "manual": { "fr": "Suspension levée", "en": "Released", "es": "Liberado", "pt": "Libertada", "de": "Freigegeben", "ru": "Восстановлена", "zh": "已解除暂停", "ar": "رُفع التعليق" }
+    },
+    "admin.guardians.decision.ended": {
+        "manual": { "fr": "Lien terminé", "en": "Link ended", "es": "Vínculo terminado", "pt": "Ligação terminada", "de": "Verknüpfung beendet", "ru": "Связь разорвана", "zh": "关联已终止", "ar": "انتهى الربط" }
+    },
+    "admin.guardians.decision.undone": {
+        "manual": { "fr": "Levée annulée", "en": "Release undone", "es": "Liberación deshecha", "pt": "Libertação anulada", "de": "Freigabe rückgängig gemacht", "ru": "Восстановление отменено", "zh": "解除暂停已撤销", "ar": "تم التراجع عن رفع التعليق" }
+    },
+    "admin.guardians.undo_title": {
+        "manual": { "fr": "Annuler la levée de suspension pour {child} et {guardian} ?", "en": "Undo the release of {child} and {guardian}?", "es": "¿Deshacer la liberación de {child} y {guardian}?", "pt": "Anular a libertação de {child} e {guardian}?", "de": "Freigabe für {child} und {guardian} rückgängig machen?", "ru": "Отменить восстановление: {child} и {guardian}?", "zh": "撤销对 {child} 和 {guardian} 的解除暂停？", "ar": "التراجع عن رفع التعليق عن {child} و{guardian}؟" }
+    },
+    "admin.guardians.undo_text": {
+        "manual": {
+            "fr": "Le lien est de nouveau suspendu et ses signalements sont rouverts. L'enfant et le tuteur ne reçoivent pas de notification ; leurs pages montrent le lien suspendu.",
+            "en": "The link is on hold again and its reports open again. The child and the guardian get no notification; their pages show the link on hold.",
+            "es": "El vínculo vuelve a estar en suspenso y sus denuncias se vuelven a abrir. El menor y el tutor no reciben notificación; sus páginas muestran el vínculo en suspenso.",
+            "pt": "A ligação volta a ficar suspensa e as suas denúncias voltam a abrir. A criança e o tutor não recebem notificação; as suas páginas mostram a ligação suspensa.",
+            "de": "Die Verknüpfung ist wieder ausgesetzt und ihre Meldungen werden wieder geöffnet. Kind und Vormund erhalten keine Benachrichtigung; ihre Seiten zeigen die Verknüpfung als ausgesetzt.",
+            "ru": "Связь снова приостановлена, жалобы снова открыты. Ребёнок и опекун не получают уведомления; на их страницах связь показана приостановленной.",
+            "zh": "该关联再次暂停，其举报重新打开。孩子和监护人不会收到通知；他们的页面会显示关联已暂停。",
+            "ar": "يُعلَّق الربط مجددًا وتُفتح بلاغاته من جديد. لا يصل إلى الطفل ووليّ الأمر إشعار؛ وتُظهر صفحاتهما الربط معلّقًا."
+        }
+    },
+    "notifications.admin_offer_put_back": {
+        "manual": {
+            "fr": "Votre offre « {what} » ({club}) est de nouveau en ligne après la vérification de Contactfoot : {reason}",
+            "en": "Your offer \"{what}\" ({club}) is back on the board after Contactfoot's check: {reason}",
+            "es": "Tu oferta “{what}” ({club}) vuelve a estar publicada tras la revisión de Contactfoot: {reason}",
+            "pt": "A sua oferta “{what}” ({club}) voltou a ser publicada após a verificação do Contactfoot: {reason}",
+            "de": "Ihr Angebot „{what}“ ({club}) ist nach der Prüfung durch Contactfoot wieder online: {reason}",
+            "ru": "Ваше предложение «{what}» ({club}) снова опубликовано после проверки Contactfoot: {reason}",
+            "zh": "经 Contactfoot 核查，您的机会“{what}”（{club}）已重新上线：{reason}",
+            "ar": "عاد عرضك «{what}» ({club}) إلى اللوحة بعد مراجعة Contactfoot: {reason}"
+        }
+    },
+    "notifications.admin_offer_removed": {
+        "manual": {
+            "fr": "Contactfoot a retiré votre offre « {what} » ({club}) : {reason}",
+            "en": "Contactfoot removed your offer \"{what}\" ({club}): {reason}",
+            "es": "Contactfoot retiró tu oferta “{what}” ({club}): {reason}",
+            "pt": "O Contactfoot removeu a sua oferta “{what}” ({club}): {reason}",
+            "de": "Contactfoot hat Ihr Angebot „{what}“ ({club}) entfernt: {reason}",
+            "ru": "Contactfoot удалил ваше предложение «{what}» ({club}): {reason}",
+            "zh": "Contactfoot 已移除您的机会“{what}”（{club}）：{reason}",
+            "ar": "أزالت Contactfoot عرضك «{what}» ({club}): {reason}"
+        }
+    },
+    "notifications.admin_offer_hidden_again": {
+        "manual": {
+            "fr": "Contactfoot vérifie de nouveau votre offre « {what} » ({club}) : elle est masquée jusqu'à la fin de la vérification.",
+            "en": "Contactfoot is checking your offer \"{what}\" ({club}) again: it is hidden until the check is done.",
+            "es": "Contactfoot vuelve a revisar tu oferta “{what}” ({club}): está oculta hasta que termine la revisión.",
+            "pt": "O Contactfoot está a verificar de novo a sua oferta “{what}” ({club}): fica oculta até ao fim da verificação.",
+            "de": "Contactfoot prüft Ihr Angebot „{what}“ ({club}) erneut: Es ist bis zum Ende der Prüfung ausgeblendet.",
+            "ru": "Contactfoot снова проверяет ваше предложение «{what}» ({club}): оно скрыто до конца проверки.",
+            "zh": "Contactfoot 正在重新核查您的机会“{what}”（{club}）：核查完成前将保持隐藏。",
+            "ar": "تراجع Contactfoot عرضك «{what}» ({club}) من جديد: سيبقى مخفيًا حتى انتهاء المراجعة."
+        }
+    },
+    "notifications.admin_trial_day_put_back": {
+        "manual": {
+            "fr": "Votre journée de détection « {title} » est de nouveau en ligne après la vérification de Contactfoot : {reason}",
+            "en": "Your trial day \"{title}\" is back on the list after Contactfoot's check: {reason}",
+            "es": "Tu jornada de prueba “{title}” vuelve a estar en la lista tras la revisión de Contactfoot: {reason}",
+            "pt": "O seu dia de testes “{title}” voltou à lista após a verificação do Contactfoot: {reason}",
+            "de": "Ihr Sichtungstag „{title}“ ist nach der Prüfung durch Contactfoot wieder in der Liste: {reason}",
+            "ru": "Ваш день просмотра «{title}» снова в списке после проверки Contactfoot: {reason}",
+            "zh": "经 Contactfoot 核查，您的选拔日“{title}”已重新回到列表：{reason}",
+            "ar": "عاد يوم الاختبار «{title}» إلى القائمة بعد مراجعة Contactfoot: {reason}"
+        }
+    },
+    "notifications.admin_trial_day_removed": {
+        "manual": {
+            "fr": "Contactfoot a retiré votre journée de détection « {title} » : {reason}",
+            "en": "Contactfoot removed your trial day \"{title}\": {reason}",
+            "es": "Contactfoot retiró tu jornada de prueba “{title}”: {reason}",
+            "pt": "O Contactfoot removeu o seu dia de testes “{title}”: {reason}",
+            "de": "Contactfoot hat Ihren Sichtungstag „{title}“ entfernt: {reason}",
+            "ru": "Contactfoot удалил ваш день просмотра «{title}»: {reason}",
+            "zh": "Contactfoot 已移除您的选拔日“{title}”：{reason}",
+            "ar": "أزالت Contactfoot يوم الاختبار «{title}»: {reason}"
+        }
+    },
+    "notifications.admin_trial_day_hidden_again": {
+        "manual": {
+            "fr": "Contactfoot vérifie de nouveau votre journée de détection « {title} » : elle est masquée jusqu'à la fin de la vérification.",
+            "en": "Contactfoot is checking your trial day \"{title}\" again: it is hidden until the check is done.",
+            "es": "Contactfoot vuelve a revisar tu jornada de prueba “{title}”: está oculta hasta que termine la revisión.",
+            "pt": "O Contactfoot está a verificar de novo o seu dia de testes “{title}”: fica oculto até ao fim da verificação.",
+            "de": "Contactfoot prüft Ihren Sichtungstag „{title}“ erneut: Er ist bis zum Ende der Prüfung ausgeblendet.",
+            "ru": "Contactfoot снова проверяет ваш день просмотра «{title}»: он скрыт до конца проверки.",
+            "zh": "Contactfoot 正在重新核查您的选拔日“{title}”：核查完成前将保持隐藏。",
+            "ar": "تراجع Contactfoot يوم الاختبار «{title}» من جديد: سيبقى مخفيًا حتى انتهاء المراجعة."
+        }
+    },
+    "notifications.admin_post_restored": {
+        "manual": {
+            "fr": "Votre publication de la Communauté est de nouveau visible après la vérification de Contactfoot : {reason}",
+            "en": "Your Community post is shown again after Contactfoot's check: {reason}",
+            "es": "Tu publicación de Comunidad vuelve a mostrarse tras la revisión de Contactfoot: {reason}",
+            "pt": "A sua publicação da Comunidade voltou a ser mostrada após a verificação do Contactfoot: {reason}",
+            "de": "Ihr Community-Beitrag wird nach der Prüfung durch Contactfoot wieder angezeigt: {reason}",
+            "ru": "Ваша публикация в Сообществе снова видна после проверки Contactfoot: {reason}",
+            "zh": "经 Contactfoot 核查，您的社区帖子已重新显示：{reason}",
+            "ar": "عاد منشورك في المجتمع إلى الظهور بعد مراجعة Contactfoot: {reason}"
+        }
+    },
+    "notifications.admin_post_removed": {
+        "manual": {
+            "fr": "Contactfoot a retiré votre publication de la Communauté : {reason}",
+            "en": "Contactfoot removed your Community post: {reason}",
+            "es": "Contactfoot retiró tu publicación de Comunidad: {reason}",
+            "pt": "O Contactfoot removeu a sua publicação da Comunidade: {reason}",
+            "de": "Contactfoot hat Ihren Community-Beitrag entfernt: {reason}",
+            "ru": "Contactfoot удалил вашу публикацию в Сообществе: {reason}",
+            "zh": "Contactfoot 已移除您的社区帖子：{reason}",
+            "ar": "أزالت Contactfoot منشورك في المجتمع: {reason}"
+        }
+    },
+    "notifications.admin_account_warned": {
+        "manual": {
+            "fr": "Avertissement de l'équipe Contactfoot au sujet d'une conversation : {reason}",
+            "en": "Warning from the Contactfoot team about a conversation: {reason}",
+            "es": "Advertencia del equipo de Contactfoot sobre una conversación: {reason}",
+            "pt": "Advertência da equipa Contactfoot sobre uma conversa: {reason}",
+            "de": "Verwarnung des Contactfoot-Teams zu einer Unterhaltung: {reason}",
+            "ru": "Предупреждение команды Contactfoot по поводу переписки: {reason}",
+            "zh": "Contactfoot 团队就一段对话发出的警告：{reason}",
+            "ar": "تحذير من فريق Contactfoot بشأن محادثة: {reason}"
+        }
+    },
+    "notifications.guardian_released": {
+        "manual": {
+            "fr": "Contactfoot a vérifié votre lien parent ou tuteur avec {name} : il compte de nouveau.",
+            "en": "Contactfoot checked your parent or guardian link with {name}: it counts again.",
+            "es": "Contactfoot revisó tu vínculo de padre, madre o tutor con {name}: vuelve a contar.",
+            "pt": "O Contactfoot verificou a sua ligação de pai, mãe ou tutor com {name}: volta a contar.",
+            "de": "Contactfoot hat Ihre Eltern- oder Vormundverknüpfung mit {name} geprüft: Sie zählt wieder.",
+            "ru": "Contactfoot проверил вашу связь родителя или опекуна с {name}: она снова действует.",
+            "zh": "Contactfoot 已核查您与 {name} 的父母或监护人关联：该关联重新生效。",
+            "ar": "تحقّقت Contactfoot من ربط وليّ الأمر مع {name}: أصبح يُحتسب من جديد."
+        }
+    },
+    "notifications.admin_offer_undone": {
+        "manual": {
+            "fr": "Contactfoot est revenu sur sa dernière décision concernant votre offre « {what} » ({club}) : elle est de nouveau comme avant.",
+            "en": "Contactfoot took back its last decision on your offer \"{what}\" ({club}): it is as it was before.",
+            "es": "Contactfoot deshizo su última decisión sobre tu oferta “{what}” ({club}): vuelve a estar como antes.",
+            "pt": "O Contactfoot anulou a sua última decisão sobre a sua oferta “{what}” ({club}): voltou a ficar como antes.",
+            "de": "Contactfoot hat seine letzte Entscheidung zu Ihrem Angebot „{what}“ ({club}) zurückgenommen: Es ist wieder wie vorher.",
+            "ru": "Contactfoot отменил своё последнее решение по вашему предложению «{what}» ({club}): оно снова в прежнем состоянии.",
+            "zh": "Contactfoot 撤销了对您的机会“{what}”（{club}）的最近一次决定：它已恢复为之前的状态。",
+            "ar": "تراجعت Contactfoot عن قرارها الأخير بشأن عرضك «{what}» ({club}): عاد كما كان من قبل."
+        }
+    },
+    "notifications.admin_trial_day_undone": {
+        "manual": {
+            "fr": "Contactfoot est revenu sur sa dernière décision concernant votre journée de détection « {title} » : elle est de nouveau comme avant.",
+            "en": "Contactfoot took back its last decision on your trial day \"{title}\": it is as it was before.",
+            "es": "Contactfoot deshizo su última decisión sobre tu jornada de prueba “{title}”: vuelve a estar como antes.",
+            "pt": "O Contactfoot anulou a sua última decisão sobre o seu dia de testes “{title}”: voltou a ficar como antes.",
+            "de": "Contactfoot hat seine letzte Entscheidung zu Ihrem Sichtungstag „{title}“ zurückgenommen: Er ist wieder wie vorher.",
+            "ru": "Contactfoot отменил своё последнее решение по вашему дню просмотра «{title}»: он снова в прежнем состоянии.",
+            "zh": "Contactfoot 撤销了对您的选拔日“{title}”的最近一次决定：它已恢复为之前的状态。",
+            "ar": "تراجعت Contactfoot عن قرارها الأخير بشأن يوم الاختبار «{title}»: عاد كما كان من قبل."
+        }
+    },
+    "notifications.admin_post_undone": {
+        "manual": {
+            "fr": "Contactfoot est revenu sur le retrait de votre publication de la Communauté : elle est de nouveau visible.",
+            "en": "Contactfoot took back the removal of your Community post: it is shown again.",
+            "es": "Contactfoot deshizo la retirada de tu publicación de Comunidad: vuelve a mostrarse.",
+            "pt": "O Contactfoot anulou a remoção da sua publicação da Comunidade: voltou a ser mostrada.",
+            "de": "Contactfoot hat das Entfernen Ihres Community-Beitrags zurückgenommen: Er wird wieder angezeigt.",
+            "ru": "Contactfoot отменил удаление вашей публикации в Сообществе: она снова видна.",
+            "zh": "Contactfoot 撤销了对您社区帖子的移除：该帖子已重新显示。",
+            "ar": "تراجعت Contactfoot عن إزالة منشورك في المجتمع: عاد إلى الظهور."
+        }
+    },
+    "notifications.guardian_held_again": {
+        "manual": {
+            "fr": "Contactfoot vérifie de nouveau votre lien parent ou tuteur avec {name} : il ne compte pas jusqu'à la fin de la vérification.",
+            "en": "Contactfoot is checking your parent or guardian link with {name} again: it does not count until the check is done.",
+            "es": "Contactfoot vuelve a revisar tu vínculo de padre, madre o tutor con {name}: no cuenta hasta que termine la revisión.",
+            "pt": "O Contactfoot está a verificar de novo a sua ligação de pai, mãe ou tutor com {name}: não conta até a verificação terminar.",
+            "de": "Contactfoot prüft Ihre Eltern- oder Vormundverknüpfung mit {name} erneut: Sie zählt erst wieder, wenn die Prüfung abgeschlossen ist.",
+            "ru": "Contactfoot снова проверяет вашу связь родителя или опекуна с {name}: она не действует до окончания проверки.",
+            "zh": "Contactfoot 正在重新核查您与 {name} 的父母或监护人关联：核查完成前该关联不生效。",
+            "ar": "تعيد Contactfoot التحقق من ربط وليّ الأمر مع {name}: لا يُحتسب حتى انتهاء المراجعة."
+        }
+    }
+}

@@ -2,6 +2,11 @@
 
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\Admin\AccountsController as AdminAccountsController;
+use App\Http\Controllers\Admin\GuardiansController as AdminGuardiansController;
+use App\Http\Controllers\Admin\NewsController as AdminNewsController;
+use App\Http\Controllers\Admin\ReportsController as AdminReportsController;
+use App\Http\Controllers\Admin\ScoresController as AdminScoresController;
+use App\Http\Controllers\Admin\SponsorTextsController as AdminSponsorTextsController;
 use App\Http\Controllers\Admin\VerificationsController as AdminVerificationsController;
 use App\Http\Controllers\AgentsController;
 use App\Http\Controllers\CareerController;
@@ -35,6 +40,7 @@ use App\Http\Controllers\VideoStudioController;
 use App\Http\Controllers\VirtualTrialsController;
 use App\Http\Controllers\WomensFootballController;
 use App\Services\AdminChecks;
+use App\Services\AdminReports;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', HomeController::class)->name('home');
@@ -284,11 +290,38 @@ Route::middleware(['auth', 'throttle:plans'])->prefix('plans')->name('plans.')->
 Route::middleware(['auth', 'admin'])->group(function () {
     Route::get('admin', [AdminVerificationsController::class, 'show'])->name('admin');
     Route::get('admin/accounts', [AdminAccountsController::class, 'show'])->middleware('throttle:admin-search')->name('admin.accounts');
+    // Part 2a (decisions.md 2026-12-24): Reports (AdminReports) and Guardian links on hold (AdminGuardians).
+    Route::get('admin/reports', [AdminReportsController::class, 'show'])->name('admin.reports');
+    Route::get('admin/guardians', [AdminGuardiansController::class, 'show'])->name('admin.guardians');
+    // Part 2b (decisions.md 2026-12-24): Sponsor texts held for review (AdminSponsorTexts, B84), and the News and Scores
+    // editors of Football › News and scores (NewsArticle and FootballMatch model methods; their own limiters).
+    Route::get('admin/sponsor-texts', [AdminSponsorTextsController::class, 'show'])->name('admin.sponsor_texts');
+    Route::get('admin/news', [AdminNewsController::class, 'show'])->name('admin.news');
+    Route::get('admin/news/{article}', [AdminNewsController::class, 'article'])->whereNumber('article')->name('admin.news.article');
+    Route::get('admin/scores', [AdminScoresController::class, 'show'])->name('admin.scores');
+    Route::middleware('throttle:admin-news')->prefix('admin')->name('admin.')->group(function () {
+        Route::post('news', [AdminNewsController::class, 'store'])->name('news.store');
+        Route::post('news/{article}', [AdminNewsController::class, 'update'])->whereNumber('article')->name('news.update');
+        Route::post('news/{article}/publish', [AdminNewsController::class, 'publish'])->whereNumber('article')->name('news.publish');
+        Route::post('news/{article}/hide', [AdminNewsController::class, 'hide'])->whereNumber('article')->name('news.hide');
+    });
+    Route::middleware('throttle:admin-scores')->prefix('admin')->name('admin.')->group(function () {
+        Route::post('scores', [AdminScoresController::class, 'store'])->name('scores.store');
+        Route::post('scores/{match}', [AdminScoresController::class, 'update'])->whereNumber('match')->name('scores.update');
+        Route::post('scores/{match}/remove', [AdminScoresController::class, 'remove'])->whereNumber('match')->name('scores.remove');
+    });
     Route::middleware('throttle:admin-actions')->prefix('admin')->name('admin.')->group(function () {
         Route::post('verifications/{kind}/{id}', [AdminVerificationsController::class, 'decide'])
             ->whereIn('kind', array_keys(AdminChecks::KINDS))->whereNumber('id')->name('verifications.decide');
         Route::post('accounts/{user}/suspend', [AdminAccountsController::class, 'suspend'])->whereNumber('user')->name('accounts.suspend');
         Route::post('accounts/{user}/reactivate', [AdminAccountsController::class, 'reactivate'])->whereNumber('user')->name('accounts.reactivate');
+        Route::post('reports/{kind}/{id}', [AdminReportsController::class, 'decide'])
+            ->whereIn('kind', AdminReports::CASE_KINDS)->whereNumber('id')->name('reports.decide');
+        Route::post('reports/decisions/{decision}/undo', [AdminReportsController::class, 'undo'])->whereNumber('decision')->name('reports.undo');
+        Route::post('guardians/{link}', [AdminGuardiansController::class, 'decide'])->whereNumber('link')->name('guardians.decide');
+        Route::post('guardians/decisions/{decision}/undo', [AdminGuardiansController::class, 'undo'])->whereNumber('decision')->name('guardians.undo');
+        Route::post('sponsor-texts/{text}', [AdminSponsorTextsController::class, 'decide'])->whereNumber('text')->name('sponsor_texts.decide');
+        Route::post('sponsor-texts/decisions/{decision}/undo', [AdminSponsorTextsController::class, 'undo'])->whereNumber('decision')->name('sponsor_texts.undo');
     });
 });
 

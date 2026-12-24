@@ -9,6 +9,9 @@ use App\Models\Offer;
 use App\Models\User;
 use App\Models\VirtualTrial;
 use App\Models\VirtualTrialSubmission;
+use App\Services\AdminChecks;
+use App\Services\AdminGuardians;
+use App\Services\AdminSponsorTexts;
 use App\Services\Codes;
 use App\Services\OfferBoard;
 use Illuminate\Http\Request;
@@ -17,7 +20,8 @@ use Inertia\Response;
 
 /**
  * Home page. Counters, recommended offers and next steps come from the database.
- * Links are page ids (packages/shared/src/nav.ts), resolved with pagePath() in the page.
+ * Links are page ids (packages/shared/src/nav.ts), resolved with pagePath() in the page; an admin's counters and steps
+ * also give `route`, the Ziggy name of the console tab where the work waits (Administration part 2b).
  */
 class HomeController extends Controller
 {
@@ -56,7 +60,7 @@ class HomeController extends Controller
                 $admin = OfferBoard::adminCounters();
                 $counters = [
                     ['key' => 'home.counters.clubs_to_verify', 'value' => $admin['clubs_to_verify'], 'page' => 'admin'],
-                    ['key' => 'home.counters.open_reports', 'value' => $admin['open_reports'], 'page' => 'admin'],
+                    ['key' => 'home.counters.open_reports', 'value' => $admin['open_reports'], 'page' => 'admin', 'route' => 'admin.reports'],
                     ['key' => 'home.counters.open_offers', 'value' => $stats['open_offers'], 'page' => 'opportunities'],
                     ['key' => 'home.counters.new_today', 'value' => $stats['new_today'], 'page' => 'opportunities'],
                 ];
@@ -118,7 +122,7 @@ class HomeController extends Controller
      *
      * Passport steps open the Edit popup (?edit=1) when the missing item is a passport field.
      *
-     * @return list<array{key: string, page: string, params?: array<string, int>, percent?: int, query?: array<string, int>}>
+     * @return list<array{key: string, page: string, params?: array<string, int>, percent?: int, query?: array<string, int>, route?: string}>
      */
     private function nextSteps(?User $user, string $mode, ?array $passport, ?array $club, ?array $admin): array
     {
@@ -128,11 +132,24 @@ class HomeController extends Controller
 
         $steps = [];
         if ($mode === 'admin') {
+            // Part 2b: each step opens the console tab where that work waits (Verifications is the console's first tab).
             if ($admin['clubs_to_verify'] > 0) {
-                $steps[] = ['key' => 'home.steps.verify_clubs', 'params' => ['count' => $admin['clubs_to_verify']], 'page' => 'admin'];
+                $steps[] = ['key' => 'home.steps.verify_clubs', 'params' => ['count' => $admin['clubs_to_verify']], 'page' => 'admin', 'route' => 'admin'];
+            }
+            $profiles = AdminChecks::waitingTotal() - $admin['clubs_to_verify'];
+            if ($profiles > 0) {
+                $steps[] = ['key' => 'home.steps.check_profiles', 'params' => ['count' => $profiles], 'page' => 'admin', 'route' => 'admin'];
             }
             if ($admin['open_reports'] > 0) {
-                $steps[] = ['key' => 'home.steps.check_reports', 'params' => ['count' => $admin['open_reports']], 'page' => 'admin'];
+                $steps[] = ['key' => 'home.steps.check_reports', 'params' => ['count' => $admin['open_reports']], 'page' => 'admin', 'route' => 'admin.reports'];
+            }
+            $held = AdminGuardians::heldCount();
+            if ($held > 0) {
+                $steps[] = ['key' => 'home.steps.check_guardian_links', 'params' => ['count' => $held], 'page' => 'admin', 'route' => 'admin.guardians'];
+            }
+            $texts = AdminSponsorTexts::waitingCount();
+            if ($texts > 0) {
+                $steps[] = ['key' => 'home.steps.review_sponsor_texts', 'params' => ['count' => $texts], 'page' => 'admin', 'route' => 'admin.sponsor_texts'];
             }
 
             return $steps;

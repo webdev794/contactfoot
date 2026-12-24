@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Exceptions\OfferNotPublishable;
 use App\Models\Concerns\HeldForMoneyReport;
 use App\Models\Concerns\ValidatesCodes;
+use App\Notifications\OfferRemovedNotice;
 use App\Services\Codes;
 use Database\Factories\OfferFactory;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -16,6 +17,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -266,16 +268,25 @@ class Offer extends Model
         AuditLog::record(null, 'offer.hidden', $this, ['reason' => $reason, 'by' => 'system']);
     }
 
+    /**
+     * The Contactfoot team removes the offer (Administration › Reports). Part 2b: every player who applied, and their
+     * consented guardians, get a bell that Contactfoot removed it, without the reason (OfferRemovedNotice).
+     */
     public function remove(User $admin, ?string $reason = null): void
     {
         self::requireAdmin($admin);
+        $from = $this->status;
         $this->forceFill(['status' => 'removed'])->save();
         AuditLog::record($admin, 'offer.removed', $this, array_filter(['reason' => $reason]));
+        if ($from !== 'removed') {
+            $this->notifyApplicants('removed');
+        }
     }
 
     /**
      * An admin checked the hidden (or removed) offer and puts it back on the board; the publishing rules are checked
      * again. "Asks for money" reports made before no longer hold its club's messages (B119, isHeldForMoneyReport()).
+     * A removed offer back on the board: the players told it was removed (and their guardians) get a bell (B240).
      *
      * @throws OfferNotPublishable not_hidden, or publishBlockReason()'s codes
      */
@@ -288,11 +299,52 @@ class Offer extends Model
         $from = $this->status;
         $this->publish();
         AuditLog::record($admin, 'offer.put_back', $this, ['from' => $from]);
+        if ($from === 'removed') {
+            $this->notifyApplicants('back');
+        }
     }
 
+    /**
+     * Undo of a team decision (Administration › Reports, B240): the offer goes back to the status it had before the
+     * decision. hidden / removed: through hide() / remove() with the reason it had then ($reason: asks_for_money keeps its
+     * club's messages held, B119; club_not_verified, isHiddenForClubVerification()); published: through putBack() (the
+     * publishing rules again); closed / draft: as the club left it, nothing else changes. The caller tells the club's staff.
+     *
+     * @throws OfferNotPublishable when the publishing rules refuse it now (back to published)
+     */
+    public function restoreBy(User $admin, string $status, ?string $reason = null): void
+    {
+        self::requireAdmin($admin);
+        match ($status) {
+            'hidden' => $this->hide($admin, $reason),
+            'removed' => $this->remove($admin, $reason),
+            'published' => $this->putBack($admin),
+            'closed', 'draft' => $this->restoreClubStatus($admin, $status),
+        };
+    }
+
+    private function restoreClubStatus(User $admin, string $status): void
+    {
+        $from = $this->status;
+        $this->forceFill(['status' => $status])->save();
+        AuditLog::record($admin, 'offer.restored', $this, ['from' => $from, 'to' => $status]);
+    }
+
+    /** Bell to every player who applied and their consented guardians (removed: Contactfoot removed it; back: on the board again). */
+    private function notifyApplicants(string $kind): void
+    {
+        $this->applications()->with('user')->get()->each(function (Application $application) use ($kind) {
+            if ($application->user) {
+                $application->user->notify(new OfferRemovedNotice($kind, $this));
+                Notification::send($application->user->countingGuardians()->get(), new OfferRemovedNotice('ward_'.$kind, $this, $application->user));
+            }
+        });
+    }
+
+    /** Moderation (Administration › Reports): an admin account that is not suspended (B151). */
     private static function requireAdmin(User $user): void
     {
-        if (! $user->isAdmin()) {
+        if (! $user->isActiveAdmin()) {
             throw new AuthorizationException('Only admins moderate offers.');
         }
     }

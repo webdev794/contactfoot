@@ -262,16 +262,25 @@ class TrialDay extends Model
         AuditLog::record(null, 'trial_day.hidden', $this, ['reason' => $reason, 'by' => 'system']);
     }
 
+    /**
+     * The Contactfoot team removes the trial day (Administration › Reports). Part 2b: the registered players and their
+     * consented guardians get a bell that Contactfoot removed it, without the reason (TrialDayNotice removed).
+     */
     public function remove(User $admin, ?string $reason = null): void
     {
         self::requireAdmin($admin);
+        $from = $this->status;
         $this->forceFill(['status' => 'removed'])->save();
         AuditLog::record($admin, 'trial_day.removed', $this, array_filter(['reason' => $reason]));
+        if ($from !== 'removed') {
+            $this->notifyRegistered('removed');
+        }
     }
 
     /**
      * An admin checked the hidden (or removed) trial day and puts it back on the list; the publishing rules are checked
      * again. "Asks for money" reports made before no longer hold its club's messages (B119, isHeldForMoneyReport()).
+     * A removed event back on the list: the registered players told it was removed (and their guardians) get a bell (B240).
      *
      * @throws TrialDayRefused not_hidden, or publishBlockReason()'s codes
      */
@@ -284,11 +293,41 @@ class TrialDay extends Model
         $from = $this->status;
         $this->forceFill(['status' => 'published'])->save();
         AuditLog::record($admin, 'trial_day.put_back', $this, ['from' => $from]);
+        if ($from === 'removed') {
+            $this->notifyRegistered('back');
+        }
     }
 
+    /**
+     * Undo of a team decision (Administration › Reports, B240): the event goes back to the status it had before the
+     * decision. hidden / removed: through hide() / remove() with the reason it had then ($reason: asks_for_money keeps its
+     * club's messages held, B119); published: through putBack() (the publishing rules again); cancelled: as the club left
+     * it (registrations untouched, no bell to the players). The caller tells the club's staff.
+     *
+     * @throws TrialDayRefused when the publishing rules refuse it now (back to published)
+     */
+    public function restoreBy(User $admin, string $status, ?string $reason = null): void
+    {
+        self::requireAdmin($admin);
+        match ($status) {
+            'hidden' => $this->hide($admin, $reason),
+            'removed' => $this->remove($admin, $reason),
+            'published' => $this->putBack($admin),
+            'cancelled' => $this->restoreCancelled($admin),
+        };
+    }
+
+    private function restoreCancelled(User $admin): void
+    {
+        $from = $this->status;
+        $this->forceFill(['status' => 'cancelled'])->save();
+        AuditLog::record($admin, 'trial_day.restored', $this, ['from' => $from, 'to' => 'cancelled']);
+    }
+
+    /** Moderation (Administration › Reports): an admin account that is not suspended (B151). */
     private static function requireAdmin(User $user): void
     {
-        if (! $user->isAdmin()) {
+        if (! $user->isActiveAdmin()) {
             throw new AuthorizationException('Only admins moderate trial days.');
         }
     }

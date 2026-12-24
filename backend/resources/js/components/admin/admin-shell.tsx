@@ -12,20 +12,29 @@ import { FormEvent, ReactNode, useId, useState } from 'react';
 
 /**
  * Administration (/admin): the frame every tab of the moderation console shares (part 1, decisions.md 2026-12-23) —
- * the hero, the three read-only counters (AdminConsole::counters), the tab bar and the team-only note. Each tab is its
- * own page (its own route and props) rendered inside <AdminShell tab="…">. Later parts add their tab to TABS.
+ * the hero, the three counters (AdminConsole::counters; each opens the tab where it is handled, part 2a), the tab bar
+ * with what waits on each tab (`waiting`) and the team-only note. Each tab is its own page (its own route and props)
+ * rendered inside <AdminShell tab="…">. Later parts add their tab to TABS. Part 2b: Sponsor texts (held for review, B84),
+ * and the News and Scores editors of Football › News and scores.
  */
 export interface AdminFrame {
     stats: { open_offers: number; countries_covered: number; new_today: number };
     counters: { open_reports: number; verifications: number; suspicious_offers: number };
+    /** Part 2a: cases on the Reports tab, guardian links on hold; part 2b: sponsor texts waiting for review. */
+    waiting: { reports: number; guardians: number; sponsor_texts: number };
 }
 
-export type AdminTab = 'verifications' | 'accounts';
+export type AdminTab = 'verifications' | 'reports' | 'guardians' | 'sponsor_texts' | 'accounts' | 'news' | 'scores';
 
-/** The console's tabs in order: route name (Ziggy) and label key. Part 2 (reports) and part 3 (content) add theirs. */
+/** The console's tabs in order: route name (Ziggy) and label key. The moderation queues first, then the content editors. */
 const TABS: { id: AdminTab; route: string; label: string }[] = [
     { id: 'verifications', route: 'admin', label: 'admin.tabs.verifications' },
+    { id: 'reports', route: 'admin.reports', label: 'admin.tabs.reports' },
+    { id: 'guardians', route: 'admin.guardians', label: 'admin.tabs.guardians' },
+    { id: 'sponsor_texts', route: 'admin.sponsor_texts', label: 'admin.tabs.sponsor_texts' },
     { id: 'accounts', route: 'admin.accounts', label: 'admin.tabs.accounts' },
+    { id: 'news', route: 'admin.news', label: 'admin.tabs.news' },
+    { id: 'scores', route: 'admin.scores', label: 'admin.tabs.scores' },
 ];
 
 export const sub = 'font-display text-[24px] leading-tight';
@@ -36,13 +45,20 @@ export const isolate = (text: string) => `\u2068${text}\u2069`;
 export function AdminShell({ tab, frame, children }: { tab: AdminTab; frame: AdminFrame; children: ReactNode }) {
     const t = useT();
     const { number } = useLocale();
-    const { stats, counters } = frame;
+    const { stats, counters, waiting } = frame;
     const current = TABS.find((x) => x.id === tab) ?? TABS[0];
-    const kpis: [string, number][] = [
-        ['open_reports', counters.open_reports],
-        ['verifications', counters.verifications],
-        ['suspicious_offers', counters.suspicious_offers],
+    // Each counter opens the tab where it is handled.
+    const kpis: [string, number, string][] = [
+        ['open_reports', counters.open_reports, route('admin.reports')],
+        ['verifications', counters.verifications, route('admin')],
+        ['suspicious_offers', counters.suspicious_offers, route('admin.reports', { type: 'offers' })],
     ];
+    const badges: Partial<Record<AdminTab, number>> = {
+        verifications: counters.verifications,
+        reports: waiting.reports,
+        guardians: waiting.guardians,
+        sponsor_texts: waiting.sponsor_texts,
+    };
 
     return (
         <SiteLayout
@@ -62,23 +78,25 @@ export function AdminShell({ tab, frame, children }: { tab: AdminTab; frame: Adm
         >
             <Head title={`${t(current.label)} · ${t('nav.admin')}`} />
             <ul className="grid grid-cols-3 gap-2 sm:gap-4">
-                {kpis.map(([key, value]) => (
-                    <li key={key} className={cn(panel, 'min-w-0 px-2.5 py-3 sm:p-[18px]')}>
-                        <b className="font-display text-pitch-2 dark:text-sun block text-[28px] leading-none font-extrabold sm:text-[34px]">
-                            {number(value)}
-                        </b>
-                        <span className="text-mute mt-1.5 block text-[12px] leading-snug break-words hyphens-auto sm:text-sm">
-                            {t(`admin.kpi.${key}`)}
-                        </span>
+                {kpis.map(([key, value, href]) => (
+                    <li key={key} className="min-w-0">
+                        <Link href={href} className={cn(panel, 'hover:border-pitch-2 block h-full min-w-0 px-2.5 py-3 sm:p-[18px]')}>
+                            <b className="font-display text-pitch-2 dark:text-sun block text-[28px] leading-none font-extrabold sm:text-[34px]">
+                                {number(value)}
+                            </b>
+                            <span className="text-mute mt-1.5 block text-[12px] leading-snug break-words hyphens-auto sm:text-sm">
+                                {t(`admin.kpi.${key}`)}
+                            </span>
+                        </Link>
                     </li>
                 ))}
             </ul>
-            <p className="text-mute mt-2 text-[13px]">{t('admin.kpi.later')}</p>
 
             <nav aria-label={t('admin.tabs.label')} className="mt-5">
                 <ul className="border-line bg-surface flex flex-wrap overflow-hidden rounded-[10px] border sm:inline-flex">
                     {TABS.map((x) => {
                         const on = x.id === tab;
+                        const badge = badges[x.id] ?? 0;
                         return (
                             <li key={x.id} className="flex-1 sm:flex-none">
                                 <Link
@@ -90,14 +108,14 @@ export function AdminShell({ tab, frame, children }: { tab: AdminTab; frame: Adm
                                     )}
                                 >
                                     {t(x.label)}
-                                    {x.id === 'verifications' && counters.verifications > 0 && (
+                                    {badge > 0 && (
                                         <span
                                             className={cn(
                                                 'rounded-full px-2 py-0.5 text-[12px] font-bold',
                                                 on ? 'bg-sun text-[#2b2000]' : 'bg-soft text-ink',
                                             )}
                                         >
-                                            {number(counters.verifications)}
+                                            {number(badge)}
                                         </span>
                                     )}
                                 </Link>
@@ -226,7 +244,7 @@ export function DecisionLine({ on, by, reason }: { on: string | null; by: string
     const { intl } = useLocale();
     const date = on ? shortDate(on, intl) : '';
     return (
-        <div className="mt-1 text-sm">
+        <div className="mt-1 text-sm [overflow-wrap:anywhere]">
             {on && <p>{by ? t('admin.decided.on_by', { date, name: isolate(by) }) : t('admin.decided.on', { date })}</p>}
             {reason && (
                 <p className="text-mute mt-0.5 break-words">

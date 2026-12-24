@@ -11,12 +11,25 @@ use Illuminate\Notifications\Notification;
  * shown to them).
  * Never who decided. `admin_page` tells the bell where to link (NotificationController builds the base-aware link):
  * club_offers (the club's staff: My posted offers), agents / photographers / sponsors (the member's own profile there),
- * passport (a coach's licence), none for an account. Kinds:
+ * passport (a coach's licence), community (a Community post), none for an account. Kinds:
  * - club_verified, club_refused (reason), club_pending (a refusal undone: waiting again), club_unverified (a verification
  *   undone: waiting again, its published offers hidden, Q11) — params club, reason;
  * - licence_checked, licence_not_confirmed, licence_reset (undone) — agents and coaches;
  * - profile_checked, profile_not_confirmed, profile_reset (undone) — photographers and sponsors;
  * - account_suspended, account_reactivated — param reason.
+ * Part 2a (Reports tab, decisions.md 2026-12-24), with the reason the team typed (the popup says who reads it):
+ * - offer_put_back, offer_removed, offer_hidden_again (an undo: under review again) — to the club's staff, params club and
+ *   what (the offer's position or type as a translation key the bell translates), link My posted offers;
+ * - trial_day_put_back, trial_day_removed, trial_day_hidden_again — to the club's staff, param title, `trial_day_id` (the
+ *   bell links the event);
+ * - post_restored (a hidden post shown again), post_removed (removed for good, "keep hidden") — to the author, link Community;
+ * - account_warned — to the member a conversation report was about, `conversation_id` (the bell opens it in Messages).
+ * B240 (an Undo brings the item back as it was before the decision): offer_undone, trial_day_undone (to the club's staff,
+ * params as above: closed, cancelled, removed again or back on the board) and post_undone (a removed post shown again).
+ * Part 2b (Sponsor texts tab, B84): sponsor_text_approved (players now see the new texts), sponsor_text_refused (param
+ * reason; players keep the previous texts), sponsor_text_reset (a decision undone: waiting for review again) — to the
+ * sponsor, link Network › Sponsors.
+ * `extra` holds the ids the bell links with (and nothing about other people).
  */
 class AdminDecisionNotice extends Notification
 {
@@ -25,10 +38,19 @@ class AdminDecisionNotice extends Notification
         'licence_checked', 'licence_not_confirmed', 'licence_reset',
         'profile_checked', 'profile_not_confirmed', 'profile_reset',
         'account_suspended', 'account_reactivated',
+        'offer_put_back', 'offer_removed', 'offer_hidden_again',
+        'trial_day_put_back', 'trial_day_removed', 'trial_day_hidden_again',
+        'post_restored', 'post_removed',
+        'account_warned',
+        'offer_undone', 'trial_day_undone', 'post_undone',
+        'sponsor_text_approved', 'sponsor_text_refused', 'sponsor_text_reset',
     ];
 
-    /** @param array<string, string> $params */
-    public function __construct(public string $kind, public array $params = [], public ?string $page = null) {}
+    /**
+     * @param  array<string, string>  $params
+     * @param  array<string, int>  $extra  ids the bell links with: trial_day_id, conversation_id
+     */
+    public function __construct(public string $kind, public array $params = [], public ?string $page = null, public array $extra = []) {}
 
     public static function typeFor(string $kind): string
     {
@@ -53,6 +75,7 @@ class AdminDecisionNotice extends Notification
             'key' => self::typeFor($this->kind),
             'params' => $this->params,
             'admin_page' => $this->page,
+            ...$this->extra,
         ], fn ($v) => $v !== null);
     }
 }

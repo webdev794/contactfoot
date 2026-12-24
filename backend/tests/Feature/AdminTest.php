@@ -11,6 +11,7 @@ use App\Models\PhotographerProfile;
 use App\Models\PlayerProfile;
 use App\Models\Report;
 use App\Models\SponsorProfile;
+use App\Models\SponsorText;
 use App\Models\User;
 use App\Services\OfferBoard;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -96,14 +97,17 @@ function admPhotographer(string $studio = 'Studio Lagune Sport'): PhotographerPr
     ])->fresh();
 }
 
+/** A listed sponsor programme whose texts the team approved (part 2b, B84: players see approved texts only). */
 function admSponsor(string $brand = 'Atlas Sportswear'): SponsorProfile
 {
     $user = User::factory()->create(['role' => 'sponsor', 'name' => 'Owner of '.$brand]);
-
-    return SponsorProfile::create([
+    $profile = SponsorProfile::create([
         'user_id' => $user->id, 'name' => $brand, 'kind' => 'kit_supplier', 'country' => 'MA',
         'offer' => 'Full kit for 20 young players each season.', 'listed' => true,
-    ])->fresh();
+    ]);
+    SponsorText::where('sponsor_profile_id', $profile->id)->update(['status' => SponsorText::APPROVED, 'decided_at' => now()]);
+
+    return $profile->fresh();
 }
 
 /** The bell notifications of $user, newest first: key, params and page (in the order written: several share a second). */
@@ -598,9 +602,10 @@ it('keeps "not confirmed" until the team decides again, while edits still clear 
         'date_of_birth' => $coach->date_of_birth->toDateString(), 'availability_status' => 'available', 'listed' => true,
     ];
 
-    // Edits of what the team checked, visible or not: the account name with a zero-width joiner, a new licence from the
-    // form loaded before the decision, a new passport name, a new city, the sponsor's text with U+2060 and a new type.
-    $this->actingAs($agent->user)->patch(route('profile.update'), ['name' => "Aaron\u{200D} Agent", 'email' => $agent->user->email])->assertSessionHasNoErrors();
+    // Edits of what the team checked: a new account name (a visible one: once names are saved cleaned, B155, a joiner
+    // alone changes nothing), a new licence from the form loaded before the decision, a new passport name, a new city, and
+    // the sponsor's text with U+2060 (saved cleaned, so the same text) and a new type.
+    $this->actingAs($agent->user)->patch(route('profile.update'), ['name' => 'Aaron B. Agent', 'email' => $agent->user->email])->assertSessionHasNoErrors();
     $agentForm->update(['licence_number' => 'NEW-9']);
     $this->actingAs($coach->user)->put(route('passport.update'), $passport('Hervé Renard'))->assertSessionHasNoErrors();
     $this->actingAs($photographer->user)->put(route('photographers.profile'), [

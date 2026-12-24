@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Models\Concerns\ValidatesCodes;
 use App\Services\Codes;
+use App\Services\TypedText;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
@@ -13,8 +14,8 @@ use Illuminate\Validation\ValidationException;
 
 /**
  * Football › News and scores: one match on the Scores panel. Until the client chooses a scores data provider
- * (config/scores.php, notes/requirements.md), Contactfoot admins enter matches and scores here (source "admin");
- * the admin screen comes with the Administration page. A provider that imports matches later fills source and
+ * (config/scores.php, notes/requirements.md), Contactfoot admins enter matches and scores here (source "admin") on
+ * Administration › Scores (part 2b, Admin\ScoresController). A provider that imports matches later fills source and
  * external_id. Rows change ONLY through the methods below (they write audit_log).
  */
 class FootballMatch extends Model
@@ -96,13 +97,20 @@ class FootballMatch extends Model
     }
 
     /**
-     * Checks an admin's input: a kick-off time; live and finished matches have both scores; upcoming and postponed
-     * ones have none; the minute only while live.
+     * Checks an admin's input: a kick-off time; live and finished matches have both scores (0 to 99); upcoming and
+     * postponed ones have none; the minute (0 to MAX_MINUTE) only while live. Part 2b: the team and competition names are
+     * cleaned first (TypedText: one line, no invisible or direction characters), and the two teams must differ whatever
+     * the letter case.
      *
      * @return array<string, mixed>
      */
     public static function validated(array $data): array
     {
+        foreach (['competition', 'home_team', 'away_team'] as $field) {
+            if (is_string($data[$field] ?? null)) {
+                $data[$field] = TypedText::clean($data[$field]);
+            }
+        }
         $status = $data['status'] ?? 'upcoming';
         $scored = in_array($status, ['live', 'finished'], true);
         // B112: a match entered without a status is upcoming (as the column default), not refused.
@@ -113,7 +121,7 @@ class FootballMatch extends Model
             'status' => ['required', 'string', Codes::rule('match_statuses')],
             'home_score' => [Rule::requiredIf($scored), Rule::prohibitedIf(! $scored), 'nullable', 'integer', 'min:0', 'max:99'],
             'away_score' => [Rule::requiredIf($scored), Rule::prohibitedIf(! $scored), 'nullable', 'integer', 'min:0', 'max:99'],
-            'minute' => [Rule::prohibitedIf($status !== 'live'), 'nullable', 'integer', 'min:1', 'max:'.self::MAX_MINUTE],
+            'minute' => [Rule::prohibitedIf($status !== 'live'), 'nullable', 'integer', 'min:0', 'max:'.self::MAX_MINUTE],
             'kickoff_at' => ['required', 'date'],
         ]);
         $valid = $v->validate();
@@ -131,6 +139,9 @@ class FootballMatch extends Model
         ];
         if ($out['home_team'] === null || $out['away_team'] === null) {
             throw ValidationException::withMessages(['home_team' => 'Both teams are required.']);
+        }
+        if (mb_strtolower($out['home_team']) === mb_strtolower($out['away_team'])) {
+            throw ValidationException::withMessages(['away_team' => 'The two teams must be different.']);
         }
 
         return $out;

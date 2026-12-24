@@ -26,6 +26,6 @@ class CoachProfilePolicy
     /** Only admins mark a declared licence as checked. */
     public function checkLicence(User $user, CoachProfile $profile): bool
     {
-        return $user->isAdmin();
+        return $user->isActiveAdmin();
     }
 }

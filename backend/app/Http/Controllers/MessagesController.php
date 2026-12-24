@@ -213,7 +213,7 @@ class MessagesController extends Controller
         return to_route('messages', ['c' => $conversation->id]);
     }
 
-    /** Report a conversation to the moderators (Report model, admin queue). One report per reason is enough. */
+    /** Report a conversation to the moderators (Report model, admin queue). One open report per reason is enough (Report::openOnce). */
     public function report(Request $request, Conversation $conversation): RedirectResponse
     {
         $me = $request->user();
@@ -223,7 +223,7 @@ class MessagesController extends Controller
             'description' => ['nullable', 'string', 'max:1000'],
         ], ['type.*' => 'messages.errors.report_type', 'description.*' => 'messages.errors.report_details']);
 
-        Report::firstOrCreate([
+        Report::openOnce([
             'reporter_id' => $me->id,
             'reportable_type' => $conversation->getMorphClass(),
             'reportable_id' => $conversation->id,

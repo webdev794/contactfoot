@@ -152,7 +152,7 @@ class CommunityPost extends Model
         $this->likes()->where('user_id', $user->id)->delete();
     }
 
-    // ---- Moderation (admin UI comes with the Administration page) --------
+    // ---- Moderation (Administration › Reports: App\Services\AdminReports) --------
 
     /** Called when a report about this post is stored (Report::booted). */
     public function reported(Report $report): void
@@ -213,9 +213,38 @@ class CommunityPost extends Model
         AuditLog::record($admin, 'community_post.removed', $this, array_filter(['reason' => $reason]));
     }
 
+    /**
+     * Undo of a team decision (Administration › Reports, B240): the post goes back to how it was before the decision,
+     * $before as AdminReports stored it then (status published or hidden, hidden_reason, flagged_at, reviewed_at,
+     * reviewed_by): a post shown with the checker's flag is "To check" again, reports sent since the earlier review count
+     * again (B78). Hidden again (it was not hidden just before): the author gets the usual "hidden" bell; a post shown
+     * before stays shown and its author gets no bell from here (the caller tells them when a removed post is shown again).
+     *
+     * @param  array{status?: string, hidden_reason?: string|null, flagged_at?: string|null, reviewed_at?: string|null, reviewed_by?: int|null}  $before
+     */
+    public function restoreBy(User $admin, array $before): void
+    {
+        self::requireAdmin($admin);
+        $status = ($before['status'] ?? null) === 'published' ? 'published' : 'hidden';
+        $from = $this->status;
+        $reviewer = isset($before['reviewed_by']) && User::whereKey($before['reviewed_by'])->exists() ? (int) $before['reviewed_by'] : null;
+        $this->forceFill([
+            'status' => $status,
+            'hidden_reason' => $status === 'hidden' ? ($before['hidden_reason'] ?? 'moderator') : null,
+            'flagged_at' => $before['flagged_at'] ?? null,
+            'reviewed_at' => $before['reviewed_at'] ?? null,
+            'reviewed_by' => $reviewer,
+        ])->save();
+        AuditLog::record($admin, $status === 'hidden' ? 'community_post.hidden' : 'community_post.restored', $this, ['from' => $from, 'undo' => true]);
+        if ($status === 'hidden' && $from !== 'hidden') {
+            $this->user?->notify(new CommunityPostHidden($this));
+        }
+    }
+
+    /** Moderation (Administration › Reports): an admin account that is not suspended (B151). */
     private static function requireAdmin(User $user): void
     {
-        if (! $user->isAdmin()) {
+        if (! $user->isActiveAdmin()) {
             throw new AuthorizationException('Only admins moderate Community posts.');
         }
     }

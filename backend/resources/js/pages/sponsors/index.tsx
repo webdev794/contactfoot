@@ -68,6 +68,18 @@ interface Options {
     maxOffer: number;
 }
 
+/**
+ * Part 2b (B84): where the sponsor's own name and text stand. New or changed texts wait for the Contactfoot team; players
+ * see the last approved ones (`public`; null: none yet, so the profile is not on the page).
+ */
+interface Review {
+    state: 'approved' | 'pending' | 'refused';
+    /** The team's reason for a refusal. */
+    reason: string | null;
+    sent_at: string | null;
+    public: { name: string; offer: string } | null;
+}
+
 interface Props {
     stats: { open_offers: number; countries_covered: number; new_today: number };
     sponsors: Sponsor[];
@@ -83,7 +95,7 @@ interface Props {
         /** Why this account can't apply at all: suspended | wrong_role | minor | date_of_birth_required. */
         applyBlock: string | null;
     };
-    myProfile: (ProfileData & { listed: boolean; pack: string | null; pack_requested_at: string | null }) | null;
+    myProfile: (ProfileData & { listed: boolean; pack: string | null; pack_requested_at: string | null; review: Review }) | null;
     received: Received[];
     options: Options;
     openEdit: boolean;
@@ -417,6 +429,7 @@ function MyProfilePanel({ profile, onEdit }: { profile: Props['myProfile']; onEd
             <div className="min-w-0">
                 <h2 className="text-[22px] leading-tight">{t('sponsors.mine.title')}</h2>
                 <p className="text-mute mt-1 text-sm">{text}</p>
+                {profile && <ReviewNote review={profile.review} />}
                 {profile?.pack && profile.pack_requested_at && (
                     <p className="text-mute mt-1 text-sm">
                         {t('sponsors.mine.pack', { pack: t(`sponsor_packs.${profile.pack}`), date: date(profile.pack_requested_at) })}
@@ -427,6 +440,45 @@ function MyProfilePanel({ profile, onEdit }: { profile: Props['myProfile']; onEd
                 {profile ? t('sponsors.mine.edit') : t('sponsors.mine.fill')}
             </button>
         </section>
+    );
+}
+
+/**
+ * Part 2b (B84): "waiting for review" or the team's refusal with its reason, and the texts players see meanwhile (none: the
+ * profile is not on the page yet). Nothing once the texts are approved.
+ */
+function ReviewNote({ review }: { review: Review }) {
+    const t = useT();
+    const date = useShortDate();
+    if (review.state === 'approved') return null;
+    const sent = review.sent_at ? date(review.sent_at) : '';
+    return (
+        <div className="mt-2 text-sm">
+            <p className="font-semibold">
+                {review.state === 'pending'
+                    ? t(review.public ? 'sponsors.review.pending' : 'sponsors.review.pending_first', { date: sent })
+                    : t('sponsors.review.refused', { date: sent })}
+            </p>
+            {review.state === 'refused' && review.reason && (
+                <p className="mt-0.5 break-words">
+                    {t('sponsors.review.reason')} <span dir="auto">{review.reason}</span>
+                </p>
+            )}
+            {review.public ? (
+                <div className="mt-1">
+                    <p>{t('sponsors.review.players_see')}</p>
+                    <p className="mt-0.5 font-semibold break-words" dir="auto">
+                        {review.public.name}
+                    </p>
+                    <p className="break-words" dir="auto">
+                        {review.public.offer}
+                    </p>
+                </div>
+            ) : (
+                <p className="mt-0.5">{t('sponsors.review.not_public')}</p>
+            )}
+            {review.state === 'refused' && <p className="mt-1">{t('sponsors.review.send_again')}</p>}
+        </div>
     );
 }
 
@@ -530,6 +582,12 @@ function EditDialog({
     return (
         <Shell open={open} onClose={close} title={t('sponsors.mine.title')}>
             <p className="text-mute mt-1.5 text-sm">{t('sponsors.edit.intro')}</p>
+            <p className="text-mute mt-1 text-sm">{t('sponsors.edit.review_note')}</p>
+            {profile && profile.review.state !== 'approved' && (
+                <div className="bg-sun/30 mt-2 rounded-[10px] p-2.5 text-sm" role="note">
+                    <ReviewNote review={profile.review} />
+                </div>
+            )}
             <form onSubmit={submit} className="mt-4 flex flex-col gap-3" noValidate>
                 <label className={fieldLabel}>
                     {t('sponsors.edit.name')}

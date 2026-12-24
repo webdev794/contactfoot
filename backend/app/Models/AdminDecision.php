@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\MorphTo;
 
 /**
  * Administration part 1 (decisions.md 2026-12-23): one decision of the Contactfoot team, with who and when and the reason
@@ -12,6 +13,15 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * Rows go with the member's account (user_id) or the club (club_id); `decided_by` becomes null when the admin's account
  * is erased. Written only by App\Services\AdminChecks and App\Services\AdminAccounts, next to the model methods that
  * write audit_log (without the reason: audit rows stay anonymised).
+ *
+ * Part 2a (decisions.md 2026-12-24): decisions of the Reports tab (kind REPORT: about an offer, a trial day, a Community
+ * post, a conversation, a guardian link or a single report = `subject`) and of the Guardian links tab (kind GUARDIAN_LINK,
+ * subject the link) are written by App\Services\AdminReports and App\Services\AdminGuardians. club_id / user_id are set
+ * only when the reason was shown to that club's staff or member in their bell; a note for the team only (closing reports,
+ * guardian links) has neither, so it is never in a member's "copy my data".
+ *
+ * Part 2b (decisions.md 2026-12-24): decisions of the Sponsor texts tab (kind SPONSOR_TEXT, subject the version of the
+ * texts, user the sponsor: the reason of a refusal is shown to them) are written by App\Services\AdminSponsorTexts.
  */
 class AdminDecision extends Model
 {
@@ -30,6 +40,15 @@ class AdminDecision extends Model
 
     public const ACCOUNT = 'account';
 
+    /** Part 2a: a case of the Reports tab (subject: the offer, trial day, post, conversation, guardian link or report). */
+    public const REPORT = 'report';
+
+    /** Part 2a: a guardian link on hold (subject: the link; ended links are deleted, the row stays). */
+    public const GUARDIAN_LINK = 'guardian_link';
+
+    /** Part 2b: a version of a sponsor's public texts (subject: the SponsorText; user_id: the sponsor, who gets the bell). */
+    public const SPONSOR_TEXT = 'sponsor_text';
+
     // The decision.
     public const VERIFIED = 'verified';
 
@@ -46,13 +65,41 @@ class AdminDecision extends Model
 
     public const REACTIVATED = 'reactivated';
 
+    // Part 2a, Reports tab (AdminReports::DECISIONS): the reports are taken in hand (in progress), closed (handled,
+    // dismissed, no action), or the item itself is decided (offers and trial days put back or removed; Community posts
+    // shown again or removed ("keep hidden"); a member of a conversation warned or suspended). UNDONE: a decision taken
+    // back (the reports open again).
+    public const IN_PROGRESS = 'in_progress';
+
+    public const HANDLED = 'handled';
+
+    public const DISMISSED = 'dismissed';
+
+    public const NO_ACTION = 'no_action';
+
+    public const PUT_BACK = 'put_back';
+
+    public const REMOVED = 'removed';
+
+    public const RESTORED = 'restored';
+
+    public const WARNED = 'warned';
+
+    // Part 2a, Guardian links tab: the hold is released (the link counts again) or the link is ended.
+    public const RELEASED = 'released';
+
+    public const ENDED = 'ended';
+
+    // Part 2b, Sponsor texts tab: the version is approved (players see it) or refused (REFUSED, with the reason).
+    public const APPROVED = 'approved';
+
     /** Longest reason accepted (characters, after cleaning). */
     public const MAX_REASON = 300;
 
     /** Shortest reason accepted where one is needed (a refusal, "not confirmed", a suspension or reactivation). */
     public const MIN_REASON = 3;
 
-    protected $fillable = ['kind', 'decision', 'club_id', 'user_id', 'reason', 'decided_by'];
+    protected $fillable = ['kind', 'decision', 'club_id', 'user_id', 'reason', 'decided_by', 'subject_type', 'subject_id'];
 
     protected function casts(): array
     {
@@ -75,7 +122,13 @@ class AdminDecision extends Model
         return $this->belongsTo(User::class, 'decided_by');
     }
 
-    public static function record(User $admin, string $kind, string $decision, ?Club $club, ?User $user, ?string $reason = null): self
+    /** Part 2a: what a Reports or Guardian links decision was about (null once deleted, e.g. an ended link). */
+    public function subject(): MorphTo
+    {
+        return $this->morphTo();
+    }
+
+    public static function record(User $admin, string $kind, string $decision, ?Club $club, ?User $user, ?string $reason = null, ?Model $subject = null): self
     {
         return static::create([
             'kind' => $kind,
@@ -84,6 +137,8 @@ class AdminDecision extends Model
             'user_id' => $user?->id,
             'reason' => $reason !== null && $reason !== '' ? $reason : null,
             'decided_by' => $admin->id,
+            'subject_type' => $subject?->getMorphClass(),
+            'subject_id' => $subject?->getKey(),
         ]);
     }
 }

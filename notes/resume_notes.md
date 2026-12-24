@@ -8,6 +8,22 @@ How to resume: open the project and tell Claude "read notes/resume_notes.md and 
 ---
 
 
+## 2026-12-24 (Thu) 12:10 — session limit near; START HERE
+
+**Running at 12:10 (background workflows; after a restart check whether they still run: `git status` in main and `contactfoot-b`, journals in `subagents\workflows\<runId>\journal.jsonl`; resume a cut run with Workflow({scriptPath, resumeFromRunId}) or relaunch with the same args):**
+- Worker A (main): "Administration" part 2b: Sponsor texts held for review (B84), News and Scores editor tabs, report descriptions cleaned in the Report model, AdminTest visible rename, Home admin counter opens the tab with work, bells to applicants when the team removes an offer or trial day. Run wf_a95b398c-eae, resumed 14:05 (script `stream-dev-v4-wf_74587a7b-294.js`). Uncommitted in main at 12:03, incl. new migration `2026_12_24_310001_create_sponsor_texts_table`. Due ~13:00.
+- Worker B (`contactfoot-b`, stream-b at c53d37d + uncommitted): "My career" for coaches + fix B227, B232–B238 from test.md. Committed so far: 18c53f6 (My career), 6e0cee9, 7fbfd31, 9df1914 (B227, B232–B234); B235–B238 in progress. Run wf_224cbd84-906, resumed 14:05.
+- Tester job 3 (`contactfoot-test-a` at 2828044): "Administration" part 2a + linked features. Run wf_e41484f3-52b, resumed 14:05 (script `tester-v4-wf_96f0bbf1-6c7.js`). Due ~12:50.
+
+**Done today:** B c53d37d safety fixes: B155, B156 verified, B229 fixed part verified (jersey case open), tested in job 2 (test.md b264887), NOT merged yet. A 2828044 "Administration" part 2a (Reports queue, Guardian links on hold): owner's DB backed up `before-admin2a-2026-12-24.sqlite`, migrated 300001 + seeded (7 reports, 1 held link). Tester job 1 (2f538b5): Scholarships for clubs, subfolder, 8 languages OK; B227 re-opened, B232–B234. Today's list: item 1 Safety (de438b6). Reports for the tester: scratchpad `main-setup\a-2828044-report.json`, `b-c53d37d-report.json`.
+
+**Do next:**
+1. Worker A done → give A its next separate task at once (Administration part 3 or another page; not B's files) + queue a tester job on its commit; back up the owner's DB (`backup-owner-db.php before-admin2b-2026-12-24.sqlite`), migrate 310001, `db:seed`.
+2. Worker B done → tester job on its commit (My career + B227, B232–B238); then merge stream-b into main (`--no-ff`; notes keep both sides; locales: merge-locales.py, build-locales, `--check`; `npm run build`), full checks, owner's DB backup + migrate + seed; tester checks merged main. Give B its next separate page.
+3. Tester done → next job at once (whichever commit is ready), then merged main; re-tests of fixed bugs.
+4. Today's list (2026-12-24): add "Administration" Reports + Guardian links once job 3's bugs are fixed, then "My career" for coaches and the 2b tabs; add the "To test today's pages" logins (admin@, fatou.ndiaye@, ibou.ndiaye@, test@, photographer@, academy@, samuel.owusu@, awa.diallo@, chinedu.okafor@, ousmane.camara@; password `password`).
+5. Tar only when asked: since 375375e if yesterday's tar was uploaded (else 211a5b4); push to GitHub with it (main commits since 5d28139 not pushed); DEPLOY_TOKEN from LOGINS.private.md.
+
 ## 2026-12-23 (Wed) 19:00 — end of day, all agents paused; START HERE
 
 **State:** no agent running. `main` = 68a1076, pushed (nothing unpushed). Worktrees: `E:\Projects\contactfoot-b` (`stream-b`, merged) and `E:\Projects\contactfoot-c` (`stream-c`, merged): both are behind `main`, so before a stream's next task the main session runs `git -C <worktree> merge --ff-only main` (only the main session). Test copy `E:\Projects\contactfoot-test-a` is at 1eef1dd.

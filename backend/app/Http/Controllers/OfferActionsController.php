@@ -81,11 +81,10 @@ class OfferActionsController extends Controller
             return back()->withErrors(['report' => 'not_available']);
         }
 
-        // Same person, same offer, same reason: one report is enough (no second auto-action).
-        $already = Report::where('reporter_id', $user->id)
-            ->where('reportable_type', $offer->getMorphClass())->where('reportable_id', $offer->id)
-            ->where('type', $data['type'])->exists();
-        if ($already) {
+        // Same person, same item, same reason: one OPEN report is enough (no second auto-action). Once the team closed
+        // it, a new report is saved and its rules run again (a money report hides the item again, B239).
+        $reportKey = ['reporter_id' => $user->id, 'reportable_type' => $offer->getMorphClass(), 'reportable_id' => $offer->id, 'type' => $data['type']];
+        if (Report::unhandled()->where($reportKey)->exists()) {
             return back();
         }
 
@@ -95,12 +94,8 @@ class OfferActionsController extends Controller
         }
         RateLimiter::hit($key, 3600);
 
-        Report::create([
-            'reporter_id' => $user->id,
+        Report::openOnce($reportKey, [
             'is_anonymous' => (bool) ($data['anonymous'] ?? false),
-            'type' => $data['type'],
-            'reportable_type' => $offer->getMorphClass(),
-            'reportable_id' => $offer->id,
             'description' => $data['description'] ?? null,
         ]);
 

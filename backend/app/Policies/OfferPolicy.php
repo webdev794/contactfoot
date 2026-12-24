@@ -23,7 +23,7 @@ class OfferPolicy
             return false;
         }
 
-        return $user->isAdmin()
+        return $user->isActiveAdmin()
             || $user->isMemberOf($offer->club_id)
             || $offer->applications()->where('user_id', $user->id)->exists()
             || $offer->applications()->whereIn('user_id', Guardian::counting()
@@ -48,18 +48,18 @@ class OfferPolicy
 
     public function delete(User $user, Offer $offer): bool
     {
-        return $user->isMemberOf($offer->club_id) || $user->isAdmin();
+        return $user->isMemberOf($offer->club_id) || $user->isActiveAdmin();
     }
 
     /** Hide or remove an offer (moderation): admins only. */
     public function moderate(User $user, Offer $offer): bool
     {
-        return $user->isAdmin();
+        return $user->isActiveAdmin();
     }
 
     /** View the applicants of an offer: its club's members (admins too). */
     public function viewApplications(User $user, Offer $offer): bool
     {
-        return $user->isAdmin() || $user->isMemberOf($offer->club_id);
+        return $user->isActiveAdmin() || $user->isMemberOf($offer->club_id);
     }
 }

@@ -171,3 +171,18 @@ it('has every Protect text in all 8 languages', function () {
         }
     }
 });
+
+it('saves the subject without direction controls or invisible characters and refuses one with nothing visible (B243)', function () {
+    $user = User::factory()->create(['role' => 'player']);
+    $this->actingAs($user)->post(route('protect.report'), prReport(['subject' => "Odd \u{202E}subject\u{202C}"]))->assertSessionHasNoErrors();
+    expect(Report::sole()->subject)->toBe('Odd subject');
+
+    $other = User::factory()->create(['role' => 'player']);
+    $this->actingAs($other)->post(route('protect.report'), prReport(['subject' => "\u{202E}\u{2066} \u{200B}"]))
+        ->assertSessionHasErrors(['subject' => 'protect.errors.subject']);
+    expect(Report::count())->toBe(1);
+
+    // A row saved before the fix is shown cleaned in My reports.
+    Report::sole()->forceFill(['subject' => "Old \u{202E}one"])->saveQuietly();
+    expect(prProps($this, $user)['myReports'][0]['about'])->toBe(['kind' => 'text', 'text' => 'Old one']);
+});

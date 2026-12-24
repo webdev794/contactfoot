@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Notifications\GuardianNotice;
 use App\Notifications\NewMessage;
+use App\Notifications\OfferRemovedNotice;
 use App\Notifications\TrialDayNotice;
 use Database\Factories\GuardianFactory;
 use Illuminate\Contracts\Cache\LockTimeoutException;
@@ -106,15 +107,16 @@ class Guardian extends Model
     }
 
     /**
-     * Either side ends the link (also an admin, later from the Administration page). The row is deleted, so the
-     * guardian's adult rights (Q19), the copy of the child's conversations and every "consented guardian" rule stop
-     * at once; the other side gets a bell. An admin ending it (after a hold check): both sides get the bell, signed
-     * "Contactfoot" (the admin's name is never shown). Anyone else: 403. Written to the audit log (no names).
+     * Either side ends the link (also an admin, from Administration › Guardian links: App\Services\AdminGuardians). The
+     * row is deleted, so the guardian's adult rights (Q19), the copy of the child's conversations and every "consented
+     * guardian" rule stop at once; the other side gets a bell. An admin ending it (after a hold check): both sides get
+     * the bell, signed "Contactfoot" (the admin's name is never shown). Anyone else, a suspended admin too (B151): 403.
+     * Written to the audit log (no names).
      */
     public function end(User $by): void
     {
         $isParty = in_array($by->id, [$this->guardian_user_id, $this->minor_user_id], true);
-        abort_unless($isParty || $by->isAdmin(), 403);
+        abort_unless($isParty || $by->isActiveAdmin(), 403);
         $told = match (true) {
             $by->id === $this->guardian_user_id => [$this->minor],
             $by->id === $this->minor_user_id => [$this->guardian],
@@ -145,9 +147,10 @@ class Guardian extends Model
             DatabaseNotification::where('notifiable_type', (new User)->getMorphClass())->where('notifiable_id', $this->guardian_user_id)
                 ->whereIn('type', [NewMessage::TYPE, NewMessage::WARD_TYPE])->where('data->conversation_id', $id)->delete();
         }
-        // B116: the Football › Trial days bells about the child ("{name} registered for…") go too.
+        // B116: the Football › Trial days bells about the child ("{name} registered for…") go too, and (part 2b) the bells
+        // "Contactfoot removed the offer {name} applied to".
         DatabaseNotification::where('notifiable_type', (new User)->getMorphClass())->where('notifiable_id', $this->guardian_user_id)
-            ->whereIn('type', TrialDayNotice::wardTypes())->where('data->ward_id', $this->minor_user_id)->delete();
+            ->whereIn('type', [...TrialDayNotice::wardTypes(), ...OfferRemovedNotice::wardTypes()])->where('data->ward_id', $this->minor_user_id)->delete();
     }
 
     /**
@@ -178,17 +181,31 @@ class Guardian extends Model
     }
 
     /**
-     * Admin check done, link confirmed (Administration page, to build): the link counts again. The report itself is
-     * closed separately (Report::resolve). Nothing happens when it is not on hold.
+     * Admin check done, link confirmed (Administration › Guardian links, AdminGuardians): the link counts again. The
+     * reports are closed separately (Report::resolve). Nothing happens when it is not on hold. A suspended admin: 403.
      */
     public function releaseHold(User $admin): void
     {
-        abort_unless($admin->isAdmin(), 403);
+        abort_unless($admin->isActiveAdmin(), 403);
         if (! $this->isOnHold()) {
             return;
         }
         $this->forceFill(['on_hold_at' => null])->save();
         AuditLog::record($admin, 'guardian.hold_released', $this);
+    }
+
+    /**
+     * Undo of a release (Administration › Guardian links): the link is on hold again until the team decides. The audit
+     * row has no report_id, so it never counts as a reporter's hold (B102).
+     */
+    public function holdAgainBy(User $admin): void
+    {
+        abort_unless($admin->isActiveAdmin(), 403);
+        if ($this->isOnHold()) {
+            return;
+        }
+        $this->forceFill(['on_hold_at' => now()])->save();
+        AuditLog::record($admin, 'guardian.on_hold', $this, ['by' => 'admin']);
     }
 
     /**
