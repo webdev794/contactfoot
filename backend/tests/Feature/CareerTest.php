@@ -55,7 +55,7 @@ it('renders My career instead of coming soon, with the player\'s own entries onl
         ->and($props['options']['maxYear'])->toBe((int) now()->year);
 });
 
-it('shows guests, coaches and other roles a message, not entries', function (?string $role, string $mode) {
+it('shows guests and other roles a message, coaches their own coaching career, never players\' entries', function (?string $role, string $mode) {
     $user = null;
     if ($role) {
         $user = User::factory()->create();

@@ -74,14 +74,18 @@ Route::middleware('auth')->prefix('guardian')->name('guardian.')->group(function
     Route::post('links/{link}/report', [GuardianController::class, 'report'])->middleware('throttle:reports')->name('report');
 });
 
-// My space › My career: everyone may open the page (guests, coaches and other roles get a message);
-// only players change entries, and only their own (CareerEntryPolicy).
+// My space › My career: everyone may open the page (guests and other roles get a message); players change their own
+// entries (CareerEntryPolicy), coaches their own coaching career (career/coach: CoachCareerEntry, owner checked in
+// CareerController; shown on Network › Coaches with a listed passport).
 Route::get('career', [CareerController::class, 'show'])->name('career');
 Route::middleware(['auth', 'throttle:career'])->prefix('career')->name('career.')->group(function () {
     Route::post('/', [CareerController::class, 'store'])->name('store');
     Route::put('{entry}', [CareerController::class, 'update'])->name('update');
     Route::delete('{entry}', [CareerController::class, 'destroy'])->name('destroy');
     Route::post('{entry}/check', [CareerController::class, 'requestCheck'])->name('check');
+    Route::post('coach', [CareerController::class, 'storeCoach'])->name('coach.store');
+    Route::put('coach/{coachEntry}', [CareerController::class, 'updateCoach'])->whereNumber('coachEntry')->name('coach.update');
+    Route::delete('coach/{coachEntry}', [CareerController::class, 'destroyCoach'])->whereNumber('coachEntry')->name('coach.destroy');
 });
 
 // My space › Video studio: everyone may open the page (guests and other roles get a message); players

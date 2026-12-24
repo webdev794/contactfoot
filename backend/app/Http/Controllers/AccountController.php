@@ -22,7 +22,8 @@ class AccountController extends Controller
     /** Relations exported when the User model has them: relation => nested relations to load. */
     private const RELATIONS = [
         'playerProfile' => ['careerEntries'],
-        'coachProfile' => [],
+        // My career for coaches (2026-12-24): the coaching career goes with the passport (erased with it: foreign key).
+        'coachProfile' => ['careerEntries'],
         'agentProfile' => [],
         'photographerProfile' => [],
         'photoBookingsMade' => [],

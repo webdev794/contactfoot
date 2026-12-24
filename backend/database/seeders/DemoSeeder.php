@@ -94,6 +94,25 @@ class DemoSeeder extends Seeder
     /** Audit-log action written when clubScholarships() adds the scholarships demo clubs posted: its "done once" marker. */
     public const CLUB_SCHOLARSHIPS_SEEDED_ACTION = 'demo.club_scholarships';
 
+    /** Audit-log action written when coachCareers() adds the demo coaches' coaching careers (My career): its "done once" marker. */
+    public const COACH_CAREERS_SEEDED_ACTION = 'demo.coach_careers';
+
+    /**
+     * My career for coaches (decisions.md 2026-12-24): the demo coaches' coaching careers, by email:
+     * [from, to (null: one year), still held, club or team, role, team, age group, country, level, achievements].
+     */
+    private const COACH_CAREERS = [
+        'coach@example.com' => [
+            [2023, null, true, 'Stade Malien', 'assistant_coach', 'youth', 'U19', 'ML', 'academy', 'Six U19 players moved up to the first team.'],
+            [2019, 2022, false, 'Académie Sahel Espoir', 'head_coach', 'youth', 'U17', 'ML', 'academy', 'Regional U17 cup winners.'],
+            [2015, 2018, false, 'AS Bamako Centre', 'fitness_coach', 'men', null, 'ML', 'second_tier', null],
+        ],
+        'salma.benjelloun@example.com' => [
+            [2024, null, true, 'Académie Atlas Féminine', 'head_coach', 'youth', 'U19', 'MA', 'academy', 'Regional U19 champions.'],
+            [2020, 2023, false, 'Racing Atlas Féminin', 'assistant_coach', 'women', null, 'MA', 'first_tier', 'League runners-up.'],
+        ],
+    ];
+
     /**
      * Example articles of Football › News and scores (the prototype's headlines, in its 8 languages):
      * [category, [locale => [title, summary or null]]]. Publication times: DemoDates::NEWS.
@@ -186,6 +205,7 @@ class DemoSeeder extends Seeder
             $this->comparePlayers();    // idempotent: Data › Compare players contracts shown to clubs and seasons, once
             $this->freeAgents();        // idempotent: Data › Free agents contract statuses confirmed by demo clubs, once
             $this->clubScholarships();  // idempotent: My space › Scholarships posted by FC Rivière-Nord and Académie Horizon, once
+            $this->coachCareers();      // idempotent: My career of the demo coaches (coach@, Salma Benjelloun), once
             $this->command?->warn('Demo data already present; run "php artisan migrate:fresh --seed" to rebuild it.');
 
             return;
@@ -375,6 +395,7 @@ class DemoSeeder extends Seeder
         $this->comparePlayers();
         $this->freeAgents();
         $this->clubScholarships();
+        $this->coachCareers();
 
         $this->notification($yaya, 'new_match', ['percent' => 88, 'club' => 'Kristall FK', 'country' => 'LV'], now()->subMinutes(10));
         $this->notification($yaya, 'video_viewed', ['club' => 'SK Nordvik'], now()->subHours(3));
@@ -930,6 +951,37 @@ class DemoSeeder extends Seeder
         }
 
         AuditLog::record(null, self::CLUB_SCHOLARSHIPS_SEEDED_ACTION, $first);
+    }
+
+    /**
+     * My career for coaches (decisions.md 2026-12-24): Moussa Traoré (coach@example.com, 3 entries, assistant coach of
+     * Stade Malien's U19 now) and Salma Benjelloun (salma.benjelloun@example.com, 2 entries, head coach of Académie Atlas
+     * Féminine's U19 now), declared, shown on Network › Coaches with their listed passports. Saved through the model (texts
+     * cleaned and checked). Only for a coach with no career entry yet. Done once (marker row COACH_CAREERS_SEEDED_ACTION):
+     * an entry a coach changed or deleted never comes back.
+     */
+    private function coachCareers(): void
+    {
+        if (AuditLog::where('action', self::COACH_CAREERS_SEEDED_ACTION)->exists()) {
+            return;
+        }
+        $first = null;
+        foreach (self::COACH_CAREERS as $email => $entries) {
+            $profile = User::where('email', $email)->where('role', 'coach')->first()?->coachProfile()->first();
+            if ($profile === null || $profile->careerEntries()->exists()) {
+                continue;
+            }
+            foreach ($entries as [$from, $to, $current, $club, $role, $team, $ageGroup, $country, $level, $achievements]) {
+                $entry = $profile->careerEntries()->create([
+                    'start_year' => $from, 'end_year' => $to, 'is_current' => $current, 'club_name' => $club, 'role' => $role,
+                    'team_category' => $team, 'age_group' => $ageGroup, 'country' => $country, 'level' => $level,
+                    'achievements' => $achievements,
+                ]);
+                $first ??= $entry;
+            }
+        }
+
+        AuditLog::record(null, self::COACH_CAREERS_SEEDED_ACTION, $first);
     }
 
     /** One account per extra "I am" role; academy@ manages the verified Académie Horizon. Safe to run twice. */

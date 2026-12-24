@@ -10,6 +10,7 @@ import clubDocumentDecisions from './codes/club_document_decisions.json';
 import clubDocumentTypes from './codes/club_document_types.json';
 import clubVerificationStatuses from './codes/club_verification_statuses.json';
 import coachAvailability from './codes/coach_availability.json';
+import coachTeamCategories from './codes/coach_team_categories.json';
 import continents from './codes/continents.json';
 import countries from './codes/countries.json';
 import communityCategories from './codes/community_categories.json';
@@ -47,6 +48,7 @@ import trialSubmissionStatuses from './codes/trial_submission_statuses.json';
 import userStatuses from './codes/user_statuses.json';
 import verificationLevels from './codes/verification_levels.json';
 import virtualTrialStatuses from './codes/virtual_trial_statuses.json';
+import youthAgeGroups from './codes/youth_age_groups.json';
 
 // "I am" list of the prototype + admin (staff). academy behaves like club; agent, scout, photographer
 // and sponsor cannot apply to offers.
@@ -153,6 +155,14 @@ export const STRONG_FOOT = strongFoot as readonly StrongFoot[];
 /** Coach passport: shown on Network › Coaches (the free-text availability stays as a detail). */
 export type CoachAvailability = 'available' | 'employed';
 export const COACH_AVAILABILITY = coachAvailability as readonly CoachAvailability[];
+
+/** My career for coaches: the team a coach worked with (a youth team also has an age group). */
+export type CoachTeamCategory = 'men' | 'women' | 'youth';
+export const COACH_TEAM_CATEGORIES = coachTeamCategories as readonly CoachTeamCategory[];
+
+/** My career for coaches: age group of a youth team, shown as written ("U17") in every language. */
+export type YouthAgeGroup = 'U9' | 'U11' | 'U13' | 'U15' | 'U17' | 'U19' | 'U21' | 'U23';
+export const YOUTH_AGE_GROUPS = youthAgeGroups as readonly YouthAgeGroup[];
 
 /** Player passport: men's or women's football (filter of Network › For clubs). */
 export type PlayerSex = 'male' | 'female';

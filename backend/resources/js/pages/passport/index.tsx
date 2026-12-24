@@ -445,7 +445,8 @@ function PassportTags({ player, coach, badge }: { player: PlayerPassport | null;
                 {t('passport.watch_video')}
             </a>,
         );
-    if (player)
+    // My career: players' seasons, coaches' coaching career.
+    if (player || coach)
         items.push(
             <Link href={pagePath('career')} className={cn(tag, 'underline')}>
                 {t('passport.see_career')}

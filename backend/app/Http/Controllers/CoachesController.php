@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\CoachCareerEntry;
 use App\Models\CoachProfile;
 use App\Models\Conversation;
 use App\Models\Message;
@@ -20,18 +21,24 @@ use Inertia\Response;
  * "declared, not checked" unless an admin checked it (CoachProfile::markLicenceChecked). "Message" opens a
  * conversation through messages.contact (safety rules in App\Models\Conversation). Under-18 coaches are never shown.
  * Coaches show or hide their own profile here (or in My passport). Errors are translation keys (coaches.errors.*).
+ * Each card also shows the coach's coaching career from My career (decisions.md 2026-12-24): the role still held and its
+ * club, the number of entries and the latest entries in the card's "Career" section, declared by the coach (no check
+ * level is sent: the page only ever says "declared"). Only listed coaches are on the page, so never an under-18's career.
  */
 class CoachesController extends Controller
 {
     /** Most profiles sent to the page (filtered in the browser). */
     public const MAX_COACHES = 300;
 
+    /** Most career entries sent per coach (the latest first; the card says how many there are in all). */
+    public const MAX_CAREER_SHOWN = 10;
+
     public function show(Request $request): Response
     {
         /** @var User|null $user */
         $user = $request->user();
 
-        $coaches = CoachProfile::inDirectory()->with('user:id,name')
+        $coaches = CoachProfile::inDirectory()->with('user:id,name', 'careerEntries')
             ->get()
             ->sortBy([
                 // Licences checked by Contactfoot first, licences the team could not confirm last (Administration).
@@ -93,6 +100,9 @@ class CoachesController extends Controller
     /** @return array<string, mixed> what the directory shows of a coach (all declared by the coach) */
     private function cardData(CoachProfile $c): array
     {
+        // My career (coaches): the role still held (the latest started, careerEntries' order) and the latest entries.
+        $now = $c->careerEntries->firstWhere('is_current', true);
+
         return [
             'id' => $c->user_id,
             // One rule for the name on the cards (CoachProfile::displayName, re-opened B148).
@@ -108,6 +118,9 @@ class CoachesController extends Controller
             'availability' => $c->availability,
             'current_club' => $c->current_club,
             'womens_football' => (bool) $c->womens_football,
+            'current_role' => $now ? ['role' => $now->role, 'club' => $now->club_name] : null,
+            'career_count' => $c->careerEntries->count(),
+            'career' => $c->careerEntries->take(self::MAX_CAREER_SHOWN)->map(fn (CoachCareerEntry $e) => $e->publicData())->values()->all(),
         ];
     }
 

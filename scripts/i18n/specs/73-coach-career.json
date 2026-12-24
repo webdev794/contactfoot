@@ -1,0 +1,143 @@
+{
+    "// note": "My space › My career for coach accounts (coaching career entries, declared by the coach) and their 'Career' section on Network › Coaches cards (decisions.md 2026-12-24). Manual texts: review by native speakers.",
+
+    "coach_career.hero_subtitle": {
+        "manual": { "fr": "Clubs, équipes, postes et résultats : le parcours que les clubs lisent avant de recruter.", "en": "Clubs, teams, roles and results: the coaching record clubs read before hiring.", "es": "Clubes, equipos, cargos y resultados: la trayectoria que los clubes leen antes de fichar.", "pt": "Clubes, equipas, funções e resultados: o percurso que os clubes leem antes de contratar.", "de": "Vereine, Mannschaften, Funktionen und Erfolge: der Werdegang, den Vereine vor einer Verpflichtung lesen.", "ru": "Клубы, команды, должности и результаты: тренерский путь, который клубы читают перед наймом.", "zh": "俱乐部、球队、职位和成绩：俱乐部招聘前会阅读的执教履历。", "ar": "الأندية والفرق والمناصب والنتائج: المسيرة التدريبية التي تقرؤها الأندية قبل التعاقد." }
+    },
+    "coach_career.kpi.clubs": {
+        "manual": { "fr": "clubs et équipes", "en": "clubs and teams", "es": "clubes y equipos", "pt": "clubes e equipas", "de": "Vereine und Teams", "ru": "клубов и команд", "zh": "个俱乐部和球队", "ar": "أندية وفرق" }
+    },
+    "coach_career.kpi.countries": {
+        "manual": { "fr": "pays", "en": "countries", "es": "países", "pt": "países", "de": "Länder", "ru": "стран", "zh": "个国家", "ar": "دول" }
+    },
+    "coach_career.kpi.since": {
+        "manual": { "fr": "coach depuis", "en": "coaching since", "es": "en el banquillo desde", "pt": "a treinar desde", "de": "im Traineramt seit", "ru": "тренерский стаж с", "zh": "执教起始年份", "ar": "بداية مسيرة التدريب" }
+    },
+    "coach_career.path": {
+        "manual": { "fr": "Mon parcours de coach", "en": "My coaching path", "es": "Mi carrera en los banquillos", "pt": "O meu percurso técnico", "de": "Meine Trainerlaufbahn", "ru": "Мой тренерский путь", "zh": "我的执教经历", "ar": "مسيرتي التدريبية" }
+    },
+    "coach_career.empty": {
+        "manual": { "fr": "Aucune étape pour l'instant. Ajoutez les clubs et équipes que vous avez entraînés.", "en": "No entries yet. Add the clubs and teams you have coached.", "es": "Todavía no hay etapas. Añade los clubes y equipos que has entrenado.", "pt": "Ainda não há etapas. Adicione os clubes e equipas que treinou.", "de": "Noch keine Einträge. Fügen Sie die Vereine und Teams hinzu, die Sie trainiert haben.", "ru": "Записей пока нет. Добавьте клубы и команды, которые вы тренировали.", "zh": "暂无记录。请添加您执教过的俱乐部和球队。", "ar": "لا توجد مراحل بعد. أضف الأندية والفرق التي درّبتها." }
+    },
+    "coach_career.to_year": {
+        "manual": { "fr": "jusqu'en {year}", "en": "to {year}", "es": "hasta {year}", "pt": "até {year}", "de": "bis {year}", "ru": "до {year}", "zh": "至 {year} 年", "ar": "حتى {year}" }
+    },
+    "coach_career.to_date": {
+        "manual": { "fr": "à ce jour", "en": "to date", "es": "hasta hoy", "pt": "até hoje", "de": "bis heute", "ru": "по сей день", "zh": "至今", "ar": "حتى الآن" }
+    },
+    "coach_career.since": {
+        "manual": { "fr": "Depuis {year}", "en": "Since {year}", "es": "Desde {year}", "pt": "Desde {year}", "de": "Seit {year}", "ru": "С {year} года", "zh": "{year} 年至今", "ar": "منذ {year}" }
+    },
+    "coach_career.youth_team": {
+        "manual": { "fr": "Équipe de jeunes {age}", "en": "Youth team {age}", "es": "Equipo juvenil {age}", "pt": "Equipa de formação {age}", "de": "Jugendteam {age}", "ru": "Юношеская команда {age}", "zh": "青年队 {age}", "ar": "فريق الفئات السنية {age}" }
+    },
+    "coach_team_categories.men": {
+        "manual": { "fr": "Équipe masculine", "en": "Men's team", "es": "Equipo masculino", "pt": "Equipa masculina", "de": "Herrenteam", "ru": "Мужская команда", "zh": "男队", "ar": "فريق الرجال" }
+    },
+    "coach_team_categories.women": {
+        "manual": { "fr": "Équipe féminine", "en": "Women's team", "es": "Equipo femenino", "pt": "Equipa feminina", "de": "Frauenteam", "ru": "Женская команда", "zh": "女队", "ar": "فريق السيدات" }
+    },
+    "coach_team_categories.youth": {
+        "manual": { "fr": "Équipe de jeunes", "en": "Youth team", "es": "Equipo juvenil", "pt": "Equipa de formação", "de": "Jugendteam", "ru": "Юношеская команда", "zh": "青年队", "ar": "فريق الفئات السنية" }
+    },
+
+    "coach_career.from": {
+        "manual": { "fr": "De (année)", "en": "From (year)", "es": "Desde (año)", "pt": "De (ano)", "de": "Von (Jahr)", "ru": "С (год)", "zh": "起始年份", "ar": "من (السنة)" }
+    },
+    "coach_career.to": {
+        "manual": { "fr": "À (année)", "en": "To (year)", "es": "Hasta (año)", "pt": "Até (ano)", "de": "Bis (Jahr)", "ru": "По (год)", "zh": "结束年份", "ar": "إلى (السنة)" }
+    },
+    "coach_career.current": {
+        "manual": { "fr": "J'occupe toujours ce poste", "en": "I still hold this role", "es": "Sigo en este cargo", "pt": "Continuo nesta função", "de": "Ich habe diese Funktion noch inne", "ru": "Я всё ещё на этой должности", "zh": "我目前仍担任此职", "ar": "ما زلت أشغل هذا المنصب" }
+    },
+    "coach_career.role": {
+        "manual": { "fr": "Poste", "en": "Role", "es": "Cargo", "pt": "Função", "de": "Funktion", "ru": "Должность", "zh": "职位", "ar": "المنصب" }
+    },
+    "coach_career.club": {
+        "manual": { "fr": "Club ou équipe", "en": "Club or team", "es": "Club o equipo", "pt": "Clube ou equipa", "de": "Verein oder Team", "ru": "Клуб или команда", "zh": "俱乐部或球队", "ar": "النادي أو الفريق" }
+    },
+    "coach_career.team": {
+        "manual": { "fr": "Équipe", "en": "Team", "es": "Equipo", "pt": "Equipa", "de": "Mannschaft", "ru": "Команда", "zh": "球队", "ar": "الفريق" }
+    },
+    "coach_career.age_group": {
+        "manual": { "fr": "Catégorie d'âge", "en": "Age group", "es": "Categoría de edad", "pt": "Escalão etário", "de": "Altersklasse", "ru": "Возрастная группа", "zh": "年龄组", "ar": "الفئة العمرية" }
+    },
+    "coach_career.country": {
+        "manual": { "fr": "Pays", "en": "Country", "es": "País", "pt": "País", "de": "Land", "ru": "Страна", "zh": "国家", "ar": "الدولة" }
+    },
+    "coach_career.level": {
+        "manual": { "fr": "Niveau (facultatif)", "en": "Level (optional)", "es": "Nivel (opcional)", "pt": "Nível (opcional)", "de": "Spielklasse (optional)", "ru": "Уровень (необязательно)", "zh": "级别（可选）", "ar": "المستوى (اختياري)" }
+    },
+    "coach_career.level_none": {
+        "manual": { "fr": "Non précisé", "en": "Not specified", "es": "Sin especificar", "pt": "Não indicado", "de": "Keine Angabe", "ru": "Не указан", "zh": "未填写", "ar": "غير محدد" }
+    },
+    "coach_career.achievements": {
+        "manual": { "fr": "Résultats (facultatif)", "en": "Achievements (optional)", "es": "Logros (opcional)", "pt": "Conquistas (opcional)", "de": "Erfolge (optional)", "ru": "Достижения (необязательно)", "zh": "成绩（可选）", "ar": "الإنجازات (اختياري)" }
+    },
+    "coach_career.achievements_placeholder": {
+        "manual": { "fr": "ex. : vainqueurs de la coupe régionale", "en": "e.g. Regional cup winners", "es": "p. ej.: campeones de la copa regional", "pt": "ex.: vencedores da taça regional", "de": "z. B. Gewinner des Regionalpokals", "ru": "например: победа в региональном кубке", "zh": "例如：赢得地区杯赛冠军", "ar": "مثال: الفوز بالكأس الإقليمية" }
+    },
+    "coach_career.declared": {
+        "manual": { "fr": "Déclaré", "en": "Declared", "es": "Declarado", "pt": "Declarado", "de": "Angegeben", "ru": "Заявлено", "zh": "自行申报", "ar": "مُصرَّح به" }
+    },
+    "coach_career.note": {
+        "manual": { "fr": "Vous déclarez vous-même ces étapes. Contactfoot ne vérifie pas encore les parcours des coachs : les clubs les voient comme « déclarées ».", "en": "You declare these entries yourself. Contactfoot does not check coaching careers yet: clubs see them as “declared”.", "es": "Estas etapas las declaras tú. Contactfoot todavía no verifica las trayectorias de los entrenadores: los clubes las ven como «declaradas».", "pt": "É você quem declara estas etapas. A Contactfoot ainda não verifica os percursos dos treinadores: os clubes veem-nas como «declaradas».", "de": "Diese Einträge geben Sie selbst an. Contactfoot prüft Trainerlaufbahnen noch nicht: Vereine sehen sie als „angegeben“.", "ru": "Эти записи вы указываете сами. Contactfoot пока не проверяет карьеру тренеров: клубы видят их как «заявленные».", "zh": "这些记录由您自行填写。Contactfoot 目前尚未核实教练履历：俱乐部看到的是“自行申报”。", "ar": "أنت من يصرّح بهذه المراحل. لا تتحقق Contactfoot بعد من مسيرات المدربين: تراها الأندية «مُصرَّحًا بها»." }
+    },
+    "coach_career.shown": {
+        "manual": { "fr": "Votre parcours apparaît avec votre profil dans Réseau › Coachs.", "en": "Your career is shown with your profile in Network › Coaches.", "es": "Tu trayectoria aparece con tu perfil en Red › Entrenadores.", "pt": "O seu percurso aparece com o seu perfil em Rede › Treinadores.", "de": "Ihre Laufbahn erscheint mit Ihrem Profil unter Netzwerk › Trainer.", "ru": "Ваша карьера показана вместе с профилем в разделе Сеть › Тренеры.", "zh": "您的履历会与您的资料一起显示在 人脉 › 教练 中。", "ar": "تظهر مسيرتك مع ملفك الشخصي في الشبكة › المدربون." }
+    },
+    "coach_career.see_card": {
+        "manual": { "fr": "Voir ma fiche", "en": "See my card", "es": "Ver mi ficha", "pt": "Ver a minha ficha", "de": "Meine Karte ansehen", "ru": "Посмотреть мою карточку", "zh": "查看我的名片", "ar": "عرض بطاقتي" }
+    },
+    "coach_career.hidden": {
+        "manual": { "fr": "Votre profil n'apparaît pas dans Réseau › Coachs : votre parcours reste privé.", "en": "Your profile is not shown in Network › Coaches, so your career stays private.", "es": "Tu perfil no aparece en Red › Entrenadores: tu trayectoria sigue siendo privada.", "pt": "O seu perfil não aparece em Rede › Treinadores: o seu percurso continua privado.", "de": "Ihr Profil erscheint nicht unter Netzwerk › Trainer: Ihre Laufbahn bleibt privat.", "ru": "Ваш профиль не показан в разделе Сеть › Тренеры: ваша карьера остаётся скрытой.", "zh": "您的资料未在 人脉 › 教练 中显示：您的履历保持私密。", "ar": "ملفك الشخصي غير ظاهر في الشبكة › المدربون: تبقى مسيرتك خاصة." }
+    },
+    "coach_career.minor": {
+        "manual": { "fr": "Vous avez moins de 18 ans : votre parcours reste privé et n'apparaît jamais dans Réseau › Coachs.", "en": "You are under 18: your coaching career stays private and is never shown in Network › Coaches.", "es": "Tienes menos de 18 años: tu trayectoria sigue siendo privada y nunca aparece en Red › Entrenadores.", "pt": "Tem menos de 18 anos: o seu percurso continua privado e nunca aparece em Rede › Treinadores.", "de": "Sie sind unter 18: Ihre Laufbahn bleibt privat und erscheint nie unter Netzwerk › Trainer.", "ru": "Вам меньше 18 лет: ваша карьера остаётся скрытой и никогда не показывается в разделе Сеть › Тренеры.", "zh": "您未满 18 岁：您的执教履历保持私密，绝不会显示在 人脉 › 教练 中。", "ar": "عمرك أقل من 18 عامًا: تبقى مسيرتك التدريبية خاصة ولا تظهر أبدًا في الشبكة › المدربون." }
+    },
+
+    "coach_career.errors.year": {
+        "manual": { "fr": "Indiquez une année, par exemple 2019.", "en": "Enter a year, for example 2019.", "es": "Indica un año, por ejemplo 2019.", "pt": "Indique um ano, por exemplo 2019.", "de": "Geben Sie ein Jahr ein, zum Beispiel 2019.", "ru": "Укажите год, например 2019.", "zh": "请输入年份，例如 2019。", "ar": "أدخل سنة، مثل 2019." }
+    },
+    "coach_career.errors.end_future": {
+        "manual": { "fr": "Un poste terminé ne peut pas finir après cette année. Si vous l'occupez toujours, cochez « J'occupe toujours ce poste ».", "en": "An ended role can't end after this year. If you still hold it, tick “I still hold this role”.", "es": "Un cargo terminado no puede acabar después de este año. Si sigues en él, marca «Sigo en este cargo».", "pt": "Uma função terminada não pode acabar depois deste ano. Se continua nela, marque «Continuo nesta função».", "de": "Eine beendete Funktion kann nicht nach diesem Jahr enden. Wenn Sie sie noch innehaben, kreuzen Sie „Ich habe diese Funktion noch inne“ an.", "ru": "Завершённая должность не может заканчиваться позже этого года. Если вы всё ещё на ней, отметьте «Я всё ещё на этой должности».", "zh": "已结束的职位不能晚于今年结束。如果您仍担任此职，请勾选“我目前仍担任此职”。", "ar": "لا يمكن أن ينتهي منصب منتهٍ بعد هذا العام. إن كنت ما زلت تشغله، فحدّد «ما زلت أشغل هذا المنصب»." }
+    },
+    "coach_career.errors.age_group": {
+        "manual": { "fr": "Choisissez la catégorie d'âge de l'équipe de jeunes.", "en": "Choose the age group of the youth team.", "es": "Elige la categoría de edad del equipo juvenil.", "pt": "Escolha o escalão etário da equipa de formação.", "de": "Wählen Sie die Altersklasse des Jugendteams.", "ru": "Выберите возрастную группу юношеской команды.", "zh": "请选择青年队的年龄组。", "ar": "اختر الفئة العمرية لفريق الفئات السنية." }
+    },
+    "coach_career.errors.asks_for_money": {
+        "manual": { "fr": "Ce texte semble demander de l'argent (frais, paiement) : Contactfoot le refuse. Décrivez votre travail, sans prix.", "en": "This text seems to ask for money (fees, payment): Contactfoot refuses it. Describe your work, without prices.", "es": "Este texto parece pedir dinero (cuotas, pago): Contactfoot lo rechaza. Describe tu trabajo, sin precios.", "pt": "Este texto parece pedir dinheiro (taxas, pagamento): a Contactfoot recusa-o. Descreva o seu trabalho, sem preços.", "de": "Dieser Text scheint Geld zu verlangen (Gebühren, Zahlung): Contactfoot lehnt ihn ab. Beschreiben Sie Ihre Arbeit, ohne Preise.", "ru": "Похоже, в этом тексте просят деньги (взносы, оплата): Contactfoot его отклоняет. Опишите свою работу без цен.", "zh": "此文字似乎在索要钱财（费用、付款）：Contactfoot 拒绝发布。请描述您的工作，不要写价格。", "ar": "يبدو أن هذا النص يطلب المال (رسوم، دفع): ترفضه Contactfoot. صف عملك دون أسعار." }
+    },
+    "coach_career.errors.guarantee": {
+        "manual": { "fr": "Retirez toute promesse de contrat, de sélection ou de visa « garanti ».", "en": "Remove any promise of a “guaranteed” contract, selection or visa.", "es": "Quita cualquier promesa de contrato, selección o visado «garantizado».", "pt": "Retire qualquer promessa de contrato, seleção ou visto «garantido».", "de": "Entfernen Sie jedes Versprechen eines „garantierten“ Vertrags, einer Auswahl oder eines Visums.", "ru": "Уберите любые обещания «гарантированного» контракта, отбора или визы.", "zh": "请删除任何“保证”合同、入选或签证的承诺。", "ar": "احذف أي وعد بعقد أو اختيار أو تأشيرة «مضمونة»." }
+    },
+    "coach_career.errors.outside_contact": {
+        "manual": { "fr": "Pas de numéro, d'e-mail, de lien ni de réseau social : les clubs vous écrivent dans Messages.", "en": "No phone number, email, link or social media handle: clubs write to you in Messages.", "es": "Sin número, correo, enlace ni redes sociales: los clubes te escriben en Mensajes.", "pt": "Sem número, e-mail, ligação ou redes sociais: os clubes escrevem-lhe nas Mensagens.", "de": "Keine Telefonnummer, E-Mail, Link oder Social-Media-Name: Vereine schreiben Ihnen in den Nachrichten.", "ru": "Без телефона, e-mail, ссылок и соцсетей: клубы пишут вам в «Сообщениях».", "zh": "请勿填写电话、邮箱、链接或社交账号：俱乐部会通过“消息”联系您。", "ar": "بدون رقم هاتف أو بريد إلكتروني أو رابط أو حساب تواصل: تراسلك الأندية في الرسائل." }
+    },
+
+    "coaches.card.current_role": {
+        "manual": { "fr": "Poste actuel", "en": "Current role", "es": "Cargo actual", "pt": "Função atual", "de": "Aktuelle Funktion", "ru": "Текущая должность", "zh": "现任职位", "ar": "المنصب الحالي" }
+    },
+    "coaches.career.title": {
+        "manual": { "fr": "Parcours", "en": "Career", "es": "Trayectoria", "pt": "Percurso", "de": "Laufbahn", "ru": "Карьера", "zh": "执教履历", "ar": "المسيرة" }
+    },
+    "coaches.career.entries": {
+        "plural": {
+            "fr": { "one": "{count} étape de carrière", "other": "{count} étapes de carrière" },
+            "en": { "one": "{count} career entry", "other": "{count} career entries" },
+            "es": { "one": "{count} etapa de carrera", "other": "{count} etapas de carrera" },
+            "pt": { "one": "{count} etapa da carreira", "other": "{count} etapas da carreira" },
+            "de": { "one": "{count} Karrierestation", "other": "{count} Karrierestationen" },
+            "ru": { "one": "{count} этап карьеры", "few": "{count} этапа карьеры", "many": "{count} этапов карьеры", "other": "{count} этапа карьеры" },
+            "zh": { "other": "{count} 个职业阶段" },
+            "ar": { "zero": "لا محطات في المسيرة", "one": "محطة واحدة في المسيرة", "two": "محطتان في المسيرة", "few": "{count} محطات في المسيرة", "many": "{count} محطة في المسيرة", "other": "{count} محطة في المسيرة" }
+        }
+    },
+    "coaches.career.declared": {
+        "manual": { "fr": "Étapes déclarées par le coach : Contactfoot ne les a pas vérifiées.", "en": "Declared by the coach: Contactfoot has not checked these entries.", "es": "Etapas declaradas en el perfil: Contactfoot no las ha verificado.", "pt": "Etapas declaradas no perfil: a Contactfoot não as verificou.", "de": "Selbst angegebene Einträge: Contactfoot hat sie nicht geprüft.", "ru": "Записи указаны в профиле: Contactfoot их не проверял.", "zh": "由教练自行申报：Contactfoot 尚未核实这些记录。", "ar": "مراحل صرّح بها صاحب الملف: لم تتحقق منها Contactfoot." }
+    },
+    "coaches.career.more": {
+        "// note": "{count} is always CoachesController::MAX_CAREER_SHOWN (10): the texts are written for 10.",
+        "manual": { "fr": "Seules les {count} dernières étapes sont affichées.", "en": "Only the latest {count} entries are shown.", "es": "Solo se muestran las {count} etapas más recientes.", "pt": "Só são mostradas as {count} etapas mais recentes.", "de": "Nur die {count} neuesten Einträge werden angezeigt.", "ru": "Показаны только последние {count} записей.", "zh": "仅显示最近的 {count} 条记录。", "ar": "تُعرض آخر {count} محطات فقط." }
+    }
+}
