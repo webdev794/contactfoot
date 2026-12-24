@@ -77,7 +77,7 @@ export function CoachCareer({ data }: { data: CoachCareerData }) {
                 ))}
             </ul>
 
-            <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,390px)]">
+            <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,390px)]">
                 <section className={panel}>
                     <h2 className="text-[24px]">{t('coach_career.path')}</h2>
                     {entries.length === 0 ? (
@@ -161,7 +161,7 @@ function EntryRow({ entry: e, onEdit, editing }: { entry: CoachOwnEntry; onEdit:
             </div>
             <div className="min-w-0">
                 <p className="flex flex-wrap items-center gap-1.5">
-                    <b className="me-1 break-words" dir="auto">
+                    <b className="me-1 min-w-0 [overflow-wrap:anywhere]" dir="auto">
                         {e.club_name}
                     </b>
                     <span className={tag}>{label.position(e.role)}</span>
@@ -171,7 +171,7 @@ function EntryRow({ entry: e, onEdit, editing }: { entry: CoachOwnEntry; onEdit:
                 </p>
                 <p className="text-mute mt-1 text-sm">{facts(e)}</p>
                 {e.achievements && (
-                    <p className="mt-1.5 break-words" dir="auto">
+                    <p className="mt-1.5 [overflow-wrap:anywhere]" dir="auto">
                         {e.achievements}
                     </p>
                 )}

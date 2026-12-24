@@ -79,7 +79,7 @@ export function CoachCareerSection({ entries, count }: { entries: CoachEntry[]; 
                 <h4 className="font-sans text-sm font-bold">{t('coaches.career.title')}</h4>
                 <ol className="mt-1.5 flex flex-col gap-2.5">
                     {entries.map((e, i) => (
-                        <li key={i} className="break-words">
+                        <li key={i} className="min-w-0 [overflow-wrap:anywhere]">
                             <p className="font-semibold">
                                 <CoachPeriod entry={e} /> · {label.position(e.role)}
                             </p>
