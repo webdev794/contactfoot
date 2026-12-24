@@ -4,6 +4,8 @@ Only what was added to the website or app, in words for the client. Newest day o
 
 ## 2026-12-24 (Thursday)
 
+1. Safety: hidden characters and reversed-text tricks are removed from offers, trial days and names, so they can't hide a scam.
+
 ## 2026-12-23 (Wednesday)
 
 1. "Plans": five plans with prices (monthly or yearly); ask for a plan or gift Player Pro. No payment yet.
