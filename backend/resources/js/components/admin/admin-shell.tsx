@@ -244,7 +244,7 @@ export function DecisionLine({ on, by, reason }: { on: string | null; by: string
     const { intl } = useLocale();
     const date = on ? shortDate(on, intl) : '';
     return (
-        <div className="mt-1 text-sm">
+        <div className="mt-1 text-sm [overflow-wrap:anywhere]">
             {on && <p>{by ? t('admin.decided.on_by', { date, name: isolate(by) }) : t('admin.decided.on', { date })}</p>}
             {reason && (
                 <p className="text-mute mt-0.5 break-words">

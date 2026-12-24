@@ -448,7 +448,11 @@ function CaseCard({
                         {a.status && <span className={cn(tag, statusTone(a.status))}>{t(`admin.reports.status.${a.status}`)}</span>}
                         {a.category && <span>{t(`community_categories.${a.category}`)}</span>}
                         {a.author_role && <span>{t(`roles.${a.author_role}`)}</span>}
-                        {a.club && <span dir="auto">{a.club}</span>}
+                        {a.club && (
+                            <span className="min-w-0 [overflow-wrap:anywhere]" dir="auto">
+                                {a.club}
+                            </span>
+                        )}
                         {a.flagged && <span className={cn(tag, 'bg-alert/15 text-alert')}>{t('admin.reports.flagged')}</span>}
                     </p>
                     {a.text && <Excerpt text={a.text} />}
@@ -468,7 +472,7 @@ function CaseCard({
                             <ol className="border-line mt-1.5 flex flex-col gap-2 border-s-2 ps-3">
                                 {(a.messages ?? []).map((m, i) => (
                                     <li key={i}>
-                                        <p className="text-mute text-[13px]">
+                                        <p className="text-mute text-[13px] [overflow-wrap:anywhere]">
                                             <b className="text-ink" dir="auto">
                                                 {m.author ?? t('messages.deleted_user')}
                                             </b>
@@ -536,7 +540,9 @@ function CaseCard({
                         {c.accounts.map((acc) => (
                             <li key={acc.id} className="flex flex-wrap items-center justify-between gap-2 text-sm">
                                 <span className="flex min-w-0 flex-wrap items-center gap-2">
-                                    <b dir="auto">{acc.name ?? t('messages.deleted_user')}</b>
+                                    <b className="min-w-0 [overflow-wrap:anywhere]" dir="auto">
+                                        {acc.name ?? t('messages.deleted_user')}
+                                    </b>
                                     <span className="text-mute">
                                         {[
                                             t(`roles.${acc.role}`),
