@@ -1,4 +1,5 @@
 import InputError from '@/components/input-error';
+import { useAppMode } from '@/lib/app-mode';
 import { getJson } from '@/lib/http';
 import { useT } from '@/lib/i18n';
 import { appUrl, firstName, initials } from '@/lib/site';
@@ -32,8 +33,12 @@ const btnSun = cn(btn, 'bg-sun text-[#2b2000] hover:brightness-95');
 const btnPitch = cn(btn, 'bg-pitch hover:bg-pitch-2 text-white');
 const inputClass = 'min-h-11 rounded-[10px] border border-line bg-surface px-3 py-2.5 text-base font-normal text-ink';
 
-/** Header account button: "Sign in" dialog for guests, account dialog (My data, sign out) when signed in. */
-export function AccountMenu() {
+/**
+ * Header account button: "Sign in" dialog for guests, account dialog (My data, sign out) when signed in. In app mode the
+ * header is hidden: the dialog stays (without its button) so that the pages' "Sign in" / "Create my account" buttons
+ * (openAuthDialog) still open it.
+ */
+export function AccountMenu({ trigger = true }: { trigger?: boolean }) {
     const t = useT();
     const { auth } = usePage<SharedData>().props;
     const [open, setOpen] = useState(false);
@@ -56,31 +61,36 @@ export function AccountMenu() {
 
     return (
         <Dialog.Root open={open} onOpenChange={setOpen}>
-            <Dialog.Trigger asChild>
-                {user ? (
-                    <button type="button" className={cn(headerButton, 'text-chalk')} aria-label={`${t('header.account')}: ${user.name}`}>
-                        <span aria-hidden className="bg-sun grid size-7 place-items-center rounded-full text-[13px] font-extrabold text-[#2b2000]">
-                            {initials(user.name)}
-                        </span>
-                        <span className="hidden max-w-32 truncate text-white sm:inline xl:hidden 2xl:inline">{firstName(user.name)}</span>
-                    </button>
-                ) : (
-                    // Phones (below 640 px): person icon only, so the header stays on one line (B15).
-                    <button
-                        type="button"
-                        className={cn(headerButton, 'max-sm:min-w-11 max-sm:justify-center max-sm:px-0 sm:whitespace-nowrap')}
-                        onClick={() => {
-                            setMode('signin');
-                            setPresetRole(undefined);
-                        }}
-                        aria-label={t('header.sign_in')}
-                        title={t('header.sign_in')}
-                    >
-                        <UserRound aria-hidden className="size-5 sm:hidden" />
-                        <span className="max-sm:sr-only">{t('header.sign_in')}</span>
-                    </button>
-                )}
-            </Dialog.Trigger>
+            {trigger && (
+                <Dialog.Trigger asChild>
+                    {user ? (
+                        <button type="button" className={cn(headerButton, 'text-chalk')} aria-label={`${t('header.account')}: ${user.name}`}>
+                            <span
+                                aria-hidden
+                                className="bg-sun grid size-7 place-items-center rounded-full text-[13px] font-extrabold text-[#2b2000]"
+                            >
+                                {initials(user.name)}
+                            </span>
+                            <span className="hidden max-w-32 truncate text-white sm:inline xl:hidden 2xl:inline">{firstName(user.name)}</span>
+                        </button>
+                    ) : (
+                        // Phones (below 640 px): person icon only, so the header stays on one line (B15).
+                        <button
+                            type="button"
+                            className={cn(headerButton, 'max-sm:min-w-11 max-sm:justify-center max-sm:px-0 sm:whitespace-nowrap')}
+                            onClick={() => {
+                                setMode('signin');
+                                setPresetRole(undefined);
+                            }}
+                            aria-label={t('header.sign_in')}
+                            title={t('header.sign_in')}
+                        >
+                            <UserRound aria-hidden className="size-5 sm:hidden" />
+                            <span className="max-sm:sr-only">{t('header.sign_in')}</span>
+                        </button>
+                    )}
+                </Dialog.Trigger>
+            )}
             <Dialog.Portal>
                 <Dialog.Overlay className="fixed inset-0 z-50 bg-[rgba(5,20,12,.6)]" />
                 <Dialog.Content
@@ -112,7 +122,9 @@ function Field({ label, error, children }: { label: ReactNode; error?: string; c
 
 function AuthForms({ mode, setMode, role, onDone }: { mode: AuthMode; setMode: (m: AuthMode) => void; role?: Role; onDone: () => void }) {
     const t = useT();
-    const signin = useForm({ email: '', password: '', remember: false as boolean, stay: true });
+    // In the phone app (app mode) "Remember me" starts ticked: members stay signed in on the phone.
+    const appMode = useAppMode();
+    const signin = useForm({ email: '', password: '', remember: appMode as boolean, stay: true });
     const create = useForm({
         name: '',
         email: '',
@@ -280,6 +292,7 @@ function AuthForms({ mode, setMode, role, onDone }: { mode: AuthMode; setMode: (
 
 function AccountPanel({ user, onClose }: { user: User; onClose: () => void }) {
     const t = useT();
+    const appMode = useAppMode();
     const [message, setMessage] = useState<{ text: string; error?: boolean } | null>(null);
     const [copying, setCopying] = useState(false);
     const [erasing, setErasing] = useState(false);
@@ -337,9 +350,17 @@ function AccountPanel({ user, onClose }: { user: User; onClose: () => void }) {
             <h3 className="mt-4 text-xl">{t('account.my_data')}</h3>
             <p className="text-mute mt-1 text-sm">{t('account.my_data_text')}</p>
             <div className="mt-3 flex flex-wrap gap-2.5">
-                <button type="button" onClick={copyData} disabled={copying} className={btnGhost}>
-                    {t('account.copy_data')}
-                </button>
+                {appMode ? (
+                    // In the phone app: a plain file download (contactfoot-my-data.json, Content-Disposition from the server),
+                    // which the app hands to the phone; a script-made file or the clipboard may not work in a WebView.
+                    <a href={appUrl('/account/export')} download="contactfoot-my-data.json" className={btnGhost}>
+                        {t('account.copy_data')}
+                    </a>
+                ) : (
+                    <button type="button" onClick={copyData} disabled={copying} className={btnGhost}>
+                        {t('account.copy_data')}
+                    </button>
+                )}
                 <button type="button" onClick={() => setErasing(true)} aria-expanded={erasing} className={btnGhost}>
                     {t('account.erase_data')}
                 </button>

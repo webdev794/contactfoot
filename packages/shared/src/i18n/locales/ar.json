@@ -609,6 +609,8 @@
     "agents.unsure.fifa": "دليل الفيفا",
     "agents.unsure.text": "تحقّق من اسمه في الدليل الرسمي للفيفا أو بأداة Contactfoot Protect.",
     "agents.unsure.title": "لديك شك في وكيل؟",
+    "app_mode.notifications_text": "آخر 10 إشعارات لديك. تُعلَّم كمقروءة عند فتح هذه الصفحة.",
+    "app_mode.signed_in_as": "تم تسجيل الدخول باسم {name}",
     "assistant.button": "المساعد الذكي",
     "assistant.close": "أغلق المساعد",
     "assistant.coming_soon": "المساعد الذكي قادم قريبًا. سيجيب عن أسئلتك حول الاختبارات والعروض والوكلاء.",

@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Models\Conversation;
+use App\Services\AppMode;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -49,6 +50,8 @@ class HandleInertiaRequests extends Middleware
                 // The Administration menu link (a suspended admin account can't open the page).
                 'isAdmin' => (bool) $user?->isActiveAdmin(),
             ],
+            // Website app mode (AppMode): the page is shown inside the phone app, so the layouts hide the site's header and footer.
+            'appMode' => AppMode::on($request),
             'locale' => $locale,
             'dir' => SetLocale::dir($locale),
             'locales' => collect(SetLocale::LOCALES)

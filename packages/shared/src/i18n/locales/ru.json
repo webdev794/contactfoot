@@ -609,6 +609,8 @@
     "agents.unsure.fifa": "Реестр ФИФА",
     "agents.unsure.text": "Проверьте имя в официальном реестре ФИФА или с помощью Contactfoot Protect.",
     "agents.unsure.title": "Сомневаетесь в агенте?",
+    "app_mode.notifications_text": "Ваши 10 последних уведомлений. Они отмечаются как прочитанные при открытии этой страницы.",
+    "app_mode.signed_in_as": "Вы вошли как {name}",
     "assistant.button": "ИИ-помощник",
     "assistant.close": "Закрыть помощника",
     "assistant.coming_soon": "ИИ-ассистент скоро появится. Он ответит на ваши вопросы о просмотрах, предложениях и агентах.",

@@ -609,6 +609,8 @@
     "agents.unsure.fifa": "Annuaire FIFA",
     "agents.unsure.text": "Vérifiez son nom dans l'annuaire officiel de la FIFA ou avec l'outil de Contactfoot Protect.",
     "agents.unsure.title": "Un doute sur un agent ?",
+    "app_mode.notifications_text": "Vos 10 dernières notifications. Elles sont marquées comme lues à l'ouverture de cette page.",
+    "app_mode.signed_in_as": "Connecté en tant que {name}",
     "assistant.button": "Assistant IA",
     "assistant.close": "Fermer l'assistant",
     "assistant.coming_soon": "L'assistant IA arrive bientôt. Il répondra à vos questions sur les essais, les offres et les agents.",

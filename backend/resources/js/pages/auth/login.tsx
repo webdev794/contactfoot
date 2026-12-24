@@ -9,6 +9,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import AuthLayout from '@/layouts/auth-layout';
+import { useAppMode } from '@/lib/app-mode';
 import { useT } from '@/lib/i18n';
 
 type LoginForm = {
@@ -24,10 +25,12 @@ interface LoginProps {
 
 export default function Login({ status, canResetPassword }: LoginProps) {
     const t = useT();
+    // In the phone app (app mode) "Remember me" starts ticked: members stay signed in on the phone.
+    const appMode = useAppMode();
     const { data, setData, post, processing, errors, reset } = useForm<LoginForm>({
         email: '',
         password: '',
-        remember: false,
+        remember: appMode,
     });
 
     const submit: FormEventHandler = (e) => {

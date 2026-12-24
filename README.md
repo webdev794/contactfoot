@@ -161,6 +161,14 @@ npx expo start
 - **In the browser:** press `w`.
 - **Android emulator:** press `a` (needs Android Studio).
 
+### See the website as the phone app shows it (app mode)
+The app shows the website's pages inside the app, without the website's header and footer (the app has its own tabs, menu, language picker and bell). A page is in **app mode** when the browser's User-Agent contains `ContactfootApp/1`. To see it in a desktop browser (Chrome or Edge):
+1. Open the website, press `F12`, then `Ctrl+Shift+M` (device toolbar) and choose a phone size (e.g. 390 px wide).
+2. Menu `⋮` (top right of the developer tools) › **More tools › Network conditions** › **User agent**: untick "Use browser default" and type e.g. `Mozilla/5.0 (Linux; Android 14) Mobile ContactfootApp/1`.
+3. Reload the page. Add `?lang=ar` (or `fr`, `en`, `es`, `pt`, `de`, `ru`, `zh`) to an address to switch the language, as the app does.
+
+The session remembers app mode: after removing the User-Agent, sign out (or open a private window) to see the normal website again. `/app/badge` gives the app's bell and Messages numbers; `/app/notifications` is the bell's list as a page.
+
 ### Useful commands (inside `backend`)
 | Command | What it does |
 |---|---|

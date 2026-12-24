@@ -609,6 +609,8 @@
     "agents.unsure.fifa": "FIFA-Verzeichnis",
     "agents.unsure.text": "Prüfen Sie den Namen im offiziellen FIFA-Verzeichnis oder mit Contactfoot Protect.",
     "agents.unsure.title": "Zweifel an einem Berater?",
+    "app_mode.notifications_text": "Deine 10 neuesten Benachrichtigungen. Sie werden beim Öffnen dieser Seite als gelesen markiert.",
+    "app_mode.signed_in_as": "Angemeldet als {name}",
     "assistant.button": "KI-Assistent",
     "assistant.close": "Assistent schließen",
     "assistant.coming_soon": "Der KI-Assistent kommt bald. Er beantwortet Ihre Fragen zu Probetrainings, Angeboten und Agenten.",

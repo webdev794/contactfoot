@@ -35,6 +35,8 @@ export interface SharedData {
     locales: { code: Locale; name: string }[];
     /** unread: bell notifications · messages: unread conversations (My space › Messages). */
     notifications: { unread: number; messages: number };
+    /** Website app mode: the page is shown inside the phone app (header, footer and floating buttons hidden). */
+    appMode: boolean;
     [key: string]: unknown;
 }
 

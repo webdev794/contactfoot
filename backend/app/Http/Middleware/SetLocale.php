@@ -3,8 +3,10 @@
 namespace App\Http\Middleware;
 
 use App\Models\User;
+use App\Services\AppMode;
 use Closure;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cookie;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -86,6 +88,25 @@ class SetLocale
 
     public function handle(Request $request, Closure $next): Response
     {
+        // Website app mode (AppMode): decided here because this middleware runs on every web request after the session.
+        $appMode = AppMode::resolve($request);
+
+        // "?lang=<code>" on a page address (the phone app opens every page with its own language, decisions.md
+        // 2026-12-24): switches the site language as the picker does, for this browser (cookie) and, in the app, on the
+        // signed-in account. Read only on page loads (GET); another value is ignored.
+        $fromQuery = $request->isMethod('GET') ? $request->query('lang') : null;
+        if (self::isSupported($fromQuery)) {
+            if (self::fromCookie($request) !== $fromQuery) {
+                Cookie::queue(cookie()->forever(self::COOKIE, $fromQuery));
+                // Later code in this request reads the same language.
+                $request->cookies->set(self::COOKIE, $fromQuery);
+            }
+            $user = $request->user();
+            if ($appMode && $user && $user->language !== $fromQuery) {
+                $user->forceFill(['language' => $fromQuery])->save();
+            }
+        }
+
         app()->setLocale(self::detect($request));
 
         return $next($request);

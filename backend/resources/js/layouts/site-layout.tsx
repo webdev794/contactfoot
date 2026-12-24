@@ -1,13 +1,37 @@
+import { AccountMenu, btnGhost, openAuthDialog } from '@/components/site/account-menu';
 import { AssistantButton } from '@/components/site/assistant-button';
 import { RequestNotice } from '@/components/site/request-notice';
 import { SiteHeader } from '@/components/site/site-header';
+import { useAppMode } from '@/lib/app-mode';
 import { useT } from '@/lib/i18n';
-import { CONTACT } from '@/lib/site';
+import { appUrl, CONTACT } from '@/lib/site';
+import type { SharedData } from '@/types';
+import { router, usePage } from '@inertiajs/react';
 import { ReactNode } from 'react';
 
-/** Public website frame: header, page content, green footer and the floating AI assistant button. */
+/**
+ * Public website frame: header, page content, green footer and the floating AI assistant button. In app mode (the page is
+ * shown inside the phone app, decisions.md 2026-12-24) the header, footer and floating button are left out: the app has
+ * its own tabs, menu, language picker and bell. The account dialog stays (the pages' "Sign in" buttons open it) and a
+ * short account bar at the end of the page keeps "My account" and "Sign out" (or "Sign in") reachable.
+ */
 export default function SiteLayout({ hero, children }: { hero?: ReactNode; children: ReactNode }) {
     const t = useT();
+    const appMode = useAppMode();
+
+    if (appMode) {
+        return (
+            <div className="bg-page text-ink flex min-h-screen flex-col overflow-x-clip" data-app-mode="">
+                <AccountMenu trigger={false} />
+                {hero}
+                <main id="main" className="mx-auto w-full max-w-[1320px] flex-1 px-[max(4vw,16px)] pt-6 pb-6">
+                    {children}
+                </main>
+                <AppAccountBar />
+                <RequestNotice />
+            </div>
+        );
+    }
 
     return (
         <div className="bg-page text-ink flex min-h-screen flex-col overflow-x-clip">
@@ -38,5 +62,45 @@ export default function SiteLayout({ hero, children }: { hero?: ReactNode; child
             <AssistantButton />
             <RequestNotice />
         </div>
+    );
+}
+
+/** App mode only: the account actions of the hidden header, at the end of every page. */
+function AppAccountBar() {
+    const t = useT();
+    const user = usePage<SharedData>().props.auth.user;
+
+    const signOut = () => {
+        router.flushAll();
+        router.post(appUrl('/logout'));
+    };
+
+    return (
+        <section aria-label={t('header.account')} className="border-line border-t">
+            <div className="mx-auto flex max-w-[1320px] flex-wrap items-center gap-2.5 px-[max(4vw,16px)] py-4">
+                {user ? (
+                    <>
+                        <span className="text-mute me-auto min-w-0 text-sm [overflow-wrap:anywhere]">
+                            {t('app_mode.signed_in_as', { name: `\u2068${user.name}\u2069` })}
+                        </span>
+                        <button type="button" onClick={() => openAuthDialog('signin')} className={btnGhost}>
+                            {t('header.account')}
+                        </button>
+                        <button type="button" onClick={signOut} className={btnGhost}>
+                            {t('account.sign_out')}
+                        </button>
+                    </>
+                ) : (
+                    <>
+                        <button type="button" onClick={() => openAuthDialog('signin')} className={btnGhost}>
+                            {t('header.sign_in')}
+                        </button>
+                        <button type="button" onClick={() => openAuthDialog('create')} className={btnGhost}>
+                            {t('account.create_submit')}
+                        </button>
+                    </>
+                )}
+            </div>
+        </section>
     );
 }

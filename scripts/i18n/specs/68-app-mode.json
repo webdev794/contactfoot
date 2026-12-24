@@ -1,0 +1,9 @@
+{
+    "// note": "Website app mode (decisions.md 2026-12-24): the website's pages inside the phone app. The account bar that replaces the hidden header and footer, and the Notifications page the app's bell opens. Manual texts: native review needed.",
+    "app_mode.signed_in_as": {
+        "manual": { "fr": "Connecté en tant que {name}", "en": "Signed in as {name}", "es": "Sesión iniciada como {name}", "pt": "Sessão iniciada como {name}", "de": "Angemeldet als {name}", "ru": "Вы вошли как {name}", "zh": "当前登录：{name}", "ar": "تم تسجيل الدخول باسم {name}" }
+    },
+    "app_mode.notifications_text": {
+        "manual": { "fr": "Vos 10 dernières notifications. Elles sont marquées comme lues à l'ouverture de cette page.", "en": "Your latest 10 notifications. They are marked as read when this page opens.", "es": "Tus 10 últimas notificaciones. Se marcan como leídas al abrir esta página.", "pt": "As suas 10 notificações mais recentes. São marcadas como lidas ao abrir esta página.", "de": "Deine 10 neuesten Benachrichtigungen. Sie werden beim Öffnen dieser Seite als gelesen markiert.", "ru": "Ваши 10 последних уведомлений. Они отмечаются как прочитанные при открытии этой страницы.", "zh": "您最近的 10 条通知。打开此页面时会标记为已读。", "ar": "آخر 10 إشعارات لديك. تُعلَّم كمقروءة عند فتح هذه الصفحة." }
+    }
+}

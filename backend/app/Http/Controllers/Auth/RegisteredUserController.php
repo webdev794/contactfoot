@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Services\AppMode;
 use App\Services\AuthMessages;
 use App\Services\TypedText;
 use Illuminate\Auth\Events\Registered;
@@ -74,7 +75,8 @@ class RegisteredUserController extends Controller
 
         event(new Registered($user));
 
-        Auth::login($user);
+        // Website app mode: a member who signs up in the phone app stays signed in there, as with "Remember me" ticked.
+        Auth::login($user, AppMode::on($request));
 
         // The header sign-up dialog asks to stay on the current page.
         if ($request->boolean('stay')) {

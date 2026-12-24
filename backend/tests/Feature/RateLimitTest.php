@@ -13,6 +13,8 @@ it('uses a named limiter with its own counter on every throttled site route', fu
     $named = [...$named, 'admin-news', 'admin-scores'];
     // Administration part 3a: the Settings tab (email settings and test emails).
     $named = [...$named, 'admin-settings'];
+    // Website app mode: the phone app's badge (GET /app/badge).
+    $named = [...$named, 'app-badge'];
     foreach ($named as $name) {
         expect(RateLimiter::limiter($name))->not->toBeNull();
     }

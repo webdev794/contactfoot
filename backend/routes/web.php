@@ -12,6 +12,7 @@ use App\Http\Controllers\Admin\SettingsController as AdminSettingsController;
 use App\Http\Controllers\Admin\SponsorTextsController as AdminSponsorTextsController;
 use App\Http\Controllers\Admin\VerificationsController as AdminVerificationsController;
 use App\Http\Controllers\AgentsController;
+use App\Http\Controllers\AppController;
 use App\Http\Controllers\CareerController;
 use App\Http\Controllers\ClubOffersController;
 use App\Http\Controllers\ClubsController;
@@ -352,6 +353,12 @@ Route::middleware(['auth', 'admin'])->group(function () {
 });
 
 Route::post('locale', [LocaleController::class, 'update'])->name('locale.update');
+
+// Website app mode (decisions.md 2026-12-24, App\Services\AppMode): the phone app shows these pages in a WebView. The badge
+// gives its bell and Messages tab the session member's unread counts (own limiter: the app asks on every page and while
+// open); the notifications page is the bell's panel as a page.
+Route::get('app/badge', [AppController::class, 'badge'])->middleware('throttle:app-badge')->name('app.badge');
+Route::get('app/notifications', [AppController::class, 'notifications'])->name('app.notifications');
 
 Route::middleware('auth')->group(function () {
     Route::get('notifications', [NotificationController::class, 'index'])->name('notifications.index');

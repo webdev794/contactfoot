@@ -201,6 +201,8 @@ Target: https://testcaresortwork.co.in/ContactFoot/ (LiteSpeed shared hosting, s
 - [ ] Every other page as on the web
 - [ ] Automated checks before each push (PHP tests, web build, app type-check)
 - [ ] Error tracking (choose service)
+- [x] 2026-12-24 Website app mode (stream A): User-Agent `ContactfootApp/1` (remembered for the session) hides the site's header, footer and assistant button; account bar at the page end (My account, Sign out / Sign in, Create my account); Settings without the side menu + Copy my data (file download) and Sign out; `?lang=` switches the language; `GET /app/badge` {signed_in, bells, messages} (limiter `app-badge`); `/app/notifications` (the bell's list as a page); Remember me ticked and sign-up remembered in the app. README: how to see it in a desktop browser
+- [ ] Website app mode follow-ups: the app (worker B) opens `/app/notifications` from its bell and `/settings/profile` for the account; same-site links with `target="_blank"` (My passport and Protect from Compare offers / FIFA training rewards, admin news preview, a player's video) should open inside the app; push notifications (client's Firebase account)
 
 ## Phase 1 — Core marketplace (version 1, launch gate)
 

@@ -609,6 +609,8 @@
     "agents.unsure.fifa": "国际足联名录",
     "agents.unsure.text": "在国际足联官方名录或 Contactfoot Protect 工具中核对其姓名。",
     "agents.unsure.title": "对某位经纪人有疑问？",
+    "app_mode.notifications_text": "您最近的 10 条通知。打开此页面时会标记为已读。",
+    "app_mode.signed_in_as": "当前登录：{name}",
     "assistant.button": "AI 助手",
     "assistant.close": "关闭助手",
     "assistant.coming_soon": "AI 助手即将上线。它将解答您关于试训、机会和经纪人的问题。",

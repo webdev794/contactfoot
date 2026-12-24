@@ -609,6 +609,8 @@
     "agents.unsure.fifa": "FIFA directory",
     "agents.unsure.text": "Check their name in FIFA's official directory or with the Contactfoot Protect tool.",
     "agents.unsure.title": "Unsure about an agent?",
+    "app_mode.notifications_text": "Your latest 10 notifications. They are marked as read when this page opens.",
+    "app_mode.signed_in_as": "Signed in as {name}",
     "assistant.button": "AI assistant",
     "assistant.close": "Close assistant",
     "assistant.coming_soon": "The AI assistant is coming soon. It will answer your questions about trials, offers and agents.",
