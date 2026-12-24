@@ -8,6 +8,14 @@ How to resume: open the project and tell Claude "read notes/resume_notes.md and 
 ---
 
 
+## 2026-12-24 (Thu) 17:40 — tar made for the test site; app work paused by the owner
+
+- Tar `releases/contactfoot-2026-12-24_173919-update.tar.gz` (commit eef7fe7, since 211a5b4, 268 files, 1.1 MB, nothing to delete): today's tasks 1–6, admin 3b, website app mode; also yesterday's tar content in case it was not uploaded. Migrations 2026_12_22_500001 … 2026_12_24_500001 (11). `/_deploy` with demo data ticked. Not pushed to GitHub.
+- Workers stopped by the owner (16:45). A's unfinished work (privacy / account-deletion pages, in-app links) is on branch `wip-a-legal-2026-12-24` (6536c62), not in main. Stream B: app part 2 committed 800e630 + Expo link 7bf9d36 on stream-b (not merged into main; needs /api/v1/home there too).
+- Full APK build 15ecd9c2-34b9-4fad-bcdd-a7d8794ec4d4 (from 7bf9d36, build copy contactfoot-build detached). When finished: new link into tasks_done_today item 7; copy to releases/.
+- Emulator: Android SDK on E:\android-sdk (AEHD driver installed), AVD cf34 in E:\android-avd (Android 14, 1.5 GB RAM, 720x1520). Start: env ANDROID_AVD_HOME=E:\android-avd, ANDROID_USER_HOME=E:\android-user, `E:\android-sdk\emulator\emulator.exe -avd cf34 -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -memory 1536`. PC is slow with it: only when nothing else runs.
+- Open bugs stream B: B249 (tab labels cut, web export), B250 (French 'pour' money flag).
+
 ## 2026-12-24 (Thu) 12:10 — session limit near; START HERE
 
 **Running at 12:10 (background workflows; after a restart check whether they still run: `git status` in main and `contactfoot-b`, journals in `subagents\workflows\<runId>\journal.jsonl`; resume a cut run with Workflow({scriptPath, resumeFromRunId}) or relaunch with the same args):**
