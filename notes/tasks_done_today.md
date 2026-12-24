@@ -2,6 +2,10 @@
 
 Only what was added to the website or app, in words for the client. Newest day on top. No tests, notes, tools or agent tracking here (those are in work_done.md, test.md, resume_notes.md).
 
+## 2026-12-28 (Monday)
+
+1. Phone app for Android: every website page opens inside the app, with sign-in, the bell and message counts, in 8 languages. Install on an Android phone: https://expo.dev/artifacts/eas/7YTxjTjera3c9PEfcuN0e5SPrN8a9ZcvIsdxqjGueMU.apk
+
 ## 2026-12-24 (Thursday)
 
 1. Safety: hidden characters and reversed-text tricks are removed from offers, trial days and names, so they can't hide a scam.
@@ -10,7 +14,6 @@ Only what was added to the website or app, in words for the client. Newest day o
 4. "Administration" › "Settings": the team enters the email settings; a parent or guardian then confirms the link from an email.
 5. "My career" for coaches: coaches list the clubs and teams they coached; it shows on their card in "Coaches".
 6. Scam warnings catch more money requests and hidden phone numbers in all 8 languages, with fewer false alarms.
-7. Phone app for Android, first version (tabs, menu, 8 languages). Install on an Android phone: https://expo.dev/artifacts/eas/AZKk5KD-P2X65Seg_EDMwP8DeEPiUCTMsp0-umKb87E.apk. Home numbers appear after the next test site update.
 
 **To test today's pages** (password for all: `password`; full login list under 2026-12-14):
 - admin@example.com: Administration › "Sponsor texts" (approve or refuse the waiting text), "News" (write, publish, hide), "Scores" (add a live match; it shows on "News and scores").
