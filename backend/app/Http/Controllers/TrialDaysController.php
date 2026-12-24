@@ -162,7 +162,8 @@ class TrialDaysController extends Controller
         // sentence typed backwards after a right-to-left override can't pass the checker and read forwards on the page.
         $texts = [];
         foreach (['title', 'city', 'venue', 'description'] as $field) {
-            $text = isset($data[$field]) ? ($field === 'description' ? trim(TypedText::withoutDirectionControls($data[$field])) : TypedText::clean($data[$field])) : '';
+            // B237: a description with nothing visible left is no description.
+            $text = isset($data[$field]) ? ($field === 'description' && TypedText::clean($data[$field]) !== '' ? trim(TypedText::withoutDirectionControls($data[$field])) : TypedText::clean($data[$field])) : '';
             $data[$field] = $text === '' ? null : $text;
             if ($data[$field] === null && in_array($field, ['title', 'city'], true)) {
                 $texts[$field] = 'trial_days.errors.required';

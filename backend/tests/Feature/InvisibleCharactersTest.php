@@ -10,6 +10,7 @@ use App\Models\TrialDay;
 use App\Models\User;
 use App\Services\ScamSignals;
 use App\Services\TypedText;
+use Inertia\Testing\AssertableInertia as Assert;
 
 // B155: offers, trial days and account names are saved without the characters that change the order a line is shown in
 // (as B154 for the other typed texts): the checkers drop them before reading, so a sentence typed backwards after a
@@ -171,6 +172,52 @@ it('refuses a sponsor text and flags a Community post that hide "send" with an i
         'category' => 'tip', 'body' => "Tip: to be selected, se\u{E0020}nd 20000 F to the coordinator before the test.",
     ])->assertSessionHasNoErrors();
     expect(CommunityPost::sole()->flags)->toBe(['asks_for_money'])->and(CommunityPost::sole()->flagged_at)->not->toBeNull();
+});
+
+it('counts an offer or trial day description with nothing visible as no description (B237)', function () {
+    [$club, $staff] = icClub();
+    $form = fn (array $over = []) => [
+        'club_id' => $club->id, 'role' => 'player', 'type' => 'trial', 'position' => 'striker', 'country' => 'BE',
+        'city' => 'Liège', 'level' => 'second_tier', 'league' => 'Challenger Pro League', 'age_min' => 18, 'age_max' => 23,
+        'requirement' => null, 'description' => 'Open trial for strikers.', 'deadline' => now()->addDays(20)->toDateString(),
+        'free_trial_declared' => true, 'is_womens' => false, 'publish' => true, ...$over,
+    ];
+    // Variation selectors, tag characters, shorthand format controls, Mongolian selectors, a language tag, controls.
+    $invisible = ["\u{FE0F}", "\u{E0100}\u{E0041}", "\u{1BCA0}\u{FFF0}", "\u{180B}\u{180F}", "\u{E0001}", " \u{FE0F}\n\u{0}\u{2066} "];
+    foreach ($invisible as $text) {
+        $this->actingAs($staff)->post(route('club_offers.store'), $form(['description' => $text]))
+            ->assertSessionHasErrors(['description' => 'club_offers.errors.description_required']);
+    }
+    expect(Offer::count())->toBe(0);
+
+    // A draft keeps no description, and its Publish button refuses.
+    $this->actingAs($staff)->post(route('club_offers.store'), $form(['description' => "\u{FE0F}", 'publish' => false]))->assertSessionHasNoErrors();
+    $draft = Offer::sole();
+    expect($draft->only(['description', 'status']))->toBe(['description' => null, 'status' => 'draft']);
+    $this->actingAs($staff)->post(route('club_offers.publish', $draft))->assertSessionHasErrors(['offer' => 'club_offers.errors.description_required']);
+    expect($draft->fresh()->status)->toBe('draft');
+
+    // A draft saved before the fix with such a description: "My posted offers" says why it can't be published, Publish refuses.
+    $draft->forceFill(['description' => "\u{E0100}\u{E0041}"])->save();
+    $this->actingAs($staff)->get(route('club_offers'))->assertOk()
+        ->assertInertia(fn (Assert $p) => $p->component('club-offers/index')->where('offers.0.publish_block', 'description_required'));
+    $this->actingAs($staff)->post(route('club_offers.publish', $draft))->assertSessionHasErrors(['offer' => 'club_offers.errors.description_required']);
+    expect($draft->fresh()->status)->toBe('draft');
+
+    // A visible text keeps its emoji presentation selector; an online offer can't lose its description that way.
+    $this->actingAs($staff)->put(route('club_offers.update', $draft), $form(['description' => "Open trial ⚽\u{FE0F}"]))->assertSessionHasNoErrors();
+    expect($draft->fresh()->only(['description', 'status']))->toBe(['description' => "Open trial ⚽\u{FE0F}", 'status' => 'published']);
+    $this->actingAs($staff)->put(route('club_offers.update', $draft), $form(['description' => "\u{180B}\u{180F}"]))
+        ->assertSessionHasErrors(['description' => 'club_offers.errors.description_required']);
+    expect($draft->fresh()->description)->toBe("Open trial ⚽\u{FE0F}");
+
+    // Trial days: saved with no description.
+    $this->actingAs($staff)->post(route('trial_days.store'), [
+        'club_id' => $club->id, 'title' => 'Trial day', 'city' => 'Dakar', 'country' => 'SN', 'venue' => 'Stade Iba Mar Diop',
+        'event_date' => now()->addDays(14)->toDateString(), 'start_time' => '09:00', 'position' => null, 'age_min' => 16,
+        'age_max' => 20, 'capacity' => 40, 'description' => "\u{E0100}\u{E0041}\u{FE0F}", 'free_trial_declared' => true,
+    ])->assertSessionHasNoErrors();
+    expect(TrialDay::sole()->description)->toBeNull();
 });
 
 it('drops control characters from free texts and both checkers, keeping tabs and line breaks (B238)', function () {

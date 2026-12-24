@@ -139,6 +139,10 @@ class ClubOffersController extends Controller
     {
         $user = $this->clubUser($request);
         $this->member($user, $offer);
+        // B237: a draft saved before with a description of only invisible characters goes online with none.
+        if ($this->publishBlock($offer) === 'description_required') {
+            return back()->withErrors(['offer' => 'club_offers.errors.description_required']);
+        }
 
         return $this->refusable(fn () => $offer->publishByClub($user), fn () => $offer->id);
     }
@@ -230,8 +234,9 @@ class ClubOffersController extends Controller
         // B155 (as B154): the one-line texts are saved as the checkers read them (TypedText::clean: no invisible or
         // direction-control characters, one line) and the description without direction controls (line breaks kept), so
         // a sentence typed backwards after a right-to-left override can't read forwards on the page.
+        // B237: a description with nothing visible (variation selectors, tag characters…) is no description either.
         $line = fn ($v) => is_string($v) && ($v = TypedText::clean($v)) !== '' ? $v : null;
-        $free = fn ($v) => is_string($v) && ($v = trim(TypedText::withoutDirectionControls($v))) !== '' ? $v : null;
+        $free = fn ($v) => is_string($v) && TypedText::clean($v) !== '' && ($v = trim(TypedText::withoutDirectionControls($v))) !== '' ? $v : null;
         $description = $free($data['description'] ?? null);
         if ($publishing && $description === null) {
             throw ValidationException::withMessages(['description' => 'club_offers.errors.description_required']);
@@ -290,6 +295,15 @@ class ClubOffersController extends Controller
         };
     }
 
+    /**
+     * Why "Publish"/"Reopen" would be refused (Offer::clubPublishBlockReason), also for a description of only invisible
+     * characters (B237: saved before they counted as no description).
+     */
+    private function publishBlock(Offer $o): ?string
+    {
+        return $o->clubPublishBlockReason() ?? (TypedText::clean($o->description) === '' ? 'description_required' : null);
+    }
+
     private function editable(Offer $o): bool
     {
         return in_array($o->status, ['draft', 'published', 'closed'], true)
@@ -328,7 +342,7 @@ class ClubOffersController extends Controller
             'can_edit' => $this->editable($o),
             'can_publish' => $canPublish,
             // Why "Publish"/"Reopen" would be refused now (e.g. club_not_verified, deadline_passed), or null.
-            'publish_block' => $canPublish ? $o->clubPublishBlockReason() : null,
+            'publish_block' => $canPublish ? $this->publishBlock($o) : null,
             'can_close' => $o->status === 'published',
             'can_delete' => $o->status === 'draft' && (int) $o->applications_count === 0,
         ];
