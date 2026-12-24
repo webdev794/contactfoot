@@ -152,6 +152,28 @@ it('refuses texts asking for money, promising a guaranteed contract or visa, or 
     'OM me' => ['description', 'OM me 20 000 F before the trial.', 'asks_for_money'],
     'guarantee with a word between' => ['title', 'Guaranteed pro contract after one season', 'guarantee'],
     'guarantee after the noun' => ['description', 'Contrat professionnel garanti pour les meilleurs.', 'guarantee'],
+    // B236: a registration amount in other words and languages; look-alike digits after more phone words.
+    'registration amount in French' => ['description', "Salaire versé seulement après l'inscription de 50 000 F", 'asks_for_money'],
+    'registration, 50k' => ['description', 'Salary paid only after the 50k registration.', 'asks_for_money'],
+    'look-alike digits after Appelle le' => ['description', 'Appelle le 77 l23 4S 67', 'outside_contact'],
+    'look-alike digits after Llama al' => ['description', 'Llama al 77 l23 4S 67 para la prueba.', 'outside_contact'],
+    // B235: a condition is still a request.
+    'registration asked in a condition' => ['description', "You can't play if you don't pay the 50 000 F registration.", 'asks_for_money'],
+]);
+
+it('accepts women\'s categories, advice not to pay and a club that pays the registration (B235)', function (string $text) {
+    [$club, $staff] = tdClub();
+    $this->actingAs($staff)->post(route('trial_days.store'), tdPost(['club_id' => $club->id, 'description' => $text]))
+        ->assertSessionHasNoErrors()->assertRedirect();
+    expect(TrialDay::sole()->description)->toBe($text);
+})->with([
+    'U17 F' => ["Girls' trial day. U17 F registration on site from 8:00, bring your boots."],
+    'advice' => ['Free trial day. We never ask for a 50 000 F registration: report anyone who does.'],
+    'French advice' => ['Ne paie jamais une inscription de 50 000 F.'],
+    'the federation pays' => ['The federation pays the $50 registration for every player.'],
+    'paid by the club' => ['The 50 000 F registration is paid by the club.'],
+    'ordinals after Llama' => ['Llama: 1a, 2a, 3a y 4a.'],
+    'decades after Call' => ['Call: 10s, 20s, 30s and 40s veterans.'],
 ]);
 
 it('re-checks the rules in the model: unverified club, no free declaration, past date, unsafe text', function () {

@@ -298,6 +298,28 @@ test("long pathological texts are checked quickly (B92)", () => {
         10000,
       ),
     ],
+    // B235, B236: registration amounts paid by a club, denied or asked for in a condition; phone words and look-alikes
+    [
+      "registration amounts (B235)",
+      fill(
+        "the club, which pays the 50 000 f registration fee of 20 000 f is paid by our club, never ask a 50 000 f registration, ",
+        10000,
+      ),
+    ],
+    [
+      "conditions and denials (B235)",
+      fill(
+        "if you don't pay the 50 000 f registration, si tu ne paies pas les 50 000 f d'inscription, no 50 000 f registration, ",
+        10000,
+      ),
+    ],
+    [
+      "phone words and look-alikes (B236)",
+      fill(
+        "appelle le 77 l23 4s 67 llama: 1a, 2a, 3a y 4a звони 7 7 l 2 3 4 s 6 7 1990s !23 4$ ",
+        10000,
+      ),
+    ],
   ];
   const best = (check: (text: string) => unknown, text: string): number => {
     check(text);

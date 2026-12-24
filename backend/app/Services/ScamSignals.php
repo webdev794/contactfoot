@@ -196,6 +196,32 @@ class ScamSignals
      */
     private const GUARANTEE_GAP = '(?: (?!(?:no|not|non|never|nor|neither|without|nothing|and|or|with|for|plus|but|than|pas|ni|jamais|sans|rien|et|ou|avec|pour|mais|aucun\p{L}*|nunca|sin|nada|ning[úu]n\p{L}*|y|o|con|para|pero|n[ãa]o|nem|sem|nenhum\p{L}*|e|com|mas|nicht|nie|niemals|kein\p{L}*|ohne|nichts|und|oder|mit|f[üu]r|aber|не|нет|ни|без|ничего|и|или|с|для|но)(?![\p{L}\p{N}-]))[\p{L}\p{N}][\p{L}\p{N}-]*){0,2} ';
 
+    /**
+     * B235, B236: an amount with a currency next to a word for the registration (offerChecker.ts CURRENCY_AMOUNT): "50 000
+     * F", "$50", "50 cedis", "50 000 FCFA", "fifty thousand francs", "50k" (two or three digits: "5k" and "10km" are
+     * races). A bare "F" only after three digits or a thousands group, not after a year: "U17 F", "Ligue 2 F" and
+     * "Division 1F" are women's teams. Read after the start of a word (B), so "U17 F" is never read from its "17".
+     */
+    private const CURRENCY_AMOUNT = '(?:[$€£₦₵₽¥] ?[0-9]+(?:[ .,][0-9]{3})*|[0-9]+(?:[ .,][0-9]{3})*(?:[.,][0-9]+)? ?(?:[$€£₦₵₽¥]|euros?|eur|usd|dollars?|naira|cedis?|f ?cfa|cfa|francs?|руб\p{L}*|евро|долл\p{L}*|франк\p{L}*|دولار|يورو|فرنك)|(?!(?:19|20)[0-9]{2}(?![0-9]|[ .,][0-9]{3}))(?:[0-9]{1,3}(?:[ .,][0-9]{3})+|[0-9]{3,}) ?f|[0-9]{2,3} ?k|(?:thousand|hundred|mille|cents?) (?:francs?|f ?cfa|cfa|dollars?|euros?|naira|cedis?))'.self::END;
+
+    /** B236: the registration in the 8 languages, also its plural, "sign-up", "enrolment" and "matrícula" (offerChecker.ts REGISTRATION). */
+    private const REGISTRATION = '(?:registrations?|sign[- ]?ups?|enroll?ments?|inscriptions?|inscripci[óo]n(?:es)?|inscri[çc](?:[ãa]o|[õo]es)|matr[íi]culas?|anmeldung(?:en)?|registrierung(?:en)?|регистраци\p{L}*|التسجيل)';
+
+    /**
+     * B93: "to join the club", "pour rejoindre le club", "para entrar al club" (notSigns(), registrationNotSigns();
+     * offerChecker.ts JOIN_CLUB).
+     */
+    private const JOIN_CLUB = self::B.'(?:to join|join(?:ing)?|rejoindre|rejoins|rejoignez|int[ée]grer|entrer (?:au|dans)|entrar (?:al|en|no|na|ao|para)|unir(?:te|se) a|ingresar (?:al|en)|ingressar (?:no|em))(?: (?:the|our|this|a|le|notre|ce|el|nuestro|este|un|o|nosso|esse|um))? (?:club|clube|verein|klub|клуб)'.self::END;
+
+    /** B235: who pays a player's registration in their place: a club, a school, a federation, a sponsor (offerChecker.ts REGISTRATION_PAYER). */
+    private const REGISTRATION_PAYER = '(?:club|clube|verein|klub|клуб\p{L}*|f[ée]d[ée]ration|federation|federaci[óo]n|federa[çc][ãa]o|verband|федераци\p{L}*|acad[ée]mie|academy|academia|akademie|академи\p{L}*|universit\p{L}*|[ée]cole|school|escuela|escola|schule|школ\p{L}*|sponsors?|спонсор\p{L}*)';
+
+    /**
+     * B235: a registration amount that is not asked: not needed or waived ("Kit 20 000 F registration not needed"), or a
+     * bonus paid to the player ("a 5 000 F sign-up bonus"); offerChecker.ts REGISTRATION_NOT_ASKED.
+     */
+    private const REGISTRATION_NOT_ASKED = '(?!(?: fees?)?(?: is| are| will be)? (?:(?:not|never) (?:needed|required|necessary|asked|requested|charged|due)|waived)| (?:bonus(?:es)?|rewards?|gifts?|prizes?|primes?|cadeaux?|bonos?|premios?|pr[êe]mios?|pr[äa]mien?|бонус\p{L}*|приз\p{L}*))';
+
     /** The first character of Chinese advice not to pay ("不要", "别", "切勿", "绝不", "永远不要", "千万不要", "请勿", "无需"). */
     private const CHINESE_ADVICE = '[不别切绝永千请无]';
 
@@ -233,9 +259,10 @@ class ScamSignals
     /**
      * A word about phones right before a run ("Appelle-moi :", "Call me on", "Tel"; offerChecker.ts
      * PHONE_WORD_RIGHT_BEFORE). B89: also "mon num", and "is" / "c'est" before the number ("Mon num c 77 123 puis 45 67").
-     * Not "Joueurs appelés" (the players called up).
+     * Not "Joueurs appelés" (the players called up). B236: also "Appelle le", "Tél", "Llámame al", "Teléfono", "Liga para"
+     * (not "Liga" alone, the league), "Ruf mich an", "Звони", "Позвони", "Тел", "اتصل بي", "رقمي", "Text me", "SMS", "微信".
      */
-    private const PHONE_WORD_RIGHT_BEFORE = '~(?:(?:^|[^\p{L}])(?:num[ée]ro|(?:mon|ma|my|ton|son|votre|notre|le|mi|meu|mein) num|n[úu]mero|numbers?|nummer|n[°º]|tel|t[ée]l[ée]phone|telefone?|phone|call|appel(?:le[sz]?|er|ez)?|contact\p{L}*|номер|телефон|رقم|هاتف|whatsapp|wa)(?:[ -](?:me|moi|nous|us|mich|мне))?(?: (?:on|at|au|sur|al|no|unter|по))?(?: (?:is|est|c[\'’]est|c|es|é|ist|это))?|电话|手机)[ :.,-]*(?![\s\S])~u';
+    private const PHONE_WORD_RIGHT_BEFORE = '~(?:(?:^|[^\p{L}])(?:num[ée]ro|(?:mon|ma|my|ton|son|votre|notre|le|mi|meu|mein) num|n[úu]mero|numbers?|nummer|n[°º]|t[ée]l|t[ée]l[ée]phone|tel[ée]fon[eo]?|phone|call|appel(?:le[sz]?|er|ez)?|contact\p{L}*|ll[áa]ma(?:me|nos|r)?|lig(?:a|ue)(?:-me| para| pra)|ruf(?:e|t|en(?: sie)?)?(?: mich| uns)? an|anrufen|text (?:me|us)|sms|(?:по)?звон\p{L}*|тел|номер|телефон|رقم(?:ي|نا)?|هاتف(?:ي|نا)?|اتصل(?:وا|ي)?|whatsapp|wa)(?:[ -](?:me|moi|nous|us|mich|мне|بي|بنا))?(?: (?:on|at|au|sur|al|a|le|la|el|no|para|unter|по))?(?: (?:is|est|c[\'’]est|c|es|é|ist|это))?|电话|手机|微信|短信)[ :.,-]*(?![\s\S])~u';
 
     /**
      * B95: a run made only of times ("Call me 18:00-20:00", "9:00-12:00 / 14:00-17:00") is not a phone number, even right
@@ -248,12 +275,23 @@ class ScamSignals
 
     /**
      * B229: letters written for digits in a number right after a phone word ("Call 77 l23 4S 67"): a group of 2 to 15
-     * digits and look-alike letters with no more letters than digits is read as digits ("tel1" stays a word); only for the
-     * phone-word test (offerChecker.ts LOOKALIKE_GROUP, LOOKALIKE_DIGITS).
+     * digits and look-alike letters is read as digits; only for the phone-word test (offerChecker.ts LOOKALIKE_GROUP,
+     * LOOKALIKE_DIGITS, lookalikeDigits()). B236: at most two letters for one digit ("lZ3", "l2E"; "tel1" stays a word), the
+     * Cyrillic and Greek look-alikes of CONFUSABLES ("4Ѕ"), "!" for 1 before a digit ("!23") and "$" for S after one
+     * character ("4$"; "$50" and "1 000$" are prices). B235: a decade ("10s", "1990s") stays a word; B236: so does a list
+     * of ordinals ("Llama: 1a, 2a, 3a y 4a", "2e, 3e et 4e"), matched first as a whole (group 2, kept as it is).
      */
-    private const LOOKALIKE_GROUP = '~(^|[^\p{L}\p{N}])(?=[0-9oilzeastbgq]{2,15}(?![\p{L}\p{N}]))(?=[0-9]*[oilzeastbgq])([oilzeastbgq]*[0-9][0-9oilzeastbgq]*)~u';
+    private const LOOKALIKE_GROUP = '~(^|[^\p{L}\p{N}])(?:([0-9]{1,2}[aoe](?:(?:,? (?:y|and|et|e|und|и|or|ou|o) |, ?)[0-9]{1,2}[aoe])+)(?![\p{L}\p{N}])|(?=[0-9oilzeastbgqаеёотіїѕԛӏьαβειοτıɑɡɩℓ!$]{2,15}(?![\p{L}\p{N}]))(?=[0-9]*[oilzeastbgqаеёотіїѕԛӏьαβειοτıɑɡɩℓ!$])([oilzeastbgqаеёотіїѕԛӏьαβειοτıɑɡɩℓ!$]*[0-9][0-9oilzeastbgqаеёотіїѕԛӏьαβειοτıɑɡɩℓ!$]*))~u';
 
-    private const LOOKALIKE_DIGITS = ['o' => '0', 'i' => '1', 'l' => '1', 'z' => '2', 'e' => '3', 'a' => '4', 's' => '5', 't' => '7', 'b' => '8', 'g' => '9', 'q' => '9'];
+    private const LOOKALIKE_DIGITS = ['o' => '0', 'i' => '1', 'l' => '1', 'z' => '2', 'e' => '3', 'a' => '4', 's' => '5', 't' => '7', 'b' => '8', 'g' => '9', 'q' => '9', '!' => '1', '$' => '5'];
+
+    private const DECADE = '~^(?:[1-9]0|1[0-9]{2}0|20[0-9]0)s$~u';
+
+    /**
+     * B236: one look-alike letter alone between two digits ("Call 7 7 l 2 3 4 S 6 7"); not "a", "e", "o", one-letter words
+     * between numbers in other languages (offerChecker.ts LONE_LOOKALIKE).
+     */
+    private const LONE_LOOKALIKE = '~([0-9][ .-])([ilzstbgq])(?=[ .-][0-9])~u';
 
     /**
      * B90: a licence number that starts with a year ("FIFA licence number 202312345", "Licence n° 202307-5869") is not a
@@ -443,8 +481,12 @@ class ScamSignals
             '(?:[0-9]{3}|[0-9] ?(?:[$€£₦₵₽¥]|euros?|eur|usd|dollars?|naira|f ?cfa|cfa|francs?|f'.$end.')|[$€£₦₵₽¥] ?[0-9]+)'.$purpose,
             self::WORDS_AMOUNT.$purpose,
             // B229: an amount with a currency right before "registration" ("Salary paid only after the 50 000 F
-            // registration"; "150 registration forms" is a count).
-            '(?:[0-9] ?(?:[$€£₦₵₽¥]|euros?|eur|usd|dollars?|naira|cedis?|f ?cfa|cfa|francs?|f)|[$€£₦₵₽¥] ?[0-9]+) registration'.$end,
+            // registration"; "150 registration forms" is a count). B236: also "50k", in words, the plural, "sign-up",
+            // "enrolment", and the registration in the other languages with the amount before or after it ("les 50 000 F
+            // d'inscription", "l'inscription de 50 000 F", "Anmeldung für 50 000 F", "регистрации за 50 000 F", "التسجيل
+            // بمبلغ 50 000 فرنك"). B235: not "U17 F registration" (CURRENCY_AMOUNT), nor one that is not needed or a bonus
+            // (REGISTRATION_NOT_ASKED); one a club pays and a denied one are taken out first (registrationNotSigns()).
+            $b.'(?:'.self::CURRENCY_AMOUNT.' (?:d[\'’] ?|de (?:l[\'’] ?)?)?'.self::REGISTRATION.$end.'|'.self::REGISTRATION.' (?:of|de|à|a|für|von|über|за|в|بمبلغ|بقيمة|مقابل) '.self::CURRENCY_AMOUNT.')'.self::REGISTRATION_NOT_ASKED,
             // Brazilian Pix transfers and "une petite enveloppe" (a bribe).
             $b.'(?:um|o|no|via|por|de|faz|fazer|manda|mande) pix'.$end.'|'.$b.'pix de [0-9]|chave pix|petite enveloppe',
             // An amount together with a request to pay or send ($amount and $request above, anywhere in the text).
@@ -552,8 +594,11 @@ class ScamSignals
             '',
             self::normalizeText(self::scanned($text)),
         );
-        // The NOT_SIGNS phrases taken out, one space for each run of spaces left (as in normalizeText).
-        $normalized = (string) preg_replace('~ {2,}~', ' ', (string) preg_replace(self::notSigns(), ' ', $normalized));
+        // The registration phrases taken out (B235), then the NOT_SIGNS ones, each time one space for each run of spaces
+        // left (as in normalizeText).
+        foreach ([self::registrationNotSigns(), self::notSigns()] as $phrases) {
+            $normalized = (string) preg_replace('~ {2,}~', ' ', (string) preg_replace($phrases, ' ', $normalized));
+        }
         $words = self::wordForm($normalized);
         $plain = self::withoutAccents($words);
         $flags = [];
@@ -614,7 +659,7 @@ class ScamSignals
         return '~'.implode('|', [
             // B93: "to join the club", "pour rejoindre le club", "para entrar al club" are taken out first, so a request to pay
             // that follows ("To join the club pay the fees") is not read as "the club pays".
-            self::B.'(?:to join|join(?:ing)?|rejoindre|rejoins|rejoignez|int[ée]grer|entrer (?:au|dans)|entrar (?:al|en|no|na|ao|para)|unir(?:te|se) a|ingresar (?:al|en)|ingressar (?:no|em))(?: (?:the|our|this|a|le|notre|ce|el|nuestro|este|un|o|nosso|esse|um))? (?:club|clube|verein|klub|клуб)'.$end,
+            self::JOIN_CLUB,
             // B95: bare English "club pay" only before things (travel, hotel, kit, visa…) and without an amount ("Our club pay
             // the travel"; "club pay fees 20000" stays a request).
             self::PAYER.'(?: (?!you|vous|tu|usted|ustedes|voc[êe]|du|sie|ты|вы|where|o[uù]|donde|onde|wo|где|fees?|frais|cuotas?|taxas?|tarifas?|geb[üu]hr|сбор|взнос)[\p{L}-]+)? (?:(?:pays|(?:will|would|shall|can|could|must|should|may|might|does|did) pay|payera|paiera|prend en charge|prendra en charge|covers|pagar[áa]|assume|asume|[üu]bernimmt|erstattet|versera|оплачивает|оплатит|платит|бер[её]т на себя|покрывает)(?:(?:[ \'’][\p{L}-]+){0,3}[ \'’](?:'.self::CLUB_PAYS_THINGS.'|'.self::CLUB_PAYS_COSTS.')|(?=[^.!?\n]{0,40}'.self::SALARY.'))|(?:(?:to|also|always) pay|paie|paye|paga|pagar|cubre|cobre|zahlt|bezahlt|verse)(?:(?:[ \'’][\p{L}-]+){0,3}[ \'’]'.self::CLUB_PAYS_FOR.'|(?=[^.!?\n]{0,40}'.self::SALARY.'))|(?:pay|cover)(?:[ \'’][\p{L}-]+){0,3}[ \'’]'.self::CLUB_PAYS_THINGS.'(?!'.self::CLUB_FEE_AMOUNT.'))',
@@ -653,6 +698,42 @@ class ScamSignals
             // and win bonuses ("赢球奖金"). B227: not with an amount soon after, unless it is the salary ("Salary payment: 300 000 F
             // per month"; "Salary payment: 20 000 F registration first" stays a request).
             '(?:'.self::B.'(?:salary|salaries|wages?|salaires?|sueldos?|salarios?|sal[áa]rios?)(?: \p{L}+)? (?:payments?|paid|paiements?|pagos?|pagamentos?)|'.self::B.'(?:payments?|paiements?|pagos?|pagamentos?) (?:of |du |des |de |del |do |dos |of the |de los |de las )?(?:salary|salaries|wages?|salaires?|sueldos?|salarios?|sal[áa]rios?)|(?:gehalts|lohn)zahlung\p{L}*|الدفع (?:شهري\p{L}*|كل شهر)|دفع (?:ال)?(?:راتب|رواتب))'.$end.self::SALARY_AMOUNT_AHEAD.'|(?:赢球|进球|比赛|胜场|出场|保级|夺冠|签字|签约)奖金',
+        ]).'~u';
+    }
+
+    /**
+     * B235: phrases about the registration taken out before notSigns() (offerChecker.ts REGISTRATION_NOT_SIGNS, same
+     * strings, also before NOT_SIGNS): a club or federation that pays it, and a denied registration amount. Before, so
+     * notSigns() can't take "paid by the club" out of "The 50 000 F registration is paid by the club" and leave the
+     * amount with the registration. A pattern of its own: NOT_SIGNS is close to the PCRE size limit (ScamSignalsTest).
+     */
+    private static function registrationNotSigns(): string
+    {
+        $end = self::END;
+
+        return '~'.implode('|', [
+            // B93: "to join the club" first, as in notSigns(), so "Pour rejoindre le club paie l'inscription de 25 000 F"
+            // stays a request (not "the club pays").
+            self::JOIN_CLUB,
+            // B235: a club, school, federation or sponsor that pays or covers the registration, with its amount ("The federation
+            // pays the $50 registration for every player", "The club covers the 50 000 F registration", "Le club paie
+            // l'inscription de 25 000 F", "Le club, qui paie l'inscription de 25 000 F, …"): up to five words or parts of the
+            // amount between.
+            self::REGISTRATION_PAYER.'(?: (?!you|vous|tu|du|sie|ты|вы)[\p{L}-]+|, (?:qui|which|who|that|que|der|die|das|который|которая|которое))? (?:pays|paid|covers|covered|paie|paye|payera|paiera|prend en charge|couvre|offre|rembourse|paga|pagar[áa]|cubre|zahlt|bezahlt|[üu]bernimmt|erstattet|оплачивает|оплатит|платит|покрывает)(?: for)?(?:[ \'’][\p{L}\p{N}$€£₦₵₽¥\'’-]+(?:[.,][0-9]+)*){0,5}?[ \'’]'.self::REGISTRATION.'(?: fees?)?'.$end,
+            // B235: the registration and its amount paid by one of them ("The 50 000 F registration is paid by the club",
+            // "Registration 50 000 F, paid by the club", "L'inscription de 25 000 F est offerte par le club", "Die Anmeldung
+            // für 50 000 F wird vom Verein bezahlt", "Регистрация за 50 000 F оплачивается клубом").
+            self::B.'(?:'.self::CURRENCY_AMOUNT.' (?:d[\'’] ?|de (?:l[\'’] ?)?)?)?'.self::REGISTRATION.'(?: fees?)?(?: (?:of |de |à |für |von |за )?'.self::CURRENCY_AMOUNT.')?,? (?:(?:(?:is|are|will be|gets|est|sera|sont|es|ser[áa]|est[áa]|é|ist|wird) )?(?:(?:fully|entirely|always|also|enti[èe]rement|toujours|aussi|totalmente|siempre|sempre|komplett|immer) )?(?:paid|covered|offered|funded|sponsored|refunded|reimbursed|pay[ée]e?s?|offert(?:e|s|es)?|pris(?:es?)? en charge|couvert(?:e|s|es)?|rembours[ée]e?s?|financ[ée]e?s?|pagad[oa]s?|cubiert[oa]s?|ofrecid[oa]s?|financiad[oa]s?|pag[oa]s?|cobert[oa]s?|oferecid[oa]s?|bezahlt|[üu]bernommen|erstattet|finanziert)(?: for)? (?:by|par|por|pel[oa]|von|vom)(?: (?:the|our|this|your|a|le|la|l[\'’]|notre|votre|ce|cette|sa|el|nuestr[oa]|est[ea]|o|der|dem|unser\p{L}*))? ?'.self::REGISTRATION_PAYER.'|(?:wird|werden|ist) (?:vom|von der|von dem|von unserem) '.self::REGISTRATION_PAYER.' (?:bezahlt|[üu]bernommen|erstattet|finanziert)|(?:оплачива\p{L}*|оплачен\p{L}*|покрыва\p{L}*) '.self::REGISTRATION_PAYER.')'.$end,
+            // B235: a condition is a request, not a denial ("You can't play if you don't pay the 50 000 F registration", "Players
+            // who don't pay…", "Si tu ne paies pas les 50 000 F d'inscription…", "Если не заплатишь…"): "if / who … don't pay"
+            // is taken out first, so the denial below can't take the amount out with it. Not with a verb of asking ("Un club
+            // qui ne demande jamais 50 000 F d'inscription" is a denial).
+            self::B.'(?:if|si|wenn|falls|если|who|qui|quien(?:es)?|quem|wer|кто|котор\p{L}*)(?: [\p{L}\'’-]+){0,3}? (?:(?:don[\'’]?t|do not|doesn[\'’]?t|does not|didn[\'’]?t|did not|won[\'’]?t|will not|can[\'’]?t|cannot|never|no|n[ãa]o|не)(?: \p{L}+)? (?:pa(?:y|ys|id)|send\p{L}*|sent|giv\p{L}*|transfer\p{L}*|wire|bring|pagu?\p{L}*|env[íi]\p{L}*|mand\p{L}*|plat\p{L}*|заплат\p{L}*|оплат\p{L}*|отправ\p{L}*|перевед\p{L}*|перевод\p{L}*)|(?:ne|n[\'’]) ?(?:pa[iy]\p{L}*|envo\p{L}*|vers\p{L}*|donn\p{L}*|appor\p{L}*|r[èe]gl\p{L}*) (?:pas|jamais))'.$end,
+            // B235: a registration amount that is denied ("We never ask for a 50 000 F registration", "Nobody may ask you for a
+            // $50 registration", "No 50 000 F registration, ever", "On ne demande jamais 50 000 F d'inscription", "Ne paie
+            // jamais une inscription de 50 000 F"): only words about asking or paying between, so "Don't forget the 50 000 F
+            // registration" stays a request, and not before another "no" ("No 50 000 F registration, no selection").
+            self::B.'(?:never|nobody|no ?one|no|don[\'’]?t|do not|doesn[\'’]?t|does not|won[\'’]?t|will not|cannot|can[\'’]?t|may not|must not|jamais|aucune?|pas|sans|nunca|ning[úu]n[oa]?|sin|sem|nenhum[oa]?|nie|niemals|kein\p{L}*|ohne|никогда|без)(?: (?:ever|may|can|will|would|should|must|ask\p{L}*|charg\p{L}*|requir\p{L}*|demand\p{L}*|pay|paid|send|need\p{L}*|request\p{L}*|you|any(?:one|body)?|players?|for|to|a|an|the|us|we|de|d[\'’]|les?|la|une?|à|payer|verser|pedimos|cobramos|pagar|pagu\p{L}*|pedir|cobrar|el|una|um|uma|eine?n?|für|zahlen|verlangen|не|плат\p{L}*|оплат\p{L}*|за))*(?: | d[\'’] ?)(?:(?:[$€£₦₵₽¥] ?)?[0-9][0-9 .,]*(?:[$€£₦₵₽¥]|k|f ?cfa|cfa|f|francs?|euros?|dollars?|naira|cedis?)? (?:d[\'’] ?|de (?:l[\'’] ?)?)?'.self::REGISTRATION.'(?: fees?)?|'.self::REGISTRATION.'(?: fees?)?(?: (?:of|de|à|a|für|von|über|за|в))? (?:[$€£₦₵₽¥] ?)?[0-9][0-9 .,]*(?:[$€£₦₵₽¥]|k|f ?cfa|cfa|f|francs?|euros?|dollars?|naira|cedis?)?)'.$end.'(?![0-9 .,]*(?:[$€£₦₵₽¥]|k|f ?cfa|cfa|f|francs?|euros?|dollars?|naira|cedis?)?[ ,;.]*(?:no|pas|sin|sem|kein\p{L}*|без|nein|non|ni|nor)(?![\p{L}]))',
         ]).'~u';
     }
 
@@ -1015,12 +1096,7 @@ class ScamSignals
      */
     private static function phoneAfterPhoneWord(string $numeric): bool
     {
-        $lookalikes = (string) preg_replace_callback(self::LOOKALIKE_GROUP, function (array $m): string {
-            $letters = strlen((string) preg_replace('~[0-9]~', '', $m[2]));
-
-            return $letters === 0 || $letters * 2 > strlen($m[2]) ? $m[0] : $m[1].strtr($m[2], self::LOOKALIKE_DIGITS);
-        }, $numeric);
-        $joined = (string) preg_replace(self::NUMBER_JOINED, '$1 ', $lookalikes);
+        $joined = (string) preg_replace(self::NUMBER_JOINED, '$1 ', self::lookalikeDigits($numeric));
         preg_match_all('~\+?[0-9][0-9 ().\/_,:\r\n-]{6,}[0-9]~u', $joined, $matches, PREG_OFFSET_CAPTURE);
         foreach ($matches[0] as [$run, $byteOffset]) {
             if (strlen((string) preg_replace('~[^0-9]~', '', $run)) < 8) {
@@ -1041,6 +1117,31 @@ class ScamSignals
         }
 
         return false;
+    }
+
+    /**
+     * B229, B236: digits written with look-alike letters or signs read as digits (LOOKALIKE_GROUP, LONE_LOOKALIKE; offerChecker.ts
+     * lookalikeDigits): a group keeps its letters when it has none, more than two letters for one digit, a "$" first or
+     * after two characters or more (a price), or is a decade; a list of ordinals stays as it is. A "!" at the end of a
+     * group is punctuation.
+     */
+    private static function lookalikeDigits(string $numeric): string
+    {
+        $text = (string) preg_replace_callback(self::LOOKALIKE_GROUP, function (array $m): string {
+            if (($m[2] ?? '') !== '') {
+                return $m[0];
+            }
+            $group = rtrim($m[3], '!');
+            $chars = mb_str_split($group, 1, 'UTF-8');
+            $letters = count(array_filter($chars, fn (string $c) => ! ctype_digit($c)));
+
+            return $letters === 0 || $letters * 3 > count($chars) * 2 || $chars[0] === '$' || (end($chars) === '$' && count($chars) > 2)
+                || preg_match(self::DECADE, $group)
+                ? $m[0]
+                : $m[1].strtr(strtr($group, self::CONFUSABLES), self::LOOKALIKE_DIGITS).substr($m[3], strlen($group));
+        }, $numeric);
+
+        return (string) preg_replace_callback(self::LONE_LOOKALIKE, fn (array $m) => $m[1].self::LOOKALIKE_DIGITS[$m[2]], $text);
     }
 
     /**

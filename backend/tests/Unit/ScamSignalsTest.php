@@ -65,6 +65,10 @@ it('checks long pathological texts quickly', function (bool $nfkc) {
         'Momo me, then number words (B227)' => $fill("momo me a the one two and twenty om me l'om nous ", 10000),
         'words between a guarantee and a contract (B234)' => $fill('guaranteed pro new big contract and visa is not ', 10000),
         'denied guarantees (B234)' => $fill('no pro contract is really not guaranteed, we cannot guarantee you a ', 10000),
+        // B235, B236: registration amounts paid by a club, denied or asked for in a condition; phone words and look-alikes
+        'registration amounts (B235)' => $fill('the club, which pays the 50 000 f registration fee of 20 000 f is paid by our club, never ask a 50 000 f registration, ', 10000),
+        'conditions and denials (B235)' => $fill('if you don\'t pay the 50 000 f registration, si tu ne paies pas les 50 000 f d\'inscription, no 50 000 f registration, ', 10000),
+        'phone words and look-alikes (B236)' => $fill('appelle le 77 l23 4s 67 llama: 1a, 2a, 3a y 4a звони 7 7 l 2 3 4 s 6 7 1990s !23 4$ ', 10000),
     ];
     ScamSignals::$useNfkc = $nfkc;
     try {
@@ -93,6 +97,7 @@ it('checks long pathological texts quickly', function (bool $nfkc) {
 it('compiles every pattern within the PCRE size limit', function () {
     $patterns = (new ReflectionMethod(ScamSignals::class, 'rules'))->invoke(null);
     $patterns['NOT_SIGNS'] = (new ReflectionMethod(ScamSignals::class, 'notSigns'))->invoke(null);
+    $patterns['REGISTRATION_NOT_SIGNS'] = (new ReflectionMethod(ScamSignals::class, 'registrationNotSigns'))->invoke(null);
     foreach ($patterns as $name => $pattern) {
         expect($pattern)->toEndWith('~u');
         $wider = substr($pattern, 0, -2).str_repeat('|(?:abcdefghij|klmnopqrst)', 80).'~u';
