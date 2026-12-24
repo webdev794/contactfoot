@@ -36,7 +36,10 @@
       "themeColor": "#0b5d3b"
     },
     "extra": {
-      "supportsRTL": true
+      "supportsRTL": true,
+      "eas": {
+        "projectId": "fcd7130f-3729-491b-9dee-7700cfb0c2ca"
+      }
     },
     "plugins": [
       "expo-router",
@@ -52,6 +55,7 @@
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
-    }
+    },
+    "owner": "caresort"
   }
 }
