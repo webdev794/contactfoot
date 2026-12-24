@@ -383,7 +383,7 @@ function ScholarshipRow({
                     {s.about && (
                         <>
                             <h3 className="font-sans text-sm font-bold">{t('scholarships.about')}</h3>
-                            <p className="mt-0.5 break-words" dir="auto">
+                            <p className="mt-0.5 break-words whitespace-pre-line" dir="auto">
                                 {s.about}
                             </p>
                         </>
@@ -391,7 +391,7 @@ function ScholarshipRow({
                     {s.how_to_apply && (
                         <>
                             <h3 className={cn('font-sans text-sm font-bold', s.about && 'mt-2')}>{t('scholarships.how_to_apply')}</h3>
-                            <p className="mt-0.5 break-words" dir="auto">
+                            <p className="mt-0.5 break-words whitespace-pre-line" dir="auto">
                                 {s.how_to_apply}
                             </p>
                         </>

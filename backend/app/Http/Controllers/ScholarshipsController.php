@@ -297,9 +297,15 @@ class ScholarshipsController extends Controller
             'free_declared.*' => 'scholarships.errors.free_required',
         ]);
 
+        // The institution is one line (TypedText::clean). B233: "About" and "How to apply" are free texts, as in News and
+        // Trial days: line breaks, spaces and joiners stay as typed, only the direction characters go (B154); a text with
+        // nothing visible left counts as empty.
         $clean = [];
         foreach (Scholarship::TEXTS as $field) {
-            $clean[$field] = TypedText::clean(is_string($data[$field] ?? null) ? $data[$field] : null);
+            $text = is_string($data[$field] ?? null) ? $data[$field] : null;
+            $clean[$field] = $field === 'institution' || TypedText::clean($text) === ''
+                ? TypedText::clean($text)
+                : trim(str_replace("\r\n", "\n", TypedText::withoutDirectionControls($text)));
         }
         $errors = [];
         if ($clean['institution'] === '') {

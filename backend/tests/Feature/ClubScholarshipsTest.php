@@ -204,6 +204,38 @@ it('refuses a guarantee with words between, a bare .edu address and "OM me" + an
     expect(Scholarship::count())->toBe(3);
 });
 
+it('keeps the line breaks and joiners typed in "About" and "How to apply"; only direction characters go (B233)', function () {
+    [$club, $member] = csClub();
+    $about = "One full scholarship for a goalkeeper.\nHousing for the family 👨\u{200D}👩\u{200D}👧 nearby.";
+    $steps = "1. Apply on the university website.\n2. Name our club in the athletics form.\n3. Wait for the coach.";
+    $this->actingAs($member)->post(route('scholarships.posted.store'), csFields([
+        'institution' => "Maple\nCrest   University",
+        'description' => $about,
+        'how_to_apply' => "1. Apply on the university website.\r\n2. Name our club in the \u{202E}athletics\u{202C} form.\n3. Wait for the coach.",
+    ]) + ['club_id' => $club->id, 'free_declared' => true])->assertSessionHasNoErrors();
+
+    $s = Scholarship::sole();
+    expect($s->description)->toBe($about)
+        ->and($s->how_to_apply)->toBe($steps)
+        ->and($s->institution)->toBe('Maple Crest University'); // the name stays one line
+    // Players see them as typed, and the club's edit form gets them back as typed.
+    $this->actingAs(csPlayer())->get(route('scholarships'))->assertInertia(fn (Assert $p) => $p
+        ->where('scholarships.0.about', $about)->where('scholarships.0.how_to_apply', $steps));
+    $this->actingAs($member)->get(route('scholarships'))->assertInertia(fn (Assert $p) => $p
+        ->where('club.posted.0.description', $about)->where('club.posted.0.how_to_apply', $steps));
+    // The details show the line breaks.
+    expect(substr_count(file_get_contents(resource_path('js/pages/scholarships/index.tsx')), 'whitespace-pre-line'))->toBe(2);
+
+    // Editing keeps them too; a text with nothing visible is still empty.
+    $edited = "Step one.\n\nStep two.";
+    $this->actingAs($member)->put(route('scholarships.posted.update', $s), csFields(['description' => $about, 'how_to_apply' => $edited]))
+        ->assertSessionHasNoErrors();
+    expect($s->fresh()->how_to_apply)->toBe($edited);
+    $this->actingAs($member)->put(route('scholarships.posted.update', $s), csFields(['how_to_apply' => "\u{2060}\u{2066}\n\u{2069}"]))
+        ->assertSessionHasErrors(['how_to_apply' => 'scholarships.errors.how_to_apply_required']);
+    expect($s->fresh()->how_to_apply)->toBe($edited);
+});
+
 it("lets the club edit its scholarship (audit with the changed fields), never another club's or a Contactfoot one", function () {
     [$club, $member] = csClub();
     $s = csPost($member, $club);
