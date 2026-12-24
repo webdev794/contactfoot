@@ -44,8 +44,9 @@ use Illuminate\Validation\ValidationException;
  * and is stored in admin_decisions (who, when, reason; club_id / user_id only when the reason is shown to that club's
  * staff or member in a bell). The page sends back the case's version (a hash of its open reports and the item's state):
  * if anything changed meanwhile, nothing is saved (admin.errors.changed). Undo takes back the latest decision on a case
- * while no new report came in: the reports open again and an item put back, removed or shown again is hidden again
- * "under review". Guardian links on hold are decided on their own tab (AdminGuardians).
+ * while no new report came in: the reports open again and an item put back, removed or shown again goes back to how it
+ * was before the decision (B240: a closed offer stays closed, a cancelled trial day cancelled, a post that was shown stays
+ * shown). Guardian links on hold are decided on their own tab (AdminGuardians).
  */
 final class AdminReports
 {
@@ -515,6 +516,7 @@ final class AdminReports
             }
             $target = $case['target'];
             $from = $target?->getAttribute('status');
+            $before = self::before($target);
             $money = $case['reports']->contains(fn (Report $r) => $r->type === 'asks_for_money');
             $club = null;     // the club whose staff read the reason (bell)
             $member = null;   // the member who reads the reason (bell)
@@ -550,6 +552,10 @@ final class AdminReports
                         // As on Accounts: never an admin or one's own account; the member's bell has the reason.
                         AdminAccounts::decide($admin, $account, 'suspend', (string) $reason, 'active');
                     } else {
+                        // A suspended account is not warned (the page offers Warn only to active ones; job 3 note).
+                        if ($account->isSuspended()) {
+                            throw ValidationException::withMessages(['decision' => 'admin.errors.changed']);
+                        }
                         AuditLog::record($admin, 'user.warned', $account, ['conversation_id' => $target->getKey()]);
                         $member = $account;
                     }
@@ -567,11 +573,40 @@ final class AdminReports
 
             $row = self::record($admin, $kind, $id, self::STORED[$decision], $club, $member, $reason);
             self::audit($admin, $kind, $id, 'report_case.'.self::STORED[$decision], array_filter([
-                'decision_id' => $row->id, 'reports' => $closed, 'from' => $from, 'account_id' => $accountId,
+                'decision_id' => $row->id, 'reports' => $closed, 'from' => $from, 'before' => $before, 'account_id' => $accountId,
             ], fn ($v) => $v !== null && $v !== []));
 
             self::notify($decision, $target, $club, $member, (string) $reason);
         });
+    }
+
+    /**
+     * What Undo needs to bring the item back as it was before a decision, besides its status (B240): a post's review
+     * columns (a post shown with the checker's flag is "To check" again); for an offer or trial day hidden or removed, the
+     * reason it had (its latest hidden / removed audit row: club_not_verified keeps "hidden while the club is not verified").
+     *
+     * @return array<string, mixed>|null
+     */
+    private static function before(?Model $t): ?array
+    {
+        if ($t instanceof CommunityPost) {
+            return [
+                'status' => $t->status,
+                'hidden_reason' => $t->hidden_reason,
+                'flagged_at' => $t->flagged_at?->toIso8601String(),
+                'reviewed_at' => $t->reviewed_at?->toIso8601String(),
+                'reviewed_by' => $t->reviewed_by,
+            ];
+        }
+        if (($t instanceof Offer || $t instanceof TrialDay) && in_array($t->status, ['hidden', 'removed'], true)) {
+            $action = ($t instanceof Offer ? 'offer.' : 'trial_day.').$t->status;
+            $reason = AuditLog::where('target_type', $t->getMorphClass())->where('target_id', $t->getKey())->where('action', $action)
+                ->orderByDesc('created_at')->orderByDesc('id')->first(['meta'])?->meta['reason'] ?? null;
+
+            return is_string($reason) ? ['reason' => $reason] : null;
+        }
+
+        return null;
     }
 
     /** The account a warning or suspension is about: one that wrote in the reported conversation (never an admin). */
@@ -718,7 +753,12 @@ final class AdminReports
 
     /**
      * Takes the decision back: the reports it closed open again (Received) and an item it put back, removed or showed
-     * again is hidden again under review (the club's staff get a bell; a post's author gets the usual "hidden" bell).
+     * again goes back to how it was before the decision (B240, the decision's audit row keeps it: "from" and "before").
+     * Offers and trial days: hidden or removed again with the reason they had ("asks for money" when a money report is
+     * among the case's reports, B119), closed / cancelled again as the club left them, or back on the board through the
+     * publishing rules (refused with the put-back errors when they no longer allow it); the club's staff get a bell. Posts:
+     * hidden again (the author gets the usual "hidden" bell), or shown with their flag and review as before (no bell, but
+     * a "shown again" bell after an Undo of a removal). Decisions saved before B240 without "from" / "before": hidden again.
      * Refused with admin.errors.changed when Undo is no longer possible.
      */
     public static function undo(User $admin, int $decisionId): void
@@ -731,20 +771,17 @@ final class AdminReports
                 throw ValidationException::withMessages(['decision' => 'admin.errors.changed']);
             }
             $log = AuditLog::where('action', 'report_case.'.$d->decision)->where('meta->decision_id', $d->id)->latest('id')->first();
-            $reports = Report::whereKey($log?->meta['reports'] ?? [])->whereIn('status', ['resolved', 'dismissed'])->get();
+            $meta = is_array($log?->meta) ? $log->meta : [];
+            $reports = Report::whereKey($meta['reports'] ?? [])->whereIn('status', ['resolved', 'dismissed'])->get();
 
             if (in_array($d->decision, [AdminDecision::PUT_BACK, AdminDecision::REMOVED, AdminDecision::RESTORED], true)) {
                 if ($target instanceof CommunityPost) {
-                    $target->hide($admin);
+                    $target->restoreBy($admin, is_array($meta['before'] ?? null) ? $meta['before'] : ['status' => 'hidden']);
+                    if ($d->decision === AdminDecision::REMOVED && $target->status === 'published') {
+                        $target->user?->notify(new AdminDecisionNotice('post_undone', [], 'community'));
+                    }
                 } else {
-                    // B119: hidden again for asking money, the club can't write through it until the next decision.
-                    $money = $reports->contains(fn (Report $r) => $r->type === 'asks_for_money');
-                    $target->hide($admin, $money ? 'asks_for_money' : 'reported');
-                    $club = $target->club;
-                    $bell = $target instanceof Offer
-                        ? new AdminDecisionNotice('offer_hidden_again', array_filter(['what' => self::offerWhat($target), 'club' => self::name($club?->name)]), 'club_offers')
-                        : new AdminDecisionNotice('trial_day_hidden_again', ['title' => self::name($target->title) ?? ''], null, ['trial_day_id' => $target->id]);
-                    $club?->members()->get()->each->notify($bell);
+                    self::restoreItem($admin, $target, (string) ($meta['from'] ?? 'hidden'), $meta['before']['reason'] ?? null, $reports);
                 }
             }
             foreach ($reports as $report) {
@@ -756,5 +793,42 @@ final class AdminReports
                 'decision_id' => $row->id, 'undone_id' => $d->id, 'reports' => $reports->pluck('id')->all(),
             ]));
         });
+    }
+
+    /**
+     * An offer or trial day back to $status (its status before the decision Undo takes back), and the bell to its club's
+     * staff: "checked again, hidden until the check is done" or "the decision was taken back, as it was before".
+     *
+     * @param  Collection<int, Report>  $reports  the reports the decision closed
+     */
+    private static function restoreItem(User $admin, Offer|TrialDay $target, string $status, mixed $reason, Collection $reports): void
+    {
+        // B119: hidden or removed again for asking money, the club can't write through it until the next decision.
+        $money = $reports->contains(fn (Report $r) => $r->type === 'asks_for_money');
+        $reason = match (true) {
+            ! in_array($status, ['hidden', 'removed'], true) => null,
+            $money => 'asks_for_money',
+            default => is_string($reason) ? $reason : 'reported',
+        };
+        try {
+            $target->restoreBy($admin, $status, $reason);
+        } catch (OfferNotPublishable|TrialDayRefused $e) {
+            throw ValidationException::withMessages(['decision' => self::putBackError($e->reason)]);
+        }
+        $club = $target->club;
+        $bell = match (true) {
+            $target instanceof Offer => new AdminDecisionNotice(
+                $status === 'hidden' ? 'offer_hidden_again' : 'offer_undone',
+                array_filter(['what' => self::offerWhat($target), 'club' => self::name($club?->name)]),
+                'club_offers',
+            ),
+            default => new AdminDecisionNotice(
+                $status === 'hidden' ? 'trial_day_hidden_again' : 'trial_day_undone',
+                ['title' => self::name($target->title) ?? ''],
+                null,
+                ['trial_day_id' => $target->id],
+            ),
+        };
+        $club?->members()->get()->each->notify($bell);
     }
 }

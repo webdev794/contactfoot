@@ -10,14 +10,15 @@ use Illuminate\Notifications\Notification;
 /**
  * Administration part 2b (decisions.md 2026-12-24): the Contactfoot team removed an offer (Offer::remove, from
  * Administration › Reports). Every player who applied gets a bell (removed), and their consented guardians one naming the
- * child (ward_removed, with ward_id so it goes when the link ends or the child's account is erased). Never the reason:
+ * child (ward_removed, with ward_id so it goes when the link ends or the child's account is erased); back / ward_back when
+ * the team put a removed offer back on the board (putBack, also an Undo, B240). Never the reason:
  * that one is for the club's staff (AdminDecisionNotice offer_removed). The bell links the offer (offer_id): applicants
  * and their guardians still see its card, read-only (OfferPolicy::view).
  * Params: what (the position or offer type as a translation key the bell translates), club; name for a guardian.
  */
 class OfferRemovedNotice extends Notification
 {
-    public const KINDS = ['removed', 'ward_removed'];
+    public const KINDS = ['removed', 'ward_removed', 'back', 'ward_back'];
 
     public function __construct(public string $kind, public Offer $offer, public ?User $ward = null) {}
 
@@ -29,7 +30,7 @@ class OfferRemovedNotice extends Notification
     /** @return list<string> */
     public static function wardTypes(): array
     {
-        return [self::typeFor('ward_removed')];
+        return [self::typeFor('ward_removed'), self::typeFor('ward_back')];
     }
 
     /** @return list<string> */

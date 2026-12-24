@@ -24,6 +24,8 @@ use Illuminate\Notifications\Notification;
  *   bell links the event);
  * - post_restored (a hidden post shown again), post_removed (removed for good, "keep hidden") — to the author, link Community;
  * - account_warned — to the member a conversation report was about, `conversation_id` (the bell opens it in Messages).
+ * B240 (an Undo brings the item back as it was before the decision): offer_undone, trial_day_undone (to the club's staff,
+ * params as above: closed, cancelled, removed again or back on the board) and post_undone (a removed post shown again).
  * Part 2b (Sponsor texts tab, B84): sponsor_text_approved (players now see the new texts), sponsor_text_refused (param
  * reason; players keep the previous texts), sponsor_text_reset (a decision undone: waiting for review again) — to the
  * sponsor, link Network › Sponsors.
@@ -40,6 +42,7 @@ class AdminDecisionNotice extends Notification
         'trial_day_put_back', 'trial_day_removed', 'trial_day_hidden_again',
         'post_restored', 'post_removed',
         'account_warned',
+        'offer_undone', 'trial_day_undone', 'post_undone',
         'sponsor_text_approved', 'sponsor_text_refused', 'sponsor_text_reset',
     ];
 

@@ -613,14 +613,14 @@
     },
     "admin.reports.undo_item": {
         "manual": {
-            "fr": "Les signalements sont rouverts et l'élément est de nouveau masqué pendant la vérification. Le personnel du club ou l'auteur reçoit une notification.",
-            "en": "The reports open again and the item is hidden again while it is checked. The club's staff or the author get a notification.",
-            "es": "Las denuncias se vuelven a abrir y el elemento vuelve a ocultarse durante la revisión. El personal del club o el autor recibe una notificación.",
-            "pt": "As denúncias voltam a abrir e o elemento volta a ficar oculto durante a verificação. O pessoal do clube ou o autor recebe uma notificação.",
-            "de": "Die Meldungen werden wieder geöffnet und der Eintrag während der Prüfung wieder ausgeblendet. Die Vereinsmitarbeiter oder der Verfasser erhalten eine Benachrichtigung.",
-            "ru": "Жалобы снова открываются, а элемент снова скрывается на время проверки. Сотрудники клуба или автор получат уведомление.",
-            "zh": "举报会重新打开，该内容在核查期间再次隐藏。俱乐部工作人员或作者会收到通知。",
-            "ar": "تُفتح البلاغات من جديد ويُخفى العنصر مجددًا أثناء المراجعة. ويصل إشعار إلى طاقم النادي أو إلى صاحب المنشور."
+            "fr": "Les signalements sont rouverts et l'élément revient à son état d'avant cette décision. Le personnel du club ou l'auteur reçoit une notification si cela change ce qu'il voit.",
+            "en": "The reports open again and the item goes back to how it was before this decision. The club's staff or the author get a notification if that changes what they see.",
+            "es": "Las denuncias se vuelven a abrir y el elemento vuelve a estar como antes de esta decisión. El personal del club o el autor recibe una notificación si eso cambia lo que ve.",
+            "pt": "As denúncias voltam a abrir e o elemento volta a ficar como estava antes desta decisão. O pessoal do clube ou o autor recebe uma notificação se isso mudar o que vê.",
+            "de": "Die Meldungen werden wieder geöffnet und der Eintrag ist wieder so wie vor dieser Entscheidung. Die Vereinsmitarbeiter oder der Verfasser erhalten eine Benachrichtigung, wenn sich dadurch für sie etwas ändert.",
+            "ru": "Жалобы снова открываются, а элемент возвращается в состояние до этого решения. Сотрудники клуба или автор получат уведомление, если для них что-то изменится.",
+            "zh": "举报会重新打开，该内容恢复到此决定之前的状态。如果俱乐部工作人员或作者看到的内容因此改变，他们会收到通知。",
+            "ar": "تُفتح البلاغات من جديد ويعود العنصر إلى ما كان عليه قبل هذا القرار. ويصل إشعار إلى طاقم النادي أو إلى صاحب المنشور إذا تغيّر ما يرونه."
         }
     },
     "admin.reports.errors.club_not_verified": {
@@ -960,6 +960,54 @@
             "ru": "Contactfoot проверил вашу связь родителя или опекуна с {name}: она снова действует.",
             "zh": "Contactfoot 已核查您与 {name} 的父母或监护人关联：该关联重新生效。",
             "ar": "تحقّقت Contactfoot من ربط وليّ الأمر مع {name}: أصبح يُحتسب من جديد."
+        }
+    },
+    "notifications.admin_offer_undone": {
+        "manual": {
+            "fr": "Contactfoot est revenu sur sa dernière décision concernant votre offre « {what} » ({club}) : elle est de nouveau comme avant.",
+            "en": "Contactfoot took back its last decision on your offer \"{what}\" ({club}): it is as it was before.",
+            "es": "Contactfoot deshizo su última decisión sobre tu oferta “{what}” ({club}): vuelve a estar como antes.",
+            "pt": "O Contactfoot anulou a sua última decisão sobre a sua oferta “{what}” ({club}): voltou a ficar como antes.",
+            "de": "Contactfoot hat seine letzte Entscheidung zu Ihrem Angebot „{what}“ ({club}) zurückgenommen: Es ist wieder wie vorher.",
+            "ru": "Contactfoot отменил своё последнее решение по вашему предложению «{what}» ({club}): оно снова в прежнем состоянии.",
+            "zh": "Contactfoot 撤销了对您的机会“{what}”（{club}）的最近一次决定：它已恢复为之前的状态。",
+            "ar": "تراجعت Contactfoot عن قرارها الأخير بشأن عرضك «{what}» ({club}): عاد كما كان من قبل."
+        }
+    },
+    "notifications.admin_trial_day_undone": {
+        "manual": {
+            "fr": "Contactfoot est revenu sur sa dernière décision concernant votre journée de détection « {title} » : elle est de nouveau comme avant.",
+            "en": "Contactfoot took back its last decision on your trial day \"{title}\": it is as it was before.",
+            "es": "Contactfoot deshizo su última decisión sobre tu jornada de prueba “{title}”: vuelve a estar como antes.",
+            "pt": "O Contactfoot anulou a sua última decisão sobre o seu dia de testes “{title}”: voltou a ficar como antes.",
+            "de": "Contactfoot hat seine letzte Entscheidung zu Ihrem Sichtungstag „{title}“ zurückgenommen: Er ist wieder wie vorher.",
+            "ru": "Contactfoot отменил своё последнее решение по вашему дню просмотра «{title}»: он снова в прежнем состоянии.",
+            "zh": "Contactfoot 撤销了对您的选拔日“{title}”的最近一次决定：它已恢复为之前的状态。",
+            "ar": "تراجعت Contactfoot عن قرارها الأخير بشأن يوم الاختبار «{title}»: عاد كما كان من قبل."
+        }
+    },
+    "notifications.admin_post_undone": {
+        "manual": {
+            "fr": "Contactfoot est revenu sur le retrait de votre publication de la Communauté : elle est de nouveau visible.",
+            "en": "Contactfoot took back the removal of your Community post: it is shown again.",
+            "es": "Contactfoot deshizo la retirada de tu publicación de Comunidad: vuelve a mostrarse.",
+            "pt": "O Contactfoot anulou a remoção da sua publicação da Comunidade: voltou a ser mostrada.",
+            "de": "Contactfoot hat das Entfernen Ihres Community-Beitrags zurückgenommen: Er wird wieder angezeigt.",
+            "ru": "Contactfoot отменил удаление вашей публикации в Сообществе: она снова видна.",
+            "zh": "Contactfoot 撤销了对您社区帖子的移除：该帖子已重新显示。",
+            "ar": "تراجعت Contactfoot عن إزالة منشورك في المجتمع: عاد إلى الظهور."
+        }
+    },
+    "notifications.guardian_held_again": {
+        "manual": {
+            "fr": "Contactfoot vérifie de nouveau votre lien parent ou tuteur avec {name} : il ne compte pas jusqu'à la fin de la vérification.",
+            "en": "Contactfoot is checking your parent or guardian link with {name} again: it does not count until the check is done.",
+            "es": "Contactfoot vuelve a revisar tu vínculo de padre, madre o tutor con {name}: no cuenta hasta que termine la revisión.",
+            "pt": "O Contactfoot está a verificar de novo a sua ligação de pai, mãe ou tutor com {name}: não conta até a verificação terminar.",
+            "de": "Contactfoot prüft Ihre Eltern- oder Vormundverknüpfung mit {name} erneut: Sie zählt erst wieder, wenn die Prüfung abgeschlossen ist.",
+            "ru": "Contactfoot снова проверяет вашу связь родителя или опекуна с {name}: она не действует до окончания проверки.",
+            "zh": "Contactfoot 正在重新核查您与 {name} 的父母或监护人关联：核查完成前该关联不生效。",
+            "ar": "تعيد Contactfoot التحقق من ربط وليّ الأمر مع {name}: لا يُحتسب حتى انتهاء المراجعة."
         }
     }
 }

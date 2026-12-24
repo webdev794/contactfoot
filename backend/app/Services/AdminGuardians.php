@@ -218,7 +218,7 @@ final class AdminGuardians
             && (int) self::decisions($link->id)->value('id') === $d->id;
     }
 
-    /** Takes a release back: on hold again, the reports it closed open again. admin.errors.changed when no longer possible. */
+    /** Takes a release back: on hold again (both sides get a bell), the reports it closed open again. admin.errors.changed when no longer possible. */
     public static function undo(User $admin, int $decisionId): void
     {
         DB::transaction(function () use ($admin, $decisionId) {
@@ -238,6 +238,10 @@ final class AdminGuardians
             AuditLog::record($admin, 'guardian_case.undone', $link, array_filter([
                 'decision_id' => $row->id, 'undone_id' => $d->id, 'reports' => $reports->pluck('id')->all(),
             ]));
+            // Both sides were told "it counts again": now they learn it is on hold again (job 3 note).
+            $link->loadMissing(['minor', 'guardian']);
+            $link->minor?->notify(new GuardianNotice('guardian_held_again', ['name' => TypedText::clean($link->guardian?->name)], $link->minor_user_id, $link->guardian_user_id));
+            $link->guardian?->notify(new GuardianNotice('guardian_held_again', ['name' => TypedText::clean($link->minor?->name)], $link->minor_user_id, $link->guardian_user_id));
         });
     }
 }

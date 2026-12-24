@@ -1583,5 +1583,53 @@
             "zh": "修改文字并保存，即可重新发送。",
             "ar": "عدّل نصوصك واحفظها لإرسالها من جديد."
         }
+    },
+    "notifications.offer_back": {
+        "manual": {
+            "fr": "L'offre « {what} » ({club}) à laquelle vous avez postulé est de nouveau en ligne après la vérification de Contactfoot.",
+            "en": "The offer \"{what}\" ({club}) you applied to is back on the board after Contactfoot's check.",
+            "es": "La oferta «{what}» ({club}) a la que te postulaste vuelve a estar publicada tras la revisión de Contactfoot.",
+            "pt": "A oferta «{what}» ({club}) a que se candidatou voltou a estar publicada após a verificação da Contactfoot.",
+            "de": "Das Angebot „{what}“ ({club}), auf das Sie sich beworben haben, ist nach der Prüfung durch Contactfoot wieder online.",
+            "ru": "Предложение «{what}» ({club}), на которое вы откликнулись, снова опубликовано после проверки Contactfoot.",
+            "zh": "经 Contactfoot 核查，您申请过的机会“{what}”（{club}）已重新上线。",
+            "ar": "عاد العرض «{what}» ({club}) الذي تقدّمت إليه إلى الظهور بعد مراجعة Contactfoot."
+        }
+    },
+    "notifications.offer_ward_back": {
+        "manual": {
+            "fr": "L'offre « {what} » ({club}) à laquelle {name} a postulé est de nouveau en ligne après la vérification de Contactfoot.",
+            "en": "The offer \"{what}\" ({club}) {name} applied to is back on the board after Contactfoot's check.",
+            "es": "La oferta «{what}» ({club}) a la que se postuló {name} vuelve a estar publicada tras la revisión de Contactfoot.",
+            "pt": "A oferta «{what}» ({club}) a que {name} se candidatou voltou a estar publicada após a verificação da Contactfoot.",
+            "de": "Das Angebot „{what}“ ({club}), auf das sich {name} beworben hat, ist nach der Prüfung durch Contactfoot wieder online.",
+            "ru": "Предложение «{what}» ({club}), на которое откликнулся(-ась) {name}, снова опубликовано после проверки Contactfoot.",
+            "zh": "经 Contactfoot 核查，{name} 申请过的机会“{what}”（{club}）已重新上线。",
+            "ar": "عاد العرض «{what}» ({club}) الذي تقدّم إليه {name} إلى الظهور بعد مراجعة Contactfoot."
+        }
+    },
+    "notifications.trial_day_back": {
+        "manual": {
+            "fr": "Journée de détection de nouveau en ligne après la vérification de Contactfoot : « {title} » ({club}, {date})",
+            "en": "Trial day back on the list after Contactfoot's check: \"{title}\" ({club}, {date})",
+            "es": "Jornada de prueba de nuevo publicada tras la revisión de Contactfoot: «{title}» ({club}, {date})",
+            "pt": "Dia de testes de novo publicado após a verificação da Contactfoot: «{title}» ({club}, {date})",
+            "de": "Sichtungstag nach der Prüfung durch Contactfoot wieder online: „{title}“ ({club}, {date})",
+            "ru": "День просмотров «{title}» снова опубликован после проверки Contactfoot ({club}, {date})",
+            "zh": "经 Contactfoot 核查，选拔日“{title}”已重新上线（{club}，{date}）",
+            "ar": "عاد يوم الاختبارات «{title}» إلى القائمة بعد مراجعة Contactfoot ({club}، {date})"
+        }
+    },
+    "notifications.trial_day_ward_back": {
+        "manual": {
+            "fr": "Journée de détection de {name} de nouveau en ligne après la vérification de Contactfoot : « {title} » ({club}, {date})",
+            "en": "{name}'s trial day back on the list after Contactfoot's check: \"{title}\" ({club}, {date})",
+            "es": "Jornada de prueba de {name} de nuevo publicada tras la revisión de Contactfoot: «{title}» ({club}, {date})",
+            "pt": "Dia de testes de {name} de novo publicado após a verificação da Contactfoot: «{title}» ({club}, {date})",
+            "de": "Sichtungstag von {name} nach der Prüfung durch Contactfoot wieder online: „{title}“ ({club}, {date})",
+            "ru": "День просмотров «{title}» для {name} снова опубликован после проверки Contactfoot ({club}, {date})",
+            "zh": "经 Contactfoot 核查，{name} 报名的选拔日“{title}”已重新上线（{club}，{date}）",
+            "ar": "عاد يوم الاختبارات «{title}» الخاص بـ{name} إلى القائمة بعد مراجعة Contactfoot ({club}، {date})"
+        }
     }
 }

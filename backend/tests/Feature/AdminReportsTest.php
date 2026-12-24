@@ -400,11 +400,12 @@ it('shows a hidden Community post again or removes a reported one, tells its aut
     expect($spam->fresh()->status)->toBe('removed')->and($report->fresh()->status)->toBe('resolved')
         ->and(arpBell($author, 'admin_post_removed')['params'])->toBe(['reason' => 'Adverts are not allowed']);
 
-    // Undo: hidden again under review (the author gets the usual "hidden" bell), the report open again.
+    // Undo: shown again as it was before the decision (B240; the author is told), the report open again.
     $decided = arpProps($this, $admin)['decided'];
     expect($decided[0])->toMatchArray(['decision' => 'removed', 'undo' => true, 'label' => ['author' => 'Kojo Author', 'text' => 'Who wants new boots? Ask me.']]);
     arpUndo($this, $admin, $decided[0]['id'])->assertSessionHasNoErrors();
-    expect($spam->fresh()->status)->toBe('hidden')->and($report->fresh()->status)->toBe('open')
+    expect($spam->fresh()->status)->toBe('published')->and($report->fresh()->status)->toBe('open')
+        ->and(arpBell($author, 'admin_post_undone'))->toMatchArray(['admin_page' => 'community'])
         ->and(arpCase(arpProps($this, $admin), 'post', $spam->id)['actions'])->toBe(['in_progress', 'restore', 'remove']);
 
     // Flagged by the checker, never reported: kept (flag cleared) without a bell, the author never knew.
@@ -459,6 +460,12 @@ it('shows a reported conversation up to the report and warns or suspends one of 
         ->and(AdminDecision::where('kind', 'account')->sole())->decision->toBe('suspended')->user_id->toBe($photo->id)
         ->and(AdminDecision::where('kind', 'report')->orderBy('id')->pluck('decision')->all())->toBe(['warned', 'suspended']);
 
+    // A crafted Warn of a writer already suspended is refused (the page offers Warn to active accounts only).
+    $fourth = arpReport($player, $conversation, 'fake_club');
+    arpDecide($this, $admin, 'conversation', $conversation->id, 'warn', 'Do not ask for money', ['account' => $photo->id])
+        ->assertSessionHasErrors(['decision' => 'admin.errors.changed']);
+    expect($fourth->fresh()->status)->toBe('open')->and(AuditLog::where('action', 'user.warned')->count())->toBe(1);
+
     // No action: closes the case, the reports dismissed.
     $third = arpReport($player, $conversation, 'spam');
     arpDecide($this, $admin, 'conversation', $conversation->id, 'no_action', 'Already suspended')->assertSessionHasNoErrors();
@@ -509,7 +516,10 @@ it('lists guardian links on hold and releases one: both sides told, the reports 
 
     // Undo: on hold again "by the team", the report open again.
     $this->actingAs($admin)->post(route('admin.guardians.undo', ['decision' => $props['decided'][0]['id']]))->assertSessionHasNoErrors();
-    expect($link->fresh()->isOnHold())->toBeTrue()->and($report->fresh()->status)->toBe('open');
+    expect($link->fresh()->isOnHold())->toBeTrue()->and($report->fresh()->status)->toBe('open')
+        // Both were told "it counts again": now "on hold again" (job 3 note).
+        ->and(arpBell($child, 'guardian_held_again')['params'])->toBe(['name' => 'Ibou Parent'])
+        ->and(arpBell($guardian, 'guardian_held_again')['params'])->toBe(['name' => 'Fatou Child']);
     $props = arpProps($this, $admin, 'admin.guardians');
     expect($props['held']['links'][0]['held_by'])->toBe('team')
         ->and(collect($props['decided'])->pluck('decision')->all())->toBe(['undone', 'released'])

@@ -11,12 +11,12 @@ use Illuminate\Notifications\Notification;
  * the bell links them to the event through `trial_day_id` (NotificationController builds the base-aware link).
  * Kinds: registered (to the club's members; no player data), ward_registered (to a consented guardian: their child
  * registered), cancelled (to a registered player), ward_cancelled (to their guardians); removed and ward_removed when the
- * Contactfoot team removed the event (Administration part 2b; never the reason). Guardian bells carry ward_id, so they go
- * when the child's account is erased.
+ * Contactfoot team removed the event (Administration part 2b; never the reason); back and ward_back when the team put a
+ * removed event back on the list (B240). Guardian bells carry ward_id, so they go when the child's account is erased.
  */
 class TrialDayNotice extends Notification
 {
-    public const KINDS = ['registered', 'ward_registered', 'cancelled', 'ward_cancelled', 'removed', 'ward_removed'];
+    public const KINDS = ['registered', 'ward_registered', 'cancelled', 'ward_cancelled', 'removed', 'ward_removed', 'back', 'ward_back'];
 
     public function __construct(public string $kind, public TrialDay $day, public ?User $ward = null) {}
 
@@ -28,7 +28,7 @@ class TrialDayNotice extends Notification
     /** @return list<string> */
     public static function wardTypes(): array
     {
-        return [self::typeFor('ward_registered'), self::typeFor('ward_cancelled'), self::typeFor('ward_removed')];
+        return [self::typeFor('ward_registered'), self::typeFor('ward_cancelled'), self::typeFor('ward_removed'), self::typeFor('ward_back')];
     }
 
     /** @return list<string> */
