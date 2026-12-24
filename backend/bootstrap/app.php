@@ -15,6 +15,8 @@ use Illuminate\Support\Facades\Route;
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
         web: __DIR__.'/../routes/web.php',
+        // JSON API for the phone app (mobile/): prefix /api, stateless "api" middleware group.
+        api: __DIR__.'/../routes/api.php',
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
         // No-SSH maintenance page, without the "web" middleware group (see routes/deploy.php).

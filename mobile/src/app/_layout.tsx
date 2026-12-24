@@ -1,18 +1,56 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from 'expo-router';
+// App frame: translations (8 languages, Arabic right-to-left), the brand theme in light and dark mode, the tabs
+// ((tabs)/_layout.tsx) and, above them, the screens of pages not in the app yet (page/[id]) and the language picker.
+
+import { DarkTheme, DefaultTheme, LocaleProvider, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
-import { useColorScheme } from 'react-native';
+import { StatusBar } from 'expo-status-bar';
+import { useEffect } from 'react';
 
-import { AnimatedSplashOverlay } from '@/components/animated-icon';
-import AppTabs from '@/components/app-tabs';
+import { DirectionRoot } from '@/components/direction-root';
+import { Colors, headerStyle } from '@/constants/theme';
+import { useColorScheme } from '@/hooks/use-color-scheme';
+import { I18nProvider, useI18n } from '@/lib/i18n';
 
-SplashScreen.preventAutoHideAsync();
+void SplashScreen.preventAutoHideAsync().catch(() => undefined);
 
-export default function TabLayout() {
-  const colorScheme = useColorScheme();
+function Frame() {
+  const scheme = useColorScheme() === 'dark' ? 'dark' : 'light';
+  const { t, ready, locale, rtl, layoutRtl } = useI18n();
+
+  useEffect(() => {
+    if (ready) void SplashScreen.hideAsync().catch(() => undefined);
+  }, [ready]);
+
+  const base = scheme === 'dark' ? DarkTheme : DefaultTheme;
+  const colors = Colors[scheme];
+  const theme = {
+    ...base,
+    colors: { ...base.colors, primary: colors.accent, background: colors.page, card: colors.card, text: colors.ink, border: colors.line },
+  };
+
+  // Keep the splash screen until the language's texts are loaded (no flash of translation keys).
+  if (!ready) return null;
+
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <AnimatedSplashOverlay />
-      <AppTabs />
-    </ThemeProvider>
+    <DirectionRoot rtl={rtl} lang={locale}>
+      <LocaleProvider direction={layoutRtl ? 'rtl' : 'ltr'}>
+        <ThemeProvider value={theme}>
+          <StatusBar style="light" />
+          <Stack screenOptions={headerStyle}>
+            <Stack.Screen name="(tabs)" options={{ headerShown: false, title: t('nav.home') }} />
+            <Stack.Screen name="page/[id]" options={{ title: '' }} />
+            <Stack.Screen name="language" options={{ title: t('header.language'), presentation: 'modal' }} />
+          </Stack>
+        </ThemeProvider>
+      </LocaleProvider>
+    </DirectionRoot>
+  );
+}
+
+export default function RootLayout() {
+  return (
+    <I18nProvider>
+      <Frame />
+    </I18nProvider>
   );
 }

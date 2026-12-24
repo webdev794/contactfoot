@@ -160,6 +160,8 @@ npx expo start
 - **On your phone:** install **Expo Go** from Play Store / App Store, connect to the same Wi-Fi as the PC, scan the QR code.
 - **In the browser:** press `w`.
 - **Android emulator:** press `a` (needs Android Studio).
+- **Which server the app talks to:** by default the test server `https://testcaresortwork.co.in/ContactFoot` (its JSON API is under `/api/v1`). To use your local website instead, start it first, then in `mobile`: `$env:EXPO_PUBLIC_API_URL='http://127.0.0.1:8000'; npx expo start` (or put `EXPO_PUBLIC_API_URL=...` in `mobile\.env.local`). On a phone use the PC's Wi-Fi address instead of 127.0.0.1.
+- **Checks:** `npx tsc --noEmit` in `mobile` (type check).
 
 ### Useful commands (inside `backend`)
 | Command | What it does |

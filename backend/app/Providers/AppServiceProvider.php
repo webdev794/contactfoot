@@ -135,6 +135,8 @@ class AppServiceProvider extends ServiceProvider
             'admin-scores' => [60, 600],
             // Administration part 3a: saving the email settings and sending test emails (each test connects to the mail server).
             'admin-settings' => [10, 60],
+            // Phone app (JSON API, guests): the Home screen's public numbers (each opening or refresh of the app's Home).
+            'api-home' => [60, 600],
         ];
 
         foreach ($limits as $name => [$perMinute, $perHour]) {
