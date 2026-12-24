@@ -1,0 +1,614 @@
+{
+  "admin.tabs.settings": {
+    "manual": {
+      "fr": "Réglages",
+      "en": "Settings",
+      "es": "Ajustes",
+      "pt": "Definições",
+      "de": "Einstellungen",
+      "ru": "Настройки",
+      "zh": "设置",
+      "ar": "الإعدادات"
+    }
+  },
+  "admin.settings.mail.title": {
+    "manual": {
+      "fr": "E-mails envoyés par le site",
+      "en": "Emails sent by the site",
+      "es": "Correos enviados por el sitio",
+      "pt": "E-mails enviados pelo site",
+      "de": "Vom Website-System gesendete E-Mails",
+      "ru": "Письма, которые отправляет сайт",
+      "zh": "网站发送的邮件",
+      "ar": "الرسائل التي يرسلها الموقع"
+    }
+  },
+  "admin.settings.mail.intro": {
+    "manual": {
+      "fr": "Saisissez les réglages SMTP du serveur d'e-mails de votre hébergement ou de votre service d'envoi. Le mot de passe est enregistré chiffré et n'est plus jamais affiché.",
+      "en": "Enter the SMTP settings of your hosting's mail server or your email sending service. The password is stored encrypted and never shown again.",
+      "es": "Introduce la configuración SMTP del servidor de correo de tu alojamiento o de tu servicio de envío. La contraseña se guarda cifrada y no se vuelve a mostrar.",
+      "pt": "Introduza as definições SMTP do servidor de e-mail do seu alojamento ou do seu serviço de envio. A palavra-passe é guardada encriptada e nunca mais é mostrada.",
+      "de": "Geben Sie die SMTP-Einstellungen des Mailservers Ihres Hostings oder Ihres E-Mail-Versanddienstes ein. Das Passwort wird verschlüsselt gespeichert und nie wieder angezeigt.",
+      "ru": "Введите настройки SMTP почтового сервера вашего хостинга или сервиса рассылки. Пароль хранится в зашифрованном виде и больше никогда не показывается.",
+      "zh": "请输入您主机的邮件服务器或邮件发送服务的 SMTP 设置。密码会加密保存，之后不再显示。",
+      "ar": "أدخل إعدادات SMTP لخادم البريد في استضافتك أو لخدمة إرسال البريد. تُحفظ كلمة المرور مشفّرة ولا تُعرض مرة أخرى."
+    }
+  },
+  "admin.settings.mail.off_title": {
+    "manual": {
+      "fr": "Les e-mails ne sont pas encore configurés",
+      "en": "Email is not set up yet",
+      "es": "El correo aún no está configurado",
+      "pt": "O e-mail ainda não está configurado",
+      "de": "E-Mail ist noch nicht eingerichtet",
+      "ru": "Почта ещё не настроена",
+      "zh": "尚未设置邮件",
+      "ar": "لم يُضبط البريد بعد"
+    }
+  },
+  "admin.settings.mail.off_text": {
+    "manual": {
+      "fr": "Le site fonctionne comme aujourd'hui, mais les demandes de parent ou tuteur ne sont pas envoyées par e-mail : n'importe quel compte qui prend l'adresse invitée peut les accepter. Une fois les e-mails configurés, chaque nouvelle demande est envoyée avec un lien, et seul le compte qui ouvre ce lien avec cette adresse peut l'accepter.",
+      "en": "The site works as today, but parent or guardian requests are not emailed: any account that takes the invited address can accept them. Once email is set up, each new request is emailed with a link, and only the account that opens that link with that address can accept it.",
+      "es": "El sitio funciona como hasta ahora, pero las solicitudes de padre, madre o tutor no se envían por correo: cualquier cuenta que use la dirección invitada puede aceptarlas. Cuando el correo esté configurado, cada nueva solicitud se envía con un enlace y solo la cuenta que abra ese enlace con esa dirección puede aceptarla.",
+      "pt": "O site funciona como hoje, mas os pedidos de pai, mãe ou tutor não são enviados por e-mail: qualquer conta que use o endereço convidado pode aceitá-los. Depois de configurar o e-mail, cada novo pedido é enviado com uma ligação e só a conta que abrir essa ligação com esse endereço o pode aceitar.",
+      "de": "Die Website funktioniert wie bisher, aber Anfragen für Eltern oder Vormund werden nicht per E-Mail gesendet: Jedes Konto, das die eingeladene Adresse nutzt, kann sie annehmen. Sobald E-Mail eingerichtet ist, wird jede neue Anfrage mit einem Link gesendet, und nur das Konto, das diesen Link mit dieser Adresse öffnet, kann sie annehmen.",
+      "ru": "Сайт работает как сейчас, но запросы родителю или опекуну не отправляются по почте: любой аккаунт с приглашённым адресом может их принять. Когда почта будет настроена, каждый новый запрос отправляется со ссылкой, и принять его сможет только аккаунт, открывший эту ссылку с этим адресом.",
+      "zh": "网站照常运行，但父母或监护人请求不会通过邮件发送：任何使用被邀请邮箱的账号都可以接受。设置邮件后，每个新请求都会附带链接发送，只有用该邮箱打开此链接的账号才能接受。",
+      "ar": "يعمل الموقع كما هو الآن، لكن طلبات وليّ الأمر لا تُرسل بالبريد: يستطيع أي حساب يستخدم العنوان المدعو قبولها. بعد ضبط البريد، يُرسل كل طلب جديد مع رابط، ولا يقبله إلا الحساب الذي يفتح هذا الرابط بهذا العنوان."
+    }
+  },
+  "admin.settings.mail.on_title": {
+    "manual": {
+      "fr": "Les e-mails sont envoyés par {host}",
+      "en": "Emails are sent through {host}",
+      "es": "Los correos se envían a través de {host}",
+      "pt": "Os e-mails são enviados através de {host}",
+      "de": "E-Mails werden über {host} gesendet",
+      "ru": "Письма отправляются через {host}",
+      "zh": "邮件通过 {host} 发送",
+      "ar": "تُرسل الرسائل عبر {host}"
+    }
+  },
+  "admin.settings.mail.on_text": {
+    "manual": {
+      "fr": "Les nouvelles demandes de parent ou tuteur sont envoyées par e-mail avec un lien. Envoyez un e-mail de test après chaque modification.",
+      "en": "New parent or guardian requests are emailed with a link. Send a test email after each change.",
+      "es": "Las nuevas solicitudes de padre, madre o tutor se envían por correo con un enlace. Envía un correo de prueba después de cada cambio.",
+      "pt": "Os novos pedidos de pai, mãe ou tutor são enviados por e-mail com uma ligação. Envie um e-mail de teste depois de cada alteração.",
+      "de": "Neue Anfragen für Eltern oder Vormund werden mit einem Link per E-Mail gesendet. Senden Sie nach jeder Änderung eine Test-E-Mail.",
+      "ru": "Новые запросы родителю или опекуну отправляются по почте со ссылкой. После каждого изменения отправьте тестовое письмо.",
+      "zh": "新的父母或监护人请求会附带链接通过邮件发送。每次修改后请发送一封测试邮件。",
+      "ar": "تُرسل طلبات وليّ الأمر الجديدة بالبريد مع رابط. أرسل رسالة اختبار بعد كل تعديل."
+    }
+  },
+  "admin.settings.mail.updated_by": {
+    "manual": {
+      "fr": "Modifié le {date} par {name}",
+      "en": "Changed on {date} by {name}",
+      "es": "Modificado el {date} por {name}",
+      "pt": "Alterado em {date} por {name}",
+      "de": "Geändert am {date} von {name}",
+      "ru": "Изменено {date}, {name}",
+      "zh": "{name} 于 {date} 修改",
+      "ar": "عُدّل في {date} بواسطة {name}"
+    }
+  },
+  "admin.settings.mail.updated": {
+    "manual": {
+      "fr": "Modifié le {date}",
+      "en": "Changed on {date}",
+      "es": "Modificado el {date}",
+      "pt": "Alterado em {date}",
+      "de": "Geändert am {date}",
+      "ru": "Изменено {date}",
+      "zh": "修改于 {date}",
+      "ar": "عُدّل في {date}"
+    }
+  },
+  "admin.settings.mail.not_tested": {
+    "manual": {
+      "fr": "Pas encore testé",
+      "en": "Not tested yet",
+      "es": "Aún sin probar",
+      "pt": "Ainda não testado",
+      "de": "Noch nicht getestet",
+      "ru": "Ещё не проверено",
+      "zh": "尚未测试",
+      "ar": "لم يُختبر بعد"
+    }
+  },
+  "admin.settings.mail.test_ok": {
+    "manual": {
+      "fr": "E-mail de test envoyé le {date}",
+      "en": "Test email sent on {date}",
+      "es": "Correo de prueba enviado el {date}",
+      "pt": "E-mail de teste enviado em {date}",
+      "de": "Test-E-Mail gesendet am {date}",
+      "ru": "Тестовое письмо отправлено {date}",
+      "zh": "测试邮件已于 {date} 发送",
+      "ar": "أُرسلت رسالة الاختبار في {date}"
+    }
+  },
+  "admin.settings.mail.test_failed": {
+    "manual": {
+      "fr": "Échec de l'e-mail de test le {date}",
+      "en": "Test email failed on {date}",
+      "es": "El correo de prueba falló el {date}",
+      "pt": "O e-mail de teste falhou em {date}",
+      "de": "Test-E-Mail fehlgeschlagen am {date}",
+      "ru": "Тестовое письмо не отправлено {date}",
+      "zh": "测试邮件于 {date} 发送失败",
+      "ar": "فشلت رسالة الاختبار في {date}"
+    }
+  },
+  "admin.settings.mail.host": {
+    "manual": {
+      "fr": "Serveur SMTP",
+      "en": "SMTP server",
+      "es": "Servidor SMTP",
+      "pt": "Servidor SMTP",
+      "de": "SMTP-Server",
+      "ru": "SMTP-сервер",
+      "zh": "SMTP 服务器",
+      "ar": "خادم SMTP"
+    }
+  },
+  "admin.settings.mail.encryption": {
+    "manual": {
+      "fr": "Chiffrement",
+      "en": "Encryption",
+      "es": "Cifrado",
+      "pt": "Encriptação",
+      "de": "Verschlüsselung",
+      "ru": "Шифрование",
+      "zh": "加密",
+      "ar": "التشفير"
+    }
+  },
+  "admin.settings.mail.encryptions.tls": {
+    "manual": {
+      "fr": "TLS (STARTTLS, port 587)",
+      "en": "TLS (STARTTLS, port 587)",
+      "es": "TLS (STARTTLS, puerto 587)",
+      "pt": "TLS (STARTTLS, porta 587)",
+      "de": "TLS (STARTTLS, Port 587)",
+      "ru": "TLS (STARTTLS, порт 587)",
+      "zh": "TLS（STARTTLS，端口 587）",
+      "ar": "TLS (STARTTLS، المنفذ 587)"
+    }
+  },
+  "admin.settings.mail.encryptions.ssl": {
+    "manual": {
+      "fr": "SSL (port 465)",
+      "en": "SSL (port 465)",
+      "es": "SSL (puerto 465)",
+      "pt": "SSL (porta 465)",
+      "de": "SSL (Port 465)",
+      "ru": "SSL (порт 465)",
+      "zh": "SSL（端口 465）",
+      "ar": "SSL (المنفذ 465)"
+    }
+  },
+  "admin.settings.mail.encryptions.none": {
+    "manual": {
+      "fr": "Aucun (déconseillé)",
+      "en": "None (not recommended)",
+      "es": "Ninguno (no recomendado)",
+      "pt": "Nenhuma (não recomendado)",
+      "de": "Keine (nicht empfohlen)",
+      "ru": "Нет (не рекомендуется)",
+      "zh": "无（不推荐）",
+      "ar": "بدون (غير مستحسن)"
+    }
+  },
+  "admin.settings.mail.port": {
+    "manual": {
+      "fr": "Port",
+      "en": "Port",
+      "es": "Puerto",
+      "pt": "Porta",
+      "de": "Port",
+      "ru": "Порт",
+      "zh": "端口",
+      "ar": "المنفذ"
+    }
+  },
+  "admin.settings.mail.username": {
+    "manual": {
+      "fr": "Nom d'utilisateur",
+      "en": "User name",
+      "es": "Nombre de usuario",
+      "pt": "Nome de utilizador",
+      "de": "Benutzername",
+      "ru": "Имя пользователя",
+      "zh": "用户名",
+      "ar": "اسم المستخدم"
+    }
+  },
+  "admin.settings.mail.password": {
+    "manual": {
+      "fr": "Mot de passe",
+      "en": "Password",
+      "es": "Contraseña",
+      "pt": "Palavra-passe",
+      "de": "Passwort",
+      "ru": "Пароль",
+      "zh": "密码",
+      "ar": "كلمة المرور"
+    }
+  },
+  "admin.settings.mail.password_saved": {
+    "manual": {
+      "fr": "Un mot de passe est enregistré. Laissez vide pour le garder.",
+      "en": "A password is saved. Leave empty to keep it.",
+      "es": "Hay una contraseña guardada. Déjalo vacío para conservarla.",
+      "pt": "Há uma palavra-passe guardada. Deixe vazio para a manter.",
+      "de": "Ein Passwort ist gespeichert. Leer lassen, um es zu behalten.",
+      "ru": "Пароль сохранён. Оставьте поле пустым, чтобы сохранить его.",
+      "zh": "已保存密码。留空即保留。",
+      "ar": "هناك كلمة مرور محفوظة. اترك الحقل فارغًا للإبقاء عليها."
+    }
+  },
+  "admin.settings.mail.password_none": {
+    "manual": {
+      "fr": "Aucun mot de passe enregistré.",
+      "en": "No password saved.",
+      "es": "No hay contraseña guardada.",
+      "pt": "Nenhuma palavra-passe guardada.",
+      "de": "Kein Passwort gespeichert.",
+      "ru": "Пароль не сохранён.",
+      "zh": "未保存密码。",
+      "ar": "لا توجد كلمة مرور محفوظة."
+    }
+  },
+  "admin.settings.mail.password_unreadable": {
+    "manual": {
+      "fr": "Le mot de passe enregistré ne peut plus être lu (la clé du site a changé) : saisissez-le de nouveau.",
+      "en": "The saved password can no longer be read (the site key changed): enter it again.",
+      "es": "La contraseña guardada ya no se puede leer (cambió la clave del sitio): introdúcela de nuevo.",
+      "pt": "A palavra-passe guardada já não pode ser lida (a chave do site mudou): introduza-a de novo.",
+      "de": "Das gespeicherte Passwort kann nicht mehr gelesen werden (der Website-Schlüssel hat sich geändert): Geben Sie es erneut ein.",
+      "ru": "Сохранённый пароль больше нельзя прочитать (ключ сайта изменился): введите его снова.",
+      "zh": "已保存的密码无法读取（网站密钥已更改）：请重新输入。",
+      "ar": "لم يعد بالإمكان قراءة كلمة المرور المحفوظة (تغيّر مفتاح الموقع): أدخلها مرة أخرى."
+    }
+  },
+  "admin.settings.mail.forget_password": {
+    "manual": {
+      "fr": "Supprimer le mot de passe enregistré",
+      "en": "Remove the saved password",
+      "es": "Eliminar la contraseña guardada",
+      "pt": "Remover a palavra-passe guardada",
+      "de": "Gespeichertes Passwort entfernen",
+      "ru": "Удалить сохранённый пароль",
+      "zh": "删除已保存的密码",
+      "ar": "حذف كلمة المرور المحفوظة"
+    }
+  },
+  "admin.settings.mail.from_address": {
+    "manual": {
+      "fr": "Adresse d'expédition",
+      "en": "From address",
+      "es": "Dirección del remitente",
+      "pt": "Endereço do remetente",
+      "de": "Absenderadresse",
+      "ru": "Адрес отправителя",
+      "zh": "发件人地址",
+      "ar": "عنوان المرسل"
+    }
+  },
+  "admin.settings.mail.from_name": {
+    "manual": {
+      "fr": "Nom d'expéditeur",
+      "en": "From name",
+      "es": "Nombre del remitente",
+      "pt": "Nome do remetente",
+      "de": "Absendername",
+      "ru": "Имя отправителя",
+      "zh": "发件人名称",
+      "ar": "اسم المرسل"
+    }
+  },
+  "admin.settings.mail.save": {
+    "manual": {
+      "fr": "Enregistrer",
+      "en": "Save",
+      "es": "Guardar",
+      "pt": "Guardar",
+      "de": "Speichern",
+      "ru": "Сохранить",
+      "zh": "保存",
+      "ar": "حفظ"
+    }
+  },
+  "admin.settings.mail.saved": {
+    "manual": {
+      "fr": "Enregistré. Envoyez un e-mail de test.",
+      "en": "Saved. Send a test email.",
+      "es": "Guardado. Envía un correo de prueba.",
+      "pt": "Guardado. Envie um e-mail de teste.",
+      "de": "Gespeichert. Senden Sie eine Test-E-Mail.",
+      "ru": "Сохранено. Отправьте тестовое письмо.",
+      "zh": "已保存。请发送测试邮件。",
+      "ar": "تم الحفظ. أرسل رسالة اختبار."
+    }
+  },
+  "admin.settings.test.title": {
+    "manual": {
+      "fr": "E-mail de test",
+      "en": "Test email",
+      "es": "Correo de prueba",
+      "pt": "E-mail de teste",
+      "de": "Test-E-Mail",
+      "ru": "Тестовое письмо",
+      "zh": "测试邮件",
+      "ar": "رسالة اختبار"
+    }
+  },
+  "admin.settings.test.intro": {
+    "manual": {
+      "fr": "Envoie un e-mail avec les réglages enregistrés à votre propre adresse, {email}.",
+      "en": "Sends an email with the saved settings to your own address, {email}.",
+      "es": "Envía un correo con la configuración guardada a tu propia dirección, {email}.",
+      "pt": "Envia um e-mail com as definições guardadas para o seu próprio endereço, {email}.",
+      "de": "Sendet eine E-Mail mit den gespeicherten Einstellungen an Ihre eigene Adresse, {email}.",
+      "ru": "Отправляет письмо с сохранёнными настройками на ваш адрес {email}.",
+      "zh": "使用已保存的设置向您自己的邮箱 {email} 发送一封邮件。",
+      "ar": "يرسل رسالة بالإعدادات المحفوظة إلى عنوانك الخاص، {email}."
+    }
+  },
+  "admin.settings.test.send": {
+    "manual": {
+      "fr": "Envoyer un e-mail de test",
+      "en": "Send a test email",
+      "es": "Enviar un correo de prueba",
+      "pt": "Enviar um e-mail de teste",
+      "de": "Test-E-Mail senden",
+      "ru": "Отправить тестовое письмо",
+      "zh": "发送测试邮件",
+      "ar": "إرسال رسالة اختبار"
+    }
+  },
+  "admin.settings.test.sending": {
+    "manual": {
+      "fr": "Envoi…",
+      "en": "Sending…",
+      "es": "Enviando…",
+      "pt": "A enviar…",
+      "de": "Wird gesendet…",
+      "ru": "Отправка…",
+      "zh": "正在发送…",
+      "ar": "جارٍ الإرسال…"
+    }
+  },
+  "admin.settings.remove.title": {
+    "manual": {
+      "fr": "Désactiver les e-mails",
+      "en": "Turn email off",
+      "es": "Desactivar el correo",
+      "pt": "Desativar o e-mail",
+      "de": "E-Mail ausschalten",
+      "ru": "Отключить почту",
+      "zh": "关闭邮件",
+      "ar": "إيقاف البريد"
+    }
+  },
+  "admin.settings.remove.intro": {
+    "manual": {
+      "fr": "Supprime les réglages enregistrés : le site revient aux réglages du fichier .env, et les nouvelles demandes de parent ou tuteur ne sont plus envoyées par e-mail. Les demandes déjà envoyées gardent leur lien.",
+      "en": "Removes the saved settings: the site goes back to the .env file settings, and new parent or guardian requests are no longer emailed. Requests already emailed keep their link.",
+      "es": "Elimina la configuración guardada: el sitio vuelve a la configuración del archivo .env y las nuevas solicitudes de padre, madre o tutor ya no se envían por correo. Las solicitudes ya enviadas conservan su enlace.",
+      "pt": "Remove as definições guardadas: o site volta às definições do ficheiro .env e os novos pedidos de pai, mãe ou tutor deixam de ser enviados por e-mail. Os pedidos já enviados mantêm a sua ligação.",
+      "de": "Entfernt die gespeicherten Einstellungen: Die Website nutzt wieder die Einstellungen der .env-Datei, und neue Anfragen für Eltern oder Vormund werden nicht mehr per E-Mail gesendet. Bereits gesendete Anfragen behalten ihren Link.",
+      "ru": "Удаляет сохранённые настройки: сайт возвращается к настройкам файла .env, а новые запросы родителю или опекуну больше не отправляются по почте. Уже отправленные запросы сохраняют свою ссылку.",
+      "zh": "删除已保存的设置：网站恢复使用 .env 文件中的设置，新的父母或监护人请求不再通过邮件发送。已发送的请求保留其链接。",
+      "ar": "يحذف الإعدادات المحفوظة: يعود الموقع إلى إعدادات ملف ‎.env، ولا تُرسل طلبات وليّ الأمر الجديدة بالبريد. تحتفظ الطلبات المرسلة سابقًا برابطها."
+    }
+  },
+  "admin.settings.remove.button": {
+    "manual": {
+      "fr": "Désactiver les e-mails…",
+      "en": "Turn email off…",
+      "es": "Desactivar el correo…",
+      "pt": "Desativar o e-mail…",
+      "de": "E-Mail ausschalten…",
+      "ru": "Отключить почту…",
+      "zh": "关闭邮件…",
+      "ar": "إيقاف البريد…"
+    }
+  },
+  "admin.settings.remove.confirm": {
+    "manual": {
+      "fr": "Oui, désactiver",
+      "en": "Yes, turn it off",
+      "es": "Sí, desactivar",
+      "pt": "Sim, desativar",
+      "de": "Ja, ausschalten",
+      "ru": "Да, отключить",
+      "zh": "是的，关闭",
+      "ar": "نعم، أوقفه"
+    }
+  },
+  "admin.settings.remove.cancel": {
+    "manual": {
+      "fr": "Annuler",
+      "en": "Cancel",
+      "es": "Cancelar",
+      "pt": "Cancelar",
+      "de": "Abbrechen",
+      "ru": "Отмена",
+      "zh": "取消",
+      "ar": "إلغاء"
+    }
+  },
+  "admin.settings.errors.host": {
+    "manual": {
+      "fr": "Saisissez le nom du serveur (par exemple mail.example.com), sans « https:// » ni port.",
+      "en": "Enter the server name (for example mail.example.com), without \"https://\" or a port.",
+      "es": "Introduce el nombre del servidor (por ejemplo mail.example.com), sin «https://» ni puerto.",
+      "pt": "Introduza o nome do servidor (por exemplo mail.example.com), sem «https://» nem porta.",
+      "de": "Geben Sie den Servernamen ein (zum Beispiel mail.example.com), ohne „https://“ und ohne Port.",
+      "ru": "Введите имя сервера (например, mail.example.com) без «https://» и порта.",
+      "zh": "请输入服务器名称（例如 mail.example.com），不要带“https://”或端口。",
+      "ar": "أدخل اسم الخادم (مثل mail.example.com) دون «https://» ودون منفذ."
+    }
+  },
+  "admin.settings.errors.port": {
+    "manual": {
+      "fr": "Saisissez un port entre 1 et 65535 (souvent 587 ou 465).",
+      "en": "Enter a port from 1 to 65535 (usually 587 or 465).",
+      "es": "Introduce un puerto entre 1 y 65535 (normalmente 587 o 465).",
+      "pt": "Introduza uma porta entre 1 e 65535 (normalmente 587 ou 465).",
+      "de": "Geben Sie einen Port von 1 bis 65535 ein (meist 587 oder 465).",
+      "ru": "Введите порт от 1 до 65535 (обычно 587 или 465).",
+      "zh": "请输入 1 到 65535 之间的端口（通常为 587 或 465）。",
+      "ar": "أدخل منفذًا من 1 إلى 65535 (عادةً 587 أو 465)."
+    }
+  },
+  "admin.settings.errors.encryption": {
+    "manual": {
+      "fr": "Choisissez un chiffrement dans la liste.",
+      "en": "Choose an encryption from the list.",
+      "es": "Elige un cifrado de la lista.",
+      "pt": "Escolha uma encriptação da lista.",
+      "de": "Wählen Sie eine Verschlüsselung aus der Liste.",
+      "ru": "Выберите шифрование из списка.",
+      "zh": "请从列表中选择加密方式。",
+      "ar": "اختر تشفيرًا من القائمة."
+    }
+  },
+  "admin.settings.errors.username": {
+    "manual": {
+      "fr": "Le nom d'utilisateur fait au plus 255 caractères, sur une ligne.",
+      "en": "The user name is at most 255 characters, on one line.",
+      "es": "El nombre de usuario tiene como máximo 255 caracteres, en una línea.",
+      "pt": "O nome de utilizador tem no máximo 255 caracteres, numa linha.",
+      "de": "Der Benutzername hat höchstens 255 Zeichen in einer Zeile.",
+      "ru": "Имя пользователя — не более 255 символов в одной строке.",
+      "zh": "用户名最多 255 个字符，且只能占一行。",
+      "ar": "اسم المستخدم 255 حرفًا على الأكثر، في سطر واحد."
+    }
+  },
+  "admin.settings.errors.password": {
+    "manual": {
+      "fr": "Le mot de passe fait au plus 255 caractères, sur une ligne.",
+      "en": "The password is at most 255 characters, on one line.",
+      "es": "La contraseña tiene como máximo 255 caracteres, en una línea.",
+      "pt": "A palavra-passe tem no máximo 255 caracteres, numa linha.",
+      "de": "Das Passwort hat höchstens 255 Zeichen in einer Zeile.",
+      "ru": "Пароль — не более 255 символов в одной строке.",
+      "zh": "密码最多 255 个字符，且只能占一行。",
+      "ar": "كلمة المرور 255 حرفًا على الأكثر، في سطر واحد."
+    }
+  },
+  "admin.settings.errors.password_required": {
+    "manual": {
+      "fr": "Saisissez le mot de passe de ce nom d'utilisateur.",
+      "en": "Enter the password of this user name.",
+      "es": "Introduce la contraseña de este nombre de usuario.",
+      "pt": "Introduza a palavra-passe deste nome de utilizador.",
+      "de": "Geben Sie das Passwort zu diesem Benutzernamen ein.",
+      "ru": "Введите пароль для этого имени пользователя.",
+      "zh": "请输入此用户名的密码。",
+      "ar": "أدخل كلمة مرور اسم المستخدم هذا."
+    }
+  },
+  "admin.settings.errors.from_address": {
+    "manual": {
+      "fr": "Saisissez une adresse e-mail d'expédition valide.",
+      "en": "Enter a valid from email address.",
+      "es": "Introduce una dirección de remitente válida.",
+      "pt": "Introduza um endereço de remetente válido.",
+      "de": "Geben Sie eine gültige Absenderadresse ein.",
+      "ru": "Введите правильный адрес отправителя.",
+      "zh": "请输入有效的发件人邮箱地址。",
+      "ar": "أدخل عنوان مرسل صالحًا."
+    }
+  },
+  "admin.settings.errors.from_name": {
+    "manual": {
+      "fr": "Le nom d'expéditeur fait au plus 100 caractères.",
+      "en": "The from name is at most 100 characters.",
+      "es": "El nombre del remitente tiene como máximo 100 caracteres.",
+      "pt": "O nome do remetente tem no máximo 100 caracteres.",
+      "de": "Der Absendername hat höchstens 100 Zeichen.",
+      "ru": "Имя отправителя — не более 100 символов.",
+      "zh": "发件人名称最多 100 个字符。",
+      "ar": "اسم المرسل 100 حرف على الأكثر."
+    }
+  },
+  "admin.settings.errors.not_set_up": {
+    "manual": {
+      "fr": "Enregistrez d'abord les réglages.",
+      "en": "Save the settings first.",
+      "es": "Guarda primero la configuración.",
+      "pt": "Guarde primeiro as definições.",
+      "de": "Speichern Sie zuerst die Einstellungen.",
+      "ru": "Сначала сохраните настройки.",
+      "zh": "请先保存设置。",
+      "ar": "احفظ الإعدادات أولًا."
+    }
+  },
+  "admin.settings.errors.connect": {
+    "manual": {
+      "fr": "Impossible de joindre le serveur : vérifiez le serveur, le port et le chiffrement.",
+      "en": "Could not reach the server: check the server, the port and the encryption.",
+      "es": "No se pudo conectar con el servidor: revisa el servidor, el puerto y el cifrado.",
+      "pt": "Não foi possível contactar o servidor: verifique o servidor, a porta e a encriptação.",
+      "de": "Der Server ist nicht erreichbar: Prüfen Sie Server, Port und Verschlüsselung.",
+      "ru": "Не удалось подключиться к серверу: проверьте сервер, порт и шифрование.",
+      "zh": "无法连接服务器：请检查服务器、端口和加密方式。",
+      "ar": "تعذّر الوصول إلى الخادم: تحقّق من الخادم والمنفذ والتشفير."
+    }
+  },
+  "admin.settings.errors.auth": {
+    "manual": {
+      "fr": "Le serveur a refusé la connexion : vérifiez le nom d'utilisateur et le mot de passe.",
+      "en": "The server refused the sign-in: check the user name and the password.",
+      "es": "El servidor rechazó el inicio de sesión: revisa el nombre de usuario y la contraseña.",
+      "pt": "O servidor recusou o início de sessão: verifique o nome de utilizador e a palavra-passe.",
+      "de": "Der Server hat die Anmeldung abgelehnt: Prüfen Sie Benutzername und Passwort.",
+      "ru": "Сервер отклонил вход: проверьте имя пользователя и пароль.",
+      "zh": "服务器拒绝登录：请检查用户名和密码。",
+      "ar": "رفض الخادم تسجيل الدخول: تحقّق من اسم المستخدم وكلمة المرور."
+    }
+  },
+  "admin.settings.errors.send": {
+    "manual": {
+      "fr": "Le serveur n'a pas accepté l'e-mail : vérifiez l'adresse d'expédition et les réglages.",
+      "en": "The server did not accept the email: check the from address and the settings.",
+      "es": "El servidor no aceptó el correo: revisa la dirección del remitente y la configuración.",
+      "pt": "O servidor não aceitou o e-mail: verifique o endereço do remetente e as definições.",
+      "de": "Der Server hat die E-Mail nicht angenommen: Prüfen Sie Absenderadresse und Einstellungen.",
+      "ru": "Сервер не принял письмо: проверьте адрес отправителя и настройки.",
+      "zh": "服务器未接受该邮件：请检查发件人地址和设置。",
+      "ar": "لم يقبل الخادم الرسالة: تحقّق من عنوان المرسل والإعدادات."
+    }
+  },
+  "guardian.errors.email_link_required": {
+    "manual": {
+      "fr": "Pour répondre, ouvrez le lien que Contactfoot a envoyé à votre adresse e-mail, en étant connecté à ce compte.",
+      "en": "To answer, open the link Contactfoot sent to your email address while signed in to this account.",
+      "es": "Para responder, abre el enlace que Contactfoot envió a tu dirección de correo con la sesión iniciada en esta cuenta.",
+      "pt": "Para responder, abra a ligação que a Contactfoot enviou para o seu endereço de e-mail, com sessão iniciada nesta conta.",
+      "de": "Um zu antworten, öffnen Sie den Link, den Contactfoot an Ihre E-Mail-Adresse gesendet hat, während Sie in diesem Konto angemeldet sind.",
+      "ru": "Чтобы ответить, откройте ссылку, которую Contactfoot отправил на ваш адрес электронной почты, войдя в этот аккаунт.",
+      "zh": "要回复，请在登录此账号的情况下打开 Contactfoot 发送到您邮箱的链接。",
+      "ar": "للرد، افتح الرابط الذي أرسلته Contactfoot إلى بريدك الإلكتروني وأنت مسجّل الدخول إلى هذا الحساب."
+    }
+  },
+  "guardian.errors.email_link_invalid": {
+    "manual": {
+      "fr": "Ce lien ne fonctionne pas : il a expiré, une demande plus récente l'a remplacé, ou vous êtes connecté avec un autre compte que celui de l'adresse invitée.",
+      "en": "This link does not work: it expired, a newer request replaced it, or you are signed in with another account than the one with the invited address.",
+      "es": "Este enlace no funciona: caducó, una solicitud más reciente lo sustituyó o has iniciado sesión con otra cuenta distinta de la de la dirección invitada.",
+      "pt": "Esta ligação não funciona: expirou, um pedido mais recente substituiu-a ou iniciou sessão com outra conta que não a do endereço convidado.",
+      "de": "Dieser Link funktioniert nicht: Er ist abgelaufen, eine neuere Anfrage hat ihn ersetzt, oder Sie sind mit einem anderen Konto angemeldet als dem mit der eingeladenen Adresse.",
+      "ru": "Эта ссылка не работает: срок её действия истёк, её заменил более новый запрос или вы вошли не в тот аккаунт, у которого приглашённый адрес.",
+      "zh": "此链接无效：链接已过期、已被更新的请求替换，或您登录的不是使用被邀请邮箱的账号。",
+      "ar": "هذا الرابط لا يعمل: انتهت صلاحيته، أو حلّ محله طلب أحدث، أو أنك مسجّل الدخول بحساب غير الحساب الذي يحمل العنوان المدعو."
+    }
+  }
+}

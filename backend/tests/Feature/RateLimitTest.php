@@ -11,6 +11,8 @@ it('uses a named limiter with its own counter on every throttled site route', fu
     $named = ['passport', 'career', 'video-upload', 'media-edit', 'offers-actions', 'offers-apply', 'reports', 'trials-edit', 'trials-review', 'training', 'scholarships', 'account-export', 'messages', 'messages-poll', 'club-offers', 'club-applications', 'protect-report', 'protect-lookup', 'agents', 'coaches', 'talent', 'talent-invites', 'photographers', 'photographer-bookings', 'community-posts', 'community-likes', 'community-reports', 'sponsors', 'sponsor-applications', 'guardian-invites', 'guardian', 'trial-days', 'trial-day-registrations', 'value', 'compare', 'free-agents', 'contract-confirmations', 'plans', 'admin-actions', 'admin-search'];
     // Administration part 2b: the News and Scores editors.
     $named = [...$named, 'admin-news', 'admin-scores'];
+    // Administration part 3a: the Settings tab (email settings and test emails).
+    $named = [...$named, 'admin-settings'];
     foreach ($named as $name) {
         expect(RateLimiter::limiter($name))->not->toBeNull();
     }

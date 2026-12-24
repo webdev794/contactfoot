@@ -24,7 +24,7 @@ export interface AdminFrame {
     waiting: { reports: number; guardians: number; sponsor_texts: number };
 }
 
-export type AdminTab = 'verifications' | 'reports' | 'guardians' | 'sponsor_texts' | 'accounts' | 'news' | 'scores';
+export type AdminTab = 'verifications' | 'reports' | 'guardians' | 'sponsor_texts' | 'accounts' | 'news' | 'scores' | 'settings';
 
 /** The console's tabs in order: route name (Ziggy) and label key. The moderation queues first, then the content editors. */
 const TABS: { id: AdminTab; route: string; label: string }[] = [
@@ -35,6 +35,7 @@ const TABS: { id: AdminTab; route: string; label: string }[] = [
     { id: 'accounts', route: 'admin.accounts', label: 'admin.tabs.accounts' },
     { id: 'news', route: 'admin.news', label: 'admin.tabs.news' },
     { id: 'scores', route: 'admin.scores', label: 'admin.tabs.scores' },
+    { id: 'settings', route: 'admin.settings', label: 'admin.tabs.settings' },
 ];
 
 export const sub = 'font-display text-[24px] leading-tight';

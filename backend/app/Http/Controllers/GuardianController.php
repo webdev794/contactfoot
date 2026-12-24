@@ -52,6 +52,22 @@ class GuardianController extends Controller
         return back();
     }
 
+    /**
+     * The link of an emailed request (part 3a, B99): signed (relative, so it works in a subfolder) and valid for
+     * EMAIL_LINK_DAYS days; opened by the account holding the invited address, it lets that account accept on My passport.
+     * Expired, altered, replaced by a newer request, or opened by another account: back to My passport with
+     * guardian.errors.email_link_invalid (the same answer in every case).
+     */
+    public function emailLink(Request $request, int $invitation, string $token): RedirectResponse
+    {
+        $found = GuardianInvitation::find($invitation);
+        if (! $request->hasValidSignature(false) || $found === null || ! $found->confirmEmail($request->user(), $token)) {
+            return to_route('passport', ['guardian' => 1])->withErrors(['guardian' => 'guardian.errors.email_link_invalid']);
+        }
+
+        return to_route('passport', ['guardian' => 1]);
+    }
+
     public function decline(Request $request, GuardianInvitation $invitation): RedirectResponse
     {
         $user = $request->user();

@@ -1,0 +1,21 @@
+<?php
+
+// Emails sent by the site (part 3a, Q21): the release ships backend/ only, so these texts live here, not in the shared
+// locale files. Written by hand (not checked by native speakers yet).
+return [
+    'footer' => 'You receive this email from Contactfoot, the football marketplace with verified clubs. Contactfoot never asks for money to join a club or a trial.',
+    'test' => [
+        'subject' => 'Contactfoot test email',
+        'body' => 'This is a test email sent from the Administration page: Contactfoot can send emails with these settings.',
+    ],
+    'guardian' => [
+        'subject' => ':name asks you to be their parent or guardian on Contactfoot',
+        'subject_unnamed' => 'A young player asks you to be their parent or guardian on Contactfoot',
+        'intro' => ':name, a player under 18, named this email address as their parent or legal guardian on Contactfoot.',
+        'intro_unnamed' => 'A player under 18 named this email address as their parent or legal guardian on Contactfoot.',
+        'how' => 'If you are their parent or legal guardian and 18 or over, open the link below and sign in, or create a free account, with this email address. Then accept or decline the request on My passport.',
+        'button' => 'Answer the request',
+        'expires' => 'The link works until :date.',
+        'not_you' => 'If you are not this player\'s parent or guardian, ignore this email: nothing happens without you.',
+    ],
+];

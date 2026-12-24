@@ -1,0 +1,21 @@
+<?php
+
+// Emails sent by the site (part 3a, Q21): the release ships backend/ only, so these texts live here, not in the shared
+// locale files. Written by hand (not checked by native speakers yet).
+return [
+    'footer' => '这封邮件来自 Contactfoot，一个与已认证俱乐部对接的足球平台。Contactfoot 从不为加入俱乐部或参加试训收取费用。',
+    'test' => [
+        'subject' => 'Contactfoot 测试邮件',
+        'body' => '这是从管理页面发送的测试邮件：Contactfoot 可以使用这些设置发送邮件。',
+    ],
+    'guardian' => [
+        'subject' => ':name 请您在 Contactfoot 上担任其父母或监护人',
+        'subject_unnamed' => '一名年轻球员请您在 Contactfoot 上担任其父母或监护人',
+        'intro' => '未满 18 岁的球员 :name 在 Contactfoot 上把这个邮箱地址填写为其父母或法定监护人的邮箱。',
+        'intro_unnamed' => '一名未满 18 岁的球员在 Contactfoot 上把这个邮箱地址填写为其父母或法定监护人的邮箱。',
+        'how' => '如果您是其父母或法定监护人且年满 18 岁，请打开下面的链接，并用这个邮箱地址登录或免费注册账号，然后在“我的护照”中接受或拒绝该请求。',
+        'button' => '回复请求',
+        'expires' => '该链接在 :date 之前有效。',
+        'not_you' => '如果您不是这名球员的父母或监护人，请忽略这封邮件：没有您的操作，什么都不会发生。',
+    ],
+];

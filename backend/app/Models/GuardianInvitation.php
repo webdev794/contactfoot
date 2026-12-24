@@ -2,14 +2,20 @@
 
 namespace App\Models;
 
+use App\Mail\GuardianInvitationMail;
 use App\Notifications\GuardianNotice;
+use App\Services\MailSettings;
 use App\Services\ScamSignals;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Notifications\DatabaseNotification;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Str;
+use Throwable;
 
 /**
  * A child's request to link a parent or guardian (Q20, My passport › "Parent or guardian").
@@ -26,6 +32,10 @@ use Illuminate\Support\Str;
  * - B97: an invitee under 18 by date of birth never sees it (no bell, Home step or panel entry; answering it: 404),
  *   checked when read, so it shows once they are 18 if it still waits. The child's answer stays the same. The child's
  *   name is shown to the invitee only if it passes the contact/scam checker (shownName), else a sentence without it.
+ * - By email (part 3a, Q21, B99; decisions.md 2026-12-24): a request sent while email is set up (MailSettings::isSetUp)
+ *   is emailed to the address with a link (EMAIL_LINK_DAYS days); it can be accepted only by the account that opened
+ *   that link while holding that address (confirmEmail; acceptBlockReason email_link_required). Sending again after a
+ *   decline sends a new link (the old one stops working). Requests sent without email keep the flow above.
  * Actions through invite() / accept() / decline() / cancel(); each writes audit_log (no email in it).
  */
 class GuardianInvitation extends Model
@@ -36,11 +46,16 @@ class GuardianInvitation extends Model
     /** Roles that can be a child or a guardian (person accounts with a passport). */
     public const ROLES = ['player', 'coach'];
 
+    /** Days the emailed link works. */
+    public const EMAIL_LINK_DAYS = 30;
+
     protected $fillable = ['minor_user_id', 'email'];
+
+    protected $hidden = ['email_link_token'];
 
     protected function casts(): array
     {
-        return ['declined_at' => 'datetime'];
+        return ['declined_at' => 'datetime', 'email_sent_at' => 'datetime', 'email_confirmed_by' => 'integer', 'email_confirmed_at' => 'datetime'];
     }
 
     protected static function booted(): void
@@ -150,17 +165,74 @@ class GuardianInvitation extends Model
         $invitation = DB::transaction(function () use ($child, $email) {
             $invitation = self::firstOrNew(['minor_user_id' => $child->id, 'email' => self::normalize($email)]);
             $invitation->declined_at = null;
+            // A new request: any earlier emailed link and its confirmation stop counting.
+            $invitation->forceFill(['email_link_token' => null, 'email_sent_at' => null, 'email_confirmed_by' => null, 'email_confirmed_at' => null]);
             $invitation->save();
             AuditLog::record($child, 'guardian.invited', $invitation);
 
             return $invitation;
         });
+        if (MailSettings::isSetUp()) {
+            $invitation->sendEmail($child);
+        }
         $invitee = User::whereRaw('lower(email) = ?', [$invitation->email])->first();
         if ($invitee) {
             self::notifyInvitee($invitee);
         }
 
         return $invitation;
+    }
+
+    /**
+     * Emails the request with a new link (the token is stored hashed). The link is required from now on, even when
+     * sending fails (the failure is logged without the address or the server's answer; the child can cancel and ask
+     * again). In the invitee's language when an account has the address, else the child's.
+     */
+    public function sendEmail(User $child): void
+    {
+        $token = Str::random(48);
+        $this->forceFill(['email_link_token' => hash('sha256', $token), 'email_sent_at' => now(), 'email_confirmed_by' => null, 'email_confirmed_at' => null])->save();
+        $until = now()->addDays(self::EMAIL_LINK_DAYS);
+        $link = url(URL::temporarySignedRoute('guardian.email', $until, ['invitation' => $this->id, 'token' => $token], false));
+        $invitee = User::whereRaw('lower(email) = ?', [$this->email])->first();
+        $locale = collect([$invitee?->language, $child->language, app()->getLocale()])
+            ->first(fn ($l) => is_string($l) && preg_match('/^[a-z]{2}$/', $l) === 1 && is_dir(lang_path($l))) ?? 'en';
+        $name = self::shownName($child);
+        try {
+            MailSettings::apply();
+            Mail::to($this->email)->locale($locale)->send(new GuardianInvitationMail(
+                $name === null ? null : "\u{2068}{$name}\u{2069}",
+                $link,
+                $until->locale($locale)->isoFormat('LL'),
+            ));
+            AuditLog::record($child, 'guardian.invitation_emailed', $this);
+        } catch (Throwable $e) {
+            Log::warning('Guardian invitation email failed', ['invitation' => $this->id, 'class' => $e::class]);
+            AuditLog::record($child, 'guardian.invitation_email_failed', $this);
+        }
+    }
+
+    /** An emailed request: it can be accepted only after the link was opened by the account holding the address. */
+    public function needsEmailLink(): bool
+    {
+        return $this->email_link_token !== null;
+    }
+
+    /**
+     * $user opened the emailed link with $token: true (and remembered) when the token is this request's and the request
+     * is shown to $user (their account holds the address, it waits, they are not the child or under 18).
+     */
+    public function confirmEmail(User $user, string $token): bool
+    {
+        if (! $this->needsEmailLink() || ! hash_equals((string) $this->email_link_token, hash('sha256', $token)) || ! $this->isShownTo($user)) {
+            return false;
+        }
+        if ($this->email_confirmed_by !== $user->id) {
+            $this->forceFill(['email_confirmed_by' => $user->id, 'email_confirmed_at' => now()])->save();
+            AuditLog::record($user, 'guardian.email_confirmed', $this);
+        }
+
+        return true;
     }
 
     /** The child takes the invitation back (waiting or declined). */
@@ -176,7 +248,8 @@ class GuardianInvitation extends Model
     /**
      * Why $user may not accept, or null. Codes (guardian.errors.*): suspended, wrong_role, guardian_minor (under 18
      * by their date of birth), own_child (the child's own account), child_unavailable (the child is suspended,
-     * erased or 18 by now), already_linked, confirm_required (the box is not ticked).
+     * erased or 18 by now), already_linked, email_link_required (an emailed request whose link this account has not
+     * opened, part 3a), confirm_required (the box is not ticked).
      */
     public function acceptBlockReason(User $user, bool $confirmed): ?string
     {
@@ -198,6 +271,9 @@ class GuardianInvitation extends Model
         }
         if (Guardian::where('guardian_user_id', $user->id)->where('minor_user_id', $child->id)->exists()) {
             return 'already_linked';
+        }
+        if ($this->needsEmailLink() && $this->email_confirmed_by !== $user->id) {
+            return 'email_link_required';
         }
 
         return $confirmed ? null : 'confirm_required';

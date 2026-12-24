@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\GuardiansController as AdminGuardiansController;
 use App\Http\Controllers\Admin\NewsController as AdminNewsController;
 use App\Http\Controllers\Admin\ReportsController as AdminReportsController;
 use App\Http\Controllers\Admin\ScoresController as AdminScoresController;
+use App\Http\Controllers\Admin\SettingsController as AdminSettingsController;
 use App\Http\Controllers\Admin\SponsorTextsController as AdminSponsorTextsController;
 use App\Http\Controllers\Admin\VerificationsController as AdminVerificationsController;
 use App\Http\Controllers\AgentsController;
@@ -74,6 +75,9 @@ Route::middleware('auth')->prefix('guardian')->name('guardian.')->group(function
     Route::middleware('throttle:guardian')->group(function () {
         Route::delete('invitations/{invitation}', [GuardianController::class, 'cancel'])->name('cancel');
         Route::post('invitations/{invitation}/accept', [GuardianController::class, 'accept'])->name('accept');
+        // Part 3a (B99): the link emailed with a request while email is set up (signed, checked in the controller).
+        Route::get('invitations/{invitation}/email/{token}', [GuardianController::class, 'emailLink'])
+            ->whereNumber('invitation')->where('token', '[A-Za-z0-9]{48}')->name('email');
         Route::post('invitations/{invitation}/decline', [GuardianController::class, 'decline'])->name('decline');
         Route::delete('links/{link}', [GuardianController::class, 'end'])->name('end');
     });
@@ -305,6 +309,14 @@ Route::middleware(['auth', 'admin'])->group(function () {
         Route::post('scores', [AdminScoresController::class, 'store'])->name('scores.store');
         Route::post('scores/{match}', [AdminScoresController::class, 'update'])->whereNumber('match')->name('scores.update');
         Route::post('scores/{match}/remove', [AdminScoresController::class, 'remove'])->whereNumber('match')->name('scores.remove');
+    });
+    // Part 3a (Q21, decisions.md 2026-12-24): Settings, the outgoing email settings (MailSettings); its own limiter (each
+    // test email connects to the mail server).
+    Route::get('admin/settings', [AdminSettingsController::class, 'show'])->name('admin.settings');
+    Route::middleware('throttle:admin-settings')->prefix('admin')->name('admin.')->group(function () {
+        Route::post('settings/mail', [AdminSettingsController::class, 'save'])->name('settings.save');
+        Route::post('settings/mail/test', [AdminSettingsController::class, 'test'])->name('settings.test');
+        Route::post('settings/mail/remove', [AdminSettingsController::class, 'remove'])->name('settings.remove');
     });
     Route::middleware('throttle:admin-actions')->prefix('admin')->name('admin.')->group(function () {
         Route::post('verifications/{kind}/{id}', [AdminVerificationsController::class, 'decide'])

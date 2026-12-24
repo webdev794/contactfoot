@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Models\GuardianInvitation;
 use App\Models\User;
+use App\Services\MailSettings;
 use App\Services\Scores\Scores;
 use App\Services\Video\VideoStorage;
 use Illuminate\Auth\Events\Login;
@@ -45,6 +46,10 @@ class AppServiceProvider extends ServiceProvider
         // at sign-up and at sign-in (once per invitation).
         Event::listen(Registered::class, fn (Registered $e) => $e->user instanceof User ? GuardianInvitation::notifyInvitee($e->user) : null);
         Event::listen(Login::class, fn (Login $e) => $e->user instanceof User ? GuardianInvitation::notifyInvitee($e->user) : null);
+
+        // Administration part 3a (Q21): the email settings saved on the Settings tab replace the .env MAIL_* ones (shared
+        // hosting: no .env editing), applied when the mail manager is first used in a request.
+        $this->app->afterResolving('mail.manager', fn () => MailSettings::apply());
     }
 
     /**
@@ -128,6 +133,8 @@ class AppServiceProvider extends ServiceProvider
             // updating matches, often during a live match), apart from the moderation decisions.
             'admin-news' => [60, 600],
             'admin-scores' => [60, 600],
+            // Administration part 3a: saving the email settings and sending test emails (each test connects to the mail server).
+            'admin-settings' => [10, 60],
         ];
 
         foreach ($limits as $name => [$perMinute, $perHour]) {
