@@ -4,11 +4,42 @@
     "coach_career.hero_subtitle": {
         "manual": { "fr": "Clubs, équipes, postes et résultats : le parcours que les clubs lisent avant de recruter.", "en": "Clubs, teams, roles and results: the coaching record clubs read before hiring.", "es": "Clubes, equipos, cargos y resultados: la trayectoria que los clubes leen antes de fichar.", "pt": "Clubes, equipas, funções e resultados: o percurso que os clubes leem antes de contratar.", "de": "Vereine, Mannschaften, Funktionen und Erfolge: der Werdegang, den Vereine vor einer Verpflichtung lesen.", "ru": "Клубы, команды, должности и результаты: тренерский путь, который клубы читают перед наймом.", "zh": "俱乐部、球队、职位和成绩：俱乐部招聘前会阅读的执教履历。", "ar": "الأندية والفرق والمناصب والنتائج: المسيرة التدريبية التي تقرؤها الأندية قبل التعاقد." }
     },
-    "coach_career.kpi.clubs": {
-        "manual": { "fr": "clubs et équipes", "en": "clubs and teams", "es": "clubes y equipos", "pt": "clubes e equipas", "de": "Vereine und Teams", "ru": "клубов и команд", "zh": "个俱乐部和球队", "ar": "أندية وفرق" }
+    "coach_career.kpi.entries_count": {
+        "// note": "B248: labels under the number (no {count} in the text); the form follows the number.",
+        "plural": {
+            "fr": { "one": "étape de carrière", "other": "étapes de carrière" },
+            "en": { "one": "career entry", "other": "career entries" },
+            "es": { "one": "etapa de carrera", "other": "etapas de carrera" },
+            "pt": { "one": "etapa da carreira", "other": "etapas da carreira" },
+            "de": { "one": "Karrierestation", "other": "Karrierestationen" },
+            "ru": { "one": "этап карьеры", "few": "этапа карьеры", "many": "этапов карьеры", "other": "этапа карьеры" },
+            "zh": { "other": "个职业阶段" },
+            "ar": { "zero": "محطات في المسيرة", "one": "محطة في المسيرة", "two": "محطتان في المسيرة", "few": "محطات في المسيرة", "many": "محطة في المسيرة", "other": "محطة في المسيرة" }
+        }
     },
-    "coach_career.kpi.countries": {
-        "manual": { "fr": "pays", "en": "countries", "es": "países", "pt": "países", "de": "Länder", "ru": "стран", "zh": "个国家", "ar": "دول" }
+    "coach_career.kpi.clubs_count": {
+        "plural": {
+            "fr": { "one": "club ou équipe", "other": "clubs et équipes" },
+            "en": { "one": "club or team", "other": "clubs and teams" },
+            "es": { "one": "club o equipo", "other": "clubes y equipos" },
+            "pt": { "one": "clube ou equipa", "other": "clubes e equipas" },
+            "de": { "one": "Verein oder Team", "other": "Vereine und Teams" },
+            "ru": { "one": "клуб или команда", "few": "клуба и команды", "many": "клубов и команд", "other": "клуба и команды" },
+            "zh": { "other": "个俱乐部和球队" },
+            "ar": { "zero": "أندية وفرق", "one": "نادٍ أو فريق", "two": "ناديان أو فريقان", "few": "أندية وفرق", "many": "ناديًا وفريقًا", "other": "نادٍ وفريق" }
+        }
+    },
+    "coach_career.kpi.countries_count": {
+        "plural": {
+            "fr": { "one": "pays", "other": "pays" },
+            "en": { "one": "country", "other": "countries" },
+            "es": { "one": "país", "other": "países" },
+            "pt": { "one": "país", "other": "países" },
+            "de": { "one": "Land", "other": "Länder" },
+            "ru": { "one": "страна", "few": "страны", "many": "стран", "other": "страны" },
+            "zh": { "other": "个国家" },
+            "ar": { "zero": "دول", "one": "دولة", "two": "دولتان", "few": "دول", "many": "دولة", "other": "دولة" }
+        }
     },
     "coach_career.kpi.since": {
         "manual": { "fr": "coach depuis", "en": "coaching since", "es": "en el banquillo desde", "pt": "a treinar desde", "de": "im Traineramt seit", "ru": "тренерский стаж с", "zh": "执教起始年份", "ar": "بداية مسيرة التدريب" }

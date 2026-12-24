@@ -57,22 +57,24 @@ export function CoachCareer({ data }: { data: CoachCareerData }) {
     const { entries, options } = data;
     const [editing, setEditing] = useState<CoachOwnEntry | null>(null);
     const since = entries.length ? Math.min(...entries.map((e) => e.start_year)) : null;
-    const kpis: [string, string][] = [
-        ['career.kpi.entries', number(entries.length)],
-        ['coach_career.kpi.clubs', number(new Set(entries.map((e) => fold(e.club_name).replace(/\s+/g, ' ').trim())).size)],
-        ['coach_career.kpi.countries', number(new Set(entries.map((e) => e.country)).size)],
-        // A year, not a quantity: no thousands separator.
-        ['coach_career.kpi.since', since === null ? '—' : String(since)],
+    // Counters: the label follows the number (plural forms, B248); the year is not a quantity (no plural, no separator).
+    const clubs = new Set(entries.map((e) => fold(e.club_name).replace(/\s+/g, ' ').trim())).size;
+    const countries = new Set(entries.map((e) => e.country)).size;
+    const kpis: [string, string, string][] = [
+        ['entries', number(entries.length), t('coach_career.kpi.entries_count', { count: entries.length })],
+        ['clubs', number(clubs), t('coach_career.kpi.clubs_count', { count: clubs })],
+        ['countries', number(countries), t('coach_career.kpi.countries_count', { count: countries })],
+        ['since', since === null ? '—' : String(since), t('coach_career.kpi.since')],
     ];
 
     return (
         <>
             <Visibility data={data} />
             <ul className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
-                {kpis.map(([key, value]) => (
+                {kpis.map(([key, value, label]) => (
                     <li key={key} className={panel}>
                         <b className="font-display text-pitch block text-[34px] leading-none">{value}</b>
-                        <span className="text-mute text-sm">{t(key)}</span>
+                        <span className="text-mute text-sm">{label}</span>
                     </li>
                 ))}
             </ul>

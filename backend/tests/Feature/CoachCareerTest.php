@@ -546,3 +546,38 @@ it('has every coach career text in all 8 languages, read from the components', f
         expect($ar)->toHaveKey("$plural.$form");
     }
 });
+
+it('gives the coach counters of My career plural labels in the 8 languages (B248)', function () {
+    $dir = base_path('../packages/shared/src/i18n/locales');
+    $read = fn (string $lang) => json_decode(file_get_contents("$dir/$lang.json"), true);
+    $en = $read('en');
+    $ru = $read('ru');
+    $ar = $read('ar');
+    // "1 country", "3 countries"; Russian 1 страна / 3 страны / 5 стран; Arabic 1 دولة / 2 دولتان / 3 دول.
+    expect($en['coach_career.kpi.countries_count.one'])->toBe('country')
+        ->and($en['coach_career.kpi.countries_count.other'])->toBe('countries')
+        ->and($en['coach_career.kpi.entries_count.one'])->toBe('career entry')
+        ->and($en['coach_career.kpi.clubs_count.one'])->toBe('club or team')
+        ->and($ru['coach_career.kpi.countries_count.one'])->toBe('страна')
+        ->and($ru['coach_career.kpi.countries_count.few'])->toBe('страны')
+        ->and($ru['coach_career.kpi.countries_count.many'])->toBe('стран')
+        ->and($ru['coach_career.kpi.entries_count.few'])->toBe('этапа карьеры')
+        ->and($ru['coach_career.kpi.clubs_count.few'])->toBe('клуба и команды')
+        ->and($ar['coach_career.kpi.countries_count.one'])->toBe('دولة')
+        ->and($ar['coach_career.kpi.countries_count.two'])->toBe('دولتان')
+        ->and($ar['coach_career.kpi.countries_count.few'])->toBe('دول');
+    foreach (['fr', 'en', 'es', 'pt', 'de', 'ru', 'zh', 'ar'] as $lang) {
+        $messages = $read($lang);
+        foreach (['entries_count', 'clubs_count', 'countries_count'] as $key) {
+            expect($messages["coach_career.kpi.$key.other"] ?? '')->not->toBe('', "$lang $key")
+                ->and($messages)->not->toHaveKey("coach_career.kpi.$key");
+        }
+        // The old one-form labels are gone.
+        expect($messages)->not->toHaveKey('coach_career.kpi.countries')->and($messages)->not->toHaveKey('coach_career.kpi.clubs');
+    }
+    // The page passes the number, so the label follows it.
+    $page = file_get_contents(resource_path('js/components/career/coach-career.tsx'));
+    expect($page)->toContain("t('coach_career.kpi.countries_count', { count: countries })")
+        ->and($page)->toContain("t('coach_career.kpi.clubs_count', { count: clubs })")
+        ->and($page)->toContain("t('coach_career.kpi.entries_count', { count: entries.length })");
+});
