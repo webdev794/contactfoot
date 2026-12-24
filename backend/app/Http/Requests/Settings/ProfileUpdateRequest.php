@@ -5,6 +5,7 @@ namespace App\Http\Requests\Settings;
 use App\Models\GuardianInvitation;
 use App\Models\User;
 use App\Services\AuthMessages;
+use App\Services\TypedText;
 use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -43,6 +44,18 @@ class ProfileUpdateRequest extends FormRequest
                 },
             ],
         ];
+    }
+
+    /**
+     * B155 (as B154): the account's name is saved on one line without invisible or direction-control characters
+     * (TypedText::clean), so pages show it in the order the checkers read it (GuardianInvitation::shownName reads a
+     * child's name with ScamSignals) and a name made only of such characters is no name ("required").
+     */
+    protected function prepareForValidation(): void
+    {
+        if (is_string($this->input('name'))) {
+            $this->merge(['name' => TypedText::clean($this->input('name'))]);
+        }
     }
 
     /** @return array<string, string> */

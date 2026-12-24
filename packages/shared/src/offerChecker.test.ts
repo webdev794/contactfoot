@@ -283,6 +283,43 @@ test("long pathological texts are checked quickly (B92)", () => {
       "Momo before amounts (B227)",
       fill("Momo me 20k momo-moi 20 000 F ", 10000),
     ],
+    [
+      "Momo me, then number words (B227)",
+      fill("momo me a the one two and twenty om me l'om nous ", 10000),
+    ],
+    [
+      "words between a guarantee and a contract (B234)",
+      fill("guaranteed pro new big contract and visa is not ", 10000),
+    ],
+    [
+      "denied guarantees (B234)",
+      fill(
+        "no pro contract is really not guaranteed, we cannot guarantee you a ",
+        10000,
+      ),
+    ],
+    // B235, B236: registration amounts paid by a club, denied or asked for in a condition; phone words and look-alikes
+    [
+      "registration amounts (B235)",
+      fill(
+        "the club, which pays the 50 000 f registration fee of 20 000 f is paid by our club, never ask a 50 000 f registration, ",
+        10000,
+      ),
+    ],
+    [
+      "conditions and denials (B235)",
+      fill(
+        "if you don't pay the 50 000 f registration, si tu ne paies pas les 50 000 f d'inscription, no 50 000 f registration, ",
+        10000,
+      ),
+    ],
+    [
+      "phone words and look-alikes (B236)",
+      fill(
+        "appelle le 77 l23 4s 67 llama: 1a, 2a, 3a y 4a звони 7 7 l 2 3 4 s 6 7 1990s !23 4$ ",
+        10000,
+      ),
+    ],
   ];
   const best = (check: (text: string) => unknown, text: string): number => {
     check(text);

@@ -12,6 +12,7 @@ use App\Models\User;
 use App\Services\Codes;
 use App\Services\MatchScore;
 use App\Services\OfferBoard;
+use App\Services\TypedText;
 use App\Services\Video\VideoStorage;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
@@ -138,6 +139,10 @@ class ClubOffersController extends Controller
     {
         $user = $this->clubUser($request);
         $this->member($user, $offer);
+        // B237: a draft saved before with a description of only invisible characters goes online with none.
+        if ($this->publishBlock($offer) === 'description_required') {
+            return back()->withErrors(['offer' => 'club_offers.errors.description_required']);
+        }
 
         return $this->refusable(fn () => $offer->publishByClub($user), fn () => $offer->id);
     }
@@ -226,7 +231,16 @@ class ClubOffersController extends Controller
             throw ValidationException::withMessages(['role' => 'club_offers.errors.role_locked']);
         }
 
-        $trim = fn ($v) => is_string($v) && trim($v) !== '' ? trim($v) : null;
+        // B155 (as B154): the one-line texts are saved as the checkers read them (TypedText::clean: no invisible or
+        // direction-control characters, one line) and the description without direction controls (line breaks kept), so
+        // a sentence typed backwards after a right-to-left override can't read forwards on the page.
+        // B237: a description with nothing visible (variation selectors, tag characters…) is no description either.
+        $line = fn ($v) => is_string($v) && ($v = TypedText::clean($v)) !== '' ? $v : null;
+        $free = fn ($v) => is_string($v) && TypedText::clean($v) !== '' && ($v = trim(TypedText::withoutDirectionControls($v))) !== '' ? $v : null;
+        $description = $free($data['description'] ?? null);
+        if ($publishing && $description === null) {
+            throw ValidationException::withMessages(['description' => 'club_offers.errors.description_required']);
+        }
 
         return [
             'club_id' => $data['club_id'] ?? null,
@@ -234,13 +248,13 @@ class ClubOffersController extends Controller
             'type' => $data['type'],
             'position' => $data['position'] ?? null,
             'country' => $data['country'],
-            'city' => $trim($data['city'] ?? null),
+            'city' => $line($data['city'] ?? null),
             'level' => $data['level'] ?? null,
-            'league' => $trim($data['league'] ?? null),
+            'league' => $line($data['league'] ?? null),
             'age_min' => $data['age_min'] ?? null,
             'age_max' => $data['age_max'] ?? null,
-            'requirement' => $trim($data['requirement'] ?? null),
-            'description' => $trim($data['description'] ?? null),
+            'requirement' => $line($data['requirement'] ?? null),
+            'description' => $description,
             'deadline' => $data['deadline'] ?? null,
             'free_trial_declared' => (bool) ($data['free_trial_declared'] ?? false),
             'is_womens' => (bool) ($data['is_womens'] ?? false),
@@ -281,6 +295,15 @@ class ClubOffersController extends Controller
         };
     }
 
+    /**
+     * Why "Publish"/"Reopen" would be refused (Offer::clubPublishBlockReason), also for a description of only invisible
+     * characters (B237: saved before they counted as no description).
+     */
+    private function publishBlock(Offer $o): ?string
+    {
+        return $o->clubPublishBlockReason() ?? (TypedText::clean($o->description) === '' ? 'description_required' : null);
+    }
+
     private function editable(Offer $o): bool
     {
         return in_array($o->status, ['draft', 'published', 'closed'], true)
@@ -319,7 +342,7 @@ class ClubOffersController extends Controller
             'can_edit' => $this->editable($o),
             'can_publish' => $canPublish,
             // Why "Publish"/"Reopen" would be refused now (e.g. club_not_verified, deadline_passed), or null.
-            'publish_block' => $canPublish ? $o->clubPublishBlockReason() : null,
+            'publish_block' => $canPublish ? $this->publishBlock($o) : null,
             'can_close' => $o->status === 'published',
             'can_delete' => $o->status === 'draft' && (int) $o->applications_count === 0,
         ];

@@ -401,6 +401,9 @@ it('refuses the requests the B90 exemptions let through and accepts the texts th
     // B227: "momo" as a verb, an amount right after advice not to pay or a filing deadline; B229: Wari, "en privé".
     $cases = [
         ['Free kit. Momo me 20k before the trial.', 'sponsors.errors.money'],
+        // B227 (re-opened): the amount in words; B234: "OM me" / "Wave me".
+        ['Free kit. Momo me twenty thousand francs before the trial.', 'sponsors.errors.money'],
+        ['Free kit. Wave me 20 000 F to confirm your place.', 'sponsors.errors.money'],
         ['Free kit. Never pay late: 25 000 F before Friday.', 'sponsors.errors.money'],
         ['Équipement offert. Délai de dépôt : 25 000 F avant vendredi.', 'sponsors.errors.money'],
         ['Équipement offert. Paye ton inscription par Wari : 30 000 F', 'sponsors.errors.money'],

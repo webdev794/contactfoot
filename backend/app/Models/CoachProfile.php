@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -110,6 +111,15 @@ class CoachProfile extends Model
     public function licenceCheckedBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'licence_checked_by');
+    }
+
+    /**
+     * My career for coaches (decisions.md 2026-12-24): the coach's coaching career, roles still held first, then the
+     * latest years. Shown on Network › Coaches with the passport when it is listed there (never an under-18).
+     */
+    public function careerEntries(): HasMany
+    {
+        return $this->hasMany(CoachCareerEntry::class)->inCareerOrder();
     }
 
     protected function age(): Attribute

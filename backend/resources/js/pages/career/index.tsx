@@ -1,3 +1,4 @@
+import { CoachCareer, CoachCareerData } from '@/components/career/coach-career';
 import { btnGhost, btnPitch } from '@/components/opportunities/offer-card';
 import { FieldError, inputClass } from '@/components/passport/fields';
 import { openAuthDialog } from '@/components/site/account-menu';
@@ -41,6 +42,8 @@ interface Props {
     role: string | null;
     entries: Entry[];
     options: Options;
+    /** Coach accounts: their coaching career (null for every other mode). */
+    coach: CoachCareerData | null;
 }
 
 const panel = 'rounded-[14px] border border-line bg-surface p-[18px]';
@@ -59,7 +62,7 @@ export default function Career(props: Props) {
             hero={
                 <SiteHero
                     title={t('pages.career.title')}
-                    subtitle={t('pages.career.subtitle')}
+                    subtitle={mode === 'coach' ? t('coach_career.hero_subtitle') : t('pages.career.subtitle')}
                     aside={
                         <div className="flex flex-nowrap gap-4 sm:flex-wrap sm:gap-[22px]">
                             <HeroStat value={number(stats.open_offers)} label={t('home.stats.open_offers')} />
@@ -71,12 +74,18 @@ export default function Career(props: Props) {
             }
         >
             <Head title={t('nav.career')} />
-            {mode === 'player' ? <PlayerCareer entries={props.entries} options={props.options} /> : <NoCareer mode={mode} role={props.role} />}
+            {mode === 'player' ? (
+                <PlayerCareer entries={props.entries} options={props.options} />
+            ) : mode === 'coach' && props.coach ? (
+                <CoachCareer data={props.coach} />
+            ) : (
+                <NoCareer mode={mode} role={props.role} />
+            )}
         </SiteLayout>
     );
 }
 
-/** Guests: sign in. Coaches: their experience is in the passport for now. Other roles: a message. */
+/** Guests: sign in. Other roles: a message. (Coaches have their own coaching career: CoachCareer.) */
 function NoCareer({ mode, role }: { mode: Mode; role: string | null }) {
     const t = useT();
     return (
@@ -88,16 +97,6 @@ function NoCareer({ mode, role }: { mode: Mode; role: string | null }) {
                     <button type="button" onClick={() => openAuthDialog('signin')} className={cn(btnPitch, 'mt-4')}>
                         {t('opportunities.card.sign_in')}
                     </button>
-                </>
-            )}
-            {mode === 'coach' && (
-                <>
-                    <p className="text-mute mx-auto mt-2 max-w-[52ch]">
-                        {t('career.coach')} <span className={soon}>{t('coming_soon.badge')}</span>
-                    </p>
-                    <Link href={pagePath('passport')} className={cn(btnPitch, 'mt-4')}>
-                        {t('nav.passport')}
-                    </Link>
                 </>
             )}
             {mode === 'other' && (

@@ -10,6 +10,7 @@ use App\Models\TrialDayRegistration;
 use App\Models\User;
 use App\Services\Codes;
 use App\Services\OfferBoard;
+use App\Services\TypedText;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -156,10 +157,17 @@ class TrialDaysController extends Controller
             throw ValidationException::withMessages(['club_id' => 'trial_days.errors.club_not_verified']);
         }
         // The checker on each text, so the error shows under the field that has the problem (the model checks again).
+        // B155 (as B154): the one-line texts are saved as the checker reads them (TypedText::clean: no invisible or
+        // direction-control characters, one line) and the description without direction controls (line breaks kept), so a
+        // sentence typed backwards after a right-to-left override can't pass the checker and read forwards on the page.
         $texts = [];
         foreach (['title', 'city', 'venue', 'description'] as $field) {
-            $data[$field] = isset($data[$field]) ? trim($data[$field]) : null;
-            if ($reason = TrialDay::textBlockReason([$data[$field]])) {
+            // B237: a description with nothing visible left is no description.
+            $text = isset($data[$field]) ? ($field === 'description' && TypedText::clean($data[$field]) !== '' ? trim(TypedText::withoutDirectionControls($data[$field])) : TypedText::clean($data[$field])) : '';
+            $data[$field] = $text === '' ? null : $text;
+            if ($data[$field] === null && in_array($field, ['title', 'city'], true)) {
+                $texts[$field] = 'trial_days.errors.required';
+            } elseif ($reason = TrialDay::textBlockReason([$data[$field]])) {
                 $texts[$field] = 'trial_days.errors.'.$reason;
             }
         }

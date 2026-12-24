@@ -1,3 +1,4 @@
+import { CoachCareerSection, CoachEntry } from '@/components/career/coach-entry';
 import { DirectoryDialog, fieldLabel, fold, LicenceBadge, licenceStateKey, linkBtn, panel } from '@/components/network/directory';
 import { btnGhost, btnPitch, btnSun } from '@/components/opportunities/offer-card';
 import { FieldError, inputClass, useLanguageName } from '@/components/passport/fields';
@@ -31,6 +32,11 @@ interface Coach {
     current_club: string | null;
     /** Coaches in women's football (declared in My passport). */
     womens_football: boolean;
+    /** My career (coaches): the role still held (the latest started) and its club. */
+    current_role: { role: string; club: string } | null;
+    /** Number of coaching career entries, and the latest of them (at most 10). */
+    career_count: number;
+    career: CoachEntry[];
 }
 
 interface Props {
@@ -110,6 +116,8 @@ export default function Coaches({ stats, coaches, viewer, myProfile, options }: 
                     c.licence,
                     c.current_club,
                     ...c.languages.map((l) => languageName(l)),
+                    // My career: the clubs and teams coached.
+                    ...c.career.map((e) => e.club_name),
                 ]
                     .filter(Boolean)
                     .join(' '),
@@ -206,6 +214,8 @@ function CoachCard({ coach: c, own, onMessage }: { coach: Coach; own: boolean; o
     const languageName = useLanguageName();
     const metaLine = useMetaLine();
     const report = `${pagePath('protect')}?report=${encodeURIComponent(c.name)}&type=fake_profile`;
+    // My career's role still held replaces the passport's "current club" line (same club, said with the role).
+    const currentClub = c.current_role ? null : c.current_club;
 
     return (
         <article className={cn(panel, 'flex h-full flex-col')}>
@@ -259,12 +269,19 @@ function CoachCard({ coach: c, own, onMessage }: { coach: Coach; own: boolean; o
                         <span dir="auto">{c.availability}</span>
                     </p>
                 )}
-                {c.current_club && (
+                {c.current_role && (
                     <p className="break-words">
-                        {t('passport.label_value', { label: t('opportunities.card.current_club'), value: '' })}
-                        <span dir="auto">{c.current_club}</span>
+                        {t('passport.label_value', { label: t('coaches.card.current_role'), value: '' })}
+                        {label.position(c.current_role.role)} · <bdi>{c.current_role.club}</bdi>
                     </p>
                 )}
+                {currentClub && (
+                    <p className="break-words">
+                        {t('passport.label_value', { label: t('opportunities.card.current_club'), value: '' })}
+                        <span dir="auto">{currentClub}</span>
+                    </p>
+                )}
+                <CoachCareerSection entries={c.career} count={c.career_count} />
             </div>
             {own ? (
                 <p className="bg-soft mt-3 rounded-[10px] px-3 py-2 text-sm font-semibold">{t('agents.card.you')}</p>
