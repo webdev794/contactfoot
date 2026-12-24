@@ -30,7 +30,7 @@ These accounts should be in **your name**, so you own them. We can help you crea
 
 1. **Video storage (Cloudflare):** lets players upload and watch videos. Costs about $5 a month per 1,000 minutes of video stored, and $1 per 1,000 minutes watched.
 2. **Email sending (for example Brevo or Mailgun):** sends sign-up and password emails. Usually free at the start.
-3. **Expo:** builds the Android and iPhone apps. Free.
+3. **Expo:** builds the Android and iPhone apps. Free. Not needed from you: we build the apps with our own Expo account and hand the app (and its signing key) to you for publishing.
 4. **Firebase (Google):** sends notifications to Android phones. Free.
 5. **Google Play developer account:** to publish the Android app. $25, paid once.
 6. **Apple developer account:** to publish the iPhone app. $99 per year.

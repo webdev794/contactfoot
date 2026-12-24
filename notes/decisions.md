@@ -87,6 +87,7 @@ Answer: Yes, if you want me to ask client, add in requirements.md new file.
 | Date | Question | Answer |
 |---|---|---|
 | 2026-12-11 | Stack | Laravel + Inertia + React (web), Expo (Android/iPhone) |
+| 2026-12-24 | Expo account for the app builds | The owner's own free Expo account (owner, 2026-12-24: "client don't need expo, client need app"). Login as an access token in LOGINS.private.md (Expo row), never in committed files. The Android signing key EAS keeps in that account is downloaded and handed to the client with the app before publishing on the client's Google Play account. |
 | 2026-12-11 | Database | SQLite; deploy by uploading and extracting a tar on shared hosting |
 | 2026-12-11 | Where tools live | Everything on E: drive |
 | 2026-12-11 | Git | Push to github.com/webdev794/contactfoot at end of day |
