@@ -8,6 +8,13 @@ How to resume: open the project and tell Claude "read notes/resume_notes.md and 
 ---
 
 
+## 2026-12-24 (Thu) 18:30 — stopped for today; START HERE on Monday 2026-12-28
+
+- The 17:39 tar is uploaded to the test site and `/_deploy` ran (7 migrations of 2026-12-24); /app/badge answers there. The owner first extracted it into ANOTHER project on the server by mistake (file list: releases/contactfoot-2026-12-24_173919-FILES.txt); they are cleaning that up with that project's AI.
+- Stream B merged into main (14de75d): phone app parts 1+2, GET /api/v1/home, B244–B248; 2494 tests pass; stream-b fast-forwarded. CoachCareerTest now accepts the B248 plural keys.
+- **Monday first:** owner said "we will do it later": make the small update tar (since eef7fe7: 10 backend files + build, no migration; it adds /api/v1/home for the app's Home), only when the owner asks. Full APK (build 15ecd9c2, copy releases/contactfoot-2026-12-24-app-preview-2.apk) is listed under Monday in tasks_done_today.md.
+- Then: tester job on the full app (emulator on E:, see below; or Expo web), A's WIP branch `wip-a-legal-2026-12-24` (privacy, account deletion, in-app links) to finish, /app/badge to send the member's role, B249, B250.
+
 ## 2026-12-24 (Thu) 17:40 — tar made for the test site; app work paused by the owner
 
 - Tar `releases/contactfoot-2026-12-24_173919-update.tar.gz` (commit eef7fe7, since 211a5b4, 268 files, 1.1 MB, nothing to delete): today's tasks 1–6, admin 3b, website app mode; also yesterday's tar content in case it was not uploaded. Migrations 2026_12_22_500001 … 2026_12_24_500001 (11). `/_deploy` with demo data ticked. Not pushed to GitHub.
