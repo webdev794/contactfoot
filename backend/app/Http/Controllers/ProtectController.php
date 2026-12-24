@@ -9,6 +9,7 @@ use App\Models\Report;
 use App\Models\User;
 use App\Services\OfferBoard;
 use App\Services\TextSearch;
+use App\Services\TypedText;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -84,7 +85,11 @@ class ProtectController extends Controller
             'description.*' => 'protect.errors.description',
             'anonymous.*' => 'protect.errors.type',
         ]);
-        $subject = trim($data['subject']);
+        // B243: one line, saved without direction controls or invisible characters; nothing visible left is no subject.
+        $subject = TypedText::clean($data['subject']);
+        if ($subject === '') {
+            throw ValidationException::withMessages(['subject' => 'protect.errors.subject']);
+        }
         // Saved cleaned by the Report model (part 2b); a description with nothing visible left is no description.
         $description = Report::cleanDescription($data['description']);
         if ($description === null) {
@@ -149,7 +154,7 @@ class ProtectController extends Controller
             ->map(function (Report $r) {
                 $target = $r->reportable;
                 $about = match (true) {
-                    $r->subject !== null => ['kind' => 'text', 'text' => $r->subject],
+                    $r->subject !== null => ['kind' => 'text', 'text' => TypedText::clean($r->subject)],
                     $target instanceof Offer => ['kind' => 'offer', 'text' => $target->club?->name, 'position' => $target->position],
                     $target instanceof Conversation => ['kind' => 'conversation', 'text' => null],
                     $target instanceof CommunityPost => ['kind' => 'community_post', 'text' => null],
