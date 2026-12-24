@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Services\AuthMessages;
+use App\Services\TypedText;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -36,6 +37,11 @@ class RegisteredUserController extends Controller
      */
     public function store(Request $request): RedirectResponse
     {
+        // B155: the name on one line without invisible or direction-control characters, as in Settings › Profile
+        // (ProfileUpdateRequest::prepareForValidation); a name made only of such characters is no name.
+        if (is_string($request->input('name'))) {
+            $request->merge(['name' => TypedText::clean($request->input('name'))]);
+        }
         $request->validate([
             'name' => 'required|string|max:255',
             'email' => 'required|string|lowercase|email|max:255|unique:'.User::class,

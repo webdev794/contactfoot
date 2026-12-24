@@ -12,6 +12,7 @@ use App\Models\User;
 use App\Services\Codes;
 use App\Services\MatchScore;
 use App\Services\OfferBoard;
+use App\Services\TypedText;
 use App\Services\Video\VideoStorage;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
@@ -226,7 +227,15 @@ class ClubOffersController extends Controller
             throw ValidationException::withMessages(['role' => 'club_offers.errors.role_locked']);
         }
 
-        $trim = fn ($v) => is_string($v) && trim($v) !== '' ? trim($v) : null;
+        // B155 (as B154): the one-line texts are saved as the checkers read them (TypedText::clean: no invisible or
+        // direction-control characters, one line) and the description without direction controls (line breaks kept), so
+        // a sentence typed backwards after a right-to-left override can't read forwards on the page.
+        $line = fn ($v) => is_string($v) && ($v = TypedText::clean($v)) !== '' ? $v : null;
+        $free = fn ($v) => is_string($v) && ($v = trim(TypedText::withoutDirectionControls($v))) !== '' ? $v : null;
+        $description = $free($data['description'] ?? null);
+        if ($publishing && $description === null) {
+            throw ValidationException::withMessages(['description' => 'club_offers.errors.description_required']);
+        }
 
         return [
             'club_id' => $data['club_id'] ?? null,
@@ -234,13 +243,13 @@ class ClubOffersController extends Controller
             'type' => $data['type'],
             'position' => $data['position'] ?? null,
             'country' => $data['country'],
-            'city' => $trim($data['city'] ?? null),
+            'city' => $line($data['city'] ?? null),
             'level' => $data['level'] ?? null,
-            'league' => $trim($data['league'] ?? null),
+            'league' => $line($data['league'] ?? null),
             'age_min' => $data['age_min'] ?? null,
             'age_max' => $data['age_max'] ?? null,
-            'requirement' => $trim($data['requirement'] ?? null),
-            'description' => $trim($data['description'] ?? null),
+            'requirement' => $line($data['requirement'] ?? null),
+            'description' => $description,
             'deadline' => $data['deadline'] ?? null,
             'free_trial_declared' => (bool) ($data['free_trial_declared'] ?? false),
             'is_womens' => (bool) ($data['is_womens'] ?? false),

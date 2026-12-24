@@ -230,6 +230,15 @@ class ScamSignals
     private const NUMBER_JOINED = '~([0-9])(?: (?:puis|then|and|et|y|e|und|dann|и|потом|ثم|و) | ?(?:然后|再) ?)(?=[0-9])~u';
 
     /**
+     * B229: letters written for digits in a number right after a phone word ("Call 77 l23 4S 67"): a group of 2 to 15
+     * digits and look-alike letters with no more letters than digits is read as digits ("tel1" stays a word); only for the
+     * phone-word test (offerChecker.ts LOOKALIKE_GROUP, LOOKALIKE_DIGITS).
+     */
+    private const LOOKALIKE_GROUP = '~(^|[^\p{L}\p{N}])(?=[0-9oilzeastbgq]{2,15}(?![\p{L}\p{N}]))(?=[0-9]*[oilzeastbgq])([oilzeastbgq]*[0-9][0-9oilzeastbgq]*)~u';
+
+    private const LOOKALIKE_DIGITS = ['o' => '0', 'i' => '1', 'l' => '1', 'z' => '2', 'e' => '3', 'a' => '4', 's' => '5', 't' => '7', 'b' => '8', 'g' => '9', 'q' => '9'];
+
+    /**
      * B90: a licence number that starts with a year ("FIFA licence number 202312345", "Licence n° 202307-5869") is not a
      * phone number (offerChecker.ts LICENCE_BEFORE). B228: also after a federation's short name ("Licence FFF n°"), not
      * after a phone word ("Licence call 8031234567" stays a phone number).
@@ -408,6 +417,9 @@ class ScamSignals
             // where it is read only when a currency in words is in the text; B230).
             '(?:[0-9]{3}|[0-9] ?(?:[$€£₦₵₽¥]|euros?|eur|usd|dollars?|naira|f ?cfa|cfa|francs?|f'.$end.')|[$€£₦₵₽¥] ?[0-9]+)'.$purpose,
             self::WORDS_AMOUNT.$purpose,
+            // B229: an amount with a currency right before "registration" ("Salary paid only after the 50 000 F
+            // registration"; "150 registration forms" is a count).
+            '(?:[0-9] ?(?:[$€£₦₵₽¥]|euros?|eur|usd|dollars?|naira|cedis?|f ?cfa|cfa|francs?|f)|[$€£₦₵₽¥] ?[0-9]+) registration'.$end,
             // Brazilian Pix transfers and "une petite enveloppe" (a bribe).
             $b.'(?:um|o|no|via|por|de|faz|fazer|manda|mande) pix'.$end.'|'.$b.'pix de [0-9]|chave pix|petite enveloppe',
             // An amount together with a request to pay or send ($amount and $request above, anywhere in the text).
@@ -629,7 +641,8 @@ class ScamSignals
 
     /**
      * The text as the rules read it: Unicode NFKC (when the intl extension is there; the character map below covers
-     * digits, full-width and maths letters without it), digits of every script as 0-9, no invisible characters or
+     * digits, full-width and maths letters without it), digits of every script as 0-9, no invisible characters (every
+     * default-ignorable one, B156) or
      * Arabic short vowels, spaces as plain spaces and one space for a run of spaces (B92), Arabic alef forms as "ا" and
      * "ى" as "ي", lower case.
      */
@@ -642,7 +655,10 @@ class ScamSignals
                 $text = $nfkc;
             }
         }
-        $text = (string) preg_replace('/[\x{00AD}\x{034F}\x{061C}\x{0640}\x{064B}-\x{065F}\x{0670}\x{115F}\x{1160}\x{17B4}\x{17B5}\x{180B}-\x{180F}\x{200B}-\x{200F}\x{202A}-\x{202E}\x{2060}-\x{2064}\x{2066}-\x{206F}\x{20E3}\x{3164}\x{FE00}-\x{FE0F}\x{FEFF}\x{FFA0}]/u', '', $text);
+        // B156: every Unicode Default_Ignorable_Code_Point (also U+2065, U+FFF0–U+FFF8, U+1BCA0–U+1BCA3, U+1D173–U+1D17A
+        // and U+E0000–U+E0FFF: tag characters, variation selectors 17–256), plus Arabic tatweel and short vowels and the
+        // keycap mark; the same list as offerChecker.ts INVISIBLE.
+        $text = (string) preg_replace('/[\x{00AD}\x{034F}\x{061C}\x{0640}\x{064B}-\x{065F}\x{0670}\x{115F}\x{1160}\x{17B4}\x{17B5}\x{180B}-\x{180F}\x{200B}-\x{200F}\x{202A}-\x{202E}\x{2060}-\x{206F}\x{20E3}\x{3164}\x{FE00}-\x{FE0F}\x{FEFF}\x{FFA0}\x{FFF0}-\x{FFF8}\x{1BCA0}-\x{1BCA3}\x{1D173}-\x{1D17A}\x{E0000}-\x{E0FFF}]/u', '', $text);
         // Only the characters plainChar() can change (B92: a callback for every other non-ASCII character was slow).
         $text = (string) preg_replace_callback(
             '/(?![\x00-\x7F])[\p{Nd}\x{00B2}\x{00B3}\x{00B9}\x{02B0}-\x{02E3}\x{1D2C}-\x{1DBB}\x{2070}-\x{2089}\x{2460}-\x{24FF}\x{2776}-\x{2792}\x{3002}\x{FF01}-\x{FF61}\x{1D400}-\x{1D6A3}\x{1F100}]/u',
@@ -952,11 +968,16 @@ class ScamSignals
     /**
      * B93: right after a phone word, 8 digits or more are a phone number even if they read as days, scores, sizes or a
      * time. B89: also when a word splits the number ("77 123 puis 45 67"); B95: not a run of times ("Call me
-     * 18:00-20:00"); B90: not a licence number that starts with a year.
+     * 18:00-20:00"); B90: not a licence number that starts with a year; B229: letters for digits ("Call 77 l23 4S 67").
      */
     private static function phoneAfterPhoneWord(string $numeric): bool
     {
-        $joined = (string) preg_replace(self::NUMBER_JOINED, '$1 ', $numeric);
+        $lookalikes = (string) preg_replace_callback(self::LOOKALIKE_GROUP, function (array $m): string {
+            $letters = strlen((string) preg_replace('~[0-9]~', '', $m[2]));
+
+            return $letters === 0 || $letters * 2 > strlen($m[2]) ? $m[0] : $m[1].strtr($m[2], self::LOOKALIKE_DIGITS);
+        }, $numeric);
+        $joined = (string) preg_replace(self::NUMBER_JOINED, '$1 ', $lookalikes);
         preg_match_all('~\+?[0-9][0-9 ().\/_,:\r\n-]{6,}[0-9]~u', $joined, $matches, PREG_OFFSET_CAPTURE);
         foreach ($matches[0] as [$run, $byteOffset]) {
             if (strlen((string) preg_replace('~[^0-9]~', '', $run)) < 8) {

@@ -189,6 +189,9 @@ const MONEY = [
   // each of its digits (B92). The amount in words is a part of its own (B230, see alternatives()).
   String.raw`(?:[0-9]{3}|[0-9] ?(?:[$€£₦₵₽¥]|euros?|eur|usd|dollars?|naira|f ?cfa|cfa|francs?|f${END})|[$€£₦₵₽¥] ?[0-9]+)${AMOUNT_PURPOSE}`,
   String.raw`${WORDS_AMOUNT}${AMOUNT_PURPOSE}`,
+  // B229: an amount with a currency right before "registration" ("Salary paid only after the 50 000 F registration";
+  // "150 registration forms" is a count).
+  String.raw`(?:[0-9] ?(?:[$€£₦₵₽¥]|euros?|eur|usd|dollars?|naira|cedis?|f ?cfa|cfa|francs?|f)|[$€£₦₵₽¥] ?[0-9]+) registration${END}`,
   // Brazilian Pix transfers and "une petite enveloppe" (a bribe).
   String.raw`${B}(?:um|o|no|via|por|de|faz|fazer|manda|mande) pix${END}|${B}pix de [0-9]|chave pix|petite enveloppe`,
   // An amount together with a request to pay or send (MONEY_AMOUNT and MONEY_REQUEST above, anywhere in the text).
@@ -354,9 +357,12 @@ export const offerCheckLevel = (score: number): OfferCheckLevel =>
 
 // ---- Normalisation (B81) -------------------------------------------------------------------------------------
 
-// Invisible characters, emoji variation selectors and the keycap mark ("7️⃣" = "7" + U+FE0F + U+20E3).
+// Invisible characters, emoji variation selectors and the keycap mark ("7️⃣" = "7" + U+FE0F + U+20E3). B156: every
+// Unicode Default_Ignorable_Code_Point (browsers draw none of them, so one inside "send" hid the word from the rules):
+// also U+2065, U+FFF0–U+FFF8, the shorthand format controls U+1BCA0–U+1BCA3, the musical format controls
+// U+1D173–U+1D17A, and U+E0000–U+E0FFF (tag characters, variation selectors 17–256). Same list in ScamSignals.php.
 const INVISIBLE =
-  /[\u00AD\u034F\u061C\u0640\u064B-\u065F\u0670\u115F\u1160\u17B4\u17B5\u180B-\u180F\u200B-\u200F\u202A-\u202E\u2060-\u2064\u2066-\u206F\u20E3\u3164\uFE00-\uFE0F\uFEFF\uFFA0]/gu;
+  /[\u00AD\u034F\u061C\u0640\u064B-\u065F\u0670\u115F\u1160\u17B4\u17B5\u180B-\u180F\u200B-\u200F\u202A-\u202E\u2060-\u206F\u20E3\u3164\uFE00-\uFE0F\uFEFF\uFFA0\uFFF0-\uFFF8\u{1BCA0}-\u{1BCA3}\u{1D173}-\u{1D17A}\u{E0000}-\u{E0FFF}]/gu;
 const DECIMAL_DIGIT = /^\p{Nd}$/u;
 // Circled and other enclosed digits, superscripts and subscripts (NFKC maps only some of them).
 const DIGIT_RANGES: readonly [number, number, number][] = [
@@ -1219,6 +1225,35 @@ const ONLY_TIMES =
 // B89: a word between two parts of a number right after a phone word ("Appelle-moi au 77 123 puis 45 67").
 const NUMBER_JOINED =
   /([0-9])(?: (?:puis|then|and|et|y|e|und|dann|и|потом|ثم|و) | ?(?:然后|再) ?)(?=[0-9])/gu;
+// B229: letters written for digits in a number right after a phone word ("Call 77 l23 4S 67"): a group of 2 to 15
+// digits and look-alike letters (o, i, l, z, e, a, s, t, b, g, q) with no more letters than digits is read as digits
+// ("tel1" stays a word). Only for the phone-word test (8 digits or more right after the word), so "1st", "3e" or "10s"
+// elsewhere are not numbers.
+const LOOKALIKE_GROUP =
+  /(^|[^\p{L}\p{N}])(?=[0-9oilzeastbgq]{2,15}(?![\p{L}\p{N}]))(?=[0-9]*[oilzeastbgq])([oilzeastbgq]*[0-9][0-9oilzeastbgq]*)/gu;
+const LOOKALIKE_DIGITS: Readonly<Record<string, string>> = {
+  o: "0",
+  i: "1",
+  l: "1",
+  z: "2",
+  e: "3",
+  a: "4",
+  s: "5",
+  t: "7",
+  b: "8",
+  g: "9",
+  q: "9",
+};
+const lookalikeDigits = (numeric: string): string =>
+  numeric.replace(
+    LOOKALIKE_GROUP,
+    (all: string, before: string, group: string) => {
+      const letters = group.replace(/[0-9]/gu, "").length;
+      return letters === 0 || letters * 2 > group.length
+        ? all
+        : before + group.replace(/[a-z]/gu, (c) => LOOKALIKE_DIGITS[c] ?? c);
+    },
+  );
 // B90: a licence number that starts with a year ("FIFA licence number 202312345", "Licence n° 202307-5869") is not a
 // phone number: one block of digits, at most one separator ("Licence 2026 77 123 45 67" stays a phone number). B228: also
 // ten digits not starting with 0 ("Licence FFF n° 2512345678"), and any short name of a federation after the word, but not a
@@ -1287,8 +1322,9 @@ function contactFound(normalized: string, words: string): boolean {
   // B93: right after a phone word, 8 digits or more are a phone number even if they read as days, scores, sizes or a time
   // ("Appelle-moi : 07.12, 23.04, 05.06", "Call 0-7 7-1 2-3 4-5 6-7", "Call 77-123-45:56"); not years, formations, amounts or
   // lists after a word about goals, shirts or sizes ("Shirt numbers 7 9 10 11 14 17 19 21"). B89: also when a word splits
-  // the number ("77 123 puis 45 67"); B95: not a run of times ("Call me 18:00-20:00").
-  const joined = numeric.replace(NUMBER_JOINED, "$1 ");
+  // the number ("77 123 puis 45 67"); B95: not a run of times ("Call me 18:00-20:00"); B229: letters for digits ("Call 77
+  // l23 4S 67").
+  const joined = lookalikeDigits(numeric).replace(NUMBER_JOINED, "$1 ");
   const afterPhoneWord = [...joined.matchAll(PHONE)].some((m) => {
     const run = m[0];
     const start = m.index ?? 0;
