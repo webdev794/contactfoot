@@ -2,6 +2,8 @@
 
 Only what was added to the website or app, in words for the client. Newest day on top. No tests, notes, tools or agent tracking here (those are in work_done.md, test.md, resume_notes.md).
 
+## 2026-12-24 (Thursday)
+
 ## 2026-12-23 (Wednesday)
 
 1. "Plans": five plans with prices (monthly or yearly); ask for a plan or gift Player Pro. No payment yet.
