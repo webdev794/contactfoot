@@ -257,7 +257,38 @@ it('lets ordinary football words through the checker', function (string $achieve
     'Six U19 players moved up to the first team.',
     'Promotion to the first division in 2021.',
     'Champion régional U19, 2 joueurs en sélection nationale.',
+    // B245: past records the checker warns on elsewhere are not requests in an achievement.
+    'Club record transfer: 2 million euros to FC Metz.',
+    'Won the cash prize at the 2019 U17 tournament.',
+    'Cup winners 2021, prize money 10 million F for the club.',
+    'Orange Money Cup winners 2018.',
+    'Fees paid by the federation for the CAF C licence course.',
+    "Ran the club's WhatsApp group for parents.",
+    "Managed the team's Facebook page and website.",
+    'Vainqueur de la Coupe Orange Money 2018, page Facebook du club.',
+    'Frais de formation payés par la fédération.',
 ]);
+
+it('still refuses a request or a contact written next to a record phrase in the achievements (B245)', function (string $text, string $key) {
+    $coach = ccCoach();
+    $this->actingAs($coach)->post(route('career.coach.store'), ccForm(['achievements' => $text]))->assertSessionHasErrors(['achievements' => $key]);
+    expect(CoachCareerEntry::count())->toBe(0)
+        ->and(fn () => ccEntry($coach, ['achievements' => $text]))->toThrow(ValidationException::class);
+})->with([
+    ['Orange Money Cup: Momo me 20k', 'coach_career.errors.asks_for_money'],
+    ['Prize money: send 20 000 F before the trial', 'coach_career.errors.asks_for_money'],
+    ['Transfer fee 50 000 F to pay before the trial', 'coach_career.errors.asks_for_money'],
+    ['Fees paid by the player: 20 000 F', 'coach_career.errors.asks_for_money'],
+    ['WhatsApp group: +225 07 12 34 56 78', 'coach_career.errors.outside_contact'],
+    ['Facebook page @coachmoussa', 'coach_career.errors.outside_contact'],
+    ['Join my WhatsApp group', 'coach_career.errors.outside_contact'],
+]);
+
+it('keeps the full checker on the club name (B245 is for the achievements only)', function () {
+    $coach = ccCoach();
+    $this->actingAs($coach)->post(route('career.coach.store'), ccForm(['club_name' => 'Orange Money Cup FC']))
+        ->assertSessionHasErrors(['club_name' => 'coach_career.errors.asks_for_money']);
+});
 
 it('checks the texts on every save, whatever the path', function () {
     $coach = ccCoach();
