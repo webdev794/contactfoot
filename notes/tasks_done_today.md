@@ -6,10 +6,18 @@ Only what was added to the website or app, in words for the client. Newest day o
 
 1. Safety: hidden characters and reversed-text tricks are removed from offers, trial days and names, so they can't hide a scam.
 2. "Administration": the team checks sponsor texts before players see them, writes the news and enters match scores.
+3. "Administration": the team handles members' reports (offers, trial days, posts, conversations) and checks parent or guardian links put on hold.
+4. "Administration" › "Settings": the team enters the email settings; a parent or guardian then confirms the link from an email.
+5. "My career" for coaches: coaches list the clubs and teams they coached; it shows on their card in "Coaches".
+6. Scam warnings catch more money requests and hidden phone numbers in all 8 languages, with fewer false alarms.
 
 **To test today's pages** (password for all: `password`; full login list under 2026-12-14):
 - admin@example.com: Administration › "Sponsor texts" (approve or refuse the waiting text), "News" (write, publish, hide), "Scores" (add a live match; it shows on "News and scores").
 - sponsor@example.com: change your sponsor text; players see the old one until the team approves it.
+- admin@example.com: Administration › "Reports" (decide, then "Undo"), "Guardian links" (release or end the link on hold), "Settings" (email settings, "Send a test email").
+- fatou.ndiaye@example.com and ibou.ndiaye@example.com: their parent link is on hold until the team decides.
+- samuel.owusu@example.com, awa.diallo@example.com: Protect › "My reports" shows the status of their reports.
+- coach@example.com: "My career" (add, edit, delete a coaching job); Network › "Coaches" shows it on the card.
 
 ## 2026-12-23 (Wednesday)
 
