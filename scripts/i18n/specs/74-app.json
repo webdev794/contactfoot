@@ -1,17 +1,11 @@
 {
-    "// note": "Phone app part 1 (mobile/, Expo): the texts only the app needs; everything else comes from the website's keys (nav.*, pages.*, home.*, services.*, header.*). Manual texts: review by native speakers.",
+    "// note": "Phone app (mobile/, Expo), parts 1 and 2: the texts only the app needs; everything else comes from the website's keys (nav.*, pages.*, home.*, services.*, header.*, account.*, notifications.*). Manual texts: review by native speakers.",
 
-    "app.not_in_app": {
-        "manual": { "fr": "Cette page n'est pas encore dans l'application. Ouvrez-la sur le site, dans votre navigateur.", "en": "This page is not in the app yet. Open it on the website, in your browser.", "es": "Esta página aún no está en la aplicación. Ábrela en el sitio web, en tu navegador.", "pt": "Esta página ainda não está na aplicação. Abra-a no site, no seu navegador.", "de": "Diese Seite gibt es in der App noch nicht. Öffne sie auf der Website, in deinem Browser.", "ru": "Этой страницы пока нет в приложении. Откройте её на сайте, в браузере.", "zh": "此页面尚未加入应用。请在浏览器中打开网站查看。", "ar": "هذه الصفحة غير متوفرة في التطبيق بعد. افتحها على الموقع، في متصفحك." }
+    "app.loading": {
+        "manual": { "fr": "Chargement de la page…", "en": "Loading the page…", "es": "Cargando la página…", "pt": "A carregar a página…", "de": "Seite wird geladen …", "ru": "Загрузка страницы…", "zh": "正在加载页面…", "ar": "جارٍ تحميل الصفحة…" }
     },
-    "app.open_website": {
-        "manual": { "fr": "Ouvrir sur le site", "en": "Open on the website", "es": "Abrir en el sitio web", "pt": "Abrir no site", "de": "Auf der Website öffnen", "ru": "Открыть на сайте", "zh": "在网站上打开", "ar": "افتح على الموقع" }
-    },
-    "app.sign_in_website": {
-        "manual": { "fr": "Se connecter sur le site", "en": "Sign in on the website", "es": "Iniciar sesión en el sitio web", "pt": "Entrar no site", "de": "Auf der Website anmelden", "ru": "Войти на сайте", "zh": "在网站上登录", "ar": "سجّل الدخول على الموقع" }
-    },
-    "app.sign_in_later": {
-        "manual": { "fr": "La connexion dans l'application arrive bientôt. En attendant, créez votre compte ou connectez-vous sur le site.", "en": "Signing in to the app is coming soon. Meanwhile, create your account or sign in on the website.", "es": "Pronto podrás iniciar sesión en la aplicación. Mientras tanto, crea tu cuenta o inicia sesión en el sitio web.", "pt": "Em breve poderá entrar na aplicação. Entretanto, crie a sua conta ou entre no site.", "de": "Die Anmeldung in der App kommt bald. Bis dahin erstellst du dein Konto oder meldest dich auf der Website an.", "ru": "Вход в приложение скоро появится. А пока создайте аккаунт или войдите на сайте.", "zh": "应用内登录即将推出。在此之前，请在网站上创建账户或登录。", "ar": "تسجيل الدخول في التطبيق قريبًا. في الأثناء، أنشئ حسابك أو سجّل الدخول على الموقع." }
+    "app.signing_out": {
+        "manual": { "fr": "Déconnexion…", "en": "Signing out…", "es": "Cerrando sesión…", "pt": "A terminar sessão…", "de": "Abmeldung …", "ru": "Выход из аккаунта…", "zh": "正在退出登录…", "ar": "جارٍ تسجيل الخروج…" }
     },
     "app.load_error": {
         "manual": { "fr": "Impossible de joindre Contactfoot. Vérifiez votre connexion et réessayez.", "en": "Contactfoot could not be reached. Check your connection and try again.", "es": "No se pudo conectar con Contactfoot. Comprueba tu conexión e inténtalo de nuevo.", "pt": "Não foi possível ligar ao Contactfoot. Verifique a sua ligação e tente novamente.", "de": "Contactfoot ist nicht erreichbar. Prüfe deine Verbindung und versuche es noch einmal.", "ru": "Не удалось подключиться к Contactfoot. Проверьте соединение и попробуйте ещё раз.", "zh": "无法连接 Contactfoot。请检查网络连接后重试。", "ar": "تعذّر الوصول إلى Contactfoot. تحقّق من اتصالك وحاول مرة أخرى." }

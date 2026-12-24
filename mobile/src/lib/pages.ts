@@ -1,41 +1,75 @@
-// The website's menu and pages (packages/shared/src/nav.ts) as the app shows them, and links to the website.
+// The website's menu and pages (packages/shared/src/nav.ts) as the app shows them (phone app part 2, decisions.md
+// 2026-12-24): Home is the app's own screen; Opportunities, My space and Network are tabs that show the website's pages
+// in a WebView; the other pages (Football, Data, Plans and the account pages) open above the tabs, also in a WebView.
 
-import { MENU, pageById, type MenuGroupId, type PageId } from '@shared/nav';
+import { MENU, pageById, PAGES, type MenuGroupId, type PageId } from '@shared/nav';
 import type { useRouter } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 
-import { siteUrl, websitePageUrl } from '@/lib/config';
+/** Website pages that are not in the menu but open in the app: sign-in, sign-up, the bell, the account, sign-out. */
+export const EXTRA_PAGES = {
+  login: { path: '/login', title: 'account.sign_in_title' },
+  register: { path: '/register', title: 'account.create_title' },
+  notifications: { path: '/notifications', title: 'notifications.title' },
+  account: { path: '/settings/profile', title: 'header.account' },
+  sign_out: { path: '/settings/profile', title: 'header.sign_out' },
+} as const;
 
-/** Pages with their own screen in the app (part 1: Home; Opportunities is a tab of its own). Others: /page/<id>. */
-const TAB_ROUTES: Partial<Record<PageId, '/' | '/opportunities'>> = { home: '/', opportunities: '/opportunities' };
+export type ExtraPageId = keyof typeof EXTRA_PAGES;
+export type AppPageId = PageId | ExtraPageId;
+
+const isExtra = (id: string): id is ExtraPageId => Object.prototype.hasOwnProperty.call(EXTRA_PAGES, id);
+
+/** Path and title key of a page the app can open, or null for an unknown id (an old or typed link). */
+export function appPage(id: string | undefined): { id: AppPageId; path: string; title: string } | null {
+  if (!id) return null;
+  if (isExtra(id)) {
+    const extra = EXTRA_PAGES[id];
+    return { id, path: extra.path, title: extra.title };
+  }
+  const page = PAGES.find((p) => p.id === id);
+  return page ? { id: page.id, path: page.path, title: `nav.${page.id}` } : null;
+}
+
+const CLUB_ROLES = ['club', 'academy'];
 
 /**
- * The pages of a menu group that a guest sees, as on the website: Administration (admin accounts only) and
- * My posted offers (club and academy accounts only) are left out until sign-in exists in the app (part 2).
+ * The pages of a menu group that the member sees, as the website's menu: Administration for admin accounts only,
+ * My posted offers for club and academy accounts only; a guest (or a role not known) sees neither.
  */
-export function guestGroupPages(group: MenuGroupId): PageId[] {
+export function groupPages(group: MenuGroupId, role: string | null = null): PageId[] {
   const entry = MENU.find((e) => e.type === 'group' && e.id === group);
   if (!entry || entry.type !== 'group') return [];
   return entry.pages.filter((id) => {
     const page = pageById(id);
-    return !page.adminOnly && !page.clubOnly;
+    if (page.adminOnly) return role === 'admin';
+    if (page.clubOnly) return role !== null && CLUB_ROLES.includes(role);
+    return true;
   });
 }
 
-/** Opens a page: its tab when it has one, else the page's screen with "Open on the website". */
-export function openPage(router: ReturnType<typeof useRouter>, id: PageId): void {
-  const tab = TAB_ROUTES[id];
-  if (tab) router.navigate(tab);
+/** The tab a page belongs to: its own (Home, Opportunities) or its menu group's (My space, Network); else none. */
+export function tabOf(id: PageId): '/' | '/opportunities' | '/my-space' | '/network' | null {
+  if (id === 'home') return '/';
+  if (id === 'opportunities') return '/opportunities';
+  const group = MENU.find((e) => e.type === 'group' && e.pages.includes(id));
+  if (group?.type === 'group' && group.id === 'my_space') return '/my-space';
+  if (group?.type === 'group' && group.id === 'network') return '/network';
+  return null;
+}
+
+/** Opens a page in the app: in its tab (My space and Network open the page in the tab), else above the tabs. */
+export function openPage(router: ReturnType<typeof useRouter>, id: AppPageId): void {
+  const tab = isExtra(id) ? null : tabOf(id);
+  if (tab === '/my-space' || tab === '/network') router.navigate({ pathname: tab, params: { page: id, n: String(Date.now()) } });
+  else if (tab) router.navigate(tab);
   else router.push({ pathname: '/page/[id]', params: { id } });
 }
 
-/** Opens a website address in the phone's browser (a new tab on Expo web). */
+/** Opens an address in the phone's browser (another website; a new tab on Expo web). */
 export function openWebsite(url: string): void {
   void WebBrowser.openBrowserAsync(url).catch(() => undefined);
 }
-
-export const openWebsitePage = (id: PageId) => openWebsite(websitePageUrl(id));
-export const openWebsitePath = (path: string) => openWebsite(siteUrl(path));
 
 /** "Contactfoot Protect" -> "CP" (the website's initials circles). */
 export function initials(name: string): string {

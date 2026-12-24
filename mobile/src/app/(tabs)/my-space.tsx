@@ -1,13 +1,7 @@
-import { MenuList } from '@/components/menu-list';
-import { Screen } from '@/components/ui';
-import { useT } from '@/lib/i18n';
-import { guestGroupPages } from '@/lib/pages';
+// My space: the website's My space pages in the app, one WebView for the tab (phone app part 2).
+
+import { GroupTab } from '@/components/group-tab';
 
 export default function MySpaceScreen() {
-  const t = useT();
-  return (
-    <Screen>
-      <MenuList title={t('nav.my_space')} pages={guestGroupPages('my_space')} />
-    </Screen>
-  );
+  return <GroupTab group="my_space" />;
 }

@@ -1,7 +1,8 @@
-// Home for a guest (phone app part 1), with the website Home's public content: the hero and its three numbers (from
-// the API, as the website), the poster, the greeting card ("See my offers", "Create my account"), "Recommended for you"
-// with the guest's sign-in text, "Next steps" and "All services" (the 24 cards of packages/shared/src/nav.ts).
-// Sign-in comes with part 2: until then the account buttons open the website.
+// Home (phone app parts 1 and 2), with the website Home's public content: the hero and its three numbers (from the API,
+// as the website), the poster, the greeting card, "Recommended for you", "Next steps" and "All services" (the 24
+// cards of packages/shared/src/nav.ts). A guest gets "Create my account" and "Sign in" (the website's pages, in the
+// app); a signed-in member (/app/badge) gets "My space", the unread messages and the passport step. Every page opens
+// in the app (lib/pages.ts).
 
 import { SERVICES } from '@shared/nav';
 import { Image } from 'expo-image';
@@ -15,12 +16,15 @@ import { Brand, Fonts, MinTouch, Radius, Spacing } from '@/constants/theme';
 import { useColors } from '@/hooks/use-colors';
 import { fetchHomeStats, type HomeStats } from '@/lib/api';
 import { useI18n } from '@/lib/i18n';
-import { initials, openPage, openWebsitePath } from '@/lib/pages';
+import { useAccount } from '@/lib/account';
+import { initials, openPage } from '@/lib/pages';
 
 type Load = { state: 'loading' } | { state: 'error' } | { state: 'done'; stats: HomeStats };
 
 export default function HomeScreen() {
   const { t, number } = useI18n();
+  const { signedIn, badge, refresh: refreshBadge } = useAccount();
+  const unread = signedIn ? (badge?.messages ?? 0) : 0;
   const colors = useColors();
   const router = useRouter();
   const [load, setLoad] = useState<Load>({ state: 'loading' });
@@ -35,6 +39,8 @@ export default function HomeScreen() {
   }, []);
 
   useEffect(() => {
+    // Loads the numbers from the website (an outside system): the state changes after the answer comes.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     void refresh();
   }, [refresh]);
 
@@ -47,7 +53,7 @@ export default function HomeScreen() {
           refreshing={refreshing}
           onRefresh={() => {
             setRefreshing(true);
-            void refresh().finally(() => setRefreshing(false));
+            void Promise.all([refresh(), refreshBadge()]).finally(() => setRefreshing(false));
           }}
         />
       }>
@@ -98,25 +104,34 @@ export default function HomeScreen() {
         </View>
         <View style={styles.buttons}>
           <Button label={t('home.see_offers')} onPress={() => openPage(router, 'opportunities')} />
-          <Button kind="outline" label={t('home.create_account')} onPress={() => openWebsitePath('/register')} />
+          {signedIn ? (
+            <Button kind="outline" label={t('nav.my_space')} onPress={() => router.navigate('/my-space')} />
+          ) : (
+            <Button kind="outline" label={t('home.create_account')} onPress={() => openPage(router, 'register')} />
+          )}
         </View>
       </Panel>
 
-      {/* Recommended for you: for a guest, the website's sign-in text */}
+      {/* Recommended for you: for a guest, the website's sign-in text; for a member, the offers board */}
       <Panel style={{ gap: 10 }}>
         <AppText variant="heading" accessibilityRole="header">
           {t('home.recommended')}
         </AppText>
         <View style={[styles.empty, { borderColor: colors.line }]}>
-          <AppText mute style={styles.center}>
-            {t('home.recommended_guest')}
-          </AppText>
-          <AppText variant="small" mute style={styles.center}>
-            {t('app.sign_in_later')}
-          </AppText>
-          <View style={{ alignSelf: 'center' }}>
-            <TextLink label={t('app.sign_in_website')} onPress={() => openWebsitePath('/login')} />
-          </View>
+          {signedIn ? (
+            <View style={{ alignSelf: 'center' }}>
+              <TextLink label={t('home.steps.browse_offers')} onPress={() => openPage(router, 'opportunities')} />
+            </View>
+          ) : (
+            <>
+              <AppText mute style={styles.center}>
+                {t('home.recommended_guest')}
+              </AppText>
+              <View style={{ alignSelf: 'center' }}>
+                <TextLink label={t('header.sign_in')} onPress={() => openPage(router, 'login')} />
+              </View>
+            </>
+          )}
         </View>
       </Panel>
 
@@ -125,10 +140,20 @@ export default function HomeScreen() {
         <AppText variant="heading" accessibilityRole="header">
           {t('home.next_steps')}
         </AppText>
-        <Pressable accessibilityRole="link" onPress={() => openWebsitePath('/register')} style={styles.step}>
-          <View style={styles.stepDot} />
-          <AppText style={{ flex: 1 }}>{t('home.steps.create_account')}</AppText>
-        </Pressable>
+        {signedIn ? (
+          <>
+            {unread > 0 ? (
+              <Step
+                label={t('home.steps.unread', { count: number(unread) })}
+                onPress={() => openPage(router, 'messages')}
+              />
+            ) : null}
+            <Step label={t('home.steps.complete_passport')} onPress={() => openPage(router, 'passport')} />
+            <Step label={t('home.steps.browse_offers')} onPress={() => openPage(router, 'opportunities')} />
+          </>
+        ) : (
+          <Step label={t('home.steps.create_account')} onPress={() => openPage(router, 'register')} />
+        )}
       </Panel>
 
       {/* All services */}
@@ -171,6 +196,15 @@ export default function HomeScreen() {
         })}
       </View>
     </Screen>
+  );
+}
+
+function Step({ label, onPress }: { label: string; onPress: () => void }) {
+  return (
+    <Pressable accessibilityRole="link" onPress={onPress} style={styles.step}>
+      <View style={styles.stepDot} />
+      <AppText style={{ flex: 1 }}>{label}</AppText>
+    </Pressable>
   );
 }
 

@@ -1,13 +1,7 @@
-import { MenuList } from '@/components/menu-list';
-import { Screen } from '@/components/ui';
-import { useT } from '@/lib/i18n';
-import { guestGroupPages } from '@/lib/pages';
+// Network: the website's Network pages in the app, one WebView for the tab (phone app part 2).
+
+import { GroupTab } from '@/components/group-tab';
 
 export default function NetworkScreen() {
-  const t = useT();
-  return (
-    <Screen>
-      <MenuList title={t('nav.network')} pages={guestGroupPages('network')} />
-    </Screen>
-  );
+  return <GroupTab group="network" />;
 }

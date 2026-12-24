@@ -3,7 +3,7 @@
 //   EXPO_PUBLIC_API_URL=http://127.0.0.1:8000 npx expo start --web
 // Expo reads EXPO_PUBLIC_* variables at build time (also from mobile/.env.local, git-ignored).
 
-import { PAGES, type PageId } from '@shared/nav';
+import { sitePageUrl } from '@shared/appWeb';
 
 /** The test server, until the client's domain exists (notes/requirements.md). */
 export const DEFAULT_API_URL = 'https://testcaresortwork.co.in/ContactFoot';
@@ -21,11 +21,8 @@ export function siteUrl(path: string): string {
   return SITE_URL + (path.startsWith('/') ? path : `/${path}`);
 }
 
-/** The same page on the website (the "Open on the website" links of screens not in the app yet). */
-export function websitePageUrl(id: PageId): string {
-  const page = PAGES.find((p) => p.id === id);
-  return siteUrl(page?.path ?? '/');
-}
+/** A website page in the app's language, as the app's WebViews open it: "https://…/ContactFoot/news?lang=fr". */
+export const pageUrl = (path: string, locale: string): string => sitePageUrl(SITE_URL, path, locale);
 
 /** URL of a JSON API endpoint: apiUrl('home') -> "https://…/ContactFoot/api/v1/home". */
 export function apiUrl(endpoint: string): string {

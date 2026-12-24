@@ -1,5 +1,6 @@
 // App frame: translations (8 languages, Arabic right-to-left), the brand theme in light and dark mode, the tabs
-// ((tabs)/_layout.tsx) and, above them, the screens of pages not in the app yet (page/[id]) and the language picker.
+// ((tabs)/_layout.tsx) and, above them, the website pages opened from the Menu, the bell or the account buttons
+// (page/[id], in a WebView) and the language picker. AccountProvider reads the website's /app/badge (signed in, counts).
 
 import { DarkTheme, DefaultTheme, LocaleProvider, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
@@ -7,6 +8,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 
 import { DirectionRoot } from '@/components/direction-root';
+import { AccountProvider } from '@/lib/account';
 import { Colors, headerStyle } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { I18nProvider, useI18n } from '@/lib/i18n';
@@ -50,7 +52,9 @@ function Frame() {
 export default function RootLayout() {
   return (
     <I18nProvider>
-      <Frame />
+      <AccountProvider>
+        <Frame />
+      </AccountProvider>
     </I18nProvider>
   );
 }

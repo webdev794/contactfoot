@@ -1,14 +1,18 @@
 // Bottom tabs, matching the website's menu (decisions.md 2026-12-24): Home, Opportunities, My space, Network, and
-// "Menu" with Football, Data, Plans and the language. Each tab's header carries the logo and the language button.
+// "Menu" with Football, Data, Plans, the account and the language. Each tab's header carries the logo, the bell (signed
+// in) and the language button; My space shows the unread messages (phone app part 2: /app/badge).
 
+import { badgeText } from '@shared/appWeb';
 import { Image } from 'expo-image';
 import { Tabs } from 'expo-router';
 import { SymbolView, type SymbolViewProps } from 'expo-symbols';
-import type { ColorValue } from 'react-native';
+import { View, type ColorValue } from 'react-native';
 
+import { BellButton } from '@/components/bell-button';
 import { LanguageButton } from '@/components/language-button';
-import { headerStyle } from '@/constants/theme';
+import { Brand, headerStyle } from '@/constants/theme';
 import { useColors } from '@/hooks/use-colors';
+import { useAccount } from '@/lib/account';
 import { useT } from '@/lib/i18n';
 
 type Icon = SymbolViewProps['name'];
@@ -24,22 +28,33 @@ function Logo() {
     <Image
       source={require('@/assets/images/contactfoot-logo.webp')}
       accessibilityLabel={t('header.logo_alt')}
-      style={{ width: 170, height: 30, borderRadius: 6 }}
+      style={{ width: 150, height: 27, borderRadius: 6 }}
       contentFit="contain"
     />
+  );
+}
+
+function HeaderButtons() {
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+      <BellButton />
+      <LanguageButton />
+    </View>
   );
 }
 
 export default function TabLayout() {
   const t = useT();
   const colors = useColors();
+  const { badge } = useAccount();
+  const messages = badge?.signedIn ? badgeText(badge.messages) : '';
   return (
     <Tabs
       screenOptions={{
         ...headerStyle,
         headerTitle: () => <Logo />,
         headerTitleAlign: 'left',
-        headerRight: () => <LanguageButton />,
+        headerRight: () => <HeaderButtons />,
         tabBarActiveTintColor: colors.accent,
         tabBarInactiveTintColor: colors.mute,
         tabBarStyle: { backgroundColor: colors.card, borderTopColor: colors.line },
@@ -55,7 +70,15 @@ export default function TabLayout() {
       />
       <Tabs.Screen
         name="my-space"
-        options={{ title: t('nav.my_space'), tabBarIcon: icon({ ios: 'person.crop.circle', android: 'person', web: 'person' }) }}
+        options={{
+          title: t('nav.my_space'),
+          tabBarIcon: icon({ ios: 'person.crop.circle', android: 'person', web: 'person' }),
+          tabBarBadge: messages || undefined,
+          tabBarBadgeStyle: { backgroundColor: Brand.alert, color: '#ffffff' },
+          tabBarAccessibilityLabel: messages
+            ? `${t('nav.my_space')}, ${t('nav.messages')}: ${messages}`
+            : t('nav.my_space'),
+        }}
       />
       <Tabs.Screen
         name="network"
@@ -65,7 +88,7 @@ export default function TabLayout() {
         name="menu"
         options={{
           title: t('header.menu'),
-          tabBarIcon: icon({ ios: 'line.3.horizontal', android: 'menu', web: 'menu' })
+          tabBarIcon: icon({ ios: 'line.3.horizontal', android: 'menu', web: 'menu' }),
         }}
       />
     </Tabs>
