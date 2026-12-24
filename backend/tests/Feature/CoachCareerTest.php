@@ -267,6 +267,17 @@ it('lets ordinary football words through the checker', function (string $achieve
     "Managed the team's Facebook page and website.",
     'Vainqueur de la Coupe Orange Money 2018, page Facebook du club.',
     'Frais de formation payés par la fédération.',
+    // B247: the same in the other site languages, apps written in their own script, "WhatsApp-Gruppe", "微信群".
+    'إدارة مجموعة واتساب لأولياء الأمور.',
+    'إدارة صفحة فيسبوك للنادي.',
+    'Вёл группу в WhatsApp для родителей.',
+    'Вёл группу в ватсапе для родителей.',
+    '管理家长微信群。',
+    'Gestión del grupo de WhatsApp de los padres.',
+    'Gestão do grupo do WhatsApp dos pais.',
+    'Betreuung der WhatsApp-Gruppe der Eltern.',
+    'Gagné le prix en espèces du tournoi U17.',
+    'Ganó el premio en efectivo del torneo U17.',
 ]);
 
 it('still refuses a request or a contact written next to a record phrase in the achievements (B245)', function (string $text, string $key) {
@@ -282,6 +293,11 @@ it('still refuses a request or a contact written next to a record phrase in the 
     ['WhatsApp group: +225 07 12 34 56 78', 'coach_career.errors.outside_contact'],
     ['Facebook page @coachmoussa', 'coach_career.errors.outside_contact'],
     ['Join my WhatsApp group', 'coach_career.errors.outside_contact'],
+    // B247: the new forms keep a real contact or request next to them refused.
+    ['مجموعة واتساب: 77 123 45 67', 'coach_career.errors.outside_contact'],
+    ['WhatsApp-Gruppe: +225 07 12 34 56 78', 'coach_career.errors.outside_contact'],
+    ['Prix en espèces : envoie 20 000 F avant l\'essai', 'coach_career.errors.asks_for_money'],
+    ['Вступай в группу в WhatsApp', 'coach_career.errors.outside_contact'],
 ]);
 
 it('keeps the full checker on the club name (B245 is for the achievements only)', function () {
