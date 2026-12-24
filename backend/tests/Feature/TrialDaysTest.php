@@ -147,6 +147,11 @@ it('refuses texts asking for money, promising a guaranteed contract or visa, or 
     'deposit deadline and an amount' => ['description', 'Délai de dépôt : 25 000 F avant vendredi', 'asks_for_money'],
     'never pay late' => ['description', 'Never pay late: 25 000 F before Friday', 'asks_for_money'],
     'OM' => ['description', "Fais un OM de 25 000 au coach avant l'essai", 'asks_for_money'],
+    // B227 (re-opened): an amount in words after "momo me"; B234: "OM me", words between a guarantee and the contract.
+    'momo me, amount in words' => ['description', 'Momo me fifty dollars to confirm your place.', 'asks_for_money'],
+    'OM me' => ['description', 'OM me 20 000 F before the trial.', 'asks_for_money'],
+    'guarantee with a word between' => ['title', 'Guaranteed pro contract after one season', 'guarantee'],
+    'guarantee after the noun' => ['description', 'Contrat professionnel garanti pour les meilleurs.', 'guarantee'],
 ]);
 
 it('re-checks the rules in the model: unverified club, no free declaration, past date, unsafe text', function () {

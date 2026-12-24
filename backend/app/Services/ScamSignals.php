@@ -37,7 +37,7 @@ class ScamSignals
      * Common endings of web addresses (not words such as "club", "pro" or "live", often typed after a full stop: those
      * count only with a path, "sahel.club/apply").
      */
-    private const TLD = 'com|net|org|info|biz|io|co|app|xyz|online|site|shop|store|ly|gl|tv|africa|sn|ci|cm|ng|gh|ma|fr|be|ch|de|uk|es|pt|ru|cn|ke|za|tn|dz|ml|bf|ne|tg|bj|ga|cd|cg|gn|mr|ug|tz|rw|et|eg|br|ao|mz|cv|us|ca|ae|qa|sa|lu|nl|eu|me|top|space|ee|tk|icu|vip|cc|ws';
+    private const TLD = 'com|net|org|edu|info|biz|io|co|app|xyz|online|site|shop|store|ly|gl|tv|africa|sn|ci|cm|ng|gh|ma|fr|be|ch|de|uk|es|pt|ru|cn|ke|za|tn|dz|ml|bf|ne|tg|bj|ga|cd|cg|gn|mr|ug|tz|rw|et|eg|br|ao|mz|cv|us|ca|ae|qa|sa|lu|nl|eu|me|top|space|ee|tk|icu|vip|cc|ws';
 
     private const SEPARATORS = '[ .\-_*·|\/\\\\]';
 
@@ -179,6 +179,23 @@ class ScamSignals
      */
     private const WORDS_AMOUNT = '(?:'.self::B.'(?:mille|mil|thousand|тысяч\p{L}*|тыс|الف|الاف|cents?|hundred|сто)|cientos|[ae]ntos|hundert|tausend|сот|ста|сти|مائ[ةه]|مئ[ةه]|مي[ةه]|مائتين|مئتين|مائتان|مئتان) (?:de |d[\'’] ?)?(?:francs?|f ?cfa|cfa|euros?|dollars?|d[óo]lar(?:es)?|naira|cedis?|reais|руб\p{L}*|долл\p{L}*|евро|دولار|يورو|فرنك|درهم|دينار|جنيه)'.self::END;
 
+    /**
+     * B227: an amount right after "momo me", "cash me", "Wave me", "OM me"… written otherwise than AMOUNT: a number and
+     * "thousand" ("momo me 20 thousand"), number words before "thousand" or a currency ("cash me twenty thousand", "momo
+     * me fifty dollars", "momo-moi vingt mille francs"), or a vague amount ("Momo me a small amount", "un peu", "the
+     * money"). The words are repeated with "*", not a count: PCRE copies a group once per count (size limit,
+     * ScamSignalsTest). offerChecker.ts VERB_AMOUNT.
+     */
+    private const VERB_AMOUNT = '(?:[0-9]+(?:[.,][0-9]+)? ?(?:thousand|mille|mil)|(?:(?:a|an|the|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fourty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|and|un|une|le|les|deux|trois|quatre|cinq|six|sept|huit|neuf|dix|onze|douze|treize|quatorze|quinze|seize|vingt|vingts|trente|quarante|cinquante|soixante|cent|cents|mille|et)[ -])*(?:thousand|mille|hundred|cents?|millions?|francs?|f ?cfa|cfa|euros?|dollars?|bucks|naira|cedis?|shillings?|rands?|dirhams?)|(?:(?:a|an|some|the|small|little|tiny|quick|of|une?|la|le|de|du|des|petite?|quelque) |l[\'’] ?)*(?:amount|sum|money|cash|funds|something|bit|little|somme|montant|argent|fric|chose|peu))'.self::END;
+
+    /**
+     * B234: up to two words between a guarantee and the contract or visa it promises ("Guaranteed pro contract", "Visa
+     * étudiant garanti", "A pro contract is guaranteed", "Visado de estudiante garantizado"), but not a negation or a word
+     * that leads to something else ("Contract not guaranteed", "guaranteed housing and visa support"). Denials ("No
+     * contract is guaranteed") are taken out first (notSigns()). offerChecker.ts GUARANTEE_GAP.
+     */
+    private const GUARANTEE_GAP = '(?: (?!(?:no|not|non|never|nor|neither|without|nothing|and|or|with|for|plus|but|than|pas|ni|jamais|sans|rien|et|ou|avec|pour|mais|aucun\p{L}*|nunca|sin|nada|ning[úu]n\p{L}*|y|o|con|para|pero|n[ãa]o|nem|sem|nenhum\p{L}*|e|com|mas|nicht|nie|niemals|kein\p{L}*|ohne|nichts|und|oder|mit|f[üu]r|aber|не|нет|ни|без|ничего|и|или|с|для|но)(?![\p{L}\p{N}-]))[\p{L}\p{N}][\p{L}\p{N}-]*){0,2} ';
+
     /** The first character of Chinese advice not to pay ("不要", "别", "切勿", "绝不", "永远不要", "千万不要", "请勿", "无需"). */
     private const CHINESE_ADVICE = '[不别切绝永千请无]';
 
@@ -295,6 +312,12 @@ class ScamSignals
         $bare = self::BARE_AMOUNT;
         // A salary or a monthly price after the amount is not a request to pay ("On paie 300 000 F par mois").
         $notSalary = '(?![^.!?\n]{0,30}'.self::SALARY.')';
+        // B227: mobile money as a verb, "momo me", "momo-moi", "cash me", "Momo 2 me"; B234: "OM me" only at the start of a
+        // word that is not after an apostrophe ("L'OM nous a coûté 50 euros" is the club).
+        $toMe = '[ -]?(?:2 |to )?(?:me|moi|us|nous|him|her|lui)'.$end;
+        $notAfterApostrophe = '(?:^|[^\p{L}\p{N}\'’])';
+        // B234: up to two words between a guarantee and the contract or visa (GUARANTEE_GAP).
+        $gap = self::GUARANTEE_GAP;
         // What an amount is for ($money: "200 Euro für die Probe", "15 000 F to confirm your place"), also after a comma
         // ("15 000 рублей, чтобы подтвердить место"; offerChecker.ts AMOUNT_PURPOSE).
         $purpose = '(?: \p{L}+){0,2},? (?:for (?:the )?(?:trial|test|registration|form|application|file)|pour (?:l[\'’] ?|le |la )?(?:essai|test|dossier|inscription|formulaire)|para (?:la |el |a |o )?(?:prueba|inscripci[óo]n|registro|teste|inscri[çc][ãa]o|formulario|formul[áa]rio)|f[üu]r (?:die |das |den )?(?:probe\p{L}*|anmeldung|registrierung|bewerbung|test)|за (?:просмотр|регистрац\p{L}*|участие|оформлени\p{L}*)|(?:مقابل|من اجل) (?:الاختبار|التسجيل|التجرب[ةه])|لل(?:تسجيل|اختبار|تجرب[ةه])|to (?:confirm|secure|book|reserve|keep|guarantee) (?:your|ur|the|a|his|her) (?:place|spot|seat|slot)|pour (?:confirmer|r[ée]server|garantir|valider|bloquer|s[ée]curiser|garder) (?:ta|votre|sa|la) place|para (?:confirmar|reservar|asegurar|garantizar|guardar) (?:tu|su|la) (?:plaza|lugar|puesto)|para (?:confirmar|reservar|garantir|assegurar|guardar) (?:a (?:sua |tua )?|o (?:seu |teu )?|sua |tua |seu |teu )?(?:vaga|lugar)|um (?:deinen|ihren|den|seinen) platz zu (?:sichern|best[äa]tigen|reservieren|halten)|чтобы (?:подтвердить|забронировать|закрепить|сохранить) (?:сво[её] |за собой )?место|ل(?:تاكيد|حجز|ضمان) (?:مكانك|مكانه|المكان|حجزك))'.$end;
@@ -384,8 +407,10 @@ class ScamSignals
             'western ?union|money ?gram|ria money|world ?remit|remitly|taptap ?send|lemfi|express union|'.$b.'(?:par|via|by|sur|on|avec|with|en|por) wari'.$end.'|'.$b.'wari ?[:=]|'.$b.'bizum'.$end,
             // B228: "Momo" before an amount ("Momo 50 000", "Send it momo, 25k"), not before a minute, a goal count or an
             // age ("Goals: Momo 23'", "Momo 2 goals", "Momo 17 ans", "AS Momo 1990"). B227: "momo" / "cash" as a verb before
-            // an amount ("Momo me 20k", "momo-moi 20 000 F", "Pls momo me the 50 cedis", "Momo 2 me 20k", "Cash me 20k").
-            'mobile ?money|orange ?money|mtn ?momo|'.$b.'(?:par|via|by|sur|on|por|pelo|per|through|en|au|mon|ton|my|your|ur|son|votre|un|une|le|du|the) momo'.$end.'|'.$b.'momo (?:number|num[ée]ro|n[°º]|account|compte|wallet|code|pay|transfer|transfert)'.$end.'|'.$b.'momo ?(?:[:=]|\+[0-9])|'.$b.'(?:momo[ ,]+|(?:momo|cash)[ -]?(?:2 |to )?(?:me|moi|us|nous|him|her|lui)'.$end.'(?: \p{L}+){0,2}[ :]+)'.self::AMOUNT.$notSalary.'|m-?pesa|airtel money|moov money|free money|ecocash|flooz|'.$b.'t-?money'.$end.'|wizall',
+            // an amount ("Momo me 20k", "momo-moi 20 000 F", "Pls momo me the 50 cedis", "Momo 2 me 20k", "Cash me 20k"), and
+            // right before an amount in words or a vague one ("momo me twenty thousand francs", "Momo me a small amount";
+            // VERB_AMOUNT). B234: "Wave me", "Wari me", "OM me" ($toMe, $notAfterApostrophe).
+            'mobile ?money|orange ?money|mtn ?momo|'.$b.'(?:par|via|by|sur|on|por|pelo|per|through|en|au|mon|ton|my|your|ur|son|votre|un|une|le|du|the) momo'.$end.'|'.$b.'momo (?:number|num[ée]ro|n[°º]|account|compte|wallet|code|pay|transfer|transfert)'.$end.'|'.$b.'momo ?(?:[:=]|\+[0-9])|(?:'.$b.'(?:momo[ ,]+|(?:momo|cash|wave|wari)'.$toMe.'(?: \p{L}+){0,2}[ :]+)|'.$notAfterApostrophe.'om'.$toMe.'[ :]+)'.self::AMOUNT.$notSalary.'|(?:'.$b.'(?:momo|cash|wave|wari)|'.$notAfterApostrophe.'om)'.$toMe.'[ :]+'.self::VERB_AMOUNT.$notSalary.'|m-?pesa|airtel money|moov money|free money|ecocash|flooz|'.$b.'t-?money'.$end.'|wizall',
             // B229: Orange Money written "OM" ("Fais un OM de 25 000 au coach"; not the club "l'OM")
             $b.'(?:un|ton|mon) om de [0-9]|'.$b.'(?:fais|faites|fait|envoie|envoyez|envoi)(?:-moi| moi)? un om'.$end,
             // B89: Wave, Senegal's main mobile money ("Fais-moi un Wave de 10 000", "Wave : 77 …")
@@ -452,22 +477,34 @@ class ScamSignals
             $b.'(?:gmail|yahoo|hotmail|ymail|proton ?mail)|@outlook\.|@icloud\.|@live\.|جيميل|جي ميل|هوتميل|ياهو',
         ];
         $visa = [
-            'visa (?:garanti|assuré)|guaranteed visa|visa guaranteed',
+            'visa (?:garanti(?:e|s|es)?|assuré(?:e|s|es)?)'.$end.'|guaranteed visa|visa guaranteed',
             // B89: "100% visa success", "visa 100% garanti"; not "visa 100% pris en charge" (paid by the club)
             '100 ?% (?:de |du )?(?:visa|visado|visto|visum) (?:garanti|guarantee|assur|success|r[ée]ussi|approv|aprobad|aprovad|s[uû]r|sure|segur|sicher)|(?:visa|visado|visto|visum) (?:à |a )?100 ?% (?:garanti|guarantee|assur|s[uû]r|sure|segur|garantiz|garantid|garantiert|sicher)',
             'visado (?:garantizado|asegurado)|visa garantizada|visto (?:garantido|assegurado)',
             'visum garantiert|garantiert\p{L}* visum',
             'гарантированн\p{L}* виз|виз\p{L}* гарантирован',
+            // B234: up to two words between ($gap): "Guaranteed student visa", "The visa is guaranteed", "Visa étudiant
+            // garanti", "Visado de estudiante garantizado", "Garantiertes Studentenvisum", "Studentenvisum garantiert".
+            $b.'guarantee[ds]?(?: (?:you|your|him|her|them|a|an|the))*'.$gap.'visas?'.$end.'|'.$b.'visas?'.$gap.'guaranteed'.$end,
+            $b.'(?:visas?|visados?|vistos?)'.$gap.'(?:garanti(?:e|s|es)?|garantizad[oa]s?|garantid[oa]s?)'.$end,
+            'garantiert\p{L}*'.$gap.'\p{L}*visum|visum'.$gap.'garantiert'.$end,
+            'гарантированн\p{L}*'.$gap.'виз|'.$b.'виз\p{L}*'.$gap.'гарантирован',
             '保证签证|签证保证|包签证|包办签证|保签',
             'تاشير[ةه] مضمون|ضمان التاشير|فيزا مضمون',
         ];
         $contract = [
-            'contrat (?:garanti|assuré)|signature (?:garantie|assurée)|guaranteed (?:contract|signing)|contract guaranteed',
+            'contrat (?:garanti(?:e|s|es)?|assuré(?:e|s|es)?)'.$end.'|signature (?:garantie|assurée)|guaranteed (?:contract|signing)|contract guaranteed',
             // "100%" only next to a promise ("100% sûr", "garanti à 100%"), not "I gave 100% in training"
             '100 ?% ?(?:garanti|guarantee|assur|sure|s[uû]r|segur|garantiz|garantid|garantiert|sicher|гарант|保证|مضمون)|(?:garanti|guaranteed|assur[ée]|garantizad|garantid|garantiert|гарантирован)\p{L}* (?:à |a |zu |на )?100 ?%|保证100 ?%|مضمون 100 ?%',
             'contrato (?:garantizado|asegurado|garantido)|fichaje garantizado|assinatura garantida',
             'vertrag garantiert|garantiert\p{L}* vertrag|vertragsgarantie',
             'гарантированн\p{L}* контракт|контракт гарантирован',
+            // B234: up to two words between ($gap): "Guaranteed pro contract", "A pro contract is guaranteed", "Contrat pro
+            // garanti", "Contrato profesional garantizado", "Garantierter Profivertrag", "Der Vertrag ist garantiert".
+            $b.'guarantee[ds]?(?: (?:you|your|him|her|them|a|an|the))*'.$gap.'(?:contracts?|signing)'.$end.'|'.$b.'(?:contracts?|signing)'.$gap.'guaranteed'.$end,
+            $b.'(?:contrats?|contratos?|fichajes?)'.$gap.'(?:garanti(?:e|s|es)?|garantizad[oa]s?|garantid[oa]s?)'.$end,
+            'garantiert\p{L}*'.$gap.'\p{L}*vertr[äa]g|vertrag'.$gap.'garantiert'.$end,
+            'гарантированн\p{L}*'.$gap.'контракт|'.$b.'контракт\p{L}*'.$gap.'гарантирован',
             '保证合同|合同保证|保证签约|包签约',
             'عقد (?:احترافي )?مضمون|توقيع مضمون',
         ];
@@ -601,6 +638,12 @@ class ScamSignals
             // B88: a fee or payment that is denied ("no fee is ever asked", "aucun frais", "keine Gebühr", "不收任何费用"; B95:
             // "0 € Gebühr").
             self::B.'(?:no|aucune?s?|sans|pas de|jamais de|z[ée]ro|never|without|sin|ning[úu]na?|sem|nenhuma?|keine?n?|ohne|без|никаких|0 ?(?:€|euros?|eur|f|f ?cfa|cfa|francs?|\$|dollars?|reais|naira|руб\p{L}*))(?: (?!pa[yig]|zahl|bezahl|оплат|плат)[\p{L}\'’-]+){0,2} (?:fees?|frais|payments?|paiements?|cuotas?|pagos?|taxas?|pagamentos?|geb[üu]hr\p{L}*|zahlung\p{L}*|взнос\p{L}*|оплат\p{L}*|плат\p{L}*|сбор\p{L}*)'.$end.'|geb[üu]hrenfrei|不(?:收|需要?|用)(?:取|交|付)?(?:任何)?(?:试训|报名|注册)?费用?|(?:بدون|بلا|دون)(?: \p{L}+){0,2} (?:رسوم|دفع|مصاريف)',
+            // B234: a contract or visa that is denied ("No contract is guaranteed", "Pas de contrat garanti", "Kein Vertrag ist
+            // garantiert", "Ningún contrato está garantizado", "Without a guaranteed visa"): the guarantee rules read up to
+            // two words between, and an honest text must not read as a promise.
+            self::B.'(?:no|not|never|neither|without|aucune?s?|pas|ni|jamais|sans|non|sin|ning[úu]n[oa]?|nunca|sem|nenhum[oa]?|n[ãa]o|nem|kein\p{L}*|nicht|ohne|nie|niemals|без|нет|никак\p{L}*|ни|не)(?: (?:a|an|the|any|pro|de|du|un|une|le|la|les|el|los|las|um|uma|o|os|as|ein\p{L}*|der|die|das|den|professional|professionnel\p{L}*|profesional\p{L}*|profissional\p{L}*))? (?:(?:contracts?|contrats?|contratos?|signing|fichajes?|visas?|visados?|vistos?|\p{L}*vertr[äa]g\p{L}*|\p{L}*visum|контракт\p{L}*|виз\p{L}*)(?: [\p{L}\'’-]+){0,4} (?:guaranteed|garanti(?:e|s|es)?|garantizad[oa]s?|garantid[oa]s?|garantiert\p{L}*|гарантирован\p{L}*)|(?:guaranteed|garantiert\p{L}*|гарантированн\p{L}*)(?: [\p{L}\'’-]+)? (?:contracts?|signing|visas?|\p{L}*vertr[äa]g\p{L}*|\p{L}*visum|контракт\p{L}*|виз\p{L}*))'.$end,
+            // B234: a guarantee that is refused ("No club can guarantee a visa", "We cannot guarantee you a contract").
+            self::B.'(?:no(?: \p{L}+)?|nobody|nothing|never|not|cannot|can ?not|can[\'’]?t|won[\'’]?t|will not|doesn[\'’]?t|does not|don[\'’]?t|do not|didn[\'’]?t|did not)(?: (?:can|could|will|would|may|ever|really|truly|actually))* guarantee[ds]?(?: (?:you|your|him|her|them|players?|a|an|the|any))*(?: [\p{L}-]+)? (?:visas?|contracts?|signing)'.$end,
             // B90: advice not to pay and the filing of applications (NOT_BEFORE_AMOUNT); a request to pay elsewhere in the text
             // still counts. B227: not when an amount comes soon after ("Never pay late: 25 000 F before Friday", "Délai de dépôt :
             // 25 000 F" stay requests). The amount is looked for once, before the phrases: PCRE refuses a compiled pattern

@@ -62,6 +62,9 @@ it('checks long pathological texts quickly', function (bool $nfkc) {
         'advice then an amount (B227)' => $fill('Never pay late: 25 000 F before Friday. ', 10000),
         'Chinese advice then an amount (B227)' => $fill('不要给任何人转账，交500元 ', 10000),
         'Momo before amounts (B227)' => $fill('Momo me 20k momo-moi 20 000 F ', 10000),
+        'Momo me, then number words (B227)' => $fill("momo me a the one two and twenty om me l'om nous ", 10000),
+        'words between a guarantee and a contract (B234)' => $fill('guaranteed pro new big contract and visa is not ', 10000),
+        'denied guarantees (B234)' => $fill('no pro contract is really not guaranteed, we cannot guarantee you a ', 10000),
     ];
     ScamSignals::$useNfkc = $nfkc;
     try {

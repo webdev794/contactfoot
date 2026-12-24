@@ -62,6 +62,20 @@ const SALARY_AMOUNT_AHEAD = String.raw`(?!(?=[\s\S]{0,40}?[^0-9]${AMOUNT}(?! ?[0
 // (WORDS_CURRENCY; see alternatives()).
 const WORDS_CURRENCY = String.raw` (?:de |d['’] ?)?(?:francs?|f ?cfa|cfa|euros?|dollars?|d[óo]lar(?:es)?|naira|cedis?|reais|руб\p{L}*|долл\p{L}*|евро|دولار|يورو|فرنك|درهم|دينار|جنيه)${END}`;
 const WORDS_AMOUNT = String.raw`(?:${B}(?:mille|mil|thousand|тысяч\p{L}*|тыс|الف|الاف|cents?|hundred|сто)|cientos|[ae]ntos|hundert|tausend|сот|ста|сти|مائ[ةه]|مئ[ةه]|مي[ةه]|مائتين|مئتين|مائتان|مئتان)${WORDS_CURRENCY}`;
+// B227: an amount right after "momo me", "cash me", "Wave me", "OM me"… written otherwise than AMOUNT: a number and
+// "thousand" ("momo me 20 thousand"), number words before "thousand" or a currency ("cash me twenty thousand", "momo me
+// fifty dollars", "momo-moi vingt mille francs"), or a vague amount ("Momo me a small amount", "un peu", "the money").
+// The words are repeated with "*", not a count: PHP's PCRE copies a group once per count (size limit, ScamSignalsTest).
+const VERB_AMOUNT = String.raw`(?:[0-9]+(?:[.,][0-9]+)? ?(?:thousand|mille|mil)|(?:(?:a|an|the|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fourty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|and|un|une|le|les|deux|trois|quatre|cinq|six|sept|huit|neuf|dix|onze|douze|treize|quatorze|quinze|seize|vingt|vingts|trente|quarante|cinquante|soixante|cent|cents|mille|et)[ -])*(?:thousand|mille|hundred|cents?|millions?|francs?|f ?cfa|cfa|euros?|dollars?|bucks|naira|cedis?|shillings?|rands?|dirhams?)|(?:(?:a|an|some|the|small|little|tiny|quick|of|une?|la|le|de|du|des|petite?|quelque) |l['’] ?)*(?:amount|sum|money|cash|funds|something|bit|little|somme|montant|argent|fric|chose|peu))${END}`;
+// B227: mobile money as a verb ("momo me", "momo-moi", "cash me", "Momo 2 me"); B234: "Wave me", "Wari me", and "OM me"
+// only at the start of a word that is not after an apostrophe ("L'OM nous a coûté 50 euros" is the club).
+const TO_ME = String.raw`[ -]?(?:2 |to )?(?:me|moi|us|nous|him|her|lui)${END}`;
+const NOT_AFTER_APOSTROPHE = String.raw`(?:^|[^\p{L}\p{N}'’])`;
+// B234: up to two words between a guarantee and the contract or visa it promises ("Guaranteed pro contract", "Visa
+// étudiant garanti", "A pro contract is guaranteed", "Visado de estudiante garantizado"), but not a negation or a word that
+// leads to something else ("Contract not guaranteed", "guaranteed housing and visa support"). Denials ("No contract is
+// guaranteed") are taken out first (NOT_SIGNS).
+const GUARANTEE_GAP = String.raw`(?: (?!(?:no|not|non|never|nor|neither|without|nothing|and|or|with|for|plus|but|than|pas|ni|jamais|sans|rien|et|ou|avec|pour|mais|aucun\p{L}*|nunca|sin|nada|ning[úu]n\p{L}*|y|o|con|para|pero|n[ãa]o|nem|sem|nenhum\p{L}*|e|com|mas|nicht|nie|niemals|kein\p{L}*|ohne|nichts|und|oder|mit|f[üu]r|aber|не|нет|ни|без|ничего|и|или|с|для|но)(?![\p{L}\p{N}-]))[\p{L}\p{N}][\p{L}\p{N}-]*){0,2} `;
 
 // An amount or a currency on its own is not a warning sign: a salary in an offer ("Salaire 300 000 F") or a
 // photographer's price ("25 000 F") is normal. It counts only when the same text also asks to pay or send
@@ -156,8 +170,10 @@ const MONEY = [
   String.raw`western ?union|money ?gram|ria money|world ?remit|remitly|taptap ?send|lemfi|express union|${B}(?:par|via|by|sur|on|avec|with|en|por) wari${END}|${B}wari ?[:=]|${B}bizum${END}`,
   // B228: "Momo" before an amount ("Momo 50 000", "Send it momo, 25k"), not before a minute, a goal count or an age
   // ("Goals: Momo 23'", "Momo 2 goals", "Momo 17 ans", "AS Momo 1990"). B227: "momo" / "cash" as a verb before an amount
-  // ("Momo me 20k", "momo-moi 20 000 F", "Pls momo me the 50 cedis", "Momo 2 me 20k", "Cash me 20k").
-  String.raw`mobile ?money|orange ?money|mtn ?momo|${B}(?:par|via|by|sur|on|por|pelo|per|through|en|au|mon|ton|my|your|ur|son|votre|un|une|le|du|the) momo${END}|${B}momo (?:number|num[ée]ro|n[°º]|account|compte|wallet|code|pay|transfer|transfert)${END}|${B}momo ?(?:[:=]|\+[0-9])|${B}(?:momo[ ,]+|(?:momo|cash)[ -]?(?:2 |to )?(?:me|moi|us|nous|him|her|lui)${END}(?: \p{L}+){0,2}[ :]+)${AMOUNT}${NOT_SALARY}|m-?pesa|airtel money|moov money|free money|ecocash|flooz|${B}t-?money${END}|wizall`,
+  // ("Momo me 20k", "momo-moi 20 000 F", "Pls momo me the 50 cedis", "Momo 2 me 20k", "Cash me 20k"), and right before an
+  // amount in words or a vague one ("momo me twenty thousand francs", "Momo me a small amount"; VERB_AMOUNT). B234: "Wave
+  // me", "Wari me", "OM me" (TO_ME, NOT_AFTER_APOSTROPHE).
+  String.raw`mobile ?money|orange ?money|mtn ?momo|${B}(?:par|via|by|sur|on|por|pelo|per|through|en|au|mon|ton|my|your|ur|son|votre|un|une|le|du|the) momo${END}|${B}momo (?:number|num[ée]ro|n[°º]|account|compte|wallet|code|pay|transfer|transfert)${END}|${B}momo ?(?:[:=]|\+[0-9])|(?:${B}(?:momo[ ,]+|(?:momo|cash|wave|wari)${TO_ME}(?: \p{L}+){0,2}[ :]+)|${NOT_AFTER_APOSTROPHE}om${TO_ME}[ :]+)${AMOUNT}${NOT_SALARY}|(?:${B}(?:momo|cash|wave|wari)|${NOT_AFTER_APOSTROPHE}om)${TO_ME}[ :]+${VERB_AMOUNT}${NOT_SALARY}|m-?pesa|airtel money|moov money|free money|ecocash|flooz|${B}t-?money${END}|wizall`,
   // B229: Orange Money written "OM" ("Fais un OM de 25 000 au coach"; not the club "l'OM")
   String.raw`${B}(?:un|ton|mon) om de [0-9]|${B}(?:fais|faites|fait|envoie|envoyez|envoi)(?:-moi| moi)? un om${END}`,
   // B89: Wave, Senegal's main mobile money ("Fais-moi un Wave de 10 000", "Wave : 77 …")
@@ -284,12 +300,18 @@ export const OFFER_CHECK_RULES: readonly {
     weight: 25,
     pattern: new RegExp(
       [
-        String.raw`visa (?:garanti|assuré)|guaranteed visa|visa guaranteed`,
+        String.raw`visa (?:garanti(?:e|s|es)?|assuré(?:e|s|es)?)${END}|guaranteed visa|visa guaranteed`,
         // B89: "100% visa success", "visa 100% garanti"; not "visa 100% pris en charge" (paid by the club)
         String.raw`100 ?% (?:de |du )?(?:visa|visado|visto|visum) (?:garanti|guarantee|assur|success|r[ée]ussi|approv|aprobad|aprovad|s[uû]r|sure|segur|sicher)|(?:visa|visado|visto|visum) (?:à |a )?100 ?% (?:garanti|guarantee|assur|s[uû]r|sure|segur|garantiz|garantid|garantiert|sicher)`,
         String.raw`visado (?:garantizado|asegurado)|visa garantizada|visto (?:garantido|assegurado)`,
         String.raw`visum garantiert|garantiert\p{L}* visum`,
         String.raw`гарантированн\p{L}* виз|виз\p{L}* гарантирован`,
+        // B234: up to two words between (GUARANTEE_GAP): "Guaranteed student visa", "The visa is guaranteed", "Visa
+        // étudiant garanti", "Visado de estudiante garantizado", "Garantiertes Studentenvisum", "Studentenvisum garantiert".
+        String.raw`${B}guarantee[ds]?(?: (?:you|your|him|her|them|a|an|the))*${GUARANTEE_GAP}visas?${END}|${B}visas?${GUARANTEE_GAP}guaranteed${END}`,
+        String.raw`${B}(?:visas?|visados?|vistos?)${GUARANTEE_GAP}(?:garanti(?:e|s|es)?|garantizad[oa]s?|garantid[oa]s?)${END}`,
+        String.raw`garantiert\p{L}*${GUARANTEE_GAP}\p{L}*visum|visum${GUARANTEE_GAP}garantiert${END}`,
+        String.raw`гарантированн\p{L}*${GUARANTEE_GAP}виз|${B}виз\p{L}*${GUARANTEE_GAP}гарантирован`,
         String.raw`保证签证|签证保证|包签证|包办签证|保签`,
         String.raw`تاشير[ةه] مضمون|ضمان التاشير|فيزا مضمون`,
       ].join("|"),
@@ -301,12 +323,18 @@ export const OFFER_CHECK_RULES: readonly {
     weight: 20,
     pattern: new RegExp(
       [
-        String.raw`contrat (?:garanti|assuré)|signature (?:garantie|assurée)|guaranteed (?:contract|signing)|contract guaranteed`,
+        String.raw`contrat (?:garanti(?:e|s|es)?|assuré(?:e|s|es)?)${END}|signature (?:garantie|assurée)|guaranteed (?:contract|signing)|contract guaranteed`,
         // "100%" only next to a promise ("100% sûr", "garanti à 100%"), not "I gave 100% in training"
         String.raw`100 ?% ?(?:garanti|guarantee|assur|sure|s[uû]r|segur|garantiz|garantid|garantiert|sicher|гарант|保证|مضمون)|(?:garanti|guaranteed|assur[ée]|garantizad|garantid|garantiert|гарантирован)\p{L}* (?:à |a |zu |на )?100 ?%|保证100 ?%|مضمون 100 ?%`,
         String.raw`contrato (?:garantizado|asegurado|garantido)|fichaje garantizado|assinatura garantida`,
         String.raw`vertrag garantiert|garantiert\p{L}* vertrag|vertragsgarantie`,
         String.raw`гарантированн\p{L}* контракт|контракт гарантирован`,
+        // B234: up to two words between (GUARANTEE_GAP): "Guaranteed pro contract", "A pro contract is guaranteed",
+        // "Contrat pro garanti", "Contrato profesional garantizado", "Garantierter Profivertrag", "Der Vertrag ist garantiert".
+        String.raw`${B}guarantee[ds]?(?: (?:you|your|him|her|them|a|an|the))*${GUARANTEE_GAP}(?:contracts?|signing)${END}|${B}(?:contracts?|signing)${GUARANTEE_GAP}guaranteed${END}`,
+        String.raw`${B}(?:contrats?|contratos?|fichajes?)${GUARANTEE_GAP}(?:garanti(?:e|s|es)?|garantizad[oa]s?|garantid[oa]s?)${END}`,
+        String.raw`garantiert\p{L}*${GUARANTEE_GAP}\p{L}*vertr[äa]g|vertrag${GUARANTEE_GAP}garantiert${END}`,
+        String.raw`гарантированн\p{L}*${GUARANTEE_GAP}контракт|${B}контракт\p{L}*${GUARANTEE_GAP}гарантирован`,
         String.raw`保证合同|合同保证|保证签约|包签约`,
         String.raw`عقد (?:احترافي )?مضمون|توقيع مضمون`,
       ].join("|"),
@@ -538,7 +566,7 @@ const LEET: Readonly<Record<string, string>> = {
 };
 // Common endings of web addresses (not words such as "club", "pro" or "live", often typed after a full stop: those
 // count only with a path, "sahel.club/apply").
-const TLD = String.raw`com|net|org|info|biz|io|co|app|xyz|online|site|shop|store|ly|gl|tv|africa|sn|ci|cm|ng|gh|ma|fr|be|ch|de|uk|es|pt|ru|cn|ke|za|tn|dz|ml|bf|ne|tg|bj|ga|cd|cg|gn|mr|ug|tz|rw|et|eg|br|ao|mz|cv|us|ca|ae|qa|sa|lu|nl|eu|me|top|space|ee|tk|icu|vip|cc|ws`;
+const TLD = String.raw`com|net|org|edu|info|biz|io|co|app|xyz|online|site|shop|store|ly|gl|tv|africa|sn|ci|cm|ng|gh|ma|fr|be|ch|de|uk|es|pt|ru|cn|ke|za|tn|dz|ml|bf|ne|tg|bj|ga|cd|cg|gn|mr|ug|tz|rw|et|eg|br|ao|mz|cv|us|ca|ae|qa|sa|lu|nl|eu|me|top|space|ee|tk|icu|vip|cc|ws`;
 const SEPARATORS = String.raw`[ .\-_*·|\/\\]`;
 
 /**
@@ -945,6 +973,12 @@ const NOT_SIGNS = new RegExp(
     // B88: a fee or payment that is denied ("no fee is ever asked", "aucun frais", "keine Gebühr", "不收任何费用"; B95:
     // "0 € Gebühr").
     String.raw`${B}(?:no|aucune?s?|sans|pas de|jamais de|z[ée]ro|never|without|sin|ning[úu]na?|sem|nenhuma?|keine?n?|ohne|без|никаких|0 ?(?:€|euros?|eur|f|f ?cfa|cfa|francs?|\$|dollars?|reais|naira|руб\p{L}*))(?: (?!pa[yig]|zahl|bezahl|оплат|плат)[\p{L}'’-]+){0,2} (?:fees?|frais|payments?|paiements?|cuotas?|pagos?|taxas?|pagamentos?|geb[üu]hr\p{L}*|zahlung\p{L}*|взнос\p{L}*|оплат\p{L}*|плат\p{L}*|сбор\p{L}*)${END}|geb[üu]hrenfrei|不(?:收|需要?|用)(?:取|交|付)?(?:任何)?(?:试训|报名|注册)?费用?|(?:بدون|بلا|دون)(?: \p{L}+){0,2} (?:رسوم|دفع|مصاريف)`,
+    // B234: a contract or visa that is denied ("No contract is guaranteed", "Pas de contrat garanti", "Kein Vertrag ist
+    // garantiert", "Ningún contrato está garantizado", "Without a guaranteed visa"): the guarantee rules read up to two
+    // words between, and an honest text must not read as a promise.
+    String.raw`${B}(?:no|not|never|neither|without|aucune?s?|pas|ni|jamais|sans|non|sin|ning[úu]n[oa]?|nunca|sem|nenhum[oa]?|n[ãa]o|nem|kein\p{L}*|nicht|ohne|nie|niemals|без|нет|никак\p{L}*|ни|не)(?: (?:a|an|the|any|pro|de|du|un|une|le|la|les|el|los|las|um|uma|o|os|as|ein\p{L}*|der|die|das|den|professional|professionnel\p{L}*|profesional\p{L}*|profissional\p{L}*))? (?:(?:contracts?|contrats?|contratos?|signing|fichajes?|visas?|visados?|vistos?|\p{L}*vertr[äa]g\p{L}*|\p{L}*visum|контракт\p{L}*|виз\p{L}*)(?: [\p{L}'’-]+){0,4} (?:guaranteed|garanti(?:e|s|es)?|garantizad[oa]s?|garantid[oa]s?|garantiert\p{L}*|гарантирован\p{L}*)|(?:guaranteed|garantiert\p{L}*|гарантированн\p{L}*)(?: [\p{L}'’-]+)? (?:contracts?|signing|visas?|\p{L}*vertr[äa]g\p{L}*|\p{L}*visum|контракт\p{L}*|виз\p{L}*))${END}`,
+    // B234: a guarantee that is refused ("No club can guarantee a visa", "We cannot guarantee you a contract").
+    String.raw`${B}(?:no(?: \p{L}+)?|nobody|nothing|never|not|cannot|can ?not|can['’]?t|won['’]?t|will not|doesn['’]?t|does not|don['’]?t|do not|didn['’]?t|did not)(?: (?:can|could|will|would|may|ever|really|truly|actually))* guarantee[ds]?(?: (?:you|your|him|her|them|players?|a|an|the|any))*(?: [\p{L}-]+)? (?:visas?|contracts?|signing)${END}`,
     // B90: advice not to pay and the filing of applications (NOT_BEFORE_AMOUNT); a request to pay elsewhere in the text
     // still counts. B227: not when an amount comes soon after ("Never pay late: 25 000 F before Friday", "Délai de dépôt :
     // 25 000 F" stay requests). The amount is looked for once, before the phrases: PHP's PCRE refuses a compiled pattern

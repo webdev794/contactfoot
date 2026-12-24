@@ -185,6 +185,25 @@ it('refuses texts asking for money, promising a visa, or giving an outside conta
     expect(Scholarship::count())->toBe(0);
 });
 
+it('refuses a guarantee with words between, a bare .edu address and "OM me" + an amount, and keeps an honest denial (B234)', function () {
+    [$club, $member] = csClub();
+    $post = fn (array $o) => $this->actingAs($member)->post(route('scholarships.posted.store'), csFields($o) + ['club_id' => $club->id, 'free_declared' => true]);
+
+    $post(['how_to_apply' => 'Guaranteed pro contract after one season.'])->assertSessionHasErrors(['how_to_apply' => 'scholarships.errors.guarantee']);
+    $post(['description' => 'Visado de estudiante garantizado.'])->assertSessionHasErrors(['description' => 'scholarships.errors.guarantee']);
+    $post(['description' => 'Garantiertes Studentenvisum.'])->assertSessionHasErrors(['description' => 'scholarships.errors.guarantee']);
+    $post(['how_to_apply' => 'Apply at maplecrest.edu'])->assertSessionHasErrors(['how_to_apply' => 'scholarships.errors.outside_contact']);
+    $post(['institution' => 'maplecrest.edu'])->assertSessionHasErrors(['institution' => 'scholarships.errors.outside_contact']);
+    $post(['description' => 'OM me 20 000 F before the trial.'])->assertSessionHasErrors(['description' => 'scholarships.errors.asks_for_money']);
+    expect(Scholarship::count())->toBe(0);
+
+    // Saying that nothing is guaranteed is no promise (en, fr, es).
+    $post(['description' => 'One study place for a goalkeeper. No contract is guaranteed.'])->assertSessionHasNoErrors();
+    $post(['description' => 'Une place d\'études. Pas de contrat garanti.'])->assertSessionHasNoErrors();
+    $post(['description' => 'Una plaza de estudios. Ningún contrato está garantizado.'])->assertSessionHasNoErrors();
+    expect(Scholarship::count())->toBe(3);
+});
+
 it("lets the club edit its scholarship (audit with the changed fields), never another club's or a Contactfoot one", function () {
     [$club, $member] = csClub();
     $s = csPost($member, $club);

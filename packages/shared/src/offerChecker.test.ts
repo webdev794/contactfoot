@@ -283,6 +283,21 @@ test("long pathological texts are checked quickly (B92)", () => {
       "Momo before amounts (B227)",
       fill("Momo me 20k momo-moi 20 000 F ", 10000),
     ],
+    [
+      "Momo me, then number words (B227)",
+      fill("momo me a the one two and twenty om me l'om nous ", 10000),
+    ],
+    [
+      "words between a guarantee and a contract (B234)",
+      fill("guaranteed pro new big contract and visa is not ", 10000),
+    ],
+    [
+      "denied guarantees (B234)",
+      fill(
+        "no pro contract is really not guaranteed, we cannot guarantee you a ",
+        10000,
+      ),
+    ],
   ];
   const best = (check: (text: string) => unknown, text: string): number => {
     check(text);
