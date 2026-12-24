@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Exceptions\OfferNotPublishable;
 use App\Models\Concerns\HeldForMoneyReport;
 use App\Models\Concerns\ValidatesCodes;
+use App\Notifications\OfferRemovedNotice;
 use App\Services\Codes;
 use Database\Factories\OfferFactory;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -16,6 +17,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -266,11 +268,24 @@ class Offer extends Model
         AuditLog::record(null, 'offer.hidden', $this, ['reason' => $reason, 'by' => 'system']);
     }
 
+    /**
+     * The Contactfoot team removes the offer (Administration › Reports). Part 2b: every player who applied, and their
+     * consented guardians, get a bell that Contactfoot removed it, without the reason (OfferRemovedNotice).
+     */
     public function remove(User $admin, ?string $reason = null): void
     {
         self::requireAdmin($admin);
+        $from = $this->status;
         $this->forceFill(['status' => 'removed'])->save();
         AuditLog::record($admin, 'offer.removed', $this, array_filter(['reason' => $reason]));
+        if ($from !== 'removed') {
+            $this->applications()->with('user')->get()->each(function (Application $application) {
+                if ($application->user) {
+                    $application->user->notify(new OfferRemovedNotice('removed', $this));
+                    Notification::send($application->user->countingGuardians()->get(), new OfferRemovedNotice('ward_removed', $this, $application->user));
+                }
+            });
+        }
     }
 
     /**

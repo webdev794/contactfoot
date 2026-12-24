@@ -14,23 +14,27 @@ import { FormEvent, ReactNode, useId, useState } from 'react';
  * Administration (/admin): the frame every tab of the moderation console shares (part 1, decisions.md 2026-12-23) —
  * the hero, the three counters (AdminConsole::counters; each opens the tab where it is handled, part 2a), the tab bar
  * with what waits on each tab (`waiting`) and the team-only note. Each tab is its own page (its own route and props)
- * rendered inside <AdminShell tab="…">. Later parts add their tab to TABS.
+ * rendered inside <AdminShell tab="…">. Later parts add their tab to TABS. Part 2b: Sponsor texts (held for review, B84),
+ * and the News and Scores editors of Football › News and scores.
  */
 export interface AdminFrame {
     stats: { open_offers: number; countries_covered: number; new_today: number };
     counters: { open_reports: number; verifications: number; suspicious_offers: number };
-    /** Part 2a: cases on the Reports tab, guardian links on hold. */
-    waiting: { reports: number; guardians: number };
+    /** Part 2a: cases on the Reports tab, guardian links on hold; part 2b: sponsor texts waiting for review. */
+    waiting: { reports: number; guardians: number; sponsor_texts: number };
 }
 
-export type AdminTab = 'verifications' | 'reports' | 'guardians' | 'accounts';
+export type AdminTab = 'verifications' | 'reports' | 'guardians' | 'sponsor_texts' | 'accounts' | 'news' | 'scores';
 
-/** The console's tabs in order: route name (Ziggy) and label key. Part 2b (content) adds its own. */
+/** The console's tabs in order: route name (Ziggy) and label key. The moderation queues first, then the content editors. */
 const TABS: { id: AdminTab; route: string; label: string }[] = [
     { id: 'verifications', route: 'admin', label: 'admin.tabs.verifications' },
     { id: 'reports', route: 'admin.reports', label: 'admin.tabs.reports' },
     { id: 'guardians', route: 'admin.guardians', label: 'admin.tabs.guardians' },
+    { id: 'sponsor_texts', route: 'admin.sponsor_texts', label: 'admin.tabs.sponsor_texts' },
     { id: 'accounts', route: 'admin.accounts', label: 'admin.tabs.accounts' },
+    { id: 'news', route: 'admin.news', label: 'admin.tabs.news' },
+    { id: 'scores', route: 'admin.scores', label: 'admin.tabs.scores' },
 ];
 
 export const sub = 'font-display text-[24px] leading-tight';
@@ -53,6 +57,7 @@ export function AdminShell({ tab, frame, children }: { tab: AdminTab; frame: Adm
         verifications: counters.verifications,
         reports: waiting.reports,
         guardians: waiting.guardians,
+        sponsor_texts: waiting.sponsor_texts,
     };
 
     return (

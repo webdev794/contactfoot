@@ -15,7 +15,8 @@ use Illuminate\Database\Eloquent\Builder;
  * - verifications waiting: clubs, licences and profiles waiting for a decision (AdminChecks);
  * - suspicious offers: offers and trial days with a report not handled yet (hidden or not), handled on the Reports tab.
  * Part 2a (decisions.md 2026-12-24): the counters link to the tab where they are handled, and `waiting` gives the tabs'
- * badges: cases on the Reports tab (AdminReports) and guardian links on hold (AdminGuardians).
+ * badges: cases on the Reports tab (AdminReports) and guardian links on hold (AdminGuardians). Part 2b adds the sponsor
+ * texts waiting for review (AdminSponsorTexts) and the News and Scores editors (no badge: nothing waits there).
  */
 final class AdminConsole
 {
@@ -37,7 +38,7 @@ final class AdminConsole
         return [
             'stats' => OfferBoard::heroStats(),
             'counters' => self::counters(),
-            'waiting' => ['reports' => AdminReports::caseCount(), 'guardians' => AdminGuardians::heldCount()],
+            'waiting' => ['reports' => AdminReports::caseCount(), 'guardians' => AdminGuardians::heldCount(), 'sponsor_texts' => AdminSponsorTexts::waitingCount()],
         ];
     }
 }

@@ -5,6 +5,7 @@ namespace App\Models;
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use App\Models\Concerns\ValidatesCodes;
 use App\Notifications\GuardianNotice;
+use App\Notifications\OfferRemovedNotice;
 use App\Notifications\TrialDayNotice;
 use App\Services\Codes;
 use Carbon\CarbonInterface;
@@ -115,6 +116,8 @@ class User extends Authenticatable
                 ->delete();
             // Football › Trial days: the guardians' bells naming this child go with the account.
             DatabaseNotification::whereIn('type', TrialDayNotice::wardTypes())->where('data->ward_id', $user->id)->delete();
+            // Administration part 2b: so do the bells "Contactfoot removed the offer {name} applied to".
+            DatabaseNotification::whereIn('type', OfferRemovedNotice::wardTypes())->where('data->ward_id', $user->id)->delete();
             User::whereIn('id', $others)->get()->each->notify(new GuardianNotice('guardian_removed', [], null, null));
         });
         static::deleted(function (User $user) {

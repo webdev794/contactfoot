@@ -13,6 +13,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -84,7 +85,11 @@ class ProtectController extends Controller
             'anonymous.*' => 'protect.errors.type',
         ]);
         $subject = trim($data['subject']);
-        $description = trim($data['description']);
+        // Saved cleaned by the Report model (part 2b); a description with nothing visible left is no description.
+        $description = Report::cleanDescription($data['description']);
+        if ($description === null) {
+            throw ValidationException::withMessages(['description' => 'protect.errors.description']);
+        }
 
         $already = Report::where('reporter_id', $user->id)->whereNull('reportable_type')
             ->where('type', $data['type'])->where('subject', $subject)

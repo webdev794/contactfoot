@@ -29,6 +29,7 @@ use App\Models\Scholarship;
 use App\Models\ScoutingNote;
 use App\Models\SponsorApplication;
 use App\Models\SponsorProfile;
+use App\Models\SponsorText;
 use App\Models\TrialDay;
 use App\Models\TrialDayRegistration;
 use App\Models\TrialInvitation;
@@ -187,6 +188,7 @@ class DemoSeeder extends Seeder
             $this->freeAgents();        // idempotent: Data › Free agents contract statuses confirmed by demo clubs, once
             $this->adminReports();      // idempotent: Administration › Reports and Guardian links demo reports, once
             $this->clubScholarships();  // idempotent: My space › Scholarships posted by FC Rivière-Nord and Académie Horizon, once
+            $this->sponsorTexts();      // idempotent: Administration › Sponsor texts: demo texts approved, one new text waiting, once
             $this->command?->warn('Demo data already present; run "php artisan migrate:fresh --seed" to rebuild it.');
 
             return;
@@ -377,6 +379,7 @@ class DemoSeeder extends Seeder
         $this->freeAgents();
         $this->adminReports();
         $this->clubScholarships();
+        $this->sponsorTexts();
 
         $this->notification($yaya, 'new_match', ['percent' => 88, 'club' => 'Kristall FK', 'country' => 'LV'], now()->subMinutes(10));
         $this->notification($yaya, 'video_viewed', ['club' => 'SK Nordvik'], now()->subHours(3));
@@ -1372,5 +1375,45 @@ class DemoSeeder extends Seeder
         }
 
         AuditLog::record(null, self::ADMIN_REPORTS_SEEDED_ACTION, $first ?? $link);
+    }
+
+    // ---- Administration › Sponsor texts (part 2b, decisions.md 2026-12-24) ------------------------------------------
+
+    /** Marker row of sponsorTexts(): done once. */
+    public const SPONSOR_TEXTS_SEEDED_ACTION = 'demo.sponsor_texts';
+
+    /**
+     * The demo sponsors' texts stay public: those without an approved version (a fresh seed; the migration approved the
+     * texts of a database seeded before) are approved as they are, by no one (seeded). Then Sahel Telecom (sponsor@) sends
+     * a new text, two hours ago, that waits for admin@ on Administration › Sponsor texts with the checker's "pressure to
+     * decide quickly" warning: players keep seeing "Free data bundle to upload your videos." until the team decides, and
+     * sponsor@ sees "waiting for review" on the page and in the form. No bell. Done once (marker row
+     * SPONSOR_TEXTS_SEEDED_ACTION): what sponsors and the team did on the pages is never undone by a later db:seed.
+     */
+    private function sponsorTexts(): void
+    {
+        if (AuditLog::where('action', self::SPONSOR_TEXTS_SEEDED_ACTION)->exists()) {
+            return;
+        }
+        $emails = ['sponsor@example.com', 'atlas.sportswear@example.com', 'club100.diaspora@example.com'];
+        $profiles = SponsorProfile::with('user')->whereHas('user', fn ($q) => $q->whereIn('email', $emails))->get();
+        foreach ($profiles as $profile) {
+            if ($profile->approvedText()->exists()) {
+                continue;
+            }
+            $text = SponsorText::where('sponsor_profile_id', $profile->id)->where('status', SponsorText::PENDING)->latest('id')->first()
+                ?? SponsorText::create(['sponsor_profile_id' => $profile->id, 'name' => $profile->name, 'offer' => $profile->offer]);
+            $text->forceFill(['status' => SponsorText::APPROVED, 'decided_at' => now()])->save();
+        }
+
+        $sahel = $profiles->first(fn (SponsorProfile $p) => $p->user?->email === 'sponsor@example.com');
+        if ($sahel !== null && $sahel->offer === 'Free data bundle to upload your videos.') {
+            $sahel->update(['offer' => 'Free data bundle to upload your videos. Hurry: only 50 bundles left this month, apply today!']);
+            $at = now()->subHours(2);
+            SponsorText::where('sponsor_profile_id', $sahel->id)->where('status', SponsorText::PENDING)->latest('id')->first()
+                ?->forceFill(['created_at' => $at, 'updated_at' => $at])->save();
+        }
+
+        AuditLog::record(null, self::SPONSOR_TEXTS_SEEDED_ACTION, $sahel ?? $profiles->first());
     }
 }

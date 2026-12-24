@@ -3,9 +3,11 @@
 namespace App\Models;
 
 use App\Models\Concerns\ValidatesCodes;
+use App\Services\TypedText;
 use Database\Factories\ReportFactory;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -46,6 +48,24 @@ class Report extends Model
             'is_anonymous' => 'boolean',
             'handled_at' => 'datetime',
         ];
+    }
+
+    /**
+     * Part 2b: the description is saved cleaned, whatever page sends it (Protect, Messages, Community, offers, trial days,
+     * guardian links): direction controls (TypedText's free-text cleaning, B154) and the other invisible characters
+     * (TypedText::INVISIBLE) are left out, line breaks kept. A description made only of those characters is no description.
+     */
+    protected function description(): Attribute
+    {
+        return Attribute::make(set: fn (?string $value) => self::cleanDescription($value));
+    }
+
+    /** The description as it is saved: see description(). Null when nothing visible is left. */
+    public static function cleanDescription(?string $value): ?string
+    {
+        $text = trim(preg_replace(TypedText::INVISIBLE, '', TypedText::withoutDirectionControls($value)) ?? '');
+
+        return $text === '' ? null : $text;
     }
 
     protected static function booted(): void

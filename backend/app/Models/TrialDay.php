@@ -262,11 +262,19 @@ class TrialDay extends Model
         AuditLog::record(null, 'trial_day.hidden', $this, ['reason' => $reason, 'by' => 'system']);
     }
 
+    /**
+     * The Contactfoot team removes the trial day (Administration › Reports). Part 2b: the registered players and their
+     * consented guardians get a bell that Contactfoot removed it, without the reason (TrialDayNotice removed).
+     */
     public function remove(User $admin, ?string $reason = null): void
     {
         self::requireAdmin($admin);
+        $from = $this->status;
         $this->forceFill(['status' => 'removed'])->save();
         AuditLog::record($admin, 'trial_day.removed', $this, array_filter(['reason' => $reason]));
+        if ($from !== 'removed') {
+            $this->notifyRegistered('removed');
+        }
     }
 
     /**

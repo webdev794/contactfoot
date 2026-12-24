@@ -9,6 +9,8 @@ use Illuminate\Support\Facades\Route;
 /** B39: each feature has its own named limiter, so one feature's use never blocks another. */
 it('uses a named limiter with its own counter on every throttled site route', function () {
     $named = ['passport', 'career', 'video-upload', 'media-edit', 'offers-actions', 'offers-apply', 'reports', 'trials-edit', 'trials-review', 'training', 'scholarships', 'account-export', 'messages', 'messages-poll', 'club-offers', 'club-applications', 'protect-report', 'protect-lookup', 'agents', 'coaches', 'talent', 'talent-invites', 'photographers', 'photographer-bookings', 'community-posts', 'community-likes', 'community-reports', 'sponsors', 'sponsor-applications', 'guardian-invites', 'guardian', 'trial-days', 'trial-day-registrations', 'value', 'compare', 'free-agents', 'contract-confirmations', 'plans', 'admin-actions', 'admin-search'];
+    // Administration part 2b: the News and Scores editors.
+    $named = [...$named, 'admin-news', 'admin-scores'];
     foreach ($named as $name) {
         expect(RateLimiter::limiter($name))->not->toBeNull();
     }
@@ -25,6 +27,10 @@ it('uses a named limiter with its own counter on every throttled site route', fu
     }
 
     foreach (['passport.update', 'career.store', 'video_studio.store', 'media.update', 'offers.save', 'offers.apply', 'offers.report', 'virtual_trials.attach', 'virtual_trials.send', 'virtual_trials.review', 'scholarships.track', 'scholarships.store', 'scholarships.posted.store', 'scholarships.posted.update', 'scholarships.posted.close', 'scholarships.posted.reopen', 'account.export', 'messages.unread', 'messages.contact', 'messages.send', 'messages.report', 'club_offers.store', 'club_offers.update', 'club_offers.publish', 'club_offers.close', 'club_offers.destroy', 'club_offers.decide', 'protect.report', 'protect.agents', 'agents.profile', 'coaches.listing', 'clubs.listing', 'clubs.invite', 'clubs.shortlist', 'clubs.unshortlist', 'clubs.notes.store', 'clubs.notes.destroy', 'clubs.academy.store', 'clubs.academy.update', 'clubs.academy.destroy', 'photographers.profile', 'photographers.book', 'community.store', 'community.destroy', 'community.like', 'community.unlike', 'community.report', 'sponsors.profile', 'sponsors.apply', 'sponsors.withdraw', 'trial_days.store', 'trial_days.cancel', 'trial_days.register', 'trial_days.withdraw', 'trial_days.report', 'messages.trial_day', 'value.settings', 'compare_players', 'free_agents', 'free_agents.decide', 'plans.request', 'plans.cancel', 'plans.gift', 'plans.gift.cancel', 'admin.accounts', 'admin.verifications.decide', 'admin.accounts.suspend', 'admin.accounts.reactivate'] as $name) {
+        expect(collect(Route::getRoutes()->getByName($name)->gatherMiddleware())->contains(fn ($m) => is_string($m) && str_starts_with($m, 'throttle:')))->toBeTrue($name);
+    }
+    // Administration part 2b.
+    foreach (['admin.sponsor_texts.decide', 'admin.sponsor_texts.undo', 'admin.news.store', 'admin.news.update', 'admin.news.publish', 'admin.news.hide', 'admin.scores.store', 'admin.scores.update', 'admin.scores.remove'] as $name) {
         expect(collect(Route::getRoutes()->getByName($name)->gatherMiddleware())->contains(fn ($m) => is_string($m) && str_starts_with($m, 'throttle:')))->toBeTrue($name);
     }
 });

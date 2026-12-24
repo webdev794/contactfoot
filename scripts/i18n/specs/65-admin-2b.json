@@ -1,0 +1,1587 @@
+{
+    "// Administration part 2b (2026-12-24)": "Sponsor texts, News and Scores tabs, the admin Home steps, removal and sponsor-text bells, the sponsor's review notes. Manual texts: native review pending.",
+    "admin.tabs.sponsor_texts": {
+        "manual": {
+            "fr": "Textes des sponsors",
+            "en": "Sponsor texts",
+            "es": "Textos de patrocinadores",
+            "pt": "Textos de patrocinadores",
+            "de": "Sponsorentexte",
+            "ru": "Тексты спонсоров",
+            "zh": "赞助商文字",
+            "ar": "نصوص الرعاة"
+        }
+    },
+    "admin.tabs.news": {
+        "manual": {
+            "fr": "Actualités",
+            "en": "News",
+            "es": "Noticias",
+            "pt": "Notícias",
+            "de": "News",
+            "ru": "Новости",
+            "zh": "新闻",
+            "ar": "الأخبار"
+        }
+    },
+    "admin.tabs.scores": {
+        "manual": {
+            "fr": "Scores",
+            "en": "Scores",
+            "es": "Resultados",
+            "pt": "Resultados",
+            "de": "Ergebnisse",
+            "ru": "Результаты",
+            "zh": "比分",
+            "ar": "النتائج"
+        }
+    },
+    "admin.sponsor_texts.title": {
+        "manual": {
+            "fr": "Textes de sponsors à relire",
+            "en": "Sponsor texts waiting for review",
+            "es": "Textos de patrocinadores por revisar",
+            "pt": "Textos de patrocinadores por rever",
+            "de": "Sponsorentexte zur Prüfung",
+            "ru": "Тексты спонсоров на проверке",
+            "zh": "待审核的赞助商文字",
+            "ar": "نصوص رعاة بانتظار المراجعة"
+        }
+    },
+    "admin.sponsor_texts.intro": {
+        "manual": {
+            "fr": "Les noms et textes nouveaux ou modifiés des profils de sponsors attendent ici avant que les joueurs les voient, du plus récent au plus ancien. En attendant, les joueurs voient le dernier texte approuvé. La vérification automatique (des règles, pas une IA) signale les mots à lire de près ; le formulaire du sponsor refuse déjà les demandes d'argent et les contacts extérieurs.",
+            "en": "New or changed names and texts of sponsor profiles wait here before players see them, newest first. Meanwhile players see the last approved text. The automatic check (rules, not AI) points at words to read closely; the sponsor form already refuses money requests and outside contacts.",
+            "es": "Los nombres y textos nuevos o modificados de los perfiles de patrocinadores esperan aquí antes de que los jugadores los vean, del más reciente al más antiguo. Mientras tanto, los jugadores ven el último texto aprobado. La comprobación automática (reglas, no IA) señala palabras que hay que leer con atención; el formulario del patrocinador ya rechaza las peticiones de dinero y los contactos externos.",
+            "pt": "Os nomes e textos novos ou alterados dos perfis de patrocinadores esperam aqui antes de os jogadores os verem, do mais recente ao mais antigo. Entretanto, os jogadores veem o último texto aprovado. A verificação automática (regras, não IA) assinala palavras a ler com atenção; o formulário do patrocinador já recusa pedidos de dinheiro e contactos externos.",
+            "de": "Neue oder geänderte Namen und Texte von Sponsorenprofilen warten hier, bevor Spieler sie sehen, die neuesten zuerst. Bis dahin sehen Spieler den zuletzt freigegebenen Text. Die automatische Prüfung (Regeln, keine KI) weist auf Wörter hin, die genau zu lesen sind; das Sponsorenformular lehnt Geldforderungen und externe Kontakte bereits ab.",
+            "ru": "Новые или изменённые названия и тексты профилей спонсоров ждут здесь, прежде чем их увидят игроки; сначала новые. Пока что игроки видят последний одобренный текст. Автоматическая проверка (правила, не ИИ) указывает на слова, которые стоит прочитать внимательно; форма спонсора уже отклоняет просьбы о деньгах и внешние контакты.",
+            "zh": "赞助商资料中新的或修改过的名称和文字会先在这里等待审核，然后球员才能看到，最新的在前。在此期间，球员看到的是最后一次批准的文字。自动检查（规则，不是人工智能）会指出需要仔细阅读的词语；赞助商表单已经会拒绝索要钱款和外部联系方式。",
+            "ar": "تنتظر هنا الأسماء والنصوص الجديدة أو المعدَّلة لملفات الرعاة قبل أن يراها اللاعبون، الأحدث أولًا. وفي الأثناء يرى اللاعبون آخر نص تمت الموافقة عليه. يشير الفحص الآلي (قواعد، لا ذكاء اصطناعي) إلى كلمات ينبغي قراءتها بعناية؛ واستمارة الراعي ترفض أصلًا طلبات المال ووسائل التواصل الخارجية."
+        }
+    },
+    "admin.sponsor_texts.none": {
+        "manual": {
+            "fr": "Aucun texte de sponsor n'attend de relecture.",
+            "en": "No sponsor text is waiting for review.",
+            "es": "Ningún texto de patrocinador espera revisión.",
+            "pt": "Nenhum texto de patrocinador aguarda revisão.",
+            "de": "Kein Sponsorentext wartet auf Prüfung.",
+            "ru": "Нет текстов спонсоров, ожидающих проверки.",
+            "zh": "没有待审核的赞助商文字。",
+            "ar": "لا توجد نصوص رعاة بانتظار المراجعة."
+        }
+    },
+    "admin.sponsor_texts.first": {
+        "manual": {
+            "fr": "Seuls les {shown} plus récents sont affichés : décidez pour eux pour voir les suivants.",
+            "en": "Only the {shown} newest are shown: decide on them to see the next ones.",
+            "es": "Solo se muestran los {shown} más recientes: decide sobre ellos para ver los siguientes.",
+            "pt": "Só são mostrados os {shown} mais recentes: decida sobre eles para ver os seguintes.",
+            "de": "Nur die {shown} neuesten werden angezeigt: Entscheiden Sie über sie, um die nächsten zu sehen.",
+            "ru": "Показаны только {shown} самых новых: примите по ним решение, чтобы увидеть следующие.",
+            "zh": "只显示最新的 {shown} 项：对它们作出决定后才能看到后面的。",
+            "ar": "لا تظهر إلا أحدث {shown}: قرّر بشأنها لترى التالية."
+        }
+    },
+    "admin.sponsor_texts.account": {
+        "manual": {
+            "fr": "Compte : {name}",
+            "en": "Account: {name}",
+            "es": "Cuenta: {name}",
+            "pt": "Conta: {name}",
+            "de": "Konto: {name}",
+            "ru": "Учётная запись: {name}",
+            "zh": "账号：{name}",
+            "ar": "الحساب: {name}"
+        }
+    },
+    "admin.sponsor_texts.sent": {
+        "manual": {
+            "fr": "envoyé {when}",
+            "en": "sent {when}",
+            "es": "enviado {when}",
+            "pt": "enviado {when}",
+            "de": "gesendet {when}",
+            "ru": "отправлено {when}",
+            "zh": "发送于{when}",
+            "ar": "أُرسل {when}"
+        }
+    },
+    "admin.sponsor_texts.new_text": {
+        "manual": {
+            "fr": "Nouveau texte",
+            "en": "New text",
+            "es": "Texto nuevo",
+            "pt": "Texto novo",
+            "de": "Neuer Text",
+            "ru": "Новый текст",
+            "zh": "新文字",
+            "ar": "النص الجديد"
+        }
+    },
+    "admin.sponsor_texts.public_text": {
+        "manual": {
+            "fr": "Ce que voient les joueurs",
+            "en": "What players see now",
+            "es": "Lo que ven los jugadores",
+            "pt": "O que os jogadores veem",
+            "de": "Was Spieler jetzt sehen",
+            "ru": "Что сейчас видят игроки",
+            "zh": "球员现在看到的",
+            "ar": "ما يراه اللاعبون الآن"
+        }
+    },
+    "admin.sponsor_texts.never_approved": {
+        "manual": {
+            "fr": "Rien pour l'instant : le profil n'apparaît pas sur la page tant qu'aucun texte n'est approuvé.",
+            "en": "Nothing yet: the profile is not on the page until a text is approved.",
+            "es": "Nada por ahora: el perfil no aparece en la página hasta que se apruebe un texto.",
+            "pt": "Nada por agora: o perfil não aparece na página enquanto nenhum texto for aprovado.",
+            "de": "Noch nichts: Das Profil erscheint erst auf der Seite, wenn ein Text freigegeben ist.",
+            "ru": "Пока ничего: профиль не появится на странице, пока текст не одобрен.",
+            "zh": "暂无：在文字获批之前，该资料不会出现在页面上。",
+            "ar": "لا شيء بعد: لا يظهر الملف في الصفحة قبل الموافقة على نص."
+        }
+    },
+    "admin.sponsor_texts.warnings": {
+        "manual": {
+            "fr": "La vérification automatique a trouvé :",
+            "en": "The automatic check found:",
+            "es": "La comprobación automática encontró:",
+            "pt": "A verificação automática encontrou:",
+            "de": "Die automatische Prüfung hat gefunden:",
+            "ru": "Автоматическая проверка нашла:",
+            "zh": "自动检查发现：",
+            "ar": "وجد الفحص الآلي:"
+        }
+    },
+    "admin.sponsor_texts.no_warning": {
+        "manual": {
+            "fr": "La vérification automatique n'a rien relevé.",
+            "en": "The automatic check found nothing to point out.",
+            "es": "La comprobación automática no encontró nada que señalar.",
+            "pt": "A verificação automática não encontrou nada a assinalar.",
+            "de": "Die automatische Prüfung hat nichts gefunden.",
+            "ru": "Автоматическая проверка ничего не нашла.",
+            "zh": "自动检查没有发现需要指出的内容。",
+            "ar": "لم يجد الفحص الآلي ما يستدعي التنبيه."
+        }
+    },
+    "admin.sponsor_texts.warning.asks_for_money": {
+        "manual": {
+            "fr": "De l'argent demandé ou proposé",
+            "en": "Money asked for or offered",
+            "es": "Se pide u ofrece dinero",
+            "pt": "Dinheiro pedido ou oferecido",
+            "de": "Geld wird verlangt oder angeboten",
+            "ru": "Просят или предлагают деньги",
+            "zh": "索要或提供钱款",
+            "ar": "طلب مال أو عرضه"
+        }
+    },
+    "admin.sponsor_texts.warning.guaranteed_visa": {
+        "manual": {
+            "fr": "Un visa « garanti »",
+            "en": "A visa \"guaranteed\"",
+            "es": "Un visado «garantizado»",
+            "pt": "Um visto «garantido»",
+            "de": "Ein „garantiertes“ Visum",
+            "ru": "«Гарантированная» виза",
+            "zh": "“保证”签证",
+            "ar": "تأشيرة «مضمونة»"
+        }
+    },
+    "admin.sponsor_texts.warning.guaranteed_contract": {
+        "manual": {
+            "fr": "Un contrat « garanti »",
+            "en": "A contract \"guaranteed\"",
+            "es": "Un contrato «garantizado»",
+            "pt": "Um contrato «garantido»",
+            "de": "Ein „garantierter“ Vertrag",
+            "ru": "«Гарантированный» контракт",
+            "zh": "“保证”合同",
+            "ar": "عقد «مضمون»"
+        }
+    },
+    "admin.sponsor_texts.warning.private_contact": {
+        "manual": {
+            "fr": "Un contact par messagerie privée ou adresse e-mail gratuite",
+            "en": "Contact through a private app or a free email address",
+            "es": "Contacto por mensajería privada o correo gratuito",
+            "pt": "Contacto por mensagens privadas ou e-mail gratuito",
+            "de": "Kontakt über einen privaten Messenger oder eine kostenlose E-Mail-Adresse",
+            "ru": "Связь через личный мессенджер или бесплатную почту",
+            "zh": "通过私人聊天软件或免费邮箱联系",
+            "ar": "تواصل عبر تطبيق خاص أو بريد إلكتروني مجاني"
+        }
+    },
+    "admin.sponsor_texts.warning.urgency": {
+        "manual": {
+            "fr": "Une pression pour décider vite",
+            "en": "Pressure to decide quickly",
+            "es": "Presión para decidir rápido",
+            "pt": "Pressão para decidir depressa",
+            "de": "Druck, schnell zu entscheiden",
+            "ru": "Давление, чтобы решить быстро",
+            "zh": "催促尽快决定",
+            "ar": "ضغط لاتخاذ القرار بسرعة"
+        }
+    },
+    "admin.sponsor_texts.warning.identity_documents": {
+        "manual": {
+            "fr": "Des papiers d'identité demandés",
+            "en": "Identity documents asked for",
+            "es": "Se piden documentos de identidad",
+            "pt": "Documentos de identidade pedidos",
+            "de": "Ausweisdokumente werden verlangt",
+            "ru": "Просят документы, удостоверяющие личность",
+            "zh": "索要身份证件",
+            "ar": "طلب وثائق الهوية"
+        }
+    },
+    "admin.sponsor_texts.warning.outside_contact": {
+        "manual": {
+            "fr": "Un numéro de téléphone, un e-mail, un lien ou un compte de réseau social",
+            "en": "A phone number, an email, a link or a social media handle",
+            "es": "Un teléfono, un correo, un enlace o una cuenta de red social",
+            "pt": "Um telefone, um e-mail, uma ligação ou uma conta de rede social",
+            "de": "Eine Telefonnummer, eine E-Mail, ein Link oder ein Social-Media-Konto",
+            "ru": "Телефон, почта, ссылка или аккаунт в соцсетях",
+            "zh": "电话号码、邮箱、链接或社交媒体账号",
+            "ar": "رقم هاتف أو بريد إلكتروني أو رابط أو حساب على وسائل التواصل"
+        }
+    },
+    "admin.sponsor_texts.approve": {
+        "manual": {
+            "fr": "Approuver",
+            "en": "Approve",
+            "es": "Aprobar",
+            "pt": "Aprovar",
+            "de": "Freigeben",
+            "ru": "Одобрить",
+            "zh": "批准",
+            "ar": "موافقة"
+        }
+    },
+    "admin.sponsor_texts.refuse": {
+        "manual": {
+            "fr": "Refuser",
+            "en": "Refuse",
+            "es": "Rechazar",
+            "pt": "Recusar",
+            "de": "Ablehnen",
+            "ru": "Отклонить",
+            "zh": "拒绝",
+            "ar": "رفض"
+        }
+    },
+    "admin.sponsor_texts.approve_title": {
+        "manual": {
+            "fr": "Approuver les textes de {name} ?",
+            "en": "Approve the texts of {name}?",
+            "es": "¿Aprobar los textos de {name}?",
+            "pt": "Aprovar os textos de {name}?",
+            "de": "Texte von {name} freigeben?",
+            "ru": "Одобрить тексты {name}?",
+            "zh": "批准 {name} 的文字？",
+            "ar": "الموافقة على نصوص {name}؟"
+        }
+    },
+    "admin.sponsor_texts.approve_text": {
+        "manual": {
+            "fr": "Les joueurs voient tout de suite le nouveau nom et le nouveau texte. Le sponsor reçoit une notification.",
+            "en": "Players see the new name and text at once. The sponsor gets a notification.",
+            "es": "Los jugadores ven al instante el nuevo nombre y el nuevo texto. El patrocinador recibe una notificación.",
+            "pt": "Os jogadores veem logo o novo nome e o novo texto. O patrocinador recebe uma notificação.",
+            "de": "Spieler sehen den neuen Namen und Text sofort. Der Sponsor erhält eine Benachrichtigung.",
+            "ru": "Игроки сразу увидят новое название и текст. Спонсор получит уведомление.",
+            "zh": "球员会立即看到新的名称和文字。赞助商会收到通知。",
+            "ar": "يرى اللاعبون الاسم والنص الجديدين فورًا. ويتلقى الراعي إشعارًا."
+        }
+    },
+    "admin.sponsor_texts.approve_send": {
+        "manual": {
+            "fr": "Approuver les textes",
+            "en": "Approve the texts",
+            "es": "Aprobar los textos",
+            "pt": "Aprovar os textos",
+            "de": "Texte freigeben",
+            "ru": "Одобрить тексты",
+            "zh": "批准这些文字",
+            "ar": "الموافقة على النصوص"
+        }
+    },
+    "admin.sponsor_texts.refuse_title": {
+        "manual": {
+            "fr": "Refuser les textes de {name}",
+            "en": "Refuse the texts of {name}",
+            "es": "Rechazar los textos de {name}",
+            "pt": "Recusar os textos de {name}",
+            "de": "Texte von {name} ablehnen",
+            "ru": "Отклонить тексты {name}",
+            "zh": "拒绝 {name} 的文字",
+            "ar": "رفض نصوص {name}"
+        }
+    },
+    "admin.sponsor_texts.refuse_text": {
+        "manual": {
+            "fr": "Les joueurs continuent de voir les textes précédents (aucun si aucun texte n'a encore été approuvé). Le sponsor voit la raison dans une notification et sur son profil, et peut envoyer de nouveaux textes.",
+            "en": "Players keep seeing the previous texts (none if no text was approved yet). The sponsor sees the reason in a notification and on their profile, and may send new texts.",
+            "es": "Los jugadores siguen viendo los textos anteriores (ninguno si aún no se aprobó ningún texto). El patrocinador ve el motivo en una notificación y en su perfil, y puede enviar textos nuevos.",
+            "pt": "Os jogadores continuam a ver os textos anteriores (nenhum se ainda não foi aprovado nenhum texto). O patrocinador vê o motivo numa notificação e no seu perfil, e pode enviar novos textos.",
+            "de": "Spieler sehen weiterhin die vorherigen Texte (keine, wenn noch kein Text freigegeben wurde). Der Sponsor sieht den Grund in einer Benachrichtigung und in seinem Profil und kann neue Texte senden.",
+            "ru": "Игроки продолжат видеть прежние тексты (никаких, если ни один текст ещё не одобрен). Спонсор увидит причину в уведомлении и в своём профиле и сможет отправить новые тексты.",
+            "zh": "球员仍会看到之前的文字（如果还没有任何文字获批，则什么也看不到）。赞助商会在通知和自己的资料中看到原因，并可以发送新的文字。",
+            "ar": "يواصل اللاعبون رؤية النصوص السابقة (لا شيء إن لم يُوافَق على أي نص بعد). ويرى الراعي السبب في إشعار وفي ملفه، ويمكنه إرسال نصوص جديدة."
+        }
+    },
+    "admin.sponsor_texts.refuse_send": {
+        "manual": {
+            "fr": "Refuser les textes",
+            "en": "Refuse the texts",
+            "es": "Rechazar los textos",
+            "pt": "Recusar os textos",
+            "de": "Texte ablehnen",
+            "ru": "Отклонить тексты",
+            "zh": "拒绝这些文字",
+            "ar": "رفض النصوص"
+        }
+    },
+    "admin.sponsor_texts.reason_hint": {
+        "manual": {
+            "fr": "Montrée au sponsor dans sa notification et sur son profil.",
+            "en": "Shown to the sponsor in their notification and on their profile.",
+            "es": "Se muestra al patrocinador en su notificación y en su perfil.",
+            "pt": "Mostrado ao patrocinador na sua notificação e no seu perfil.",
+            "de": "Wird dem Sponsor in seiner Benachrichtigung und in seinem Profil angezeigt.",
+            "ru": "Её увидит спонсор в уведомлении и в своём профиле.",
+            "zh": "赞助商会在通知和自己的资料中看到。",
+            "ar": "يراه الراعي في الإشعار الذي يصله وفي ملفه."
+        }
+    },
+    "admin.sponsor_texts.undo_text": {
+        "manual": {
+            "fr": "Les textes attendent de nouveau une relecture : après une approbation, les joueurs revoient les textes précédents. Le sponsor reçoit une notification.",
+            "en": "The texts wait for review again: after an approval, players see the previous texts again. The sponsor gets a notification.",
+            "es": "Los textos vuelven a esperar revisión: tras una aprobación, los jugadores vuelven a ver los textos anteriores. El patrocinador recibe una notificación.",
+            "pt": "Os textos voltam a aguardar revisão: depois de uma aprovação, os jogadores voltam a ver os textos anteriores. O patrocinador recebe uma notificação.",
+            "de": "Die Texte warten wieder auf Prüfung: Nach einer Freigabe sehen Spieler wieder die vorherigen Texte. Der Sponsor erhält eine Benachrichtigung.",
+            "ru": "Тексты снова ждут проверки: после отмены одобрения игроки снова видят прежние тексты. Спонсор получит уведомление.",
+            "zh": "这些文字将重新等待审核：如果撤销的是批准，球员会重新看到之前的文字。赞助商会收到通知。",
+            "ar": "تعود النصوص إلى انتظار المراجعة: بعد التراجع عن موافقة يرى اللاعبون النصوص السابقة من جديد. ويتلقى الراعي إشعارًا."
+        }
+    },
+    "admin.sponsor_texts.decided": {
+        "manual": {
+            "fr": "Dernières décisions",
+            "en": "Latest decisions",
+            "es": "Últimas decisiones",
+            "pt": "Últimas decisões",
+            "de": "Letzte Entscheidungen",
+            "ru": "Последние решения",
+            "zh": "最近的决定",
+            "ar": "آخر القرارات"
+        }
+    },
+    "admin.sponsor_texts.decided_hint": {
+        "manual": {
+            "fr": "Les {shown} dernières décisions, de la plus récente à la plus ancienne. La dernière décision sur un profil peut être annulée tant que le sponsor n'a pas envoyé de texte plus récent.",
+            "en": "The {shown} latest decisions, newest first. The latest decision on a profile can be undone while the sponsor has sent no newer text.",
+            "es": "Las {shown} últimas decisiones, de la más reciente a la más antigua. La última decisión sobre un perfil se puede deshacer mientras el patrocinador no haya enviado un texto más reciente.",
+            "pt": "As {shown} últimas decisões, da mais recente à mais antiga. A última decisão sobre um perfil pode ser anulada enquanto o patrocinador não tiver enviado um texto mais recente.",
+            "de": "Die {shown} letzten Entscheidungen, die neuesten zuerst. Die letzte Entscheidung zu einem Profil kann rückgängig gemacht werden, solange der Sponsor keinen neueren Text gesendet hat.",
+            "ru": "Последние {shown} решений, сначала новые. Последнее решение по профилю можно отменить, пока спонсор не отправил более новый текст.",
+            "zh": "最近的 {shown} 个决定，最新的在前。只要赞助商还没有发送更新的文字，就可以撤销对该资料的最近一次决定。",
+            "ar": "آخر {shown} قرارًا، الأحدث أولًا. يمكن التراجع عن آخر قرار بشأن ملف ما دام الراعي لم يرسل نصًا أحدث."
+        }
+    },
+    "admin.sponsor_texts.decided_none": {
+        "manual": {
+            "fr": "Aucune décision pour l'instant.",
+            "en": "No decision yet.",
+            "es": "Todavía no hay decisiones.",
+            "pt": "Ainda não há decisões.",
+            "de": "Noch keine Entscheidung.",
+            "ru": "Решений пока нет.",
+            "zh": "还没有决定。",
+            "ar": "لا قرارات بعد."
+        }
+    },
+    "admin.sponsor_texts.decision.approved": {
+        "manual": {
+            "fr": "Approuvé",
+            "en": "Approved",
+            "es": "Aprobado",
+            "pt": "Aprovado",
+            "de": "Freigegeben",
+            "ru": "Одобрено",
+            "zh": "已批准",
+            "ar": "تمت الموافقة"
+        }
+    },
+    "admin.sponsor_texts.decision.refused": {
+        "manual": {
+            "fr": "Refusé",
+            "en": "Refused",
+            "es": "Rechazado",
+            "pt": "Recusado",
+            "de": "Abgelehnt",
+            "ru": "Отклонено",
+            "zh": "已拒绝",
+            "ar": "مرفوض"
+        }
+    },
+    "admin.sponsor_texts.decision.undone": {
+        "manual": {
+            "fr": "Annulé",
+            "en": "Undone",
+            "es": "Deshecho",
+            "pt": "Anulado",
+            "de": "Rückgängig gemacht",
+            "ru": "Отменено",
+            "zh": "已撤销",
+            "ar": "تم التراجع"
+        }
+    },
+    "admin.news.title": {
+        "manual": {
+            "fr": "Articles d'actualité",
+            "en": "News articles",
+            "es": "Artículos de noticias",
+            "pt": "Artigos de notícias",
+            "de": "News-Artikel",
+            "ru": "Новостные статьи",
+            "zh": "新闻文章",
+            "ar": "المقالات الإخبارية"
+        }
+    },
+    "admin.news.intro": {
+        "manual": {
+            "fr": "Les articles d'Actualités et scores, écrits par l'équipe Contactfoot : du texte simple, avec un lien vers la source d'origine quand il y en a une. Les brouillons et les articles masqués ne sont vus que par les administrateurs (Aperçu).",
+            "en": "The articles of News and scores, written by the Contactfoot team: plain text, with a link to the original source when there is one. Drafts and hidden articles are seen only by admins (Preview).",
+            "es": "Los artículos de Noticias y resultados, escritos por el equipo de Contactfoot: texto sencillo, con un enlace a la fuente original cuando la hay. Los borradores y los artículos ocultos solo los ven los administradores (Vista previa).",
+            "pt": "Os artigos de Notícias e resultados, escritos pela equipa Contactfoot: texto simples, com uma ligação para a fonte original quando existe. Os rascunhos e os artigos ocultos só são vistos pelos administradores (Pré-visualizar).",
+            "de": "Die Artikel von News und Ergebnisse, geschrieben vom Contactfoot-Team: einfacher Text, mit einem Link zur Originalquelle, wenn es eine gibt. Entwürfe und ausgeblendete Artikel sehen nur Administratoren (Vorschau).",
+            "ru": "Статьи раздела «Новости и результаты», написанные командой Contactfoot: простой текст со ссылкой на первоисточник, если он есть. Черновики и скрытые статьи видят только администраторы (Предпросмотр).",
+            "zh": "“新闻和比分”中的文章由 Contactfoot 团队撰写：纯文本，如有原始来源则附上链接。草稿和已隐藏的文章只有管理员能看到（预览）。",
+            "ar": "مقالات «الأخبار والنتائج» التي يكتبها فريق Contactfoot: نص بسيط مع رابط إلى المصدر الأصلي إن وُجد. المسودات والمقالات المخفية لا يراها إلا المشرفون (معاينة)."
+        }
+    },
+    "admin.news.write": {
+        "manual": {
+            "fr": "Écrire un article",
+            "en": "Write an article",
+            "es": "Escribir un artículo",
+            "pt": "Escrever um artigo",
+            "de": "Artikel schreiben",
+            "ru": "Написать статью",
+            "zh": "撰写文章",
+            "ar": "كتابة مقال"
+        }
+    },
+    "admin.news.status_label": {
+        "manual": {
+            "fr": "Statut",
+            "en": "Status",
+            "es": "Estado",
+            "pt": "Estado",
+            "de": "Status",
+            "ru": "Статус",
+            "zh": "状态",
+            "ar": "الحالة"
+        }
+    },
+    "admin.news.status.draft": {
+        "manual": {
+            "fr": "Brouillon",
+            "en": "Draft",
+            "es": "Borrador",
+            "pt": "Rascunho",
+            "de": "Entwurf",
+            "ru": "Черновик",
+            "zh": "草稿",
+            "ar": "مسودة"
+        }
+    },
+    "admin.news.status.published": {
+        "manual": {
+            "fr": "Publié",
+            "en": "Published",
+            "es": "Publicado",
+            "pt": "Publicado",
+            "de": "Veröffentlicht",
+            "ru": "Опубликовано",
+            "zh": "已发布",
+            "ar": "منشور"
+        }
+    },
+    "admin.news.status.hidden": {
+        "manual": {
+            "fr": "Masqué",
+            "en": "Hidden",
+            "es": "Oculto",
+            "pt": "Oculto",
+            "de": "Ausgeblendet",
+            "ru": "Скрыто",
+            "zh": "已隐藏",
+            "ar": "مخفي"
+        }
+    },
+    "admin.news.none": {
+        "manual": {
+            "fr": "Aucun article pour l'instant.",
+            "en": "No article yet.",
+            "es": "Todavía no hay artículos.",
+            "pt": "Ainda não há artigos.",
+            "de": "Noch kein Artikel.",
+            "ru": "Статей пока нет.",
+            "zh": "还没有文章。",
+            "ar": "لا مقالات بعد."
+        }
+    },
+    "admin.news.none_filtered": {
+        "manual": {
+            "fr": "Aucun article avec ces filtres.",
+            "en": "No article with these filters.",
+            "es": "Ningún artículo con estos filtros.",
+            "pt": "Nenhum artigo com estes filtros.",
+            "de": "Kein Artikel mit diesen Filtern.",
+            "ru": "Нет статей с такими фильтрами.",
+            "zh": "没有符合这些筛选条件的文章。",
+            "ar": "لا مقالات بهذه المرشحات."
+        }
+    },
+    "admin.news.first": {
+        "manual": {
+            "fr": "Seuls les {shown} plus récents sont affichés : utilisez les filtres pour trouver les plus anciens.",
+            "en": "Only the {shown} newest are shown: use the filters to find older ones.",
+            "es": "Solo se muestran los {shown} más recientes: usa los filtros para encontrar los más antiguos.",
+            "pt": "Só são mostrados os {shown} mais recentes: use os filtros para encontrar os mais antigos.",
+            "de": "Nur die {shown} neuesten werden angezeigt: Nutzen Sie die Filter, um ältere zu finden.",
+            "ru": "Показаны только {shown} самых новых: используйте фильтры, чтобы найти более старые.",
+            "zh": "只显示最新的 {shown} 篇：使用筛选条件查找更早的文章。",
+            "ar": "لا تظهر إلا أحدث {shown}: استخدم المرشحات للعثور على الأقدم."
+        }
+    },
+    "admin.news.published_on": {
+        "manual": {
+            "fr": "Publié le {date}",
+            "en": "Published on {date}",
+            "es": "Publicado el {date}",
+            "pt": "Publicado a {date}",
+            "de": "Veröffentlicht am {date}",
+            "ru": "Опубликовано {date}",
+            "zh": "发布于 {date}",
+            "ar": "نُشر في {date}"
+        }
+    },
+    "admin.news.never_published": {
+        "manual": {
+            "fr": "Jamais publié",
+            "en": "Never published",
+            "es": "Nunca publicado",
+            "pt": "Nunca publicado",
+            "de": "Nie veröffentlicht",
+            "ru": "Не публиковалось",
+            "zh": "从未发布",
+            "ar": "لم يُنشر قط"
+        }
+    },
+    "admin.news.updated": {
+        "manual": {
+            "fr": "modifié {when}",
+            "en": "updated {when}",
+            "es": "modificado {when}",
+            "pt": "alterado {when}",
+            "de": "geändert {when}",
+            "ru": "изменено {when}",
+            "zh": "更新于{when}",
+            "ar": "عُدّل {when}"
+        }
+    },
+    "admin.news.by": {
+        "manual": {
+            "fr": "par {name}",
+            "en": "by {name}",
+            "es": "por {name}",
+            "pt": "por {name}",
+            "de": "von {name}",
+            "ru": "автор: {name}",
+            "zh": "作者：{name}",
+            "ar": "بقلم {name}"
+        }
+    },
+    "admin.news.versions": {
+        "manual": {
+            "fr": "Aussi en : {languages}",
+            "en": "Also in: {languages}",
+            "es": "También en: {languages}",
+            "pt": "Também em: {languages}",
+            "de": "Auch auf: {languages}",
+            "ru": "Также на: {languages}",
+            "zh": "其他语言版本：{languages}",
+            "ar": "متوفر أيضًا بـ: {languages}"
+        }
+    },
+    "admin.news.edit": {
+        "manual": {
+            "fr": "Modifier",
+            "en": "Edit",
+            "es": "Editar",
+            "pt": "Editar",
+            "de": "Bearbeiten",
+            "ru": "Изменить",
+            "zh": "编辑",
+            "ar": "تعديل"
+        }
+    },
+    "admin.news.hide": {
+        "manual": {
+            "fr": "Masquer",
+            "en": "Hide",
+            "es": "Ocultar",
+            "pt": "Ocultar",
+            "de": "Ausblenden",
+            "ru": "Скрыть",
+            "zh": "隐藏",
+            "ar": "إخفاء"
+        }
+    },
+    "admin.news.publish": {
+        "manual": {
+            "fr": "Publier",
+            "en": "Publish",
+            "es": "Publicar",
+            "pt": "Publicar",
+            "de": "Veröffentlichen",
+            "ru": "Опубликовать",
+            "zh": "发布",
+            "ar": "نشر"
+        }
+    },
+    "admin.news.open": {
+        "manual": {
+            "fr": "Ouvrir",
+            "en": "Open",
+            "es": "Abrir",
+            "pt": "Abrir",
+            "de": "Öffnen",
+            "ru": "Открыть",
+            "zh": "打开",
+            "ar": "فتح"
+        }
+    },
+    "admin.news.preview": {
+        "manual": {
+            "fr": "Aperçu",
+            "en": "Preview",
+            "es": "Vista previa",
+            "pt": "Pré-visualizar",
+            "de": "Vorschau",
+            "ru": "Предпросмотр",
+            "zh": "预览",
+            "ar": "معاينة"
+        }
+    },
+    "admin.news.publish_title": {
+        "manual": {
+            "fr": "Publier « {title} » ?",
+            "en": "Publish \"{title}\"?",
+            "es": "¿Publicar «{title}»?",
+            "pt": "Publicar «{title}»?",
+            "de": "„{title}“ veröffentlichen?",
+            "ru": "Опубликовать «{title}»?",
+            "zh": "发布“{title}”？",
+            "ar": "نشر «{title}»؟"
+        }
+    },
+    "admin.news.publish_text": {
+        "manual": {
+            "fr": "L'article apparaît tout de suite dans Actualités et scores (avec sa première date de publication s'il a déjà été publié).",
+            "en": "The article appears in News and scores at once (with its first publication date if it was published before).",
+            "es": "El artículo aparece al instante en Noticias y resultados (con su primera fecha de publicación si ya se publicó antes).",
+            "pt": "O artigo aparece logo em Notícias e resultados (com a primeira data de publicação, se já tiver sido publicado).",
+            "de": "Der Artikel erscheint sofort unter News und Ergebnisse (mit seinem ersten Veröffentlichungsdatum, wenn er schon einmal veröffentlicht war).",
+            "ru": "Статья сразу появится в разделе «Новости и результаты» (с первой датой публикации, если она уже публиковалась).",
+            "zh": "文章会立即出现在“新闻和比分”中（如果以前发布过，则保留第一次发布的日期）。",
+            "ar": "يظهر المقال فورًا في «الأخبار والنتائج» (بتاريخ نشره الأول إن كان قد نُشر من قبل)."
+        }
+    },
+    "admin.news.hide_title": {
+        "manual": {
+            "fr": "Masquer « {title} » ?",
+            "en": "Hide \"{title}\"?",
+            "es": "¿Ocultar «{title}»?",
+            "pt": "Ocultar «{title}»?",
+            "de": "„{title}“ ausblenden?",
+            "ru": "Скрыть «{title}»?",
+            "zh": "隐藏“{title}”？",
+            "ar": "إخفاء «{title}»؟"
+        }
+    },
+    "admin.news.hide_text": {
+        "manual": {
+            "fr": "L'article quitte le site ; il reste ici et peut être publié de nouveau.",
+            "en": "The article leaves the site; it stays here and can be published again.",
+            "es": "El artículo sale del sitio; se queda aquí y se puede volver a publicar.",
+            "pt": "O artigo sai do site; fica aqui e pode voltar a ser publicado.",
+            "de": "Der Artikel verschwindet von der Website; er bleibt hier und kann wieder veröffentlicht werden.",
+            "ru": "Статья исчезнет с сайта; она останется здесь, и её можно будет опубликовать снова.",
+            "zh": "文章会从网站上撤下；它仍保留在这里，可以再次发布。",
+            "ar": "يُزال المقال من الموقع؛ ويبقى هنا ويمكن نشره من جديد."
+        }
+    },
+    "admin.news.edit_title": {
+        "manual": {
+            "fr": "Modifier l'article",
+            "en": "Edit the article",
+            "es": "Editar el artículo",
+            "pt": "Editar o artigo",
+            "de": "Artikel bearbeiten",
+            "ru": "Изменить статью",
+            "zh": "编辑文章",
+            "ar": "تعديل المقال"
+        }
+    },
+    "admin.news.write_title": {
+        "manual": {
+            "fr": "Écrire un article",
+            "en": "Write an article",
+            "es": "Escribir un artículo",
+            "pt": "Escrever um artigo",
+            "de": "Artikel schreiben",
+            "ru": "Написать статью",
+            "zh": "撰写文章",
+            "ar": "كتابة مقال"
+        }
+    },
+    "admin.news.form_intro": {
+        "manual": {
+            "fr": "Du texte simple seulement : ni image ni mise en forme. Les lecteurs voient la version dans leur langue quand vous en écrivez une, sinon celle-ci avec sa langue.",
+            "en": "Plain text only: no images or formatting. Readers see the version in their language when you write one, else this one with its language.",
+            "es": "Solo texto sencillo: sin imágenes ni formato. Los lectores ven la versión en su idioma cuando escribes una; si no, esta con su idioma.",
+            "pt": "Apenas texto simples: sem imagens nem formatação. Os leitores veem a versão na sua língua quando escreve uma; caso contrário, esta com a sua língua.",
+            "de": "Nur einfacher Text: keine Bilder, keine Formatierung. Leser sehen die Version in ihrer Sprache, wenn Sie eine schreiben, sonst diese mit ihrer Sprache.",
+            "ru": "Только простой текст: без изображений и форматирования. Читатели видят версию на своём языке, если вы её напишете, иначе — эту, с указанием языка.",
+            "zh": "仅限纯文本：不能有图片或格式。如果您写了读者语言的版本，读者会看到该版本，否则会看到这一篇并注明其语言。",
+            "ar": "نص بسيط فقط: بلا صور ولا تنسيق. يرى القرّاء النسخة بلغتهم إن كتبتَ واحدة، وإلا فهذه النسخة مع لغتها."
+        }
+    },
+    "admin.news.language": {
+        "manual": {
+            "fr": "Langue de l'article",
+            "en": "Language of the article",
+            "es": "Idioma del artículo",
+            "pt": "Língua do artigo",
+            "de": "Sprache des Artikels",
+            "ru": "Язык статьи",
+            "zh": "文章语言",
+            "ar": "لغة المقال"
+        }
+    },
+    "admin.news.field_title": {
+        "manual": {
+            "fr": "Titre",
+            "en": "Title",
+            "es": "Título",
+            "pt": "Título",
+            "de": "Titel",
+            "ru": "Заголовок",
+            "zh": "标题",
+            "ar": "العنوان"
+        }
+    },
+    "admin.news.field_summary": {
+        "manual": {
+            "fr": "Résumé",
+            "en": "Summary",
+            "es": "Resumen",
+            "pt": "Resumo",
+            "de": "Zusammenfassung",
+            "ru": "Краткое содержание",
+            "zh": "摘要",
+            "ar": "الملخص"
+        }
+    },
+    "admin.news.field_body": {
+        "manual": {
+            "fr": "Texte",
+            "en": "Text",
+            "es": "Texto",
+            "pt": "Texto",
+            "de": "Text",
+            "ru": "Текст",
+            "zh": "正文",
+            "ar": "النص"
+        }
+    },
+    "admin.news.source_name": {
+        "manual": {
+            "fr": "Source (nom)",
+            "en": "Source (name)",
+            "es": "Fuente (nombre)",
+            "pt": "Fonte (nome)",
+            "de": "Quelle (Name)",
+            "ru": "Источник (название)",
+            "zh": "来源（名称）",
+            "ar": "المصدر (الاسم)"
+        }
+    },
+    "admin.news.source_url": {
+        "manual": {
+            "fr": "Lien vers la source (http ou https)",
+            "en": "Link to the source (http or https)",
+            "es": "Enlace a la fuente (http o https)",
+            "pt": "Ligação para a fonte (http ou https)",
+            "de": "Link zur Quelle (http oder https)",
+            "ru": "Ссылка на источник (http или https)",
+            "zh": "来源链接（http 或 https）",
+            "ar": "رابط المصدر (http أو https)"
+        }
+    },
+    "admin.news.versions_title": {
+        "manual": {
+            "fr": "Versions dans d'autres langues (facultatif)",
+            "en": "Versions in other languages (optional)",
+            "es": "Versiones en otros idiomas (opcional)",
+            "pt": "Versões noutras línguas (opcional)",
+            "de": "Versionen in anderen Sprachen (optional)",
+            "ru": "Версии на других языках (необязательно)",
+            "zh": "其他语言版本（可选）",
+            "ar": "نسخ بلغات أخرى (اختياري)"
+        }
+    },
+    "admin.news.versions_hint": {
+        "manual": {
+            "fr": "Une version a besoin au moins de son titre. Laissez une langue vide pour montrer l'original aux lecteurs.",
+            "en": "A version needs at least its title. Leave a language empty to show readers the original.",
+            "es": "Una versión necesita al menos su título. Deja un idioma vacío para mostrar el original a los lectores.",
+            "pt": "Uma versão precisa pelo menos do título. Deixe uma língua vazia para mostrar o original aos leitores.",
+            "de": "Eine Version braucht mindestens ihren Titel. Lassen Sie eine Sprache leer, um den Lesern das Original zu zeigen.",
+            "ru": "Версии нужен хотя бы заголовок. Оставьте язык пустым, чтобы читатели видели оригинал.",
+            "zh": "一个版本至少需要标题。某种语言留空时，读者会看到原文。",
+            "ar": "تحتاج النسخة إلى عنوانها على الأقل. اترك اللغة فارغة ليرى القرّاء الأصل."
+        }
+    },
+    "admin.news.version_written": {
+        "manual": {
+            "fr": "Écrite",
+            "en": "Written",
+            "es": "Escrita",
+            "pt": "Escrita",
+            "de": "Geschrieben",
+            "ru": "Написана",
+            "zh": "已撰写",
+            "ar": "مكتوبة"
+        }
+    },
+    "admin.news.save": {
+        "manual": {
+            "fr": "Enregistrer",
+            "en": "Save",
+            "es": "Guardar",
+            "pt": "Guardar",
+            "de": "Speichern",
+            "ru": "Сохранить",
+            "zh": "保存",
+            "ar": "حفظ"
+        }
+    },
+    "admin.news.save_draft": {
+        "manual": {
+            "fr": "Enregistrer comme brouillon",
+            "en": "Save as draft",
+            "es": "Guardar como borrador",
+            "pt": "Guardar como rascunho",
+            "de": "Als Entwurf speichern",
+            "ru": "Сохранить как черновик",
+            "zh": "保存为草稿",
+            "ar": "حفظ كمسودة"
+        }
+    },
+    "admin.news.save_publish": {
+        "manual": {
+            "fr": "Publier maintenant",
+            "en": "Publish now",
+            "es": "Publicar ahora",
+            "pt": "Publicar agora",
+            "de": "Jetzt veröffentlichen",
+            "ru": "Опубликовать сейчас",
+            "zh": "立即发布",
+            "ar": "نشر الآن"
+        }
+    },
+    "admin.news.errors.category": {
+        "manual": {
+            "fr": "Choisissez une rubrique.",
+            "en": "Choose a section.",
+            "es": "Elige una sección.",
+            "pt": "Escolha uma secção.",
+            "de": "Wählen Sie eine Rubrik.",
+            "ru": "Выберите раздел.",
+            "zh": "请选择栏目。",
+            "ar": "اختر قسمًا."
+        }
+    },
+    "admin.news.errors.language": {
+        "manual": {
+            "fr": "Choisissez une des langues du site.",
+            "en": "Choose one of the site's languages.",
+            "es": "Elige uno de los idiomas del sitio.",
+            "pt": "Escolha uma das línguas do site.",
+            "de": "Wählen Sie eine der Sprachen der Website.",
+            "ru": "Выберите один из языков сайта.",
+            "zh": "请选择网站的一种语言。",
+            "ar": "اختر إحدى لغات الموقع."
+        }
+    },
+    "admin.news.errors.title": {
+        "manual": {
+            "fr": "Donnez un titre (200 caractères au plus).",
+            "en": "Give a title (up to 200 characters).",
+            "es": "Escribe un título (200 caracteres como máximo).",
+            "pt": "Indique um título (até 200 caracteres).",
+            "de": "Geben Sie einen Titel ein (höchstens 200 Zeichen).",
+            "ru": "Укажите заголовок (не более 200 символов).",
+            "zh": "请填写标题（最多 200 个字符）。",
+            "ar": "أدخل عنوانًا (200 حرف على الأكثر)."
+        }
+    },
+    "admin.news.errors.summary": {
+        "manual": {
+            "fr": "Le résumé fait 400 caractères au plus.",
+            "en": "The summary is up to 400 characters.",
+            "es": "El resumen tiene 400 caracteres como máximo.",
+            "pt": "O resumo tem no máximo 400 caracteres.",
+            "de": "Die Zusammenfassung hat höchstens 400 Zeichen.",
+            "ru": "Краткое содержание — не более 400 символов.",
+            "zh": "摘要最多 400 个字符。",
+            "ar": "الملخص 400 حرف على الأكثر."
+        }
+    },
+    "admin.news.errors.body": {
+        "manual": {
+            "fr": "Le texte fait 10 000 caractères au plus.",
+            "en": "The text is up to 10,000 characters.",
+            "es": "El texto tiene 10.000 caracteres como máximo.",
+            "pt": "O texto tem no máximo 10 000 caracteres.",
+            "de": "Der Text hat höchstens 10.000 Zeichen.",
+            "ru": "Текст — не более 10 000 символов.",
+            "zh": "正文最多 10,000 个字符。",
+            "ar": "النص 10000 حرف على الأكثر."
+        }
+    },
+    "admin.news.errors.source_name": {
+        "manual": {
+            "fr": "Le nom de la source fait 120 caractères au plus.",
+            "en": "The source's name is up to 120 characters.",
+            "es": "El nombre de la fuente tiene 120 caracteres como máximo.",
+            "pt": "O nome da fonte tem no máximo 120 caracteres.",
+            "de": "Der Name der Quelle hat höchstens 120 Zeichen.",
+            "ru": "Название источника — не более 120 символов.",
+            "zh": "来源名称最多 120 个字符。",
+            "ar": "اسم المصدر 120 حرفًا على الأكثر."
+        }
+    },
+    "admin.news.errors.source_url": {
+        "manual": {
+            "fr": "Donnez un lien complet qui commence par http:// ou https:// (500 caractères au plus).",
+            "en": "Give a full link starting with http:// or https:// (up to 500 characters).",
+            "es": "Escribe un enlace completo que empiece por http:// o https:// (500 caracteres como máximo).",
+            "pt": "Indique uma ligação completa que comece por http:// ou https:// (até 500 caracteres).",
+            "de": "Geben Sie einen vollständigen Link ein, der mit http:// oder https:// beginnt (höchstens 500 Zeichen).",
+            "ru": "Укажите полную ссылку, начинающуюся с http:// или https:// (не более 500 символов).",
+            "zh": "请填写以 http:// 或 https:// 开头的完整链接（最多 500 个字符）。",
+            "ar": "أدخل رابطًا كاملًا يبدأ بـ http:// أو https:// (500 حرف على الأكثر)."
+        }
+    },
+    "admin.news.errors.translations": {
+        "manual": {
+            "fr": "Une version doit être dans une autre langue du site que l'article, avec son titre.",
+            "en": "A version must be in another site language than the article's, with its title.",
+            "es": "Una versión debe estar en otro idioma del sitio distinto del artículo, con su título.",
+            "pt": "Uma versão tem de estar noutra língua do site diferente da do artigo, com o seu título.",
+            "de": "Eine Version muss in einer anderen Sprache der Website als der Artikel sein, mit ihrem Titel.",
+            "ru": "Версия должна быть на другом языке сайта, чем статья, и с заголовком.",
+            "zh": "版本必须使用与文章不同的网站语言，并且要有标题。",
+            "ar": "يجب أن تكون النسخة بلغة أخرى من لغات الموقع غير لغة المقال، ومع عنوانها."
+        }
+    },
+    "admin.scores.title": {
+        "manual": {
+            "fr": "Matchs",
+            "en": "Matches",
+            "es": "Partidos",
+            "pt": "Jogos",
+            "de": "Spiele",
+            "ru": "Матчи",
+            "zh": "比赛",
+            "ar": "المباريات"
+        }
+    },
+    "admin.scores.intro": {
+        "manual": {
+            "fr": "Les matchs d'Actualités et scores, saisis par l'équipe Contactfoot en attendant qu'un fournisseur de données envoie les scores en direct. Chaque changement apparaît tout de suite dans le panneau Scores.",
+            "en": "The matches of News and scores, entered by the Contactfoot team until a data provider sends live scores. Each change shows on the Scores panel at once.",
+            "es": "Los partidos de Noticias y resultados, introducidos por el equipo de Contactfoot hasta que un proveedor de datos envíe los resultados en directo. Cada cambio aparece al instante en el panel de resultados.",
+            "pt": "Os jogos de Notícias e resultados, introduzidos pela equipa Contactfoot até um fornecedor de dados enviar os resultados em direto. Cada alteração aparece logo no painel de resultados.",
+            "de": "Die Spiele von News und Ergebnisse, vom Contactfoot-Team eingetragen, bis ein Datenanbieter Live-Ergebnisse liefert. Jede Änderung erscheint sofort im Ergebnisbereich.",
+            "ru": "Матчи раздела «Новости и результаты», которые вносит команда Contactfoot, пока поставщик данных не начнёт присылать результаты в прямом эфире. Каждое изменение сразу появляется на панели результатов.",
+            "zh": "“新闻和比分”中的比赛由 Contactfoot 团队录入，直到有数据提供商发送实时比分。每次修改都会立即显示在比分面板上。",
+            "ar": "مباريات «الأخبار والنتائج» التي يُدخلها فريق Contactfoot إلى أن يرسل مزوّد بيانات النتائج المباشرة. يظهر كل تغيير فورًا في لوحة النتائج."
+        }
+    },
+    "admin.scores.add": {
+        "manual": {
+            "fr": "Ajouter un match",
+            "en": "Add a match",
+            "es": "Añadir un partido",
+            "pt": "Adicionar um jogo",
+            "de": "Spiel hinzufügen",
+            "ru": "Добавить матч",
+            "zh": "添加比赛",
+            "ar": "إضافة مباراة"
+        }
+    },
+    "admin.scores.status_label": {
+        "manual": {
+            "fr": "Statut",
+            "en": "Status",
+            "es": "Estado",
+            "pt": "Estado",
+            "de": "Status",
+            "ru": "Статус",
+            "zh": "状态",
+            "ar": "الحالة"
+        }
+    },
+    "admin.scores.none": {
+        "manual": {
+            "fr": "Aucun match pour l'instant.",
+            "en": "No match yet.",
+            "es": "Todavía no hay partidos.",
+            "pt": "Ainda não há jogos.",
+            "de": "Noch kein Spiel.",
+            "ru": "Матчей пока нет.",
+            "zh": "还没有比赛。",
+            "ar": "لا مباريات بعد."
+        }
+    },
+    "admin.scores.none_filtered": {
+        "manual": {
+            "fr": "Aucun match avec ce statut.",
+            "en": "No match with this status.",
+            "es": "Ningún partido con este estado.",
+            "pt": "Nenhum jogo com este estado.",
+            "de": "Kein Spiel mit diesem Status.",
+            "ru": "Нет матчей с таким статусом.",
+            "zh": "没有这种状态的比赛。",
+            "ar": "لا مباريات بهذه الحالة."
+        }
+    },
+    "admin.scores.first": {
+        "manual": {
+            "fr": "Seuls les {shown} derniers coups d'envoi sont affichés : utilisez le filtre pour trouver les autres.",
+            "en": "Only the {shown} latest kick-offs are shown: use the filter to find others.",
+            "es": "Solo se muestran los {shown} últimos partidos por hora de inicio: usa el filtro para encontrar otros.",
+            "pt": "Só são mostrados os {shown} jogos com início mais recente: use o filtro para encontrar outros.",
+            "de": "Nur die {shown} letzten Anstöße werden angezeigt: Nutzen Sie den Filter, um andere zu finden.",
+            "ru": "Показаны только {shown} матчей с самым поздним началом: используйте фильтр, чтобы найти другие.",
+            "zh": "只显示开球时间最晚的 {shown} 场：使用筛选查找其他比赛。",
+            "ar": "لا تظهر إلا آخر {shown} مباراة حسب موعد الانطلاق: استخدم المرشح للعثور على غيرها."
+        }
+    },
+    "admin.scores.teams": {
+        "manual": {
+            "fr": "{home} – {away}",
+            "en": "{home} – {away}",
+            "es": "{home} – {away}",
+            "pt": "{home} – {away}",
+            "de": "{home} – {away}",
+            "ru": "{home} – {away}",
+            "zh": "{home} – {away}",
+            "ar": "{home} – {away}"
+        }
+    },
+    "admin.scores.edit": {
+        "manual": {
+            "fr": "Modifier",
+            "en": "Edit",
+            "es": "Editar",
+            "pt": "Editar",
+            "de": "Bearbeiten",
+            "ru": "Изменить",
+            "zh": "编辑",
+            "ar": "تعديل"
+        }
+    },
+    "admin.scores.remove": {
+        "manual": {
+            "fr": "Supprimer",
+            "en": "Remove",
+            "es": "Eliminar",
+            "pt": "Remover",
+            "de": "Entfernen",
+            "ru": "Удалить",
+            "zh": "删除",
+            "ar": "حذف"
+        }
+    },
+    "admin.scores.remove_title": {
+        "manual": {
+            "fr": "Supprimer {teams} ?",
+            "en": "Remove {teams}?",
+            "es": "¿Eliminar {teams}?",
+            "pt": "Remover {teams}?",
+            "de": "{teams} entfernen?",
+            "ru": "Удалить {teams}?",
+            "zh": "删除 {teams}？",
+            "ar": "حذف {teams}؟"
+        }
+    },
+    "admin.scores.remove_text": {
+        "manual": {
+            "fr": "Seulement pour un match saisi par erreur : il quitte tout de suite le panneau Scores (le journal d'audit garde les équipes et la date).",
+            "en": "Only for a match entered by mistake: it leaves the Scores panel at once (the audit log keeps the teams and the date).",
+            "es": "Solo para un partido introducido por error: sale al instante del panel de resultados (el registro de auditoría conserva los equipos y la fecha).",
+            "pt": "Só para um jogo introduzido por engano: sai logo do painel de resultados (o registo de auditoria guarda as equipas e a data).",
+            "de": "Nur für ein versehentlich eingetragenes Spiel: Es verschwindet sofort aus dem Ergebnisbereich (das Prüfprotokoll behält die Mannschaften und das Datum).",
+            "ru": "Только для матча, внесённого по ошибке: он сразу исчезнет с панели результатов (журнал аудита сохранит команды и дату).",
+            "zh": "仅用于误录的比赛：它会立即从比分面板中消失（审计日志会保留球队和日期）。",
+            "ar": "فقط لمباراة أُدخلت خطأً: تختفي فورًا من لوحة النتائج (يحتفظ سجل التدقيق بالفريقين والتاريخ)."
+        }
+    },
+    "admin.scores.edit_title": {
+        "manual": {
+            "fr": "Modifier le match",
+            "en": "Edit the match",
+            "es": "Editar el partido",
+            "pt": "Editar o jogo",
+            "de": "Spiel bearbeiten",
+            "ru": "Изменить матч",
+            "zh": "编辑比赛",
+            "ar": "تعديل المباراة"
+        }
+    },
+    "admin.scores.add_title": {
+        "manual": {
+            "fr": "Ajouter un match",
+            "en": "Add a match",
+            "es": "Añadir un partido",
+            "pt": "Adicionar um jogo",
+            "de": "Spiel hinzufügen",
+            "ru": "Добавить матч",
+            "zh": "添加比赛",
+            "ar": "إضافة مباراة"
+        }
+    },
+    "admin.scores.competition": {
+        "manual": {
+            "fr": "Compétition (facultatif)",
+            "en": "Competition (optional)",
+            "es": "Competición (opcional)",
+            "pt": "Competição (opcional)",
+            "de": "Wettbewerb (optional)",
+            "ru": "Турнир (необязательно)",
+            "zh": "赛事（可选）",
+            "ar": "المسابقة (اختياري)"
+        }
+    },
+    "admin.scores.home_team": {
+        "manual": {
+            "fr": "Équipe à domicile",
+            "en": "Home team",
+            "es": "Equipo local",
+            "pt": "Equipa da casa",
+            "de": "Heimmannschaft",
+            "ru": "Хозяева",
+            "zh": "主队",
+            "ar": "الفريق المضيف"
+        }
+    },
+    "admin.scores.away_team": {
+        "manual": {
+            "fr": "Équipe à l'extérieur",
+            "en": "Away team",
+            "es": "Equipo visitante",
+            "pt": "Equipa visitante",
+            "de": "Gastmannschaft",
+            "ru": "Гости",
+            "zh": "客队",
+            "ar": "الفريق الضيف"
+        }
+    },
+    "admin.scores.kickoff": {
+        "manual": {
+            "fr": "Coup d'envoi (votre heure)",
+            "en": "Kick-off (your time)",
+            "es": "Inicio (tu hora)",
+            "pt": "Início (a sua hora)",
+            "de": "Anstoß (Ihre Uhrzeit)",
+            "ru": "Начало (ваше время)",
+            "zh": "开球时间（您的时间）",
+            "ar": "موعد الانطلاق (بتوقيتك)"
+        }
+    },
+    "admin.scores.minute": {
+        "manual": {
+            "fr": "Minute",
+            "en": "Minute",
+            "es": "Minuto",
+            "pt": "Minuto",
+            "de": "Minute",
+            "ru": "Минута",
+            "zh": "分钟",
+            "ar": "الدقيقة"
+        }
+    },
+    "admin.scores.score": {
+        "manual": {
+            "fr": "Score",
+            "en": "Score",
+            "es": "Marcador",
+            "pt": "Resultado",
+            "de": "Spielstand",
+            "ru": "Счёт",
+            "zh": "比分",
+            "ar": "النتيجة"
+        }
+    },
+    "admin.scores.home_score": {
+        "manual": {
+            "fr": "Buts de l'équipe à domicile",
+            "en": "Home team's goals",
+            "es": "Goles del equipo local",
+            "pt": "Golos da equipa da casa",
+            "de": "Tore der Heimmannschaft",
+            "ru": "Голы хозяев",
+            "zh": "主队进球",
+            "ar": "أهداف الفريق المضيف"
+        }
+    },
+    "admin.scores.away_score": {
+        "manual": {
+            "fr": "Buts de l'équipe à l'extérieur",
+            "en": "Away team's goals",
+            "es": "Goles del equipo visitante",
+            "pt": "Golos da equipa visitante",
+            "de": "Tore der Gastmannschaft",
+            "ru": "Голы гостей",
+            "zh": "客队进球",
+            "ar": "أهداف الفريق الضيف"
+        }
+    },
+    "admin.scores.form_note": {
+        "manual": {
+            "fr": "Les matchs à venir ou reportés n'ont pas de score ; les matchs en direct ou terminés ont les deux. La minute (0 à 130) ne sert que pour un match en direct.",
+            "en": "Upcoming and postponed matches have no score; live and finished ones have both. The minute (0 to 130) is only for a live match.",
+            "es": "Los partidos próximos o aplazados no tienen marcador; los que están en directo o terminados tienen los dos goles. El minuto (0 a 130) solo es para un partido en directo.",
+            "pt": "Os jogos por realizar ou adiados não têm resultado; os jogos em direto ou terminados têm os dois. O minuto (0 a 130) é só para um jogo em direto.",
+            "de": "Kommende und verschobene Spiele haben keinen Spielstand; laufende und beendete haben beide Tore. Die Minute (0 bis 130) gilt nur für ein laufendes Spiel.",
+            "ru": "У предстоящих и перенесённых матчей нет счёта; у идущих и завершённых указаны голы обеих команд. Минута (от 0 до 130) — только для идущего матча.",
+            "zh": "未开始和延期的比赛没有比分；进行中和已结束的比赛要填写双方比分。分钟（0 到 130）只用于进行中的比赛。",
+            "ar": "المباريات القادمة أو المؤجلة بلا نتيجة؛ أما الجارية أو المنتهية فلها هدفا الفريقين. الدقيقة (من 0 إلى 130) للمباراة الجارية فقط."
+        }
+    },
+    "admin.scores.save": {
+        "manual": {
+            "fr": "Enregistrer",
+            "en": "Save",
+            "es": "Guardar",
+            "pt": "Guardar",
+            "de": "Speichern",
+            "ru": "Сохранить",
+            "zh": "保存",
+            "ar": "حفظ"
+        }
+    },
+    "admin.scores.errors.teams": {
+        "manual": {
+            "fr": "Donnez deux équipes différentes (120 caractères au plus chacune).",
+            "en": "Give two different teams (up to 120 characters each).",
+            "es": "Indica dos equipos distintos (120 caracteres como máximo cada uno).",
+            "pt": "Indique duas equipas diferentes (até 120 caracteres cada).",
+            "de": "Geben Sie zwei verschiedene Mannschaften ein (höchstens 120 Zeichen pro Name).",
+            "ru": "Укажите две разные команды (не более 120 символов каждая).",
+            "zh": "请填写两支不同的球队（每个最多 120 个字符）。",
+            "ar": "أدخل فريقين مختلفين (120 حرفًا على الأكثر لكل منهما)."
+        }
+    },
+    "admin.scores.errors.competition": {
+        "manual": {
+            "fr": "La compétition fait 120 caractères au plus.",
+            "en": "The competition is up to 120 characters.",
+            "es": "La competición tiene 120 caracteres como máximo.",
+            "pt": "A competição tem no máximo 120 caracteres.",
+            "de": "Der Wettbewerb hat höchstens 120 Zeichen.",
+            "ru": "Название турнира — не более 120 символов.",
+            "zh": "赛事名称最多 120 个字符。",
+            "ar": "اسم المسابقة 120 حرفًا على الأكثر."
+        }
+    },
+    "admin.scores.errors.status": {
+        "manual": {
+            "fr": "Choisissez un statut.",
+            "en": "Choose a status.",
+            "es": "Elige un estado.",
+            "pt": "Escolha um estado.",
+            "de": "Wählen Sie einen Status.",
+            "ru": "Выберите статус.",
+            "zh": "请选择状态。",
+            "ar": "اختر حالة."
+        }
+    },
+    "admin.scores.errors.score": {
+        "manual": {
+            "fr": "Un match en direct ou terminé a besoin des deux scores, de 0 à 99 ; un match à venir ou reporté n'en a pas.",
+            "en": "A live or finished match needs both scores, from 0 to 99; an upcoming or postponed match has none.",
+            "es": "Un partido en directo o terminado necesita los dos goles, de 0 a 99; un partido próximo o aplazado no tiene.",
+            "pt": "Um jogo em direto ou terminado precisa dos dois resultados, de 0 a 99; um jogo por realizar ou adiado não tem.",
+            "de": "Ein laufendes oder beendetes Spiel braucht beide Tore, von 0 bis 99; ein kommendes oder verschobenes Spiel hat keine.",
+            "ru": "Для идущего или завершённого матча нужны голы обеих команд, от 0 до 99; у предстоящего или перенесённого матча счёта нет.",
+            "zh": "进行中或已结束的比赛需要填写双方比分（0 到 99）；未开始或延期的比赛不填比分。",
+            "ar": "تحتاج المباراة الجارية أو المنتهية إلى هدفي الفريقين، من 0 إلى 99؛ أما القادمة أو المؤجلة فبلا نتيجة."
+        }
+    },
+    "admin.scores.errors.minute": {
+        "manual": {
+            "fr": "La minute, de 0 à 130, ne sert que pour un match en direct.",
+            "en": "The minute, from 0 to 130, is only for a live match.",
+            "es": "El minuto, de 0 a 130, solo es para un partido en directo.",
+            "pt": "O minuto, de 0 a 130, é só para um jogo em direto.",
+            "de": "Die Minute, von 0 bis 130, gilt nur für ein laufendes Spiel.",
+            "ru": "Минута, от 0 до 130, — только для идущего матча.",
+            "zh": "分钟（0 到 130）只用于进行中的比赛。",
+            "ar": "الدقيقة، من 0 إلى 130، للمباراة الجارية فقط."
+        }
+    },
+    "admin.scores.errors.kickoff": {
+        "manual": {
+            "fr": "Donnez une date et une heure de coup d'envoi à moins d'un an d'aujourd'hui.",
+            "en": "Give a kick-off date and time within a year of today.",
+            "es": "Indica una fecha y hora de inicio a menos de un año de hoy.",
+            "pt": "Indique uma data e hora de início a menos de um ano de hoje.",
+            "de": "Geben Sie Datum und Uhrzeit des Anstoßes innerhalb eines Jahres ab heute ein.",
+            "ru": "Укажите дату и время начала в пределах года от сегодняшнего дня.",
+            "zh": "请填写距今一年以内的开球日期和时间。",
+            "ar": "أدخل تاريخ ووقت الانطلاق في حدود سنة من اليوم."
+        }
+    },
+    "home.steps.check_profiles": {
+        "manual": {
+            "fr": "Vérifier {count} licence(s) ou profil(s)",
+            "en": "Check {count} licence(s) or profile(s)",
+            "es": "Revisar {count} licencia(s) o perfil(es)",
+            "pt": "Verificar {count} licença(s) ou perfil(is)",
+            "de": "{count} Lizenz(en) oder Profil(e) prüfen",
+            "ru": "Проверить лицензии и профили: {count}",
+            "zh": "审核 {count} 个执照或资料",
+            "ar": "مراجعة {count} رخصة/ملف"
+        }
+    },
+    "home.steps.check_guardian_links": {
+        "manual": {
+            "fr": "Vérifier {count} lien(s) parent ou tuteur suspendu(s)",
+            "en": "Check {count} guardian link(s) on hold",
+            "es": "Revisar {count} vínculo(s) de tutor en suspenso",
+            "pt": "Verificar {count} ligação(ões) de tutor suspensa(s)",
+            "de": "{count} ausgesetzte Vormund-Verknüpfung(en) prüfen",
+            "ru": "Проверить приостановленные связи с опекунами: {count}",
+            "zh": "处理 {count} 个暂停的监护关联",
+            "ar": "مراجعة {count} رابط/روابط ولي أمر معلّقة"
+        }
+    },
+    "home.steps.review_sponsor_texts": {
+        "manual": {
+            "fr": "Relire {count} texte(s) de sponsor",
+            "en": "Review {count} sponsor text(s)",
+            "es": "Revisar {count} texto(s) de patrocinador",
+            "pt": "Rever {count} texto(s) de patrocinador",
+            "de": "{count} Sponsorentext(e) prüfen",
+            "ru": "Проверить тексты спонсоров: {count}",
+            "zh": "审核 {count} 份赞助商文字",
+            "ar": "مراجعة {count} نص/نصوص رعاة"
+        }
+    },
+    "notifications.admin_sponsor_text_approved": {
+        "manual": {
+            "fr": "Contactfoot a approuvé les nouveaux textes de votre profil de sponsor : les joueurs les voient maintenant.",
+            "en": "Contactfoot approved the new texts of your sponsor profile: players see them now.",
+            "es": "Contactfoot aprobó los nuevos textos de tu perfil de patrocinador: los jugadores ya los ven.",
+            "pt": "A Contactfoot aprovou os novos textos do seu perfil de patrocinador: os jogadores já os veem.",
+            "de": "Contactfoot hat die neuen Texte Ihres Sponsorenprofils freigegeben: Spieler sehen sie jetzt.",
+            "ru": "Contactfoot одобрил новые тексты вашего профиля спонсора: теперь их видят игроки.",
+            "zh": "Contactfoot 已批准您赞助商资料的新文字：球员现在可以看到。",
+            "ar": "وافقت Contactfoot على النصوص الجديدة لملفك كراعٍ: يراها اللاعبون الآن."
+        }
+    },
+    "notifications.admin_sponsor_text_refused": {
+        "manual": {
+            "fr": "Contactfoot n'a pas approuvé les nouveaux textes de votre profil de sponsor : {reason}",
+            "en": "Contactfoot did not approve the new texts of your sponsor profile: {reason}",
+            "es": "Contactfoot no aprobó los nuevos textos de tu perfil de patrocinador: {reason}",
+            "pt": "A Contactfoot não aprovou os novos textos do seu perfil de patrocinador: {reason}",
+            "de": "Contactfoot hat die neuen Texte Ihres Sponsorenprofils nicht freigegeben: {reason}",
+            "ru": "Contactfoot не одобрил новые тексты вашего профиля спонсора: {reason}",
+            "zh": "Contactfoot 未批准您赞助商资料的新文字：{reason}",
+            "ar": "لم توافق Contactfoot على النصوص الجديدة لملفك كراعٍ: {reason}"
+        }
+    },
+    "notifications.admin_sponsor_text_reset": {
+        "manual": {
+            "fr": "Contactfoot est revenu sur sa décision concernant les textes de votre profil de sponsor : ils attendent de nouveau une relecture.",
+            "en": "Contactfoot took back its decision on the texts of your sponsor profile: they wait for review again.",
+            "es": "Contactfoot deshizo su decisión sobre los textos de tu perfil de patrocinador: vuelven a esperar revisión.",
+            "pt": "A Contactfoot anulou a sua decisão sobre os textos do seu perfil de patrocinador: voltam a aguardar revisão.",
+            "de": "Contactfoot hat seine Entscheidung zu den Texten Ihres Sponsorenprofils zurückgenommen: Sie warten wieder auf Prüfung.",
+            "ru": "Contactfoot отменил своё решение по текстам вашего профиля спонсора: они снова ждут проверки.",
+            "zh": "Contactfoot 撤销了对您赞助商资料文字的决定：这些文字将重新等待审核。",
+            "ar": "تراجعت Contactfoot عن قرارها بشأن نصوص ملفك كراعٍ: تعود إلى انتظار المراجعة."
+        }
+    },
+    "notifications.offer_removed": {
+        "manual": {
+            "fr": "Contactfoot a retiré l'offre « {what} » ({club}) à laquelle vous avez postulé.",
+            "en": "Contactfoot removed the offer \"{what}\" ({club}) you applied to.",
+            "es": "Contactfoot retiró la oferta «{what}» ({club}) a la que te postulaste.",
+            "pt": "A Contactfoot removeu a oferta «{what}» ({club}) a que se candidatou.",
+            "de": "Contactfoot hat das Angebot „{what}“ ({club}) entfernt, auf das Sie sich beworben haben.",
+            "ru": "Contactfoot удалил предложение «{what}» ({club}), на которое вы откликнулись.",
+            "zh": "Contactfoot 已移除您申请过的机会“{what}”（{club}）。",
+            "ar": "أزالت Contactfoot العرض «{what}» ({club}) الذي تقدّمت إليه."
+        }
+    },
+    "notifications.offer_ward_removed": {
+        "manual": {
+            "fr": "Contactfoot a retiré l'offre « {what} » ({club}) à laquelle {name} a postulé.",
+            "en": "Contactfoot removed the offer \"{what}\" ({club}) {name} applied to.",
+            "es": "Contactfoot retiró la oferta «{what}» ({club}) a la que se postuló {name}.",
+            "pt": "A Contactfoot removeu a oferta «{what}» ({club}) a que {name} se candidatou.",
+            "de": "Contactfoot hat das Angebot „{what}“ ({club}) entfernt, auf das sich {name} beworben hat.",
+            "ru": "Contactfoot удалил предложение «{what}» ({club}), на которое откликнулся(-ась) {name}.",
+            "zh": "Contactfoot 已移除 {name} 申请过的机会“{what}”（{club}）。",
+            "ar": "أزالت Contactfoot العرض «{what}» ({club}) الذي تقدّم إليه {name}."
+        }
+    },
+    "notifications.trial_day_removed": {
+        "manual": {
+            "fr": "Journée de détection retirée par Contactfoot : « {title} » ({club}, {date})",
+            "en": "Trial day removed by Contactfoot: \"{title}\" ({club}, {date})",
+            "es": "Jornada de prueba retirada por Contactfoot: «{title}» ({club}, {date})",
+            "pt": "Dia de testes removido pela Contactfoot: «{title}» ({club}, {date})",
+            "de": "Sichtungstag von Contactfoot entfernt: „{title}“ ({club}, {date})",
+            "ru": "Contactfoot удалил день просмотров «{title}» ({club}, {date})",
+            "zh": "Contactfoot 已移除选拔日“{title}”（{club}，{date}）",
+            "ar": "أزالت Contactfoot يوم الاختبارات «{title}» ({club}، {date})"
+        }
+    },
+    "notifications.trial_day_ward_removed": {
+        "manual": {
+            "fr": "Journée de détection de {name} retirée par Contactfoot : « {title} » ({club}, {date})",
+            "en": "{name}'s trial day removed by Contactfoot: \"{title}\" ({club}, {date})",
+            "es": "Jornada de prueba de {name} retirada por Contactfoot: «{title}» ({club}, {date})",
+            "pt": "Dia de testes de {name} removido pela Contactfoot: «{title}» ({club}, {date})",
+            "de": "Sichtungstag von {name} von Contactfoot entfernt: „{title}“ ({club}, {date})",
+            "ru": "Contactfoot удалил день просмотров «{title}» для {name} ({club}, {date})",
+            "zh": "Contactfoot 已移除 {name} 报名的选拔日“{title}”（{club}，{date}）",
+            "ar": "أزالت Contactfoot يوم الاختبارات «{title}» الخاص بـ{name} ({club}، {date})"
+        }
+    },
+    "sponsors.edit.review_note": {
+        "manual": {
+            "fr": "Un nom ou un texte nouveau ou modifié est relu par l'équipe Contactfoot avant que les joueurs le voient.",
+            "en": "A new or changed name or text is read by the Contactfoot team before players see it.",
+            "es": "Un nombre o texto nuevo o modificado lo revisa el equipo de Contactfoot antes de que lo vean los jugadores.",
+            "pt": "Um nome ou texto novo ou alterado é lido pela equipa Contactfoot antes de os jogadores o verem.",
+            "de": "Ein neuer oder geänderter Name oder Text wird vom Contactfoot-Team gelesen, bevor Spieler ihn sehen.",
+            "ru": "Новое или изменённое название или текст сначала читает команда Contactfoot, и только потом их видят игроки.",
+            "zh": "新的或修改过的名称或文字会先由 Contactfoot 团队阅读，然后球员才能看到。",
+            "ar": "يقرأ فريق Contactfoot أي اسم أو نص جديد أو معدَّل قبل أن يراه اللاعبون."
+        }
+    },
+    "sponsors.review.pending": {
+        "manual": {
+            "fr": "Vos nouveaux textes attendent la relecture de Contactfoot (envoyés le {date}).",
+            "en": "Your new texts are waiting for review by Contactfoot (sent on {date}).",
+            "es": "Tus nuevos textos esperan la revisión de Contactfoot (enviados el {date}).",
+            "pt": "Os seus novos textos aguardam a revisão da Contactfoot (enviados a {date}).",
+            "de": "Ihre neuen Texte warten auf die Prüfung durch Contactfoot (gesendet am {date}).",
+            "ru": "Ваши новые тексты ждут проверки Contactfoot (отправлены {date}).",
+            "zh": "您的新文字正在等待 Contactfoot 审核（发送于 {date}）。",
+            "ar": "نصوصك الجديدة بانتظار مراجعة Contactfoot (أُرسلت في {date})."
+        }
+    },
+    "sponsors.review.pending_first": {
+        "manual": {
+            "fr": "Votre profil attend la relecture de Contactfoot (envoyé le {date}).",
+            "en": "Your profile is waiting for review by Contactfoot (sent on {date}).",
+            "es": "Tu perfil espera la revisión de Contactfoot (enviado el {date}).",
+            "pt": "O seu perfil aguarda a revisão da Contactfoot (enviado a {date}).",
+            "de": "Ihr Profil wartet auf die Prüfung durch Contactfoot (gesendet am {date}).",
+            "ru": "Ваш профиль ждёт проверки Contactfoot (отправлен {date}).",
+            "zh": "您的资料正在等待 Contactfoot 审核（发送于 {date}）。",
+            "ar": "ملفك بانتظار مراجعة Contactfoot (أُرسل في {date})."
+        }
+    },
+    "sponsors.review.refused": {
+        "manual": {
+            "fr": "Contactfoot n'a pas approuvé les textes envoyés le {date}.",
+            "en": "Contactfoot did not approve the texts you sent on {date}.",
+            "es": "Contactfoot no aprobó los textos que enviaste el {date}.",
+            "pt": "A Contactfoot não aprovou os textos que enviou a {date}.",
+            "de": "Contactfoot hat die am {date} gesendeten Texte nicht freigegeben.",
+            "ru": "Contactfoot не одобрил тексты, отправленные {date}.",
+            "zh": "Contactfoot 未批准您在 {date} 发送的文字。",
+            "ar": "لم توافق Contactfoot على النصوص التي أرسلتها في {date}."
+        }
+    },
+    "sponsors.review.reason": {
+        "manual": {
+            "fr": "Raison :",
+            "en": "Reason:",
+            "es": "Motivo:",
+            "pt": "Motivo:",
+            "de": "Grund:",
+            "ru": "Причина:",
+            "zh": "原因：",
+            "ar": "السبب:"
+        }
+    },
+    "sponsors.review.players_see": {
+        "manual": {
+            "fr": "Ce que voient les joueurs en attendant :",
+            "en": "What players see meanwhile:",
+            "es": "Lo que ven los jugadores mientras tanto:",
+            "pt": "O que os jogadores veem entretanto:",
+            "de": "Was Spieler bis dahin sehen:",
+            "ru": "Что пока видят игроки:",
+            "zh": "在此期间球员看到的是：",
+            "ar": "ما يراه اللاعبون في الأثناء:"
+        }
+    },
+    "sponsors.review.not_public": {
+        "manual": {
+            "fr": "Les joueurs ne voient pas votre profil tant que Contactfoot n'a pas approuvé ses textes.",
+            "en": "Players don't see your profile until Contactfoot approves its texts.",
+            "es": "Los jugadores no ven tu perfil hasta que Contactfoot apruebe sus textos.",
+            "pt": "Os jogadores não veem o seu perfil enquanto a Contactfoot não aprovar os textos.",
+            "de": "Spieler sehen Ihr Profil erst, wenn Contactfoot seine Texte freigegeben hat.",
+            "ru": "Игроки не увидят ваш профиль, пока Contactfoot не одобрит его тексты.",
+            "zh": "在 Contactfoot 批准资料文字之前，球员看不到您的资料。",
+            "ar": "لا يرى اللاعبون ملفك قبل أن توافق Contactfoot على نصوصه."
+        }
+    },
+    "sponsors.review.send_again": {
+        "manual": {
+            "fr": "Modifiez vos textes et enregistrez-les pour les envoyer de nouveau.",
+            "en": "Change your texts and save them to send them again.",
+            "es": "Cambia tus textos y guárdalos para enviarlos de nuevo.",
+            "pt": "Altere os seus textos e guarde-os para os enviar de novo.",
+            "de": "Ändern Sie Ihre Texte und speichern Sie sie, um sie erneut zu senden.",
+            "ru": "Измените тексты и сохраните их, чтобы отправить снова.",
+            "zh": "修改文字并保存，即可重新发送。",
+            "ar": "عدّل نصوصك واحفظها لإرسالها من جديد."
+        }
+    }
+}

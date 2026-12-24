@@ -19,6 +19,9 @@ use Illuminate\Database\Eloquent\Relations\MorphTo;
  * subject the link) are written by App\Services\AdminReports and App\Services\AdminGuardians. club_id / user_id are set
  * only when the reason was shown to that club's staff or member in their bell; a note for the team only (closing reports,
  * guardian links) has neither, so it is never in a member's "copy my data".
+ *
+ * Part 2b (decisions.md 2026-12-24): decisions of the Sponsor texts tab (kind SPONSOR_TEXT, subject the version of the
+ * texts, user the sponsor: the reason of a refusal is shown to them) are written by App\Services\AdminSponsorTexts.
  */
 class AdminDecision extends Model
 {
@@ -42,6 +45,9 @@ class AdminDecision extends Model
 
     /** Part 2a: a guardian link on hold (subject: the link; ended links are deleted, the row stays). */
     public const GUARDIAN_LINK = 'guardian_link';
+
+    /** Part 2b: a version of a sponsor's public texts (subject: the SponsorText; user_id: the sponsor, who gets the bell). */
+    public const SPONSOR_TEXT = 'sponsor_text';
 
     // The decision.
     public const VERIFIED = 'verified';
@@ -83,6 +89,9 @@ class AdminDecision extends Model
     public const RELEASED = 'released';
 
     public const ENDED = 'ended';
+
+    // Part 2b, Sponsor texts tab: the version is approved (players see it) or refused (REFUSED, with the reason).
+    public const APPROVED = 'approved';
 
     /** Longest reason accepted (characters, after cleaning). */
     public const MAX_REASON = 300;

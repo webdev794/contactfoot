@@ -4,10 +4,12 @@ namespace App\Models;
 
 use App\Models\Concerns\AdminChecked;
 use App\Models\Concerns\ValidatesCodes;
+use App\Services\TypedText;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /**
  * Network › Sponsors: a sponsor account's programme for players (brand, type, country, what players get). Everything
@@ -16,6 +18,11 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * AdminChecked. Changing the name, type, country or text ("What players get") clears the check.
  * No email/phone is ever shown: players apply on the page and the sponsor answers in Messages (safety rules there).
  * pack / pack_requested_at: the sponsor asked for a sponsor pack (no payment system yet; Plans page later).
+ *
+ * Administration part 2b (B84, decisions.md 2026-12-24): `name` and `offer` are what the sponsor typed last (their form
+ * and their own card). Players see the latest approved version of these texts (SponsorText, approvedText): a new or
+ * changed text waits for the Contactfoot team on Administration › Sponsor texts, and a profile never approved is not on
+ * the page (scopeInDirectory). Type and country are codes, shown as saved.
  */
 class SponsorProfile extends Model
 {
@@ -57,6 +64,12 @@ class SponsorProfile extends Model
     {
         // An admin checked one profile: a new name, type, country or text must be checked again ("not confirmed" stays).
         static::saving(fn (SponsorProfile $profile) => $profile->clearCheckWhenChanged());
+        // Part 2b: a new or changed name or text waits for the team before players see it.
+        static::saved(function (SponsorProfile $profile) {
+            if ($profile->wasRecentlyCreated || $profile->wasChanged(['name', 'offer'])) {
+                $profile->syncTexts();
+            }
+        });
     }
 
     public function user(): BelongsTo
@@ -69,16 +82,82 @@ class SponsorProfile extends Model
         return $this->hasMany(SponsorApplication::class);
     }
 
-    /** Profiles shown on the page: listed, by a sponsor account that is not suspended. */
+    /** Every version of the public texts (SponsorText). */
+    public function texts(): HasMany
+    {
+        return $this->hasMany(SponsorText::class);
+    }
+
+    /** The texts players see: the latest version the team approved (none: the profile is not on the page). */
+    public function approvedText(): HasOne
+    {
+        return $this->hasOne(SponsorText::class)->ofMany(['id' => 'max'], fn (Builder $q) => $q->where('status', SponsorText::APPROVED));
+    }
+
+    /**
+     * Profiles shown on the page: listed, by a sponsor account that is not suspended, with texts the Contactfoot team
+     * approved (part 2b).
+     */
     public function scopeInDirectory(Builder $query): Builder
     {
         return $query->where('listed', true)
-            ->whereHas('user', fn (Builder $u) => $u->where('role', 'sponsor')->where('status', '!=', 'suspended'));
+            ->whereHas('user', fn (Builder $u) => $u->where('role', 'sponsor')->where('status', '!=', 'suspended'))
+            ->whereHas('texts', fn (Builder $t) => $t->where('status', SponsorText::APPROVED));
     }
 
     public function isInDirectory(): bool
     {
         return self::inDirectory()->whereKey($this->id)->exists();
+    }
+
+    /**
+     * Part 2b: the typed name and text as a version. Already the latest version (waiting, approved or refused): nothing to
+     * do. Otherwise a version still waiting is withdrawn, and a new one waits for the team, unless the texts are the ones
+     * players already see (the approved version typed again).
+     */
+    public function syncTexts(): void
+    {
+        $name = (string) $this->name;
+        $offer = (string) $this->offer;
+        $latest = SponsorText::where('sponsor_profile_id', $this->id)->where('status', '!=', SponsorText::WITHDRAWN)->latest('id')->first();
+        if ($latest?->hasTexts($name, $offer)) {
+            return;
+        }
+        SponsorText::where('sponsor_profile_id', $this->id)->where('status', SponsorText::PENDING)->get()
+            ->each(fn (SponsorText $t) => $t->forceFill(['status' => SponsorText::WITHDRAWN])->save());
+        $approved = $this->approvedText()->first();
+        if ($approved?->hasTexts($name, $offer)) {
+            return;
+        }
+        SponsorText::create(['sponsor_profile_id' => $this->id, 'name' => $name, 'offer' => $offer]);
+    }
+
+    /**
+     * Part 2b: where the sponsor's typed texts stand (their form and "My sponsor profile"): approved (players see them),
+     * pending (waiting for the team) or refused (with the reason the team gave), and the texts players see meanwhile.
+     *
+     * @return array{state: string, reason: ?string, sent_at: ?string, public: ?array{name: string, offer: string}}
+     */
+    public function textReview(): array
+    {
+        $approved = $this->approvedText()->first();
+        $latest = SponsorText::where('sponsor_profile_id', $this->id)->where('status', '!=', SponsorText::WITHDRAWN)->latest('id')->first();
+        $state = match (true) {
+            (bool) $approved?->hasTexts($this->name, $this->offer) => SponsorText::APPROVED,
+            $latest?->status === SponsorText::REFUSED && $latest->hasTexts($this->name, $this->offer) => SponsorText::REFUSED,
+            default => SponsorText::PENDING,
+        };
+        $reason = $state === SponsorText::REFUSED
+            ? AdminDecision::where('kind', AdminDecision::SPONSOR_TEXT)->where('subject_type', $latest->getMorphClass())
+                ->where('subject_id', $latest->id)->where('decision', AdminDecision::REFUSED)->latest('id')->value('reason')
+            : null;
+
+        return [
+            'state' => $state,
+            'reason' => $reason,
+            'sent_at' => $state === SponsorText::APPROVED ? null : $latest?->created_at?->toIso8601String(),
+            'public' => $approved ? ['name' => TypedText::clean($approved->name), 'offer' => TypedText::clean($approved->offer)] : null,
+        ];
     }
 
     /** "Profile checked by Contactfoot" (audit sponsor.checked); the Administration page goes through AdminChecks. */

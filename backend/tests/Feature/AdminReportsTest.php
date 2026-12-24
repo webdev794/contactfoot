@@ -199,7 +199,7 @@ it('lists one case per reported item, newest first, with filters, counts and no 
         ->and(collect($props['cases'])->pluck('key')->all())->toBe(['post-'.$flagged->id, 'report-'.$text->id, 'offer-'.$offer->id, 'report-'.$account->id])
         ->and($props['counts'])->toBe(['all' => 4, 'protect' => 2, 'offers' => 1, 'community' => 1, 'conversations' => 0, 'guardian' => 0])
         ->and($props['more'])->toBeFalse()
-        ->and($props['waiting'])->toBe(['reports' => 4, 'guardians' => 0])
+        ->and($props['waiting'])->toBe(['reports' => 4, 'guardians' => 0, 'sponsor_texts' => 0])
         ->and($props['counters'])->toMatchArray(['open_reports' => 4, 'suspicious_offers' => 1]);
 
     // Contactfoot Protect's free text (a subject, no target), anonymous: the team never sees who sent it.
@@ -473,7 +473,7 @@ it('lists guardian links on hold and releases one: both sides told, the reports 
 
     $props = arpProps($this, $admin, 'admin.guardians');
     $item = $props['held']['links'][0];
-    expect($props['held']['total'])->toBe(1)->and($props['waiting'])->toBe(['reports' => 1, 'guardians' => 1])
+    expect($props['held']['total'])->toBe(1)->and($props['waiting'])->toBe(['reports' => 1, 'guardians' => 1, 'sponsor_texts' => 0])
         ->and($item)->toMatchArray(['id' => $link->id, 'held_by' => 'report', 'linked_since' => now()->subDays(12)->toDateString(), 'last' => null])
         ->and($item['child'])->toMatchArray(['name' => 'Fatou Child', 'role' => 'player', 'status' => 'active', 'age' => 15])
         ->and($item['guardian'])->toMatchArray(['name' => 'Ibou Parent', 'status' => 'active'])

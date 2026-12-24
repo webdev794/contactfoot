@@ -16,7 +16,7 @@
 
 | Email | Password | What it opens |
 |---|---|---|
-| **admin@example.com** | `password` | Admin account: the **Administration** menu (Verifications: clubs and academies, agent / coach licences, photographer / sponsor profiles; Reports: what members reported, to decide; Guardian links: links on hold; Accounts: find, suspend or reactivate members). Sign in with **Sign in** at top right. |
+| **admin@example.com** | `password` | Admin account: the **Administration** menu (Verifications: clubs and academies, agent / coach licences, photographer / sponsor profiles; Reports: what members reported, to decide; Guardian links: links on hold; Sponsor texts: new sponsor texts to approve or refuse; Accounts: find, suspend or reactivate members; News and Scores: write the articles and enter the matches of Football › News and scores). Sign in with **Sign in** at top right. |
 
 Player login for a quick check: **test@example.com** / `password` (bell shows 4). All other test logins are in the table further down.
 
@@ -57,8 +57,8 @@ Click **Sign in** (top right), then enter the email and `password`.
 | agent@example.com | Agent | Agent account (Karim Benali, licence DEMO-0001: its check is on Administration › Verifications) |
 | scout@example.com | Scout | Scout account (site opens in German) |
 | photographer@example.com | Photographer | Studio Lagune Sport on Network › Photographers: edit the profile, Photographer Pro request (no payment); receives Yaya's booking request in Messages (site opens in English). Other demo photographers: moussa.films@, douala.pix@, kofi.lens@, lagos.pitch@, atlas.vision@ |
-| sponsor@example.com | Sponsor | Sahel Telecom on Network › Sponsors: edit the programme, ask for a pack (no payment), sees 2 applications (Yaya, and Akosua Mensah for her child) with a Message button. Other demo sponsors: atlas.sportswear@, club100.diaspora@ |
-| admin@example.com | Admin | Sees the **Administration** menu: Verifications (Étoile de Kribi, Karim Benali's and the coaches' licences, the demo photographers and sponsors are waiting), Reports (Samuel Owusu's anonymous Protect report, Awa Diallo's In progress, Lakeshore United's "Goalkeeper camp", Yaya's conversation with the photographer, Académie Horizon's Community post, Golden Coast Academy's hidden offer), Guardian links (Fatou Ndiaye – Ibou Ndiaye on hold) and Accounts |
+| sponsor@example.com | Sponsor | Sahel Telecom on Network › Sponsors: edit the programme, ask for a pack (no payment), sees 2 applications (Yaya, and Akosua Mensah for her child) with a Message button; its new text ("Hurry: only 50 bundles left…") waits for review by Contactfoot (players still see the approved one). Other demo sponsors: atlas.sportswear@, club100.diaspora@ |
+| admin@example.com | Admin | Sees the **Administration** menu: Verifications (Étoile de Kribi, Karim Benali's and the coaches' licences, the demo photographers and sponsors are waiting), Reports (Samuel Owusu's anonymous Protect report, Awa Diallo's In progress, Lakeshore United's "Goalkeeper camp", Yaya's conversation with the photographer, Académie Horizon's Community post, Golden Coast Academy's hidden offer), Guardian links (Fatou Ndiaye – Ibou Ndiaye on hold), Sponsor texts (Sahel Telecom's new text waiting), Accounts, News (the six example articles) and Scores (the four example matches) |
 | minor@example.com | Player, 16 | Under 18 without guardian: can't apply; has asked parent@example.com (waiting) in My passport › "Parent or guardian" |
 | ward@example.com | Player, 15 | Under 18 with a guardian: can send the Académie Horizon virtual trial (demo offers start at 16) |
 | guardian@example.com | Guardian | Guardian of ward@example.com; reads the ward's conversation with FC Rivière-Nord in Messages; My passport › "Parent or guardian" shows the link (end it from there) |

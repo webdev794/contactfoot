@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Http\Middleware\SetLocale;
 use App\Models\Concerns\ValidatesCodes;
 use App\Services\Codes;
+use App\Services\TypedText;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -17,8 +18,8 @@ use Illuminate\Support\Facades\Validator;
  * link to the original source (http/https only). No AI: nothing is summarised or translated automatically; an admin
  * may add versions in other site languages (`translations`), otherwise readers see the original with its language.
  *
- * status changes ONLY through the methods below (they write audit_log); the admin screen comes with the
- * Administration page. Public lists use scopePublished().
+ * status changes ONLY through the methods below (they write audit_log); the admin screen is Administration › News
+ * (part 2b, Admin\NewsController). Public lists use scopePublished().
  */
 class NewsArticle extends Model
 {
@@ -62,8 +63,9 @@ class NewsArticle extends Model
         $article = new self(self::validated($data));
         $article->created_by = $admin->id;
         $article->updated_by = $admin->id;
+        // Set for a draft too (not left to the column default), so the audit row below says what was written.
+        $article->status = $publish ? 'published' : 'draft';
         if ($publish) {
-            $article->status = 'published';
             $article->published_at = now();
         }
         $article->save();
@@ -110,12 +112,16 @@ class NewsArticle extends Model
     }
 
     /**
-     * Checks an admin's input (same rules the admin form will use). Texts are trimmed; empty optional texts become null.
+     * Checks an admin's input (the rules of the admin form). Texts are trimmed; empty optional texts become null. Part 2b:
+     * typed texts are cleaned first (TypedText): the title, summary and source on one line without invisible or
+     * direction characters, the body without direction characters (line breaks kept); a version in another language
+     * left empty is no version.
      *
      * @return array<string, mixed>
      */
     public static function validated(array $data): array
     {
+        $data = self::cleanTyped($data);
         $locales = array_keys(SetLocale::LOCALES);
         $validated = Validator::make($data, [
             'category' => ['required', 'string', Codes::rule('news_categories')],
@@ -154,6 +160,36 @@ class NewsArticle extends Model
             'source_name' => $clean($validated['source_name'] ?? null),
             'source_url' => $clean($validated['source_url'] ?? null),
         ];
+    }
+
+    /** @return array<string, mixed> the input with its typed texts cleaned (non-texts are left for the rules to refuse) */
+    private static function cleanTyped(array $data): array
+    {
+        $line = fn (mixed $v) => is_string($v) ? TypedText::clean($v) : $v;
+        $free = fn (mixed $v) => is_string($v) ? TypedText::withoutDirectionControls($v) : $v;
+        foreach (['title', 'summary', 'source_name', 'source_url'] as $field) {
+            if (array_key_exists($field, $data)) {
+                $data[$field] = $line($data[$field]);
+            }
+        }
+        if (array_key_exists('body', $data)) {
+            $data['body'] = $free($data['body']);
+        }
+        if (is_array($data['translations'] ?? null)) {
+            foreach ($data['translations'] as $locale => $t) {
+                if (! is_array($t)) {
+                    continue;
+                }
+                $t = ['title' => $line($t['title'] ?? null), 'summary' => $line($t['summary'] ?? null), 'body' => $free($t['body'] ?? null)];
+                if (collect($t)->every(fn (mixed $v) => $v === null || (is_string($v) && trim($v) === ''))) {
+                    unset($data['translations'][$locale]);
+                } else {
+                    $data['translations'][$locale] = $t;
+                }
+            }
+        }
+
+        return $data;
     }
 
     // ---- Reading ----------------------------------------------------------

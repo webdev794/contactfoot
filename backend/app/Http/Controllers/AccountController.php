@@ -8,6 +8,7 @@ use App\Models\ConversationParticipant;
 use App\Models\Guardian;
 use App\Models\GuardianInvitation;
 use App\Models\Scholarship;
+use App\Models\SponsorText;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -142,6 +143,17 @@ class AccountController extends Controller
                 'how_to_apply' => $s->how_to_apply,
                 'closed_at' => $s->closed_at?->toIso8601String(),
                 'posted_at' => $s->created_at?->toIso8601String(),
+            ])->all();
+
+        // Administration part 2b (B84): every version of the sponsor's public texts and where it stands (waiting, approved,
+        // refused, replaced); the reason of a refusal is in admin_decisions, never who decided.
+        $data['sponsor_texts'] = SponsorText::whereIn('sponsor_profile_id', $user->sponsorProfile()->select('id'))->orderBy('id')->get()
+            ->map(fn (SponsorText $t) => [
+                'name' => $t->name,
+                'offer' => $t->offer,
+                'status' => $t->status,
+                'sent_at' => $t->created_at?->toIso8601String(),
+                'decided_at' => $t->decided_at?->toIso8601String(),
             ])->all();
 
         $data['notifications'] = $user->notifications()->latest()->get()
