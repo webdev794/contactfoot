@@ -15,16 +15,30 @@ import { FormEvent, ReactNode, useId, useState } from 'react';
  * the hero, the three counters (AdminConsole::counters; each opens the tab where it is handled, part 2a), the tab bar
  * with what waits on each tab (`waiting`) and the team-only note. Each tab is its own page (its own route and props)
  * rendered inside <AdminShell tab="…">. Later parts add their tab to TABS. Part 2b: Sponsor texts (held for review, B84),
- * and the News and Scores editors of Football › News and scores.
+ * and the News and Scores editors of Football › News and scores. Part 3b: Contract status (Free agents statuses no club on
+ * Contactfoot can confirm) and Requests (plan, gift and Photographer Pro requests).
  */
 export interface AdminFrame {
     stats: { open_offers: number; countries_covered: number; new_today: number };
     counters: { open_reports: number; verifications: number; suspicious_offers: number };
-    /** Part 2a: cases on the Reports tab, guardian links on hold; part 2b: sponsor texts waiting for review. */
-    waiting: { reports: number; guardians: number; sponsor_texts: number };
+    /**
+     * Part 2a: cases on the Reports tab, guardian links on hold; part 2b: sponsor texts waiting for review; part 3b: contract
+     * statuses waiting for the team, requests nobody answered.
+     */
+    waiting: { reports: number; guardians: number; sponsor_texts: number; contracts: number; requests: number };
 }
 
-export type AdminTab = 'verifications' | 'reports' | 'guardians' | 'sponsor_texts' | 'accounts' | 'news' | 'scores' | 'settings';
+export type AdminTab =
+    | 'verifications'
+    | 'reports'
+    | 'guardians'
+    | 'sponsor_texts'
+    | 'contracts'
+    | 'requests'
+    | 'accounts'
+    | 'news'
+    | 'scores'
+    | 'settings';
 
 /** The console's tabs in order: route name (Ziggy) and label key. The moderation queues first, then the content editors. */
 const TABS: { id: AdminTab; route: string; label: string }[] = [
@@ -32,6 +46,8 @@ const TABS: { id: AdminTab; route: string; label: string }[] = [
     { id: 'reports', route: 'admin.reports', label: 'admin.tabs.reports' },
     { id: 'guardians', route: 'admin.guardians', label: 'admin.tabs.guardians' },
     { id: 'sponsor_texts', route: 'admin.sponsor_texts', label: 'admin.tabs.sponsor_texts' },
+    { id: 'contracts', route: 'admin.contracts', label: 'admin.tabs.contracts' },
+    { id: 'requests', route: 'admin.requests', label: 'admin.tabs.requests' },
     { id: 'accounts', route: 'admin.accounts', label: 'admin.tabs.accounts' },
     { id: 'news', route: 'admin.news', label: 'admin.tabs.news' },
     { id: 'scores', route: 'admin.scores', label: 'admin.tabs.scores' },
@@ -59,6 +75,8 @@ export function AdminShell({ tab, frame, children }: { tab: AdminTab; frame: Adm
         reports: waiting.reports,
         guardians: waiting.guardians,
         sponsor_texts: waiting.sponsor_texts,
+        contracts: waiting.contracts,
+        requests: waiting.requests,
     };
 
     return (

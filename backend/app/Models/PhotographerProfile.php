@@ -58,6 +58,7 @@ class PhotographerProfile extends Model
             'delivery_hours' => 'integer',
             'listed' => 'boolean',
             'pro_requested_at' => 'datetime',
+            'pro_reviewed_at' => 'datetime',
             'checked_at' => 'datetime',
             'not_confirmed_at' => 'datetime',
         ];
@@ -66,7 +67,14 @@ class PhotographerProfile extends Model
     protected static function booted(): void
     {
         // An admin checked one profile: a new name, city or country must be checked again ("not confirmed" stays).
-        static::saving(fn (PhotographerProfile $profile) => $profile->clearCheckWhenChanged());
+        static::saving(function (PhotographerProfile $profile) {
+            $profile->clearCheckWhenChanged();
+            // Administration › Requests (part 3b): a Photographer Pro request withdrawn or sent again waits for the team again.
+            if ($profile->isDirty('pro_requested_at')) {
+                $profile->pro_review_status = null;
+                $profile->pro_reviewed_at = null;
+            }
+        });
     }
 
     public function user(): BelongsTo

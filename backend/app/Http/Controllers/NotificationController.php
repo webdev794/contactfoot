@@ -38,6 +38,7 @@ class NotificationController extends Controller
                         'photographers' => route('photographers'),
                         'sponsors' => route('sponsors'),
                         'community' => route('community'),
+                        'free_agents' => route('free_agents'),
                         default => null,
                     },
                     default => null,

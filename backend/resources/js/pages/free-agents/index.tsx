@@ -29,7 +29,10 @@ type SelfState =
     | 'club_ambiguous'
     | 'pending'
     | 'rejected'
-    | 'confirmed';
+    | 'confirmed'
+    // Administration part 3b: decided by the Contactfoot team (the club is not on Contactfoot).
+    | 'team_confirmed'
+    | 'team_rejected';
 
 /**
  * A listed player as verified clubs see them (FreeAgentsController::cards): never email, phone, the date of birth or the
@@ -47,7 +50,7 @@ interface Card {
     has_video: boolean;
     shortlisted: boolean;
     /** Confirmed by the player's current club (ContractStatus::forClubs): free agent, or months left to the confirmed end. */
-    contract: { state: 'free_agent' | 'months'; months: number | null; club: string | null; confirmed_on: string | null };
+    contract: { state: 'free_agent' | 'months'; months: number | null; club: string | null; confirmed_on: string | null; by_team: boolean };
     /** Level of the confirming club (offer_levels). */
     club_level: string | null;
 }
@@ -75,6 +78,8 @@ interface Me {
     club: string | null;
     declared_on: string | null;
     decided_on: string | null;
+    /** The reason the Contactfoot team gave for a rejection (team_rejected). */
+    team_reason: string | null;
 }
 
 interface Props {
@@ -384,7 +389,10 @@ function PlayerCard({ player: p, preview = false }: { player: Card; preview?: bo
             </ul>
             {p.contract.club && p.contract.confirmed_on && (
                 <p className="text-mute mt-2 text-sm break-words">
-                    {t('free_agents.card.confirmed_by', { club: isolate(p.contract.club), date: shortDate(p.contract.confirmed_on, intl) })}
+                    {t(p.contract.by_team ? 'free_agents.card.confirmed_by_team' : 'free_agents.card.confirmed_by', {
+                        club: isolate(p.contract.club),
+                        date: shortDate(p.contract.confirmed_on, intl),
+                    })}
                 </p>
             )}
             {!preview && (
@@ -529,10 +537,11 @@ const SELF_LINKS: Partial<Record<SelfState, { page: 'passport' | 'clubs' | 'valu
     no_club: { page: 'career' },
     club_not_found: { page: 'career' },
     rejected: { page: 'value' },
+    team_rejected: { page: 'value' },
 };
 
 /** States with a declaration to show (the months or "free agent" and the day). */
-const DECLARED: SelfState[] = ['no_club', 'club_not_found', 'club_ambiguous', 'pending', 'rejected', 'confirmed'];
+const DECLARED: SelfState[] = ['no_club', 'club_not_found', 'club_ambiguous', 'pending', 'rejected', 'confirmed', 'team_confirmed', 'team_rejected'];
 
 /** No contract status can be declared yet (no passport, no date of birth, under 18): no link to My estimated value. */
 const NO_VALUE_LINK: SelfState[] = ['no_profile', 'no_birth_date', 'minor'];
@@ -549,7 +558,7 @@ function SelfView({ me, card }: { me: Me; card: Card | null }) {
                 <h2 className={sub}>{t('free_agents.self.title')}</h2>
                 <p className="text-mute mt-1 text-sm">{t('free_agents.self.text')}</p>
                 <p className="mt-3 text-[15px]" role="status">
-                    {t(`free_agents.self.state.${me.state}`, { club: isolate(me.club ?? '') })}
+                    {t(`free_agents.self.state.${me.state}`, { club: isolate(me.club ?? ''), date: date(me.decided_on) })}
                     {target && (
                         <>
                             {' '}
@@ -565,6 +574,11 @@ function SelfView({ me, card }: { me: Me; card: Card | null }) {
                             ? t('free_agents.confirm.declared_free', { date: date(me.declared_on) })
                             : t('free_agents.confirm.declared_months', { count: me.declared_months, date: date(me.declared_on) })}
                         {me.state === 'rejected' && me.decided_on && ` · ${t('free_agents.confirm.rejected', { date: date(me.decided_on) })}`}
+                    </p>
+                )}
+                {me.state === 'team_rejected' && me.team_reason && (
+                    <p className="mt-2 text-sm [overflow-wrap:anywhere]">
+                        {t('free_agents.self.team_reason')} <span dir="auto">{me.team_reason}</span>
                     </p>
                 )}
                 {/* The declaration itself lives in My estimated value (months left, shown to clubs or not). */}

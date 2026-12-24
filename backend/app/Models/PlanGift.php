@@ -42,7 +42,7 @@ class PlanGift extends Model
 
     protected function casts(): array
     {
-        return ['months' => 'integer'];
+        return ['months' => 'integer', 'reviewed_at' => 'datetime'];
     }
 
     /** The giver. */

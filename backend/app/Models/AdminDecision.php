@@ -93,6 +93,22 @@ class AdminDecision extends Model
     // Part 2b, Sponsor texts tab: the version is approved (players see it) or refused (REFUSED, with the reason).
     public const APPROVED = 'approved';
 
+    // Part 3b (decisions.md 2026-12-24). Requests tab (kind REQUEST; subject a PlanRequest, PlanGift or the
+    // PhotographerProfile of a Photographer Pro request): marked contacted or closed, with a note for the team only (no
+    // user_id). Contract status tab (kind CONTRACT; subject the player, user_id the player: the reason of a rejection is
+    // in their bell): the team confirms or rejects a contract status for a club that is not on Contactfoot.
+    public const REQUEST = 'request';
+
+    public const CONTRACT = 'contract_status';
+
+    public const CONTACTED = 'contacted';
+
+    public const CLOSED = 'closed';
+
+    public const CONFIRMED = 'confirmed';
+
+    public const REJECTED = 'rejected';
+
     /** Longest reason accepted (characters, after cleaning). */
     public const MAX_REASON = 300;
 

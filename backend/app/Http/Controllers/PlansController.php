@@ -194,6 +194,9 @@ class PlansController extends Controller
                     'months' => $g->months,
                     'requested_at' => $g->created_at?->toIso8601String(),
                     'link_counts' => $counts,
+                    // Administration › Requests (part 3b): the team's status (waiting, contacted, closed), never its note.
+                    'status' => $g->review_status ?? 'waiting',
+                    'status_at' => $g->review_status ? $g->reviewed_at?->toIso8601String() : null,
                 ];
             })->values()->all();
 
@@ -207,11 +210,15 @@ class PlansController extends Controller
                 'plan' => $request->plan,
                 'period' => $request->period,
                 'requested_at' => $request->requested_at?->toIso8601String(),
+                'status' => $request->review_status ?? 'waiting',
+                'status_at' => $request->review_status ? $request->reviewed_at?->toIso8601String() : null,
             ] : null,
             // Photographer Pro is asked for in the photographer's profile (Network › Photographers).
             'photographer' => $user->isPhotographer() ? [
                 'hasProfile' => $photographer !== null,
                 'requested_at' => $photographer?->pro_requested_at?->toIso8601String(),
+                'status' => $photographer?->pro_requested_at ? ($photographer->pro_review_status ?? 'waiting') : null,
+                'status_at' => $photographer?->pro_review_status ? $photographer->pro_reviewed_at?->toIso8601String() : null,
             ] : null,
             // With PlanGift::MAX_WAITING requests waiting, the gift popup says so before anything is typed (B224; the
             // server checks again when a gift is sent).

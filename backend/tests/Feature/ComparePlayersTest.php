@@ -65,7 +65,7 @@ function cpValueSettings($test, User $user): ?array
 /** The contract cell clubs get (ContractStatus::forClubs). */
 function cpContract(string $state, ?int $months = null, ?string $club = null, ?string $on = null): array
 {
-    return ['state' => $state, 'months' => $months, 'club' => $club, 'confirmed_on' => $on];
+    return ['state' => $state, 'months' => $months, 'club' => $club, 'confirmed_on' => $on, 'by_team' => false];
 }
 
 /** Names $club on the player's latest season (My career) and lets a member of it decide on what the player declared. */

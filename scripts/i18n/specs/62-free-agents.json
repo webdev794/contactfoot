@@ -508,29 +508,29 @@
         }
     },
     "free_agents.self.state.club_not_found": {
-        "// note": "Temporary wording (work_done.md): until the Contactfoot team can confirm for clubs that are not on Contactfoot.",
+        "// note": "Administration part 3b (2026-12-24): the Contactfoot team confirms instead (Administration › Contract status).",
         "manual": {
-            "fr": "Votre club « {club} » (votre dernière saison) n'est pas encore un club vérifié sur Contactfoot : personne ne peut confirmer votre statut de contrat, vous n'apparaissez donc pas ici pour l'instant. Vérifiez le nom du club dans :",
-            "en": "Your club \"{club}\" (your latest season) is not a verified club on Contactfoot yet: nobody can confirm your contract status, so you are not listed for now. Check the club's name in:",
-            "es": "Tu club «{club}» (tu última temporada) aún no es un club verificado en Contactfoot: nadie puede confirmar tu situación contractual, así que por ahora no apareces aquí. Revisa el nombre del club en:",
-            "pt": "O seu clube «{club}» (a sua última época) ainda não é um clube verificado na Contactfoot: ninguém pode confirmar a sua situação contratual, por isso ainda não aparece aqui. Verifique o nome do clube em:",
-            "de": "Dein Verein „{club}“ (deine letzte Saison) ist noch kein geprüfter Verein auf Contactfoot: Niemand kann deinen Vertragsstatus bestätigen, deshalb erscheinst du hier vorerst nicht. Prüfe den Vereinsnamen unter:",
-            "ru": "Ваш клуб «{club}» (последний сезон) пока не является проверенным клубом на Contactfoot: подтвердить статус контракта некому, поэтому пока вас здесь нет. Проверьте название клуба:",
-            "zh": "您的俱乐部“{club}”（最近一个赛季）尚不是 Contactfoot 上的已认证俱乐部：无人能确认您的合同状态，因此您暂时不会出现在这里。请核对俱乐部名称：",
-            "ar": "ناديك «{club}» (آخر موسم لك) ليس ناديًا موثّقًا على Contactfoot بعد: لا يمكن لأحد تأكيد حالة عقدك، لذلك لا تظهر هنا حاليًا. تحقّق من اسم النادي في:"
+            "fr": "Votre club « {club} » (votre dernière saison) n'est pas un club vérifié sur Contactfoot : l'équipe Contactfoot vérifie votre statut de contrat à sa place. Vous apparaîtrez ici une fois qu'il sera confirmé. Vérifiez le nom du club dans :",
+            "en": "Your club \"{club}\" (your latest season) is not a verified club on Contactfoot: the Contactfoot team checks your contract status instead. You will be listed once it is confirmed. Check the club's name in:",
+            "es": "Tu club «{club}» (tu última temporada) no es un club verificado en Contactfoot: el equipo de Contactfoot comprueba tu situación contractual en su lugar. Aparecerás aquí cuando se confirme. Revisa el nombre del club en:",
+            "pt": "O seu clube «{club}» (a sua última época) não é um clube verificado na Contactfoot: a equipa Contactfoot verifica a sua situação contratual em vez dele. Vai aparecer aqui quando for confirmada. Verifique o nome do clube em:",
+            "de": "Dein Verein „{club}“ (deine letzte Saison) ist kein geprüfter Verein auf Contactfoot: Das Contactfoot-Team prüft deinen Vertragsstatus stattdessen. Du erscheinst hier, sobald er bestätigt ist. Prüfe den Vereinsnamen unter:",
+            "ru": "Ваш клуб «{club}» (последний сезон) не является проверенным клубом на Contactfoot: статус вашего контракта вместо него проверяет команда Contactfoot. Вы появитесь здесь после подтверждения. Проверьте название клуба:",
+            "zh": "您的俱乐部“{club}”（最近一个赛季）不是 Contactfoot 上的已认证俱乐部：将由 Contactfoot 团队代为核实您的合同状态。确认后您就会出现在这里。请核对俱乐部名称：",
+            "ar": "ناديك «{club}» (آخر موسم لك) ليس ناديًا موثّقًا على Contactfoot: يتحقّق فريق Contactfoot من حالة عقدك بدلًا منه. ستظهر هنا بعد تأكيدها. تحقّق من اسم النادي في:"
         }
     },
     "free_agents.self.state.club_ambiguous": {
-        "// note": "B142. The name of the player's latest season matches two or more verified clubs. Temporary wording (work_done.md), as club_not_found.",
+        "// note": "B142, Administration part 3b (2026-12-24): the name of the latest season matches two or more verified clubs; the Contactfoot team confirms instead.",
         "manual": {
-            "fr": "Plusieurs clubs vérifiés sur Contactfoot s'appellent « {club} » (votre dernière saison) : personne ne peut savoir lequel est le vôtre ni confirmer votre statut de contrat, vous n'apparaissez donc pas ici pour l'instant.",
-            "en": "More than one verified club on Contactfoot is called \"{club}\" (your latest season): nobody can tell which one is yours or confirm your contract status, so you are not listed for now.",
-            "es": "Varios clubes verificados en Contactfoot se llaman «{club}» (tu última temporada): nadie puede saber cuál es el tuyo ni confirmar tu situación contractual, así que por ahora no apareces aquí.",
-            "pt": "Vários clubes verificados na Contactfoot chamam-se «{club}» (a sua última época): ninguém consegue saber qual é o seu nem confirmar a sua situação contratual, por isso ainda não aparece aqui.",
-            "de": "Mehrere geprüfte Vereine auf Contactfoot heißen „{club}“ (deine letzte Saison): Niemand kann erkennen, welcher davon dein Verein ist, oder deinen Vertragsstatus bestätigen, deshalb erscheinst du hier vorerst nicht.",
-            "ru": "Несколько проверенных клубов на Contactfoot называются «{club}» (последний сезон): никто не может определить, какой из них ваш, и подтвердить статус контракта, поэтому пока вас здесь нет.",
-            "zh": "Contactfoot 上有不止一家已认证俱乐部名为“{club}”（最近一个赛季）：无法确定哪一家是您的俱乐部，也无人能确认您的合同状态，因此您暂时不会出现在这里。",
-            "ar": "يحمل أكثر من نادٍ موثّق على Contactfoot اسم «{club}» (آخر موسم لك): لا يمكن لأحد معرفة أيّها ناديك ولا تأكيد حالة عقدك، لذلك لا تظهر هنا حاليًا."
+            "fr": "Plusieurs clubs vérifiés sur Contactfoot s'appellent « {club} » (votre dernière saison) : l'équipe Contactfoot vérifie votre statut de contrat à leur place. Vous apparaîtrez ici une fois qu'il sera confirmé.",
+            "en": "More than one verified club on Contactfoot is called \"{club}\" (your latest season): the Contactfoot team checks your contract status instead. You will be listed once it is confirmed.",
+            "es": "Varios clubes verificados en Contactfoot se llaman «{club}» (tu última temporada): el equipo de Contactfoot comprueba tu situación contractual en su lugar. Aparecerás aquí cuando se confirme.",
+            "pt": "Vários clubes verificados na Contactfoot chamam-se «{club}» (a sua última época): a equipa Contactfoot verifica a sua situação contratual em vez deles. Vai aparecer aqui quando for confirmada.",
+            "de": "Mehrere geprüfte Vereine auf Contactfoot heißen „{club}“ (deine letzte Saison): Das Contactfoot-Team prüft deinen Vertragsstatus stattdessen. Du erscheinst hier, sobald er bestätigt ist.",
+            "ru": "Несколько проверенных клубов на Contactfoot называются «{club}» (последний сезон): статус вашего контракта вместо них проверяет команда Contactfoot. Вы появитесь здесь после подтверждения.",
+            "zh": "Contactfoot 上有不止一家已认证俱乐部名为“{club}”（最近一个赛季）：将由 Contactfoot 团队代为核实您的合同状态。确认后您就会出现在这里。",
+            "ar": "يحمل أكثر من نادٍ موثّق على Contactfoot اسم «{club}» (آخر موسم لك): يتحقّق فريق Contactfoot من حالة عقدك بدلًا منها. ستظهر هنا بعد تأكيدها."
         }
     },
     "free_agents.self.state.pending": {

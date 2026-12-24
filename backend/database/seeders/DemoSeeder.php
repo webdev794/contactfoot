@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\AcademyPlayer;
+use App\Models\AdminDecision;
 use App\Models\AgentProfile;
 use App\Models\Application;
 use App\Models\AuditLog;
@@ -23,6 +24,8 @@ use App\Models\NewsArticle;
 use App\Models\Offer;
 use App\Models\PhotoBooking;
 use App\Models\PhotographerProfile;
+use App\Models\PlanGift;
+use App\Models\PlanRequest;
 use App\Models\PlayerProfile;
 use App\Models\Report;
 use App\Models\Scholarship;
@@ -209,6 +212,7 @@ class DemoSeeder extends Seeder
             $this->clubScholarships();  // idempotent: My space › Scholarships posted by FC Rivière-Nord and Académie Horizon, once
             $this->coachCareers();      // idempotent: My career of the demo coaches (coach@, Salma Benjelloun), once
             $this->sponsorTexts();      // idempotent: Administration › Sponsor texts: demo texts approved, one new text waiting, once
+            $this->adminRequests();     // idempotent: Administration › Requests: demo plan, gift and Photographer Pro requests, once
             $this->command?->warn('Demo data already present; run "php artisan migrate:fresh --seed" to rebuild it.');
 
             return;
@@ -401,6 +405,7 @@ class DemoSeeder extends Seeder
         $this->clubScholarships();
         $this->coachCareers();
         $this->sponsorTexts();
+        $this->adminRequests();
 
         $this->notification($yaya, 'new_match', ['percent' => 88, 'club' => 'Kristall FK', 'country' => 'LV'], now()->subMinutes(10));
         $this->notification($yaya, 'video_viewed', ['club' => 'SK Nordvik'], now()->subHours(3));
@@ -1467,5 +1472,63 @@ class DemoSeeder extends Seeder
         }
 
         AuditLog::record(null, self::SPONSOR_TEXTS_SEEDED_ACTION, $sahel ?? $profiles->first());
+    }
+    // ---- Administration › Requests (part 3b, decisions.md 2026-12-24) -----------------------------------------------
+
+    /** Marker row of adminRequests(): done once. */
+    public const ADMIN_REQUESTS_SEEDED_ACTION = 'demo.admin_requests';
+
+    /**
+     * A few requests for Administration › Requests (nothing is paid, no plan changes): Moussa Traoré (coach@) asks for
+     * Coach Pro yearly two days ago; Karim Benali (agent@) for Club / Agent monthly five days ago, marked "contacted" by
+     * admin@ yesterday with a note; Akosua Mensah (guardian@) asks to gift Player Pro for 6 months to her son Kofi
+     * (ward@, link counting); Club des 100 Diaspora gifts 12 months to "Tendai Moyo" (typed, never matched); Studio
+     * Lagune Sport (photographer@) asks for Photographer Pro. Only where the account has no such request yet. The Free
+     * agents demo already has statuses waiting for the team (Aïcha Koné, Youssef El Idrissi and Yaya Kouamé name clubs
+     * that are not on Contactfoot). Done once (marker row ADMIN_REQUESTS_SEEDED_ACTION).
+     */
+    private function adminRequests(): void
+    {
+        if (AuditLog::where('action', self::ADMIN_REQUESTS_SEEDED_ACTION)->exists()) {
+            return;
+        }
+        $admin = User::where('email', 'admin@example.com')->where('role', 'admin')->first();
+        $done = null;
+        foreach ([['coach@example.com', 'coach_pro', 'yearly', 2, false], ['agent@example.com', 'club_agent', 'monthly', 5, true]] as [$email, $plan, $period, $daysAgo, $contacted]) {
+            $user = User::where('email', $email)->first();
+            if ($user === null || PlanRequest::where('user_id', $user->id)->exists() || PlanRequest::planFor($user) !== $plan) {
+                continue;
+            }
+            $at = now()->subDays($daysAgo);
+            $done = PlanRequest::create(['user_id' => $user->id, 'plan' => $plan, 'period' => $period, 'requested_at' => $at]);
+            $done->forceFill(['created_at' => $at, 'updated_at' => $at])->saveQuietly();
+            if ($contacted && $admin !== null) {
+                $on = now()->subDay();
+                $done->forceFill(['review_status' => AdminDecision::CONTACTED, 'reviewed_at' => $on])->saveQuietly();
+                $decision = AdminDecision::record($admin, AdminDecision::REQUEST, AdminDecision::CONTACTED, null, null,
+                    'Called back: interested in the monthly Club / Agent plan when plans open.', $done);
+                $decision->forceFill(['created_at' => $on])->save();
+                AuditLog::record($admin, 'request.contacted', $done, ['decision_id' => $decision->id, 'from' => 'waiting']);
+            }
+        }
+
+        $parent = User::where('email', 'guardian@example.com')->first();
+        $kofi = User::where('email', 'ward@example.com')->first();
+        if ($parent && $kofi && $parent->isGuardianOf($kofi) && ! PlanGift::where('user_id', $parent->id)->exists()) {
+            $done = PlanGift::create(['user_id' => $parent->id, 'for_user_id' => $kofi->id, 'months' => 6]);
+            $done->forceFill(['created_at' => now()->subDay(), 'updated_at' => now()->subDay()])->saveQuietly();
+        }
+        $fund = User::where('email', 'club100.diaspora@example.com')->first();
+        if ($fund && ! PlanGift::where('user_id', $fund->id)->exists()) {
+            $done = PlanGift::create(['user_id' => $fund->id, 'recipient' => 'Tendai Moyo', 'months' => 12]);
+            $done->forceFill(['created_at' => now()->subDays(3), 'updated_at' => now()->subDays(3)])->saveQuietly();
+        }
+        $studio = PhotographerProfile::whereHas('user', fn ($q) => $q->where('email', 'photographer@example.com'))->first();
+        if ($studio && $studio->pro_requested_at === null) {
+            $studio->forceFill(['pro_requested_at' => now()->subDays(3)])->save();
+            $done = $studio;
+        }
+
+        AuditLog::record(null, self::ADMIN_REQUESTS_SEEDED_ACTION, $done);
     }
 }

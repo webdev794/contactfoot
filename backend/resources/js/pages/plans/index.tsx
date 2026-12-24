@@ -26,7 +26,12 @@ interface Gift {
     requested_at: string | null;
     /** A gift for a child: the viewer's parent or guardian link to the child still counts. */
     link_counts: boolean;
+    /** Administration › Requests (part 3b): the Contactfoot team's status of the request (never its note). */
+    status: ReviewStatus;
+    status_at: string | null;
 }
+
+type ReviewStatus = 'waiting' | 'contacted' | 'closed';
 
 interface Viewer {
     /** The plan this account type asks for (PlanRequest::planFor); null for sponsors and admins. */
@@ -36,9 +41,9 @@ interface Viewer {
     isSponsor: boolean;
     /** Why "Choose" on the viewer's own plan can't send a request (pricing.errors.*); null when it can. */
     requestBlock: string | null;
-    request: { plan: PaidPlan; period: PlanPeriodCode; requested_at: string | null } | null;
+    request: { plan: PaidPlan; period: PlanPeriodCode; requested_at: string | null; status: ReviewStatus; status_at: string | null } | null;
     /** Photographers: Photographer Pro is asked for in their profile (Network › Photographers). */
-    photographer: { hasProfile: boolean; requested_at: string | null } | null;
+    photographer: { hasProfile: boolean; requested_at: string | null; status: ReviewStatus | null; status_at: string | null } | null;
     /** Why the viewer can't ask for a gift (pricing.errors.*); null when they can. */
     giftBlock: string | null;
     /** The viewer's children whose parent or guardian link counts (first names). */
@@ -263,6 +268,7 @@ function PlanCardView({ card, period, viewer, onChoose }: { card: PlanCard; peri
                 {requested && (
                     <div className="text-mute text-[13px]">
                         <p>{t('pricing.requested', { date: f.date(requested.requested_at), period: t(`plan_periods.${requested.period}`) })}</p>
+                        <p>{t(`pricing.review.${requested.status}`, { date: f.date(requested.status_at) })}</p>
                         <button
                             type="button"
                             onClick={cancel}
@@ -278,6 +284,9 @@ function PlanCardView({ card, period, viewer, onChoose }: { card: PlanCard; peri
                         {photographer.requested_at
                             ? t('photographers.mine.pro', { date: f.date(photographer.requested_at) })
                             : t('pricing.photographer.hint')}
+                        {photographer.requested_at && photographer.status && (
+                            <span className="block">{t(`pricing.review.${photographer.status}`, { date: f.date(photographer.status_at) })}</span>
+                        )}
                     </p>
                 )}
                 {button}
@@ -470,6 +479,7 @@ function GiftPanel({ viewer, onGift }: { viewer: Viewer | null; onGift: () => vo
                                         {t('pricing.gift.length', { count: g.months })} ·{' '}
                                         {t('pricing.gift.asked_on', { date: f.date(g.requested_at) })}
                                     </p>
+                                    <p className="text-mute text-[13px]">{t(`pricing.review.${g.status}`, { date: f.date(g.status_at) })}</p>
                                     {!g.link_counts && <p className="text-mute text-[13px]">{t('pricing.gift.ended')}</p>}
                                 </div>
                                 <button

@@ -24,9 +24,23 @@ class PlanRequest extends Model
 
     protected $fillable = ['user_id', 'plan', 'period', 'requested_at'];
 
+    /** Administration › Requests (part 3b): the team's status of a request (null = waiting). */
+    public const REVIEW_STATUSES = ['contacted', 'closed'];
+
     protected function casts(): array
     {
-        return ['requested_at' => 'datetime'];
+        return ['requested_at' => 'datetime', 'reviewed_at' => 'datetime'];
+    }
+
+    protected static function booted(): void
+    {
+        // Administration › Requests: a new request (another plan: a new date) waits for the team again.
+        static::saving(function (PlanRequest $r) {
+            if ($r->exists && $r->isDirty('requested_at')) {
+                $r->review_status = null;
+                $r->reviewed_at = null;
+            }
+        });
     }
 
     public function user(): BelongsTo

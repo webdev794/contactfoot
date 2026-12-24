@@ -100,7 +100,9 @@ class AccountController extends Controller
         // decided), and the decisions this account took for its club (no player data: the players' own exports have it).
         $confirmation = $user->contractConfirmation()->with('club')->first();
         $data['contract_confirmation'] = $confirmation ? [
-            'club' => $confirmation->club?->name,
+            'club' => $confirmation->club?->name ?? $confirmation->club_name,
+            // Administration part 3b: decided by the Contactfoot team for a club that is not on Contactfoot.
+            'by_team' => $confirmation->by_team,
             'status' => $confirmation->status,
             'contract_months' => $confirmation->contract_months,
             'declared_on' => $confirmation->declared_on?->toDateString(),

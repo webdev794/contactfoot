@@ -22,8 +22,8 @@ use Normalizer;
  * - Confirmed by the player's **current club**: the verified Contactfoot club named on the player's latest season or
  *   academy year in My career (by year, then the newest entry; call-ups and awards never), the names compared without
  *   case, accents, punctuation or invisible characters (clubKey()). No entry, a club that is not a verified Contactfoot
- *   club, or a name shared by two verified clubs (club_ambiguous): nobody can confirm (not listed yet; confirmation by
- *   the Contactfoot team later).
+ *   club, or a name shared by two verified clubs (club_ambiguous): the Contactfoot team confirms or rejects instead
+ *   (Administration › Contract status, part 3b, decisions.md 2026-12-24).
  *   The academy list of "For clubs" can't be used: its players are names typed by the club, not accounts.
  * - Out of date, whatever was confirmed: months that have all been counted down (the contract has ended: it may have
  *   been renewed, so never "free agent"), or a free agent status declared more than FREE_AGENT_VALID_MONTHS ago.
@@ -81,7 +81,8 @@ class ContractStatus
      * months. The club's name and the day it confirmed come only with a confirmed status.
      *
      * @param  array<string, mixed>  $status  from forProfiles()
-     * @return array{state: string, months: int|null, club: string|null, confirmed_on: string|null}
+     *                                        by_team: confirmed by the Contactfoot team (the club is not on Contactfoot; club = the name the player typed).
+     * @return array{state: string, months: int|null, club: string|null, confirmed_on: string|null, by_team: bool}
      */
     public static function forClubs(array $status): array
     {
@@ -97,6 +98,7 @@ class ContractStatus
             'months' => $state === 'months' ? $status['months'] : null,
             'club' => $confirmed ? $status['club'] : null,
             'confirmed_on' => $confirmed ? $status['decided_on'] : null,
+            'by_team' => $confirmed && $status['by_team'],
         ];
     }
 
@@ -220,9 +222,21 @@ class ContractStatus
         }
         $club = $current['club'];
         if ($club === null) {
-            // Told apart for the player only (B142): other clubs see "Not confirmed by the club" either way (forClubs).
-            return self::status($current['ambiguous'] ? 'club_ambiguous' : 'club_not_found',
-                [...$base, 'club' => TypedText::clean($current['entry']->club_name)]);
+            $typed = TypedText::clean($current['entry']->club_name);
+            // Administration part 3b: the Contactfoot team decides for a club that is not on Contactfoot, on this very
+            // declaration and while the latest season still names the club it decided for.
+            if ($decision !== null && $decision->by_team && $decision->matches($settings)
+                && self::clubKey($decision->club_name) === self::clubKey($current['entry']->club_name)) {
+                $base = [...$base, 'club' => $typed, 'by_team' => true, 'decided_on' => $decision->decided_at?->toDateString()];
+
+                return $decision->isConfirmed()
+                    ? self::status('confirmed', [...$base, 'months' => $decision->monthsLeft()])
+                    : self::status('rejected', $base);
+            }
+
+            // Waiting for the Contactfoot team. Told apart for the player only (B142): other clubs see "Not confirmed by
+            // the club" either way (forClubs).
+            return self::status($current['ambiguous'] ? 'club_ambiguous' : 'club_not_found', [...$base, 'club' => $typed]);
         }
         $base = [...$base, 'club' => TypedText::clean($club->name), 'club_id' => $club->id, 'club_level' => $club->level, 'club_country' => $club->country];
         if ($decision === null || $decision->club_id !== $club->id || ! $decision->matches($settings)) {
@@ -249,6 +263,7 @@ class ContractStatus
             'club_country' => null,
             'declared_on' => null,
             'decided_on' => null,
+            'by_team' => false,
             ...$values,
         ];
     }

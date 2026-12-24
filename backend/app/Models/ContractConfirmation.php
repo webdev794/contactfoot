@@ -15,6 +15,10 @@ use InvalidArgumentException;
  * still the same one (matches()); saving new months removes it (ValueSetting, "changing the declaration resets the
  * confirmation"). Written only through decide(), which records who decided and when, also in audit_log.
  * Rules on who may decide and what clubs see: App\Services\ContractStatus.
+ *
+ * Administration part 3b (decisions.md 2026-12-24): when the player's club is not a verified Contactfoot club (or two
+ * verified clubs share its name), the Contactfoot team decides instead (decideByTeam): no club_id, by_team, the club name
+ * as typed in My career then (it counts only while the latest season still names that club) and the admin_decisions row.
  */
 class ContractConfirmation extends Model
 {
@@ -36,6 +40,7 @@ class ContractConfirmation extends Model
             'declared_on' => 'date',
             'contract_ends_on' => 'date',
             'decided_at' => 'datetime',
+            'by_team' => 'boolean',
         ];
     }
 
@@ -110,6 +115,9 @@ class ContractConfirmation extends Model
         $row->forceFill([
             'player_user_id' => $player->id,
             'club_id' => $club->id,
+            'by_team' => false,
+            'club_name' => null,
+            'team_decision_id' => null,
             'status' => $status,
             'contract_months' => $settings->contract_months,
             'declared_on' => $settings->contract_set_on->toDateString(),
@@ -118,6 +126,41 @@ class ContractConfirmation extends Model
             'decided_at' => now(),
         ])->save();
         AuditLog::record($by, $status === self::CONFIRMED ? self::CONFIRMED_ACTION : self::REJECTED_ACTION, $row, ['club_id' => $club->id]);
+
+        return $row;
+    }
+
+    /**
+     * The Contactfoot team (an active admin) confirms or rejects the player's current declaration for a club that is not
+     * on Contactfoot ($clubName: the name typed on the latest season). Replaces any earlier decision; writes audit_log.
+     */
+    public static function decideByTeam(User $admin, User $player, ValueSetting $settings, string $clubName, string $status, AdminDecision $decision): self
+    {
+        if (! in_array($status, [self::CONFIRMED, self::REJECTED], true)) {
+            throw new InvalidArgumentException("Unknown decision [$status].");
+        }
+        if (! $admin->isActiveAdmin()) {
+            throw new AuthorizationException('Only an active admin decides for the Contactfoot team.');
+        }
+        if ($settings->user_id !== $player->id || $settings->contract_months === null || $settings->contract_set_on === null) {
+            throw new InvalidArgumentException('No contract status declared by this player.');
+        }
+
+        $row = self::where('player_user_id', $player->id)->first() ?? new self;
+        $row->forceFill([
+            'player_user_id' => $player->id,
+            'club_id' => null,
+            'by_team' => true,
+            'club_name' => $clubName,
+            'team_decision_id' => $decision->id,
+            'status' => $status,
+            'contract_months' => $settings->contract_months,
+            'declared_on' => $settings->contract_set_on->toDateString(),
+            'contract_ends_on' => $settings->contract_months > 0 ? $settings->contractEndsOn()?->toDateString() : null,
+            'decided_by' => $admin->id,
+            'decided_at' => now(),
+        ])->save();
+        AuditLog::record($admin, $status === self::CONFIRMED ? self::CONFIRMED_ACTION : self::REJECTED_ACTION, $row, ['by_team' => true, 'decision_id' => $decision->id]);
 
         return $row;
     }

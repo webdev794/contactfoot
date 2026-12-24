@@ -79,7 +79,7 @@ it('is public for guests and every role, with the menu link built', function (?s
             'isSponsor' => $role === 'sponsor',
             'requestBlock' => $block,
             'request' => null,
-            'photographer' => $role === 'photographer' ? ['hasProfile' => false, 'requested_at' => null] : null,
+            'photographer' => $role === 'photographer' ? ['hasProfile' => false, 'requested_at' => null, 'status' => null, 'status_at' => null] : null,
             'giftBlock' => $giftBlock,
             'children' => [],
             'gifts' => [],
@@ -111,7 +111,7 @@ it('lets each account type ask for its own plan, change the period (same date) a
     $asked = PlanRequest::sole();
     expect($asked->only('user_id', 'plan', 'period'))->toBe(['user_id' => $player->id, 'plan' => 'player_pro', 'period' => 'monthly'])
         ->and(plansProps($this, $player)['viewer']['request'])
-        ->toBe(['plan' => 'player_pro', 'period' => 'monthly', 'requested_at' => $asked->requested_at->toIso8601String()]);
+        ->toBe(['plan' => 'player_pro', 'period' => 'monthly', 'requested_at' => $asked->requested_at->toIso8601String(), 'status' => 'waiting', 'status_at' => null]);
     // The member's plan does not change (nothing is paid).
     expect($player->playerProfile->fresh()->plan)->toBe('free');
 
@@ -216,7 +216,7 @@ it('shows a photographer\'s Photographer Pro request from their profile, without
     $viewer = plansProps($this, $photographer)['viewer'];
 
     expect($viewer['plan'])->toBe('photographer_pro')
-        ->and($viewer['photographer'])->toBe(['hasProfile' => true, 'requested_at' => $photographer->photographerProfile->pro_requested_at->toIso8601String()])
+        ->and($viewer['photographer'])->toBe(['hasProfile' => true, 'requested_at' => $photographer->photographerProfile->pro_requested_at->toIso8601String(), 'status' => 'waiting', 'status_at' => null])
         ->and(PlanRequest::count())->toBe(0);
 });
 
@@ -233,7 +233,7 @@ it('lets a parent whose link counts ask to gift Player Pro to their child: nothi
         ->toBe(['user_id' => $guardian->id, 'for_user_id' => $child->id, 'recipient' => null, 'plan' => 'player_pro', 'months' => 6]);
     expect(plansProps($this, $guardian)['viewer']['gifts'])->toBe([[
         'id' => $gift->id, 'for_child' => true, 'name' => 'Kofi', 'months' => 6,
-        'requested_at' => $gift->created_at->toIso8601String(), 'link_counts' => true,
+        'requested_at' => $gift->created_at->toIso8601String(), 'link_counts' => true, 'status' => 'waiting', 'status_at' => null,
     ]]);
 
     // Nothing is sent to anyone: no bell, no conversation, no message. The child's page data shows nothing either.
@@ -251,7 +251,7 @@ it('lets a parent whose link counts ask to gift Player Pro to their child: nothi
     $held = plansProps($this, $guardian)['viewer'];
     expect($held['gifts'])->toBe([[
         'id' => $gift->id, 'for_child' => true, 'name' => null, 'months' => 6,
-        'requested_at' => $gift->created_at->toIso8601String(), 'link_counts' => false,
+        'requested_at' => $gift->created_at->toIso8601String(), 'link_counts' => false, 'status' => 'waiting', 'status_at' => null,
     ]])->and($held['children'])->toBe([])->and(json_encode($held))->not->toContain('Kofi')->not->toContain('Kwame');
     // The link counts again (the admin released the hold): the parent sees the child's first name again.
     Guardian::where('guardian_user_id', $guardian->id)->update(['on_hold_at' => null]);

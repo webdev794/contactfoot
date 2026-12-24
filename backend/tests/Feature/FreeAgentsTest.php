@@ -154,8 +154,8 @@ it('lists only adults of the talent search whose status their current club confi
         'contract', 'club_level'])
         ->and($cards['Bob Soon'])->toMatchArray(['id' => $soon->user_id, 'position' => 'striker', 'age' => 22, 'country' => 'MA',
             'region' => 'north_africa', 'sex' => 'male', 'has_video' => true, 'shortlisted' => false, 'club_level' => 'second_tier'])
-        ->and($cards['Bob Soon']['contract'])->toBe(['state' => 'months', 'months' => 4, 'club' => 'FC Rivière-Nord', 'confirmed_on' => $on])
-        ->and($cards['Zoe Free']['contract'])->toBe(['state' => 'free_agent', 'months' => null, 'club' => 'FC Rivière-Nord', 'confirmed_on' => $on])
+        ->and($cards['Bob Soon']['contract'])->toBe(['state' => 'months', 'months' => 4, 'club' => 'FC Rivière-Nord', 'confirmed_on' => $on, 'by_team' => false])
+        ->and($cards['Zoe Free']['contract'])->toBe(['state' => 'free_agent', 'months' => null, 'club' => 'FC Rivière-Nord', 'confirmed_on' => $on, 'by_team' => false])
         ->and($cards['Zoe Free'])->toMatchArray(['region' => 'east_africa', 'sex' => 'female', 'has_video' => false])
         // A country outside Africa: no region.
         ->and($cards['Al Later']['region'])->toBeNull();
@@ -339,7 +339,7 @@ it('takes the current club from the latest season or academy year, never a call-
     faSeason($s, 'Twin FC');
     expect(faProps($this, $r->user)['me'])->toMatchArray(['state' => 'club_not_found', 'club' => 'Waiting FC'])
         ->and(faProps($this, $s->user)['me'])->toMatchArray(['state' => 'club_ambiguous', 'club' => 'Twin FC', 'declared_months' => 4])
-        ->and(ContractStatus::forClubs(ContractStatus::of($s->fresh())))->toBe(['state' => 'unconfirmed', 'months' => null, 'club' => null, 'confirmed_on' => null])
+        ->and(ContractStatus::forClubs(ContractStatus::of($s->fresh())))->toBe(['state' => 'unconfirmed', 'months' => null, 'club' => null, 'confirmed_on' => null, 'by_team' => false])
         ->and(ContractStatus::forClubs(ContractStatus::of($r->fresh()))['state'])->toBe('unconfirmed');
     faDecide($this, faStaff($unverified), $r)->assertForbidden();
     foreach (Club::where('name', 'like', 'twin%')->get() as $twin) {
@@ -403,7 +403,7 @@ it('shows players where their own status stands, and their card once listed', fu
     expect($state($p->user))->toBe('no_club');
     faSeason($p, 'Village FC');
     expect(faProps($this, $p->user)['me'])->toBe(['state' => 'club_not_found', 'free_agent' => false, 'declared_months' => 7,
-        'club' => 'Village FC', 'declared_on' => today()->toDateString(), 'decided_on' => null]);
+        'club' => 'Village FC', 'declared_on' => today()->toDateString(), 'decided_on' => null, 'team_reason' => null]);
     faSeason($p, 'Home FC');
     $props = faProps($this, $p->user);
     expect($props['me'])->toMatchArray(['state' => 'pending', 'club' => 'Home FC'])->and($props['card'])->toBeNull();
@@ -413,7 +413,7 @@ it('shows players where their own status stands, and their card once listed', fu
     $props = faProps($this, $p->user);
     expect($props['me'])->toMatchArray(['state' => 'confirmed', 'club' => 'Home FC', 'free_agent' => false])
         ->and($props['card'])->toMatchArray(['id' => $p->user_id, 'name' => 'Me Myself',
-            'contract' => ['state' => 'months', 'months' => 7, 'club' => 'Home FC', 'confirmed_on' => today()->toDateString()]])
+            'contract' => ['state' => 'months', 'months' => 7, 'club' => 'Home FC', 'confirmed_on' => today()->toDateString(), 'by_team' => false]])
         ->and($props)->not->toHaveKey('players')->not->toHaveKey('confirmations');
 
     // Suspended: the explanation only.

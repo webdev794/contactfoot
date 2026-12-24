@@ -1,0 +1,394 @@
+{
+    "// note": "Administration part 3b (decisions.md 2026-12-24): the Requests tab (plan, gift and Photographer Pro requests), the Contract status tab (Free agents statuses the team confirms), the member's status on Plans, Free agents texts and bells. Manual texts: native review needed.",
+    "admin.tabs.requests": {
+        "manual": { "fr": "Demandes", "en": "Requests", "es": "Solicitudes", "pt": "Pedidos", "de": "Anfragen", "ru": "Заявки", "zh": "申请", "ar": "الطلبات" }
+    },
+    "admin.tabs.contracts": {
+        "manual": { "fr": "Statut de contrat", "en": "Contract status", "es": "Situación contractual", "pt": "Situação contratual", "de": "Vertragsstatus", "ru": "Статус контракта", "zh": "合同状态", "ar": "حالة العقد" }
+    },
+    "admin.requests.title": {
+        "manual": { "fr": "Demandes des membres", "en": "Members' requests", "es": "Solicitudes de los miembros", "pt": "Pedidos dos membros", "de": "Anfragen der Mitglieder", "ru": "Заявки участников", "zh": "会员的申请", "ar": "طلبات الأعضاء" }
+    },
+    "admin.requests.intro": {
+        "manual": {
+            "fr": "Abonnements, cadeaux Joueur Pro et Photographe Pro : ce que les membres ont demandé alors que rien ne peut être payé. Contactez le membre si besoin (retrouvez-le dans Comptes), puis indiquez où en est la demande. Rien n'est payé et aucune formule ne change ici. Le membre voit seulement le statut sur la page Abonnements, jamais votre note.",
+            "en": "Plans, Player Pro gifts and Photographer Pro: what members asked for while nothing can be paid. Contact the member if needed (find them on Accounts), then mark where the request stands. Nothing is paid and no plan changes here. The member only sees the status on Plans, never your note.",
+            "es": "Planes, regalos Jugador Pro y Fotógrafo Pro: lo que pidieron los miembros mientras no se puede pagar nada. Contacta al miembro si hace falta (búscalo en Cuentas) y luego indica en qué punto está la solicitud. Aquí no se paga nada ni cambia ningún plan. El miembro solo ve el estado en Planes, nunca tu nota.",
+            "pt": "Planos, ofertas Jogador Pro e Fotógrafo Pro: o que os membros pediram enquanto nada pode ser pago. Contacte o membro se for preciso (encontre-o em Contas) e depois indique em que ponto está o pedido. Nada é pago e nenhum plano muda aqui. O membro só vê o estado em Planos, nunca a sua nota.",
+            "de": "Tarife, Spieler-Pro-Geschenke und Fotograf Pro: was Mitglieder angefragt haben, solange nichts bezahlt werden kann. Kontaktiere das Mitglied bei Bedarf (unter Konten zu finden) und markiere dann den Stand der Anfrage. Hier wird nichts bezahlt und kein Tarif geändert. Das Mitglied sieht unter Tarife nur den Status, nie deine Notiz.",
+            "ru": "Тарифы, подарки «Игрок Pro» и «Фотограф Pro»: то, что запросили участники, пока оплатить ничего нельзя. При необходимости свяжитесь с участником (найдите его в разделе «Учётные записи»), затем отметьте, на каком этапе заявка. Здесь ничего не оплачивается и тарифы не меняются. Участник видит только статус на странице «Тарифы», но не вашу заметку.",
+            "zh": "套餐、Player Pro 赠送和 Photographer Pro：在目前无法付款期间会员提出的申请。如有需要请联系会员（可在“账号”中找到），然后标记申请的进展。此处不收取任何费用，也不更改任何套餐。会员只能在“套餐”页面看到状态，看不到您的备注。",
+            "ar": "الاشتراكات وهدايا اللاعب Pro والمصوّر Pro: ما طلبه الأعضاء في حين لا يمكن دفع أي شيء. تواصل مع العضو عند الحاجة (تجده في الحسابات)، ثم حدّد أين وصل الطلب. لا يُدفع أي شيء ولا تتغيّر أي باقة هنا. يرى العضو الحالة فقط في صفحة الاشتراكات، ولا يرى ملاحظتك أبدًا."
+        }
+    },
+    "admin.requests.filter_type": {
+        "manual": { "fr": "Type de demande", "en": "Type of request", "es": "Tipo de solicitud", "pt": "Tipo de pedido", "de": "Art der Anfrage", "ru": "Тип заявки", "zh": "申请类型", "ar": "نوع الطلب" }
+    },
+    "admin.requests.filter_status": {
+        "manual": { "fr": "Statut", "en": "Status", "es": "Estado", "pt": "Estado", "de": "Status", "ru": "Статус", "zh": "状态", "ar": "الحالة" }
+    },
+    "admin.requests.type.all": {
+        "manual": { "fr": "Toutes", "en": "All", "es": "Todas", "pt": "Todos", "de": "Alle", "ru": "Все", "zh": "全部", "ar": "الكل" }
+    },
+    "admin.requests.type.plan": {
+        "manual": { "fr": "Abonnements", "en": "Plans", "es": "Planes", "pt": "Planos", "de": "Tarife", "ru": "Тарифы", "zh": "套餐", "ar": "الاشتراكات" }
+    },
+    "admin.requests.type.gift": {
+        "manual": { "fr": "Cadeaux Joueur Pro", "en": "Player Pro gifts", "es": "Regalos Jugador Pro", "pt": "Ofertas Jogador Pro", "de": "Spieler-Pro-Geschenke", "ru": "Подарки «Игрок Pro»", "zh": "Player Pro 赠送", "ar": "هدايا اللاعب Pro" }
+    },
+    "admin.requests.type.photographer": {
+        "manual": { "fr": "Photographe Pro", "en": "Photographer Pro", "es": "Fotógrafo Pro", "pt": "Fotógrafo Pro", "de": "Fotograf Pro", "ru": "Фотограф Pro", "zh": "Photographer Pro", "ar": "المصوّر Pro" }
+    },
+    "admin.requests.filter.open": {
+        "manual": { "fr": "En cours", "en": "Open", "es": "Abiertas", "pt": "Em aberto", "de": "Offen", "ru": "Открытые", "zh": "未结", "ar": "مفتوحة" }
+    },
+    "admin.requests.filter.waiting": {
+        "manual": { "fr": "En attente", "en": "Waiting", "es": "En espera", "pt": "Em espera", "de": "Wartend", "ru": "Ожидают", "zh": "待处理", "ar": "في الانتظار" }
+    },
+    "admin.requests.filter.contacted": {
+        "manual": { "fr": "Contactés", "en": "Contacted", "es": "Contactadas", "pt": "Contactados", "de": "Kontaktiert", "ru": "Связались", "zh": "已联系", "ar": "تم التواصل" }
+    },
+    "admin.requests.filter.closed": {
+        "manual": { "fr": "Clôturées", "en": "Closed", "es": "Cerradas", "pt": "Fechados", "de": "Geschlossen", "ru": "Закрытые", "zh": "已关闭", "ar": "مغلقة" }
+    },
+    "admin.requests.filter.all": {
+        "manual": { "fr": "Toutes", "en": "All", "es": "Todas", "pt": "Todos", "de": "Alle", "ru": "Все", "zh": "全部", "ar": "الكل" }
+    },
+    "admin.requests.none": {
+        "manual": { "fr": "Aucune demande ici.", "en": "No request here.", "es": "No hay solicitudes aquí.", "pt": "Nenhum pedido aqui.", "de": "Hier gibt es keine Anfrage.", "ru": "Здесь нет заявок.", "zh": "这里没有申请。", "ar": "لا توجد طلبات هنا." }
+    },
+    "admin.requests.first": {
+        "manual": { "fr": "Les {shown} plus récentes sont affichées.", "en": "The {shown} newest are shown.", "es": "Se muestran las {shown} más recientes.", "pt": "São mostrados os {shown} mais recentes.", "de": "Die {shown} neuesten werden angezeigt.", "ru": "Показаны {shown} самых новых.", "zh": "仅显示最新的 {shown} 条。", "ar": "تُعرض أحدث {shown} طلبات." }
+    },
+    "admin.requests.state.waiting": {
+        "manual": { "fr": "En attente", "en": "Waiting", "es": "En espera", "pt": "Em espera", "de": "Wartet", "ru": "Ожидает", "zh": "待处理", "ar": "في الانتظار" }
+    },
+    "admin.requests.state.contacted": {
+        "manual": { "fr": "Contacté", "en": "Contacted", "es": "Contactado", "pt": "Contactado", "de": "Kontaktiert", "ru": "Связались", "zh": "已联系", "ar": "تم التواصل" }
+    },
+    "admin.requests.state.closed": {
+        "manual": { "fr": "Clôturée", "en": "Closed", "es": "Cerrada", "pt": "Fechado", "de": "Geschlossen", "ru": "Закрыта", "zh": "已关闭", "ar": "مغلق" }
+    },
+    "admin.requests.asked": {
+        "manual": { "fr": "Demandé le {date}", "en": "Asked on {date}", "es": "Solicitado el {date}", "pt": "Pedido em {date}", "de": "Angefragt am {date}", "ru": "Запрошено {date}", "zh": "申请于 {date}", "ar": "طُلب في {date}" }
+    },
+    "admin.requests.since.contacted": {
+        "manual": { "fr": "contacté le {date}", "en": "contacted on {date}", "es": "contactado el {date}", "pt": "contactado em {date}", "de": "kontaktiert am {date}", "ru": "связались {date}", "zh": "已于 {date} 联系", "ar": "تم التواصل في {date}" }
+    },
+    "admin.requests.since.closed": {
+        "manual": { "fr": "clôturée le {date}", "en": "closed on {date}", "es": "cerrada el {date}", "pt": "fechado em {date}", "de": "geschlossen am {date}", "ru": "закрыта {date}", "zh": "已于 {date} 关闭", "ar": "أُغلق في {date}" }
+    },
+    "admin.requests.plan_line": {
+        "manual": { "fr": "{plan} · {period}", "en": "{plan} · {period}", "es": "{plan} · {period}", "pt": "{plan} · {period}", "de": "{plan} · {period}", "ru": "{plan} · {period}", "zh": "{plan} · {period}", "ar": "{plan} · {period}" }
+    },
+    "admin.requests.gift_line": {
+        "manual": { "fr": "Cadeau Joueur Pro : {length}", "en": "Player Pro gift: {length}", "es": "Regalo Jugador Pro: {length}", "pt": "Oferta Jogador Pro: {length}", "de": "Spieler-Pro-Geschenk: {length}", "ru": "Подарок «Игрок Pro»: {length}", "zh": "赠送 Player Pro：{length}", "ar": "هدية اللاعب Pro: {length}" }
+    },
+    "admin.requests.gift_child": {
+        "manual": { "fr": "Pour son enfant {name} (moins de 18 ans)", "en": "For their child {name} (under 18)", "es": "Para su hijo o hija {name} (menor de 18 años)", "pt": "Para o seu filho ou filha {name} (menor de 18 anos)", "de": "Für das eigene Kind {name} (unter 18)", "ru": "Для своего ребёнка {name} (младше 18 лет)", "zh": "给其子女 {name}（未满 18 岁）", "ar": "لطفله {name} (دون 18 عامًا)" }
+    },
+    "admin.requests.gift_child_hidden": {
+        "manual": {
+            "fr": "Pour son enfant (moins de 18 ans) : le lien de parent ou tuteur ne compte plus.",
+            "en": "For their child (under 18): the parent or guardian link no longer counts.",
+            "es": "Para su hijo o hija (menor de 18 años): el vínculo de padre, madre o tutor ya no cuenta.",
+            "pt": "Para o seu filho ou filha (menor de 18 anos): a ligação de pai, mãe ou tutor já não conta.",
+            "de": "Für das eigene Kind (unter 18): Die Eltern- oder Vormundverknüpfung gilt nicht mehr.",
+            "ru": "Для своего ребёнка (младше 18 лет): связь родителя или опекуна больше не действует.",
+            "zh": "给其子女（未满 18 岁）：家长或监护人关联已不再有效。",
+            "ar": "لطفله (دون 18 عامًا): لم يعد رابط الوالد أو الوصي ساريًا."
+        }
+    },
+    "admin.requests.gift_other": {
+        "manual": {
+            "fr": "Pour un autre joueur : {name} (18 ans ou plus selon le donateur, non vérifié)",
+            "en": "For another player: {name} (18 or over according to the giver, not checked)",
+            "es": "Para otro jugador: {name} (18 años o más según quien regala, sin comprobar)",
+            "pt": "Para outro jogador: {name} (18 anos ou mais segundo quem oferece, não verificado)",
+            "de": "Für einen anderen Spieler: {name} (laut Schenkendem 18 oder älter, nicht geprüft)",
+            "ru": "Для другого игрока: {name} (18 лет или старше со слов дарителя, не проверено)",
+            "zh": "给另一名球员：{name}（赠送者声明已满 18 岁，未核实）",
+            "ar": "للاعب آخر: {name} (18 عامًا أو أكثر حسب المُهدي، غير مُتحقَّق منه)"
+        }
+    },
+    "admin.requests.studio": {
+        "manual": { "fr": "Studio : {name}, {place}", "en": "Studio: {name}, {place}", "es": "Estudio: {name}, {place}", "pt": "Estúdio: {name}, {place}", "de": "Studio: {name}, {place}", "ru": "Студия: {name}, {place}", "zh": "工作室：{name}，{place}", "ar": "الاستوديو: {name}، {place}" }
+    },
+    "admin.requests.not_listed": {
+        "manual": { "fr": "Pas affiché dans Photographes", "en": "Not listed on Photographers", "es": "No aparece en Fotógrafos", "pt": "Não aparece em Fotógrafos", "de": "Nicht unter Fotografen gelistet", "ru": "Не показан в разделе «Фотографы»", "zh": "未在“摄影师”中列出", "ar": "غير معروض في المصوّرين" }
+    },
+    "admin.requests.find_account": {
+        "manual": { "fr": "Retrouver ce compte dans Comptes", "en": "Find this account on Accounts", "es": "Buscar esta cuenta en Cuentas", "pt": "Encontrar esta conta em Contas", "de": "Dieses Konto unter Konten suchen", "ru": "Найти этот аккаунт в разделе «Учётные записи»", "zh": "在“账号”中查找此账号", "ar": "ابحث عن هذا الحساب في الحسابات" }
+    },
+    "admin.requests.contacted": {
+        "manual": { "fr": "Marquer comme contacté", "en": "Mark contacted", "es": "Marcar como contactado", "pt": "Marcar como contactado", "de": "Als kontaktiert markieren", "ru": "Отметить: связались", "zh": "标记为已联系", "ar": "وضع علامة: تم التواصل" }
+    },
+    "admin.requests.closed": {
+        "manual": { "fr": "Clôturer la demande", "en": "Close the request", "es": "Cerrar la solicitud", "pt": "Fechar o pedido", "de": "Anfrage schließen", "ru": "Закрыть заявку", "zh": "关闭申请", "ar": "إغلاق الطلب" }
+    },
+    "admin.requests.contacted_title": {
+        "manual": { "fr": "Marquer la demande de {name} comme contactée", "en": "Mark {name}'s request as contacted", "es": "Marcar la solicitud de {name} como contactada", "pt": "Marcar o pedido de {name} como contactado", "de": "Anfrage von {name} als kontaktiert markieren", "ru": "Отметить заявку {name}: связались", "zh": "将 {name} 的申请标记为已联系", "ar": "وضع علامة على طلب {name}: تم التواصل" }
+    },
+    "admin.requests.closed_title": {
+        "manual": { "fr": "Clôturer la demande de {name}", "en": "Close {name}'s request", "es": "Cerrar la solicitud de {name}", "pt": "Fechar o pedido de {name}", "de": "Anfrage von {name} schließen", "ru": "Закрыть заявку {name}", "zh": "关闭 {name} 的申请", "ar": "إغلاق طلب {name}" }
+    },
+    "admin.requests.contacted_text": {
+        "manual": {
+            "fr": "Notez comment l'équipe a contacté le membre. Sur la page Abonnements, le membre voit seulement « Contactfoot vous a contacté à ce sujet », jamais la note.",
+            "en": "Note how the team contacted the member. On Plans, the member only sees \"Contactfoot contacted you about it\", never the note.",
+            "es": "Anota cómo contactó el equipo al miembro. En Planes, el miembro solo ve «Contactfoot te contactó al respecto», nunca la nota.",
+            "pt": "Registe como a equipa contactou o membro. Em Planos, o membro só vê «A Contactfoot contactou-o sobre isto», nunca a nota.",
+            "de": "Notiere, wie das Team das Mitglied kontaktiert hat. Unter Tarife sieht das Mitglied nur „Contactfoot hat dich dazu kontaktiert“, nie die Notiz.",
+            "ru": "Запишите, как команда связалась с участником. На странице «Тарифы» участник видит только «Contactfoot связался с вами по этому поводу», но не заметку.",
+            "zh": "请记录团队如何联系了该会员。会员在“套餐”页面只会看到“Contactfoot 已就此联系您”，看不到备注。",
+            "ar": "دوّن كيف تواصل الفريق مع العضو. في صفحة الاشتراكات يرى العضو فقط «تواصلت معك Contactfoot بشأنه»، ولا يرى الملاحظة أبدًا."
+        }
+    },
+    "admin.requests.closed_text": {
+        "manual": {
+            "fr": "Sur la page Abonnements, le membre voit « Contactfoot a clôturé cette demande ». Rien n'est payé et sa formule ne change pas.",
+            "en": "On Plans, the member sees \"Contactfoot closed this request\". Nothing is paid and their plan does not change.",
+            "es": "En Planes, el miembro ve «Contactfoot cerró esta solicitud». No se paga nada y su plan no cambia.",
+            "pt": "Em Planos, o membro vê «A Contactfoot fechou este pedido». Nada é pago e o plano não muda.",
+            "de": "Unter Tarife sieht das Mitglied „Contactfoot hat diese Anfrage geschlossen“. Es wird nichts bezahlt und der Tarif ändert sich nicht.",
+            "ru": "На странице «Тарифы» участник видит «Contactfoot закрыл эту заявку». Ничего не оплачивается, тариф не меняется.",
+            "zh": "会员在“套餐”页面会看到“Contactfoot 已关闭此申请”。不收取任何费用，其套餐也不会改变。",
+            "ar": "في صفحة الاشتراكات يرى العضو «أغلقت Contactfoot هذا الطلب». لا يُدفع أي شيء ولا تتغيّر باقته."
+        }
+    },
+    "admin.requests.decided": {
+        "manual": { "fr": "Dernières décisions", "en": "Latest decisions", "es": "Últimas decisiones", "pt": "Últimas decisões", "de": "Letzte Entscheidungen", "ru": "Последние решения", "zh": "最近的决定", "ar": "آخر القرارات" }
+    },
+    "admin.requests.decided_hint": {
+        "manual": {
+            "fr": "Les {shown} dernières. Annuler redonne à la demande le statut qu'elle avait avant.",
+            "en": "The {shown} latest. Undo gives the request back the status it had before.",
+            "es": "Las {shown} últimas. Deshacer devuelve a la solicitud el estado que tenía antes.",
+            "pt": "As {shown} últimas. Anular devolve ao pedido o estado que tinha antes.",
+            "de": "Die {shown} letzten. Rückgängig gibt der Anfrage ihren vorherigen Status zurück.",
+            "ru": "Последние {shown}. «Отменить» возвращает заявке прежний статус.",
+            "zh": "最近 {shown} 条。撤销会让申请恢复之前的状态。",
+            "ar": "آخر {shown} قرارات. التراجع يعيد إلى الطلب حالته السابقة."
+        }
+    },
+    "admin.requests.decided_none": {
+        "manual": { "fr": "Aucune décision pour l'instant.", "en": "No decision yet.", "es": "Todavía no hay decisiones.", "pt": "Ainda não há decisões.", "de": "Noch keine Entscheidung.", "ru": "Решений пока нет.", "zh": "暂无决定。", "ar": "لا توجد قرارات بعد." }
+    },
+    "admin.requests.decided_line": {
+        "manual": { "fr": "{name} · {type}", "en": "{name} · {type}", "es": "{name} · {type}", "pt": "{name} · {type}", "de": "{name} · {type}", "ru": "{name} · {type}", "zh": "{name} · {type}", "ar": "{name} · {type}" }
+    },
+    "admin.requests.decision.contacted": {
+        "manual": { "fr": "Contacté", "en": "Contacted", "es": "Contactado", "pt": "Contactado", "de": "Kontaktiert", "ru": "Связались", "zh": "已联系", "ar": "تم التواصل" }
+    },
+    "admin.requests.decision.closed": {
+        "manual": { "fr": "Clôturée", "en": "Closed", "es": "Cerrada", "pt": "Fechado", "de": "Geschlossen", "ru": "Закрыта", "zh": "已关闭", "ar": "مغلق" }
+    },
+    "admin.requests.decision.undone": {
+        "manual": { "fr": "Annulée", "en": "Undone", "es": "Deshecha", "pt": "Anulada", "de": "Rückgängig gemacht", "ru": "Отменено", "zh": "已撤销", "ar": "تم التراجع" }
+    },
+    "admin.requests.gone": {
+        "manual": { "fr": "Demande annulée par le membre", "en": "Request cancelled by the member", "es": "Solicitud cancelada por el miembro", "pt": "Pedido cancelado pelo membro", "de": "Vom Mitglied zurückgezogen", "ru": "Заявка отменена участником", "zh": "会员已取消申请", "ar": "ألغى العضو الطلب" }
+    },
+    "admin.requests.undo_text": {
+        "manual": { "fr": "La demande reprend le statut qu'elle avait avant cette décision.", "en": "The request gets back the status it had before this decision.", "es": "La solicitud recupera el estado que tenía antes de esta decisión.", "pt": "O pedido volta ao estado que tinha antes desta decisão.", "de": "Die Anfrage erhält den Status zurück, den sie vor dieser Entscheidung hatte.", "ru": "Заявка вернётся к статусу, который был до этого решения.", "zh": "申请将恢复到此决定之前的状态。", "ar": "يستعيد الطلب الحالة التي كانت له قبل هذا القرار." }
+    },
+    "pricing.review.waiting": {
+        "manual": { "fr": "L'équipe Contactfoot n'a pas encore répondu.", "en": "The Contactfoot team has not answered yet.", "es": "El equipo de Contactfoot aún no ha respondido.", "pt": "A equipa Contactfoot ainda não respondeu.", "de": "Das Contactfoot-Team hat noch nicht geantwortet.", "ru": "Команда Contactfoot ещё не ответила.", "zh": "Contactfoot 团队尚未回复。", "ar": "لم يردّ فريق Contactfoot بعد." }
+    },
+    "pricing.review.contacted": {
+        "manual": { "fr": "Contactfoot vous a contacté à ce sujet le {date}.", "en": "Contactfoot contacted you about it on {date}.", "es": "Contactfoot te contactó al respecto el {date}.", "pt": "A Contactfoot contactou-o sobre isto em {date}.", "de": "Contactfoot hat dich am {date} dazu kontaktiert.", "ru": "Contactfoot связался с вами по этому поводу {date}.", "zh": "Contactfoot 已于 {date} 就此联系您。", "ar": "تواصلت معك Contactfoot بشأنه في {date}." }
+    },
+    "pricing.review.closed": {
+        "manual": { "fr": "Contactfoot a clôturé cette demande le {date}.", "en": "Contactfoot closed this request on {date}.", "es": "Contactfoot cerró esta solicitud el {date}.", "pt": "A Contactfoot fechou este pedido em {date}.", "de": "Contactfoot hat diese Anfrage am {date} geschlossen.", "ru": "Contactfoot закрыл эту заявку {date}.", "zh": "Contactfoot 已于 {date} 关闭此申请。", "ar": "أغلقت Contactfoot هذا الطلب في {date}." }
+    },
+    "admin.contracts.title": {
+        "manual": { "fr": "Statuts de contrat à confirmer", "en": "Contract statuses to confirm", "es": "Situaciones contractuales por confirmar", "pt": "Situações contratuais a confirmar", "de": "Zu bestätigende Vertragsstatus", "ru": "Статусы контрактов для подтверждения", "zh": "待确认的合同状态", "ar": "حالات عقود بانتظار التأكيد" }
+    },
+    "admin.contracts.intro": {
+        "manual": {
+            "fr": "Joueurs libres n'affiche un joueur qu'une fois que le club de sa dernière saison a confirmé le statut de contrat qu'il a déclaré. Ces joueurs indiquent un club qui n'est pas sur Contactfoot (ou un nom porté par plusieurs clubs vérifiés) : vérifiez auprès du club, puis confirmez, ou refusez avec un motif que le joueur lira. Les autres clubs ne voient jamais un refus.",
+            "en": "Free agents lists a player only once the club of their latest season confirmed the contract status they declared. These players name a club that is not on Contactfoot (or a name several verified clubs share): check with the club, then confirm, or reject with a reason the player reads. Other clubs never see a rejection.",
+            "es": "La página Libres solo muestra a un jugador cuando el club de su última temporada ha confirmado la situación contractual que declaró. Estos jugadores indican un club que no está en Contactfoot (o un nombre que comparten varios clubes verificados): consulta con el club y luego confirma, o rechaza con un motivo que leerá el jugador. Los demás clubes nunca ven un rechazo.",
+            "pt": "A página Livres só mostra um jogador depois de o clube da sua última época confirmar a situação contratual que declarou. Estes jogadores indicam um clube que não está na Contactfoot (ou um nome partilhado por vários clubes verificados): confirme junto do clube e depois confirme, ou recuse com um motivo que o jogador lerá. Os outros clubes nunca veem uma recusa.",
+            "de": "Die Seite „Vereinslos“ zeigt einen Spieler erst, wenn der Verein seiner letzten Saison den angegebenen Vertragsstatus bestätigt hat. Diese Spieler nennen einen Verein, der nicht auf Contactfoot ist (oder einen Namen mehrerer geprüfter Vereine): Kläre es mit dem Verein, dann bestätige oder lehne mit einer Begründung ab, die der Spieler liest. Andere Vereine sehen nie eine Ablehnung.",
+            "ru": "Раздел «Свободные агенты» показывает игрока только после того, как клуб его последнего сезона подтвердил указанный статус контракта. Эти игроки указали клуб, которого нет на Contactfoot (или название нескольких проверенных клубов): уточните у клуба, затем подтвердите или отклоните с причиной, которую прочитает игрок. Другие клубы никогда не видят отказ.",
+            "zh": "“自由球员”只有在球员最近一个赛季的俱乐部确认其申报的合同状态后才会列出该球员。这些球员填写的俱乐部不在 Contactfoot 上（或该名称被多家已认证俱乐部共用）：请向俱乐部核实，然后确认，或填写球员可见的理由予以拒绝。其他俱乐部永远看不到拒绝。",
+            "ar": "لا تعرض صفحة لاعبون أحرار لاعبًا إلا بعد أن يؤكّد نادي آخر موسم له حالة العقد التي صرّح بها. هؤلاء اللاعبون ذكروا ناديًا ليس على Contactfoot (أو اسمًا تحمله عدة أندية موثّقة): تحقّق مع النادي، ثم أكّد، أو ارفض مع سبب يقرؤه اللاعب. لا ترى الأندية الأخرى الرفض أبدًا."
+        }
+    },
+    "admin.contracts.none": {
+        "manual": { "fr": "Aucun statut de contrat n'attend l'équipe.", "en": "No contract status is waiting for the team.", "es": "Ninguna situación contractual espera al equipo.", "pt": "Nenhuma situação contratual aguarda a equipa.", "de": "Kein Vertragsstatus wartet auf das Team.", "ru": "Нет статусов контрактов, ожидающих команду.", "zh": "没有等待团队处理的合同状态。", "ar": "لا توجد حالة عقد بانتظار الفريق." }
+    },
+    "admin.contracts.first": {
+        "manual": {
+            "fr": "Les {shown} premiers sont affichés : en attente d'abord, puis les déclarations les plus récentes.",
+            "en": "The first {shown} are shown: waiting first, then the newest declarations.",
+            "es": "Se muestran los {shown} primeros: primero los pendientes, luego las declaraciones más recientes.",
+            "pt": "São mostrados os {shown} primeiros: primeiro os pendentes, depois as declarações mais recentes.",
+            "de": "Die ersten {shown} werden angezeigt: zuerst die wartenden, dann die neuesten Angaben.",
+            "ru": "Показаны первые {shown}: сначала ожидающие, затем самые новые заявления.",
+            "zh": "仅显示前 {shown} 条：先显示待处理的，再显示最新的申报。",
+            "ar": "تُعرض أول {shown}: المنتظرة أولًا، ثم أحدث التصريحات."
+        }
+    },
+    "admin.contracts.club": {
+        "manual": { "fr": "Club de la dernière saison : {club}", "en": "Club of the latest season: {club}", "es": "Club de la última temporada: {club}", "pt": "Clube da última época: {club}", "de": "Verein der letzten Saison: {club}", "ru": "Клуб последнего сезона: {club}", "zh": "最近一个赛季的俱乐部：{club}", "ar": "نادي آخر موسم: {club}" }
+    },
+    "admin.contracts.why.not_found": {
+        "manual": { "fr": "Pas un club vérifié sur Contactfoot", "en": "Not a verified club on Contactfoot", "es": "No es un club verificado en Contactfoot", "pt": "Não é um clube verificado na Contactfoot", "de": "Kein geprüfter Verein auf Contactfoot", "ru": "Не проверенный клуб на Contactfoot", "zh": "不是 Contactfoot 上的已认证俱乐部", "ar": "ليس ناديًا موثّقًا على Contactfoot" }
+    },
+    "admin.contracts.why.ambiguous": {
+        "manual": { "fr": "Plusieurs clubs vérifiés portent ce nom", "en": "Several verified clubs have this name", "es": "Varios clubes verificados tienen este nombre", "pt": "Vários clubes verificados têm este nome", "de": "Mehrere geprüfte Vereine tragen diesen Namen", "ru": "Это название носят несколько проверенных клубов", "zh": "有多家已认证俱乐部使用此名称", "ar": "عدة أندية موثّقة تحمل هذا الاسم" }
+    },
+    "admin.contracts.state.waiting": {
+        "manual": { "fr": "En attente de l'équipe", "en": "Waiting for the team", "es": "Esperando al equipo", "pt": "À espera da equipa", "de": "Wartet auf das Team", "ru": "Ожидает команду", "zh": "等待团队处理", "ar": "بانتظار الفريق" }
+    },
+    "admin.contracts.state.confirmed": {
+        "manual": { "fr": "Confirmé par l'équipe", "en": "Confirmed by the team", "es": "Confirmado por el equipo", "pt": "Confirmado pela equipa", "de": "Vom Team bestätigt", "ru": "Подтверждено командой", "zh": "团队已确认", "ar": "أكّده الفريق" }
+    },
+    "admin.contracts.state.rejected": {
+        "manual": { "fr": "Refusé par l'équipe", "en": "Rejected by the team", "es": "Rechazado por el equipo", "pt": "Recusado pela equipa", "de": "Vom Team abgelehnt", "ru": "Отклонено командой", "zh": "团队已拒绝", "ar": "رفضه الفريق" }
+    },
+    "admin.contracts.confirm": {
+        "manual": { "fr": "Confirmer", "en": "Confirm", "es": "Confirmar", "pt": "Confirmar", "de": "Bestätigen", "ru": "Подтвердить", "zh": "确认", "ar": "تأكيد" }
+    },
+    "admin.contracts.reject": {
+        "manual": { "fr": "Refuser", "en": "Reject", "es": "Rechazar", "pt": "Recusar", "de": "Ablehnen", "ru": "Отклонить", "zh": "拒绝", "ar": "رفض" }
+    },
+    "admin.contracts.confirm_title": {
+        "manual": { "fr": "Confirmer le statut de contrat de {name} ?", "en": "Confirm {name}'s contract status?", "es": "¿Confirmar la situación contractual de {name}?", "pt": "Confirmar a situação contratual de {name}?", "de": "Vertragsstatus von {name} bestätigen?", "ru": "Подтвердить статус контракта {name}?", "zh": "确认 {name} 的合同状态？", "ar": "تأكيد حالة عقد {name}؟" }
+    },
+    "admin.contracts.reject_title": {
+        "manual": { "fr": "Refuser le statut de contrat de {name}", "en": "Reject {name}'s contract status", "es": "Rechazar la situación contractual de {name}", "pt": "Recusar a situação contratual de {name}", "de": "Vertragsstatus von {name} ablehnen", "ru": "Отклонить статус контракта {name}", "zh": "拒绝 {name} 的合同状态", "ar": "رفض حالة عقد {name}" }
+    },
+    "admin.contracts.confirm_text": {
+        "manual": {
+            "fr": "Les clubs vérifiés le verront dans Joueurs libres et Comparer des joueurs comme « confirmé par l'équipe Contactfoot », avec le nom du club saisi par le joueur. Le joueur reçoit une notification.",
+            "en": "Verified clubs will see it on Free agents and Compare players as \"confirmed by the Contactfoot team\", with the club name the player typed. The player gets a notification.",
+            "es": "Los clubes verificados lo verán en la página Libres y Comparar jugadores como «confirmado por el equipo de Contactfoot», con el nombre del club que escribió el jugador. El jugador recibe una notificación.",
+            "pt": "Os clubes verificados vão vê-lo em Livres e Comparar jogadores como «confirmado pela equipa Contactfoot», com o nome do clube escrito pelo jogador. O jogador recebe uma notificação.",
+            "de": "Geprüfte Vereine sehen ihn unter „Vereinslos“ und „Spieler vergleichen“ als „vom Contactfoot-Team bestätigt“, mit dem vom Spieler eingegebenen Vereinsnamen. Der Spieler erhält eine Benachrichtigung.",
+            "ru": "Проверенные клубы увидят его в разделах «Свободные агенты» и «Сравнить игроков» как «подтверждено командой Contactfoot», с названием клуба, которое указал игрок. Игрок получит уведомление.",
+            "zh": "已认证俱乐部将在“自由球员”和“球员对比”中看到“由 Contactfoot 团队确认”，并附上球员填写的俱乐部名称。球员会收到通知。",
+            "ar": "ستراه الأندية الموثّقة في لاعبون أحرار ومقارنة اللاعبين على أنه «أكّده فريق Contactfoot»، مع اسم النادي الذي كتبه اللاعب. يتلقى اللاعب إشعارًا."
+        }
+    },
+    "admin.contracts.reject_text": {
+        "manual": {
+            "fr": "Le joueur reçoit une notification avec votre motif et n'apparaît pas dans Joueurs libres. Les autres clubs voient seulement « Non confirmé par le club ».",
+            "en": "The player gets a notification with your reason and is not listed on Free agents. Other clubs only see \"Not confirmed by the club\".",
+            "es": "El jugador recibe una notificación con tu motivo y no aparece en la página Libres. Los demás clubes solo ven «No confirmado por el club».",
+            "pt": "O jogador recebe uma notificação com o seu motivo e não aparece na página Livres. Os outros clubes só veem «Não confirmado pelo clube».",
+            "de": "Der Spieler erhält eine Benachrichtigung mit deiner Begründung und erscheint nicht unter „Vereinslos“. Andere Vereine sehen nur „Nicht vom Verein bestätigt“.",
+            "ru": "Игрок получит уведомление с вашей причиной и не появится в разделе «Свободные агенты». Другие клубы видят только «Не подтверждено клубом».",
+            "zh": "球员会收到附有您理由的通知，且不会出现在“自由球员”中。其他俱乐部只会看到“未经俱乐部确认”。",
+            "ar": "يتلقى اللاعب إشعارًا بسببك ولا يظهر في لاعبون أحرار. ترى الأندية الأخرى فقط «لم يؤكّده النادي»."
+        }
+    },
+    "admin.contracts.decided": {
+        "manual": { "fr": "Dernières décisions", "en": "Latest decisions", "es": "Últimas decisiones", "pt": "Últimas decisões", "de": "Letzte Entscheidungen", "ru": "Последние решения", "zh": "最近的决定", "ar": "آخر القرارات" }
+    },
+    "admin.contracts.decided_hint": {
+        "manual": {
+            "fr": "Les {shown} dernières. Annuler remet le statut en attente de l'équipe (le joueur reçoit une notification).",
+            "en": "The {shown} latest. Undo puts the status back to waiting for the team (the player gets a notification).",
+            "es": "Las {shown} últimas. Deshacer vuelve a dejar la situación en espera del equipo (el jugador recibe una notificación).",
+            "pt": "As {shown} últimas. Anular volta a pôr a situação à espera da equipa (o jogador recebe uma notificação).",
+            "de": "Die {shown} letzten. Rückgängig setzt den Status wieder auf „wartet auf das Team“ (der Spieler wird benachrichtigt).",
+            "ru": "Последние {shown}. «Отменить» снова ставит статус в ожидание команды (игрок получит уведомление).",
+            "zh": "最近 {shown} 条。撤销会让状态重新等待团队处理（球员会收到通知）。",
+            "ar": "آخر {shown} قرارات. التراجع يعيد الحالة إلى انتظار الفريق (يتلقى اللاعب إشعارًا)."
+        }
+    },
+    "admin.contracts.decided_none": {
+        "manual": { "fr": "Aucune décision pour l'instant.", "en": "No decision yet.", "es": "Todavía no hay decisiones.", "pt": "Ainda não há decisões.", "de": "Noch keine Entscheidung.", "ru": "Решений пока нет.", "zh": "暂无决定。", "ar": "لا توجد قرارات بعد." }
+    },
+    "admin.contracts.decision.confirmed": {
+        "manual": { "fr": "Confirmé", "en": "Confirmed", "es": "Confirmado", "pt": "Confirmado", "de": "Bestätigt", "ru": "Подтверждено", "zh": "已确认", "ar": "مؤكَّد" }
+    },
+    "admin.contracts.decision.rejected": {
+        "manual": { "fr": "Refusé", "en": "Rejected", "es": "Rechazado", "pt": "Recusado", "de": "Abgelehnt", "ru": "Отклонено", "zh": "已拒绝", "ar": "مرفوض" }
+    },
+    "admin.contracts.decision.undone": {
+        "manual": { "fr": "Annulée", "en": "Undone", "es": "Deshecha", "pt": "Anulada", "de": "Rückgängig gemacht", "ru": "Отменено", "zh": "已撤销", "ar": "تم التراجع" }
+    },
+    "admin.contracts.undo_text": {
+        "manual": { "fr": "Le statut attend de nouveau l'équipe ; le joueur reçoit une notification.", "en": "The status waits for the team again; the player gets a notification.", "es": "La situación vuelve a esperar al equipo; el jugador recibe una notificación.", "pt": "A situação volta a aguardar a equipa; o jogador recebe uma notificação.", "de": "Der Status wartet wieder auf das Team; der Spieler wird benachrichtigt.", "ru": "Статус снова ожидает команду; игрок получит уведомление.", "zh": "状态将重新等待团队处理；球员会收到通知。", "ar": "تعود الحالة إلى انتظار الفريق؛ ويتلقى اللاعب إشعارًا." }
+    },
+    "free_agents.card.confirmed_by_team": {
+        "// note": "{club}: the club name the player typed (not on Contactfoot); {date}: the day the Contactfoot team confirmed.",
+        "manual": {
+            "fr": "{club} (pas sur Contactfoot) : confirmé par l'équipe Contactfoot le {date}",
+            "en": "{club} (not on Contactfoot): confirmed by the Contactfoot team on {date}",
+            "es": "{club} (no está en Contactfoot): confirmado por el equipo de Contactfoot el {date}",
+            "pt": "{club} (não está na Contactfoot): confirmado pela equipa Contactfoot em {date}",
+            "de": "{club} (nicht auf Contactfoot): vom Contactfoot-Team am {date} bestätigt",
+            "ru": "{club} (нет на Contactfoot): подтверждено командой Contactfoot {date}",
+            "zh": "{club}（不在 Contactfoot 上）：Contactfoot 团队已于 {date} 确认",
+            "ar": "{club} (ليس على Contactfoot): أكّده فريق Contactfoot في {date}"
+        }
+    },
+    "free_agents.self.state.team_confirmed": {
+        "manual": {
+            "fr": "Votre club « {club} » n'est pas sur Contactfoot : l'équipe Contactfoot a confirmé votre statut de contrat le {date}.",
+            "en": "Your club \"{club}\" is not on Contactfoot: the Contactfoot team confirmed your contract status on {date}.",
+            "es": "Tu club «{club}» no está en Contactfoot: el equipo de Contactfoot confirmó tu situación contractual el {date}.",
+            "pt": "O seu clube «{club}» não está na Contactfoot: a equipa Contactfoot confirmou a sua situação contratual em {date}.",
+            "de": "Dein Verein „{club}“ ist nicht auf Contactfoot: Das Contactfoot-Team hat deinen Vertragsstatus am {date} bestätigt.",
+            "ru": "Вашего клуба «{club}» нет на Contactfoot: команда Contactfoot подтвердила статус вашего контракта {date}.",
+            "zh": "您的俱乐部“{club}”不在 Contactfoot 上：Contactfoot 团队已于 {date} 确认您的合同状态。",
+            "ar": "ناديك «{club}» ليس على Contactfoot: أكّد فريق Contactfoot حالة عقدك في {date}."
+        }
+    },
+    "free_agents.self.state.team_rejected": {
+        "manual": {
+            "fr": "L'équipe Contactfoot n'a pas pu confirmer votre statut de contrat (club « {club} ») le {date} : vous n'apparaissez pas ici. Vérifiez vos mois de contrat restants dans :",
+            "en": "The Contactfoot team could not confirm your contract status (club \"{club}\") on {date}, so you are not listed. Check the months left on your contract in:",
+            "es": "El equipo de Contactfoot no pudo confirmar tu situación contractual (club «{club}») el {date}, así que no apareces aquí. Revisa los meses de contrato que te quedan en:",
+            "pt": "A equipa Contactfoot não conseguiu confirmar a sua situação contratual (clube «{club}») em {date}, por isso não aparece aqui. Verifique os meses de contrato que lhe restam em:",
+            "de": "Das Contactfoot-Team konnte deinen Vertragsstatus (Verein „{club}“) am {date} nicht bestätigen, deshalb erscheinst du hier nicht. Prüfe die verbleibenden Vertragsmonate unter:",
+            "ru": "Команда Contactfoot не смогла подтвердить статус вашего контракта (клуб «{club}») {date}, поэтому вас здесь нет. Проверьте оставшиеся месяцы контракта:",
+            "zh": "Contactfoot 团队于 {date} 未能确认您的合同状态（俱乐部“{club}”），因此您不会出现在这里。请在以下页面核对合同剩余月数：",
+            "ar": "لم يتمكّن فريق Contactfoot من تأكيد حالة عقدك (النادي «{club}») في {date}، لذلك لا تظهر هنا. تحقّق من الأشهر المتبقية في عقدك في:"
+        }
+    },
+    "free_agents.self.team_reason": {
+        "manual": { "fr": "Motif de l'équipe :", "en": "The team's reason:", "es": "Motivo del equipo:", "pt": "Motivo da equipa:", "de": "Begründung des Teams:", "ru": "Причина команды:", "zh": "团队的理由：", "ar": "سبب الفريق:" }
+    },
+    "notifications.admin_contract_confirmed": {
+        "manual": {
+            "fr": "Contactfoot a confirmé votre statut de contrat ({club}) : les clubs vérifiés le voient dans Joueurs libres.",
+            "en": "Contactfoot confirmed your contract status ({club}): verified clubs can see it on Free agents.",
+            "es": "Contactfoot confirmó tu situación contractual ({club}): los clubes verificados la ven en la página Libres.",
+            "pt": "A Contactfoot confirmou a sua situação contratual ({club}): os clubes verificados veem-na na página Livres.",
+            "de": "Contactfoot hat deinen Vertragsstatus bestätigt ({club}): Geprüfte Vereine sehen ihn unter „Vereinslos“.",
+            "ru": "Contactfoot подтвердил статус вашего контракта ({club}): проверенные клубы видят его в разделе «Свободные агенты».",
+            "zh": "Contactfoot 已确认您的合同状态（{club}）：已认证俱乐部可在“自由球员”中看到。",
+            "ar": "أكّدت Contactfoot حالة عقدك ({club}): تراها الأندية الموثّقة في لاعبون أحرار."
+        }
+    },
+    "notifications.admin_contract_rejected": {
+        "manual": {
+            "fr": "Contactfoot n'a pas pu confirmer votre statut de contrat ({club}) : {reason}",
+            "en": "Contactfoot could not confirm your contract status ({club}): {reason}",
+            "es": "Contactfoot no pudo confirmar tu situación contractual ({club}): {reason}",
+            "pt": "A Contactfoot não conseguiu confirmar a sua situação contratual ({club}): {reason}",
+            "de": "Contactfoot konnte deinen Vertragsstatus nicht bestätigen ({club}): {reason}",
+            "ru": "Contactfoot не смог подтвердить статус вашего контракта ({club}): {reason}",
+            "zh": "Contactfoot 未能确认您的合同状态（{club}）：{reason}",
+            "ar": "لم تتمكّن Contactfoot من تأكيد حالة عقدك ({club}): {reason}"
+        }
+    },
+    "notifications.admin_contract_reset": {
+        "manual": {
+            "fr": "Contactfoot a annulé sa décision sur votre statut de contrat ({club}) : il attend de nouveau une vérification.",
+            "en": "Contactfoot took back its decision on your contract status ({club}): it is waiting for a check again.",
+            "es": "Contactfoot anuló su decisión sobre tu situación contractual ({club}): vuelve a esperar una comprobación.",
+            "pt": "A Contactfoot anulou a sua decisão sobre a sua situação contratual ({club}): volta a aguardar uma verificação.",
+            "de": "Contactfoot hat seine Entscheidung zu deinem Vertragsstatus zurückgenommen ({club}): Er wartet wieder auf eine Prüfung.",
+            "ru": "Contactfoot отменил своё решение по статусу вашего контракта ({club}): он снова ожидает проверки.",
+            "zh": "Contactfoot 已撤回对您合同状态的决定（{club}）：将重新等待核实。",
+            "ar": "تراجعت Contactfoot عن قرارها بشأن حالة عقدك ({club}): إنها بانتظار التحقق من جديد."
+        }
+    }
+}

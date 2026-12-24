@@ -36,7 +36,7 @@ interface Column {
      * and the day; "unconfirmed" otherwise (never says why). Never for under-18s or without a date of birth ("minor");
      * "out_of_date" when the months have run out or a free agent status is more than 6 months old.
      */
-    contract: { state: ContractState; months: number | null; club: string | null; confirmed_on: string | null };
+    contract: { state: ContractState; months: number | null; club: string | null; confirmed_on: string | null; by_team?: boolean };
     /** Latest season / academy year with matches in My career; goals and assists null when left blank (B125). */
     season: {
         matches: number;
@@ -431,7 +431,10 @@ function CompareTable({ players, colours }: { players: Column[]; colours: number
                 </span>
                 {c.club && c.confirmed_on && (
                     <span className="text-mute mt-0.5 block text-[13px]">
-                        {t('free_agents.card.confirmed_by', { club: `\u2068${c.club}\u2069`, date: shortDate(c.confirmed_on, intl) })}
+                        {t(c.by_team ? 'free_agents.card.confirmed_by_team' : 'free_agents.card.confirmed_by', {
+                            club: `\u2068${c.club}\u2069`,
+                            date: shortDate(c.confirmed_on, intl),
+                        })}
                     </span>
                 )}
             </>

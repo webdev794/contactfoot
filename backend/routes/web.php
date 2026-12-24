@@ -2,9 +2,11 @@
 
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\Admin\AccountsController as AdminAccountsController;
+use App\Http\Controllers\Admin\ContractsController as AdminContractsController;
 use App\Http\Controllers\Admin\GuardiansController as AdminGuardiansController;
 use App\Http\Controllers\Admin\NewsController as AdminNewsController;
 use App\Http\Controllers\Admin\ReportsController as AdminReportsController;
+use App\Http\Controllers\Admin\RequestsController as AdminRequestsController;
 use App\Http\Controllers\Admin\ScoresController as AdminScoresController;
 use App\Http\Controllers\Admin\SettingsController as AdminSettingsController;
 use App\Http\Controllers\Admin\SponsorTextsController as AdminSponsorTextsController;
@@ -42,6 +44,7 @@ use App\Http\Controllers\VirtualTrialsController;
 use App\Http\Controllers\WomensFootballController;
 use App\Services\AdminChecks;
 use App\Services\AdminReports;
+use App\Services\AdminRequests;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', HomeController::class)->name('home');
@@ -334,6 +337,17 @@ Route::middleware(['auth', 'admin'])->group(function () {
         Route::post('guardians/decisions/{decision}/undo', [AdminGuardiansController::class, 'undo'])->whereNumber('decision')->name('guardians.undo');
         Route::post('sponsor-texts/{text}', [AdminSponsorTextsController::class, 'decide'])->whereNumber('text')->name('sponsor_texts.decide');
         Route::post('sponsor-texts/decisions/{decision}/undo', [AdminSponsorTextsController::class, 'undo'])->whereNumber('decision')->name('sponsor_texts.undo');
+    });
+    // Part 3b (decisions.md 2026-12-24): Requests (plan, gift and Photographer Pro requests, AdminRequests) and Contract
+    // status (Free agents statuses no club on Contactfoot can confirm, AdminContracts); decisions under admin-actions.
+    Route::get('admin/requests', [AdminRequestsController::class, 'show'])->name('admin.requests');
+    Route::get('admin/contracts', [AdminContractsController::class, 'show'])->name('admin.contracts');
+    Route::middleware('throttle:admin-actions')->prefix('admin')->name('admin.')->group(function () {
+        Route::post('requests/{type}/{id}', [AdminRequestsController::class, 'decide'])
+            ->whereIn('type', AdminRequests::TYPES)->whereNumber('id')->name('requests.decide');
+        Route::post('requests/decisions/{decision}/undo', [AdminRequestsController::class, 'undo'])->whereNumber('decision')->name('requests.undo');
+        Route::post('contracts/{player}', [AdminContractsController::class, 'decide'])->whereNumber('player')->name('contracts.decide');
+        Route::post('contracts/decisions/{decision}/undo', [AdminContractsController::class, 'undo'])->whereNumber('decision')->name('contracts.undo');
     });
 });
 

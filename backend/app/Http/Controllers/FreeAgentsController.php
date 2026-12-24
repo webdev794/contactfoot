@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\AdminDecision;
 use App\Models\Club;
 use App\Models\ClubShortlist;
 use App\Models\ContractConfirmation;
@@ -269,8 +270,14 @@ class FreeAgentsController extends Controller
             $profile->date_of_birth === null => 'no_birth_date',
             $status['state'] === 'minor' => 'minor',
             ! $inSearch => 'not_in_search',
+            // Administration part 3b: decided by the Contactfoot team (the club is not on Contactfoot).
+            $status['by_team'] => 'team_'.$status['state'],
             default => $status['state'],
         };
+        // The reason the team gave the player for a rejection (also in their bell).
+        $teamReason = $state === 'team_rejected'
+            ? AdminDecision::whereKey(ContractConfirmation::where('player_user_id', $user->id)->value('team_decision_id'))->value('reason')
+            : null;
 
         return [
             'me' => [
@@ -282,8 +289,9 @@ class FreeAgentsController extends Controller
                 'club' => $status['club'],
                 'declared_on' => $status['declared_on'],
                 'decided_on' => $status['decided_on'],
+                'team_reason' => $teamReason,
             ],
-            'card' => $state === 'confirmed' ? $this->cards(collect([['profile' => $profile, 'status' => $status]]), [])[0] : null,
+            'card' => in_array($state, ['confirmed', 'team_confirmed'], true) ? $this->cards(collect([['profile' => $profile, 'status' => $status]]), [])[0] : null,
         ];
     }
 }
