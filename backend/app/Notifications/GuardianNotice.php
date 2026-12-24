@@ -9,13 +9,15 @@ use Illuminate\Notifications\Notification;
  * "Parent or guardian" panel (NotificationController). Keys: guardian_invited (to the invitee: "{name} asks you to be
  * their parent or guardian"), guardian_accepted / guardian_declined (to the child), guardian_ended (to the other side).
  * guardian_invited_unnamed is the text of a guardian_invited bell whose child name failed the contact checker (B97).
+ * guardian_released (Administration › Guardian links, part 2a): to both sides when the team releases a link on hold (it
+ * counts again); an admin ending the link sends guardian_ended signed "Contactfoot" (Guardian::end).
  * guardian_child_id / guardian_user_id let the account erase remove bells that name an erased account.
  */
 class GuardianNotice extends Notification
 {
     public const TYPE_PREFIX = 'notifications.';
 
-    public const KEYS = ['guardian_invited', 'guardian_accepted', 'guardian_declined', 'guardian_ended', 'guardian_removed'];
+    public const KEYS = ['guardian_invited', 'guardian_accepted', 'guardian_declined', 'guardian_ended', 'guardian_removed', 'guardian_released'];
 
     /** @return list<string> */
     public static function types(): array

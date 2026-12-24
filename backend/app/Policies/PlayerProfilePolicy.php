@@ -18,7 +18,7 @@ class PlayerProfilePolicy
         }
 
         return $profile->user_id === $user->id
-            || $user->isAdmin()
+            || $user->isActiveAdmin()
             || $user->isGuardianOf($profile->user)
             || $user->isMemberOfVerifiedClub();
     }

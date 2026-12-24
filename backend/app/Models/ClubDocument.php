@@ -3,6 +3,8 @@
 namespace App\Models;
 
 use App\Models\Concerns\ValidatesCodes;
+use Database\Factories\ClubDocumentFactory;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -10,7 +12,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 /** Proof submitted for club verification. Files live on the private disk (never a public URL). */
 class ClubDocument extends Model
 {
-    /** @use HasFactory<\Database\Factories\ClubDocumentFactory> */
+    /** @use HasFactory<ClubDocumentFactory> */
     use HasFactory, ValidatesCodes;
 
     protected $fillable = ['club_id', 'type', 'file_path', 'original_name', 'uploaded_by'];
@@ -44,8 +46,8 @@ class ClubDocument extends Model
 
     public function decide(User $admin, string $decision, ?string $note = null): void
     {
-        if (! $admin->isAdmin()) {
-            throw new \Illuminate\Auth\Access\AuthorizationException('Only admins review club documents.');
+        if (! $admin->isActiveAdmin()) {
+            throw new AuthorizationException('Only admins review club documents.');
         }
         $this->forceFill([
             'decision' => $decision,

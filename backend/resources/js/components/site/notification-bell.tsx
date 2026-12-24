@@ -1,6 +1,6 @@
 import { useDismiss } from '@/hooks/use-dismiss';
 import { getJson, postJson } from '@/lib/http';
-import { useLocale, useT } from '@/lib/i18n';
+import { useLocale, useT, type TFunction } from '@/lib/i18n';
 import { appUrl } from '@/lib/site';
 import { setUnread, useUnread } from '@/lib/unread';
 import type { SharedData } from '@/types';
@@ -19,10 +19,17 @@ interface NotificationItem {
     created_at: string;
 }
 
-/** Country codes ("LV") become country names and ISO dates ("2026-12-17") local short dates. */
-function localiseParams(params: Record<string, string | number>, intl: string): Record<string, string | number> {
+/**
+ * Country codes ("LV") become country names and ISO dates ("2026-12-17") local short dates. Administration bells about an
+ * offer send what it is as a translation key (`what`: "positions.striker" or "offer_types.trial"), translated here.
+ */
+function localiseParams(params: Record<string, string | number>, intl: string, t: TFunction): Record<string, string | number> {
     const out: Record<string, string | number> = {};
     for (const [name, value] of Object.entries(params ?? {})) {
+        if (name === 'what' && typeof value === 'string' && /^(positions|offer_types)\.[a-z_]+$/.test(value)) {
+            out[name] = t(value);
+            continue;
+        }
         if (typeof value === 'string' && /^[A-Z]{2}$/.test(value)) {
             try {
                 out[name] = new Intl.DisplayNames([intl], { type: 'region' }).of(value) ?? value;
@@ -127,7 +134,7 @@ export function NotificationBell() {
                 ) : (
                     <ul aria-live="polite">
                         {items.map((n) => {
-                            const text = n.key ? t(n.key, localiseParams(n.params, intl)) : '';
+                            const text = n.key ? t(n.key, localiseParams(n.params, intl, t)) : '';
                             const body = (
                                 <>
                                     <span className="block text-[17px] font-semibold">{text}</span>

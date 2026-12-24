@@ -152,7 +152,7 @@ class CommunityPost extends Model
         $this->likes()->where('user_id', $user->id)->delete();
     }
 
-    // ---- Moderation (admin UI comes with the Administration page) --------
+    // ---- Moderation (Administration › Reports: App\Services\AdminReports) --------
 
     /** Called when a report about this post is stored (Report::booted). */
     public function reported(Report $report): void
@@ -213,9 +213,10 @@ class CommunityPost extends Model
         AuditLog::record($admin, 'community_post.removed', $this, array_filter(['reason' => $reason]));
     }
 
+    /** Moderation (Administration › Reports): an admin account that is not suspended (B151). */
     private static function requireAdmin(User $user): void
     {
-        if (! $user->isAdmin()) {
+        if (! $user->isActiveAdmin()) {
             throw new AuthorizationException('Only admins moderate Community posts.');
         }
     }

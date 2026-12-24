@@ -81,7 +81,7 @@ class GuardianController extends Controller
             'description' => ['nullable', 'string', 'max:1000'],
         ], ['type.*' => 'guardian.errors.report_type', 'description.*' => 'guardian.errors.report_details']);
 
-        Report::firstOrCreate([
+        Report::openOnce([
             'reporter_id' => $user->id,
             'reportable_type' => $link->getMorphClass(),
             'reportable_id' => $link->id,

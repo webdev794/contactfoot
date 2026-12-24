@@ -185,6 +185,7 @@ class DemoSeeder extends Seeder
             $this->valueSettings();     // idempotent: Data › My estimated value settings of Yaya and Kofi, once
             $this->comparePlayers();    // idempotent: Data › Compare players contracts shown to clubs and seasons, once
             $this->freeAgents();        // idempotent: Data › Free agents contract statuses confirmed by demo clubs, once
+            $this->adminReports();      // idempotent: Administration › Reports and Guardian links demo reports, once
             $this->clubScholarships();  // idempotent: My space › Scholarships posted by FC Rivière-Nord and Académie Horizon, once
             $this->command?->warn('Demo data already present; run "php artisan migrate:fresh --seed" to rebuild it.');
 
@@ -374,6 +375,7 @@ class DemoSeeder extends Seeder
         $this->valueSettings();
         $this->comparePlayers();
         $this->freeAgents();
+        $this->adminReports();
         $this->clubScholarships();
 
         $this->notification($yaya, 'new_match', ['percent' => 88, 'club' => 'Kristall FK', 'country' => 'LV'], now()->subMinutes(10));
@@ -1270,5 +1272,105 @@ class DemoSeeder extends Seeder
             'coaching_job' => "$club is hiring for its technical staff. Full-time position.",
             default => '',
         };
+    }
+
+    // ---- Administration › Reports and Guardian links (part 2a, decisions.md 2026-12-24) ----------------------------
+
+    /** Marker row of adminReports(): the demo reports are added once. */
+    public const ADMIN_REPORTS_SEEDED_ACTION = 'demo.admin_reports';
+
+    /**
+     * Open reports of every kind for admin@example.com to decide on, saved through the Report model (its rules run:
+     * money reports hide, a child's report holds the guardian link). Golden Coast Academy's offer, hidden after Yaya's
+     * anonymous money report (main seed), is in the queue too.
+     * - Contactfoot Protect: Samuel Owusu (anonymous) about "M. Okoro, agent (WhatsApp)" asking 300,000 F by Wave; Awa
+     *   Diallo about "Étoile Dorée FC", already taken in hand (In progress);
+     * - a trial day: Chinedu Okafor reports Lakeshore United's "Goalkeeper camp" in Lagos as a fake club (only money
+     *   reports hide it);
+     * - a conversation: Yaya (test@) reports Kwame Asante's (photographer@) quote of 25,000 F (a case to dismiss);
+     * - a Community post: Ousmane Camara reports Académie Horizon's announcement as spam (one report hides nothing);
+     * - a guardian link on hold: Fatou Ndiaye (fatou.ndiaye@, 15) and Ibou Ndiaye (ibou.ndiaye@), who accepted her
+     *   request; she reports it ("it is not my father"), so the link counts for nothing until the team decides.
+     * No bell to anyone (reports send none). Done once (marker row ADMIN_REPORTS_SEEDED_ACTION): decisions taken on the
+     * page are never undone by a later db:seed.
+     */
+    private function adminReports(): void
+    {
+        if (AuditLog::where('action', self::ADMIN_REPORTS_SEEDED_ACTION)->exists()) {
+            return;
+        }
+        $u = fn (string $email) => User::where('email', $email)->first();
+        $report = function (?User $by, array $data, int $hoursAgo): ?Report {
+            if ($by === null) {
+                return null;
+            }
+            $report = Report::create(['reporter_id' => $by->id, ...$data]);
+            $at = now()->subHours($hoursAgo);
+            $report->forceFill(['created_at' => $at, 'updated_at' => $at])->saveQuietly();
+
+            return $report;
+        };
+
+        $first = $report($u('samuel.owusu@example.com'), [
+            'is_anonymous' => true, 'type' => 'asks_for_money', 'subject' => 'M. Okoro, agent (WhatsApp)',
+            'description' => 'He says he can get me a trial in Portugal if I first send 300,000 F by Wave for the visa file.',
+        ], 2);
+        $etoile = $report($u('awa.diallo@example.com'), [
+            'type' => 'fake_club', 'subject' => 'Étoile Dorée FC (Abidjan)',
+            'description' => "A coach of this club invited me to a trial in Abidjan by SMS, but I can't find the club in any federation list.",
+        ], 30);
+        if ($etoile && ($admin = $u('admin@example.com'))) {
+            $etoile->resolve($admin, 'reviewing');
+        }
+
+        // A trial day, not an offer: demo:refresh-dates leaves offers with an open report as they are.
+        $camp = TrialDay::where('is_example', true)->where('title', 'Goalkeeper camp')->where('status', 'published')->first();
+        if ($camp) {
+            $report($u('chinedu.okafor@example.com'), [
+                'type' => 'fake_club', 'reportable_type' => $camp->getMorphClass(), 'reportable_id' => $camp->id,
+                'description' => "I can't find this club on any federation's website. Is the camp in Lagos real?",
+            ], 6);
+        }
+
+        $yaya = $u('test@example.com');
+        $photographer = $u('photographer@example.com');
+        $quote = $yaya && $photographer ? Conversation::whereNull('club_id')
+            ->whereHas('participants', fn ($q) => $q->where('user_id', $yaya->id))
+            ->whereHas('participants', fn ($q) => $q->where('user_id', $photographer->id))->first() : null;
+        if ($quote) {
+            $report($yaya, [
+                'type' => 'asks_for_money', 'reportable_type' => $quote->getMorphClass(), 'reportable_id' => $quote->id,
+                'description' => 'He wants 25,000 F before filming my match. Is this allowed?',
+            ], 4);
+        }
+
+        $academy = $u('academy@example.com');
+        $announcement = $academy ? CommunityPost::where('user_id', $academy->id)->where('category', 'announcement')->where('status', 'published')->first() : null;
+        if ($announcement) {
+            $report($u('ousmane.camara@example.com'), [
+                'type' => 'spam', 'reportable_type' => $announcement->getMorphClass(), 'reportable_id' => $announcement->id,
+                'description' => 'Looks like an advert to me.',
+            ], 1);
+        }
+
+        $fatou = $this->user('fatou.ndiaye@example.com', 'Fatou Ndiaye', 'player');
+        $ibou = $this->user('ibou.ndiaye@example.com', 'Ibou Ndiaye', 'player');
+        PlayerProfile::firstOrCreate(['user_id' => $fatou->id], [
+            'name' => 'Fatou Ndiaye', 'position' => 'central_midfielder', 'strong_foot' => 'right',
+            'date_of_birth' => now()->subYears(15)->subMonths(3)->toDateString(), 'origin_country' => 'SN', 'residence_country' => 'SN',
+            'in_talent_search' => false,
+        ]);
+        $link = Guardian::firstOrCreate(['guardian_user_id' => $ibou->id, 'minor_user_id' => $fatou->id], [
+            'relationship' => 'parent', 'consent_at' => now()->subDays(12),
+        ]);
+        $held = $report($fatou, [
+            'type' => 'minor_safety', 'reportable_type' => $link->getMorphClass(), 'reportable_id' => $link->id,
+            'description' => "This account accepted my request, but it is not my father. I don't know who it is.",
+        ], 3);
+        if ($held && $link->fresh()->isOnHold()) {
+            $link->forceFill(['on_hold_at' => $held->created_at])->saveQuietly();
+        }
+
+        AuditLog::record(null, self::ADMIN_REPORTS_SEEDED_ACTION, $first ?? $link);
     }
 }

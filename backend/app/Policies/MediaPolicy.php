@@ -21,7 +21,7 @@ class MediaPolicy
         }
 
         return $media->user_id === $user->id
-            || $user->isAdmin()
+            || $user->isActiveAdmin()
             || $user->isGuardianOf($media->user)
             || $user->isMemberOfVerifiedClub()
             || $user->isVerifiedScoutOrAgent(); // TODO: always false until scout/agent verification exists
@@ -40,6 +40,6 @@ class MediaPolicy
     /** Owner removes it; admins remove content too. */
     public function delete(User $user, Media $media): bool
     {
-        return $media->user_id === $user->id || $user->isAdmin();
+        return $media->user_id === $user->id || $user->isActiveAdmin();
     }
 }

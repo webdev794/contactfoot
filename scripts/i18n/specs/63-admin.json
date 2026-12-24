@@ -39,18 +39,6 @@
             "ar": "عروض مشبوهة"
         }
     },
-    "admin.kpi.later": {
-        "manual": {
-            "fr": "Offres suspectes : offres et journées de détection avec un signalement pas encore traité. Le traitement des signalements arrive bientôt sur cette page.",
-            "en": "Suspicious offers: offers and trial days with a report not handled yet. Handling reports will be added to this page next.",
-            "es": "Ofertas sospechosas: ofertas y jornadas de pruebas con una denuncia aún sin tratar. La gestión de las denuncias se añadirá pronto a esta página.",
-            "pt": "Ofertas suspeitas: ofertas e dias de captação com uma denúncia ainda por tratar. A gestão das denúncias será adicionada em breve a esta página.",
-            "de": "Verdächtige Angebote: Angebote und Probetrainingstage mit einer noch nicht bearbeiteten Meldung. Die Bearbeitung der Meldungen kommt als Nächstes auf diese Seite.",
-            "ru": "Предложения под подозрением: предложения и дни просмотра с ещё не рассмотренной жалобой. Обработка жалоб скоро появится на этой странице.",
-            "zh": "可疑机会：有尚未处理举报的机会和试训日。举报处理功能即将加入本页。",
-            "ar": "العروض المشبوهة: عروض وأيام اختبار عليها بلاغ لم يُعالَج بعد. ستُضاف معالجة البلاغات إلى هذه الصفحة قريبًا."
-        }
-    },
     "admin.note": {
         "manual": {
             "fr": "Seuls les comptes administrateurs de l'équipe Contactfoot ouvrent cette page, et chaque décision est inscrite au journal d'audit. La double authentification de ces comptes arrivera plus tard.",

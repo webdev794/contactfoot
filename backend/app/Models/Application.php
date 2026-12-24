@@ -180,7 +180,7 @@ class Application extends Model
     /** Applications a user may see: their own, their wards', their clubs' offers'; admins see all. */
     public function scopeVisibleTo(Builder $query, User $user): Builder
     {
-        if ($user->isAdmin()) {
+        if ($user->isActiveAdmin()) {
             return $query;
         }
 

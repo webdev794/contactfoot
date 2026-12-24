@@ -290,9 +290,10 @@ class Offer extends Model
         AuditLog::record($admin, 'offer.put_back', $this, ['from' => $from]);
     }
 
+    /** Moderation (Administration › Reports): an admin account that is not suspended (B151). */
     private static function requireAdmin(User $user): void
     {
-        if (! $user->isAdmin()) {
+        if (! $user->isActiveAdmin()) {
             throw new AuthorizationException('Only admins moderate offers.');
         }
     }

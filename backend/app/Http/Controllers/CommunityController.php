@@ -133,7 +133,7 @@ class CommunityController extends Controller
         return back();
     }
 
-    /** Report a post to the moderators (Report model, admin queue). Same person and reason: stored once. */
+    /** Report a post to the moderators (Report model, admin queue). Same person and reason: stored once while open (Report::openOnce). */
     public function report(Request $request, CommunityPost $post): RedirectResponse
     {
         $user = $this->actor($request, $post);
@@ -144,7 +144,7 @@ class CommunityController extends Controller
         ], ['type.*' => 'community.errors.report_type', 'description.*' => 'community.errors.report_details', 'anonymous.*' => 'community.errors.report_type']);
         abort_if($post->user_id === $user->id, 404);
 
-        Report::firstOrCreate([
+        Report::openOnce([
             'reporter_id' => $user->id,
             'reportable_type' => $post->getMorphClass(),
             'reportable_id' => $post->id,

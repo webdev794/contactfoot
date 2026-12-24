@@ -37,6 +37,7 @@ class NotificationController extends Controller
                         'passport' => route('passport'),
                         'photographers' => route('photographers'),
                         'sponsors' => route('sponsors'),
+                        'community' => route('community'),
                         default => null,
                     },
                     default => null,

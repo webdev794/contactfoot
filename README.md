@@ -16,7 +16,7 @@
 
 | Email | Password | What it opens |
 |---|---|---|
-| **admin@example.com** | `password` | Admin account: the **Administration** menu (Verifications: clubs and academies, agent / coach licences, photographer / sponsor profiles; Accounts: find, suspend or reactivate members; reports come later). Sign in with **Sign in** at top right. |
+| **admin@example.com** | `password` | Admin account: the **Administration** menu (Verifications: clubs and academies, agent / coach licences, photographer / sponsor profiles; Reports: what members reported, to decide; Guardian links: links on hold; Accounts: find, suspend or reactivate members). Sign in with **Sign in** at top right. |
 
 Player login for a quick check: **test@example.com** / `password` (bell shows 4). All other test logins are in the table further down.
 
@@ -48,7 +48,7 @@ Click **Sign in** (top right), then enter the email and `password`.
 
 | Email | Account type | Good for testing |
 |---|---|---|
-| test@example.com | Player | Yaya Kouamé: notifications, saved offer, 2 applications, demo conversations in Messages (agent, club, photographer) |
+| test@example.com | Player | Yaya Kouamé: notifications, saved offer, 2 applications, demo conversations in Messages (agent, club, photographer; he reported the photographer's quote: a case on Administration › Reports) |
 | coach@example.com | Coach | Coach account |
 | salma.benjelloun@example.com | Coach | Salma Benjelloun: coaches in women's football (My passport), listed on Network › Coaches and Football › Women's football |
 | club@example.com | Club | Verified club FC Rivière-Nord, with applicants: My space › My posted offers (post, close/reopen, applicants); Network › For clubs (talent search, shortlist, scouting notes, academy, one trial invitation sent); Data › Compare players (shortlist Aïcha Koné, Grace Wanjiru and Yaya Kouamé first; Grace's contract confirmed, Yaya's, Aïcha's and Youssef El Idrissi's "Not confirmed by the club"); Data › Free agents (8 confirmed free agents / expiring contracts; Contract confirmations: Jean Mukendi waiting) |
@@ -58,11 +58,13 @@ Click **Sign in** (top right), then enter the email and `password`.
 | scout@example.com | Scout | Scout account (site opens in German) |
 | photographer@example.com | Photographer | Studio Lagune Sport on Network › Photographers: edit the profile, Photographer Pro request (no payment); receives Yaya's booking request in Messages (site opens in English). Other demo photographers: moussa.films@, douala.pix@, kofi.lens@, lagos.pitch@, atlas.vision@ |
 | sponsor@example.com | Sponsor | Sahel Telecom on Network › Sponsors: edit the programme, ask for a pack (no payment), sees 2 applications (Yaya, and Akosua Mensah for her child) with a Message button. Other demo sponsors: atlas.sportswear@, club100.diaspora@ |
-| admin@example.com | Admin | Sees the **Administration** menu: Verifications (Étoile de Kribi, Karim Benali's and the coaches' licences, the demo photographers and sponsors are waiting) and Accounts |
+| admin@example.com | Admin | Sees the **Administration** menu: Verifications (Étoile de Kribi, Karim Benali's and the coaches' licences, the demo photographers and sponsors are waiting), Reports (Samuel Owusu's anonymous Protect report, Awa Diallo's In progress, Lakeshore United's "Goalkeeper camp", Yaya's conversation with the photographer, Académie Horizon's Community post, Golden Coast Academy's hidden offer), Guardian links (Fatou Ndiaye – Ibou Ndiaye on hold) and Accounts |
 | minor@example.com | Player, 16 | Under 18 without guardian: can't apply; has asked parent@example.com (waiting) in My passport › "Parent or guardian" |
 | ward@example.com | Player, 15 | Under 18 with a guardian: can send the Académie Horizon virtual trial (demo offers start at 16) |
 | guardian@example.com | Guardian | Guardian of ward@example.com; reads the ward's conversation with FC Rivière-Nord in Messages; My passport › "Parent or guardian" shows the link (end it from there) |
 | parent@example.com | Guardian (waiting) | Aminata Sow: minor@example.com asked her to be his guardian; bell, Home step and My passport › "Parent or guardian" to accept or decline |
+| fatou.ndiaye@example.com | Player, 15 | Fatou Ndiaye: reported her guardian link ("it is not my father"): on hold in My passport › "Parent or guardian" until the team releases or ends it on Administration › Guardian links (she gets a bell) |
+| ibou.ndiaye@example.com | Guardian (on hold) | Ibou Ndiaye: Fatou's link, on hold after her report; gets a bell when the team decides |
 | awa.diallo@example.com | Player, 20 | Applied to the FC Rivière-Nord offer: gets a bell when club@ changes her application's status (also samuel.owusu@, chinedu.okafor@, ousmane.camara@: the other demo applicants) |
 | youssef.elidrissi@example.com | Player, 20 | Invited to a trial by FC Rivière-Nord (Network › For clubs): sees it in Messages. Other talent-search demo players: aicha.kone@, grace.wanjiru@, jean.mukendi@, karim.haddad@, lungile.dlamini@, tendai.moyo@ |
 
