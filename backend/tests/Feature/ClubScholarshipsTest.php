@@ -236,6 +236,16 @@ it('keeps the line breaks and joiners typed in "About" and "How to apply"; only 
     expect($s->fresh()->how_to_apply)->toBe($edited);
 });
 
+it('keeps a long word in a club\'s texts inside the page on a phone (B232)', function () {
+    $page = file_get_contents(resource_path('js/pages/scholarships/index.tsx'));
+    // Below lg one column that may shrink (an implicit column grows to the longest word), and the typed texts (university,
+    // club, About, How to apply) break anywhere: "break-words" does not lower their min-content width.
+    expect($page)->toContain('grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,400px)]')
+        ->toContain('noValidate className="grid grid-cols-1 gap-3 sm:grid-cols-2"') // the club's form
+        ->not->toContain('break-words')
+        ->and(substr_count($page, '[overflow-wrap:anywhere]'))->toBe(7);
+});
+
 it("lets the club edit its scholarship (audit with the changed fields), never another club's or a Contactfoot one", function () {
     [$club, $member] = csClub();
     $s = csPost($member, $club);

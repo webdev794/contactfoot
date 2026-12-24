@@ -242,7 +242,9 @@ export default function Scholarships(props: Props) {
                 ))}
             </ol>
 
-            <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,400px)]">
+            {/* grid-cols-1: below lg the column may shrink, so a long word in a club's texts wraps instead of widening the
+                list and the club's panel (B232; the texts also break anywhere). */}
+            <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,400px)]">
                 <section className={cn(panel, 'self-start')}>
                     <h2 className="text-[24px]">{t('scholarships.open_title')}</h2>
                     {scholarships.length === 0 ? (
@@ -351,11 +353,11 @@ function ScholarshipRow({
                     {s.initials}
                 </span>
                 <div className="min-w-0 flex-1 basis-40">
-                    <p className="font-semibold break-words" dir="auto">
+                    <p className="font-semibold [overflow-wrap:anywhere]" dir="auto">
                         {s.institution}
                     </p>
                     <p className="text-mute text-sm">{meta.join(' · ')}</p>
-                    {s.club && <p className="text-mute text-sm break-words">{t('scholarships.posted_by', { club: isolate(s.club) })}</p>}
+                    {s.club && <p className="text-mute text-sm [overflow-wrap:anywhere]">{t('scholarships.posted_by', { club: isolate(s.club) })}</p>}
                     {(s.club || s.is_demo) && (
                         <div className="mt-1 flex flex-wrap gap-1.5">
                             {s.club && <span className={tag}>{t('scholarships.verified_club')}</span>}
@@ -383,7 +385,7 @@ function ScholarshipRow({
                     {s.about && (
                         <>
                             <h3 className="font-sans text-sm font-bold">{t('scholarships.about')}</h3>
-                            <p className="mt-0.5 break-words whitespace-pre-line" dir="auto">
+                            <p className="mt-0.5 [overflow-wrap:anywhere] whitespace-pre-line" dir="auto">
                                 {s.about}
                             </p>
                         </>
@@ -391,7 +393,7 @@ function ScholarshipRow({
                     {s.how_to_apply && (
                         <>
                             <h3 className={cn('font-sans text-sm font-bold', s.about && 'mt-2')}>{t('scholarships.how_to_apply')}</h3>
-                            <p className="mt-0.5 break-words whitespace-pre-line" dir="auto">
+                            <p className="mt-0.5 [overflow-wrap:anywhere] whitespace-pre-line" dir="auto">
                                 {s.how_to_apply}
                             </p>
                         </>
@@ -459,7 +461,7 @@ function TrackedRow({
         <li className="border-line border-b py-3 last:border-b-0">
             <div className="flex flex-wrap items-center gap-2">
                 <div className="min-w-0 flex-1 basis-40">
-                    <p className="font-semibold break-words" dir="auto">
+                    <p className="font-semibold [overflow-wrap:anywhere]" dir="auto">
                         {app.institution}
                     </p>
                     <p className="text-mute text-sm">{meta.join(' · ')}</p>
@@ -669,11 +671,11 @@ function PostedRow({ s, showClub, today, onEdit }: { s: PostedScholarship; showC
 
     return (
         <li className="border-line border-b py-3 last:border-b-0">
-            <p className="font-semibold break-words" dir="auto">
+            <p className="font-semibold [overflow-wrap:anywhere]" dir="auto">
                 {s.institution}
             </p>
             {showClub && s.club && (
-                <p className="text-mute text-sm break-words" dir="auto">
+                <p className="text-mute text-sm [overflow-wrap:anywhere]" dir="auto">
                     {s.club}
                 </p>
             )}
@@ -778,7 +780,7 @@ function ClubForm({
     };
 
     return (
-        <form onSubmit={submit} noValidate className="grid gap-3 sm:grid-cols-2">
+        <form onSubmit={submit} noValidate className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <h3 className="text-[20px] sm:col-span-2">{editing ? t('scholarships.club.edit_title') : t('scholarships.club.new')}</h3>
             {!editing && clubs.length > 1 && (
                 <label className={cn(fieldLabel, 'sm:col-span-2')}>
