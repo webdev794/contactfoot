@@ -8,6 +8,12 @@ How to resume: open the project and tell Claude "read notes/resume_notes.md and 
 ---
 
 
+## 2026-12-28 (Mon) 14:02 — stream-b merged (phone app parts 3 + 4); tester job 12 on merged main
+
+- Worker B: phone app part 4 done, 0d90923 (error texts by cause: "Contactfoot is not available right now…" when online but the site fails, "Check your connection" only without network; at most 2 WebViews alive; `npx expo lint` runs). Report: scratchpad `main-setup\b-0d90923-report.json`.
+- Merge 1794e4a (stream-b e9ecaf3 + 0d90923 into main): conflicts only in decisions.md (kept both) and work_done.md (B's lines; "/app/badge sending the role" dropped from the follow-ups: done in main). build-locales --check OK, npm run build OK, 2556 PHP tests, 108 node tests. stream-b fast-forwarded to 1794e4a. No migrations in parts 3–4 (the owner's DB needs nothing).
+- Now (one agent): tester job 12 on 1794e4a (run wf_851cd026-a27). Then: add the verified pages to tasks_done_today.md; when the owner says the session renewed: two workers + the tester again; end of day: APK from main (build copy: update to main, copy the new mobile packages, e.g. expo-network), phone test.
+
 ## 2026-12-28 (Mon) 13:56 — session limit at 93% (owner: keep working; the owner says when the session renews)
 
 - Running (one agent): worker B, phone app part 4 RESUME 1 (run wf_6577cc0a-834): last checks + commit in contactfoot-b. If the limit stops it: relaunch the same task as RESUME 2 with its transcripts `C:\Users\Caresort\.claude\projects\e--Projects\c7ba8cf6-ae67-40a4-be43-8a9b860ef5a0\subagents\workflows\wf_7a2bedf2-ca5\agent-a31711cdc8b77bf56.jsonl` and the newest `C:\Users\Caresort\.claude\projects\e--Projects\c7ba8cf6-ae67-40a4-be43-8a9b860ef5a0\subagents\workflows\wf_6577cc0a-834\agent-*.jsonl`.
