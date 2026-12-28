@@ -1,0 +1,571 @@
+{
+    "// note": "Administration part 3c (decisions.md 2026-12-28): career entry checks. My career for players (where a check request stands), the club's Career confirmations on My career, the Administration › Career checks tab and its bells. Buttons and states of the club list reuse free_agents.confirm.* (Confirm, Reject, Waiting for your answer, Confirmed on / Rejected on). Manual texts: native review needed.",
+    "career.check.club_confirmed": {
+        "// note": "{club}: the verified club that confirmed the entry; {date}: the day.",
+        "manual": {
+            "fr": "Confirmé par {club} le {date}.",
+            "en": "Confirmed by {club} on {date}.",
+            "es": "Confirmado por {club} el {date}.",
+            "pt": "Confirmado por {club} em {date}.",
+            "de": "Bestätigt von {club} am {date}.",
+            "ru": "Подтверждено клубом {club} {date}.",
+            "zh": "已由 {club} 于 {date} 确认。",
+            "ar": "أكّده {club} في {date}."
+        }
+    },
+    "career.check.club_rejected": {
+        "manual": {
+            "fr": "{club} n'a pas confirmé cette étape ({date}). Si quelque chose est faux, corrigez-la : vous pourrez ensuite redemander une vérification.",
+            "en": "{club} did not confirm this entry ({date}). If something is wrong, correct it: you can then ask for a check again.",
+            "es": "{club} no confirmó esta etapa ({date}). Si algo no es correcto, corrígela: después podrás pedir otra verificación.",
+            "pt": "{club} não confirmou esta etapa ({date}). Se algo estiver errado, corrija-a: depois pode voltar a pedir uma verificação.",
+            "de": "{club} hat diesen Eintrag nicht bestätigt ({date}). Wenn etwas nicht stimmt, korrigieren Sie ihn: Danach können Sie erneut eine Prüfung anfragen.",
+            "ru": "{club} не подтвердил эту запись ({date}). Если что-то неверно, исправьте её: затем можно снова запросить проверку.",
+            "zh": "{club} 未确认此条经历（{date}）。如有错误，请更正：之后可再次申请核实。",
+            "ar": "لم يؤكّد {club} هذه المرحلة ({date}). إن كان فيها خطأ فصحّحها، ثم يمكنك طلب التحقق مجددًا."
+        }
+    },
+    "career.check.waiting": {
+        "manual": {
+            "fr": "En attente de la réponse de {club}.",
+            "en": "Waiting for {club} to answer.",
+            "es": "Esperando la respuesta de {club}.",
+            "pt": "À espera da resposta de {club}.",
+            "de": "Wartet auf die Antwort von {club}.",
+            "ru": "Ожидается ответ клуба {club}.",
+            "zh": "正在等待 {club} 答复。",
+            "ar": "بانتظار ردّ {club}."
+        }
+    },
+    "career.check.no_club": {
+        "manual": {
+            "fr": "Aucun club vérifié sur Contactfoot ne porte ce nom : aucun club ne peut répondre. L'équipe Contactfoot peut vérifier cette étape lors d'une détection.",
+            "en": "No verified club on Contactfoot has this name, so no club can answer. The Contactfoot team can check this entry at a trial day.",
+            "es": "Ningún club verificado en Contactfoot tiene este nombre, así que ningún club puede responder. El equipo de Contactfoot puede verificar esta etapa en una jornada de prueba.",
+            "pt": "Nenhum clube verificado na Contactfoot tem este nome, por isso nenhum clube pode responder. A equipa Contactfoot pode verificar esta etapa num dia de testes.",
+            "de": "Kein geprüfter Verein auf Contactfoot trägt diesen Namen, daher kann kein Verein antworten. Das Contactfoot-Team kann diesen Eintrag bei einem Sichtungstag prüfen.",
+            "ru": "На Contactfoot нет проверенного клуба с таким названием, поэтому ответить некому. Команда Contactfoot может проверить эту запись на дне просмотра.",
+            "zh": "Contactfoot 上没有同名的已认证俱乐部，因此没有俱乐部可以答复。Contactfoot 团队可在选拔日核实此条经历。",
+            "ar": "لا يوجد نادٍ موثّق على Contactfoot بهذا الاسم، لذا لا يمكن لأي نادٍ الرد. يمكن لفريق Contactfoot التحقق من هذه المرحلة في يوم اختبار."
+        }
+    },
+    "career.check.ambiguous": {
+        "manual": {
+            "fr": "Plusieurs clubs vérifiés sur Contactfoot portent ce nom : aucun ne peut répondre. L'équipe Contactfoot peut vérifier cette étape lors d'une détection.",
+            "en": "More than one verified club on Contactfoot has this name, so none of them can answer. The Contactfoot team can check this entry at a trial day.",
+            "es": "Varios clubes verificados en Contactfoot tienen este nombre, así que ninguno puede responder. El equipo de Contactfoot puede verificar esta etapa en una jornada de prueba.",
+            "pt": "Vários clubes verificados na Contactfoot têm este nome, por isso nenhum pode responder. A equipa Contactfoot pode verificar esta etapa num dia de testes.",
+            "de": "Mehrere geprüfte Vereine auf Contactfoot tragen diesen Namen, daher kann keiner antworten. Das Contactfoot-Team kann diesen Eintrag bei einem Sichtungstag prüfen.",
+            "ru": "На Contactfoot несколько проверенных клубов с таким названием, поэтому ни один не может ответить. Команда Contactfoot может проверить эту запись на дне просмотра.",
+            "zh": "Contactfoot 上有多个同名的已认证俱乐部，因此都无法答复。Contactfoot 团队可在选拔日核实此条经历。",
+            "ar": "يحمل أكثر من نادٍ موثّق على Contactfoot هذا الاسم، لذا لا يمكن لأي منها الرد. يمكن لفريق Contactfoot التحقق من هذه المرحلة في يوم اختبار."
+        }
+    },
+    "career.check.team_only": {
+        "manual": {
+            "fr": "Les sélections et les distinctions sont vérifiées par l'équipe Contactfoot lors d'une détection.",
+            "en": "Call-ups and awards are checked by the Contactfoot team at a trial day.",
+            "es": "Las convocatorias y los premios los verifica el equipo de Contactfoot en una jornada de prueba.",
+            "pt": "As convocatórias e os prémios são verificados pela equipa Contactfoot num dia de testes.",
+            "de": "Berufungen und Auszeichnungen prüft das Contactfoot-Team bei einem Sichtungstag.",
+            "ru": "Вызовы в сборную и награды проверяет команда Contactfoot на дне просмотра.",
+            "zh": "入选和奖项由 Contactfoot 团队在选拔日核实。",
+            "ar": "يتحقق فريق Contactfoot من الاستدعاءات والجوائز في يوم اختبار."
+        }
+    },
+    "career.check.no_birth_date": {
+        "manual": {
+            "fr": "Les clubs ne voient les demandes de vérification qu'une fois votre date de naissance indiquée dans Mon passeport.",
+            "en": "Clubs see check requests only once your date of birth is on My passport.",
+            "es": "Los clubes solo ven las solicitudes de verificación cuando tu fecha de nacimiento está en Mi pasaporte.",
+            "pt": "Os clubes só veem os pedidos de verificação quando a sua data de nascimento estiver em O meu passaporte.",
+            "de": "Vereine sehen Prüfanfragen erst, wenn Ihr Geburtsdatum in Mein Pass steht.",
+            "ru": "Клубы видят запросы на проверку только после того, как вы укажете дату рождения в разделе «Мой паспорт».",
+            "zh": "只有在“我的护照”中填写出生日期后，俱乐部才能看到核实请求。",
+            "ar": "لا ترى الأندية طلبات التحقق إلا بعد إضافة تاريخ ميلادك في جوازي الرياضي."
+        }
+    },
+    "career.check.minor": {
+        "// note": "{club}: the verified club named on the entry. Under-18s: clubs see the request once the parent or guardian link counts.",
+        "manual": {
+            "fr": "{club} verra votre demande une fois le lien avec votre parent ou tuteur confirmé (Mon passeport).",
+            "en": "{club} will see your request once your parent or guardian's link counts (My passport).",
+            "es": "{club} verá tu solicitud cuando el vínculo con tu padre, madre o tutor esté confirmado (Mi pasaporte).",
+            "pt": "{club} verá o seu pedido quando a ligação ao seu pai, mãe ou tutor estiver confirmada (O meu passaporte).",
+            "de": "{club} sieht Ihre Anfrage, sobald die Verknüpfung mit Ihrem Elternteil oder Vormund gilt (Mein Pass).",
+            "ru": "{club} увидит ваш запрос, когда связь с вашим родителем или опекуном будет подтверждена («Мой паспорт»).",
+            "zh": "您的父母或监护人关联生效后，{club} 才能看到您的请求（我的护照）。",
+            "ar": "سيرى {club} طلبك بعد تأكيد ارتباط وليّ أمرك (جوازي الرياضي)."
+        }
+    },
+    "career.check.team_checked": {
+        "manual": {
+            "fr": "Vérifié en détection par l'équipe Contactfoot le {date}.",
+            "en": "Checked at a trial day by the Contactfoot team on {date}.",
+            "es": "Verificado en una jornada de prueba por el equipo de Contactfoot el {date}.",
+            "pt": "Verificado num dia de testes pela equipa Contactfoot em {date}.",
+            "de": "Vom Contactfoot-Team bei einem Sichtungstag geprüft am {date}.",
+            "ru": "Проверено командой Contactfoot на дне просмотра {date}.",
+            "zh": "已由 Contactfoot 团队于 {date} 在选拔日核实。",
+            "ar": "تحقق منه فريق Contactfoot في يوم اختبار بتاريخ {date}."
+        }
+    },
+    "career.club.title": {
+        "manual": {
+            "fr": "Confirmations de carrière",
+            "en": "Career confirmations",
+            "es": "Confirmaciones de trayectoria",
+            "pt": "Confirmações de carreira",
+            "de": "Laufbahn-Bestätigungen",
+            "ru": "Подтверждения карьеры",
+            "zh": "职业经历确认",
+            "ar": "تأكيدات المسيرة"
+        }
+    },
+    "career.club.intro": {
+        "// note": "{club}: the viewer's verified club.",
+        "manual": {
+            "fr": "Les joueurs qui indiquent {club} pour une saison en club ou une année de formation dans Ma carrière et ont demandé une vérification. Ne confirmez que ce que les registres de votre club montrent : l'étape affiche alors « Confirmé par le club ». Les autres clubs ne voient jamais un refus : une étape non confirmée reste « Déclaré ». Vous pouvez changer votre réponse plus tard.",
+            "en": "Players who name {club} on a club season or development year in My career and asked for a check. Confirm only what your club's records show: the entry then reads \"Confirmed by the club\". Other clubs never see a rejection: an entry you don't confirm reads \"Declared\". You can change your answer later.",
+            "es": "Jugadores que indican {club} en una temporada en club o un año de formación en Mi carrera y pidieron una verificación. Confirma solo lo que muestran los registros de tu club: la etapa aparece entonces como «Confirmado por el club». Los demás clubes nunca ven un rechazo: una etapa no confirmada aparece como «Declarados». Puedes cambiar tu respuesta más tarde.",
+            "pt": "Jogadores que indicam {club} numa época no clube ou num ano de formação em A minha carreira e pediram uma verificação. Confirme apenas o que os registos do seu clube mostram: a etapa passa a mostrar «Confirmado pelo clube». Os outros clubes nunca veem uma recusa: uma etapa não confirmada mostra «Declarados». Pode mudar a sua resposta mais tarde.",
+            "de": "Spieler, die {club} bei einer Vereinssaison oder einem Ausbildungsjahr in Meine Karriere angeben und eine Prüfung angefragt haben. Bestätigen Sie nur, was die Unterlagen Ihres Vereins zeigen: Der Eintrag zeigt dann „Vom Verein bestätigt“. Andere Vereine sehen nie eine Ablehnung: Ein nicht bestätigter Eintrag zeigt „Angegeben“. Sie können Ihre Antwort später ändern.",
+            "ru": "Игроки, которые указали {club} в клубном сезоне или году обучения в разделе «Моя карьера» и запросили проверку. Подтверждайте только то, что есть в документах вашего клуба: тогда запись будет отмечена «Подтверждено клубом». Другие клубы никогда не видят отказ: неподтверждённая запись отмечена как «Заявлены». Ответ можно изменить позже.",
+            "zh": "在“我的职业生涯”中把 {club} 填为俱乐部赛季或青训年份并申请核实的球员。只确认贵俱乐部记录中属实的内容：该条经历随后显示“已由俱乐部确认”。其他俱乐部永远看不到拒绝：未确认的经历显示“自行申报”。您之后可以更改答复。",
+            "ar": "اللاعبون الذين ذكروا {club} في موسم مع النادي أو سنة تكوين في مسيرتي وطلبوا التحقق. لا تؤكّد إلا ما تُظهره سجلات ناديك: تظهر المرحلة عندها «مؤكَّد من النادي». لا ترى الأندية الأخرى أي رفض أبدًا: تظهر المرحلة غير المؤكَّدة «مصرّح بها». يمكنك تغيير ردّك لاحقًا."
+        }
+    },
+    "career.club.waiting": {
+        "// note": "Plural forms: t('career.club.waiting', { count }): entries waiting for the club's answer.",
+        "plural": {
+            "fr": {
+                "one": "{count} étape de carrière attend votre réponse",
+                "many": "{count} étapes de carrière attendent votre réponse",
+                "other": "{count} étapes de carrière attendent votre réponse"
+            },
+            "en": {
+                "one": "{count} career entry is waiting for your answer",
+                "other": "{count} career entries are waiting for your answer"
+            },
+            "es": {
+                "one": "{count} etapa de trayectoria espera tu respuesta",
+                "many": "{count} etapas de trayectoria esperan tu respuesta",
+                "other": "{count} etapas de trayectoria esperan tu respuesta"
+            },
+            "pt": {
+                "one": "{count} etapa de carreira aguarda a sua resposta",
+                "many": "{count} etapas de carreira aguardam a sua resposta",
+                "other": "{count} etapas de carreira aguardam a sua resposta"
+            },
+            "de": {
+                "one": "{count} Laufbahn-Eintrag wartet auf Ihre Antwort",
+                "other": "{count} Laufbahn-Einträge warten auf Ihre Antwort"
+            },
+            "ru": {
+                "one": "{count} запись карьеры ждёт вашего ответа",
+                "few": "{count} записи карьеры ждут вашего ответа",
+                "many": "{count} записей карьеры ждут вашего ответа",
+                "other": "{count} записи карьеры ждут вашего ответа"
+            },
+            "zh": {
+                "other": "{count} 条职业经历正在等待您的答复"
+            },
+            "ar": {
+                "zero": "{count} مرحلة بانتظار ردّك",
+                "one": "مرحلة واحدة بانتظار ردّك",
+                "two": "مرحلتان بانتظار ردّك",
+                "few": "{count} مراحل بانتظار ردّك",
+                "many": "{count} مرحلة بانتظار ردّك",
+                "other": "{count} مرحلة بانتظار ردّك"
+            }
+        }
+    },
+    "career.club.empty": {
+        "manual": {
+            "fr": "Aucun joueur n'a encore demandé à {club} de vérifier une étape.",
+            "en": "No player has asked {club} to check an entry yet.",
+            "es": "Ningún jugador ha pedido todavía a {club} que verifique una etapa.",
+            "pt": "Nenhum jogador pediu ainda a {club} para verificar uma etapa.",
+            "de": "Noch kein Spieler hat {club} um die Prüfung eines Eintrags gebeten.",
+            "ru": "Пока ни один игрок не попросил {club} проверить запись.",
+            "zh": "目前还没有球员请 {club} 核实经历。",
+            "ar": "لم يطلب أي لاعب بعد من {club} التحقق من مرحلة."
+        }
+    },
+    "career.club.first": {
+        "// note": "{shown}: rows sent (the list is capped at 100); only when more entries name the club.",
+        "manual": {
+            "fr": "Les {shown} premières sont affichées : d'abord celles qui attendent votre réponse, puis les décisions les plus récentes.",
+            "en": "The first {shown} are shown: entries waiting for your answer first, then the newest decisions.",
+            "es": "Se muestran las {shown} primeras: primero las que esperan tu respuesta, luego las decisiones más recientes.",
+            "pt": "São mostradas as {shown} primeiras: primeiro as que aguardam a sua resposta, depois as decisões mais recentes.",
+            "de": "Die ersten {shown} werden angezeigt: zuerst die Einträge, die auf Ihre Antwort warten, dann die neuesten Entscheidungen.",
+            "ru": "Показаны первые {shown}: сначала записи, ожидающие вашего ответа, затем последние решения.",
+            "zh": "仅显示前 {shown} 条：先显示等待您答复的，再显示最新的决定。",
+            "ar": "تُعرض أول {shown}: أولًا المراحل التي تنتظر ردّك، ثم أحدث القرارات."
+        }
+    },
+    "career.club.requested": {
+        "manual": {
+            "fr": "Vérification demandée le {date}",
+            "en": "Check asked on {date}",
+            "es": "Verificación pedida el {date}",
+            "pt": "Verificação pedida em {date}",
+            "de": "Prüfung angefragt am {date}",
+            "ru": "Проверка запрошена {date}",
+            "zh": "于 {date} 申请核实",
+            "ar": "طُلب التحقق في {date}"
+        }
+    },
+    "career.club.age": {
+        "manual": {
+            "fr": "{age} ans",
+            "en": "{age} years old",
+            "es": "{age} años",
+            "pt": "{age} anos",
+            "de": "{age} Jahre",
+            "ru": "Возраст: {age}",
+            "zh": "{age} 岁",
+            "ar": "العمر: {age}"
+        }
+    },
+    "career.club.minor": {
+        "manual": {
+            "fr": "Moins de 18 ans : le lien avec son parent ou tuteur est confirmé",
+            "en": "Under 18: their parent or guardian's link counts",
+            "es": "Menor de 18 años: el vínculo con su padre, madre o tutor está confirmado",
+            "pt": "Menor de 18 anos: a ligação ao pai, mãe ou tutor está confirmada",
+            "de": "Unter 18: Die Verknüpfung mit dem Elternteil oder Vormund gilt",
+            "ru": "Младше 18 лет: связь с родителем или опекуном подтверждена",
+            "zh": "未满 18 岁：父母或监护人关联已生效",
+            "ar": "دون 18 سنة: ارتباط وليّ الأمر مؤكَّد"
+        }
+    },
+    "career.club.unverified": {
+        "manual": {
+            "fr": "Une fois votre club vérifié par Contactfoot (et votre compte actif), son équipe confirme ici les étapes de carrière que les joueurs déclarent avec votre club.",
+            "en": "Once Contactfoot has verified your club (and your account is active), its staff confirm here the career entries players declare with your club.",
+            "es": "Cuando Contactfoot haya verificado tu club (y tu cuenta esté activa), su equipo confirmará aquí las etapas que los jugadores declaran con tu club.",
+            "pt": "Quando a Contactfoot tiver verificado o seu clube (e a sua conta estiver ativa), a equipa do clube confirma aqui as etapas que os jogadores declaram com o seu clube.",
+            "de": "Sobald Contactfoot Ihren Verein geprüft hat (und Ihr Konto aktiv ist), bestätigt sein Team hier die Laufbahn-Einträge, die Spieler mit Ihrem Verein angeben.",
+            "ru": "Когда Contactfoot проверит ваш клуб (и ваш аккаунт будет активен), его сотрудники смогут здесь подтверждать записи карьеры, которые игроки указывают с вашим клубом.",
+            "zh": "Contactfoot 认证您的俱乐部（且您的账户处于正常状态）后，俱乐部工作人员可在此确认球员填报的与贵俱乐部相关的职业经历。",
+            "ar": "بعد أن توثّق Contactfoot ناديك (ويكون حسابك نشطًا)، يؤكّد طاقمه هنا مراحل المسيرة التي يصرّح بها اللاعبون مع ناديك."
+        }
+    },
+    "career.errors.check_changed": {
+        "manual": {
+            "fr": "Cette étape a changé ou ne peut plus être confirmée par votre club. La liste a été mise à jour.",
+            "en": "This entry has changed or can no longer be confirmed by your club. The list has been updated.",
+            "es": "Esta etapa ha cambiado o tu club ya no puede confirmarla. La lista se ha actualizado.",
+            "pt": "Esta etapa mudou ou já não pode ser confirmada pelo seu clube. A lista foi atualizada.",
+            "de": "Dieser Eintrag hat sich geändert oder kann von Ihrem Verein nicht mehr bestätigt werden. Die Liste wurde aktualisiert.",
+            "ru": "Эта запись изменилась или больше не может быть подтверждена вашим клубом. Список обновлён.",
+            "zh": "此条经历已更改，或贵俱乐部已无法确认。列表已更新。",
+            "ar": "تغيّرت هذه المرحلة أو لم يعد بإمكان ناديك تأكيدها. تم تحديث القائمة."
+        }
+    },
+    "admin.tabs.career_checks": {
+        "manual": {
+            "fr": "Carrières",
+            "en": "Career checks",
+            "es": "Trayectorias",
+            "pt": "Carreiras",
+            "de": "Laufbahnen",
+            "ru": "Проверка карьеры",
+            "zh": "职业核实",
+            "ar": "تحقق المسيرة"
+        }
+    },
+    "admin.career.title": {
+        "manual": {
+            "fr": "Vérifier les carrières",
+            "en": "Career checks",
+            "es": "Verificar trayectorias",
+            "pt": "Verificar carreiras",
+            "de": "Laufbahnen prüfen",
+            "ru": "Проверка карьеры",
+            "zh": "核实职业经历",
+            "ar": "التحقق من المسيرات"
+        }
+    },
+    "admin.career.intro": {
+        "manual": {
+            "fr": "Trouvez un joueur et vérifiez les étapes de Ma carrière. « Vérifié en détection » seulement après avoir vu le joueur lors d'une détection ou vérifié l'étape auprès du club ou de la fédération. Le joueur lit le motif. Les clubs vérifiés confirment eux-mêmes les étapes à leur nom, sur leur page Ma carrière.",
+            "en": "Find a player and check their My career entries. \"Checked at a trial day\" only after the team saw the player at a trial day or checked the entry with the club or federation. The player reads the reason. Verified clubs confirm the entries that name them themselves, on their My career page.",
+            "es": "Busca a un jugador y verifica las etapas de Mi carrera. «Verificado en una jornada de prueba» solo después de que el equipo haya visto al jugador en una jornada o haya comprobado la etapa con el club o la federación. El jugador lee el motivo. Los clubes verificados confirman ellos mismos las etapas a su nombre, en su página Mi carrera.",
+            "pt": "Encontre um jogador e verifique as etapas de A minha carreira. «Verificado num dia de testes» só depois de a equipa ter visto o jogador num dia de testes ou confirmado a etapa com o clube ou a federação. O jogador lê o motivo. Os clubes verificados confirmam eles próprios as etapas com o seu nome, na página A minha carreira.",
+            "de": "Finden Sie einen Spieler und prüfen Sie die Einträge in Meine Karriere. „Bei einem Sichtungstag geprüft“ nur, wenn das Team den Spieler bei einem Sichtungstag gesehen oder den Eintrag beim Verein oder Verband geprüft hat. Der Spieler liest die Begründung. Geprüfte Vereine bestätigen die Einträge mit ihrem Namen selbst, auf ihrer Seite Meine Karriere.",
+            "ru": "Найдите игрока и проверьте записи раздела «Моя карьера». «Проверено на дне просмотра» — только если команда видела игрока на дне просмотра или проверила запись в клубе или федерации. Игрок читает причину. Проверенные клубы сами подтверждают записи со своим названием на своей странице «Моя карьера».",
+            "zh": "查找球员并核实其“我的职业生涯”中的经历。只有团队在选拔日见过该球员，或已向俱乐部或足协核实该条经历后，才可标记“已在选拔日核验”。球员会看到理由。已认证俱乐部在其“我的职业生涯”页面上自行确认写有其名称的经历。",
+            "ar": "ابحث عن لاعب وتحقق من مراحل مسيرتي. «موثّق في يوم اختبار» فقط بعد أن يرى الفريق اللاعب في يوم اختبار أو يتحقق من المرحلة لدى النادي أو الاتحاد. يقرأ اللاعب السبب. تؤكّد الأندية الموثّقة بنفسها المراحل التي تحمل اسمها، في صفحة مسيرتي."
+        }
+    },
+    "admin.career.search_label": {
+        "manual": {
+            "fr": "Nom ou e-mail du joueur",
+            "en": "Player's name or email",
+            "es": "Nombre o correo del jugador",
+            "pt": "Nome ou e-mail do jogador",
+            "de": "Name oder E-Mail des Spielers",
+            "ru": "Имя или email игрока",
+            "zh": "球员姓名或邮箱",
+            "ar": "اسم اللاعب أو بريده الإلكتروني"
+        }
+    },
+    "admin.career.requested_only": {
+        "// note": "{count}: players with a check request still 'Declared'.",
+        "manual": {
+            "fr": "Seulement les joueurs avec une demande de vérification sans réponse ({count})",
+            "en": "Only players with a check request not answered yet ({count})",
+            "es": "Solo jugadores con una solicitud de verificación sin respuesta ({count})",
+            "pt": "Só jogadores com um pedido de verificação sem resposta ({count})",
+            "de": "Nur Spieler mit einer noch unbeantworteten Prüfanfrage ({count})",
+            "ru": "Только игроки с запросом на проверку без ответа ({count})",
+            "zh": "仅显示核实请求尚未答复的球员（{count}）",
+            "ar": "فقط اللاعبون الذين لديهم طلب تحقق دون رد ({count})"
+        }
+    },
+    "admin.career.start": {
+        "manual": {
+            "fr": "Cherchez un joueur, ou cochez la case pour voir les joueurs qui attendent une vérification.",
+            "en": "Search for a player, or tick the box to see the players waiting for a check.",
+            "es": "Busca a un jugador o marca la casilla para ver los jugadores que esperan una verificación.",
+            "pt": "Procure um jogador ou marque a caixa para ver os jogadores à espera de verificação.",
+            "de": "Suchen Sie einen Spieler oder setzen Sie das Häkchen, um die Spieler zu sehen, die auf eine Prüfung warten.",
+            "ru": "Найдите игрока или отметьте флажок, чтобы увидеть игроков, ожидающих проверки.",
+            "zh": "搜索球员，或勾选此框查看等待核实的球员。",
+            "ar": "ابحث عن لاعب، أو حدّد المربع لعرض اللاعبين الذين ينتظرون التحقق."
+        }
+    },
+    "admin.career.none": {
+        "manual": {
+            "fr": "Aucun joueur trouvé.",
+            "en": "No player found.",
+            "es": "No se encontró ningún jugador.",
+            "pt": "Nenhum jogador encontrado.",
+            "de": "Kein Spieler gefunden.",
+            "ru": "Игроки не найдены.",
+            "zh": "未找到球员。",
+            "ar": "لم يُعثر على أي لاعب."
+        }
+    },
+    "admin.career.more": {
+        "manual": {
+            "fr": "Seuls les {shown} premiers sont affichés : précisez la recherche.",
+            "en": "Only the first {shown} are shown: narrow the search.",
+            "es": "Solo se muestran los {shown} primeros: precisa la búsqueda.",
+            "pt": "Só são mostrados os {shown} primeiros: refine a pesquisa.",
+            "de": "Nur die ersten {shown} werden angezeigt: Grenzen Sie die Suche ein.",
+            "ru": "Показаны только первые {shown}: уточните поиск.",
+            "zh": "仅显示前 {shown} 位：请缩小搜索范围。",
+            "ar": "تُعرض أول {shown} فقط: حدّد البحث أكثر."
+        }
+    },
+    "admin.career.no_entries": {
+        "manual": {
+            "fr": "Aucune étape dans Ma carrière.",
+            "en": "No entry in My career.",
+            "es": "Ninguna etapa en Mi carrera.",
+            "pt": "Nenhuma etapa em A minha carreira.",
+            "de": "Kein Eintrag in Meine Karriere.",
+            "ru": "В разделе «Моя карьера» нет записей.",
+            "zh": "“我的职业生涯”中没有经历。",
+            "ar": "لا توجد مراحل في مسيرتي."
+        }
+    },
+    "admin.career.minor": {
+        "manual": {
+            "fr": "Moins de 18 ans",
+            "en": "Under 18",
+            "es": "Menor de 18",
+            "pt": "Menor de 18",
+            "de": "Unter 18",
+            "ru": "Младше 18",
+            "zh": "未满 18 岁",
+            "ar": "دون 18 سنة"
+        }
+    },
+    "admin.career.requested": {
+        "manual": {
+            "fr": "Vérification demandée le {date}",
+            "en": "Check asked on {date}",
+            "es": "Verificación pedida el {date}",
+            "pt": "Verificação pedida em {date}",
+            "de": "Prüfung angefragt am {date}",
+            "ru": "Проверка запрошена {date}",
+            "zh": "于 {date} 申请核实",
+            "ar": "طُلب التحقق في {date}"
+        }
+    },
+    "admin.career.team_checked": {
+        "manual": {
+            "fr": "Vérifié en détection par l'équipe le {date}",
+            "en": "Checked at a trial day by the team on {date}",
+            "es": "Verificado en una jornada de prueba por el equipo el {date}",
+            "pt": "Verificado num dia de testes pela equipa em {date}",
+            "de": "Vom Team bei einem Sichtungstag geprüft am {date}",
+            "ru": "Проверено командой на дне просмотра {date}",
+            "zh": "团队已于 {date} 在选拔日核实",
+            "ar": "تحقق منه الفريق في يوم اختبار بتاريخ {date}"
+        }
+    },
+    "admin.career.club_confirmed": {
+        "manual": {
+            "fr": "Confirmé par {club} le {date}",
+            "en": "Confirmed by {club} on {date}",
+            "es": "Confirmado por {club} el {date}",
+            "pt": "Confirmado por {club} em {date}",
+            "de": "Bestätigt von {club} am {date}",
+            "ru": "Подтверждено клубом {club} {date}",
+            "zh": "已由 {club} 于 {date} 确认",
+            "ar": "أكّده {club} في {date}"
+        }
+    },
+    "admin.career.club_rejected": {
+        "manual": {
+            "fr": "Refusé par {club} le {date} (seul le joueur le voit)",
+            "en": "Rejected by {club} on {date} (only the player sees this)",
+            "es": "Rechazado por {club} el {date} (solo lo ve el jugador)",
+            "pt": "Recusado por {club} em {date} (só o jogador vê)",
+            "de": "Abgelehnt von {club} am {date} (nur der Spieler sieht das)",
+            "ru": "Отклонено клубом {club} {date} (видит только игрок)",
+            "zh": "已被 {club} 于 {date} 拒绝（仅球员可见）",
+            "ar": "رفضه {club} في {date} (لا يراه إلا اللاعب)"
+        }
+    },
+    "admin.career.club_not_counting": {
+        "manual": {
+            "fr": "Confirmé par {club} le {date}, mais cela ne compte pas pour l'instant : le club n'est plus vérifié ou un autre club vérifié porte le même nom.",
+            "en": "Confirmed by {club} on {date}, but it doesn't count now: the club is no longer verified, or another verified club has the same name.",
+            "es": "Confirmado por {club} el {date}, pero ahora no cuenta: el club ya no está verificado u otro club verificado tiene el mismo nombre.",
+            "pt": "Confirmado por {club} em {date}, mas agora não conta: o clube já não está verificado ou outro clube verificado tem o mesmo nome.",
+            "de": "Bestätigt von {club} am {date}, zählt aber derzeit nicht: Der Verein ist nicht mehr geprüft, oder ein anderer geprüfter Verein hat denselben Namen.",
+            "ru": "Подтверждено клубом {club} {date}, но сейчас не учитывается: клуб больше не проверен или другой проверенный клуб носит то же название.",
+            "zh": "已由 {club} 于 {date} 确认，但目前不计入：该俱乐部已不再认证，或另一家已认证俱乐部同名。",
+            "ar": "أكّده {club} في {date}، لكنه لا يُحتسب الآن: لم يعد النادي موثّقًا أو يحمل نادٍ موثّق آخر الاسم نفسه."
+        }
+    },
+    "admin.career.mark": {
+        "manual": {
+            "fr": "Vérifié en détection",
+            "en": "Checked at a trial day",
+            "es": "Verificado en una jornada de prueba",
+            "pt": "Verificado num dia de testes",
+            "de": "Bei einem Sichtungstag geprüft",
+            "ru": "Проверено на дне просмотра",
+            "zh": "已在选拔日核验",
+            "ar": "موثّق في يوم اختبار"
+        }
+    },
+    "admin.career.unmark": {
+        "manual": {
+            "fr": "Repasser à « Déclaré »",
+            "en": "Back to \"Declared\"",
+            "es": "Volver a «Declarados»",
+            "pt": "Voltar a «Declarados»",
+            "de": "Zurück zu „Angegeben“",
+            "ru": "Вернуть «Заявлены»",
+            "zh": "改回“自行申报”",
+            "ar": "العودة إلى «مصرّح بها»"
+        }
+    },
+    "admin.career.mark_title": {
+        "// note": "{entry}: the club typed on the entry and its year.",
+        "manual": {
+            "fr": "Vérifié en détection : {entry}",
+            "en": "Checked at a trial day: {entry}",
+            "es": "Verificado en una jornada de prueba: {entry}",
+            "pt": "Verificado num dia de testes: {entry}",
+            "de": "Bei einem Sichtungstag geprüft: {entry}",
+            "ru": "Проверено на дне просмотра: {entry}",
+            "zh": "已在选拔日核验：{entry}",
+            "ar": "موثّق في يوم اختبار: {entry}"
+        }
+    },
+    "admin.career.mark_text": {
+        "manual": {
+            "fr": "L'étape affiche « Vérifié en détection » partout (Ma carrière, Ma valeur estimée, Comparer des joueurs) jusqu'à ce que le joueur la modifie.",
+            "en": "The entry reads \"Checked at a trial day\" everywhere (My career, My estimated value, Compare players) until the player changes it.",
+            "es": "La etapa aparece como «Verificado en una jornada de prueba» en todas partes (Mi carrera, Mi valor estimado, Comparar jugadores) hasta que el jugador la cambie.",
+            "pt": "A etapa mostra «Verificado num dia de testes» em todo o lado (A minha carreira, O meu valor estimado, Comparar jogadores) até o jogador a alterar.",
+            "de": "Der Eintrag zeigt überall „Bei einem Sichtungstag geprüft“ (Meine Karriere, Mein geschätzter Wert, Spieler vergleichen), bis der Spieler ihn ändert.",
+            "ru": "Запись везде отмечена «Проверено на дне просмотра» («Моя карьера», «Моя оценочная стоимость», «Сравнить игроков»), пока игрок её не изменит.",
+            "zh": "该条经历在各处（我的职业生涯、我的估算身价、球员对比）显示“已在选拔日核验”，直到球员修改它。",
+            "ar": "تظهر المرحلة «موثّق في يوم اختبار» في كل مكان (مسيرتي، قيمتي التقديرية، مقارنة اللاعبين) إلى أن يغيّرها اللاعب."
+        }
+    },
+    "admin.career.unmark_title": {
+        "manual": {
+            "fr": "Repasser à « Déclaré » : {entry}",
+            "en": "Back to \"Declared\": {entry}",
+            "es": "Volver a «Declarados»: {entry}",
+            "pt": "Voltar a «Declarados»: {entry}",
+            "de": "Zurück zu „Angegeben“: {entry}",
+            "ru": "Вернуть «Заявлены»: {entry}",
+            "zh": "改回“自行申报”：{entry}",
+            "ar": "العودة إلى «مصرّح بها»: {entry}"
+        }
+    },
+    "admin.career.unmark_text": {
+        "manual": {
+            "fr": "La vérification de l'équipe est retirée. La confirmation d'un club, s'il y en a une, compte toujours.",
+            "en": "The team's check is removed. A club's confirmation, if there is one, still counts.",
+            "es": "Se retira la verificación del equipo. La confirmación de un club, si la hay, sigue contando.",
+            "pt": "A verificação da equipa é retirada. A confirmação de um clube, se existir, continua a contar.",
+            "de": "Die Prüfung des Teams wird entfernt. Eine Bestätigung durch einen Verein, falls vorhanden, zählt weiter.",
+            "ru": "Проверка команды снимается. Подтверждение клуба, если оно есть, по-прежнему учитывается.",
+            "zh": "团队的核实将被撤销。俱乐部的确认（如有）仍然有效。",
+            "ar": "يُزال تحقق الفريق. يبقى تأكيد النادي، إن وُجد، محتسبًا."
+        }
+    },
+    "admin.career.last.checked": {
+        "manual": {
+            "fr": "Vérifié par l'équipe",
+            "en": "Checked by the team",
+            "es": "Verificado por el equipo",
+            "pt": "Verificado pela equipa",
+            "de": "Vom Team geprüft",
+            "ru": "Проверено командой",
+            "zh": "团队已核实",
+            "ar": "تحقق منه الفريق"
+        }
+    },
+    "admin.career.last.declared": {
+        "manual": {
+            "fr": "Repassé à « Déclaré »",
+            "en": "Set back to \"Declared\"",
+            "es": "Vuelto a «Declarados»",
+            "pt": "Voltou a «Declarados»",
+            "de": "Zurück auf „Angegeben“ gesetzt",
+            "ru": "Возвращено «Заявлены»",
+            "zh": "已改回“自行申报”",
+            "ar": "أُعيد إلى «مصرّح بها»"
+        }
+    },
+    "notifications.admin_career_checked": {
+        "// note": "{club}: the club typed on the entry; {year}: its year; {reason}: typed by the team.",
+        "manual": {
+            "fr": "Contactfoot a vérifié en détection votre étape {club} ({year}) : {reason}",
+            "en": "Contactfoot checked your career entry {club} ({year}) at a trial day: {reason}",
+            "es": "Contactfoot verificó en una jornada de prueba tu etapa {club} ({year}): {reason}",
+            "pt": "A Contactfoot verificou num dia de testes a sua etapa {club} ({year}): {reason}",
+            "de": "Contactfoot hat Ihren Laufbahn-Eintrag {club} ({year}) bei einem Sichtungstag geprüft: {reason}",
+            "ru": "Contactfoot проверил на дне просмотра вашу запись карьеры {club} ({year}): {reason}",
+            "zh": "Contactfoot 已在选拔日核验您的职业经历 {club}（{year}）：{reason}",
+            "ar": "تحققت Contactfoot في يوم اختبار من مرحلة مسيرتك {club} ({year}): {reason}"
+        }
+    },
+    "notifications.admin_career_declared": {
+        "manual": {
+            "fr": "Contactfoot a repassé votre étape {club} ({year}) à « Déclaré » : {reason}",
+            "en": "Contactfoot set your career entry {club} ({year}) back to \"Declared\": {reason}",
+            "es": "Contactfoot volvió a poner tu etapa {club} ({year}) como «Declarados»: {reason}",
+            "pt": "A Contactfoot voltou a pôr a sua etapa {club} ({year}) como «Declarados»: {reason}",
+            "de": "Contactfoot hat Ihren Laufbahn-Eintrag {club} ({year}) zurück auf „Angegeben“ gesetzt: {reason}",
+            "ru": "Contactfoot вернул вашей записи карьеры {club} ({year}) статус «Заявлены»: {reason}",
+            "zh": "Contactfoot 已将您的职业经历 {club}（{year}）改回“自行申报”：{reason}",
+            "ar": "أعادت Contactfoot مرحلة مسيرتك {club} ({year}) إلى «مصرّح بها»: {reason}"
+        }
+    }
+}

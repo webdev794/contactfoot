@@ -7,6 +7,7 @@ use App\Models\AdminDecision;
 use App\Models\AgentProfile;
 use App\Models\Application;
 use App\Models\AuditLog;
+use App\Models\CareerConfirmation;
 use App\Models\CareerEntry;
 use App\Models\Club;
 use App\Models\ClubDocument;
@@ -41,6 +42,7 @@ use App\Models\ValueSetting;
 use App\Models\VirtualTrial;
 use App\Models\VirtualTrialSubmission;
 use App\Notifications\NewMessage;
+use App\Services\ContractStatus;
 use App\Services\DemoDates;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Carbon;
@@ -213,6 +215,7 @@ class DemoSeeder extends Seeder
             $this->coachCareers();      // idempotent: My career of the demo coaches (coach@, Salma Benjelloun), once
             $this->sponsorTexts();      // idempotent: Administration › Sponsor texts: demo texts approved, one new text waiting, once
             $this->adminRequests();     // idempotent: Administration › Requests: demo plan, gift and Photographer Pro requests, once
+            $this->careerChecks();      // idempotent: career entries confirmed by demo clubs, checks waiting for club@ and academy@, once
             $this->command?->warn('Demo data already present; run "php artisan migrate:fresh --seed" to rebuild it.');
 
             return;
@@ -235,7 +238,8 @@ class DemoSeeder extends Seeder
             'plan' => 'player_pro',
         ]);
         $this->career($yayaProfile, 2025, 'season', 'ASC Bouaké', 14, 5, 4, 'declared');
-        $this->career($yayaProfile, 2024, 'season', 'ASC Bouaké', 22, 7, 6, 'club_confirmed');
+        // ASC Bouaké is not on Contactfoot: no club can confirm it (part 3c, 2026-12-28: "Confirmed by the club" is real).
+        $this->career($yayaProfile, 2024, 'season', 'ASC Bouaké', 22, 7, 6, 'declared');
         $this->career($yayaProfile, 2023, 'season', 'Académie Sol Béni', 18, 9, 3, 'trial_day');
         $this->career($yayaProfile, 2024, 'national_call_up', "Côte d'Ivoire U20", 2, 0, 1, 'declared', 'U20 Africa Cup of Nations qualifiers');
         $yayaVideo = Media::create([
@@ -406,6 +410,7 @@ class DemoSeeder extends Seeder
         $this->coachCareers();
         $this->sponsorTexts();
         $this->adminRequests();
+        $this->careerChecks();
 
         $this->notification($yaya, 'new_match', ['percent' => 88, 'club' => 'Kristall FK', 'country' => 'LV'], now()->subMinutes(10));
         $this->notification($yaya, 'video_viewed', ['club' => 'SK Nordvik'], now()->subHours(3));
@@ -1277,7 +1282,11 @@ class DemoSeeder extends Seeder
             'season' => $type === 'season' ? $year.'/'.substr((string) ($year + 1), 2) : null,
             'matches' => $matches, 'goals' => $goals, 'assists' => $assists,
         ]);
-        if ($level !== 'declared') {
+        if ($level === 'trial_day') {
+            // Checked by the Contactfoot team at a trial day (Administration › Career checks).
+            $entry->forceFill(['team_checked_at' => now()->subMonths(2)])->save();
+            $entry->refreshVerificationLevel();
+        } elseif ($level !== 'declared') {
             $entry->setVerificationLevel($level);
         }
     }
@@ -1530,5 +1539,61 @@ class DemoSeeder extends Seeder
         }
 
         AuditLog::record(null, self::ADMIN_REQUESTS_SEEDED_ACTION, $done);
+    }
+
+    // ---- Career entry checks (Administration part 3c, decisions.md 2026-12-28) -----------------------------------
+
+    /** Marker row of careerChecks(): done once. */
+    public const CAREER_CHECKS_SEEDED_ACTION = 'demo.career_checks';
+
+    /**
+     * Career confirmations: the 2025 seasons of Chinedu Okafor (Kristall FK), Samuel Owusu (SK Nordvik), Awa Diallo (FC
+     * Lysa Féminines) and Karim Haddad (Atlas Union FC), from the Free agents demo, asked for a check and were confirmed by
+     * those verified demo clubs (no staff member: decided_by null), so they read "Confirmed by the club". Waiting: Jean
+     * Mukendi's 2025 season with FC Rivière-Nord (club@example.com) and Kofi Mensah's (ward@, 15, his parent's link
+     * counts) 2025 development year with Académie Horizon (academy@example.com); Ibrahima (minor@, 16, no link that counts)
+     * asks Académie Horizon too, which doesn't see it. Yaya Kouamé (test@) asks for his 2025 season with ASC Bouaké, a club
+     * not on Contactfoot: the team can check it on Administration › Career checks. Done once (marker row).
+     */
+    private function careerChecks(): void
+    {
+        if (AuditLog::where('action', self::CAREER_CHECKS_SEEDED_ACTION)->exists()) {
+            return;
+        }
+        $done = null;
+        $latest = function (string $email, ?string $club = null): ?CareerEntry {
+            $profile = User::where('email', $email)->where('role', 'player')->first()?->playerProfile()->first();
+
+            return $profile?->careerEntries()->reorder()->whereIn('type', ContractStatus::CLUB_ENTRY_TYPES)
+                ->when($club !== null, fn ($q) => $q->where('club_name', $club))
+                ->orderByDesc('year')->orderByDesc('id')->first();
+        };
+        $clubs = ContractStatus::verifiedClubsByKey();
+        foreach (['chinedu.okafor@example.com', 'samuel.owusu@example.com', 'awa.diallo@example.com', 'karim.haddad@example.com'] as $i => $email) {
+            $entry = $latest($email);
+            $club = $entry ? ($clubs[ContractStatus::clubKey($entry->club_name)] ?? null) : null;
+            if ($entry === null || $club === null || $entry->verification_requested_at !== null || $entry->confirmation()->exists()) {
+                continue;
+            }
+            $entry->forceFill(['verification_requested_at' => now()->subDays(12 + $i)])->save();
+            $done = CareerConfirmation::decide($club, $entry, CareerConfirmation::CONFIRMED, null);
+            $done->forceFill(['decided_at' => now()->subDays(9 + $i)])->save();
+        }
+
+        foreach ([['ward@example.com', 14, 6, 2], ['minor@example.com', 11, 3, 1]] as [$email, $matches, $goals, $assists]) {
+            $profile = User::where('email', $email)->where('role', 'player')->first()?->playerProfile()->first();
+            if ($profile && ! $profile->careerEntries()->where('club_name', 'Académie Horizon')->exists()) {
+                $this->career($profile, 2025, 'academy', 'Académie Horizon', $matches, $goals, $assists, 'declared');
+            }
+        }
+        foreach ([['jean.mukendi@example.com', null, 2], ['ward@example.com', 'Académie Horizon', 3], ['minor@example.com', 'Académie Horizon', 1], ['test@example.com', null, 4]] as [$email, $club, $daysAgo]) {
+            $entry = $latest($email, $club);
+            if ($entry && $entry->verification_requested_at === null && $entry->verification_level === 'declared') {
+                $entry->forceFill(['verification_requested_at' => now()->subDays($daysAgo)])->save();
+                $done ??= $entry;
+            }
+        }
+
+        AuditLog::record(null, self::CAREER_CHECKS_SEEDED_ACTION, $done);
     }
 }

@@ -31,6 +31,8 @@ use Illuminate\Notifications\Notification;
  * sponsor, link Network › Sponsors.
  * Part 3b (Contract status tab): contract_confirmed, contract_rejected (param reason), contract_reset (a decision undone:
  * waiting for the team again) — to the player, param club (the name typed on the latest season), link Data › Free agents.
+ * Part 3c (Career checks tab): career_checked (an entry checked at a trial day), career_declared (back to "Declared") —
+ * to the player, params club (the club typed on the entry), year and reason, link My career.
  * `extra` holds the ids the bell links with (and nothing about other people).
  */
 class AdminDecisionNotice extends Notification
@@ -47,6 +49,7 @@ class AdminDecisionNotice extends Notification
         'offer_undone', 'trial_day_undone', 'post_undone',
         'sponsor_text_approved', 'sponsor_text_refused', 'sponsor_text_reset',
         'contract_confirmed', 'contract_rejected', 'contract_reset',
+        'career_checked', 'career_declared',
     ];
 
     /**

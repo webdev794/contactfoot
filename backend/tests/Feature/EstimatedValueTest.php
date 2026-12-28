@@ -317,8 +317,9 @@ it('adds the demo settings once (Yaya with a full estimate, Kofi for his parent)
         ->toBe(['league_level' => 'african_second_tier', 'playing_time_pct' => 75, 'contract_months' => 12]);
 
     $e = valueProps($this, $yaya)['estimate'];
-    // Yaya: 21, 2025 season 5 + 4 in 14 (declared), 2024 season confirmed by ASC Bouaké.
-    expect($e['money'])->toBeTrue()->and($e['reliability'])->toBe('club_confirmed')
+    // Yaya: 21, 2025 season 5 + 4 in 14 (declared); best level: 2023 checked at a trial day (part 3c: ASC Bouaké is not on
+    // Contactfoot, so its 2024 season is no longer "Confirmed by the club").
+    expect($e['money'])->toBeTrue()->and($e['reliability'])->toBe('trial_day')
         ->and(factorOf($e, 'goals_assists')['params'])->toMatchArray(['year' => 2025, 'goals' => 5, 'assists' => 4, 'matches' => 14]);
 
     $kofi = valueProps($this, User::firstWhere('email', 'guardian@example.com'), ['child' => User::firstWhere('email', 'ward@example.com')->id]);

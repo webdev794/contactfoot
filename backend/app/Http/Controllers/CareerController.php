@@ -3,10 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Models\CareerEntry;
+use App\Models\Club;
 use App\Models\CoachCareerEntry;
 use App\Models\CoachProfile;
 use App\Models\PlayerProfile;
 use App\Models\User;
+use App\Services\CareerChecks;
 use App\Services\Codes;
 use App\Services\OfferBoard;
 use App\Services\TypedText;
@@ -28,6 +30,11 @@ use Inertia\Response;
  * team, country, level, years or "still held", achievements), declared too; rules in the model (texts cleaned and
  * checked on every save), ownership checked here (the policies are not changed for it). Under-18 coaches keep their
  * entries private: Network › Coaches never lists an under-18 (CoachProfile::inDirectory).
+ * Administration part 3c (decisions.md 2026-12-28): a player's "Request a check" goes to the verified club named on a club
+ * season or development year (CareerChecks); each entry shows where its check stands. Members of a verified club (not
+ * suspended) get the club's "Career confirmations" here instead (mode club; an unverified club an explanation): they
+ * confirm or reject the entries that name their club (confirm()). The team checks entries at trial days in
+ * Administration › Career checks.
  * Validation errors are translation keys (career.errors.*, coach_career.errors.*; scripts/i18n/specs/41-career.json,
  * 73-coach-career.json).
  */
@@ -41,19 +48,24 @@ class CareerController extends Controller
     {
         /** @var User|null $user */
         $user = $request->user();
+        $club = Club::recruitingFor($user);
         $mode = match (true) {
             ! $user => 'guest',
             $user->isPlayer() => 'player',
             $user->isCoach() => 'coach',
+            $club !== null => 'club',
+            $user->isClub() => 'club_unverified',
             default => 'other',
         };
         $profile = $mode === 'player' ? $user->playerProfile : null;
+        $entries = $profile ? $profile->careerEntries()->orderByDesc('id')->get() : collect();
+        $checks = $profile ? CareerChecks::forPlayer($profile, $entries) : [];
 
         return Inertia::render('career/index', [
             'stats' => OfferBoard::heroStats(),
             'mode' => $mode,
             'role' => $user?->role,
-            'entries' => $profile ? $profile->careerEntries()->orderByDesc('id')->get()->map(fn (CareerEntry $e) => $this->entryData($e))->all() : [],
+            'entries' => $entries->map(fn (CareerEntry $e) => [...$this->entryData($e), 'check' => $checks[$e->id] ?? null])->values()->all(),
             'options' => [
                 'types' => Codes::list('career_entry_types'),
                 'minYear' => $this->minYear($profile),
@@ -62,6 +74,8 @@ class CareerController extends Controller
                 'maxEntries' => self::MAX_ENTRIES,
             ],
             'coach' => $mode === 'coach' ? $this->coachPage($user) : null,
+            // Members of a verified club: its Career confirmations (CareerChecks::forClub).
+            'club' => $club !== null && $mode === 'club' ? ['name' => TypedText::clean($club->name), ...CareerChecks::forClub($club), 'maxRows' => CareerChecks::MAX_ROWS] : null,
         ]);
     }
 
@@ -106,14 +120,32 @@ class CareerController extends Controller
         return back();
     }
 
-    /** "Request a check": recorded on the entry; the review by clubs / Contactfoot is not built yet. */
+    /**
+     * "Request a check": the club named on a season or development year sees it in its Career confirmations (CareerChecks);
+     * the team can check any entry at a trial day. Not for an entry the club already confirmed.
+     */
     public function requestCheck(Request $request, CareerEntry $entry): RedirectResponse
     {
         $this->player($request);
         Gate::authorize('update', $entry);
-        if ($entry->verification_level === 'declared' && ! $entry->verification_requested_at) {
+        if ($entry->verification_level !== 'club_confirmed' && ! $entry->verification_requested_at) {
             $entry->requestVerification();
         }
+
+        return back();
+    }
+
+    /** A member of a verified club confirms or rejects an entry naming the club, as the page showed it (CareerChecks). */
+    public function confirm(Request $request, string $entry): RedirectResponse
+    {
+        $data = $request->validate([
+            'decision' => ['required', 'string', Rule::in(CareerChecks::DECISIONS)],
+            'version' => ['required', 'string', 'max:40'],
+        ], [
+            'decision.*' => 'career.errors.check_changed',
+            'version.*' => 'career.errors.check_changed',
+        ]);
+        CareerChecks::decide($request->user(), (int) $entry, $data['decision'], $data['version']);
 
         return back();
     }
@@ -191,6 +223,11 @@ class CareerController extends Controller
             'end_year.max' => 'career.errors.future_year',
         ]);
 
+        $club = TypedText::clean($data['club_name']);
+        if (! preg_match('/[\p{L}\p{N}]/u', $club)) {
+            throw ValidationException::withMessages(['club_name' => 'career.errors.required']);
+        }
+        $details = TypedText::clean($data['details'] ?? null);
         $start = (int) $data['year'];
         $end = isset($data['end_year']) ? (int) $data['end_year'] : null;
 
@@ -200,8 +237,9 @@ class CareerController extends Controller
             'season' => $end === null || $end === $start ? null
                 : ($end === $start + 1 ? $start.'/'.substr((string) $end, -2) : $start.'/'.$end),
             'type' => $data['type'],
-            'club_name' => trim($data['club_name']),
-            'title' => filled($data['details'] ?? null) ? trim($data['details']) : null,
+            // Cleaned as shown to clubs and the team (one line, no invisible or direction characters).
+            'club_name' => $club,
+            'title' => $details === '' ? null : $details,
             'matches' => $data['matches'] ?? null,
             'goals' => $data['goals'] ?? null,
             'assists' => $data['assists'] ?? null,

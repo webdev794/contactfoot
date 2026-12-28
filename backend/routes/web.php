@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\Admin\AccountsController as AdminAccountsController;
+use App\Http\Controllers\Admin\CareerChecksController as AdminCareerChecksController;
 use App\Http\Controllers\Admin\ContractsController as AdminContractsController;
 use App\Http\Controllers\Admin\GuardiansController as AdminGuardiansController;
 use App\Http\Controllers\Admin\NewsController as AdminNewsController;
@@ -93,6 +94,10 @@ Route::middleware('auth')->prefix('guardian')->name('guardian.')->group(function
 // entries (CareerEntryPolicy), coaches their own coaching career (career/coach: CoachCareerEntry, owner checked in
 // CareerController; shown on Network › Coaches with a listed passport).
 Route::get('career', [CareerController::class, 'show'])->name('career');
+// Administration part 3c (decisions.md 2026-12-28): a verified club's staff confirm or reject the career entries that
+// name their club (Career confirmations on My career, CareerChecks); their own limiter.
+Route::post('career/confirmations/{entry}', [CareerController::class, 'confirm'])->whereNumber('entry')
+    ->middleware(['auth', 'throttle:career-confirmations'])->name('career.confirm');
 Route::middleware(['auth', 'throttle:career'])->prefix('career')->name('career.')->group(function () {
     Route::post('/', [CareerController::class, 'store'])->name('store');
     Route::put('{entry}', [CareerController::class, 'update'])->name('update');
@@ -351,6 +356,11 @@ Route::middleware(['auth', 'admin'])->group(function () {
         Route::post('contracts/{player}', [AdminContractsController::class, 'decide'])->whereNumber('player')->name('contracts.decide');
         Route::post('contracts/decisions/{decision}/undo', [AdminContractsController::class, 'undo'])->whereNumber('decision')->name('contracts.undo');
     });
+    // Part 3c (decisions.md 2026-12-28): Career checks (find a player, mark an entry checked at a trial day or back to
+    // "Declared": AdminCareerChecks); searches under admin-search (they list emails), decisions under admin-actions.
+    Route::get('admin/career-checks', [AdminCareerChecksController::class, 'show'])->middleware('throttle:admin-search')->name('admin.career_checks');
+    Route::post('admin/career-checks/{entry}', [AdminCareerChecksController::class, 'decide'])->whereNumber('entry')
+        ->middleware('throttle:admin-actions')->name('admin.career_checks.decide');
 });
 
 Route::post('locale', [LocaleController::class, 'update'])->name('locale.update');

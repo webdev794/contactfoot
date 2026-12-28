@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\AdminDecision;
+use App\Models\CareerConfirmation;
+use App\Models\CareerEntry;
 use App\Models\ContractConfirmation;
 use App\Models\ConversationParticipant;
 use App\Models\Guardian;
@@ -111,6 +113,15 @@ class AccountController extends Controller
         ] : null;
         $data['contract_decisions_made'] = ContractConfirmation::where('decided_by', $user->id)->with('club')->orderBy('id')->get()
             ->map(fn (ContractConfirmation $c) => ['club' => $c->club?->name, 'status' => $c->status, 'decided_at' => $c->decided_at?->toIso8601String()])->all();
+
+        // Administration part 3c (decisions.md 2026-12-28): the clubs' decisions on this player's career entries (the club's
+        // name, never who decided; the level and the team's check are on the entries above), and the decisions this account
+        // took for its club (no player data: the players' own exports have it).
+        $data['career_confirmations'] = CareerConfirmation::whereIn('career_entry_id', CareerEntry::whereIn('player_profile_id', $user->playerProfile()->select('id'))->select('id'))
+            ->with('club:id,name')->orderBy('id')->get()
+            ->map(fn (CareerConfirmation $c) => ['career_entry_id' => $c->career_entry_id, 'club' => $c->club?->name, 'status' => $c->status, 'decided_at' => $c->decided_at?->toIso8601String()])->all();
+        $data['career_decisions_made'] = CareerConfirmation::where('decided_by', $user->id)->with('club:id,name')->orderBy('id')->get()
+            ->map(fn (CareerConfirmation $c) => ['club' => $c->club?->name, 'status' => $c->status, 'decided_at' => $c->decided_at?->toIso8601String()])->all();
 
         // Administration (decisions.md 2026-12-23): the Contactfoot team's decisions about this account, its profile and
         // its clubs, with the reason shown to the member (never who decided); and, for the team, the decisions this

@@ -17,6 +17,8 @@ it('uses a named limiter with its own counter on every throttled site route', fu
     $named = [...$named, 'app-badge'];
     // Phone app part 1: the Home screen's API.
     $named = [...$named, 'api-home'];
+    // Administration part 3c: Career confirmations (club staff).
+    $named = [...$named, 'career-confirmations'];
     foreach ($named as $name) {
         expect(RateLimiter::limiter($name))->not->toBeNull();
     }

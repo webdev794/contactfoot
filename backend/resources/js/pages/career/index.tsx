@@ -1,3 +1,4 @@
+import { ClubCareerData, ClubConfirmations, yearLabel } from '@/components/career/club-confirmations';
 import { CoachCareer, CoachCareerData } from '@/components/career/coach-career';
 import { btnGhost, btnPitch } from '@/components/opportunities/offer-card';
 import { FieldError, inputClass } from '@/components/passport/fields';
@@ -8,9 +9,10 @@ import { useLocale, useT } from '@/lib/i18n';
 import { pagePath } from '@/lib/site';
 import { cn } from '@/lib/utils';
 import { Head, Link, router, useForm } from '@inertiajs/react';
+import { shortDate } from '@shared/i18n';
 import { FormEvent, useEffect, useRef, useState } from 'react';
 
-type Mode = 'guest' | 'player' | 'coach' | 'other';
+type Mode = 'guest' | 'player' | 'coach' | 'club' | 'club_unverified' | 'other';
 type Level = 'declared' | 'trial_day' | 'club_confirmed';
 
 interface Entry {
@@ -26,6 +28,13 @@ interface Entry {
     /** Set only by a club or a Contactfoot trial day, never by the player. */
     level: Level;
     check_requested: boolean;
+    /** Where the check stands (CareerChecks::forPlayer): the club's decision, the team's check, or why no club answers. */
+    check: {
+        state: 'club_confirmed' | 'club_rejected' | 'waiting' | 'team_only' | 'ambiguous' | 'no_club' | 'no_birth_date' | 'minor' | 'hidden' | null;
+        club: string | null;
+        decided_on: string | null;
+        team_checked_on: string | null;
+    } | null;
 }
 
 interface Options {
@@ -44,11 +53,12 @@ interface Props {
     options: Options;
     /** Coach accounts: their coaching career (null for every other mode). */
     coach: CoachCareerData | null;
+    /** Members of a verified club: its Career confirmations (null for every other mode). */
+    club: ClubCareerData | null;
 }
 
 const panel = 'rounded-[14px] border border-line bg-surface p-[18px]';
 const tag = 'inline-flex items-center rounded-full bg-mint px-2.5 py-0.5 text-[13px] font-semibold text-pitch';
-const soon = 'rounded-full bg-sun px-2 py-0.5 text-[12px] font-semibold text-[#3a2a00]';
 const link = 'text-pitch-2 min-h-10 px-1 text-sm font-semibold underline underline-offset-2 disabled:opacity-60';
 const fieldLabel = 'flex flex-col gap-1 text-sm font-semibold';
 
@@ -78,6 +88,8 @@ export default function Career(props: Props) {
                 <PlayerCareer entries={props.entries} options={props.options} />
             ) : mode === 'coach' && props.coach ? (
                 <CoachCareer data={props.coach} />
+            ) : mode === 'club' && props.club ? (
+                <ClubConfirmations data={props.club} />
             ) : (
                 <NoCareer mode={mode} role={props.role} />
             )}
@@ -99,6 +111,7 @@ function NoCareer({ mode, role }: { mode: Mode; role: string | null }) {
                     </button>
                 </>
             )}
+            {mode === 'club_unverified' && <p className="text-mute mx-auto mt-2 max-w-[52ch]">{t('career.club.unverified')}</p>}
             {mode === 'other' && (
                 <>
                     <p className="text-mute mx-auto mt-2 max-w-[52ch]">{t('career.other_role', { role: role ? t(`roles.${role}`) : '' })}</p>
@@ -146,11 +159,7 @@ function PlayerCareer({ entries, options }: { entries: Entry[]; options: Options
                             ))}
                         </ol>
                     )}
-                    {entries.some((e) => e.check_requested) && (
-                        <p className="text-mute mt-3 text-[13px]">
-                            <span className={soon}>{t('coming_soon.badge')}</span> {t('career.check_note')}
-                        </p>
-                    )}
+                    {entries.some((e) => e.check_requested) && <p className="text-mute mt-3 text-[13px]">{t('career.check_note')}</p>}
                 </section>
 
                 <aside className={cn(panel, 'self-start')}>
@@ -168,14 +177,9 @@ function PlayerCareer({ entries, options }: { entries: Entry[]; options: Options
     );
 }
 
-function yearLabel(e: Pick<Entry, 'year' | 'end_year'>): string {
-    if (!e.end_year || e.end_year === e.year) return String(e.year);
-    return e.end_year === e.year + 1 ? `${e.year}/${String(e.end_year).slice(-2)}` : `${e.year}–${e.end_year}`;
-}
-
 function EntryRow({ entry: e, onEdit, editing }: { entry: Entry; onEdit: () => void; editing: boolean }) {
     const t = useT();
-    const { number } = useLocale();
+    const { number, intl } = useLocale();
     const [busy, setBusy] = useState(false);
     const opts = { preserveScroll: true, preserveState: true, onFinish: () => setBusy(false) };
     const remove = () => {
@@ -210,7 +214,7 @@ function EntryRow({ entry: e, onEdit, editing }: { entry: Entry; onEdit: () => v
                     <b className="me-1">{e.club_name}</b>
                     <span className={tag}>{t(`career_types.${e.type}`)}</span>
                     <span className={e.level === 'declared' ? tag : cn(tag, 'bg-sun text-[#3a2a00]')}>{t(`verification_levels.${e.level}`)}</span>
-                    {e.level === 'declared' &&
+                    {e.level !== 'club_confirmed' &&
                         (e.check_requested ? (
                             <span className={cn(tag, 'bg-line text-ink')}>{t('career.check_requested')}</span>
                         ) : (
@@ -227,6 +231,7 @@ function EntryRow({ entry: e, onEdit, editing }: { entry: Entry; onEdit: () => v
                     </p>
                 )}
                 {e.details && <p className="mt-1.5 whitespace-pre-line">{e.details}</p>}
+                <CheckLine entry={e} intl={intl} />
                 <p className="mt-1 flex gap-3">
                     <button type="button" onClick={onEdit} disabled={busy} className={link}>
                         {t('career.edit')}
@@ -238,6 +243,22 @@ function EntryRow({ entry: e, onEdit, editing }: { entry: Entry; onEdit: () => v
             </div>
         </li>
     );
+}
+
+const isolate = (text: string) => `\u2068${text}\u2069`;
+
+/** Where the entry's check stands: the club's answer, the team's check, or why no club answers the request. */
+function CheckLine({ entry: e, intl }: { entry: Entry; intl: string }) {
+    const t = useT();
+    const c = e.check;
+    if (!c) return null;
+    const date = (d: string | null) => (d ? shortDate(d, intl) : '');
+    const club = isolate(c.club ?? e.club_name);
+    const lines: string[] = [];
+    if (c.state && c.state !== 'hidden') lines.push(t(`career.check.${c.state}`, { club, date: date(c.decided_on) }));
+    if (c.team_checked_on) lines.push(t('career.check.team_checked', { date: date(c.team_checked_on) }));
+    if (lines.length === 0) return null;
+    return <p className={cn('mt-1.5 text-[13px]', c.state === 'club_rejected' ? 'text-alert' : 'text-mute')}>{lines.join(' ')}</p>;
 }
 
 type FormData = {

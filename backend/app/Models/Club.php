@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Models\Concerns\ValidatesCodes;
 use App\Services\Codes;
+use App\Services\ContractStatus;
 use Database\Factories\ClubFactory;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Casts\Attribute;
@@ -60,7 +61,27 @@ class Club extends Model
                 $club->slug = $slug;
             }
         });
+
+        // Administration part 3c (decisions.md 2026-12-28): career entries confirmed by a club count only while it is
+        // verified and the only verified club with that name, so a change of status or name works their levels out again.
+        static::saved(function (Club $club) {
+            if ($club->wasChanged(['verification_status', 'name']) || ($club->wasRecentlyCreated && $club->isVerified())) {
+                CareerConfirmation::refreshForClub($club->id, [ContractStatus::clubKey($club->name), ContractStatus::clubKey($club->getOriginal('name'))]);
+            }
+        });
+        static::deleting(function (Club $club) {
+            $club->confirmedEntryIds = CareerConfirmation::where('club_id', $club->id)->pluck('career_entry_id')->all();
+        });
+        static::deleted(function (Club $club) {
+            foreach (CareerEntry::whereIn('id', $club->confirmedEntryIds)->get() as $entry) {
+                $entry->refreshVerificationLevel();
+            }
+            CareerConfirmation::refreshForClub($club->id, [ContractStatus::clubKey($club->name)]);
+        });
     }
+
+    /** Entries the club had decided on, kept while it is deleted (their confirmations go with it). */
+    private array $confirmedEntryIds = [];
 
     public function members(): BelongsToMany
     {

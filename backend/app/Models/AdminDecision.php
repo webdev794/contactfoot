@@ -109,6 +109,12 @@ class AdminDecision extends Model
 
     public const REJECTED = 'rejected';
 
+    // Part 3c (decisions.md 2026-12-28), Career checks tab (kind CAREER_CHECK; subject the CareerEntry, user_id the player:
+    // the reason is in their bell): the entry checked at a trial day (CHECKED) or back to "Declared" (DECLARED).
+    public const CAREER_CHECK = 'career_check';
+
+    public const DECLARED = 'declared';
+
     /** Longest reason accepted (characters, after cleaning). */
     public const MAX_REASON = 300;
 

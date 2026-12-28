@@ -121,6 +121,8 @@ class AppServiceProvider extends ServiceProvider
             // the browser and send nothing, B146); a club's staff confirming or rejecting contracts.
             'free-agents' => [60, 600],
             'contract-confirmations' => [30, 300],
+            // Administration part 3c: a club's staff confirming or rejecting the career entries that name their club.
+            'career-confirmations' => [30, 300],
             // Data › Compare players: each change of a picker opens the page again (a club tries many combinations).
             'compare' => [60, 600],
             // Plans: asking for a plan or cancelling it, and gift requests (no payment; each one is read by a person later).

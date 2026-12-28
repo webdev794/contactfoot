@@ -16,7 +16,8 @@ import { FormEvent, ReactNode, useId, useState } from 'react';
  * with what waits on each tab (`waiting`) and the team-only note. Each tab is its own page (its own route and props)
  * rendered inside <AdminShell tab="…">. Later parts add their tab to TABS. Part 2b: Sponsor texts (held for review, B84),
  * and the News and Scores editors of Football › News and scores. Part 3b: Contract status (Free agents statuses no club on
- * Contactfoot can confirm) and Requests (plan, gift and Photographer Pro requests).
+ * Contactfoot can confirm) and Requests (plan, gift and Photographer Pro requests). Part 3c: Career checks (an entry of
+ * My career checked at a trial day, or back to "Declared").
  */
 export interface AdminFrame {
     stats: { open_offers: number; countries_covered: number; new_today: number };
@@ -35,6 +36,7 @@ export type AdminTab =
     | 'sponsor_texts'
     | 'contracts'
     | 'requests'
+    | 'career_checks'
     | 'accounts'
     | 'news'
     | 'scores'
@@ -48,6 +50,7 @@ const TABS: { id: AdminTab; route: string; label: string }[] = [
     { id: 'sponsor_texts', route: 'admin.sponsor_texts', label: 'admin.tabs.sponsor_texts' },
     { id: 'contracts', route: 'admin.contracts', label: 'admin.tabs.contracts' },
     { id: 'requests', route: 'admin.requests', label: 'admin.tabs.requests' },
+    { id: 'career_checks', route: 'admin.career_checks', label: 'admin.tabs.career_checks' },
     { id: 'accounts', route: 'admin.accounts', label: 'admin.tabs.accounts' },
     { id: 'news', route: 'admin.news', label: 'admin.tabs.news' },
     { id: 'scores', route: 'admin.scores', label: 'admin.tabs.scores' },

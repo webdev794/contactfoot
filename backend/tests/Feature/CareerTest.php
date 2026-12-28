@@ -63,7 +63,7 @@ it('shows guests and other roles a message, coaches their own coaching career, n
     }
     $props = crProps($this, $user);
     expect($props['mode'])->toBe($mode)->and($props['entries'])->toBe([]);
-})->with([[null, 'guest'], ['coach', 'coach'], ['club', 'other'], ['admin', 'other'], ['agent', 'other']]);
+})->with([[null, 'guest'], ['coach', 'coach'], ['club', 'club_unverified'], ['admin', 'other'], ['agent', 'other']]);
 
 it('adds a declared entry and the passport career item counts at once', function () {
     $user = crPlayer();
@@ -143,10 +143,11 @@ it('edits an entry, and a checked entry becomes declared again when it changes',
     expect($entry->fresh()->goals)->toBe(30)->and($entry->fresh()->verification_level)->toBe('declared');
 });
 
-it('records a check request for declared entries only', function () {
+// Part 3c: a team-checked entry can still be sent to the club; a club-confirmed one cannot.
+it('records a check request for entries the club has not confirmed', function () {
     $user = crPlayer();
     $entry = CareerEntry::factory()->create(['player_profile_id' => $user->playerProfile->id]);
-    $checked = CareerEntry::factory()->verified('trial_day')->create(['player_profile_id' => $user->playerProfile->id]);
+    $checked = CareerEntry::factory()->verified('club_confirmed')->create(['player_profile_id' => $user->playerProfile->id]);
 
     $this->actingAs($user)->post(route('career.check', $entry))->assertSessionHasNoErrors();
     $this->actingAs($user)->post(route('career.check', $checked))->assertSessionHasNoErrors();

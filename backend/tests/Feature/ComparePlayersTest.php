@@ -504,7 +504,7 @@ it('seeds the demo once: contracts shown by choice (confirmed by clubs on Free a
     $cols = collect(cpProps($this, $club, ['players' => implode(',', [$key('Yaya Kouamé'), $key('Aïcha Koné'), $key('Youssef El Idrissi')])])['players'])->keyBy('name');
     expect($cols['Yaya Kouamé']['contract'])->toBe(cpContract('unconfirmed'))
         ->and($cols['Yaya Kouamé']['season'])->toMatchArray(['matches' => 14, 'goals' => 5, 'assists' => 4])
-        ->and($cols['Yaya Kouamé']['reliability'])->toBe('club_confirmed')
+        ->and($cols['Yaya Kouamé']['reliability'])->toBe('trial_day') // part 3c: no club can confirm ASC Bouaké
         ->and($cols['Aïcha Koné']['contract'])->toBe(cpContract('unconfirmed'))
         ->and($cols['Aïcha Koné']['season'])->toMatchArray(['matches' => 16, 'goals' => 11, 'assists' => 4])
         ->and($cols['Youssef El Idrissi']['contract'])->toBe(cpContract('unconfirmed'))
