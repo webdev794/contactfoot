@@ -42,3 +42,13 @@ it('B260: the Light / Dark / System buttons break labels only between words and 
     // The Settings card around them breaks anywhere: the buttons' own break-words is what keeps whole words.
     expect(jsSource('layouts/settings/layout.tsx'))->toContain('[overflow-wrap:anywhere]');
 });
+
+it('B262: a long club name without spaces wraps in Career confirmations and on Administration › Career checks', function () {
+    $club = jsSource('components/career/club-confirmations.tsx');
+    expect($club)->toContain('<p className="text-mute mt-1 max-w-[90ch] text-sm [overflow-wrap:anywhere]">{t(\'career.club.intro\'')
+        ->toMatch("/text-\\[15px\\] \\[overflow-wrap:anywhere\\]\">\\s*\\{t\\('career\\.club\\.empty'/")
+        ->toMatch('/<span dir="auto" className="min-w-0 \[overflow-wrap:anywhere\]">\s*\{row\.club_name\}/');
+    $admin = jsSource('pages/admin/career-checks.tsx');
+    expect($admin)->toMatch('/<span dir="auto" className="min-w-0 font-semibold \[overflow-wrap:anywhere\]">\s*\{e\.club_name\}/')
+        ->toMatch("/cn\\(\\s*'text-sm \\[overflow-wrap:anywhere\\]',\\s*e\\.club\\.status === 'rejected'/");
+});

@@ -77,14 +77,16 @@ export function ClubConfirmations({ data }: { data: ClubCareerData }) {
             <h2 id="career-confirmations-title" className="text-[24px]">
                 {t('career.club.title')}
             </h2>
-            <p className="text-mute mt-1 max-w-[90ch] text-sm">{t('career.club.intro', { club: isolate(data.name) })}</p>
+            <p className="text-mute mt-1 max-w-[90ch] text-sm [overflow-wrap:anywhere]">{t('career.club.intro', { club: isolate(data.name) })}</p>
             {data.waiting > 0 && (
                 <p className="bg-sun mt-3 rounded-[10px] px-3 py-2.5 text-[15px] font-semibold text-[#2b2000]" role="status">
                     {t('career.club.waiting', { count: data.waiting })}
                 </p>
             )}
             {data.rows.length === 0 ? (
-                <p className="bg-soft mt-3 rounded-[10px] px-3 py-2.5 text-[15px]">{t('career.club.empty', { club: isolate(data.name) })}</p>
+                <p className="bg-soft mt-3 rounded-[10px] px-3 py-2.5 text-[15px] [overflow-wrap:anywhere]">
+                    {t('career.club.empty', { club: isolate(data.name) })}
+                </p>
             ) : (
                 <ul className="mt-2">
                     {data.rows.map((row) => {
@@ -105,7 +107,8 @@ export function ClubConfirmations({ data }: { data: ClubCareerData }) {
                                     {row.minor && <p className="text-mute text-sm">{t('career.club.minor')}</p>}
                                     <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[15px]">
                                         <b dir="ltr">{yearLabel(row)}</b>
-                                        <span dir="auto" className="break-words">
+                                        {/* B262: a flex item keeps its longest word as its minimum width unless it may break anywhere. */}
+                                        <span dir="auto" className="min-w-0 [overflow-wrap:anywhere]">
                                             {row.club_name}
                                         </span>
                                         <span className={tag}>{t(`career_types.${row.type}`)}</span>

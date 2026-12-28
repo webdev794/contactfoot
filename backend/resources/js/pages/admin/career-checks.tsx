@@ -211,7 +211,7 @@ function PlayerCard({
                                 <div className="min-w-0 flex-1 basis-64">
                                     <p id={entryId} className="flex flex-wrap items-center gap-x-2 gap-y-1">
                                         <b dir="ltr">{yearLabel(e)}</b>
-                                        <span dir="auto" className="font-semibold break-words">
+                                        <span dir="auto" className="min-w-0 font-semibold [overflow-wrap:anywhere]">
                                             {e.club_name}
                                         </span>
                                         <span className={tag}>{t(`career_types.${e.type}`)}</span>
@@ -238,7 +238,12 @@ function PlayerCard({
                                             .join(' · ')}
                                     </p>
                                     {e.club && (
-                                        <p className={cn('text-sm', e.club.status === 'rejected' ? 'text-alert' : 'text-mute')}>
+                                        <p
+                                            className={cn(
+                                                'text-sm [overflow-wrap:anywhere]',
+                                                e.club.status === 'rejected' ? 'text-alert' : 'text-mute',
+                                            )}
+                                        >
                                             {e.club.status === 'rejected'
                                                 ? t('admin.career.club_rejected', { club, date: date(e.club.on) })
                                                 : e.club.counts
