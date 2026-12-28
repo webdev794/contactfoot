@@ -14,7 +14,8 @@ How to resume: open the project and tell Claude "read notes/resume_notes.md and 
 - `deploy/make-release.ps1`: README and delete list now saved next to the tar in `releases/` (`contactfoot-<stamp>-README.txt`, `-DELETE.txt` only when files were deleted), never inside it; README.md steps updated. Tested in a scratch worktree (removed after): with a deleted file (tar = 1 site file; README step 2 lists it; DELETE.txt written) and without (steps 1-3, no DELETE.txt); main's `releases/last-release.json` untouched (still 03e205d). From PowerShell only: in Git Bash `tar` is GNU tar, which fails on `C:\` paths.
 - Rules: CLAUDE.md tar checklist + decisions.md row (only needed steps; no deleting harmless leftovers).
 - Owner: "this is test server, I wont set manual cron jobs in it": steps are extract + /_deploy only. The cron job goes on the client's hosting at launch: requirements.md section 1 item 5, README "Cron job", CLAUDE.md test-server line, decisions.md row. tasks_done_today Monday item 6: the test site sends no reminder.
-- Next: owner applies the tar, quits Chrome; I check the site, then the phone test.
+- **Owner applied the tar. Live site checked (read-only script, scratchpad `main-setup/sitecheck/check_site.py`): all OK.** New build in use (app-B_YuNNIV.js / app-sSg4zojX.css); /login, /register, /forgot-password, /trial-days, /privacy, /account-deletion, /opportunities open; .env, database, logs, composer.json, artisan, build/ and the two RELEASE-*.txt cannot be opened (403/404); test@, club@, admin@ sign in; My passport has Yaya's card link and the public card opens for guests (og:title "Yaya Kouamé – Milieu offensif"); FC Rivière-Nord's Career confirmations: 1 waiting (Jean Mukendi), so migrations + demo data ran; Administration › Career checks opens; Arabic is right to left.
+- Next: owner quits Chrome → phone test on the emulator (all agents paused).
 
 ## 2026-12-28 (Mon) 16:19 — update tar for the test site made and checked
 
