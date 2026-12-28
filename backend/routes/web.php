@@ -226,6 +226,7 @@ Route::get('news/{article}', [NewsController::class, 'show'])->whereNumber('arti
 Route::get('trial-days', [TrialDaysController::class, 'show'])->name('trial_days');
 Route::middleware('auth')->prefix('trial-days')->name('trial_days.')->group(function () {
     Route::post('/', [TrialDaysController::class, 'store'])->middleware('throttle:trial-days')->name('store');
+    Route::patch('{trialDay}', [TrialDaysController::class, 'update'])->middleware('throttle:trial-day-edits')->name('update');
     Route::post('{trialDay}/cancel', [TrialDaysController::class, 'cancel'])->middleware('throttle:trial-days')->name('cancel');
     Route::post('{trialDay}/register', [TrialDaysController::class, 'register'])->middleware('throttle:trial-day-registrations')->name('register');
     Route::delete('{trialDay}/register', [TrialDaysController::class, 'withdraw'])->middleware('throttle:trial-day-registrations')->name('withdraw');

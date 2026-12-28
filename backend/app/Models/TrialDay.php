@@ -14,6 +14,8 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Validation\ValidationException;
 
@@ -26,7 +28,8 @@ use Illuminate\Validation\ValidationException;
  * visa, or give an outside contact (ScamSignals; checked on every Eloquent save while published). A trial day reported
  * for asking money is hidden at once pending review (Report::created). Every list shown to players or guests must use
  * scopePubliclyVisible(), which re-checks the rules at read time. NEVER mass-update trial_days.status: change it one
- * by one through post(), cancelByClub(), hide(), hideBySystem(), remove() and putBack() (they write audit_log).
+ * by one through post(), cancelByClub(), hide(), hideBySystem(), remove() and putBack() (they write audit_log). The club
+ * edits its own event through editByClub() (part 2, decisions.md 2026-12-28).
  */
 class TrialDay extends Model
 {
@@ -43,6 +46,12 @@ class TrialDay extends Model
     public const MIN_CAPACITY = 1;
 
     public const MAX_CAPACITY = 500;
+
+    /** Part 2: what the organising club may change after posting (editByClub). */
+    public const EDITABLE = ['title', 'city', 'country', 'venue', 'event_date', 'start_time', 'capacity', 'description'];
+
+    /** A change of one of these (date, time or place) tells the registered players and their guardians (bell). */
+    public const CHANGE_FIELDS = ['event_date', 'start_time', 'city', 'country', 'venue'];
 
     /** ScamSignals flags that block a trial day's texts: payment, "guaranteed" visa or contract. */
     public const BLOCKED_FLAGS = ['asks_for_money' => 'asks_for_money', 'guaranteed_visa' => 'guarantee', 'guaranteed_contract' => 'guarantee'];
@@ -231,6 +240,68 @@ class TrialDay extends Model
         AuditLog::record($member, 'trial_day.published', $day, ['by' => 'club']);
 
         return $day;
+    }
+
+    /**
+     * Why the club can't edit this event now, or null. Codes: edit_cancelled (cancelled by the club), edit_review (hidden
+     * pending review or removed by the team: Administration decides), edit_past (the event day is over),
+     * club_not_verified (the same rule as posting).
+     */
+    public function editBlockReason(): ?string
+    {
+        return match (true) {
+            $this->status === 'cancelled' => 'edit_cancelled',
+            $this->status !== 'published' => 'edit_review',
+            $this->event_date === null || $this->event_date->lt(today()) => 'edit_past',
+            ! Club::find($this->club_id)?->isVerified() => 'club_not_verified',
+            default => null,
+        };
+    }
+
+    /**
+     * Trial days part 2: a member of the organising club edits the event (EDITABLE fields only: the club, position, ages,
+     * women's tag and the free declaration stay as posted). The publishing rules run again on save (texts, date); the
+     * number of places never goes under the players already registered (counted under the same lock as register()).
+     * When the date, time or place changes (CHANGE_FIELDS), the registered players and their consented guardians get a
+     * bell. audit_log "trial_day.edited" with the changed fields.
+     *
+     * @param  array<string, mixed>  $data  validated and cleaned fields
+     * @return list<string> the changed fields (empty: nothing changed, nothing written)
+     *
+     * @throws AuthorizationException not a (non-suspended) member of the organising club
+     * @throws TrialDayRefused editBlockReason()'s codes, capacity_below_registered, publishBlockReason()'s codes
+     */
+    public function editByClub(User $member, array $data): array
+    {
+        if ($member->isSuspended() || ! $member->isClub() || ! $member->isMemberOf($this->club_id)) {
+            throw new AuthorizationException('Only the club\'s members manage its trial days.');
+        }
+        $changed = DB::transaction(function () use ($data) {
+            // Same lock as TrialDayRegistration::register(): the places are counted while no one registers.
+            DB::table('trial_days')->where('id', $this->id)->update(['capacity' => DB::raw('capacity')]);
+            $this->refresh();
+            if ($reason = $this->editBlockReason()) {
+                throw new TrialDayRefused($reason);
+            }
+            $this->fill(Arr::only($data, self::EDITABLE));
+            if ($this->isDirty('capacity') && $this->capacity < $this->registeredCount()) {
+                throw new TrialDayRefused('capacity_below_registered');
+            }
+            $fields = array_keys($this->getDirty());
+            if ($fields) {
+                $this->save(); // the saving hook checks the publishing rules again
+            }
+
+            return $fields;
+        });
+        if ($changed) {
+            AuditLog::record($member, 'trial_day.edited', $this, ['by' => 'club', 'fields' => $changed]);
+        }
+        if (array_intersect($changed, self::CHANGE_FIELDS)) {
+            $this->notifyRegistered('changed');
+        }
+
+        return $changed;
     }
 
     /** The club cancels the event: registered players and their guardians get a bell. */

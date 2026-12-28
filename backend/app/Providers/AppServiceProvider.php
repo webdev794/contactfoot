@@ -115,6 +115,8 @@ class AppServiceProvider extends ServiceProvider
             // players' bells), and players registering or withdrawing (each registration rings the club's bell).
             'trial-days' => [10, 60],
             'trial-day-registrations' => [20, 120],
+            // Trial days part 2: a club editing its event (a new date, time or place rings the registered players' bells).
+            'trial-day-edits' => [20, 120],
             // Data › My estimated value: a player saving a setting (each change of the league, slider or months saves).
             'value' => [60, 600],
             // Data › Free agents: page visits (loads, and the reloads after a star, a decision or Contact; the filters work in

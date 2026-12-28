@@ -58,6 +58,8 @@ class TrialDaysController extends Controller
             : collect();
         $myEvents = $mode === 'player' ? $this->myRegisteredEvents($user) : collect();
         $clubEvents = $mode === 'club' ? $this->clubEvents($user) : collect();
+        // Part 2: a parent or guardian sees their children's registrations, read only (links that count now).
+        $wards = $user ? $user->countingWards()->with('playerProfile')->orderBy('users.id')->get() : collect();
 
         return Inertia::render('trial-days/index', [
             'stats' => OfferBoard::heroStats(),
@@ -67,6 +69,10 @@ class TrialDaysController extends Controller
             'events' => $events->map(fn (TrialDay $d) => $this->eventData($d, $user, $mode, $mine->get($d->id)))->values(),
             'registrations' => $myEvents->map(fn (TrialDay $d) => $this->eventData($d, $user, $mode, $mine->get($d->id)))->values(),
             'clubEvents' => $clubEvents->map(fn (TrialDay $d) => $this->clubEventData($d, $user))->values(),
+            'wardRegistrations' => $wards->map(fn (User $ward) => [
+                'ward' => ['id' => $ward->id, 'name' => $ward->playerProfile?->name ?: $ward->name],
+                'events' => $this->myRegisteredEvents($ward)->map(fn (TrialDay $d) => $this->baseData($d))->values(),
+            ])->filter(fn (array $w) => $w['events']->isNotEmpty())->values(),
             'clubs' => $mode === 'club' ? $user->clubs()->orderBy('name')->get()
                 ->map(fn (Club $c) => ['id' => $c->id, 'name' => $c->name, 'country' => $c->country, 'verified' => $c->isVerified()])->values() : [],
             'options' => [
@@ -118,48 +124,77 @@ class TrialDaysController extends Controller
         $user = $this->clubUser($request);
         $data = $request->validate([
             'club_id' => ['required', 'integer', Rule::in($user->clubs()->pluck('clubs.id')->all())],
+            ...$this->eventRules(),
+            'position' => ['nullable', 'string', Rule::in(Codes::positionsFor('player'))],
+            'age_min' => ['nullable', 'integer', 'between:14,45'],
+            'age_max' => ['nullable', 'integer', 'between:14,45', 'gte:age_min'],
+            // Football › Women's football: a women's football trial day.
+            'is_womens' => ['sometimes', 'boolean'],
+            'free_trial_declared' => ['accepted'],
+        ], self::MESSAGES);
+        if (! Club::find($data['club_id'])?->isVerified()) {
+            throw ValidationException::withMessages(['club_id' => 'trial_days.errors.club_not_verified']);
+        }
+        $data = $this->cleanTexts($data);
+
+        try {
+            $day = TrialDay::post($user, [...$data, 'free_trial_declared' => true]);
+        } catch (TrialDayRefused $e) {
+            return back()->withErrors(['trial_day' => 'trial_days.errors.'.$e->reason]);
+        }
+
+        return to_route('trial_days', ['event' => $day->id]);
+    }
+
+    /**
+     * Part 2 (decisions.md 2026-12-28): a member of the organising club edits its event (TrialDay::EDITABLE: date, time,
+     * place, details, places). Only the route's event counts: a club_id, status or other field in the request is ignored,
+     * another club's event is refused (403). Cancelled, past, hidden or removed events can't be edited (the reason shows
+     * on the form); the texts are cleaned and checked as when posting; the players are told of a new date, time or place.
+     */
+    public function update(Request $request, TrialDay $trialDay): RedirectResponse
+    {
+        $user = $this->clubUser($request);
+        abort_unless($user->isMemberOf($trialDay->club_id), 403);
+        if ($reason = $trialDay->editBlockReason()) {
+            return back()->withErrors(['trial_day' => 'trial_days.errors.'.$reason]);
+        }
+        $data = $this->cleanTexts($request->validate($this->eventRules(), self::MESSAGES));
+        try {
+            $trialDay->editByClub($user, [...$data, 'venue' => $data['venue'] ?? null, 'start_time' => $data['start_time'] ?? null]);
+        } catch (TrialDayRefused $e) {
+            return back()->withErrors([$e->reason === 'capacity_below_registered' ? 'capacity' : 'trial_day' => 'trial_days.errors.'.$e->reason]);
+        }
+
+        return back();
+    }
+
+    /** Validation of the fields a club fills in when posting and editing (TrialDay::EDITABLE). @return array<string, list<mixed>> */
+    private function eventRules(): array
+    {
+        return [
             'title' => ['required', 'string', 'max:'.TrialDay::MAX_TITLE],
             'city' => ['required', 'string', 'max:'.TrialDay::MAX_CITY],
             'country' => ['required', 'string', Codes::rule('countries')],
             'venue' => ['nullable', 'string', 'max:'.TrialDay::MAX_VENUE],
             'event_date' => ['required', 'date_format:Y-m-d', 'after_or_equal:today', 'before_or_equal:'.today()->addYear()->toDateString()],
             'start_time' => ['nullable', 'date_format:H:i'],
-            'position' => ['nullable', 'string', Rule::in(Codes::positionsFor('player'))],
-            'age_min' => ['nullable', 'integer', 'between:14,45'],
-            'age_max' => ['nullable', 'integer', 'between:14,45', 'gte:age_min'],
             'capacity' => ['required', 'integer', 'between:'.TrialDay::MIN_CAPACITY.','.TrialDay::MAX_CAPACITY],
             'description' => ['nullable', 'string', 'max:'.TrialDay::MAX_DESCRIPTION],
-            // Football › Women's football: a women's football trial day.
-            'is_womens' => ['sometimes', 'boolean'],
-            'free_trial_declared' => ['accepted'],
-        ], [
-            'required' => 'trial_days.errors.required',
-            'title.max' => 'trial_days.errors.too_long',
-            'city.max' => 'trial_days.errors.too_long',
-            'venue.max' => 'trial_days.errors.too_long',
-            'description.max' => 'trial_days.errors.too_long',
-            'age_max.gte' => 'trial_days.errors.age_range',
-            'age_min.between' => 'trial_days.errors.age_range',
-            'age_max.between' => 'trial_days.errors.age_range',
-            'capacity.between' => 'trial_days.errors.capacity',
-            'capacity.integer' => 'trial_days.errors.capacity',
-            'after_or_equal' => 'trial_days.errors.date',
-            'before_or_equal' => 'trial_days.errors.date',
-            'event_date.date_format' => 'trial_days.errors.date',
-            'start_time.date_format' => 'trial_days.errors.time',
-            'accepted' => 'trial_days.errors.free_trial',
-            'is_womens.boolean' => 'trial_days.errors.invalid',
-            'string' => 'trial_days.errors.invalid',
-            'integer' => 'trial_days.errors.invalid',
-            'in' => 'trial_days.errors.invalid',
-        ]);
-        if (! Club::find($data['club_id'])?->isVerified()) {
-            throw ValidationException::withMessages(['club_id' => 'trial_days.errors.club_not_verified']);
-        }
-        // The checker on each text, so the error shows under the field that has the problem (the model checks again).
-        // B155 (as B154): the one-line texts are saved as the checker reads them (TypedText::clean: no invisible or
-        // direction-control characters, one line) and the description without direction controls (line breaks kept), so a
-        // sentence typed backwards after a right-to-left override can't pass the checker and read forwards on the page.
+        ];
+    }
+
+    /**
+     * The checker on each text, so the error shows under the field that has the problem (the model checks again).
+     * B155 (as B154): the one-line texts are saved as the checker reads them (TypedText::clean: no invisible or
+     * direction-control characters, one line) and the description without direction controls (line breaks kept), so a
+     * sentence typed backwards after a right-to-left override can't pass the checker and read forwards on the page.
+     *
+     * @param  array<string, mixed>  $data
+     * @return array<string, mixed>
+     */
+    private function cleanTexts(array $data): array
+    {
         $texts = [];
         foreach (['title', 'city', 'venue', 'description'] as $field) {
             // B237: a description with nothing visible left is no description.
@@ -175,14 +210,31 @@ class TrialDaysController extends Controller
             throw ValidationException::withMessages($texts);
         }
 
-        try {
-            $day = TrialDay::post($user, [...$data, 'free_trial_declared' => true]);
-        } catch (TrialDayRefused $e) {
-            return back()->withErrors(['trial_day' => 'trial_days.errors.'.$e->reason]);
-        }
-
-        return to_route('trial_days', ['event' => $day->id]);
+        return $data;
     }
+
+    /** Error keys of the posting and editing forms. */
+    private const MESSAGES = [
+        'required' => 'trial_days.errors.required',
+        'title.max' => 'trial_days.errors.too_long',
+        'city.max' => 'trial_days.errors.too_long',
+        'venue.max' => 'trial_days.errors.too_long',
+        'description.max' => 'trial_days.errors.too_long',
+        'age_max.gte' => 'trial_days.errors.age_range',
+        'age_min.between' => 'trial_days.errors.age_range',
+        'age_max.between' => 'trial_days.errors.age_range',
+        'capacity.between' => 'trial_days.errors.capacity',
+        'capacity.integer' => 'trial_days.errors.capacity',
+        'after_or_equal' => 'trial_days.errors.date',
+        'before_or_equal' => 'trial_days.errors.date',
+        'event_date.date_format' => 'trial_days.errors.date',
+        'start_time.date_format' => 'trial_days.errors.time',
+        'accepted' => 'trial_days.errors.free_trial',
+        'is_womens.boolean' => 'trial_days.errors.invalid',
+        'string' => 'trial_days.errors.invalid',
+        'integer' => 'trial_days.errors.invalid',
+        'in' => 'trial_days.errors.invalid',
+    ];
 
     public function cancel(Request $request, TrialDay $trialDay): RedirectResponse
     {
@@ -239,7 +291,10 @@ class TrialDaysController extends Controller
 
     // ---- Data ------------------------------------------------------------
 
-    /** Upcoming events the player registered for (any status, so a cancelled or hidden one is explained). @return Collection<int, TrialDay> */
+    /**
+     * Upcoming events the player registered for (any status, so a cancelled or hidden one is explained); also a guardian's
+     * read-only list of their child's. @return Collection<int, TrialDay>
+     */
     private function myRegisteredEvents(User $user): Collection
     {
         return TrialDay::with('club')->withCount(['registrations as registered_count' => fn ($q) => $q->where('status', 'registered')])
@@ -305,6 +360,8 @@ class TrialDaysController extends Controller
             ...$this->baseData($d),
             'club_verified' => $verified,
             'past' => $d->event_date !== null && $d->event_date->lt(today()),
+            // Part 2: the organising club may edit it (published, not past, club verified).
+            'editable' => $d->editBlockReason() === null,
             // B117: hidden after an "asks for money" report: no messages to the registered players through it.
             'messaging_blocked' => $d->isHeldForMoneyReport(),
             'registered' => $verified ? $d->registrations->map(function (TrialDayRegistration $r) {

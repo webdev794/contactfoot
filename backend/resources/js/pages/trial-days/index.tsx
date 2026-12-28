@@ -50,6 +50,8 @@ interface ClubTrialDay extends TrialDay {
     past: boolean;
     /** B117: hidden after an "asks for money" report: the club can't write to the registered players through it. */
     messaging_blocked: boolean;
+    /** Part 2: the organising club may edit it (published, not past, club verified). */
+    editable: boolean;
     registered: {
         id: number;
         registered_at: string | null;
@@ -75,6 +77,8 @@ interface Props {
     events: TrialDay[];
     registrations: TrialDay[];
     clubEvents: ClubTrialDay[];
+    /** Part 2: a parent or guardian's children (links that count) with their upcoming registrations, read only. */
+    wardRegistrations: { ward: { id: number; name: string }; events: TrialDay[] }[];
     clubs: { id: number; name: string; country: string; verified: boolean }[];
     options: Options;
 }
@@ -118,7 +122,8 @@ export default function TrialDays(props: Props) {
     const [registering, setRegistering] = useState<TrialDay | null>(null);
     const [reporting, setReporting] = useState<TrialDay | null>(null);
     const [creating, setCreating] = useState(false);
-    const hasExamples = [...events, ...registrations, ...clubEvents].some((d) => d.example);
+    const wardRegistrations = props.wardRegistrations ?? [];
+    const hasExamples = [...events, ...registrations, ...clubEvents, ...wardRegistrations.flatMap((w) => w.events)].some((d) => d.example);
 
     // A bell link (?event=<id>) scrolls to the event.
     useEffect(() => {
@@ -159,13 +164,13 @@ export default function TrialDays(props: Props) {
                             {creating ? t('virtual_trials.cancel') : t('trial_days.club.new')}
                         </button>
                     </div>
-                    {creating && <CreateTrialDay clubs={props.clubs} options={props.options} onDone={() => setCreating(false)} />}
+                    {creating && <TrialDayForm clubs={props.clubs} options={props.options} onDone={() => setCreating(false)} />}
                     {clubEvents.length === 0 ? (
                         <p className={cn(panel, 'text-mute')}>{t(props.clubs.length === 0 ? 'trial_days.club.no_club' : 'trial_days.club.empty')}</p>
                     ) : (
                         <ul className="flex flex-col gap-3">
                             {clubEvents.map((d) => (
-                                <ClubEvent key={d.id} event={d} selected={d.id === props.selectedId} />
+                                <ClubEvent key={d.id} event={d} selected={d.id === props.selectedId} clubs={props.clubs} options={props.options} />
                             ))}
                         </ul>
                     )}
@@ -192,6 +197,29 @@ export default function TrialDays(props: Props) {
                     </ul>
                 </section>
             )}
+
+            {wardRegistrations.map(({ ward, events: wardEvents }) => (
+                <section key={ward.id} className="mb-6" aria-labelledby={`td-ward-${ward.id}`}>
+                    <h2 id={`td-ward-${ward.id}`} className="text-[26px] break-words">
+                        {t('trial_days.ward.title', { name: ward.name })}
+                    </h2>
+                    <p className="text-mute text-sm">{t('trial_days.ward.note', { name: ward.name })}</p>
+                    <ul>
+                        {wardEvents.map((d) => (
+                            <EventRow
+                                key={d.id}
+                                event={d}
+                                mode="other"
+                                selected={d.id === props.selectedId}
+                                onRegister={setRegistering}
+                                onReport={setReporting}
+                                mine
+                                readOnly
+                            />
+                        ))}
+                    </ul>
+                </section>
+            ))}
 
             <section aria-labelledby="td-list">
                 <h2 id="td-list" className={cn('text-[26px]', mode !== 'club' && registrations.length === 0 && 'sr-only')}>
@@ -284,6 +312,7 @@ function EventRow({
     mode,
     selected,
     mine,
+    readOnly,
     onRegister,
     onReport,
 }: {
@@ -291,6 +320,8 @@ function EventRow({
     mode: Mode;
     selected: boolean;
     mine?: boolean;
+    /** Part 2: a guardian's copy of their child's registration (no buttons). */
+    readOnly?: boolean;
     onRegister: (d: TrialDay) => void;
     onReport: (d: TrialDay) => void;
 }) {
@@ -316,7 +347,8 @@ function EventRow({
                     ) : (
                         <span className={tag}>{t('trial_days.verified')}</span>
                     )}
-                    {!stopped && (
+                    {readOnly && !stopped && <span className={tag}>{t('trial_days.registered')}</span>}
+                    {!stopped && !readOnly && (
                         <span className={cn(tag, d.spots_left === 0 && 'bg-line text-ink')}>
                             {d.spots_left === 0 ? t('trial_days.full') : t('trial_days.spots_left', { count: d.spots_left })}
                         </span>
@@ -343,14 +375,16 @@ function EventRow({
                     </div>
                 )}
             </div>
-            <div className="flex flex-col items-end gap-1">
-                <Action event={d} mode={mode} onRegister={onRegister} />
-                {mode !== 'guest' && !stopped && (
-                    <button type="button" onClick={() => onReport(d)} className="text-mute min-h-10 text-sm underline underline-offset-2">
-                        {t('opportunities.report.button')}
-                    </button>
-                )}
-            </div>
+            {!readOnly && (
+                <div className="flex flex-col items-end gap-1">
+                    <Action event={d} mode={mode} onRegister={onRegister} />
+                    {mode !== 'guest' && !stopped && (
+                        <button type="button" onClick={() => onReport(d)} className="text-mute min-h-10 text-sm underline underline-offset-2">
+                            {t('opportunities.report.button')}
+                        </button>
+                    )}
+                </div>
+            )}
         </li>
     );
 }
@@ -599,11 +633,12 @@ function ReportForm({ event, reportTypes, onClose }: { event: TrialDay; reportTy
 
 // ---- Clubs ---------------------------------------------------------------
 
-function ClubEvent({ event: d, selected }: { event: ClubTrialDay; selected: boolean }) {
+function ClubEvent({ event: d, selected, clubs, options }: { event: ClubTrialDay; selected: boolean; clubs: Props['clubs']; options: Options }) {
     const t = useT();
     const labels = useLabels();
     const dates = useDates();
     const [confirm, setConfirm] = useState(false);
+    const [editing, setEditing] = useState(false);
     const [error, setError] = useState<string | undefined>();
     const [open, setOpen] = useState(selected || d.registered.length > 0);
     const statusKey = d.status !== 'published' ? `trial_days.club.status.${d.status}` : d.past ? 'trial_days.club.past' : null;
@@ -680,6 +715,11 @@ function ClubEvent({ event: d, selected }: { event: ClubTrialDay; selected: bool
             {d.status === 'published' && !d.past && (
                 // B115: on a phone the cancel button goes under the event (beside it, it squeezed the text to one word a line).
                 <div className="flex w-full flex-wrap items-center justify-end gap-x-3 gap-y-1 sm:w-auto sm:flex-col sm:items-end">
+                    {d.editable && !confirm && (
+                        <button type="button" onClick={() => setEditing((v) => !v)} className={editing ? btnGhost : btnPitch} aria-expanded={editing}>
+                            {editing ? t('virtual_trials.cancel') : t('trial_days.edit.button')}
+                        </button>
+                    )}
                     {confirm ? (
                         <>
                             <button type="button" onClick={cancel} className={cn(btnGhost, 'border-alert text-alert')}>
@@ -701,28 +741,38 @@ function ClubEvent({ event: d, selected }: { event: ClubTrialDay; selected: bool
                     <FieldError message={error} />
                 </div>
             )}
+            {editing && d.editable && (
+                <div className="w-full">
+                    <TrialDayForm clubs={clubs} options={options} event={d} onDone={() => setEditing(false)} />
+                </div>
+            )}
         </li>
     );
 }
 
-function CreateTrialDay({ clubs, options, onDone }: { clubs: Props['clubs']; options: Options; onDone: () => void }) {
+/**
+ * Posting a trial day, or (part 2) editing one of the club's own: then only the date, time, place, details and number of
+ * places change (TrialDay::EDITABLE); the club, position, ages and women's tag stay as posted.
+ */
+function TrialDayForm({ clubs, options, event, onDone }: { clubs: Props['clubs']; options: Options; event?: ClubTrialDay; onDone: () => void }) {
     const t = useT();
     const labels = useLabels();
     const verified = clubs.filter((c) => c.verified);
     const first = verified[0] ?? clubs[0];
+    const registered = event ? event.capacity - event.spots_left : 0;
     const form = useForm({
         club_id: first ? String(first.id) : '',
-        title: '',
-        city: '',
-        country: '',
-        venue: '',
-        event_date: '',
-        start_time: '',
+        title: event?.title ?? '',
+        city: event?.city ?? '',
+        country: event?.country ?? '',
+        venue: event?.venue ?? '',
+        event_date: event?.date ?? '',
+        start_time: event?.time ?? '',
         position: '',
         age_min: '',
         age_max: '',
-        capacity: '',
-        description: '',
+        capacity: event ? String(event.capacity) : '',
+        description: event?.description ?? '',
         is_womens: false as boolean,
         free_trial_declared: false as boolean,
     });
@@ -740,11 +790,25 @@ function CreateTrialDay({ clubs, options, onDone }: { clubs: Props['clubs']; opt
             age_max: d.age_max === '' ? null : Number(d.age_max),
             capacity: d.capacity === '' ? null : Number(d.capacity),
         }));
+        if (event) {
+            form.transform((d) => ({
+                title: d.title,
+                city: d.city,
+                country: d.country,
+                venue: d.venue || null,
+                event_date: d.event_date,
+                start_time: d.start_time || null,
+                capacity: d.capacity === '' ? null : Number(d.capacity),
+                description: d.description || null,
+            }));
+            form.patch(route('trial_days.update', event.id), { preserveScroll: true, onSuccess: onDone });
+            return;
+        }
         form.post(route('trial_days.store'), { preserveScroll: true, onSuccess: onDone });
     };
 
-    if (clubs.length === 0) return <p className={cn(panel, 'text-mute mb-4')}>{t('trial_days.club.no_club')}</p>;
-    if (verified.length === 0) return <p className={cn(panel, 'mb-4')}>{t('trial_days.errors.club_not_verified')}</p>;
+    if (!event && clubs.length === 0) return <p className={cn(panel, 'text-mute mb-4')}>{t('trial_days.club.no_club')}</p>;
+    if (!event && verified.length === 0) return <p className={cn(panel, 'mb-4')}>{t('trial_days.errors.club_not_verified')}</p>;
 
     const text = (name: 'title' | 'city' | 'venue', max: number, placeholder?: string) => (
         <input
@@ -758,9 +822,10 @@ function CreateTrialDay({ clubs, options, onDone }: { clubs: Props['clubs']; opt
     );
 
     return (
-        <form onSubmit={submit} noValidate className={cn(panel, 'mb-4 grid gap-3 sm:grid-cols-2')}>
-            <h3 className="text-[22px] sm:col-span-2">{t('trial_days.club.new')}</h3>
-            {verified.length > 1 && (
+        <form onSubmit={submit} noValidate className={cn(event ? 'border-line mt-3 border-t pt-3' : cn(panel, 'mb-4'), 'grid gap-3 sm:grid-cols-2')}>
+            <h3 className="text-[22px] sm:col-span-2">{t(event ? 'trial_days.edit.title' : 'trial_days.club.new')}</h3>
+            {event && <p className="text-mute text-sm sm:col-span-2">{t('trial_days.edit.note')}</p>}
+            {!event && verified.length > 1 && (
                 <label className={cn(fieldLabel, 'sm:col-span-2')}>
                     {t('trial_days.form.club')}
                     <select value={form.data.club_id} onChange={(e) => form.setData('club_id', e.target.value)} className={inputClass}>
@@ -815,57 +880,69 @@ function CreateTrialDay({ clubs, options, onDone }: { clubs: Props['clubs']; opt
                 <input type="time" value={form.data.start_time} onChange={(e) => form.setData('start_time', e.target.value)} className={inputClass} />
                 <FieldError message={errors.start_time} />
             </label>
-            <label className={fieldLabel}>
-                {t('trial_days.form.position')}
-                <select value={form.data.position} onChange={(e) => form.setData('position', e.target.value)} className={inputClass}>
-                    <option value="">{t('virtual_trials.any_position')}</option>
-                    {options.positions.map((p) => (
-                        <option key={p} value={p}>
-                            {labels.position(p)}
-                        </option>
-                    ))}
-                </select>
-                <FieldError message={errors.position} />
-            </label>
+            {!event && (
+                <label className={fieldLabel}>
+                    {t('trial_days.form.position')}
+                    <select value={form.data.position} onChange={(e) => form.setData('position', e.target.value)} className={inputClass}>
+                        <option value="">{t('virtual_trials.any_position')}</option>
+                        {options.positions.map((p) => (
+                            <option key={p} value={p}>
+                                {labels.position(p)}
+                            </option>
+                        ))}
+                    </select>
+                    <FieldError message={errors.position} />
+                </label>
+            )}
             <label className={fieldLabel}>
                 {t('trial_days.form.capacity')}
                 <input
                     type="number"
-                    min={1}
+                    min={Math.max(1, registered)}
                     max={options.maxCapacity}
                     value={form.data.capacity}
                     onChange={(e) => form.setData('capacity', e.target.value)}
                     className={inputClass}
                 />
-                <FieldError message={errors.capacity} />
+                {event && registered > 0 && (
+                    <span className="text-mute text-[13px] font-normal">{t('trial_days.edit.capacity_min', { count: registered })}</span>
+                )}
+                <FieldError message={errors.capacity === 'trial_days.errors.capacity_below_registered' ? undefined : errors.capacity} />
+                {errors.capacity === 'trial_days.errors.capacity_below_registered' && (
+                    <p className="text-alert text-sm" role="alert">
+                        {t('trial_days.errors.capacity_below_registered', { count: registered })}
+                    </p>
+                )}
             </label>
-            <div className="grid grid-cols-2 gap-3 sm:col-span-2 sm:max-w-md">
-                <label className={fieldLabel}>
-                    {t('trial_days.form.age_min')}
-                    <input
-                        type="number"
-                        min={14}
-                        max={45}
-                        value={form.data.age_min}
-                        onChange={(e) => form.setData('age_min', e.target.value)}
-                        className={inputClass}
-                    />
-                </label>
-                <label className={fieldLabel}>
-                    {t('trial_days.form.age_max')}
-                    <input
-                        type="number"
-                        min={14}
-                        max={45}
-                        value={form.data.age_max}
-                        onChange={(e) => form.setData('age_max', e.target.value)}
-                        className={inputClass}
-                    />
-                </label>
-                <div className="col-span-2">
-                    <FieldError message={errors.age_min ?? errors.age_max} />
+            {!event && (
+                <div className="grid grid-cols-2 gap-3 sm:col-span-2 sm:max-w-md">
+                    <label className={fieldLabel}>
+                        {t('trial_days.form.age_min')}
+                        <input
+                            type="number"
+                            min={14}
+                            max={45}
+                            value={form.data.age_min}
+                            onChange={(e) => form.setData('age_min', e.target.value)}
+                            className={inputClass}
+                        />
+                    </label>
+                    <label className={fieldLabel}>
+                        {t('trial_days.form.age_max')}
+                        <input
+                            type="number"
+                            min={14}
+                            max={45}
+                            value={form.data.age_max}
+                            onChange={(e) => form.setData('age_max', e.target.value)}
+                            className={inputClass}
+                        />
+                    </label>
+                    <div className="col-span-2">
+                        <FieldError message={errors.age_min ?? errors.age_max} />
+                    </div>
                 </div>
-            </div>
+            )}
             <label className={cn(fieldLabel, 'sm:col-span-2')}>
                 {t('trial_days.form.description')}
                 <textarea
@@ -878,28 +955,33 @@ function CreateTrialDay({ clubs, options, onDone }: { clubs: Props['clubs']; opt
                 />
                 <FieldError message={errors.description} />
             </label>
-            <label className="flex items-start gap-2 text-sm sm:col-span-2">
-                <input
-                    type="checkbox"
-                    checked={form.data.is_womens}
-                    onChange={(e) => form.setData('is_womens', e.target.checked)}
-                    className="mt-1 size-4"
-                />
-                <span>{t('trial_days.form.womens')}</span>
-            </label>
-            <label className="flex items-start gap-2 text-sm sm:col-span-2">
-                <input
-                    type="checkbox"
-                    checked={form.data.free_trial_declared}
-                    onChange={(e) => form.setData('free_trial_declared', e.target.checked)}
-                    className="mt-1 size-4"
-                />
-                <span>{t('trial_days.form.free')}</span>
-            </label>
+            {!event && (
+                <>
+                    <label className="flex items-start gap-2 text-sm sm:col-span-2">
+                        <input
+                            type="checkbox"
+                            checked={form.data.is_womens}
+                            onChange={(e) => form.setData('is_womens', e.target.checked)}
+                            className="mt-1 size-4"
+                        />
+                        <span>{t('trial_days.form.womens')}</span>
+                    </label>
+                    <label className="flex items-start gap-2 text-sm sm:col-span-2">
+                        <input
+                            type="checkbox"
+                            checked={form.data.free_trial_declared}
+                            onChange={(e) => form.setData('free_trial_declared', e.target.checked)}
+                            className="mt-1 size-4"
+                        />
+                        <span>{t('trial_days.form.free')}</span>
+                    </label>
+                </>
+            )}
             <div className="sm:col-span-2">
                 <FieldError message={errors.free_trial_declared ?? errors.trial_day} />
+                {event && registered > 0 && <p className="text-mute mb-1 text-[13px]">{t('trial_days.edit.players_told')}</p>}
                 <button type="submit" disabled={form.processing} className={cn(btnPitch, 'mt-1')}>
-                    {t('trial_days.form.publish')}
+                    {t(event ? 'trial_days.edit.save' : 'trial_days.form.publish')}
                 </button>
             </div>
         </form>

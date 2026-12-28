@@ -214,6 +214,8 @@ The tar never contains `.env` or the database, so live data is safe.
 3. Delete the files listed in `RELEASE-DELETE.txt` (if any), then `RELEASE-README.txt` and `RELEASE-DELETE.txt`.
 4. Open `/ContactFoot/_deploy`, paste the token, press the button. (With SSH instead: `php artisan migrate --force` then `php artisan optimize:clear`.)
 
+**Cron job (once, in the hosting panel):** the trial day reminders (a bell the day before each event) are sent by Laravel's scheduler. Add a cron job that runs every minute (or at least every hour): `cd /path/to/ContactFoot && php artisan schedule:run >> /dev/null 2>&1`. Without it nothing breaks, but no reminders are sent. Safe to run often: a registration is never reminded twice. By hand: `php artisan trial-days:remind`.
+
 **Keep the demo data fresh (test server only):** demo offers, virtual trials and scholarships have deadlines a few months ahead. On `/_deploy`, tick **"Also add the demo data"** before pressing the button: after `db:seed` it runs `demo:refresh-dates`, which moves the deadlines of the demo rows (only those the demo seeder made, never offers posted on the site or real clubs) back to 6–12 months ahead and puts the expired demo offers back on the board. Hidden, removed or reported offers stay as they are. Safe to tick on every update; it never runs on a live site (`APP_ENV=production`). With SSH: `php artisan demo:refresh-dates`. On this PC too: `php artisan demo:refresh-dates` (inside `backend`).
 
 The first page load after an update can take a few seconds while caches warm up.
