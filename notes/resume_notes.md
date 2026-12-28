@@ -8,6 +8,15 @@ How to resume: open the project and tell Claude "read notes/resume_notes.md and 
 ---
 
 
+## 2026-12-28 (Mon) 18:44 — stopped for today (owner)
+
+- **Where we stopped:** no agent running; emulator, memory logger and adb stopped; everything committed and pushed to GitHub (main = origin/main). Nothing is half-done.
+- **Done since 17:55:** B267 fixed (3b50b0d) and verified in APK preview 5 (build e4877c42, `releases/contactfoot-2026-12-28-app-preview-5.apk`); its link in the client list (item 1); Monday's client list shortened to one line per task (98ec5e9); pushed to GitHub after a secret check of the 77 commits (scan script `main-setup/prepush/scan.py` in the scratchpad: known secret values + risky files, history included).
+- **Client:** the owner sends the client today's list with the preview 5 link. The test server already runs tar 03e205d; nothing website-side changed since, so no tar is waiting.
+- **Open bugs** (details in `notes/test.md`): B266 (stream B: no Share button on the player card `/card/{token}`; adding `/card` to `SHARE_PAGE_PATHS` also needs MobileAppTest's GETs of the share paths changed, `/card` alone gives 404), B268 (stream A: `/opportunities?offer=<id>` doesn't scroll to or mark the offer, also in Chrome; the server sends focusId, the effect in `backend/resources/js/pages/opportunities/index.tsx` lines 54-64 fails), B269 (stream B: offline, Coaches and My passport show "could not be reached" instead of their saved copy; Licensed agents and My career work). B263-B265 wait for the tester's re-test.
+- **First tomorrow:** 1. worker B: B269 + B266; worker A: B268; tester: re-test B263-B265 and the fixes, then the merged main. 2. Client list: the player card once B265 passes. 3. End of day: APK preview 6 (6th of 15 free builds) from merged main + phone check (B266, B269 in the app; B268 through a link), all agents paused and Chrome closed; its link in the client list only if it passes. 4. A tar for the website fixes only when the owner asks.
+- **Time estimate:** the three bugs about 1-1.5 hours with two workers and the tester; APK + phone check about 45 minutes at the end of the day.
+
 ## 2026-12-28 (Mon) 18:25 — APK preview 5 (B267 fixed) checked; its download link is in the client list
 
 - Owner: the client gets the app link today; the rest tomorrow. B267 fixed by the main session (3b50b0d: Home trial days, the bell's and Home's unread labels pass counts as numbers; MobileAppTest checks no `count: number(` is left in mobile/src); stream-b fast-forwarded to it.
