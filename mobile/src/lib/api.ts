@@ -1,12 +1,8 @@
-// Calls to Contactfoot's JSON API (backend/routes/api.php). Part 1: public data only, no sign-in.
+// Calls to Contactfoot's JSON API (backend/routes/api.php): public data only, no sign-in.
+
+import { readHomeFeed, type HomeFeed } from '@shared/appUi';
 
 import { apiUrl } from '@/lib/config';
-
-export interface HomeStats {
-  open_offers: number;
-  countries_covered: number;
-  new_today: number;
-}
 
 const TIMEOUT_MS = 15_000;
 
@@ -42,13 +38,10 @@ async function getJson<T>(endpoint: string): Promise<T> {
   }
 }
 
-/** The website Home's hero numbers (open offers, countries covered, new today). */
-export async function fetchHomeStats(): Promise<HomeStats> {
-  const data = await getJson<{ stats?: Partial<HomeStats> } | null>('home');
-  const n = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) && v >= 0 ? v : 0);
-  return {
-    open_offers: n(data?.stats?.open_offers),
-    countries_covered: n(data?.stats?.countries_covered),
-    new_today: n(data?.stats?.new_today),
-  };
+/**
+ * Home (parts 1 and 6): the website Home's hero numbers, the 3 newest offers, the next 3 trial days (country names in
+ * the app's language) and the newest app version; checked by packages/shared/src/appUi.ts readHomeFeed.
+ */
+export async function fetchHome(locale: string): Promise<HomeFeed> {
+  return readHomeFeed(await getJson<unknown>(`home?lang=${encodeURIComponent(locale)}`));
 }

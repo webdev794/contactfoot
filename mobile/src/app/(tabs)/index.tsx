@@ -4,14 +4,18 @@
 // app); a signed-in member (/app/badge) gets "My space", the unread messages and the passport step. Every page opens
 // in the app (lib/pages.ts). The last numbers the app got are kept on the phone: without network, Home shows them with
 // their date instead of dashes (packages/shared/src/appUi.ts), and "Try again" stays. The error text says "check your
-// connection" only when the phone has no network, else "not available right now" (part 4, lib/network.ts).
+// connection" only when the phone has no network, else "not available right now" (part 4, lib/network.ts). The header's
+// Share button shares the website's Home address (part 5). Under the numbers (part 6): the new-version notice, the 3
+// newest offers and the next 3 trial days (components/home-lists.tsx), saved on the phone with the numbers for offline.
 
 import {
-  homeNumbersToSave,
+  homeFeedToSave,
   LOAD_PROBLEM_TEXT,
-  readSavedHomeNumbers,
+  readSavedHomeFeed,
+  type HomeFeed,
+  type HomeNumbers,
   type LoadProblem,
-  type SavedHomeNumbers,
+  type SavedHomeFeed,
 } from '@shared/appUi';
 import { shortDate } from '@shared/i18n';
 import { SERVICES } from '@shared/nav';
@@ -20,45 +24,50 @@ import { useCallback, useEffect, useState } from 'react';
 import { Image, Pressable, RefreshControl, StyleSheet, View } from 'react-native';
 
 import { Hero, HeroStat } from '@/components/hero';
+import { HomeOffers, HomeTrialDays } from '@/components/home-lists';
 import { AppText, Button, Panel, Screen, TextLink } from '@/components/ui';
 import { Brand, Fonts, MinTouch, Radius, Spacing } from '@/constants/theme';
+import { UpdateBanner } from '@/components/update-banner';
 import { useColors } from '@/hooks/use-colors';
-import { ApiError, fetchHomeStats, type HomeStats } from '@/lib/api';
+import { ApiError, fetchHome } from '@/lib/api';
 import { useI18n } from '@/lib/i18n';
 import { useAccount } from '@/lib/account';
 import { problemOf } from '@/lib/network';
 import { initials, openPage } from '@/lib/pages';
+import { useStaticShareTarget } from '@/lib/share';
 import { getSetting, setSetting } from '@/lib/storage';
 
 const SAVED_NUMBERS = 'home_numbers';
 
-type Load = { state: 'loading' } | { state: 'error'; problem: LoadProblem } | { state: 'done'; stats: HomeStats };
+type Load = { state: 'loading' } | { state: 'error'; problem: LoadProblem } | { state: 'done'; feed: HomeFeed };
 
 export default function HomeScreen() {
-  const { t, number, intl } = useI18n();
+  const { t, number, intl, locale } = useI18n();
   const { signedIn, badge, refresh: refreshBadge } = useAccount();
   const unread = signedIn ? (badge?.messages ?? 0) : 0;
   const colors = useColors();
   const router = useRouter();
   const [load, setLoad] = useState<Load>({ state: 'loading' });
   const [refreshing, setRefreshing] = useState(false);
-  // The last numbers the app got (read once from the phone; updated after each answer).
-  const [saved, setSaved] = useState<SavedHomeNumbers | null>(() => readSavedHomeNumbers(getSetting(SAVED_NUMBERS)));
+  useStaticShareTarget('home', '/', 'Contactfoot');
+  // The last numbers and cards the app got (read once from the phone; updated after each answer).
+  const [saved, setSaved] = useState<SavedHomeFeed | null>(() => readSavedHomeFeed(getSetting(SAVED_NUMBERS)));
 
+  // Loaded again when the language changes (the API names the countries in the app's language).
   const refresh = useCallback(async () => {
     try {
-      const stats = await fetchHomeStats();
-      const raw = homeNumbersToSave(stats);
+      const feed = await fetchHome(locale);
+      const raw = homeFeedToSave(feed, locale);
       setSetting(SAVED_NUMBERS, raw);
-      setSaved(readSavedHomeNumbers(raw));
-      setLoad({ state: 'done', stats });
+      setSaved(readSavedHomeFeed(raw));
+      setLoad({ state: 'done', feed });
     } catch (error) {
       // No network on the phone: "check your connection"; online but the website answered with an error or not at
       // all (404 while the test site has no /api/v1/home, 500, timeout): "not available right now" (part 4).
       const problem = await problemOf(error instanceof ApiError ? error.answered : true);
       setLoad({ state: 'error', problem });
     }
-  }, []);
+  }, [locale]);
 
   useEffect(() => {
     // Loads the numbers from the website (an outside system): the state changes after the answer comes.
@@ -66,10 +75,11 @@ export default function HomeScreen() {
     void refresh();
   }, [refresh]);
 
-  // Live numbers; while loading or without network the saved ones (with their date), else dashes.
+  // Live numbers and cards; while loading or without network the saved ones (with their date), else dashes and no lists.
   const shown = load.state === 'done' ? null : saved;
-  const stat = (key: keyof HomeStats) =>
-    load.state === 'done' ? number(load.stats[key]) : shown ? number(shown.stats[key]) : '—';
+  const feed = load.state === 'done' ? load.feed : (shown?.feed ?? null);
+  const stat = (key: keyof HomeNumbers) =>
+    load.state === 'done' ? number(load.feed.stats[key]) : shown ? number(shown.stats[key]) : '—';
   const savedWhen = shown
     ? t('app.saved_numbers', {
         date: shortDate(shown.savedAt, intl),
@@ -111,6 +121,10 @@ export default function HomeScreen() {
           />
         </Panel>
       ) : null}
+
+      {feed ? <UpdateBanner release={feed.app} /> : null}
+      {feed?.offers ? <HomeOffers offers={feed.offers} /> : null}
+      {feed?.trialDays ? <HomeTrialDays days={feed.trialDays} /> : null}
 
       <Image
         source={require('@/assets/images/home-poster.webp')}

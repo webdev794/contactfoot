@@ -4,6 +4,7 @@
 // Expo reads EXPO_PUBLIC_* variables at build time (also from mobile/.env.local, git-ignored).
 
 import { sitePageUrl } from '@shared/appWeb';
+import Constants from 'expo-constants';
 
 /** The test server, until the client's domain exists (notes/requirements.md). */
 export const DEFAULT_API_URL = 'https://testcaresortwork.co.in/ContactFoot';
@@ -28,3 +29,9 @@ export const pageUrl = (path: string, locale: string): string => sitePageUrl(SIT
 export function apiUrl(endpoint: string): string {
   return siteUrl(`/api/v1/${endpoint.replace(/^\/+/, '')}`);
 }
+
+/**
+ * This app's own version ("version" in app.json, built into the APK), compared with the newest one the website names
+ * (GET /api/v1/home `app`, phone app part 6); "" when not known (then no new-version notice).
+ */
+export const APP_VERSION: string = Constants.expoConfig?.version ?? '';

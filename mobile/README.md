@@ -42,6 +42,9 @@ App identity (`app.json`): name **Contactfoot**, package `com.contactfoot.app` (
 upload if the client wants another: it can't change afterwards), version `1.0.0`, `versionCode` 1 (raise it for every
 new upload), icon and splash made from the website's logo (`assets/images/icon.png`, `android-icon-foreground.png`,
 `splash-icon.png`). The server the app uses is set at build time (`EXPO_PUBLIC_API_URL`, in `eas.json` for the cloud).
+Links to that server's site folder open in the app (`app.config.ts` adds the Android intent filter for its host and
+folder, autoVerify off; on Android 12+ turn them on once in the app's settings, Open by default › Add links; decisions.md
+2026-12-28, part 5).
 
 ### A. In Expo's cloud (an Expo account; nothing to install)
 

@@ -2,23 +2,36 @@
 // an <iframe>, in the app's language, with the same loading bar. A browser can't read or steer a page of another site
 // inside a frame, so here there is no page history, no Home detection and no badge; and the browser sends no
 // "ContactfootApp/1" marker, so the website shows its own header unless the browser's User-Agent is set to include it
-// (mobile/README.md, "Run in a browser").
+// (mobile/README.md, "Run in a browser"). Share (part 5) shares the page chosen in the app (the frame's own links can't
+// be read).
 
-import { createElement, useEffect, useRef, useState } from 'react';
+import { sitePath } from '@shared/appWeb';
+import { useFocusEffect } from 'expo-router';
+import { createElement, useCallback, useEffect, useId, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import type { SiteViewProps } from '@/components/site-view-props';
 import { AppText } from '@/components/ui';
 import { Brand, Spacing } from '@/constants/theme';
 import { useColors } from '@/hooks/use-colors';
-import { pageUrl } from '@/lib/config';
+import { pageUrl, SITE_URL } from '@/lib/config';
 import { useI18n } from '@/lib/i18n';
+import { clearShareTarget, setShareTarget, sharePage } from '@/lib/share';
 
 export function SiteView({ path, nonce = 0, onPathChange, coverText }: SiteViewProps) {
   const { t, locale } = useI18n();
   const colors = useColors();
   const src = pageUrl(path, locale);
   const [loading, setLoading] = useState(true);
+  const owner = useId();
+
+  // Share: the page chosen in the app, while this screen is on screen.
+  useFocusEffect(
+    useCallback(() => {
+      setShareTarget(owner, { address: src, path: sitePath(SITE_URL, src), share: () => sharePage(src, null) });
+      return () => clearShareTarget(owner);
+    }, [owner, src]),
+  );
   // A new choice of the same page (nonce) loads it again: a new frame.
   const key = `${src}#${nonce}`;
   const lastKey = useRef(key);

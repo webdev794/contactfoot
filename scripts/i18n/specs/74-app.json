@@ -1,5 +1,5 @@
 {
-    "// note": "Phone app (mobile/, Expo), parts 1 to 4 (app.unavailable*: the phone is online but Contactfoot does not answer properly, part 4): the texts only the app needs (app.tab_*: shorter tab labels where the website's word is too wide for a 360 dp phone, B253); everything else comes from the website's keys (nav.*, pages.*, home.*, services.*, header.*, account.*, notifications.*). Manual texts: review by native speakers.",
+    "// note": "Phone app (mobile/, Expo), parts 1 to 6 (app.unavailable*: the phone is online but Contactfoot does not answer properly, part 4; app.share: the header's Share button, read by screen readers, part 5; app.next_trial_days, app.no_trial_days, app.all_*: Home's lists, app.update_*: the new-version notice, part 6): the texts only the app needs (app.tab_*: shorter tab labels where the website's word is too wide for a 360 dp phone, B253); everything else comes from the website's keys (nav.*, pages.*, home.*, services.*, header.*, account.*, notifications.*). Manual texts: review by native speakers.",
 
     "app.loading": {
         "manual": { "fr": "Chargement de la page…", "en": "Loading the page…", "es": "Cargando la página…", "pt": "A carregar a página…", "de": "Seite wird geladen …", "ru": "Загрузка страницы…", "zh": "正在加载页面…", "ar": "جارٍ تحميل الصفحة…" }
@@ -36,5 +36,29 @@
     },
     "app.tab_my_space": {
         "manual": { "fr": "Mon espace", "en": "My space", "es": "Mi espacio", "pt": "Meu espaço", "de": "Mein Bereich", "ru": "Кабинет", "zh": "我的空间", "ar": "مساحتي" }
+    },
+    "app.share": {
+        "manual": { "fr": "Partager cette page", "en": "Share this page", "es": "Compartir esta página", "pt": "Partilhar esta página", "de": "Diese Seite teilen", "ru": "Поделиться этой страницей", "zh": "分享此页面", "ar": "مشاركة هذه الصفحة" }
+    },
+    "app.next_trial_days": {
+        "manual": { "fr": "Prochaines journées de détection", "en": "Next trial days", "es": "Próximas jornadas de prueba", "pt": "Próximos dias de testes", "de": "Nächste Sichtungstage", "ru": "Ближайшие дни просмотров", "zh": "近期选拔日", "ar": "أيام الاختبارات القادمة" }
+    },
+    "app.no_trial_days": {
+        "manual": { "fr": "Aucune journée de détection à venir pour le moment.", "en": "No upcoming trial days right now.", "es": "No hay próximas jornadas de prueba por ahora.", "pt": "Não há próximos dias de testes de momento.", "de": "Derzeit keine anstehenden Sichtungstage.", "ru": "Сейчас нет предстоящих дней просмотров.", "zh": "目前没有即将举行的选拔日。", "ar": "لا توجد أيام اختبارات قادمة حاليًا." }
+    },
+    "app.all_offers": {
+        "manual": { "fr": "Voir toutes les offres", "en": "See all offers", "es": "Ver todas las ofertas", "pt": "Ver todas as ofertas", "de": "Alle Angebote ansehen", "ru": "Все предложения", "zh": "查看全部机会", "ar": "عرض كل العروض" }
+    },
+    "app.all_trial_days": {
+        "manual": { "fr": "Voir toutes les détections", "en": "See all trial days", "es": "Ver todas las jornadas de prueba", "pt": "Ver todos os dias de testes", "de": "Alle Sichtungstage ansehen", "ru": "Все дни просмотров", "zh": "查看全部选拔日", "ar": "عرض كل أيام الاختبارات" }
+    },
+    "app.update_available": {
+        "manual": { "fr": "Une nouvelle version de l'application est disponible.", "en": "A new version of the app is available.", "es": "Hay una nueva versión de la aplicación disponible.", "pt": "Está disponível uma nova versão da aplicação.", "de": "Eine neue Version der App ist verfügbar.", "ru": "Доступна новая версия приложения.", "zh": "应用有新版本可用。", "ar": "يتوفر إصدار جديد من التطبيق." }
+    },
+    "app.update_download": {
+        "manual": { "fr": "Télécharger", "en": "Download", "es": "Descargar", "pt": "Transferir", "de": "Herunterladen", "ru": "Скачать", "zh": "下载", "ar": "تنزيل" }
+    },
+    "app.update_later": {
+        "manual": { "fr": "Plus tard", "en": "Not now", "es": "Ahora no", "pt": "Agora não", "de": "Nicht jetzt", "ru": "Не сейчас", "zh": "以后再说", "ar": "ليس الآن" }
     }
 }

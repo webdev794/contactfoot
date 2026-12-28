@@ -43,12 +43,13 @@ it('has every text the app shows in all 8 languages', function () {
     }
     $keys = array_values(array_unique($keys));
     expect(count($keys))->toBeGreaterThan(100)
-        ->and($keys)->toContain('app.load_error', 'app.unavailable', 'app.unavailable_saved', 'app.offline_saved', 'app.retry', 'app.loading', 'app.signing_out', 'home.recommended_guest', 'header.language', 'nav.my_space', 'account.sign_in_title', 'notifications.title', 'header.sign_out');
+        ->and($keys)->toContain('app.next_trial_days', 'app.update_available', 'trial_days.spots_left', 'app.load_error', 'app.unavailable', 'app.unavailable_saved', 'app.offline_saved', 'app.retry', 'app.loading', 'app.signing_out', 'home.recommended_guest', 'header.language', 'nav.my_space', 'account.sign_in_title', 'notifications.title', 'header.sign_out');
 
     $dir = base_path('../packages/shared/src/i18n/locales');
     foreach (['fr', 'en', 'es', 'pt', 'de', 'ru', 'zh', 'ar'] as $lang) {
         $messages = json_decode(file_get_contents("$dir/$lang.json"), true);
-        expect(array_values(array_filter($keys, fn ($k) => ($messages[$k] ?? '') === '')))->toBe([], "$lang is missing keys");
+        // A plural text (part 6: trial_days.spots_left) is stored as key.one / key.other.
+        expect(array_values(array_filter($keys, fn ($k) => ($messages[$k] ?? $messages["$k.other"] ?? '') === '')))->toBe([], "$lang is missing keys");
     }
 });
 
@@ -68,8 +69,8 @@ it('uses the shared code instead of copies, and calls an API route that exists',
     expect($config)->toContain('process.env.EXPO_PUBLIC_API_URL')
         ->and($config)->toContain("'https://testcaresortwork.co.in/ContactFoot'")
         ->and($config)->toContain('/api/v1/');
-    expect($all)->toContain("getJson<{ stats?: Partial<HomeStats> } | null>('home')");
-    $this->getJson('/api/v1/home')->assertOk()->assertJsonStructure(['stats' => ['open_offers', 'countries_covered', 'new_today']]);
+    expect($all)->toContain('getJson<unknown>(`home?lang=${encodeURIComponent(locale)}`)');
+    $this->getJson('/api/v1/home?lang=en')->assertOk()->assertJsonStructure(['stats' => ['open_offers', 'countries_covered', 'new_today'], 'offers', 'trial_days', 'app' => ['latest_version', 'download_url']]);
 });
 
 it('shows the menu as the website: Administration for admins, My posted offers for clubs and academies', function () {
@@ -172,7 +173,7 @@ it('draws the app texts in the website fonts, restarts by itself for a new direc
     expect($file('app/_layout.tsx'))->toContain('textsReady && fonts.ready');
     expect($file('lib/i18n.tsx'))->toContain('mayRestartForDirection(')->toContain('restartApp().catch(() => setRestartNeeded(true))');
     expect($file('lib/direction.ts'))->toContain('reloadAppAsync(');
-    expect($file('app/(tabs)/index.tsx'))->toContain('homeNumbersToSave(stats)')->toContain("t('app.saved_numbers'");
+    expect($file('app/(tabs)/index.tsx'))->toContain('homeFeedToSave(feed, locale)')->toContain("t('app.saved_numbers'");
 });
 
 // Phone app part 3 (decisions.md 2026-12-28): a smaller app, and pages saved for offline reading.
@@ -325,4 +326,64 @@ it('says "not available right now" when the phone is online, and keeps at most t
         ->toContain('update(poolFocus(pool, id))')
         ->toContain('update(poolRemove(pool, id))');
     expect(file_get_contents(base_path('../packages/shared/src/appUi.ts')))->toContain('export const MAX_LIVE_WEBVIEWS = 2;');
+});
+
+// Phone app part 5 (decisions.md 2026-12-28): Share, Contactfoot links opened in the app, offline copies of pages
+// reached through links. The rules themselves are checked in packages/shared appUi.part5.test.ts.
+it('shares only pages a guest can open, opens Contactfoot links in the app and saves pages reached through links', function () {
+    // Every page with a Share button opens for a friend without an account (no sign-in page, no 403).
+    preg_match('/export const SHARE_PAGE_PATHS: readonly string\[\] = \[([^\]]+)\]/', file_get_contents(base_path('../packages/shared/src/appUi.ts')), $list);
+    preg_match_all('/"([^"]+)"/', $list[1] ?? '', $paths);
+    expect($paths[1])->toContain('/', '/opportunities', '/trial-days', '/news', '/privacy')
+        ->not->toContain('/passport', '/messages', '/settings/profile', '/login');
+    foreach ($paths[1] as $path) {
+        $response = $this->withHeader('User-Agent', 'Mozilla/5.0 ContactfootApp/1')->get($path);
+        expect($response->status())->toBe(200, $path)
+            ->and((string) $response->headers->get('Content-Type'))->toContain('text/html');
+    }
+
+    $tabs = file_get_contents(base_path('../mobile/src/app/(tabs)/_layout.tsx'));
+    expect($tabs)->toContain("<ShareButton />\n      <BellButton />");
+    expect(file_get_contents(base_path('../mobile/src/app/page/[id].tsx')))->toContain('headerRight: () => <ShareButton />');
+    $share = file_get_contents(base_path('../mobile/src/lib/share.ts'));
+    expect($share)->toContain('canSharePath(target.path)')->toContain('publicPageUrl(SITE_URL, relative)');
+
+    // Links: an intent filter for the build's site (autoVerify off), turned into the app's own places.
+    $config = file_get_contents(base_path('../mobile/app.config.ts'));
+    expect($config)->toContain('process.env.EXPO_PUBLIC_API_URL')
+        ->toContain('autoVerify: false')
+        ->toContain("category: ['BROWSABLE', 'DEFAULT']");
+    expect(json_decode(file_get_contents(base_path('../mobile/app.json')), true)['expo']['android'])->not->toHaveKey('intentFilters');
+    expect(file_get_contents(base_path('../mobile/src/app/+native-intent.ts')))->toContain('export function redirectSystemPath(')
+        ->toContain('appHrefForSiteUrl(path)');
+    expect(file_get_contents(base_path('../mobile/src/app/_layout.tsx')))->toContain("export const unstable_settings = { anchor: '(tabs)' };");
+    expect(file_get_contents(base_path('../mobile/src/components/group-tab.tsx')))->toContain('const linked = openParam(open);');
+
+    // Offline copies: once per address, stopped while member data is cleared.
+    $view = file_get_contents(base_path('../mobile/src/components/site-view.tsx'));
+    expect($view)->toContain('pageToSave(SITE_URL, documentUrl, url, lastLocale.current')
+        ->toContain("cache: 'reload'")
+        ->toContain('if (clearing) stopSaving();')
+        ->toContain('if (!SAVED_COPIES) return;');
+});
+
+// Phone app part 6 (decisions.md 2026-12-28): Home's newest offers and next trial days, small phones, new-version notice.
+it('shows the newest offers and next trial days on Home, fits a 320 dp header and shows the new-version notice', function () {
+    $src = [];
+    foreach (mobileSources() as $path => $code) {
+        $src[substr(str_replace('\\', '/', $path), strlen(str_replace('\\', '/', base_path('../mobile/src/'))))] = $code;
+    }
+    // Home: the cards from the API, saved with the numbers; offers open the Opportunities tab, trial days their page.
+    expect($src['app/(tabs)/index.tsx'])->toContain('fetchHome(locale)')->toContain('<HomeOffers')->toContain('<HomeTrialDays')->toContain('<UpdateBanner');
+    expect($src['components/home-lists.tsx'])->toContain('/opportunities?offer=${o.id}')->toContain('/trial-days?event=${d.id}')
+        ->toContain("t('home.latest_empty')")->toContain("t('app.no_trial_days')")->toContain('homeCardLayout(');
+    // The header follows the layout rule for small phones.
+    expect($src['app/(tabs)/_layout.tsx'])->toContain('headerLayout(width, fontScale)');
+    // The notice: the app's own version, the phone's browser, hidden per version.
+    expect($src['lib/config.ts'])->toContain('Constants.expoConfig?.version');
+    expect($src['components/update-banner.tsx'])->toContain('updateNotice(APP_VERSION, release, dismissed)')->toContain('Linking.openURL(notice.url)')
+        ->toContain('setSetting(DISMISSED, notice.version)');
+    // The server side is documented.
+    expect(file_get_contents(base_path('.env.example')))->toContain('APP_LATEST_VERSION=')->toContain('APP_DOWNLOAD_URL=');
+    expect(file_get_contents(base_path('../README.md')))->toContain('APP_LATEST_VERSION')->toContain('APP_DOWNLOAD_URL');
 });

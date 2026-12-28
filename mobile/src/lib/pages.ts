@@ -2,6 +2,7 @@
 // 2026-12-24): Home is the app's own screen; Opportunities, My space and Network are tabs that show the website's pages
 // in a WebView; the other pages (Football, Data, Plans and the account pages) open above the tabs, also in a WebView.
 
+import { bestPagePath } from '@shared/appWeb';
 import { MENU, pageById, PAGES, type MenuGroupId, type PageId } from '@shared/nav';
 import type { useRouter } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
@@ -32,6 +33,19 @@ export function appPage(id: string | undefined): { id: AppPageId; path: string; 
   return page ? { id: page.id, path: page.path, title: `nav.${page.id}` } : null;
 }
 
+/**
+ * Title key of the page a Contactfoot link opens above the tabs (part 5): its menu page's ("/news/12" -> nav.news) or
+ * one of EXTRA_PAGES (sign-in…); "" when the app doesn't know the address (the header then says Contactfoot).
+ */
+export function linkedPageTitle(address: string): string {
+  const path = address.replace(/[?#].*$/, '') || '/';
+  const extra = Object.values(EXTRA_PAGES).find((p) => p.path === path && p.title !== 'header.sign_out');
+  if (extra) return extra.title;
+  const best = bestPagePath(path, PAGES.map((p) => p.path));
+  const page = best ? PAGES.find((p) => p.path === best) : undefined;
+  return page ? `nav.${page.id}` : '';
+}
+
 const CLUB_ROLES = ['club', 'academy'];
 
 /**
@@ -59,10 +73,13 @@ export function tabOf(id: PageId): '/' | '/opportunities' | '/my-space' | '/netw
   return null;
 }
 
-/** Opens a page in the app: in its tab (My space and Network open the page in the tab), else above the tabs. */
+/**
+ * Opens a page in the app: in its tab (My space and Network open the page in the tab), else above the tabs. `open` is
+ * emptied: an address a Contactfoot link opened earlier (lib/links.ts) must not win over the page chosen now.
+ */
 export function openPage(router: ReturnType<typeof useRouter>, id: AppPageId): void {
   const tab = isExtra(id) ? null : tabOf(id);
-  if (tab === '/my-space' || tab === '/network') router.navigate({ pathname: tab, params: { page: id, n: String(Date.now()) } });
+  if (tab === '/my-space' || tab === '/network') router.navigate({ pathname: tab, params: { page: id, open: '', n: String(Date.now()) } });
   else if (tab) router.navigate(tab);
   else router.push({ pathname: '/page/[id]', params: { id } });
 }
