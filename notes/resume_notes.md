@@ -14,7 +14,8 @@ How to resume: open the project and tell Claude "read notes/resume_notes.md and 
 - **Tar `releases/contactfoot-2026-12-28_161719-update.tar.gz`** (commit 03e205d, since eef7fe7; 217 files + RELEASE-README/DELETE; 1.2 MB; new public/build; no vendor; nothing to delete in git). File list: `releases/contactfoot-2026-12-28_161719-FILES.txt`. Checked: unpacked in the scratchpad, 124 code files byte-equal to git, manifest's 92 files present, /ContactFoot/build/ base, no .env / sqlite / storage / logs / tests; temp folder deleted. last-release.json and history.json updated by the script.
 - Owner's steps: delete the old `public/build` folder on the server (old JS/CSS, B22), upload + extract the tar in ContactFoot, delete the two RELEASE-*.txt, open /ContactFoot/_deploy with the DEPLOY_TOKEN (LOGINS.private.md) and "Also add the demo data" ticked (3 migrations + demo career checks + demo player card), add the cron job once (`cd <ContactFoot folder> && php artisan schedule:run >> /dev/null 2>&1`, every minute or hourly).
 - Not pushed to GitHub: the push was blocked this time; push when the owner asks (main is ahead of origin since df67c26).
-- Next: APK build 8405e0e1 (main 42cbf89) → download to releases → owner quits Chrome → phone test (7 pending + app parts 3–6 + B254; B266 known).
+- APK build 8405e0e1 (main 42cbf89, 4th of 15 free builds) finished and downloaded: `releases/contactfoot-2026-12-28-app-preview-4.apk` (20.5 MB; zip checked: manifest + JS bundle; only arm64-v8a + armeabi-v7a, as made smaller in part 3). Link: https://expo.dev/artifacts/eas/upjX34uQtBq-8XenB5KIowZ2bqkPcQU-wZiH36OKkZ8.apk
+- Next: owner applies the tar → quits Chrome → phone test on the emulator (7 pending + app parts 3–6 + B254; B266 known). After it: tasks_done_today gets the player card + app parts 3–6 + the preview-4 link.
 
 ## 2026-12-28 (Mon) 16:06 — all current tasks done; stream-b merged (42cbf89); APK building; tar list shown
 
