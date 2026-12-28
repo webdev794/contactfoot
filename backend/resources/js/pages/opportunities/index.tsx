@@ -133,8 +133,9 @@ export default function Opportunities(props: Props) {
         <SiteLayout hero={hero}>
             <Head title={t('nav.opportunities')} />
 
-            <div className="grid items-start gap-[22px] min-[980px]:grid-cols-[minmax(0,1.9fr)_minmax(300px,1fr)]">
-                <div>
+            {/* B258: one shrinkable column below 980 px, so the filters never make the page wider than a 320 px screen. */}
+            <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-[22px] min-[980px]:grid-cols-[minmax(0,1.9fr)_minmax(300px,1fr)]">
+                <div className="min-w-0">
                     {/* Filters */}
                     <div className="flex flex-wrap gap-2.5">
                         <div
@@ -174,7 +175,7 @@ export default function Opportunities(props: Props) {
                             aria-label={t('opportunities.filter.all_types')}
                             value={filters.type ?? ''}
                             onChange={(e) => setFilter('type', e.target.value)}
-                            className={cn(control, 'min-w-[130px] flex-1')}
+                            className={cn(control, 'min-w-[120px] flex-1')}
                         >
                             <option value="">{t('opportunities.filter.all_types')}</option>
                             {options.types.map((type) => (
@@ -187,7 +188,7 @@ export default function Opportunities(props: Props) {
                             aria-label={t('opportunities.filter.all_continents')}
                             value={filters.continent ?? ''}
                             onChange={(e) => setFilter('continent', e.target.value)}
-                            className={cn(control, 'min-w-[150px] flex-1')}
+                            className={cn(control, 'min-w-[140px] flex-1')}
                         >
                             <option value="">{t('opportunities.filter.all_continents')}</option>
                             {options.continents.map((c) => (

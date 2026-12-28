@@ -25,3 +25,13 @@ it('B257: the steps of "My applications" are two a row below 400 px and never ru
         ->not->toContain('grid grid-cols-4 gap-1.5')
         ->toContain("cn('min-w-0 break-words hyphens-auto', done");
 });
+
+it('B258: the Opportunities board is one shrinkable column below 980 px and its filters fit 288 px', function () {
+    $page = jsSource('pages/opportunities/index.tsx');
+    expect($page)->toContain('grid grid-cols-[minmax(0,1fr)] items-start gap-[22px] min-[980px]:grid-cols-[minmax(0,1.9fr)_minmax(300px,1fr)]');
+    // The type and continent selects share a row: their minimum widths + the 10 px gap stay within 320 − 2 × 16 px.
+    preg_match("/cn\\(control, 'min-w-\\[(\\d+)px\\] flex-1'\\)}\\s*>\\s*<option value=\"\">\\{t\\('opportunities.filter.all_types'\\)/", $page, $type);
+    preg_match("/cn\\(control, 'min-w-\\[(\\d+)px\\] flex-1'\\)}\\s*>\\s*<option value=\"\">\\{t\\('opportunities.filter.all_continents'\\)/", $page, $continent);
+    expect($type)->toHaveCount(2)->and($continent)->toHaveCount(2)
+        ->and((int) $type[1] + 10 + (int) $continent[1])->toBeLessThanOrEqual(288);
+});
