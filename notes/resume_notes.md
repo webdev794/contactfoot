@@ -8,6 +8,12 @@ How to resume: open the project and tell Claude "read notes/resume_notes.md and 
 ---
 
 
+## 2026-12-28 (Mon) 15:34 — owner: finish the current tasks, then the phone test (no new tasks)
+
+- The PC froze ~15:30:35–15:32:20 (memory log gap; free RAM down to 175 MB at 15:21: Chrome ~880 MB, VS Code ~770 MB, Defender ~290 MB + 3 agents). All three agents kept going.
+- Owner 15:34: "just finish current tasks, after that maybe move to phone testing. Let me know when ready, I will turn off chrome." → no new tasks after: worker A Shareable player card (+ B260–B262), worker B phone app part 6, tester job 14 (Trial days part 2).
+- Then: merge stream-b (parts 5 + 6) into main after A's commit; build the APK from main in the build copy (eas.py, Expo cloud); tell the owner to quit Chrome; phone test with all agents paused (7 pending + parts 3–6). The test site is still at eef7fe7: Home numbers and lists, /privacy, role pages need the update tar (owner's OK).
+
 ## 2026-12-28 (Mon) 15:32 — phone app part 5 done; worker B on part 6
 
 - Worker B: **phone app part 5** done, stream-b a6bec91 (2557 tests, node 118): Share in the header of shareable pages (list in appUi.ts), links to the site open in the app (intent filter on the build's host and folder, autoVerify off: on Android 12+ a member allows the links once in Settings › Apps › Contactfoot › Open by default), pages reached by links saved for offline (one background load per address). Report: scratchpad `main-setup\b-a6bec91-report.json` (its for_the_tester part and the phone checks for the end of day). Merge stream-b after worker A's current task (A's card spec rebuilds the locales in main now).
