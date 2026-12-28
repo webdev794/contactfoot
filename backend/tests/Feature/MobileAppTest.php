@@ -1,5 +1,7 @@
 <?php
 
+use App\Models\User;
+
 // Phone app part 1 (mobile/, Expo; decisions.md 2026-12-24): the app reads the website's shared locale files and menu
 // (packages/shared), so every text key it uses must exist in the 8 languages, and the API it calls must exist here.
 
@@ -25,6 +27,9 @@ it('has every text the app shows in all 8 languages', function () {
     // Title keys of the pages opened above the tabs (sign-in, the bell, the account).
     preg_match_all("/title: '([a-z_]+(?:\\.[a-z_]+)+)'/", $source, $titles);
     $keys = array_merge($keys, $titles[1]);
+    // Keys chosen by the shared rules (the error texts by cause, part 4: LOAD_PROBLEM_TEXT, SAVED_COPY_TEXT).
+    preg_match_all('/"(app\.[a-z_]+)"/', file_get_contents(base_path('../packages/shared/src/appUi.ts')), $shared);
+    $keys = array_merge($keys, $shared[1]);
     // Keys built from page ids: menu labels, page titles and subtitles, the Home "All services" subtitles.
     $nav = file_get_contents(base_path('../packages/shared/src/nav.ts'));
     preg_match_all("/\\{ id: '([a-z_]+)', path:/", $nav, $pages);
@@ -38,7 +43,7 @@ it('has every text the app shows in all 8 languages', function () {
     }
     $keys = array_values(array_unique($keys));
     expect(count($keys))->toBeGreaterThan(100)
-        ->and($keys)->toContain('app.load_error', 'app.retry', 'app.loading', 'app.signing_out', 'home.recommended_guest', 'header.language', 'nav.my_space', 'account.sign_in_title', 'notifications.title', 'header.sign_out');
+        ->and($keys)->toContain('app.load_error', 'app.unavailable', 'app.unavailable_saved', 'app.offline_saved', 'app.retry', 'app.loading', 'app.signing_out', 'home.recommended_guest', 'header.language', 'nav.my_space', 'account.sign_in_title', 'notifications.title', 'header.sign_out');
 
     $dir = base_path('../packages/shared/src/i18n/locales');
     foreach (['fr', 'en', 'es', 'pt', 'de', 'ru', 'zh', 'ar'] as $lang) {
@@ -63,7 +68,7 @@ it('uses the shared code instead of copies, and calls an API route that exists',
     expect($config)->toContain('process.env.EXPO_PUBLIC_API_URL')
         ->and($config)->toContain("'https://testcaresortwork.co.in/ContactFoot'")
         ->and($config)->toContain('/api/v1/');
-    expect($all)->toContain("getJson<{ stats?: Partial<HomeStats> }>('home')");
+    expect($all)->toContain("getJson<{ stats?: Partial<HomeStats> } | null>('home')");
     $this->getJson('/api/v1/home')->assertOk()->assertJsonStructure(['stats' => ['open_offers', 'countries_covered', 'new_today']]);
 });
 
@@ -88,7 +93,7 @@ it('opens the website pages in the app with the website contract', function () {
         ->and($view)->toContain('applicationNameForUserAgent={APP_USER_AGENT_MARKER}')
         ->and($view)->toContain('sharedCookiesEnabled')
         ->and($view)->toContain("BackHandler.addEventListener('hardwareBackPress'")
-        ->and($view)->toContain("t('app.load_error')")
+        ->and($view)->toContain('t(LOAD_PROBLEM_TEXT[')
         ->and($view)->toContain("t('app.retry')")
         ->and($view)->toContain('linkAction(SITE_URL, req.url)')
         ->and($view)->toContain('allowFileAccess={false}')
@@ -104,10 +109,10 @@ it('opens the website pages in the app with the website contract', function () {
 
     // The pages the app opens exist on the website: every menu page, sign-in, sign-up, the bell, the account, sign-out.
     preg_match_all("/path: '([^']+)'/", file_get_contents(base_path('../mobile/src/lib/pages.ts')), $extra);
-    expect($extra[1])->toBe(['/login', '/register', '/notifications', '/settings/profile', '/settings/profile']);
+    expect($extra[1])->toBe(['/login', '/register', '/app/notifications', '/settings/profile', '/settings/profile']);
     $this->get('/login')->assertOk();
     $this->get('/register')->assertOk();
-    $this->get('/notifications')->assertRedirect(route('login'));
+    $this->get('/app/notifications')->assertOk();
     $this->get('/settings/profile')->assertRedirect(route('login'));
     expect(route('logout', absolute: false))->toBe('/logout');
     preg_match_all("/\\{ id: '[a-z_]+', path: '([^']+)'/", file_get_contents(base_path('../packages/shared/src/nav.ts')), $paths);
@@ -140,8 +145,8 @@ it('gives the tab labels a full line under their icons (B249)', function () {
     $tabs = file_get_contents(base_path('../mobile/src/app/(tabs)/_layout.tsx'));
     expect($tabs)->toContain("from '@shared/appUi'")
         ->and($tabs)->toContain('height: tabBarHeight(insets.bottom, fontScale)')
-        ->and($tabs)->toContain('lineHeight: TAB_BAR.labelLineHeight')
-        ->and($tabs)->toContain('maxFontSizeMultiplier={TAB_BAR.maxFontScale}');
+        ->and($tabs)->toContain('lineHeight: label.lineHeight')
+        ->and($tabs)->toContain('allowFontScaling={false}');
     $ui = file_get_contents(base_path('../packages/shared/src/appUi.ts'));
     preg_match_all('/^  (height|labelLineHeight|iconBox|itemPadding|border): (\d+),$/m', $ui, $m);
     $bar = array_combine($m[1], array_map('intval', $m[2]));
@@ -168,4 +173,156 @@ it('draws the app texts in the website fonts, restarts by itself for a new direc
     expect($file('lib/i18n.tsx'))->toContain('mayRestartForDirection(')->toContain('restartApp().catch(() => setRestartNeeded(true))');
     expect($file('lib/direction.ts'))->toContain('reloadAppAsync(');
     expect($file('app/(tabs)/index.tsx'))->toContain('homeNumbersToSave(stats)')->toContain("t('app.saved_numbers'");
+});
+
+// Phone app part 3 (decisions.md 2026-12-28): a smaller app, and pages saved for offline reading.
+it('builds a smaller Android app: R8, resource shrinking, ARM phones, no unused packages or images', function () {
+    $app = json_decode(file_get_contents(base_path('../mobile/app.json')), true)['expo'];
+    $props = collect($app['plugins'])->first(fn ($p) => is_array($p) && $p[0] === 'expo-build-properties')[1]['android'] ?? [];
+    expect($props['enableMinifyInReleaseBuilds'] ?? false)->toBeTrue()
+        ->and($props['enableShrinkResourcesInReleaseBuilds'] ?? false)->toBeTrue()
+        ->and($props['buildArchs'] ?? [])->toBe(['armeabi-v7a', 'arm64-v8a'])
+        ->and($props['useLegacyPackaging'] ?? false)->toBeTrue()
+        // Android 8 (API 26) and older phones: the default minimum (API 24) or anything up to 26.
+        ->and($props['minSdkVersion'] ?? 24)->toBeLessThanOrEqual(26)
+        ->and($props['extraProguardRules'] ?? '')->toContain('@android.webkit.JavascriptInterface');
+
+    $package = json_decode(file_get_contents(base_path('../mobile/package.json')), true);
+    $removed = ['@expo/ui', 'expo-device', 'expo-image', 'expo-symbols', 'react-native-gesture-handler', 'react-native-reanimated', 'react-native-worklets'];
+    expect(array_intersect($removed, array_keys($package['dependencies'])))->toBe([])
+        ->and($package['dependencies'])->toHaveKey('expo-build-properties')
+        ->and($package['scripts'])->not->toHaveKey('reset-project')
+        // Installed only as peers of expo-router's drawer: not built into the app.
+        ->and($package['expo']['autolinking']['exclude'])->toBe(['react-native-gesture-handler', 'react-native-reanimated', 'react-native-worklets']);
+    $all = implode("\n", mobileSources());
+    foreach ($removed as $name) {
+        expect($all)->not->toContain("'$name'")->not->toContain("'$name/");
+    }
+
+    // Every image the app ships is used, and every image it uses exists.
+    preg_match_all("/require\\('@\\/assets\\/([^']+)'\\)/", $all, $required);
+    $config = file_get_contents(base_path('../mobile/app.json'));
+    $files = new RecursiveIteratorIterator(new RecursiveDirectoryIterator(base_path('../mobile/assets'), FilesystemIterator::SKIP_DOTS));
+    foreach ($files as $file) {
+        $rel = str_replace('\\', '/', substr($file->getPathname(), strlen(base_path('../mobile/assets/'))));
+        $base = preg_replace('/@[23]x(\.png)$/', '$1', $rel);
+        expect(in_array($base, $required[1], true) || str_contains($config, "./assets/$rel"))->toBeTrue("unused: $rel");
+    }
+    foreach ($required[1] as $rel) {
+        expect(file_exists(base_path("../mobile/assets/$rel")))->toBeTrue($rel);
+    }
+});
+
+it('shows saved copies offline on Android and clears them when the member is no longer signed in', function () {
+    $view = file_get_contents(base_path('../mobile/src/components/site-view.tsx'));
+    expect($view)->toContain('cacheMode={webCacheMode(view.source)}')
+        ->toContain("Platform.OS === 'android'")
+        ->toContain('{ props: { cacheEnabled: undefined } }')
+        ->toContain("step('load-error', failedUrl)")
+        ->toContain('showsSavedCopyBar(view)')
+        ->toContain('t(SAVED_COPY_TEXT[problem])')
+        ->toContain('key={`${webEpoch}-${mount}`}');
+    $shared = file_get_contents(base_path('../packages/shared/src/appWeb.ts'));
+    expect($shared)->toContain("return source === 'saved' ? 'LOAD_CACHE_ELSE_NETWORK' : 'LOAD_DEFAULT';");
+    $account = file_get_contents(base_path('../mobile/src/lib/account.tsx'));
+    expect($account)->toContain('memberDataStep(getSetting(MEMBER_KEY)')->toContain('setWebEpoch(');
+    expect(file_get_contents(base_path('../mobile/src/app/_layout.tsx')))->toContain('<WebDataCleaner />');
+    $cleaner = file_get_contents(base_path('../mobile/src/components/web-data-cleaner.tsx'));
+    expect($cleaner)->toContain("incognito={Platform.OS === 'android'}")->toContain('clearCache?.(true)');
+});
+
+// B251: every page the app opens is a web page (HTML) for a signed-in member in app mode, never a JSON feed.
+it('opens only HTML pages in the app, never the bell JSON feed (B251)', function () {
+    $user = User::factory()->create();
+    preg_match_all("/path: '([^']+)'/", file_get_contents(base_path('../mobile/src/lib/pages.ts')), $extra);
+    preg_match_all("/\\{ id: '[a-z_]+', path: '([^']+)'/", file_get_contents(base_path('../packages/shared/src/nav.ts')), $nav);
+    $paths = array_values(array_unique(array_merge($extra[1], $nav[1])));
+    expect($paths)->toContain('/app/notifications')->not->toContain('/notifications');
+    foreach ($paths as $path) {
+        $response = $this->actingAs($user)->withHeader('User-Agent', 'Mozilla/5.0 ContactfootApp/1')->get($path);
+        if ($response->isRedirect()) {
+            continue;
+        }
+        expect($response->status())->toBeIn([200, 403], $path) // 403: an HTML page too (Administration for a player)
+            ->and((string) $response->headers->get('Content-Type'))->toContain('text/html');
+    }
+});
+
+// B252: in the browser version the frame can't report its page, so the page chosen in a tab's list is marked.
+it('marks the chosen page of My space and Network in the browser version too (B252)', function () {
+    $web = file_get_contents(base_path('../mobile/src/components/site-view.web.tsx'));
+    expect($web)->toContain('export function SiteView({ path, nonce = 0, onPathChange, coverText }')
+        ->toMatch('/useEffect\(\(\) => \{\s*onPathChange\?\.\(path\);[\s\S]*?\}, \[path, nonce\]\);/');
+    $group = file_get_contents(base_path('../mobile/src/components/group-tab.tsx'));
+    expect($group)->toContain('onPathChange={setCurrent}')->toContain('aria-selected={on}');
+});
+
+// B253: the five tab labels fit a 360 dp phone in the 8 languages (sizes checked in packages/shared appUi.test.ts).
+it('fits the five tab labels in their tabs, with shorter app labels and full names for screen readers (B253)', function () {
+    $tabs = file_get_contents(base_path('../mobile/src/app/(tabs)/_layout.tsx'));
+    expect($tabs)->toContain("opportunities: t('app.tab_opportunities')")
+        ->toContain("mySpace: t('app.tab_my_space')")
+        ->toContain('const label = tabLabelFont(Object.values(titles), width, fontScale,')
+        ->toContain('fontSize: label.fontSize')
+        ->toContain("tabBarAccessibilityLabel: t('nav.opportunities')")
+        ->toContain("            : t('nav.my_space'),")
+        ->toContain('numberOfLines={1}');
+    $dir = base_path('../packages/shared/src/i18n/locales');
+    foreach (['fr', 'en', 'es', 'pt', 'de', 'ru', 'zh', 'ar'] as $lang) {
+        $messages = json_decode(file_get_contents("$dir/$lang.json"), true);
+        // No app tab label is longer than the longest that fits at 360 dp (12 letters, "Mein Bereich").
+        foreach (['app.tab_opportunities', 'app.tab_my_space', 'nav.home', 'nav.network', 'header.menu'] as $key) {
+            expect(mb_strlen($messages[$key] ?? ''))->toBeGreaterThan(0)->toBeLessThanOrEqual(12, "$lang $key");
+        }
+    }
+});
+
+// B254: a page chosen in a tab's list is loaded by the WebView itself: a page changed by a script without a tap is
+// skipped by Android's back, which then left the tab for Home.
+it('opens the pages chosen in a tab with the WebView, so that Android back returns to the page before (B254)', function () {
+    $view = file_get_contents(base_path('../mobile/src/components/site-view.tsx'));
+    expect($view)->not->toContain('window.location.assign')
+        ->toContain('setOpened((n) => n + 1);')
+        ->toContain('source={opened ? { uri, headers: { [OPENED_HEADER]: String(opened) } } : { uri }}')
+        ->toContain("BackHandler.addEventListener('hardwareBackPress', () => {\n        if (!canGoBack.current || failed) return false;\n        ref.current?.goBack();\n        return true;");
+    // The handler is added when the tab is focused, after expo-router's (Android asks the newest first).
+    expect($view)->toMatch('/useFocusEffect\(\s*useCallback\(\(\) => \{\s*const sub = BackHandler/');
+});
+
+it('draws the titles of the screens above the tabs in the brand font', function () {
+    $ui = file_get_contents(base_path('../mobile/src/components/ui.tsx'));
+    expect($ui)->toContain('function HeaderTitle({ children, tintColor }')
+        ->toContain('<FontText')
+        ->toContain('headerTitle: HeaderTitle }');
+    $root = file_get_contents(base_path('../mobile/src/app/_layout.tsx'));
+    expect($root)->toContain('<Stack screenOptions={header}>');
+});
+
+// Phone app part 4 (decisions.md 2026-12-28): "check your connection" only without network; at most two WebViews.
+it('says "not available right now" when the phone is online, and keeps at most two WebViews alive', function () {
+    $package = json_decode(file_get_contents(base_path('../mobile/package.json')), true);
+    expect($package['dependencies'])->toHaveKey('expo-network')
+        ->and($package['devDependencies'])->toHaveKey('eslint-config-expo')
+        ->and($package['scripts']['lint'])->toBe('expo lint');
+
+    $network = file_get_contents(base_path('../mobile/src/lib/network.ts'));
+    expect($network)->toContain("from 'expo-network'")->toContain('loadProblem(false, await phoneNetwork())');
+    $api = file_get_contents(base_path('../mobile/src/lib/api.ts'));
+    expect($api)->toContain("throw new ApiError('no answer', false)")->toContain('throw new ApiError(`HTTP ${response.status}`, true)');
+    $home = file_get_contents(base_path('../mobile/src/app/(tabs)/index.tsx'));
+    expect($home)->toContain('t(LOAD_PROBLEM_TEXT[load.problem])')->not->toContain("t('app.load_error')");
+
+    $view = file_get_contents(base_path('../mobile/src/components/site-view.tsx'));
+    expect($view)->toContain('const live = useWebViewSlot();')
+        ->toContain('{live ? (')
+        ->toContain('if (live) reopen(withLang(current.current, locale));')
+        ->toContain('if (!isServerError(nativeEvent.statusCode)) return;')
+        ->toContain("t(LOAD_PROBLEM_TEXT[failed ? problem : 'unavailable'])")
+        ->toContain('if (!nativeEvent.didCrash) releaseHiddenWebViews();')
+        ->not->toContain("t('app.load_error')");
+    $pool = file_get_contents(base_path('../mobile/src/lib/webview-pool.ts'));
+    expect($pool)->toContain("AppState.addEventListener('memoryWarning', releaseHiddenWebViews)")
+        ->toContain('update(poolFocus(pool, id))')
+        ->toContain('update(poolRemove(pool, id))');
+    expect(file_get_contents(base_path('../packages/shared/src/appUi.ts')))->toContain('export const MAX_LIVE_WEBVIEWS = 2;');
 });

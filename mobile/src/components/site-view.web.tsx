@@ -14,7 +14,7 @@ import { useColors } from '@/hooks/use-colors';
 import { pageUrl } from '@/lib/config';
 import { useI18n } from '@/lib/i18n';
 
-export function SiteView({ path, nonce = 0, coverText }: SiteViewProps) {
+export function SiteView({ path, nonce = 0, onPathChange, coverText }: SiteViewProps) {
   const { t, locale } = useI18n();
   const colors = useColors();
   const src = pageUrl(path, locale);
@@ -28,6 +28,14 @@ export function SiteView({ path, nonce = 0, coverText }: SiteViewProps) {
       setLoading(true);
     }
   }, [key]);
+
+  // The frame can't report the pages its links open (another site): the page chosen in the tab's list is the one
+  // marked there (B252).
+  useEffect(() => {
+    onPathChange?.(path);
+    // Only a new choice counts, not a new callback.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [path, nonce]);
 
   return (
     <View style={[styles.fill, { backgroundColor: colors.page }]}>

@@ -7,10 +7,15 @@ import {
   bestPagePath,
   isSiteHome,
   linkAction,
+  memberDataStep,
+  nextOfflineView,
+  ONLINE_VIEW,
   parseBadge,
+  showsSavedCopyBar,
   sitePageUrl,
   sitePath,
   splitUrl,
+  webCacheMode,
   withLang,
 } from "./appWeb.ts";
 
@@ -122,4 +127,62 @@ test("badgeText: nothing for 0, then up to 99+", () => {
   assert.equal(badgeText(1), "1");
   assert.equal(badgeText(99), "99");
   assert.equal(badgeText(100), "99+");
+});
+
+test("saved copies are read only while offline", () => {
+  assert.equal(webCacheMode("network"), "LOAD_DEFAULT");
+  assert.equal(webCacheMode("saved"), "LOAD_CACHE_ELSE_NETWORK");
+});
+
+test("a page that fails to load shows its saved copy (Android), then the offline panel", () => {
+  // Android: the first failure opens the saved copy.
+  let step = nextOfflineView(ONLINE_VIEW, "load-error", true);
+  assert.deepEqual(step, { view: { source: "saved", failed: false }, reopen: true });
+  // The saved copy is shown: the thin bar.
+  step = nextOfflineView(step.view, "loaded", true);
+  assert.deepEqual(step, { view: { source: "saved", failed: false }, reopen: false });
+  assert.equal(showsSavedCopyBar(step.view), true);
+  // Another page with no saved copy: the offline panel, no new attempt (no loop).
+  step = nextOfflineView(step.view, "load-error", true);
+  assert.deepEqual(step, { view: { source: "saved", failed: true }, reopen: false });
+  assert.equal(showsSavedCopyBar(step.view), false);
+  // A page with a saved copy chosen next: shown again.
+  step = nextOfflineView(step.view, "loaded", true);
+  assert.deepEqual(step.view, { source: "saved", failed: false });
+  // iPhone / browser: no saved copies, the offline panel at once.
+  assert.deepEqual(nextOfflineView(ONLINE_VIEW, "load-error", false), {
+    view: { source: "network", failed: true },
+    reopen: false,
+  });
+});
+
+test("Try again and the network coming back load pages normally again", () => {
+  const saved = { source: "saved" as const, failed: false };
+  assert.deepEqual(nextOfflineView(saved, "retry", true), { view: ONLINE_VIEW, reopen: true });
+  assert.deepEqual(nextOfflineView({ source: "saved", failed: true }, "back-online", true), {
+    view: ONLINE_VIEW,
+    reopen: true,
+  });
+  assert.deepEqual(nextOfflineView(saved, "back-online", true), { view: ONLINE_VIEW, reopen: true });
+  assert.deepEqual(nextOfflineView({ source: "network", failed: true }, "back-online", false), {
+    view: ONLINE_VIEW,
+    reopen: true,
+  });
+  // Online and showing a page: nothing changes.
+  assert.deepEqual(nextOfflineView(ONLINE_VIEW, "back-online", true), { view: ONLINE_VIEW, reopen: false });
+  assert.deepEqual(nextOfflineView(ONLINE_VIEW, "loaded", true), { view: ONLINE_VIEW, reopen: false });
+  assert.equal(showsSavedCopyBar(ONLINE_VIEW), false);
+});
+
+test("saved pages and cookies are cleared when the member is no longer signed in", () => {
+  const member = { signedIn: true, bells: 0, messages: 0, role: null };
+  const guest = { signedIn: false, bells: 0, messages: 0, role: null };
+  assert.equal(memberDataStep(false, member), "remember");
+  assert.equal(memberDataStep(true, member), "none");
+  // Signed out, account deleted or session ended (also after a restart: the phone remembers).
+  assert.equal(memberDataStep(true, guest), "clear");
+  assert.equal(memberDataStep(false, guest), "none");
+  // No answer (offline, no /app/badge): never clear on a guess.
+  assert.equal(memberDataStep(true, null), "none");
+  assert.equal(memberDataStep(false, null), "none");
 });

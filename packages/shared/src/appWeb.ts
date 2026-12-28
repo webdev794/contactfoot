@@ -126,3 +126,75 @@ export function badgeText(n: number): string {
     if (!Number.isFinite(n) || n < 1) return '';
     return n > 99 ? '99+' : String(Math.floor(n));
 }
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Phone app part 3 (decisions.md 2026-12-28): pages saved for offline reading (Android) and clearing them.
+
+/** Where a WebView takes its pages: the network, or (Android, no network) the copy saved when the page was opened. */
+export type PageSource = 'network' | 'saved';
+
+/** A WebView's offline state. `failed`: nothing to show (no network and no saved copy): the offline panel. */
+export interface OfflineView {
+    source: PageSource;
+    failed: boolean;
+}
+
+export const ONLINE_VIEW: OfflineView = { source: 'network', failed: false };
+
+/**
+ * - load-error: the page could not be loaded (no network, the site unreachable);
+ * - loaded: a page was shown;
+ * - retry: the member tapped "Try again";
+ * - back-online: the app reached the website again after failing to (its /app/badge call).
+ */
+export type OfflineEvent = 'load-error' | 'loaded' | 'retry' | 'back-online';
+
+/**
+ * Android WebView cache mode: the saved copy, even an old one, only while offline; normal loading otherwise (the
+ * network, with the usual cache rules).
+ */
+export function webCacheMode(source: PageSource): 'LOAD_DEFAULT' | 'LOAD_CACHE_ELSE_NETWORK' {
+    return source === 'saved' ? 'LOAD_CACHE_ELSE_NETWORK' : 'LOAD_DEFAULT';
+}
+
+/**
+ * The next offline state, and whether the page must be opened again (`reopen`, with the new state's cache mode).
+ * `savedCopies`: the phone can show saved copies (Android). A failed load first tries the saved copy; when that fails
+ * too (a page never opened, or opened only through a link inside a page), the offline panel shows. "Try again" and
+ * the network coming back open the page normally again.
+ */
+export function nextOfflineView(
+    view: OfflineView,
+    event: OfflineEvent,
+    savedCopies: boolean,
+): { view: OfflineView; reopen: boolean } {
+    switch (event) {
+        case 'load-error':
+            if (view.source === 'network' && savedCopies) return { view: { source: 'saved', failed: false }, reopen: true };
+            return { view: { source: view.source, failed: true }, reopen: false };
+        case 'loaded':
+            return { view: view.failed ? { source: view.source, failed: false } : view, reopen: false };
+        case 'retry':
+            return { view: ONLINE_VIEW, reopen: true };
+        case 'back-online':
+            return view.source === 'saved' || view.failed ? { view: ONLINE_VIEW, reopen: true } : { view, reopen: false };
+    }
+}
+
+/** The thin bar "You are offline: saved copy" shows while a saved copy is on screen. */
+export const showsSavedCopyBar = (view: OfflineView): boolean => view.source === 'saved' && !view.failed;
+
+/**
+ * What the app does with the WebViews' saved pages and cookies after a /app/badge answer:
+ * - remember: a member is signed in (kept on the phone, so a restart still knows member pages may be saved);
+ * - clear: a member was signed in on this phone and the website now says nobody is (sign-out, deleted account, ended
+ *   session): saved pages, cookies and page histories are cleared, so the next person never sees them;
+ * - none: nothing to do (no answer, e.g. offline: never clear on a guess).
+ */
+export type MemberDataStep = 'remember' | 'clear' | 'none';
+
+export function memberDataStep(memberWasSignedIn: boolean, badge: AppBadge | null): MemberDataStep {
+    if (!badge) return 'none';
+    if (badge.signedIn) return memberWasSignedIn ? 'none' : 'remember';
+    return memberWasSignedIn ? 'clear' : 'none';
+}

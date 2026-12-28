@@ -97,6 +97,77 @@ export function tabBarHeight(bottomInset: number, fontScale = 1): number {
   );
 }
 
+/**
+ * Barlow Regular advance widths (em) of the letters of the tab labels in fr, en, es, pt and de (measured from the
+ * bundled font file, side bearings included: a little wider than the text as drawn).
+ */
+// prettier-ignore
+const BARLOW_WIDTHS: Readonly<Record<string, number>> = {
+  a: 0.51, b: 0.55, c: 0.52, d: 0.55, e: 0.53, f: 0.36, g: 0.53, h: 0.54, i: 0.25, j: 0.25, k: 0.5, l: 0.23,
+  m: 0.83, n: 0.54, o: 0.54, p: 0.55, q: 0.55, r: 0.36, s: 0.48, t: 0.36, u: 0.54, v: 0.48, w: 0.72, x: 0.48,
+  y: 0.46, z: 0.45, A: 0.61, B: 0.63, C: 0.61, D: 0.62, E: 0.61, F: 0.57, G: 0.61, H: 0.65, I: 0.26, J: 0.58,
+  K: 0.61, L: 0.57, M: 0.72, N: 0.68, O: 0.62, P: 0.59, Q: 0.58, R: 0.61, S: 0.58, T: 0.57, U: 0.65, V: 0.59,
+  W: 0.88, X: 0.59, Y: 0.57, Z: 0.55, "é": 0.53, "è": 0.53, "ê": 0.53, "à": 0.51, "â": 0.51, "á": 0.51,
+  "í": 0.21, "î": 0.21, "ó": 0.54, "ô": 0.54, "ú": 0.54, "ü": 0.54, "ç": 0.52, "ñ": 0.54, "ã": 0.51,
+  "õ": 0.54, " ": 0.2,
+};
+
+/**
+ * Width of a label in em: Barlow's own widths for its letters, else a wide guess for the phone's font (Roboto or
+ * Noto: Cyrillic, Arabic, Chinese, or Latin before the brand fonts load).
+ */
+export function labelWidthEm(label: string, barlow: boolean): number {
+  let width = 0;
+  for (const ch of label) {
+    const known = barlow ? BARLOW_WIDTHS[ch] : undefined;
+    if (known !== undefined) width += known;
+    else if (/\s/u.test(ch)) width += 0.25;
+    else if (/[\u2E80-\u9FFF\uAC00-\uD7AF\uF900-\uFAFF\uFF00-\uFFEF]/u.test(ch))
+      width += 1;
+    else if (/[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]/u.test(ch))
+      width += 0.68;
+    else if (/[A-ZА-ЯЁ]/u.test(ch)) width += 0.72;
+    else width += 0.58;
+  }
+  return width;
+}
+
+/** The smallest tab label size (px) the bar shrinks to; a label still too wide then ends with "…". */
+export const TAB_LABEL_MIN_SIZE = 9;
+
+/**
+ * B253: one label size for the whole tab bar, so that the longest label fits in its tab ("Opportunities" was cut on
+ * a 360 dp wide phone). The phone's text size (fontScale, up to TAB_BAR.maxFontScale) is counted here, so the label
+ * must not scale again. A tab is the screen's width shared by the tabs, less the item's padding and 1 px a side.
+ */
+export function tabLabelFont(
+  labels: readonly string[],
+  screenWidth: number,
+  fontScale = 1,
+  barlow = true,
+): { fontSize: number; lineHeight: number } {
+  const scale = Math.min(
+    Number.isFinite(fontScale) && fontScale > 0 ? fontScale : 1,
+    TAB_BAR.maxFontScale,
+  );
+  let size = TAB_BAR.labelFontSize * scale;
+  const tab =
+    Number.isFinite(screenWidth) && screenWidth > 0 && labels.length > 0
+      ? screenWidth / labels.length - 2 * TAB_BAR.itemPadding - 2
+      : Number.POSITIVE_INFINITY;
+  for (const label of labels) {
+    const em = labelWidthEm(label, barlow);
+    if (em > 0) size = Math.min(size, tab / em);
+  }
+  size = Math.max(TAB_LABEL_MIN_SIZE, Math.floor(size * 4) / 4);
+  return {
+    fontSize: size,
+    lineHeight: Math.ceil(
+      (size * TAB_BAR.labelLineHeight) / TAB_BAR.labelFontSize,
+    ),
+  };
+}
+
 /** The website Home's three numbers. */
 export interface HomeNumbers {
   open_offers: number;
@@ -174,3 +245,116 @@ export function mayRestartForDirection(
   if (Number.isNaN(t)) return true;
   return now.getTime() - t >= RESTART_GUARD_MS || t > now.getTime();
 }
+
+/**
+ * Why a page or the Home numbers could not be loaded (phone app part 4): "offline" only when the phone itself has no
+ * network ("Contactfoot could not be reached. Check your connection…", app.load_error); "unavailable" when the phone
+ * is online but Contactfoot answered with an error (404, 500…) or not at all (timeout, server unreachable):
+ * "Contactfoot is not available right now. Try again in a few minutes." (app.unavailable).
+ */
+export type LoadProblem = "offline" | "unavailable";
+
+/** The phone's network as expo-network reports it (null / undefined: not known). */
+export interface PhoneNetwork {
+  isConnected?: boolean | null;
+  isInternetReachable?: boolean | null;
+}
+
+/**
+ * answered: the website sent an answer (any HTTP status), so the network works. Without an answer, the phone's
+ * network decides: not connected, or connected without internet (Android: not validated) = offline; connected =
+ * the website is the problem; not known = offline (the old text: the app can't tell).
+ */
+export function loadProblem(
+  answered: boolean,
+  network: PhoneNetwork | null | undefined,
+): LoadProblem {
+  if (answered) return "unavailable";
+  if (!network) return "offline";
+  if (network.isConnected === false || network.isInternetReachable === false)
+    return "offline";
+  return network.isConnected === true ? "unavailable" : "offline";
+}
+
+/** The panel's text (with "Try again") for each problem. */
+export const LOAD_PROBLEM_TEXT: Record<LoadProblem, string> = {
+  offline: "app.load_error",
+  unavailable: "app.unavailable",
+};
+
+/** The thin bar's text above a saved copy of the page (Android) for each problem. */
+export const SAVED_COPY_TEXT: Record<LoadProblem, string> = {
+  offline: "app.offline_saved",
+  unavailable: "app.unavailable_saved",
+};
+
+/**
+ * A page answer the app covers with the "not available" panel: the server's errors (500–599: a crash, the host's
+ * maintenance or overload pages, untranslated). The website's own pages for 4xx (403, 404, 419, 429) show as they are.
+ */
+export const isServerError = (status: number): boolean =>
+  Number.isInteger(status) && status >= 500 && status <= 599;
+
+/**
+ * Lighter on 2 GB phones (phone app part 4): every website page in the app is a WebView (Opportunities, My space,
+ * Network, the Menu's pages), and each one alive keeps a page in memory. At most MAX_LIVE_WEBVIEWS stay alive: the
+ * one on screen (focused) and the one used just before it; the others are released (no WebView) and open again at
+ * the same address when the member comes back (a reload). A memory warning keeps only the one on screen.
+ */
+export const MAX_LIVE_WEBVIEWS = 2;
+
+export interface WebViewPool {
+  /** Every WebView screen still mounted, the most recently on screen first. */
+  order: readonly string[];
+  /** The ones that may keep their WebView. */
+  live: readonly string[];
+  /** The one on screen (null: a screen without a WebView, as Home or the Menu). */
+  focused: string | null;
+}
+
+export const EMPTY_POOL: WebViewPool = { order: [], live: [], focused: null };
+
+/**
+ * A WebView screen comes on screen: it is alive (opened again if it was released), with the most recent of the
+ * others that are still alive, up to the limit. A released one is never revived without being on screen.
+ */
+export function poolFocus(
+  pool: WebViewPool,
+  id: string,
+  max: number = MAX_LIVE_WEBVIEWS,
+): WebViewPool {
+  const order = [id, ...pool.order.filter((x) => x !== id)];
+  const live = [
+    id,
+    ...order.filter((x) => x !== id && pool.live.includes(x)),
+  ].slice(0, Math.max(1, max));
+  return { order, live, focused: id };
+}
+
+/** The screen leaves the screen (another tab, a page above it, Home): it stays alive for now. */
+export function poolBlur(pool: WebViewPool, id: string): WebViewPool {
+  return pool.focused === id ? { ...pool, focused: null } : pool;
+}
+
+/** The screen is closed (a Menu page goes back): forgotten. */
+export function poolRemove(pool: WebViewPool, id: string): WebViewPool {
+  if (!pool.order.includes(id)) return pool;
+  return {
+    order: pool.order.filter((x) => x !== id),
+    live: pool.live.filter((x) => x !== id),
+    focused: pool.focused === id ? null : pool.focused,
+  };
+}
+
+/** A memory warning (or a page's process killed by the system): only the one on screen keeps its WebView. */
+export function poolTrim(pool: WebViewPool): WebViewPool {
+  return {
+    ...pool,
+    live:
+      pool.focused && pool.live.includes(pool.focused) ? [pool.focused] : [],
+  };
+}
+
+/** Whether a WebView screen may keep its WebView (a screen not known yet: alive until the pool says otherwise). */
+export const isLive = (pool: WebViewPool, id: string): boolean =>
+  !pool.order.includes(id) || pool.live.includes(id);

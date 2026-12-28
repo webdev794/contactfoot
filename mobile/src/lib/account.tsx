@@ -4,12 +4,17 @@
 // minutes, and shortly after each page the WebViews load (sign-in and sign-out happen there).
 // While the website has no /app/badge yet (404), or in the browser version (the site sends no CORS headers for it),
 // the answer is "unknown": no badge, and the app shows the guest's screens.
+// Phone app part 3 (decisions.md 2026-12-28): whether the website answered at all tells the WebViews the network is
+// back (they leave their saved copies); and when a member who was signed in on this phone is no longer (signed out,
+// account deleted, session ended), the WebViews' saved pages and cookies are cleared (WebDataCleaner) and every
+// WebView starts again without its history, so the next person on the phone never sees the member's pages.
 
-import { parseBadge, type AppBadge } from '@shared/appWeb';
+import { memberDataStep, parseBadge, type AppBadge } from '@shared/appWeb';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { AppState, Platform } from 'react-native';
 
 import { siteUrl } from '@/lib/config';
+import { getSetting, setSetting } from '@/lib/storage';
 
 /** Every few minutes while the app is in front. */
 const POLL_MS = 3 * 60 * 1000;
@@ -18,9 +23,13 @@ const SOON_MS = 1500;
 const MIN_GAP_MS = 10 * 1000;
 const TIMEOUT_MS = 15 * 1000;
 
-export async function fetchBadge(): Promise<AppBadge | null> {
+/** Set on the phone while member pages may be saved in the WebViews (a member was signed in). */
+const MEMBER_KEY = 'memberPages';
+
+/** badge: the answer (null: none or not a badge); reached: the website answered at all (the network works). */
+export async function fetchBadge(): Promise<{ badge: AppBadge | null; reached: boolean }> {
   // The browser version: another site's /app/badge can't be read (no CORS headers for it), so no call at all.
-  if (Platform.OS === 'web') return null;
+  if (Platform.OS === 'web') return { badge: null, reached: false };
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
   try {
@@ -29,10 +38,10 @@ export async function fetchBadge(): Promise<AppBadge | null> {
       headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
       signal: controller.signal,
     });
-    if (!response.ok) return null;
-    return parseBadge(await response.json());
+    if (!response.ok) return { badge: null, reached: true };
+    return { badge: parseBadge(await response.json().catch(() => null)), reached: true };
   } catch {
-    return null;
+    return { badge: null, reached: false };
   } finally {
     clearTimeout(timer);
   }
@@ -47,18 +56,33 @@ interface AccountValue {
   refresh: () => Promise<void>;
   /** Reads /app/badge in a moment (after a page load), not more than once every 10 seconds. */
   refreshSoon: () => void;
+  /** Whether the website answered the last call (null: no call answered or failed yet; browser version: always null). */
+  online: boolean | null;
+  /** True while the saved pages and cookies are being cleared (WebDataCleaner shows then). */
+  clearing: boolean;
+  /** Called by WebDataCleaner when done: every WebView starts again (new number). */
+  clearDone: () => void;
+  /** Changes after each clearing: WebViews use it in their key, so they start again without history. */
+  webEpoch: number;
 }
 
 const AccountContext = createContext<AccountValue | null>(null);
 
 export function AccountProvider({ children }: { children: ReactNode }) {
   const [badge, setBadge] = useState<AppBadge | null>(null);
+  const [online, setOnline] = useState<boolean | null>(null);
+  const [clearing, setClearing] = useState(false);
+  const [webEpoch, setWebEpoch] = useState(0);
   const last = useRef(0);
   const soon = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const refresh = useCallback(async () => {
     last.current = Date.now();
-    const next = await fetchBadge();
+    const { badge: next, reached } = await fetchBadge();
+    if (Platform.OS !== 'web') setOnline(reached);
+    const step = memberDataStep(getSetting(MEMBER_KEY) === '1', next);
+    if (step === 'remember') setSetting(MEMBER_KEY, '1');
+    if (step === 'clear') setClearing(true);
     setBadge((prev) =>
       prev &&
       next &&
@@ -101,6 +125,13 @@ export function AccountProvider({ children }: { children: ReactNode }) {
     };
   }, [refresh]);
 
+  const clearDone = useCallback(() => {
+    // Forgotten only once cleared: an app closed while clearing clears again at the next start.
+    setSetting(MEMBER_KEY, '0');
+    setClearing(false);
+    setWebEpoch((n) => n + 1);
+  }, []);
+
   const value = useMemo<AccountValue>(
     () => ({
       badge,
@@ -108,8 +139,12 @@ export function AccountProvider({ children }: { children: ReactNode }) {
       role: badge?.role ?? null,
       refresh,
       refreshSoon,
+      online,
+      clearing,
+      clearDone,
+      webEpoch,
     }),
-    [badge, refresh, refreshSoon],
+    [badge, refresh, refreshSoon, online, clearing, clearDone, webEpoch],
   );
 
   return <AccountContext.Provider value={value}>{children}</AccountContext.Provider>;
