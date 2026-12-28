@@ -639,6 +639,7 @@
     "app.restart": "Close the app and open it again to switch the layout direction.",
     "app.retry": "Try again",
     "app.saved_numbers": "Last numbers received on {date} at {time}.",
+    "app.share": "Share this page",
     "app.signing_out": "Signing out…",
     "app.tab_my_space": "My space",
     "app.tab_opportunities": "Offers",

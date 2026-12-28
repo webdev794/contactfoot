@@ -639,6 +639,7 @@
     "app.restart": "请关闭应用后重新打开，以切换界面方向。",
     "app.retry": "重试",
     "app.saved_numbers": "上次收到的数据：{date} {time}",
+    "app.share": "分享此页面",
     "app.signing_out": "正在退出登录…",
     "app.tab_my_space": "我的空间",
     "app.tab_opportunities": "机会",

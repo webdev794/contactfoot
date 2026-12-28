@@ -3,7 +3,7 @@
 // in) and the language button; My space shows the unread messages (phone app part 2: /app/badge). The bar is high
 // enough for a full label line under the icons, also with bigger text on the phone (B249, packages/shared/src/appUi.ts),
 // and the five labels share one size that fits the narrowest tab (B253: shorter app labels app.tab_*, full names for
-// screen readers).
+// screen readers). The header's Share button (part 5) shows on the pages that may be shared (lib/share.ts).
 
 import { tabBarHeight, tabLabelFont } from '@shared/appUi';
 import { badgeText } from '@shared/appWeb';
@@ -14,6 +14,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BellButton } from '@/components/bell-button';
 import { Icon, type IconName } from '@/components/icon';
 import { LanguageButton } from '@/components/language-button';
+import { ShareButton } from '@/components/share-button';
 import { FontText, useHeaderStyle } from '@/components/ui';
 import { Brand } from '@/constants/theme';
 import { useColors } from '@/hooks/use-colors';
@@ -41,6 +42,7 @@ function Logo() {
 function HeaderButtons() {
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+      <ShareButton />
       <BellButton />
       <LanguageButton />
     </View>

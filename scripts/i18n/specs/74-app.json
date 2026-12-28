@@ -1,5 +1,5 @@
 {
-    "// note": "Phone app (mobile/, Expo), parts 1 to 4 (app.unavailable*: the phone is online but Contactfoot does not answer properly, part 4): the texts only the app needs (app.tab_*: shorter tab labels where the website's word is too wide for a 360 dp phone, B253); everything else comes from the website's keys (nav.*, pages.*, home.*, services.*, header.*, account.*, notifications.*). Manual texts: review by native speakers.",
+    "// note": "Phone app (mobile/, Expo), parts 1 to 5 (app.unavailable*: the phone is online but Contactfoot does not answer properly, part 4; app.share: the header's Share button, read by screen readers, part 5): the texts only the app needs (app.tab_*: shorter tab labels where the website's word is too wide for a 360 dp phone, B253); everything else comes from the website's keys (nav.*, pages.*, home.*, services.*, header.*, account.*, notifications.*). Manual texts: review by native speakers.",
 
     "app.loading": {
         "manual": { "fr": "Chargement de la page…", "en": "Loading the page…", "es": "Cargando la página…", "pt": "A carregar a página…", "de": "Seite wird geladen …", "ru": "Загрузка страницы…", "zh": "正在加载页面…", "ar": "جارٍ تحميل الصفحة…" }
@@ -36,5 +36,8 @@
     },
     "app.tab_my_space": {
         "manual": { "fr": "Mon espace", "en": "My space", "es": "Mi espacio", "pt": "Meu espaço", "de": "Mein Bereich", "ru": "Кабинет", "zh": "我的空间", "ar": "مساحتي" }
+    },
+    "app.share": {
+        "manual": { "fr": "Partager cette page", "en": "Share this page", "es": "Compartir esta página", "pt": "Partilhar esta página", "de": "Diese Seite teilen", "ru": "Поделиться этой страницей", "zh": "分享此页面", "ar": "مشاركة هذه الصفحة" }
     }
 }

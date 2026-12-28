@@ -639,6 +639,7 @@
     "app.restart": "Fermez l'application et rouvrez-la pour changer le sens de l'affichage.",
     "app.retry": "Réessayer",
     "app.saved_numbers": "Derniers chiffres reçus le {date} à {time}.",
+    "app.share": "Partager cette page",
     "app.signing_out": "Déconnexion…",
     "app.tab_my_space": "Mon espace",
     "app.tab_opportunities": "Offres",

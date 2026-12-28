@@ -19,6 +19,9 @@ import { I18nProvider, useI18n } from '@/lib/i18n';
 
 void SplashScreen.preventAutoHideAsync().catch(() => undefined);
 
+/** A Contactfoot link that opens a page above the tabs (part 5, +native-intent.ts) keeps the tabs under it: back shows them. */
+export const unstable_settings = { anchor: '(tabs)' };
+
 function Frame() {
   const scheme = useColorScheme() === 'dark' ? 'dark' : 'light';
   const { t, ready: textsReady, locale, rtl, layoutRtl } = useI18n();

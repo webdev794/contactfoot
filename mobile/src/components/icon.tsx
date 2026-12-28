@@ -1,4 +1,5 @@
-// The app's few icons (tabs, bell): small white PNGs drawn from Google's Material Symbols (Apache 2.0), tinted here.
+// The app's few icons (tabs, bell, Share): small white PNGs drawn from Google's Material Symbols (Apache 2.0; Share redrawn in
+// its shape, 1×, 2×, 3×), tinted here.
 // They replace expo-symbols, whose Android version ships the whole 1 MB Material Symbols font (decisions.md
 // 2026-12-28, smaller app).
 
@@ -11,6 +12,7 @@ const ICONS = {
   groups: require('@/assets/images/icons/groups.png'),
   menu: require('@/assets/images/icons/menu.png'),
   notifications: require('@/assets/images/icons/notifications.png'),
+  share: require('@/assets/images/icons/share.png'),
 } as const;
 
 export type IconName = keyof typeof ICONS;

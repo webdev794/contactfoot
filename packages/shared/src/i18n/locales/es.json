@@ -639,6 +639,7 @@
     "app.restart": "Cierra la aplicación y vuelve a abrirla para cambiar la dirección de la pantalla.",
     "app.retry": "Reintentar",
     "app.saved_numbers": "Últimas cifras recibidas el {date} a las {time}.",
+    "app.share": "Compartir esta página",
     "app.signing_out": "Cerrando sesión…",
     "app.tab_my_space": "Mi espacio",
     "app.tab_opportunities": "Ofertas",

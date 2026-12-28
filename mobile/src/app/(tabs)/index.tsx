@@ -4,7 +4,8 @@
 // app); a signed-in member (/app/badge) gets "My space", the unread messages and the passport step. Every page opens
 // in the app (lib/pages.ts). The last numbers the app got are kept on the phone: without network, Home shows them with
 // their date instead of dashes (packages/shared/src/appUi.ts), and "Try again" stays. The error text says "check your
-// connection" only when the phone has no network, else "not available right now" (part 4, lib/network.ts).
+// connection" only when the phone has no network, else "not available right now" (part 4, lib/network.ts). The header's
+// Share button shares the website's Home address (part 5).
 
 import {
   homeNumbersToSave,
@@ -28,6 +29,7 @@ import { useI18n } from '@/lib/i18n';
 import { useAccount } from '@/lib/account';
 import { problemOf } from '@/lib/network';
 import { initials, openPage } from '@/lib/pages';
+import { useStaticShareTarget } from '@/lib/share';
 import { getSetting, setSetting } from '@/lib/storage';
 
 const SAVED_NUMBERS = 'home_numbers';
@@ -42,6 +44,7 @@ export default function HomeScreen() {
   const router = useRouter();
   const [load, setLoad] = useState<Load>({ state: 'loading' });
   const [refreshing, setRefreshing] = useState(false);
+  useStaticShareTarget('home', '/', 'Contactfoot');
   // The last numbers the app got (read once from the phone; updated after each answer).
   const [saved, setSaved] = useState<SavedHomeNumbers | null>(() => readSavedHomeNumbers(getSetting(SAVED_NUMBERS)));
 

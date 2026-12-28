@@ -326,3 +326,42 @@ it('says "not available right now" when the phone is online, and keeps at most t
         ->toContain('update(poolRemove(pool, id))');
     expect(file_get_contents(base_path('../packages/shared/src/appUi.ts')))->toContain('export const MAX_LIVE_WEBVIEWS = 2;');
 });
+
+// Phone app part 5 (decisions.md 2026-12-28): Share, Contactfoot links opened in the app, offline copies of pages
+// reached through links. The rules themselves are checked in packages/shared appUi.part5.test.ts.
+it('shares only pages a guest can open, opens Contactfoot links in the app and saves pages reached through links', function () {
+    // Every page with a Share button opens for a friend without an account (no sign-in page, no 403).
+    preg_match('/export const SHARE_PAGE_PATHS: readonly string\[\] = \[([^\]]+)\]/', file_get_contents(base_path('../packages/shared/src/appUi.ts')), $list);
+    preg_match_all('/"([^"]+)"/', $list[1] ?? '', $paths);
+    expect($paths[1])->toContain('/', '/opportunities', '/trial-days', '/news', '/privacy')
+        ->not->toContain('/passport', '/messages', '/settings/profile', '/login');
+    foreach ($paths[1] as $path) {
+        $response = $this->withHeader('User-Agent', 'Mozilla/5.0 ContactfootApp/1')->get($path);
+        expect($response->status())->toBe(200, $path)
+            ->and((string) $response->headers->get('Content-Type'))->toContain('text/html');
+    }
+
+    $tabs = file_get_contents(base_path('../mobile/src/app/(tabs)/_layout.tsx'));
+    expect($tabs)->toContain("<ShareButton />\n      <BellButton />");
+    expect(file_get_contents(base_path('../mobile/src/app/page/[id].tsx')))->toContain('headerRight: () => <ShareButton />');
+    $share = file_get_contents(base_path('../mobile/src/lib/share.ts'));
+    expect($share)->toContain('canSharePath(target.path)')->toContain('publicPageUrl(SITE_URL, relative)');
+
+    // Links: an intent filter for the build's site (autoVerify off), turned into the app's own places.
+    $config = file_get_contents(base_path('../mobile/app.config.ts'));
+    expect($config)->toContain('process.env.EXPO_PUBLIC_API_URL')
+        ->toContain('autoVerify: false')
+        ->toContain("category: ['BROWSABLE', 'DEFAULT']");
+    expect(json_decode(file_get_contents(base_path('../mobile/app.json')), true)['expo']['android'])->not->toHaveKey('intentFilters');
+    expect(file_get_contents(base_path('../mobile/src/app/+native-intent.ts')))->toContain('export function redirectSystemPath(')
+        ->toContain('appHrefForSiteUrl(path)');
+    expect(file_get_contents(base_path('../mobile/src/app/_layout.tsx')))->toContain("export const unstable_settings = { anchor: '(tabs)' };");
+    expect(file_get_contents(base_path('../mobile/src/components/group-tab.tsx')))->toContain('const linked = openParam(open);');
+
+    // Offline copies: once per address, stopped while member data is cleared.
+    $view = file_get_contents(base_path('../mobile/src/components/site-view.tsx'));
+    expect($view)->toContain('pageToSave(SITE_URL, documentUrl, url, lastLocale.current')
+        ->toContain("cache: 'reload'")
+        ->toContain('if (clearing) stopSaving();')
+        ->toContain('if (!SAVED_COPIES) return;');
+});

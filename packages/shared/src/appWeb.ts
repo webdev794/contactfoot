@@ -23,14 +23,19 @@ export function splitUrl(url: string): UrlParts | null {
     return { origin: m[1].toLowerCase(), path: m[2] || '/', query: m[3] ?? '', hash: m[4] ?? '' };
 }
 
+/** The parameters of a query ("?a=1&lang=fr") without the app's `lang`: ["a=1"]. */
+function paramsWithoutLang(query: string): string[] {
+    return query
+        .replace(/^\?/, '')
+        .split('&')
+        .filter((p) => p !== '' && !/^lang(=|$)/i.test(p));
+}
+
 /** The address with its `lang` set to the app's language (other parameters and the #part kept). */
 export function withLang(url: string, locale: string): string {
     const parts = splitUrl(url);
     if (!parts) return url;
-    const kept = parts.query
-        .replace(/^\?/, '')
-        .split('&')
-        .filter((p) => p !== '' && !/^lang(=|$)/i.test(p));
+    const kept = paramsWithoutLang(parts.query);
     kept.push(`lang=${encodeURIComponent(locale)}`);
     return `${parts.origin}${parts.path}?${kept.join('&')}${parts.hash}`;
 }
@@ -198,3 +203,85 @@ export function memberDataStep(memberWasSignedIn: boolean, badge: AppBadge | nul
     if (badge.signedIn) return memberWasSignedIn ? 'none' : 'remember';
     return memberWasSignedIn ? 'clear' : 'none';
 }
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Phone app part 5 (decisions.md 2026-12-28): sharing a page, Contactfoot links opened in the app, and saving for
+// offline the pages reached through links inside a page.
+
+/**
+ * The address inside the website without the app's own parameter (`lang`): "/news/12?x=1#top" ("/" for the Home), or
+ * null when the address is not on the website.
+ */
+export function siteRelative(base: string, url: string): string | null {
+    const path = sitePath(base, url);
+    const parts = splitUrl(url);
+    if (path === null || !parts) return null;
+    const kept = paramsWithoutLang(parts.query);
+    return path + (kept.length ? `?${kept.join('&')}` : '') + parts.hash;
+}
+
+/** The website's public address of a page: publicPageUrl("https://host/ContactFoot", "/news/12") -> "https://host/ContactFoot/news/12". */
+export const publicPageUrl = (base: string, relative: string): string =>
+    trimBase(base) + (relative.startsWith('/') ? relative : `/${relative}`);
+
+/**
+ * A website address handed to the app in a route parameter ("/news/12?x=1"), or null when it is not one: it must start
+ * with one "/" (not "//", another host), with no spaces, backslashes or control characters, at most 2,000 characters.
+ */
+export function safeSitePath(value: unknown): string | null {
+    if (typeof value !== 'string' || value.length > 2000) return null;
+    if (!/^\/(?!\/)[^\s\\]*$/.test(value)) return null;
+    for (const ch of value) {
+        const code = ch.charCodeAt(0);
+        if (code < 0x20 || code === 0x7f) return null;
+    }
+    return value;
+}
+
+/**
+ * Website addresses that are not pages (the app's own calls, the bell's JSON feed, downloads, videos, searches made by
+ * a page): never loaded in the background to be saved.
+ */
+export const NOT_SAVED_PATHS: readonly string[] = [
+    '/app/badge',
+    '/notifications',
+    '/account/export',
+    '/media',
+    '/logout',
+    '/api',
+    '/messages/unread',
+    '/protect/agents',
+    '/storage',
+    '/build',
+    '/_deploy',
+];
+
+const underPath = (path: string, prefix: string) => path === prefix || path.startsWith(`${prefix}/`);
+
+/** The longest a WebView remembers the pages it saved in the background (then the oldest are forgotten). */
+export const MAX_SAVED_IN_BACKGROUND = 50;
+
+/**
+ * The address to load once in the background so that a page reached through a link inside a page (the website
+ * changed the address without loading the page: `url`) has a saved copy for offline, or null: not on the website,
+ * the website's Home (the app's own screen), not a page (NOT_SAVED_PATHS), the page loaded in full (`documentUrl`), or
+ * already saved by this WebView (`saved`). The address is the one the app opens again offline: in the app's language.
+ */
+export function pageToSave(
+    base: string,
+    documentUrl: string,
+    url: string,
+    locale: string,
+    saved: ReadonlySet<string>,
+): string | null {
+    const path = sitePath(base, url);
+    const relative = siteRelative(base, url);
+    if (path === null || relative === null || path === '/') return null;
+    if (NOT_SAVED_PATHS.some((p) => underPath(path, p))) return null;
+    const noHash = (r: string) => r.replace(/#.*$/, '');
+    const target = sitePageUrl(base, noHash(relative), locale);
+    const documentRelative = siteRelative(base, documentUrl);
+    if (documentRelative !== null && sitePageUrl(base, noHash(documentRelative), locale) === target) return null;
+    return saved.has(target) ? null : target;
+}
+

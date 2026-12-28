@@ -639,6 +639,7 @@
     "app.restart": "Schließe die App und öffne sie erneut, um die Leserichtung umzustellen.",
     "app.retry": "Erneut versuchen",
     "app.saved_numbers": "Zuletzt empfangene Zahlen: {date}, {time}.",
+    "app.share": "Diese Seite teilen",
     "app.signing_out": "Abmeldung …",
     "app.tab_my_space": "Mein Bereich",
     "app.tab_opportunities": "Angebote",

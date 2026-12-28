@@ -19,14 +19,22 @@
 // - opens other websites in the phone's browser and phone / email / WhatsApp links in their app;
 // - lets file inputs pick photos, videos and documents (camera permission in app.json);
 // - hands "Copy my data" (a JSON file the page makes in the browser) to the phone's share sheet, and other downloads to
-//   Android's download manager or, on iPhone, to the browser.
+//   Android's download manager or, on iPhone, to the browser;
+// - Share (phone app part 5, lib/share.ts): while on screen, tells the header's Share button its page; a tap asks the
+//   page for its address and title (else the last address known) and opens the share sheet;
+// - offline copies of pages reached through links inside a page (part 5; Android): the website changes such pages
+//   without loading them, so the WebView has no saved copy of them; 2 s after such a change the page loads its full
+//   address once in the background (a fetch inside the page fills the WebView's cache; packages/shared/src/appWeb.ts
+//   pageToSave), never while offline or while member data is being cleared (a fetch still running is stopped then).
 // The browser version (Expo web, for testing) is site-view.web.tsx.
 
 import {
   APP_USER_AGENT_MARKER,
   linkAction,
   nextOfflineView,
+  MAX_SAVED_IN_BACKGROUND,
   ONLINE_VIEW,
+  pageToSave,
   showsSavedCopyBar,
   sitePath,
   webCacheMode,
@@ -36,7 +44,7 @@ import {
 } from '@shared/appWeb';
 import { isServerError, LOAD_PROBLEM_TEXT, SAVED_COPY_TEXT, type LoadProblem } from '@shared/appUi';
 import { useFocusEffect } from 'expo-router';
-import { useCallback, useEffect, useRef, useState, type ComponentType, type Ref } from 'react';
+import { useCallback, useEffect, useId, useRef, useState, type ComponentType, type Ref } from 'react';
 import { ActivityIndicator, BackHandler, Linking, Platform, Share, StyleSheet, View } from 'react-native';
 import { WebView, type WebViewMessageEvent, type WebViewNavigation, type WebViewProps } from 'react-native-webview';
 
@@ -49,6 +57,7 @@ import { pageUrl, SITE_URL } from '@/lib/config';
 import { useI18n } from '@/lib/i18n';
 import { problemOf } from '@/lib/network';
 import { openWebsite } from '@/lib/pages';
+import { clearShareTarget, setShareTarget, sharePage } from '@/lib/share';
 import { releaseHiddenWebViews, useWebViewSlot } from '@/lib/webview-pool';
 
 /** The WebView's methods the app uses. */
@@ -101,9 +110,11 @@ const DOWNLOAD_BRIDGE = `(function () {
     r.readAsText(b);
     return true;
   }
-  // The website changes pages without reloading (Inertia: history.pushState): tell the app each new address.
+  // The website changes pages without reloading (Inertia: history.pushState): tell the app each new address, and the
+  // address this page was loaded at (the one the WebView saved).
+  var loadedAt = String(location.href);
   function moved() {
-    if (window.ReactNativeWebView) window.ReactNativeWebView.postMessage(JSON.stringify({ type: 'path', url: String(location.href) }));
+    if (window.ReactNativeWebView) window.ReactNativeWebView.postMessage(JSON.stringify({ type: 'path', url: String(location.href), doc: loadedAt }));
   }
   ['pushState', 'replaceState'].forEach(function (name) {
     var original = history[name];
@@ -126,6 +137,39 @@ const DOWNLOAD_BRIDGE = `(function () {
 })();
 true;`;
 
+/** Asks the page for its address and title (Share). */
+const SHARE_SCRIPT = `(function () {
+  if (window.ReactNativeWebView) window.ReactNativeWebView.postMessage(JSON.stringify({ type: 'share', url: String(location.href), title: String(document.title || '') }));
+})();
+true;`;
+
+/** How long Share waits for the page's answer before sharing the last address known. */
+const SHARE_WAIT_MS = 800;
+
+/** A page reached through a link stays this long before it is loaded in the background (quick passes cost nothing). */
+const SAVE_DELAY_MS = 2000;
+
+/**
+ * Loads a page's full address once inside the page (same site, with the member's cookies), so the WebView's cache
+ * keeps a copy for offline (`cache: 'reload'`: from the network, stored in the cache; the body is read to the end).
+ * One load at a time; window.__cfSaveStop() stops it.
+ */
+const saveScript = (url: string) => `(function () {
+  try {
+    if (window.__cfSaveStop) window.__cfSaveStop();
+    var c = typeof AbortController === 'function' ? new AbortController() : null;
+    window.__cfSaveStop = function () { if (c) c.abort(); window.__cfSaveStop = null; };
+    fetch(${JSON.stringify(url)}, { credentials: 'same-origin', cache: 'reload', signal: c ? c.signal : undefined, headers: { Accept: 'text/html,application/xhtml+xml' } })
+      .then(function (r) { return r.text(); })
+      .catch(function () {})
+      .then(function () { window.__cfSaveStop = null; });
+  } catch (e) {}
+})();
+true;`;
+
+const STOP_SAVE_SCRIPT = `(function () { if (window.__cfSaveStop) window.__cfSaveStop(); })();
+true;`;
+
 /** Opens an address outside the app: other websites in the browser, other links (tel:, mailto:…) in their app. */
 function openOutside(url: string) {
   if (/^https?:\/\//i.test(url)) openWebsite(url);
@@ -135,7 +179,7 @@ function openOutside(url: string) {
 export function SiteView({ path, nonce = 0, onPathChange, onSiteHome, injectOnLoad, coverText }: SiteViewProps) {
   const { t, locale } = useI18n();
   const colors = useColors();
-  const { signedIn, refresh, refreshSoon, online, webEpoch } = useAccount();
+  const { signedIn, refresh, refreshSoon, online, webEpoch, clearing } = useAccount();
   const ref = useRef<WebViewHandle>(null);
   const [uri, setUri] = useState(() => pageUrl(path, locale));
   const [progress, setProgress] = useState(0);
@@ -157,6 +201,14 @@ export function SiteView({ path, nonce = 0, onPathChange, onSiteHome, injectOnLo
   const current = useRef(uri);
   const loaded = useRef(false);
   const leftHome = useRef(false);
+  /** Share (part 5): this screen's id for the header's button, whether it is on screen, the Share waiting for the page. */
+  const owner = useId();
+  const focused = useRef(false);
+  const shareWait = useRef<ReturnType<typeof setTimeout> | null>(null);
+  /** Pages reached through links that this WebView loaded in the background (part 5), oldest first. */
+  const savedInBackground = useRef<string[]>([]);
+  const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const clearingRef = useRef(clearing);
 
   /** Opens an address in a new WebView (new cache mode, or a fresh start), without the old history. */
   const reopen = (url: string) => {
@@ -235,10 +287,87 @@ export function SiteView({ path, nonce = 0, onPathChange, onSiteHome, injectOnLo
     lastEpoch.current = webEpoch;
     viewRef.current = ONLINE_VIEW;
     setView(ONLINE_VIEW);
+    savedInBackground.current = [];
     reopen(pageUrl(path, locale));
     // Only a new clearing starts again.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [webEpoch]);
+
+  /** Stops a page waiting to be loaded in the background, and a background load still running. */
+  function stopSaving() {
+    if (saveTimer.current) clearTimeout(saveTimer.current);
+    saveTimer.current = null;
+    ref.current?.injectJavaScript(STOP_SAVE_SCRIPT);
+  }
+
+  // The member's data is being cleared (a member signed out, part 3): no page is loaded in the background now, and a
+  // load still running stops (its answer could be a member page saved after the clearing).
+  useEffect(() => {
+    clearingRef.current = clearing;
+    if (clearing) stopSaving();
+  }, [clearing]);
+
+  // Timers end with the screen.
+  useEffect(
+    () => () => {
+      if (saveTimer.current) clearTimeout(saveTimer.current);
+      if (shareWait.current) clearTimeout(shareWait.current);
+    },
+    [],
+  );
+
+  /**
+   * The page changed without loading (`url`; `documentUrl`: the address it was loaded at): once it has stayed on
+   * screen SAVE_DELAY_MS, its full address is loaded once in the background so that it has a saved copy for offline
+   * (Android; not while a saved copy is shown or the page failed, not while member data is cleared).
+   */
+  const scheduleSave = (documentUrl: string, url: string) => {
+    if (!SAVED_COPIES) return;
+    if (saveTimer.current) clearTimeout(saveTimer.current);
+    saveTimer.current = setTimeout(() => {
+      saveTimer.current = null;
+      const shown = viewRef.current;
+      if (clearingRef.current || shown.source !== 'network' || shown.failed || current.current !== url) return;
+      const target = pageToSave(SITE_URL, documentUrl, url, lastLocale.current, new Set(savedInBackground.current));
+      if (!target || !ref.current) return;
+      savedInBackground.current = [...savedInBackground.current, target].slice(-MAX_SAVED_IN_BACKGROUND);
+      ref.current.injectJavaScript(saveScript(target));
+    }, SAVE_DELAY_MS);
+  };
+
+  /** Share: asks the page for its address and title; without an answer in time (or no page), the last address known. */
+  const shareNow = () => {
+    if (shareWait.current) return;
+    const fallback = () => {
+      shareWait.current = null;
+      sharePage(current.current, null);
+    };
+    if (!ref.current || !loaded.current || viewRef.current.failed) {
+      fallback();
+      return;
+    }
+    shareWait.current = setTimeout(fallback, SHARE_WAIT_MS);
+    ref.current.injectJavaScript(SHARE_SCRIPT);
+  };
+
+  /** Tells the header's Share button the page on screen (only while this screen is on screen). */
+  const publishShare = () => {
+    if (!focused.current) return;
+    setShareTarget(owner, { address: current.current, path: sitePath(SITE_URL, current.current), share: shareNow });
+  };
+
+  useFocusEffect(
+    useCallback(() => {
+      focused.current = true;
+      publishShare();
+      return () => {
+        focused.current = false;
+        clearShareTarget(owner);
+      };
+      // publishShare only reads refs.
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [owner]),
+  );
 
   // The website answers the app again after failing to: pages load normally again (saved copy or panel replaced).
   const lastOnline = useRef(online);
@@ -255,6 +384,7 @@ export function SiteView({ path, nonce = 0, onPathChange, onSiteHome, injectOnLo
   useEffect(() => {
     if (lastSignedIn.current === signedIn) return;
     lastSignedIn.current = signedIn;
+    stopSaving();
     ref.current?.reload();
   }, [signedIn]);
 
@@ -292,6 +422,7 @@ export function SiteView({ path, nonce = 0, onPathChange, onSiteHome, injectOnLo
       goHome();
       return;
     }
+    publishShare();
     onPathChange?.(inside);
   };
 
@@ -308,9 +439,19 @@ export function SiteView({ path, nonce = 0, onPathChange, onSiteHome, injectOnLo
       return;
     }
     if (!data || typeof data !== 'object') return;
-    const d = data as { type?: unknown; name?: unknown; text?: unknown; url?: unknown };
+    const d = data as { type?: unknown; name?: unknown; text?: unknown; url?: unknown; doc?: unknown; title?: unknown };
     if (d.type === 'path' && typeof d.url === 'string') {
       onUrl(d.url);
+      if (typeof d.doc === 'string') scheduleSave(d.doc, d.url);
+      return;
+    }
+    if (d.type === 'share') {
+      // Only the answer to the app's own question (SHARE_SCRIPT).
+      if (!shareWait.current) return;
+      clearTimeout(shareWait.current);
+      shareWait.current = null;
+      const url = typeof d.url === 'string' && sitePath(SITE_URL, d.url) !== null ? d.url : current.current;
+      sharePage(url, d.title);
       return;
     }
     if (d.type !== 'download' || typeof d.text !== 'string' || d.text.length > MAX_SHARE_CHARS) return;

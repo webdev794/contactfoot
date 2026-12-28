@@ -358,3 +358,127 @@ export function poolTrim(pool: WebViewPool): WebViewPool {
 /** Whether a WebView screen may keep its WebView (a screen not known yet: alive until the pool says otherwise). */
 export const isLive = (pool: WebViewPool, id: string): boolean =>
   !pool.order.includes(id) || pool.live.includes(id);
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Phone app part 5 (decisions.md 2026-12-28): the Share button in the header, and where a Contactfoot link tapped in
+// WhatsApp, SMS or the browser opens in the app.
+
+/**
+ * Website pages that show the Share button (with the pages under them, e.g. "/news/12"): pages anyone can open and that
+ * mean the same to a friend (offers, trial days, news, the network's lists, the public tools, plans, help pages).
+ */
+export const SHARE_PAGE_PATHS: readonly string[] = [
+  "/",
+  "/opportunities",
+  "/training",
+  "/scholarships",
+  "/protect",
+  "/agents",
+  "/coaches",
+  "/clubs",
+  "/photographers",
+  "/community",
+  "/sponsors",
+  "/news",
+  "/trial-days",
+  "/womens-football",
+  "/compare-players",
+  "/free-agents",
+  "/compare-offers",
+  "/training-rewards",
+  "/plans",
+  "/privacy",
+  "/account-deletion",
+];
+
+/**
+ * Website menu pages with no Share button: the member's own pages that need sign-in (My passport, My career, Video
+ * studio, Virtual trials, Messages, My posted offers, Administration, My estimated value). Sign-in, sign-up,
+ * Settings, Notifications and every address not listed in SHARE_PAGE_PATHS have none either.
+ */
+export const SHARE_HIDDEN_PAGE_PATHS: readonly string[] = [
+  "/passport",
+  "/career",
+  "/video-studio",
+  "/virtual-trials",
+  "/messages",
+  "/my-offers",
+  "/admin",
+  "/value",
+];
+
+const isUnder = (path: string, prefix: string) =>
+  prefix === "/"
+    ? path === "/"
+    : path === prefix || path.startsWith(`${prefix}/`);
+
+/** Whether the page at this website path ("/news/12", without its query) shows the Share button. */
+export function canSharePath(path: string | null | undefined): boolean {
+  if (!path) return false;
+  return SHARE_PAGE_PATHS.some((p) => isUnder(path, p));
+}
+
+/** Longest page title put in a shared message (characters). */
+export const SHARE_TITLE_MAX = 120;
+
+/**
+ * The page's title for the shared message ("Opportunities - Contactfoot"): one line, without control or direction
+ * characters, at most SHARE_TITLE_MAX characters ("…" when cut); "Contactfoot" when there is none.
+ */
+export function shareTitle(raw: unknown): string {
+  const text =
+    typeof raw === "string"
+      ? Array.from(raw)
+          .map((ch) => {
+            const code = ch.codePointAt(0) ?? 0;
+            const hidden =
+              code < 0x20 ||
+              (code >= 0x7f && code <= 0x9f) ||
+              code === 0x200e ||
+              code === 0x200f ||
+              (code >= 0x202a && code <= 0x202e) ||
+              (code >= 0x2066 && code <= 0x2069);
+            return hidden ? " " : ch;
+          })
+          .join("")
+          .replace(/\s+/g, " ")
+          .trim()
+      : "";
+  if (!text) return "Contactfoot";
+  const chars = Array.from(text);
+  return chars.length > SHARE_TITLE_MAX
+    ? `${chars
+        .slice(0, SHARE_TITLE_MAX - 1)
+        .join("")
+        .trimEnd()}…`
+    : text;
+}
+
+/** The text handed to the share sheet (WhatsApp, SMS…): the page's title, then its public address on a new line. */
+export const shareMessage = (title: string, url: string): string =>
+  `${shareTitle(title)}\n${url}`;
+
+/**
+ * Where a Contactfoot link opens in the app, as the app's own navigation: the Home tab for the website's Home, the
+ * Opportunities tab, the My space or Network tab for the pages of their menu group (`groups`: the groups' page paths),
+ * else above the tabs (Football, Data, Plans, sign-in, Settings, an address the app doesn't know).
+ */
+export type LinkPlace =
+  | "home"
+  | "opportunities"
+  | "my_space"
+  | "network"
+  | "above";
+
+export function linkPlace(
+  path: string,
+  groups: { my_space: readonly string[]; network: readonly string[] },
+): LinkPlace {
+  if (path === "/") return "home";
+  if (isUnder(path, "/opportunities")) return "opportunities";
+  if (groups.my_space.some((p) => p !== "/" && isUnder(path, p)))
+    return "my_space";
+  if (groups.network.some((p) => p !== "/" && isUnder(path, p)))
+    return "network";
+  return "above";
+}
