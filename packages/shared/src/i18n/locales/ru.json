@@ -619,6 +619,8 @@
     "app.signing_out": "Выход из аккаунта…",
     "app.tab_my_space": "Кабинет",
     "app.tab_opportunities": "Вакансии",
+    "app.unavailable": "Contactfoot сейчас недоступен. Попробуйте ещё раз через несколько минут.",
+    "app.unavailable_saved": "Contactfoot недоступен: сохранённая копия",
     "app_mode.notifications_text": "Ваши 10 последних уведомлений. Они отмечаются как прочитанные при открытии этой страницы.",
     "app_mode.signed_in_as": "Вы вошли как {name}",
     "assistant.button": "ИИ-помощник",

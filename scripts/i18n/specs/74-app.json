@@ -1,5 +1,5 @@
 {
-    "// note": "Phone app (mobile/, Expo), parts 1 to 3: the texts only the app needs (app.tab_*: shorter tab labels where the website's word is too wide for a 360 dp phone, B253); everything else comes from the website's keys (nav.*, pages.*, home.*, services.*, header.*, account.*, notifications.*). Manual texts: review by native speakers.",
+    "// note": "Phone app (mobile/, Expo), parts 1 to 4 (app.unavailable*: the phone is online but Contactfoot does not answer properly, part 4): the texts only the app needs (app.tab_*: shorter tab labels where the website's word is too wide for a 360 dp phone, B253); everything else comes from the website's keys (nav.*, pages.*, home.*, services.*, header.*, account.*, notifications.*). Manual texts: review by native speakers.",
 
     "app.loading": {
         "manual": { "fr": "Chargement de la page…", "en": "Loading the page…", "es": "Cargando la página…", "pt": "A carregar a página…", "de": "Seite wird geladen …", "ru": "Загрузка страницы…", "zh": "正在加载页面…", "ar": "جارٍ تحميل الصفحة…" }
@@ -24,6 +24,12 @@
     },
     "app.offline_saved": {
         "manual": { "fr": "Vous êtes hors ligne : copie enregistrée", "en": "You are offline: saved copy", "es": "Sin conexión: copia guardada", "pt": "Está offline: cópia guardada", "de": "Du bist offline: gespeicherte Kopie", "ru": "Нет сети: сохранённая копия", "zh": "您已离线：显示已保存的副本", "ar": "أنت غير متصل: نسخة محفوظة" }
+    },
+    "app.unavailable": {
+        "manual": { "fr": "Contactfoot n'est pas disponible pour le moment. Réessayez dans quelques minutes.", "en": "Contactfoot is not available right now. Try again in a few minutes.", "es": "Contactfoot no está disponible en este momento. Inténtalo de nuevo en unos minutos.", "pt": "O Contactfoot não está disponível neste momento. Tente novamente dentro de alguns minutos.", "de": "Contactfoot ist gerade nicht verfügbar. Versuche es in ein paar Minuten noch einmal.", "ru": "Contactfoot сейчас недоступен. Попробуйте ещё раз через несколько минут.", "zh": "Contactfoot 暂时无法使用。请几分钟后重试。", "ar": "Contactfoot غير متاح حاليًا. حاول مرة أخرى بعد بضع دقائق." }
+    },
+    "app.unavailable_saved": {
+        "manual": { "fr": "Contactfoot n'est pas disponible : copie enregistrée", "en": "Contactfoot is not available: saved copy", "es": "Contactfoot no está disponible: copia guardada", "pt": "O Contactfoot não está disponível: cópia guardada", "de": "Contactfoot ist nicht verfügbar: gespeicherte Kopie", "ru": "Contactfoot недоступен: сохранённая копия", "zh": "Contactfoot 暂时无法使用：显示已保存的副本", "ar": "Contactfoot غير متاح: نسخة محفوظة" }
     },
     "app.tab_opportunities": {
         "manual": { "fr": "Offres", "en": "Offers", "es": "Ofertas", "pt": "Ofertas", "de": "Angebote", "ru": "Вакансии", "zh": "机会", "ar": "الفرص" }

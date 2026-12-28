@@ -3,9 +3,16 @@
 // cards of packages/shared/src/nav.ts). A guest gets "Create my account" and "Sign in" (the website's pages, in the
 // app); a signed-in member (/app/badge) gets "My space", the unread messages and the passport step. Every page opens
 // in the app (lib/pages.ts). The last numbers the app got are kept on the phone: without network, Home shows them with
-// their date instead of dashes (packages/shared/src/appUi.ts), and "Try again" stays.
+// their date instead of dashes (packages/shared/src/appUi.ts), and "Try again" stays. The error text says "check your
+// connection" only when the phone has no network, else "not available right now" (part 4, lib/network.ts).
 
-import { homeNumbersToSave, readSavedHomeNumbers, type SavedHomeNumbers } from '@shared/appUi';
+import {
+  homeNumbersToSave,
+  LOAD_PROBLEM_TEXT,
+  readSavedHomeNumbers,
+  type LoadProblem,
+  type SavedHomeNumbers,
+} from '@shared/appUi';
 import { shortDate } from '@shared/i18n';
 import { SERVICES } from '@shared/nav';
 import { useRouter } from 'expo-router';
@@ -16,15 +23,16 @@ import { Hero, HeroStat } from '@/components/hero';
 import { AppText, Button, Panel, Screen, TextLink } from '@/components/ui';
 import { Brand, Fonts, MinTouch, Radius, Spacing } from '@/constants/theme';
 import { useColors } from '@/hooks/use-colors';
-import { fetchHomeStats, type HomeStats } from '@/lib/api';
+import { ApiError, fetchHomeStats, type HomeStats } from '@/lib/api';
 import { useI18n } from '@/lib/i18n';
 import { useAccount } from '@/lib/account';
+import { problemOf } from '@/lib/network';
 import { initials, openPage } from '@/lib/pages';
 import { getSetting, setSetting } from '@/lib/storage';
 
 const SAVED_NUMBERS = 'home_numbers';
 
-type Load = { state: 'loading' } | { state: 'error' } | { state: 'done'; stats: HomeStats };
+type Load = { state: 'loading' } | { state: 'error'; problem: LoadProblem } | { state: 'done'; stats: HomeStats };
 
 export default function HomeScreen() {
   const { t, number, intl } = useI18n();
@@ -44,8 +52,11 @@ export default function HomeScreen() {
       setSetting(SAVED_NUMBERS, raw);
       setSaved(readSavedHomeNumbers(raw));
       setLoad({ state: 'done', stats });
-    } catch {
-      setLoad({ state: 'error' });
+    } catch (error) {
+      // No network on the phone: "check your connection"; online but the website answered with an error or not at
+      // all (404 while the test site has no /api/v1/home, 500, timeout): "not available right now" (part 4).
+      const problem = await problemOf(error instanceof ApiError ? error.answered : true);
+      setLoad({ state: 'error', problem });
     }
   }, []);
 
@@ -90,7 +101,7 @@ export default function HomeScreen() {
 
       {load.state === 'error' ? (
         <Panel style={{ borderColor: Brand.alert, gap: 4 }}>
-          <AppText accessibilityRole="alert">{t('app.load_error')}</AppText>
+          <AppText accessibilityRole="alert">{t(LOAD_PROBLEM_TEXT[load.problem])}</AppText>
           <TextLink
             label={t('app.retry')}
             onPress={() => {

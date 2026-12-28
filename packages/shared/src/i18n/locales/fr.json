@@ -619,6 +619,8 @@
     "app.signing_out": "Déconnexion…",
     "app.tab_my_space": "Mon espace",
     "app.tab_opportunities": "Offres",
+    "app.unavailable": "Contactfoot n'est pas disponible pour le moment. Réessayez dans quelques minutes.",
+    "app.unavailable_saved": "Contactfoot n'est pas disponible : copie enregistrée",
     "app_mode.notifications_text": "Vos 10 dernières notifications. Elles sont marquées comme lues à l'ouverture de cette page.",
     "app_mode.signed_in_as": "Connecté en tant que {name}",
     "assistant.button": "Assistant IA",

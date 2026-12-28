@@ -619,6 +619,8 @@
     "app.signing_out": "Abmeldung …",
     "app.tab_my_space": "Mein Bereich",
     "app.tab_opportunities": "Angebote",
+    "app.unavailable": "Contactfoot ist gerade nicht verfügbar. Versuche es in ein paar Minuten noch einmal.",
+    "app.unavailable_saved": "Contactfoot ist nicht verfügbar: gespeicherte Kopie",
     "app_mode.notifications_text": "Deine 10 neuesten Benachrichtigungen. Sie werden beim Öffnen dieser Seite als gelesen markiert.",
     "app_mode.signed_in_as": "Angemeldet als {name}",
     "assistant.button": "KI-Assistent",

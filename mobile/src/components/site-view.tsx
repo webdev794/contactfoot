@@ -12,6 +12,10 @@
 //   copy" + Try again; a page never opened before shows the error panel; "Try again" or the website answering the
 //   app again (lib/account.tsx) loads pages normally. Saved pages and cookies are cleared when the member is no longer
 //   signed in (web-data-cleaner.tsx), and every WebView then starts again without its history;
+// - error texts (phone app part 4): "check your connection" only when the phone has no network (expo-network), else
+//   "Contactfoot is not available right now" (no answer while online, or a server error 5xx on the page);
+// - lighter on 2 GB phones (part 4, lib/webview-pool.ts): only the WebView on screen and the one used before it stay;
+//   a released one opens again at the same address when it comes back on screen (a reload, without its history);
 // - opens other websites in the phone's browser and phone / email / WhatsApp links in their app;
 // - lets file inputs pick photos, videos and documents (camera permission in app.json);
 // - hands "Copy my data" (a JSON file the page makes in the browser) to the phone's share sheet, and other downloads to
@@ -30,6 +34,7 @@ import {
   type OfflineEvent,
   type OfflineView,
 } from '@shared/appWeb';
+import { isServerError, LOAD_PROBLEM_TEXT, SAVED_COPY_TEXT, type LoadProblem } from '@shared/appUi';
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useRef, useState, type ComponentType, type Ref } from 'react';
 import { ActivityIndicator, BackHandler, Linking, Platform, Share, StyleSheet, View } from 'react-native';
@@ -42,7 +47,9 @@ import { useColors } from '@/hooks/use-colors';
 import { useAccount } from '@/lib/account';
 import { pageUrl, SITE_URL } from '@/lib/config';
 import { useI18n } from '@/lib/i18n';
+import { problemOf } from '@/lib/network';
 import { openWebsite } from '@/lib/pages';
+import { releaseHiddenWebViews, useWebViewSlot } from '@/lib/webview-pool';
 
 /** The WebView's methods the app uses. */
 type WebViewHandle = Pick<WebView<object>, 'goBack' | 'reload' | 'stopLoading' | 'injectJavaScript'>;
@@ -139,6 +146,13 @@ export function SiteView({ path, nonce = 0, onPathChange, onSiteHome, injectOnLo
   /** A new number loads `uri` again (a page chosen in the tab's list), in the same WebView: its history is kept. */
   const [opened, setOpened] = useState(0);
   const failed = view.failed;
+  /** Why the page failed (the panel's and the saved-copy bar's text). */
+  const [problem, setProblem] = useState<LoadProblem>('offline');
+  /** The page answered with a server error (5xx): covered by the "not available" panel until another page loads. */
+  const [serverError, setServerError] = useState(false);
+  const serverErrorUrl = useRef<string | null>(null);
+  /** False: released to save memory (lib/webview-pool.ts); the page opens again when the screen comes back. */
+  const live = useWebViewSlot();
   const canGoBack = useRef(false);
   const current = useRef(uri);
   const loaded = useRef(false);
@@ -146,6 +160,7 @@ export function SiteView({ path, nonce = 0, onPathChange, onSiteHome, injectOnLo
 
   /** Opens an address in a new WebView (new cache mode, or a fresh start), without the old history. */
   const reopen = (url: string) => {
+    clearServerError();
     canGoBack.current = false;
     loaded.current = false;
     current.current = url;
@@ -153,6 +168,11 @@ export function SiteView({ path, nonce = 0, onPathChange, onSiteHome, injectOnLo
     setMount((m) => m + 1);
     setProgress(0.05);
   };
+
+  function clearServerError() {
+    serverErrorUrl.current = null;
+    setServerError(false);
+  }
 
   /** Applies an offline event (packages/shared/src/appWeb.ts nextOfflineView). */
   const step = (event: OfflineEvent, url: string = current.current) => {
@@ -170,6 +190,7 @@ export function SiteView({ path, nonce = 0, onPathChange, onSiteHome, injectOnLo
       return;
     }
     const target = pageUrl(path, locale);
+    clearServerError();
     const failedBefore = viewRef.current.failed;
     if (failedBefore) {
       // The panel goes; the page loads from the same source (the network, or the saved copies while offline).
@@ -181,12 +202,23 @@ export function SiteView({ path, nonce = 0, onPathChange, onSiteHome, injectOnLo
       // B254: the app opens the page itself (the WebView's loadUrl, through a new source), never by the page's
       // script: Android's WebView skips on back a page that changed address by script without a tap in it, so the
       // page before was lost and back left the tab. A new number loads it even when the source's address is the same.
+      current.current = target;
       setUri(target);
       setOpened((n) => n + 1);
     }
     // Only a new choice re-opens the page (not a language change or a reload).
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [path, nonce]);
+
+  // Released to save memory, now on screen again: a new WebView at the last address (in the app's language).
+  const wasLive = useRef(live);
+  useEffect(() => {
+    if (wasLive.current === live) return;
+    wasLive.current = live;
+    if (live) reopen(withLang(current.current, locale));
+    // Only the change from released to alive opens the page.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [live]);
 
   // The app's language changed: the same page again in the new language.
   const lastLocale = useRef(locale);
@@ -292,67 +324,92 @@ export function SiteView({ path, nonce = 0, onPathChange, onSiteHome, injectOnLo
         <View
           accessibilityLiveRegion="polite"
           style={[styles.offlineBar, { backgroundColor: colors.soft, borderBottomColor: colors.line }]}>
-          <FontText style={[styles.offlineText, { color: colors.ink }]}>{t('app.offline_saved')}</FontText>
+          <FontText style={[styles.offlineText, { color: colors.ink }]}>{t(SAVED_COPY_TEXT[problem])}</FontText>
           <TextLink label={t('app.retry')} onPress={() => step('retry')} />
         </View>
       ) : null}
-      <AppWebView
-        key={`${webEpoch}-${mount}`}
-        ref={ref}
-        source={opened ? { uri, headers: { [OPENED_HEADER]: String(opened) } } : { uri }}
-        cacheMode={webCacheMode(view.source)}
-        nativeConfig={NATIVE_CONFIG}
-        style={[styles.fill, { backgroundColor: colors.page }]}
-        applicationNameForUserAgent={APP_USER_AGENT_MARKER}
-        sharedCookiesEnabled
-        thirdPartyCookiesEnabled={false}
-        domStorageEnabled
-        javaScriptEnabled
-        originWhitelist={['*']}
-        setSupportMultipleWindows={false}
-        allowsBackForwardNavigationGestures
-        allowsInlineMediaPlayback
-        allowFileAccess={false}
-        webviewDebuggingEnabled={__DEV__}
-        injectedJavaScriptBeforeContentLoaded={DOWNLOAD_BRIDGE}
-        injectedJavaScript={injectOnLoad}
-        onShouldStartLoadWithRequest={(req) => {
-          // Frames inside a page (a video player…) load as the page wants.
-          if (req.isTopFrame === false) return true;
-          const action = linkAction(SITE_URL, req.url);
-          if (action === 'inside') return true;
-          if (action === 'site') {
-            if (sitePath(SITE_URL, req.url) === '/') {
-              goHome();
-              return false;
+      {live ? (
+        <AppWebView
+          key={`${webEpoch}-${mount}`}
+          ref={ref}
+          source={opened ? { uri, headers: { [OPENED_HEADER]: String(opened) } } : { uri }}
+          cacheMode={webCacheMode(view.source)}
+          nativeConfig={NATIVE_CONFIG}
+          style={[styles.fill, { backgroundColor: colors.page }]}
+          applicationNameForUserAgent={APP_USER_AGENT_MARKER}
+          sharedCookiesEnabled
+          thirdPartyCookiesEnabled={false}
+          domStorageEnabled
+          javaScriptEnabled
+          originWhitelist={['*']}
+          setSupportMultipleWindows={false}
+          allowsBackForwardNavigationGestures
+          allowsInlineMediaPlayback
+          allowFileAccess={false}
+          webviewDebuggingEnabled={__DEV__}
+          injectedJavaScriptBeforeContentLoaded={DOWNLOAD_BRIDGE}
+          injectedJavaScript={injectOnLoad}
+          onShouldStartLoadWithRequest={(req) => {
+            // Frames inside a page (a video player…) load as the page wants.
+            if (req.isTopFrame === false) return true;
+            const action = linkAction(SITE_URL, req.url);
+            if (action === 'inside') return true;
+            if (action === 'site') {
+              if (sitePath(SITE_URL, req.url) === '/') {
+                goHome();
+                return false;
+              }
+              return true;
             }
-            return true;
-          }
-          openOutside(req.url);
-          return false;
-        }}
-        onNavigationStateChange={onNavigation}
-        onLoadStart={() => setProgress((p) => (p >= 1 ? 0.05 : p))}
-        onLoadProgress={({ nativeEvent }) => setProgress(nativeEvent.progress)}
-        onLoadEnd={() => {
-          setProgress(1);
-          loaded.current = true;
-          refreshSoon();
-        }}
-        onLoad={() => step('loaded')}
-        onError={({ nativeEvent }) => {
-          // The saved copy of the page that failed (a page of the website), else of the page on screen.
-          const failedUrl =
-            nativeEvent.url && sitePath(SITE_URL, nativeEvent.url) !== null ? nativeEvent.url : current.current;
-          step('load-error', failedUrl);
-          // Tells the app it is offline, so it notices when the network comes back.
-          void refresh();
-        }}
-        onRenderProcessGone={() => ref.current?.reload()}
-        onContentProcessDidTerminate={() => ref.current?.reload()}
-        onFileDownload={({ nativeEvent }) => openOutside(nativeEvent.downloadUrl)}
-        onMessage={onMessage}
-      />
+            openOutside(req.url);
+            return false;
+          }}
+          onNavigationStateChange={onNavigation}
+          onLoadStart={({ nativeEvent }) => {
+            // Another page loads: the server error panel of the page before goes.
+            if (serverErrorUrl.current !== null && nativeEvent.url !== serverErrorUrl.current) clearServerError();
+            setProgress((p) => (p >= 1 ? 0.05 : p));
+          }}
+          onHttpError={({ nativeEvent }) => {
+            // The page itself (not its images) answered with a server error: "not available right now" + Try again.
+            if (!isServerError(nativeEvent.statusCode)) return;
+            serverErrorUrl.current = nativeEvent.url;
+            setServerError(true);
+          }}
+          onLoadProgress={({ nativeEvent }) => setProgress(nativeEvent.progress)}
+          onLoadEnd={() => {
+            setProgress(1);
+            loaded.current = true;
+            refreshSoon();
+          }}
+          onLoad={() => step('loaded')}
+          onError={({ nativeEvent }) => {
+            // The saved copy of the page that failed (a page of the website), else of the page on screen.
+            const failedUrl =
+              nativeEvent.url && sitePath(SITE_URL, nativeEvent.url) !== null ? nativeEvent.url : current.current;
+            // The text depends on the phone's network (read first, so the panel shows the right one at once).
+            void problemOf(false).then((p) => {
+              setProblem(p);
+              step('load-error', failedUrl);
+            });
+            // Tells the app it is offline, so it notices when the network comes back.
+            void refresh();
+          }}
+          onRenderProcessGone={({ nativeEvent }) => {
+            // Android: the page's process is gone, so this WebView can't be used again: a new one at the same address.
+            // Killed by the system (not a crash) = low memory: the WebViews not on screen are released too.
+            if (!nativeEvent.didCrash) releaseHiddenWebViews();
+            reopen(withLang(current.current, locale));
+          }}
+          onContentProcessDidTerminate={() => {
+            // iPhone: the page's process ended (most often for memory): release the others, reload this one.
+            releaseHiddenWebViews();
+            ref.current?.reload();
+          }}
+          onFileDownload={({ nativeEvent }) => openOutside(nativeEvent.downloadUrl)}
+          onMessage={onMessage}
+        />
+      ) : null}
 
       {progress > 0 && progress < 1 ? (
         <View
@@ -364,11 +421,21 @@ export function SiteView({ path, nonce = 0, onPathChange, onSiteHome, injectOnLo
         </View>
       ) : null}
 
-      {failed ? (
+      {failed || serverError ? (
         <View style={[styles.cover, { backgroundColor: colors.page }]}>
           <Panel style={{ gap: 12, borderColor: Brand.alert }}>
-            <AppText accessibilityRole="alert">{t('app.load_error')}</AppText>
-            <Button label={t('app.retry')} onPress={() => step('retry')} />
+            <AppText accessibilityRole="alert">{t(LOAD_PROBLEM_TEXT[failed ? problem : 'unavailable'])}</AppText>
+            <Button
+              label={t('app.retry')}
+              onPress={() => {
+                if (failed) {
+                  step('retry');
+                  return;
+                }
+                clearServerError();
+                ref.current?.reload();
+              }}
+            />
           </Panel>
         </View>
       ) : null}

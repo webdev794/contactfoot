@@ -619,6 +619,8 @@
     "app.signing_out": "جارٍ تسجيل الخروج…",
     "app.tab_my_space": "مساحتي",
     "app.tab_opportunities": "الفرص",
+    "app.unavailable": "Contactfoot غير متاح حاليًا. حاول مرة أخرى بعد بضع دقائق.",
+    "app.unavailable_saved": "Contactfoot غير متاح: نسخة محفوظة",
     "app_mode.notifications_text": "آخر 10 إشعارات لديك. تُعلَّم كمقروءة عند فتح هذه الصفحة.",
     "app_mode.signed_in_as": "تم تسجيل الدخول باسم {name}",
     "assistant.button": "المساعد الذكي",

@@ -619,6 +619,8 @@
     "app.signing_out": "Cerrando sesión…",
     "app.tab_my_space": "Mi espacio",
     "app.tab_opportunities": "Ofertas",
+    "app.unavailable": "Contactfoot no está disponible en este momento. Inténtalo de nuevo en unos minutos.",
+    "app.unavailable_saved": "Contactfoot no está disponible: copia guardada",
     "app_mode.notifications_text": "Tus 10 últimas notificaciones. Se marcan como leídas al abrir esta página.",
     "app_mode.signed_in_as": "Sesión iniciada como {name}",
     "assistant.button": "Asistente IA",

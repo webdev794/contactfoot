@@ -27,6 +27,9 @@ it('has every text the app shows in all 8 languages', function () {
     // Title keys of the pages opened above the tabs (sign-in, the bell, the account).
     preg_match_all("/title: '([a-z_]+(?:\\.[a-z_]+)+)'/", $source, $titles);
     $keys = array_merge($keys, $titles[1]);
+    // Keys chosen by the shared rules (the error texts by cause, part 4: LOAD_PROBLEM_TEXT, SAVED_COPY_TEXT).
+    preg_match_all('/"(app\.[a-z_]+)"/', file_get_contents(base_path('../packages/shared/src/appUi.ts')), $shared);
+    $keys = array_merge($keys, $shared[1]);
     // Keys built from page ids: menu labels, page titles and subtitles, the Home "All services" subtitles.
     $nav = file_get_contents(base_path('../packages/shared/src/nav.ts'));
     preg_match_all("/\\{ id: '([a-z_]+)', path:/", $nav, $pages);
@@ -40,7 +43,7 @@ it('has every text the app shows in all 8 languages', function () {
     }
     $keys = array_values(array_unique($keys));
     expect(count($keys))->toBeGreaterThan(100)
-        ->and($keys)->toContain('app.load_error', 'app.retry', 'app.loading', 'app.signing_out', 'home.recommended_guest', 'header.language', 'nav.my_space', 'account.sign_in_title', 'notifications.title', 'header.sign_out');
+        ->and($keys)->toContain('app.load_error', 'app.unavailable', 'app.unavailable_saved', 'app.offline_saved', 'app.retry', 'app.loading', 'app.signing_out', 'home.recommended_guest', 'header.language', 'nav.my_space', 'account.sign_in_title', 'notifications.title', 'header.sign_out');
 
     $dir = base_path('../packages/shared/src/i18n/locales');
     foreach (['fr', 'en', 'es', 'pt', 'de', 'ru', 'zh', 'ar'] as $lang) {
@@ -65,7 +68,7 @@ it('uses the shared code instead of copies, and calls an API route that exists',
     expect($config)->toContain('process.env.EXPO_PUBLIC_API_URL')
         ->and($config)->toContain("'https://testcaresortwork.co.in/ContactFoot'")
         ->and($config)->toContain('/api/v1/');
-    expect($all)->toContain("getJson<{ stats?: Partial<HomeStats> }>('home')");
+    expect($all)->toContain("getJson<{ stats?: Partial<HomeStats> } | null>('home')");
     $this->getJson('/api/v1/home')->assertOk()->assertJsonStructure(['stats' => ['open_offers', 'countries_covered', 'new_today']]);
 });
 
@@ -90,7 +93,7 @@ it('opens the website pages in the app with the website contract', function () {
         ->and($view)->toContain('applicationNameForUserAgent={APP_USER_AGENT_MARKER}')
         ->and($view)->toContain('sharedCookiesEnabled')
         ->and($view)->toContain("BackHandler.addEventListener('hardwareBackPress'")
-        ->and($view)->toContain("t('app.load_error')")
+        ->and($view)->toContain('t(LOAD_PROBLEM_TEXT[')
         ->and($view)->toContain("t('app.retry')")
         ->and($view)->toContain('linkAction(SITE_URL, req.url)')
         ->and($view)->toContain('allowFileAccess={false}')
@@ -217,7 +220,7 @@ it('shows saved copies offline on Android and clears them when the member is no 
         ->toContain('{ props: { cacheEnabled: undefined } }')
         ->toContain("step('load-error', failedUrl)")
         ->toContain('showsSavedCopyBar(view)')
-        ->toContain("t('app.offline_saved')")
+        ->toContain('t(SAVED_COPY_TEXT[problem])')
         ->toContain('key={`${webEpoch}-${mount}`}');
     $shared = file_get_contents(base_path('../packages/shared/src/appWeb.ts'));
     expect($shared)->toContain("return source === 'saved' ? 'LOAD_CACHE_ELSE_NETWORK' : 'LOAD_DEFAULT';");
@@ -293,4 +296,33 @@ it('draws the titles of the screens above the tabs in the brand font', function 
         ->toContain('headerTitle: HeaderTitle }');
     $root = file_get_contents(base_path('../mobile/src/app/_layout.tsx'));
     expect($root)->toContain('<Stack screenOptions={header}>');
+});
+
+// Phone app part 4 (decisions.md 2026-12-28): "check your connection" only without network; at most two WebViews.
+it('says "not available right now" when the phone is online, and keeps at most two WebViews alive', function () {
+    $package = json_decode(file_get_contents(base_path('../mobile/package.json')), true);
+    expect($package['dependencies'])->toHaveKey('expo-network')
+        ->and($package['devDependencies'])->toHaveKey('eslint-config-expo')
+        ->and($package['scripts']['lint'])->toBe('expo lint');
+
+    $network = file_get_contents(base_path('../mobile/src/lib/network.ts'));
+    expect($network)->toContain("from 'expo-network'")->toContain('loadProblem(false, await phoneNetwork())');
+    $api = file_get_contents(base_path('../mobile/src/lib/api.ts'));
+    expect($api)->toContain("throw new ApiError('no answer', false)")->toContain('throw new ApiError(`HTTP ${response.status}`, true)');
+    $home = file_get_contents(base_path('../mobile/src/app/(tabs)/index.tsx'));
+    expect($home)->toContain('t(LOAD_PROBLEM_TEXT[load.problem])')->not->toContain("t('app.load_error')");
+
+    $view = file_get_contents(base_path('../mobile/src/components/site-view.tsx'));
+    expect($view)->toContain('const live = useWebViewSlot();')
+        ->toContain('{live ? (')
+        ->toContain('if (live) reopen(withLang(current.current, locale));')
+        ->toContain('if (!isServerError(nativeEvent.statusCode)) return;')
+        ->toContain("t(LOAD_PROBLEM_TEXT[failed ? problem : 'unavailable'])")
+        ->toContain('if (!nativeEvent.didCrash) releaseHiddenWebViews();')
+        ->not->toContain("t('app.load_error')");
+    $pool = file_get_contents(base_path('../mobile/src/lib/webview-pool.ts'));
+    expect($pool)->toContain("AppState.addEventListener('memoryWarning', releaseHiddenWebViews)")
+        ->toContain('update(poolFocus(pool, id))')
+        ->toContain('update(poolRemove(pool, id))');
+    expect(file_get_contents(base_path('../packages/shared/src/appUi.ts')))->toContain('export const MAX_LIVE_WEBVIEWS = 2;');
 });

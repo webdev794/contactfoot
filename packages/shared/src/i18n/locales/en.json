@@ -619,6 +619,8 @@
     "app.signing_out": "Signing out…",
     "app.tab_my_space": "My space",
     "app.tab_opportunities": "Offers",
+    "app.unavailable": "Contactfoot is not available right now. Try again in a few minutes.",
+    "app.unavailable_saved": "Contactfoot is not available: saved copy",
     "app_mode.notifications_text": "Your latest 10 notifications. They are marked as read when this page opens.",
     "app_mode.signed_in_as": "Signed in as {name}",
     "assistant.button": "AI assistant",

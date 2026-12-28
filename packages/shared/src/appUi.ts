@@ -245,3 +245,116 @@ export function mayRestartForDirection(
   if (Number.isNaN(t)) return true;
   return now.getTime() - t >= RESTART_GUARD_MS || t > now.getTime();
 }
+
+/**
+ * Why a page or the Home numbers could not be loaded (phone app part 4): "offline" only when the phone itself has no
+ * network ("Contactfoot could not be reached. Check your connection…", app.load_error); "unavailable" when the phone
+ * is online but Contactfoot answered with an error (404, 500…) or not at all (timeout, server unreachable):
+ * "Contactfoot is not available right now. Try again in a few minutes." (app.unavailable).
+ */
+export type LoadProblem = "offline" | "unavailable";
+
+/** The phone's network as expo-network reports it (null / undefined: not known). */
+export interface PhoneNetwork {
+  isConnected?: boolean | null;
+  isInternetReachable?: boolean | null;
+}
+
+/**
+ * answered: the website sent an answer (any HTTP status), so the network works. Without an answer, the phone's
+ * network decides: not connected, or connected without internet (Android: not validated) = offline; connected =
+ * the website is the problem; not known = offline (the old text: the app can't tell).
+ */
+export function loadProblem(
+  answered: boolean,
+  network: PhoneNetwork | null | undefined,
+): LoadProblem {
+  if (answered) return "unavailable";
+  if (!network) return "offline";
+  if (network.isConnected === false || network.isInternetReachable === false)
+    return "offline";
+  return network.isConnected === true ? "unavailable" : "offline";
+}
+
+/** The panel's text (with "Try again") for each problem. */
+export const LOAD_PROBLEM_TEXT: Record<LoadProblem, string> = {
+  offline: "app.load_error",
+  unavailable: "app.unavailable",
+};
+
+/** The thin bar's text above a saved copy of the page (Android) for each problem. */
+export const SAVED_COPY_TEXT: Record<LoadProblem, string> = {
+  offline: "app.offline_saved",
+  unavailable: "app.unavailable_saved",
+};
+
+/**
+ * A page answer the app covers with the "not available" panel: the server's errors (500–599: a crash, the host's
+ * maintenance or overload pages, untranslated). The website's own pages for 4xx (403, 404, 419, 429) show as they are.
+ */
+export const isServerError = (status: number): boolean =>
+  Number.isInteger(status) && status >= 500 && status <= 599;
+
+/**
+ * Lighter on 2 GB phones (phone app part 4): every website page in the app is a WebView (Opportunities, My space,
+ * Network, the Menu's pages), and each one alive keeps a page in memory. At most MAX_LIVE_WEBVIEWS stay alive: the
+ * one on screen (focused) and the one used just before it; the others are released (no WebView) and open again at
+ * the same address when the member comes back (a reload). A memory warning keeps only the one on screen.
+ */
+export const MAX_LIVE_WEBVIEWS = 2;
+
+export interface WebViewPool {
+  /** Every WebView screen still mounted, the most recently on screen first. */
+  order: readonly string[];
+  /** The ones that may keep their WebView. */
+  live: readonly string[];
+  /** The one on screen (null: a screen without a WebView, as Home or the Menu). */
+  focused: string | null;
+}
+
+export const EMPTY_POOL: WebViewPool = { order: [], live: [], focused: null };
+
+/**
+ * A WebView screen comes on screen: it is alive (opened again if it was released), with the most recent of the
+ * others that are still alive, up to the limit. A released one is never revived without being on screen.
+ */
+export function poolFocus(
+  pool: WebViewPool,
+  id: string,
+  max: number = MAX_LIVE_WEBVIEWS,
+): WebViewPool {
+  const order = [id, ...pool.order.filter((x) => x !== id)];
+  const live = [
+    id,
+    ...order.filter((x) => x !== id && pool.live.includes(x)),
+  ].slice(0, Math.max(1, max));
+  return { order, live, focused: id };
+}
+
+/** The screen leaves the screen (another tab, a page above it, Home): it stays alive for now. */
+export function poolBlur(pool: WebViewPool, id: string): WebViewPool {
+  return pool.focused === id ? { ...pool, focused: null } : pool;
+}
+
+/** The screen is closed (a Menu page goes back): forgotten. */
+export function poolRemove(pool: WebViewPool, id: string): WebViewPool {
+  if (!pool.order.includes(id)) return pool;
+  return {
+    order: pool.order.filter((x) => x !== id),
+    live: pool.live.filter((x) => x !== id),
+    focused: pool.focused === id ? null : pool.focused,
+  };
+}
+
+/** A memory warning (or a page's process killed by the system): only the one on screen keeps its WebView. */
+export function poolTrim(pool: WebViewPool): WebViewPool {
+  return {
+    ...pool,
+    live:
+      pool.focused && pool.live.includes(pool.focused) ? [pool.focused] : [],
+  };
+}
+
+/** Whether a WebView screen may keep its WebView (a screen not known yet: alive until the pool says otherwise). */
+export const isLive = (pool: WebViewPool, id: string): boolean =>
+  !pool.order.includes(id) || pool.live.includes(id);

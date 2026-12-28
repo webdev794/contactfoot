@@ -619,6 +619,8 @@
     "app.signing_out": "正在退出登录…",
     "app.tab_my_space": "我的空间",
     "app.tab_opportunities": "机会",
+    "app.unavailable": "Contactfoot 暂时无法使用。请几分钟后重试。",
+    "app.unavailable_saved": "Contactfoot 暂时无法使用：显示已保存的副本",
     "app_mode.notifications_text": "您最近的 10 条通知。打开此页面时会标记为已读。",
     "app_mode.signed_in_as": "当前登录：{name}",
     "assistant.button": "AI 助手",
