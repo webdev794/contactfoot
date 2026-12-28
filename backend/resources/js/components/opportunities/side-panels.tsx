@@ -78,11 +78,12 @@ export function ApplicationsPanel({ applications }: { applications: MyApplicatio
                             <Link href={route('opportunities', { offer: a.offer_id })} className="hover:text-pitch-2 font-semibold">
                                 {[label.position(a.position), a.club].filter(Boolean).join(' · ')}
                             </Link>
-                            <ol className="mt-2 grid grid-cols-4 gap-1.5 text-[12px] sm:text-[13px]">
+                            {/* B257: two steps a row below 400 px (long Russian / German step names), and a word never runs into the next step. */}
+                            <ol className="mt-2 grid grid-cols-2 gap-1.5 text-[12px] min-[400px]:grid-cols-4 sm:text-[13px]">
                                 {STEPS.map((step, i) => {
                                     const done = i <= a.reached;
                                     return (
-                                        <li key={step} className={cn(done ? 'font-semibold' : 'text-mute')}>
+                                        <li key={step} className={cn('min-w-0 break-words hyphens-auto', done ? 'font-semibold' : 'text-mute')}>
                                             <span aria-hidden className={cn('mb-1 block h-1 rounded-full', done ? 'bg-pitch-2' : 'bg-line')} />
                                             {t(`opportunities.apps.${step}`)}
                                         </li>

@@ -18,3 +18,10 @@ it('B256: the green band is one shrinkable column on a phone and its title break
         ->toMatch('/<p className="text-chalk[^"]*\bbreak-words\b/')
         ->toContain('<div className="min-w-0">');
 });
+
+it('B257: the steps of "My applications" are two a row below 400 px and never run into each other', function () {
+    $panels = jsSource('components/opportunities/side-panels.tsx');
+    expect($panels)->toContain('grid grid-cols-2 gap-1.5 text-[12px] min-[400px]:grid-cols-4')
+        ->not->toContain('grid grid-cols-4 gap-1.5')
+        ->toContain("cn('min-w-0 break-words hyphens-auto', done");
+});
