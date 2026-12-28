@@ -8,7 +8,15 @@ How to resume: open the project and tell Claude "read notes/resume_notes.md and 
 ---
 
 
-## 2026-12-28 (Mon) 13:55 — Administration part 3c done; owner's DB migrated; worker A on server messages in 8 languages
+## 2026-12-28 (Mon) 13:40 — phone app part 3 done; worker B on part 4; Claude checks the other languages
+
+- Worker B: **phone app part 3** done, stream-b e9ecaf3 (2515 tests): smaller app (code and resource shrinking, ARM phones only; JS 4.09 → 3.77 MB, images 1.69 → 0.72 MB), the saved copy of each page shown offline under "You are offline: saved copy" (cleared at sign-out and account deletion), B251–B254 fixed (bell → /app/notifications; shorter tab labels sized to fit a 360 dp phone; back after a page button). Report: scratchpad `main-setup\b-e9ecaf3-report.json` → tester job 12 with A's 3c. **Merge stream-b into main after worker A's current task** (A works in main's tree; the locales would clash), then build + tests + the tester on merged main; the end-of-day APK comes from merged main.
+- Worker B next (run wf_7a2bedf2-ca5): part 4: "Contactfoot is not available right now" when the phone is online but the site answers with an error (the no-network text only when really offline; the owner noticed it on the photos), keep the current tab's page + at most one more in memory (2 GB phones), `npx expo lint` setup, stream B bugs from test.md.
+- Worker A: B255 fixed (c60aaeb), continues with the server messages in 8 languages (same run wf_fafec594-abc).
+- The owner reads English only: Claude checks the other 7 languages itself (Arabic photos correct; the app's own 42 texts present in all 8 languages; B's short tab labels checked) and shows the owner English (questions.md item 1).
+- Emulator: the x86_64 Android 14 image runs ARM-only APKs through Android's ARM translation (`libndk_translation`), so part 3's ARM-only APK can be checked there (slower).
+
+## 2026-12-28 (Mon) 13:28 — Administration part 3c done; owner's DB migrated; worker A on server messages in 8 languages
 
 - Worker A: **Administration part 3c** done, e279f5c (2531 tests): "Career confirmations" for verified clubs on My career, Administration › "Career checks" for the team, levels in My career; migration 2026_12_28_300001 (old "Confirmed by the club" demo levels back to "Declared"), demo marker `demo.career_checks`, spec 69a. Owner's DB backed up `before-admin3c-2026-12-28.sqlite`, migrated 300001 + db:seed. Report for the tester: scratchpad `main-setup\a-e279f5c-report.json` → tester job 12 after job 11.
 - Worker A next (run wf_fafec594-abc): B255 first, then Laravel's server messages (validation, sign-in, passwords) in 8 languages + the starter-kit pages (/login, /register, password reset, /settings) checked in 8 languages and 360 px.
