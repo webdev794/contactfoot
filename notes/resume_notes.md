@@ -8,6 +8,13 @@ How to resume: open the project and tell Claude "read notes/resume_notes.md and 
 ---
 
 
+## 2026-12-28 (Mon) 13:15 — second phone pass (owner: "finish these tests"); agents relaunched
+
+- Agents paused 12:40–13:15 for it. Emulator with the same APK (preview-3, main d14876e, on the test site), all **OK**: stays signed in after the app and the phone were closed; offline → Try again after reconnecting loads the page; outside link (FIFA directory) opens Chrome; mailto (Protect) opens Gmail; tel (Protect) opens the dialer with the number; Video studio "Choose a file" opens Android's photo picker (no camera choice there, so the camera permission was not seen); Copy my data saves contactfoot-my-data.json (40 KB) to Downloads; Menu pages (News and scores, My estimated value) open above the tabs with a back arrow; sign-out from My account → guest Menu, bell and count gone (the site's redirect to Home handled by the app); sign-in inside the My space tab returns to the same page. No new bug. The tester logged the first pass's bugs as **B253** (tab label cut at the side) and **B254** (back after a page button jumps to Home), both stream B.
+- Phone checks now: **26 done**, **7 pending**: club/admin page buttons, Home numbers, /privacy + /account-deletion + in-app links (these 3 need the small update tar on the test site), and re-checks of B251, B253, B254 and app part 3 (end-of-day APK). End of day: those 7 + the new tasks + a quick re-run of the main checks (part 3 turns on code shrinking).
+- Helpers for the next pass: `E:\android-user\cf.sh` (source it: cf_tap "text", cf_wait "text" 60, cf_shot, cf_list, cf_offline/cf_online, cf_top) and `cf_find.py`; screenshots in `E:\android-user\shots\`. cf.sh exports MSYS_NO_PATHCONV=1: unset it before other bash commands with /e/ paths.
+- Relaunched 13:15: worker A 3c RESUME 2 (run wf_2f0cdfe8-dcd), worker B part 3 RESUME 2 + B251–B254 (run wf_b84e672d-1f8), tester job 10 (run wf_0d96d828-a80).
+
 ## 2026-12-28 (Mon) 12:45 — phone test on the emulator (most of it); agents relaunched; phone tests now once at END OF DAY
 
 - Owner, 12:30: test the app on the phone properly, once at the end of the day (not after each small change); the owner sets the time. Before it: one APK from merged main (built in Expo's cloud while agents work), all agents paused, Chrome fully quit (it keeps running in the background after its window is closed, ~1.2 GB).
