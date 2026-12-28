@@ -7,11 +7,13 @@ Only what was added to the website or app, in words for the client. Newest day o
 1. Phone app for Android: every website page opens inside the app, with sign-in, the bell and message counts, in 8 languages. Install on an Android phone: https://expo.dev/artifacts/eas/50CjAtU1XBf8XPlRiBXGopUhJm6h177NmyeLnLiJZX0.apk
 2. "Privacy policy" and "Delete your account": two new pages that explain what Contactfoot keeps about members and how to delete an account (drafts, to be checked by your lawyer), in 8 languages. Links at the bottom of every page, in sign-up and in "Settings".
 3. Phone app: the website's fonts; when you switch to or from Arabic, the app restarts by itself in the right direction; without network, Home shows the last numbers it received.
+4. "Sign in", "Sign up", "Forgot password" and "Settings" now look like the rest of the website, and all their messages (wrong password, form errors, the password reset email, "Page not found") come in the visitor's language, in all 8 languages.
 
 **To test today's pages** (password for all: `password`; full login list under 2026-12-14):
 - Any visitor: "Privacy policy" and "Delete your account" (links at the bottom of every page).
 - test@example.com: "Delete your account" has a button to the delete section of "Settings".
 - In the phone app: sign in as test@example.com, then switch the language to العربية and back.
+- Any visitor: choose Français or العربية, then "Sign in" with a wrong password: the message is in that language.
 
 ## 2026-12-24 (Thursday)
 
