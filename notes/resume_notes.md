@@ -8,6 +8,13 @@ How to resume: open the project and tell Claude "read notes/resume_notes.md and 
 ---
 
 
+## 2026-12-28 (Mon) 13:56 — session limit at 93% (owner: keep working; the owner says when the session renews)
+
+- Running (one agent): worker B, phone app part 4 RESUME 1 (run wf_6577cc0a-834): last checks + commit in contactfoot-b. If the limit stops it: relaunch the same task as RESUME 2 with its transcripts `C:\Users\Caresort\.claude\projects\e--Projects\c7ba8cf6-ae67-40a4-be43-8a9b860ef5a0\subagents\workflows\wf_7a2bedf2-ca5\agent-a31711cdc8b77bf56.jsonl` and the newest `C:\Users\Caresort\.claude\projects\e--Projects\c7ba8cf6-ae67-40a4-be43-8a9b860ef5a0\subagents\workflows\wf_6577cc0a-834\agent-*.jsonl`.
+- Done: worker A, server messages and account pages in 8 languages (c1b403c) + B255–B258 (2548 tests); no migration (the owner's DB needs nothing).
+- Next, in order: merge stream-b (parts 3 + 4) into main (`merge-locales.py`, build-locales + `--check`, `npm run build`, `php artisan test --parallel --processes=2`, shared node tests) → tester job 12 on merged main (3c, server messages and account pages, app parts 3 + 4, re-tests B255–B258; reports in scratchpad `main-setup`: a-e279f5c, a-e043f2f, b-e9ecaf3, then B's part 4) → add the verified pages to tasks_done_today.md → end of day: APK from merged main (build copy + eas.py), phone test (7 pending + the new tasks).
+- Not pushed since df67c26; the small update tar for the test site waits for the owner.
+
 ## 2026-12-28 (Mon) 13:52 — owner: only one agent for now (can increase later)
 
 - Kept worker A (it was finishing): c1b403c "Server messages and account pages in the 8 languages", then B256 (0378b75), B257 (c55fa5f), B258 (e043f2f); main's tree clean.
