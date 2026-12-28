@@ -8,6 +8,12 @@ How to resume: open the project and tell Claude "read notes/resume_notes.md and 
 ---
 
 
+## 2026-12-28 (Mon) 11:05 — PC froze and restarted (out of memory); agents relaunched, NO emulator with agents
+
+- 10:56 free RAM fell to 10 MB with the emulator + 2 workers + tester; the PC restarted 10:58. Rule from now: run the emulator ONLY when all agents are paused (4 GB RAM).
+- Seen on the emulator before the freeze: the full APK (preview-2) installs and opens on Android 14; Home and the 5 tabs show; tab labels clipped (B249); Home numbers '—' (test site lacks /api/v1/home); Android's own 'Process system isn't responding' from the starved PC. Screenshot E:\android-user\shots\01-home.png.
+- Relaunched with RESUME notes: worker A run wf_5c9f2844-2fa, worker B run wf_22ca5a93-902, tester job 9 run wf_9bcd2730-dfd (all told: memory very short, --processes=2).
+
 ## 2026-12-28 (Mon) 10:55 — restarted OK, agents running again
 
 - PC restarted 10:38: page file now E:\pagefile.sys (6144–10240 MB), none on C:; C: 7.4 GB free. Memory watch: `E:\android-user\memory.log` (alert: free commit < 800 MB or C: < 1.5 GB).
