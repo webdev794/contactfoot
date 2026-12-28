@@ -1922,7 +1922,7 @@
     "player_card.guest": "Are you a verified club? Sign in to see this player's full passport.",
     "player_card.height": "Height",
     "player_card.intro": "Share a public link to your player card, for example on WhatsApp. Anyone with the link sees your public facts, never your email, phone or date of birth.",
-    "player_card.levels_note": "\"Declared\": entered by the player. \"Checked at a trial day\": checked by the Contactfoot team. \"Confirmed by the club\": confirmed by the club named.",
+    "player_card.levels_note": "\"{declared}\": entered by the player. \"{trial_day}\": checked by the Contactfoot team. \"{club_confirmed}\": confirmed by the club named.",
     "player_card.link_label": "Link to my player card",
     "player_card.member": "Only verified clubs and academies see players' full passports.",
     "player_card.nationality": "Nationality",

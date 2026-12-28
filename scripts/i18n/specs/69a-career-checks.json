@@ -127,12 +127,12 @@
         "manual": {
             "fr": "Les joueurs qui indiquent {club} pour une saison en club ou une année de formation dans Ma carrière et ont demandé une vérification. Ne confirmez que ce que les registres de votre club montrent : l'étape affiche alors « Confirmé par le club ». Les autres clubs ne voient jamais un refus : une étape non confirmée reste « Déclaré ». Vous pouvez changer votre réponse plus tard.",
             "en": "Players who name {club} on a club season or development year in My career and asked for a check. Confirm only what your club's records show: the entry then reads \"Confirmed by the club\". Other clubs never see a rejection: an entry you don't confirm reads \"Declared\". You can change your answer later.",
-            "es": "Jugadores que indican {club} en una temporada en club o un año de formación en Mi carrera y pidieron una verificación. Confirma solo lo que muestran los registros de tu club: la etapa aparece entonces como «Confirmado por el club». Los demás clubes nunca ven un rechazo: una etapa no confirmada aparece como «Declarados». Puedes cambiar tu respuesta más tarde.",
-            "pt": "Jogadores que indicam {club} numa época no clube ou num ano de formação em A minha carreira e pediram uma verificação. Confirme apenas o que os registos do seu clube mostram: a etapa passa a mostrar «Confirmado pelo clube». Os outros clubes nunca veem uma recusa: uma etapa não confirmada mostra «Declarados». Pode mudar a sua resposta mais tarde.",
+            "es": "Jugadores que indican {club} en una temporada en club o un año de formación en Mi carrera y pidieron una verificación. Confirma solo lo que muestran los registros de tu club: la etapa aparece entonces como «Confirmado por el club». Los demás clubes nunca ven un rechazo: una etapa no confirmada aparece como «Declarado». Puedes cambiar tu respuesta más tarde.",
+            "pt": "Jogadores que indicam {club} numa época no clube ou num ano de formação em A minha carreira e pediram uma verificação. Confirme apenas o que os registos do seu clube mostram: a etapa passa a mostrar «Confirmado pelo clube». Os outros clubes nunca veem uma recusa: uma etapa não confirmada mostra «Declarado». Pode mudar a sua resposta mais tarde.",
             "de": "Spieler, die {club} bei einer Vereinssaison oder einem Ausbildungsjahr in Meine Karriere angeben und eine Prüfung angefragt haben. Bestätigen Sie nur, was die Unterlagen Ihres Vereins zeigen: Der Eintrag zeigt dann „Vom Verein bestätigt“. Andere Vereine sehen nie eine Ablehnung: Ein nicht bestätigter Eintrag zeigt „Angegeben“. Sie können Ihre Antwort später ändern.",
-            "ru": "Игроки, которые указали {club} в клубном сезоне или году обучения в разделе «Моя карьера» и запросили проверку. Подтверждайте только то, что есть в документах вашего клуба: тогда запись будет отмечена «Подтверждено клубом». Другие клубы никогда не видят отказ: неподтверждённая запись отмечена как «Заявлены». Ответ можно изменить позже.",
+            "ru": "Игроки, которые указали {club} в клубном сезоне или году обучения в разделе «Моя карьера» и запросили проверку. Подтверждайте только то, что есть в документах вашего клуба: тогда запись будет отмечена «Подтверждено клубом». Другие клубы никогда не видят отказ: неподтверждённая запись отмечена как «Заявлено». Ответ можно изменить позже.",
             "zh": "在“我的职业生涯”中把 {club} 填为俱乐部赛季或青训年份并申请核实的球员。只确认贵俱乐部记录中属实的内容：该条经历随后显示“已由俱乐部确认”。其他俱乐部永远看不到拒绝：未确认的经历显示“自行申报”。您之后可以更改答复。",
-            "ar": "اللاعبون الذين ذكروا {club} في موسم مع النادي أو سنة تكوين في مسيرتي وطلبوا التحقق. لا تؤكّد إلا ما تُظهره سجلات ناديك: تظهر المرحلة عندها «مؤكَّد من النادي». لا ترى الأندية الأخرى أي رفض أبدًا: تظهر المرحلة غير المؤكَّدة «مصرّح بها». يمكنك تغيير ردّك لاحقًا."
+            "ar": "اللاعبون الذين ذكروا {club} في موسم مع النادي أو سنة تكوين في مسيرتي وطلبوا التحقق. لا تؤكّد إلا ما تُظهره سجلات ناديك: تظهر المرحلة عندها «مؤكَّد من النادي». لا ترى الأندية الأخرى أي رفض أبدًا: تظهر المرحلة غير المؤكَّدة «مُصرَّح به». يمكنك تغيير ردّك لاحقًا."
         }
     },
     "career.club.waiting": {
@@ -462,12 +462,12 @@
         "manual": {
             "fr": "Repasser à « Déclaré »",
             "en": "Back to \"Declared\"",
-            "es": "Volver a «Declarados»",
-            "pt": "Voltar a «Declarados»",
+            "es": "Volver a «Declarado»",
+            "pt": "Voltar a «Declarado»",
             "de": "Zurück zu „Angegeben“",
-            "ru": "Вернуть «Заявлены»",
+            "ru": "Вернуть «Заявлено»",
             "zh": "改回“自行申报”",
-            "ar": "العودة إلى «مصرّح بها»"
+            "ar": "العودة إلى «مُصرَّح به»"
         }
     },
     "admin.career.mark_title": {
@@ -499,12 +499,12 @@
         "manual": {
             "fr": "Repasser à « Déclaré » : {entry}",
             "en": "Back to \"Declared\": {entry}",
-            "es": "Volver a «Declarados»: {entry}",
-            "pt": "Voltar a «Declarados»: {entry}",
+            "es": "Volver a «Declarado»: {entry}",
+            "pt": "Voltar a «Declarado»: {entry}",
             "de": "Zurück zu „Angegeben“: {entry}",
-            "ru": "Вернуть «Заявлены»: {entry}",
+            "ru": "Вернуть «Заявлено»: {entry}",
             "zh": "改回“自行申报”：{entry}",
-            "ar": "العودة إلى «مصرّح بها»: {entry}"
+            "ar": "العودة إلى «مُصرَّح به»: {entry}"
         }
     },
     "admin.career.unmark_text": {
@@ -535,12 +535,12 @@
         "manual": {
             "fr": "Repassé à « Déclaré »",
             "en": "Set back to \"Declared\"",
-            "es": "Vuelto a «Declarados»",
-            "pt": "Voltou a «Declarados»",
+            "es": "Vuelto a «Declarado»",
+            "pt": "Voltou a «Declarado»",
             "de": "Zurück auf „Angegeben“ gesetzt",
-            "ru": "Возвращено «Заявлены»",
+            "ru": "Возвращено «Заявлено»",
             "zh": "已改回“自行申报”",
-            "ar": "أُعيد إلى «مصرّح بها»"
+            "ar": "أُعيد إلى «مُصرَّح به»"
         }
     },
     "notifications.admin_career_checked": {
@@ -560,12 +560,12 @@
         "manual": {
             "fr": "Contactfoot a repassé votre étape {club} ({year}) à « Déclaré » : {reason}",
             "en": "Contactfoot set your career entry {club} ({year}) back to \"Declared\": {reason}",
-            "es": "Contactfoot volvió a poner tu etapa {club} ({year}) como «Declarados»: {reason}",
-            "pt": "A Contactfoot voltou a pôr a sua etapa {club} ({year}) como «Declarados»: {reason}",
+            "es": "Contactfoot volvió a poner tu etapa {club} ({year}) como «Declarado»: {reason}",
+            "pt": "A Contactfoot voltou a pôr a sua etapa {club} ({year}) como «Declarado»: {reason}",
             "de": "Contactfoot hat Ihren Laufbahn-Eintrag {club} ({year}) zurück auf „Angegeben“ gesetzt: {reason}",
-            "ru": "Contactfoot вернул вашей записи карьеры {club} ({year}) статус «Заявлены»: {reason}",
+            "ru": "Contactfoot вернул вашей записи карьеры {club} ({year}) статус «Заявлено»: {reason}",
             "zh": "Contactfoot 已将您的职业经历 {club}（{year}）改回“自行申报”：{reason}",
-            "ar": "أعادت Contactfoot مرحلة مسيرتك {club} ({year}) إلى «مصرّح بها»: {reason}"
+            "ar": "أعادت Contactfoot مرحلة مسيرتك {club} ({year}) إلى «مُصرَّح به»: {reason}"
         }
     }
 }

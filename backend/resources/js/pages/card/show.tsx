@@ -234,7 +234,14 @@ function Career({ card }: { card: Card }) {
                     {card.career_total > card.career.length && (
                         <p className="text-mute mt-2 text-sm">{t('player_card.career_more', { count: number(card.career.length) })}</p>
                     )}
-                    <p className="text-mute mt-2 text-[13px]">{t('player_card.levels_note')}</p>
+                    <p className="text-mute mt-2 text-[13px]">
+                        {/* B265: the note quotes the tags above with their own texts. */}
+                        {t('player_card.levels_note', {
+                            declared: t('verification_levels.declared'),
+                            trial_day: t('verification_levels.trial_day'),
+                            club_confirmed: t('verification_levels.club_confirmed'),
+                        })}
+                    </p>
                 </>
             )}
         </section>

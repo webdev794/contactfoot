@@ -1922,7 +1922,7 @@
     "player_card.guest": "Sind Sie ein verifizierter Verein? Melden Sie sich an, um den vollständigen Pass dieses Spielers zu sehen.",
     "player_card.height": "Größe",
     "player_card.intro": "Teilen Sie einen öffentlichen Link zu Ihrer Spielerkarte, zum Beispiel auf WhatsApp. Wer den Link hat, sieht Ihre öffentlichen Angaben, nie Ihre E-Mail, Telefonnummer oder Ihr Geburtsdatum.",
-    "player_card.levels_note": "„Angegeben“: vom Spieler eingetragen. „Bei einem Sichtungstag geprüft“: vom Contactfoot-Team geprüft. „Vom Verein bestätigt“: vom genannten Verein bestätigt.",
+    "player_card.levels_note": "„{declared}“: vom Spieler eingetragen. „{trial_day}“: vom Contactfoot-Team geprüft. „{club_confirmed}“: vom genannten Verein bestätigt.",
     "player_card.link_label": "Link zu meiner Spielerkarte",
     "player_card.member": "Nur verifizierte Vereine und Akademien sehen die vollständigen Pässe der Spieler.",
     "player_card.nationality": "Nationalität",

@@ -1905,7 +1905,7 @@
     "player_card.guest": "您是已认证俱乐部吗？登录即可查看该球员的完整资料。",
     "player_card.height": "身高",
     "player_card.intro": "分享您球员卡的公开链接，例如通过 WhatsApp。持有链接的人可以看到您的公开信息，但绝不会看到您的邮箱、电话或出生日期。",
-    "player_card.levels_note": "“已申报”：由球员填写。“已在选拔日核实”：由 Contactfoot 团队核实。“已获俱乐部确认”：由所列俱乐部确认。",
+    "player_card.levels_note": "“{declared}”：由球员填写。“{trial_day}”：由 Contactfoot 团队核实。“{club_confirmed}”：由所列俱乐部确认。",
     "player_card.link_label": "我的球员卡链接",
     "player_card.member": "只有已认证的俱乐部和学院才能查看球员的完整资料。",
     "player_card.nationality": "国籍",

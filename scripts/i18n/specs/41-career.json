@@ -23,7 +23,10 @@
     "career.request_check": "Request a check",
     "career.check_requested": "Check requested",
 
-    "verification_levels.declared": { "en": "Declared", "fr": "Déclaré" },
+    "verification_levels.declared": {
+        "// note": "One entry's tag (singular, B265); texts that quote it use the same words.",
+        "manual": { "fr": "Déclaré", "en": "Declared", "es": "Declarado", "pt": "Declarado", "de": "Angegeben", "ru": "Заявлено", "zh": "自行申报", "ar": "مُصرَّح به" }
+    },
     "verification_levels.trial_day": "Checked at a trial day",
     "verification_levels.club_confirmed": "Confirmed by the club",
 
@@ -39,7 +42,7 @@
         "manual": { "fr": "Modifier une étape", "en": "Edit an entry", "es": "Editar una etapa", "pt": "Editar uma etapa", "de": "Eintrag bearbeiten", "ru": "Изменить запись", "zh": "编辑经历", "ar": "تعديل مرحلة" }
     },
     "career.edit_resets": {
-        "manual": { "fr": "Si vous enregistrez des modifications, cette étape redevient « Déclaré ».", "en": "If you save changes, this entry becomes “Declared” again.", "es": "Si guardas cambios, esta etapa vuelve a ser «Declarada».", "pt": "Se guardar alterações, esta etapa volta a ser «Declarada».", "de": "Wenn Sie Änderungen speichern, gilt dieser Eintrag wieder als „Angegeben“.", "ru": "Если вы сохраните изменения, запись снова станет «Заявлено».", "zh": "如果保存修改，这条经历将重新变为“自行申报”。", "ar": "إذا حفظت التعديلات، تعود هذه المرحلة إلى «مصرّح بها»." }
+        "manual": { "fr": "Si vous enregistrez des modifications, cette étape redevient « Déclaré ».", "en": "If you save changes, this entry becomes “Declared” again.", "es": "Si guardas cambios, esta etapa vuelve a aparecer como «Declarado».", "pt": "Se guardar alterações, esta etapa volta a aparecer como «Declarado».", "de": "Wenn Sie Änderungen speichern, gilt dieser Eintrag wieder als „Angegeben“.", "ru": "Если вы сохраните изменения, запись снова станет «Заявлено».", "zh": "如果保存修改，这条经历将重新变为“自行申报”。", "ar": "إذا حفظت التعديلات، تعود هذه المرحلة إلى «مُصرَّح به»." }
     },
     "career.confirm_delete": {
         "manual": { "fr": "Supprimer cette étape ?", "en": "Delete this entry?", "es": "¿Eliminar esta etapa?", "pt": "Eliminar esta etapa?", "de": "Diesen Eintrag löschen?", "ru": "Удалить эту запись?", "zh": "删除这条经历？", "ar": "حذف هذه المرحلة؟" }

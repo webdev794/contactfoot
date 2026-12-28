@@ -1927,7 +1927,7 @@
     "player_card.guest": "Vous êtes un club vérifié ? Connectez-vous pour voir le passeport complet de ce joueur.",
     "player_card.height": "Taille",
     "player_card.intro": "Partagez un lien public vers votre carte joueur, par exemple sur WhatsApp. Toute personne qui a le lien voit vos informations publiques, jamais votre e-mail, votre téléphone ni votre date de naissance.",
-    "player_card.levels_note": "« Déclaré » : saisi par le joueur. « Vérifié lors d'une journée de détection » : vérifié par l'équipe Contactfoot. « Confirmé par le club » : confirmé par le club nommé.",
+    "player_card.levels_note": "« {declared} » : saisi par le joueur. « {trial_day} » : vérifié par l'équipe Contactfoot. « {club_confirmed} » : confirmé par le club nommé.",
     "player_card.link_label": "Lien de ma carte joueur",
     "player_card.member": "Seuls les clubs et académies vérifiés voient le passeport complet des joueurs.",
     "player_card.nationality": "Nationalité",
