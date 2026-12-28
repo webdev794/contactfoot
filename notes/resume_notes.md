@@ -8,6 +8,13 @@ How to resume: open the project and tell Claude "read notes/resume_notes.md and 
 ---
 
 
+## 2026-12-28 (Mon) 15:16 — Trial days part 2 done; worker A on the shareable player card
+
+- Worker A: **Trial days part 2** done, 6ba670b (2567 tests): clubs edit their own events (bells to registered players and guardians when the date, time or place changes), reminder bell the day before (`trial-days:remind`, hourly through the scheduler), guardians see their child's registrations. Migration 2026_12_28_310001: owner's DB backed up `before-trialdays2-2026-12-28.sqlite` and migrated. Report: scratchpad `main-setup\a-6ba670b-report.json` → tester job 14. **Next tar to the test site: the reminders need a cron job `php artisan schedule:run` (every minute) in the hosting panel (README); tell the owner with the tar.**
+- Worker B wrote its app.share text into main's `scripts/i18n/specs/74-app.json` by mistake (the same change is in its own folder); the main session undid it in main (identical copy, nothing lost). Watch for it at the next merge.
+- main's mobile/node_modules: expo-network copied from contactfoot-b (git-ignored), so main's mobile tsc passes.
+- Worker A next (run wf_26e14338-64b): Shareable player card: /card/{token} public card for players 18+, switch and new link on My passport, Open Graph previews, noindex.
+
 ## 2026-12-28 (Mon) 14:52 — 5-hour limit hit at ~14:45 and reset at 14:50; multiple agents again (owner)
 
 - The limit stopped worker A's run wf_db4ac65a-daa after it committed f5169ed (B259 plural forms, the B74 follow-up plurals, app-mode Settings buttons 44 px, JSON 419 translated); Trial days part 2 had not been saved yet (main's tree clean).
