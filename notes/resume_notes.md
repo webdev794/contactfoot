@@ -8,6 +8,12 @@ How to resume: open the project and tell Claude "read notes/resume_notes.md and 
 ---
 
 
+## 2026-12-28 (Mon) 15:32 — phone app part 5 done; worker B on part 6
+
+- Worker B: **phone app part 5** done, stream-b a6bec91 (2557 tests, node 118): Share in the header of shareable pages (list in appUi.ts), links to the site open in the app (intent filter on the build's host and folder, autoVerify off: on Android 12+ a member allows the links once in Settings › Apps › Contactfoot › Open by default), pages reached by links saved for offline (one background load per address). Report: scratchpad `main-setup\b-a6bec91-report.json` (its for_the_tester part and the phone checks for the end of day). Merge stream-b after worker A's current task (A's card spec rebuilds the locales in main now).
+- Worker B next (run wf_44a1eb8b-deb): part 6: Home lists the 3 newest public offers and the next 3 trial days (GET /api/v1/home), header fits 320 dp, new-version notice (APP_LATEST_VERSION / APP_DOWNLOAD_URL). Told again to work only in contactfoot-b.
+- Tester job 13 done (8d9b77b): B259 verified; new B260 (Appearance labels break mid-word at 320 px / ru 360 px), B261 (Arabic reset email without dir=rtl), B262 (long club name cut on Career confirmations), all stream A. Job 14 (Trial days part 2) running (run wf_8416d795-913).
+
 ## 2026-12-28 (Mon) 15:16 — Trial days part 2 done; worker A on the shareable player card
 
 - Worker A: **Trial days part 2** done, 6ba670b (2567 tests): clubs edit their own events (bells to registered players and guardians when the date, time or place changes), reminder bell the day before (`trial-days:remind`, hourly through the scheduler), guardians see their child's registrations. Migration 2026_12_28_310001: owner's DB backed up `before-trialdays2-2026-12-28.sqlite` and migrated. Report: scratchpad `main-setup\a-6ba670b-report.json` → tester job 14. **Next tar to the test site: the reminders need a cron job `php artisan schedule:run` (every minute) in the hosting panel (README); tell the owner with the tar.**
