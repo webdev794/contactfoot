@@ -15,7 +15,7 @@ How to resume: open the project and tell Claude "read notes/resume_notes.md and 
 - tsconfig: VS Code's TypeScript 6 warned that `baseUrl` is deprecated; removed from `backend/tsconfig.json` (a868331; tsc and eslint pass; `ignoreDeprecations: "6.0"` would break the backend's TypeScript 5.7). Note: run eslint with Node 24 (`E:\tools\node24` first on PATH): Node 16 fails with "structuredClone is not defined".
 - Client list: the player card is not added yet (B265 waits for the tester's re-test); the app link stays on preview 3 until preview 5 has B267 fixed.
 - Not pushed to GitHub (main is ahead of origin since df67c26).
-- **First tomorrow:** worker B: B267 + B269 + B266; worker A: B268; tester: re-test B263-B265 and the fixes; then APK preview 5 (5th of 15 free builds) and a short phone check (B267, B269, B266, B268 in the app), then the client list (player card, app parts 3-6, preview 5 link).
+- **First tomorrow:** worker B: B267 + B269 + B266; worker A: B268; tester: re-test B263-B265 and the fixes; then APK preview 5 (5th of 15 free builds) and a short phone check (B267, B269, B266, B268 in the app), then the client list `tasks_done_today.md`: the player card, app parts 3-6 and **the preview 5 download link** in the phone app item (owner: "Once done, also upload link in tasks done for downloading app").
 
 ## 2026-12-28 (Mon) 16:31 — owner: "Do not give me useless tasks"; tar steps corrected; the release script keeps its notes out of the tar
 
