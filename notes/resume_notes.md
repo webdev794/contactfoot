@@ -8,6 +8,13 @@ How to resume: open the project and tell Claude "read notes/resume_notes.md and 
 ---
 
 
+## 2026-12-28 (Mon) 12:45 — phone test on the emulator (most of it); agents relaunched; phone tests now once at END OF DAY
+
+- Owner, 12:30: test the app on the phone properly, once at the end of the day (not after each small change); the owner sets the time. Before it: one APK from merged main (built in Expo's cloud while agents work), all agents paused, Chrome fully quit (it keeps running in the background after its window is closed, ~1.2 GB).
+- APK of main d14876e: build 5e4740df, `releases/contactfoot-2026-12-28-app-preview-3.apk` (103 MB). Emulator 12:04–12:32 (-memory 1024, no agents; Chrome still in the background): **OK** — opens, Barlow fonts, tab labels no longer cut at the bottom, Opportunities / My space (My passport, My career) / Network pages inside the app without the site header, guest Apply → sign-in dialog with keyboard and "Keep me signed in" ticked, sign-in as test@ → bell, My space badge 2, match %; back from Notifications keeps the page and scroll; Arabic: restarts by itself into right-to-left, stays signed in, site pages in Arabic; back to English restarts again; offline: the app's panel with Try again. **Bugs** (tester logs them, Fix in stream B): "Opportunities" label cut at the side on a 360 dp phone; My space › My career then Android back jumps to the app's Home instead of My passport; B251 seen on the phone (bell shows JSON). Home shows dashes + "could not be reached" only because the test site has no /api/v1/home yet (small update tar pending, owner's call).
+- 12:27–12:32 the PC was overloaded (VS Code hung; memory log gap); the emulator stopped by itself at 12:32. Not checked on the phone yet: Try again after reconnecting, staying signed in after closing the app, sign-out, other websites / tel: / mailto: links, uploads and camera, Copy my data, Menu pages, role page buttons (needs the test site update), app part 3.
+- Relaunched 12:40: worker A 3c RESUME 1 (run wf_c7a5d5a5-b66), worker B part 3 RESUME 1 + B251, B252 and the two emulator bugs (run wf_6c2679a1-3f3), tester job 10 (run wf_b71ed87d-a12; logs the emulator bugs first).
+
 ## 2026-12-28 (Mon) 11:20 — emulator tried with only worker B running: not enough memory
 
 - Worker A and the tester were paused; the emulator booted, but free RAM fell to 12 MB and the watchdog stopped it at 11:13. Rule: emulator only with NO agent running (e.g. when worker B finishes and before the next launch).
