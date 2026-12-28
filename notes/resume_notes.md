@@ -10,7 +10,7 @@ How to resume: open the project and tell Claude "read notes/resume_notes.md and 
 
 ## 2026-12-28 (Mon) 10:35 — all agents paused for a PC restart (page file moved to E:); START HERE after the restart
 
-**Why:** the emulator, two workers and the tester filled C: (Windows grew C:\pagefile.sys; C: fell to 0.25 GB). Owner OK'd moving the page file: script `E:\android-user\set-pagefile.ps1` (admin prompt) sets C:\pagefile.sys 512–1024 MB and E:\pagefile.sys 6144–10240 MB, automatic management off; result in `E:\android-user\pagefile-setting.txt`. It takes effect after the restart.
+**Why:** the emulator, two workers and the tester filled C: (Windows grew C:\pagefile.sys; C: fell to 0.25 GB). Owner OK'd moving the page file: script `E:\android-user\set-pagefile.ps1` (admin prompt) sets C:\pagefile.sys 512–1024 MB and E:\pagefile.sys 6144–10240 MB, automatic management off; result in `E:\android-user\pagefile-setting.txt`. It takes effect after the restart. **Done 10:45** (owner clicked Yes): the setting is now E:\pagefile.sys 6144–10240 MB, automatic management off; the C: entry was not created, so after the restart there is NO page file on C: (fine; only no crash dumps). After the restart C: should gain about 5 GB (the old C:\pagefile.sys goes).
 
 **After the restart, first:**
 1. Check: `Get-CimInstance Win32_PageFileUsage` lists E:\pagefile.sys, and C: has more free space. If the setting is missing (admin prompt not accepted), run the script again with `Start-Process powershell -Verb RunAs` (owner clicks Yes) and restart again.
