@@ -4,17 +4,19 @@ Only what was added to the website or app, in words for the client. Newest day o
 
 ## 2026-12-28 (Monday)
 
-1. Phone app for Android: every website page opens inside the app, with sign-in, the bell and message counts, in 8 languages. Install on an Android phone: https://expo.dev/artifacts/eas/50CjAtU1XBf8XPlRiBXGopUhJm6h177NmyeLnLiJZX0.apk
+1. Phone app for Android: every website page opens inside the app, with sign-in, the bell and message counts, in 8 languages. Install on an Android phone: https://expo.dev/artifacts/eas/xrR9UmW1dH1HsTBQTzfQpf7-vtuKY1jTj1vbEdQ_kLg.apk
 2. "Privacy policy" and "Delete your account": two new pages that explain what Contactfoot keeps about members and how to delete an account (drafts, to be checked by your lawyer), in 8 languages. Links at the bottom of every page, in sign-up and in "Settings".
 3. Phone app: the website's fonts; when you switch to or from Arabic, the app restarts by itself in the right direction; without network, Home shows the last numbers it received.
 4. "Sign in", "Sign up", "Forgot password" and "Settings" now look like the rest of the website, and all their messages (wrong password, form errors, the password reset email, "Page not found") come in the visitor's language, in all 8 languages.
 5. "My career": each season now shows how far it is checked: "Declared", "Checked at a trial day" or "Confirmed by the club". Verified clubs confirm or refuse the seasons players spent with them ("Career confirmations" on their "My career" page), and the Contactfoot team marks seasons checked at a trial day ("Administration" › "Career checks").
 6. "Trial days": clubs can now edit their own trial day (date, time, place, number of places). Registered players and their parents get a bell when the date, time or place changes, and a reminder bell the day before (the reminder starts once the site is on your hosting; the test site does not send it). Parents see their child's trial days on the page.
+7. Phone app, new version (same download link as item 1): a much smaller download (about 20 MB instead of 100 MB). Home now shows the 3 newest offers and the next 3 trial days, also without network. A "Share" button at the top of public pages sends the page's link (WhatsApp, email…). Contactfoot links open in the app (on Android 12 or later, allow it once: Settings › Apps › Contactfoot › Open by default › Add links). A clear message when the phone has no network, and the app fits small phones.
 
 **To test today's pages** (password for all: `password`; full login list under 2026-12-14):
 - Any visitor: "Privacy policy" and "Delete your account" (links at the bottom of every page).
 - test@example.com: "Delete your account" has a button to the delete section of "Settings".
 - In the phone app: sign in as test@example.com, then switch the language to العربية and back.
+- In the phone app (install the new version from item 1): Home shows "Latest offers" and "Next trial days"; tap one to open it; tap Share at the top of a page.
 - Any visitor: choose Français or العربية, then "Sign in" with a wrong password: the message is in that language.
 - club@example.com: "My career" › "Career confirmations" (confirm or refuse a season); "Trial days" › "Edit" on one of your trial days.
 - admin@example.com: "Administration" › "Career checks".
