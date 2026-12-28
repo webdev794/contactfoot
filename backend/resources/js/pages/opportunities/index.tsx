@@ -259,7 +259,7 @@ export default function Opportunities(props: Props) {
 
                     {/* Offers */}
                     <p className="text-mute mt-4 mb-2 flex flex-wrap items-center justify-between gap-2 text-sm" aria-live="polite">
-                        <span>{t('opportunities.count', { shown: number(offers.length), total: number(total) })}</span>
+                        <span>{t('opportunities.count_total', { shown: number(offers.length), count: total })}</span>
                         {hasFilters && (
                             <button
                                 type="button"

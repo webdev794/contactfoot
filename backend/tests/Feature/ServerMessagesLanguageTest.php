@@ -4,7 +4,9 @@ use App\Http\Middleware\SetLocale;
 use App\Models\User;
 use App\Services\AuthMessages;
 use Illuminate\Mail\Events\MessageSent;
+use Illuminate\Session\TokenMismatchException;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Route;
 use Inertia\Testing\AssertableInertia as Assert;
 
 /*
@@ -161,4 +163,17 @@ it('shows Laravel\'s error pages in the visitor\'s language, also for an unknown
     $this->defaultCookies = [];
     $this->withUnencryptedCookie(SetLocale::COOKIE, 'not-a-language')->withHeader('Accept-Language', '')->get('/no-such-page-here')
         ->assertNotFound()->assertSee(__('Not Found', [], 'fr'));
+});
+
+it('answers a JSON 419 (expired session, no XSRF token) in the visitor\'s language, not "CSRF token mismatch."', function () {
+    // Tests skip the CSRF check, so a route throws what the check throws.
+    Route::middleware('web')->post('/__test-419', fn () => throw new TokenMismatchException('CSRF token mismatch.'));
+
+    foreach (['fr', 'ar', 'zh'] as $lang) {
+        $this->withHeader('Accept-Language', $lang)->postJson('/__test-419')
+            ->assertStatus(419)->assertExactJson(['message' => __('Page Expired', [], $lang)]);
+    }
+    expect(__('Page Expired', [], 'fr'))->not->toBe('Page Expired');
+    // The browser's form answer keeps the 419 page.
+    $this->withHeader('Accept-Language', 'fr')->post('/__test-419')->assertStatus(419)->assertSee(__('Page Expired', [], 'fr'));
 });

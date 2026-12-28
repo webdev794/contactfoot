@@ -84,15 +84,15 @@ it('refuses suspended accounts', function () {
 it('gives the Contactfoot Ready badge on the passport after all six lessons, and a Home step until then', function () {
     $user = trPlayer();
     $lessons = Codes::list('training_lessons');
-    $step = fn () => collect(trProps($this, $user, 'home')['nextSteps'])->firstWhere('key', 'home.steps.training');
+    $step = fn () => collect(trProps($this, $user, 'home')['nextSteps'])->firstWhere('key', 'home.steps.training_count');
 
-    expect($step())->toMatchArray(['page' => 'training', 'params' => ['done' => 0, 'total' => 6]])
+    expect($step())->toMatchArray(['page' => 'training', 'params' => ['done' => 0, 'count' => 6]])
         ->and(trProps($this, $user, 'passport')['trainingBadge'])->toBeFalse();
 
     foreach (array_slice($lessons, 0, 5) as $lesson) {
         $this->actingAs($user)->post(route('training.answer', $lesson), ['answer' => trRight($lesson)]);
     }
-    expect($step()['params'])->toBe(['done' => 5, 'total' => 6])
+    expect($step()['params'])->toBe(['done' => 5, 'count' => 6])
         ->and(trProps($this, $user, 'passport')['trainingBadge'])->toBeFalse();
 
     $this->actingAs($user)->post(route('training.answer', $lessons[5]), ['answer' => trRight($lessons[5])]);
@@ -155,7 +155,7 @@ it('keeps the passport hint while the passport is incomplete (B45)', function ()
 
 it('has every training and B45 text in all 8 languages', function () {
     $dir = base_path('../packages/shared/src/i18n/locales');
-    $keys = ['pages.training.title', 'pages.training.subtitle', 'nav.training', 'home.steps.training', 'home.recommended_no_match',
+    $keys = ['pages.training.title', 'pages.training.subtitle', 'nav.training', 'home.steps.training_count.other', 'home.recommended_no_match',
         'training.correct', 'training.wrong', 'training.badge', 'training.badge_earned', 'training.progress_count',
         'training.quiz_question', 'training.done', 'training.guest', 'training.errors.answer'];
     foreach (Codes::list('training_lessons') as $l) {

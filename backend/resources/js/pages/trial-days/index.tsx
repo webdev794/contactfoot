@@ -651,7 +651,7 @@ function ClubEvent({ event: d, selected }: { event: ClubTrialDay; selected: bool
                                                 <b dir="auto">{r.player.name}</b>{' '}
                                                 <span className="text-mute text-sm">
                                                     {[
-                                                        r.player.age !== null ? t('virtual_trials.club.age', { age: r.player.age }) : null,
+                                                        r.player.age !== null ? t('virtual_trials.club.age_count', { count: r.player.age }) : null,
                                                         labels.position(r.player.position),
                                                         labels.country(r.player.country),
                                                         t('trial_days.club.registered_on', { date: dates.full(r.registered_at) }),

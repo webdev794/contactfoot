@@ -37,6 +37,11 @@ return Application::configure(basePath: dirname(__DIR__))
         // address, an expired form) gets them in the visitor's language too. Returns null: the normal rendering follows.
         $exceptions->render(function (HttpExceptionInterface $e, Request $request) {
             SetLocale::forErrorPage($request);
+            // A JSON 419 (expired session / missing XSRF token) carries Laravel's English "CSRF token mismatch.":
+            // answer with the 419 page's translated title instead.
+            if ($e->getStatusCode() === 419 && $request->expectsJson() && ! $request->header('X-Inertia')) {
+                return response()->json(['message' => __('Page Expired')], 419, $e->getHeaders());
+            }
 
             return null;
         });

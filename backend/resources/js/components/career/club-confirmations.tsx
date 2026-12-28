@@ -112,7 +112,9 @@ export function ClubConfirmations({ data }: { data: ClubCareerData }) {
                                     </p>
                                     {stats.length > 0 && (
                                         <p className="text-mute text-sm">
-                                            {stats.map((k) => `${number(row[k] ?? 0)} ${t(`career.kpi.${k}`)}`).join(' · ')}
+                                            {stats
+                                                .map((k) => `${number(row[k] ?? 0)} ${t(`career.kpi.${k}_count`, { count: row[k] ?? 0 })}`)
+                                                .join(' · ')}
                                         </p>
                                     )}
                                     {row.details && (

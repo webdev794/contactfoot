@@ -57,7 +57,6 @@ function minorConfirmAge(profile: { date_of_birth: string | null; is_minor: bool
 /** Confirm step shown in place of the Save/Cancel buttons (the form's submit saves for real). */
 function MinorConfirm({ age, processing, onBack }: { age: number; processing: boolean; onBack: () => void }) {
     const t = useT();
-    const { number } = useLocale();
     const box = useRef<HTMLDivElement>(null);
     useEffect(() => {
         box.current?.scrollIntoView({ block: 'nearest' });
@@ -66,7 +65,7 @@ function MinorConfirm({ age, processing, onBack }: { age: number; processing: bo
     return (
         <div ref={box} tabIndex={-1} role="alert" className="border-sun bg-sun/15 mt-5 rounded-xl border-2 p-4 outline-none">
             <h3 className="font-sans text-base font-bold">{t('passport.confirm_minor.title')}</h3>
-            <p className="mt-1 text-sm">{t('passport.confirm_minor.text', { age: number(age) })}</p>
+            <p className="mt-1 text-sm">{t('passport.confirm_minor.text_count', { count: age })}</p>
             <div className="mt-3 flex flex-wrap justify-end gap-2.5">
                 <button type="button" onClick={onBack} className={btnGhost}>
                     {t('passport.confirm_minor.back')}

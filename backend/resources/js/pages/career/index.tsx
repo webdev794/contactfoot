@@ -130,10 +130,10 @@ function PlayerCareer({ entries, options }: { entries: Entry[]; options: Options
     const [editing, setEditing] = useState<Entry | null>(null);
     const sum = (k: 'matches' | 'goals' | 'assists') => entries.reduce((s, e) => s + (e[k] ?? 0), 0);
     const kpis: [string, number][] = [
-        ['career.kpi.matches', sum('matches')],
-        ['career.kpi.goals', sum('goals')],
-        ['career.kpi.assists', sum('assists')],
-        ['career.kpi.entries', entries.length],
+        ['career.kpi.matches_count', sum('matches')],
+        ['career.kpi.goals_count', sum('goals')],
+        ['career.kpi.assists_count', sum('assists')],
+        ['career.kpi.entries_count', entries.length],
     ];
 
     return (
@@ -142,7 +142,7 @@ function PlayerCareer({ entries, options }: { entries: Entry[]; options: Options
                 {kpis.map(([key, value]) => (
                     <li key={key} className={panel}>
                         <b className="font-display text-pitch block text-[34px] leading-none">{number(value)}</b>
-                        <span className="text-mute text-sm">{t(key)}</span>
+                        <span className="text-mute text-sm">{t(key, { count: value })}</span>
                     </li>
                 ))}
             </ul>
@@ -193,9 +193,9 @@ function EntryRow({ entry: e, onEdit, editing }: { entry: Entry; onEdit: () => v
     };
     const stats = (
         [
-            ['matches', 'career.kpi.matches'],
-            ['goals', 'career.kpi.goals'],
-            ['assists', 'career.kpi.assists'],
+            ['matches', 'career.kpi.matches_count'],
+            ['goals', 'career.kpi.goals_count'],
+            ['assists', 'career.kpi.assists_count'],
         ] as const
     ).filter(([k]) => e[k] != null);
 
@@ -226,7 +226,7 @@ function EntryRow({ entry: e, onEdit, editing }: { entry: Entry; onEdit: () => v
                 {stats.length > 0 && (
                     <p className="text-mute mt-1 flex flex-wrap gap-x-3 text-sm">
                         {stats.map(([k, label]) => (
-                            <span key={k}>{`${number(e[k] ?? 0)} ${t(label)}`}</span>
+                            <span key={k}>{`${number(e[k] ?? 0)} ${t(label, { count: e[k] ?? 0 })}`}</span>
                         ))}
                     </p>
                 )}

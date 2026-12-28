@@ -221,7 +221,7 @@ function PlayerCard({
                                     </p>
                                     {stats.length > 0 && (
                                         <p className="text-mute text-sm">
-                                            {stats.map((k) => `${number(e[k] ?? 0)} ${t(`career.kpi.${k}`)}`).join(' · ')}
+                                            {stats.map((k) => `${number(e[k] ?? 0)} ${t(`career.kpi.${k}_count`, { count: e[k] ?? 0 })}`).join(' · ')}
                                         </p>
                                     )}
                                     {e.details && (

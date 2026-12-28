@@ -1,0 +1,414 @@
+{
+    "// note": "Plural forms (B259: career numbers; B74 follow-up: ages, offers, lessons, drills, videos, the minor date-of-birth text). Used as t(key, { count }). Manual texts: review by native speakers.",
+    "career.kpi.matches_count": {
+        "plural": {
+            "fr": {
+                "one": "match",
+                "other": "matchs"
+            },
+            "en": {
+                "one": "match",
+                "other": "matches"
+            },
+            "es": {
+                "one": "partido",
+                "other": "partidos"
+            },
+            "pt": {
+                "one": "jogo",
+                "other": "jogos"
+            },
+            "de": {
+                "one": "Spiel",
+                "other": "Spiele"
+            },
+            "ru": {
+                "one": "матч",
+                "few": "матча",
+                "many": "матчей",
+                "other": "матча"
+            },
+            "zh": {
+                "other": "场比赛"
+            },
+            "ar": {
+                "zero": "مباريات",
+                "one": "مباراة",
+                "two": "مباراتان",
+                "few": "مباريات",
+                "many": "مباراة",
+                "other": "مباراة"
+            }
+        }
+    },
+    "career.kpi.goals_count": {
+        "plural": {
+            "fr": {
+                "one": "but",
+                "other": "buts"
+            },
+            "en": {
+                "one": "goal",
+                "other": "goals"
+            },
+            "es": {
+                "one": "gol",
+                "other": "goles"
+            },
+            "pt": {
+                "one": "golo",
+                "other": "golos"
+            },
+            "de": {
+                "one": "Tor",
+                "other": "Tore"
+            },
+            "ru": {
+                "one": "гол",
+                "few": "гола",
+                "many": "голов",
+                "other": "гола"
+            },
+            "zh": {
+                "other": "个进球"
+            },
+            "ar": {
+                "zero": "أهداف",
+                "one": "هدف",
+                "two": "هدفان",
+                "few": "أهداف",
+                "many": "هدفًا",
+                "other": "هدف"
+            }
+        }
+    },
+    "career.kpi.assists_count": {
+        "plural": {
+            "fr": {
+                "one": "passe déc.",
+                "other": "passes déc."
+            },
+            "en": {
+                "one": "assist",
+                "other": "assists"
+            },
+            "es": {
+                "one": "asistencia",
+                "other": "asistencias"
+            },
+            "pt": {
+                "one": "assistência",
+                "other": "assistências"
+            },
+            "de": {
+                "one": "Vorlage",
+                "other": "Vorlagen"
+            },
+            "ru": {
+                "one": "передача",
+                "few": "передачи",
+                "many": "передач",
+                "other": "передачи"
+            },
+            "zh": {
+                "other": "次助攻"
+            },
+            "ar": {
+                "zero": "تمريرات حاسمة",
+                "one": "تمريرة حاسمة",
+                "two": "تمريرتان حاسمتان",
+                "few": "تمريرات حاسمة",
+                "many": "تمريرة حاسمة",
+                "other": "تمريرة حاسمة"
+            }
+        }
+    },
+    "career.kpi.entries_count": {
+        "plural": {
+            "fr": {
+                "one": "étape de carrière",
+                "other": "étapes de carrière"
+            },
+            "en": {
+                "one": "career entry",
+                "other": "career entries"
+            },
+            "es": {
+                "one": "etapa de carrera",
+                "other": "etapas de carrera"
+            },
+            "pt": {
+                "one": "etapa da carreira",
+                "other": "etapas da carreira"
+            },
+            "de": {
+                "one": "Karrierestation",
+                "other": "Karrierestationen"
+            },
+            "ru": {
+                "one": "этап карьеры",
+                "few": "этапа карьеры",
+                "many": "этапов карьеры",
+                "other": "этапа карьеры"
+            },
+            "zh": {
+                "other": "个职业阶段"
+            },
+            "ar": {
+                "zero": "محطات في المسيرة",
+                "one": "محطة في المسيرة",
+                "two": "محطتان في المسيرة",
+                "few": "محطات في المسيرة",
+                "many": "محطة في المسيرة",
+                "other": "محطة في المسيرة"
+            }
+        }
+    },
+    "virtual_trials.club.age_count": {
+        "plural": {
+            "fr": {
+                "one": "{count} an",
+                "other": "{count} ans"
+            },
+            "en": {
+                "one": "{count} year old",
+                "other": "{count} years old"
+            },
+            "es": {
+                "one": "{count} año",
+                "other": "{count} años"
+            },
+            "pt": {
+                "one": "{count} ano",
+                "other": "{count} anos"
+            },
+            "de": {
+                "one": "{count} Jahr",
+                "other": "{count} Jahre"
+            },
+            "ru": {
+                "one": "{count} год",
+                "few": "{count} года",
+                "many": "{count} лет",
+                "other": "{count} года"
+            },
+            "zh": {
+                "other": "{count} 岁"
+            },
+            "ar": {
+                "zero": "{count} سنة",
+                "one": "{count} سنة",
+                "two": "{count} سنة",
+                "few": "{count} سنوات",
+                "many": "{count} سنة",
+                "other": "{count} سنة"
+            }
+        }
+    },
+    "opportunities.count_total": {
+        "plural": {
+            "fr": {
+                "one": "{shown} sur {count} offre",
+                "other": "{shown} sur {count} offres"
+            },
+            "en": {
+                "one": "{shown} of {count} offer",
+                "other": "{shown} of {count} offers"
+            },
+            "es": {
+                "one": "{shown} de {count} oferta",
+                "other": "{shown} de {count} ofertas"
+            },
+            "pt": {
+                "one": "{shown} de {count} oferta",
+                "other": "{shown} de {count} ofertas"
+            },
+            "de": {
+                "one": "{shown} von {count} Angebot",
+                "other": "{shown} von {count} Angeboten"
+            },
+            "ru": {
+                "one": "{shown} из {count} предложения",
+                "few": "{shown} из {count} предложений",
+                "many": "{shown} из {count} предложений",
+                "other": "{shown} из {count} предложения"
+            },
+            "zh": {
+                "other": "共 {count} 个机会，显示 {shown} 个"
+            },
+            "ar": {
+                "zero": "{shown} من {count} عرض",
+                "one": "{shown} من {count} عرض",
+                "two": "{shown} من {count} عرضين",
+                "few": "{shown} من {count} عروض",
+                "many": "{shown} من {count} عرضًا",
+                "other": "{shown} من {count} عرض"
+            }
+        }
+    },
+    "home.steps.training_count": {
+        "// note": "Same word as the menu's nav.training (as home.steps.training).",
+        "plural": {
+            "fr": {
+                "one": "Formation : {done}/{count} leçon",
+                "other": "Formation : {done}/{count} leçons"
+            },
+            "en": {
+                "one": "Training: {done}/{count} lesson",
+                "other": "Training: {done}/{count} lessons"
+            },
+            "es": {
+                "one": "Entrenamiento: {done}/{count} lección",
+                "other": "Entrenamiento: {done}/{count} lecciones"
+            },
+            "pt": {
+                "one": "Treino: {done}/{count} lição",
+                "other": "Treino: {done}/{count} lições"
+            },
+            "de": {
+                "one": "Training: {done}/{count} Lektion",
+                "other": "Training: {done}/{count} Lektionen"
+            },
+            "ru": {
+                "one": "Тренировка: {done}/{count} урок",
+                "few": "Тренировка: {done}/{count} урока",
+                "many": "Тренировка: {done}/{count} уроков",
+                "other": "Тренировка: {done}/{count} урока"
+            },
+            "zh": {
+                "other": "训练：{done}/{count} 节课"
+            },
+            "ar": {
+                "zero": "تدريب: {done}/{count} درس",
+                "one": "تدريب: {done}/{count} درس",
+                "two": "تدريب: {done}/{count} درس",
+                "few": "تدريب: {done}/{count} دروس",
+                "many": "تدريب: {done}/{count} درسًا",
+                "other": "تدريب: {done}/{count} درس"
+            }
+        }
+    },
+    "virtual_trials.drills_done_count": {
+        "plural": {
+            "fr": {
+                "one": "{done}/{count} exercice",
+                "other": "{done}/{count} exercices"
+            },
+            "en": {
+                "one": "{done}/{count} drill",
+                "other": "{done}/{count} drills"
+            },
+            "es": {
+                "one": "{done}/{count} ejercicio",
+                "other": "{done}/{count} ejercicios"
+            },
+            "pt": {
+                "one": "{done}/{count} exercício",
+                "other": "{done}/{count} exercícios"
+            },
+            "de": {
+                "one": "{done}/{count} Übung",
+                "other": "{done}/{count} Übungen"
+            },
+            "ru": {
+                "one": "{done}/{count} упражнение",
+                "few": "{done}/{count} упражнения",
+                "many": "{done}/{count} упражнений",
+                "other": "{done}/{count} упражнения"
+            },
+            "zh": {
+                "other": "{done}/{count} 项"
+            },
+            "ar": {
+                "zero": "{done}/{count} تمرين",
+                "one": "{done}/{count} تمرين",
+                "two": "{done}/{count} تمرين",
+                "few": "{done}/{count} تمارين",
+                "many": "{done}/{count} تمرينًا",
+                "other": "{done}/{count} تمرين"
+            }
+        }
+    },
+    "virtual_trials.upload_all_count": {
+        "plural": {
+            "fr": {
+                "one": "Envoyez la vidéo pour terminer",
+                "other": "Envoyez les {count} vidéos pour terminer"
+            },
+            "en": {
+                "one": "Upload the video to finish",
+                "other": "Upload all {count} videos to finish"
+            },
+            "es": {
+                "one": "Sube el vídeo para terminar",
+                "other": "Sube los {count} vídeos para terminar"
+            },
+            "pt": {
+                "one": "Envie o vídeo para terminar",
+                "other": "Envie os {count} vídeos para terminar"
+            },
+            "de": {
+                "one": "Laden Sie das Video hoch, um abzuschließen",
+                "other": "Laden Sie alle {count} Videos hoch, um abzuschließen"
+            },
+            "ru": {
+                "one": "Загрузите видео, чтобы завершить",
+                "few": "Загрузите все {count} видео, чтобы завершить",
+                "many": "Загрузите все {count} видео, чтобы завершить",
+                "other": "Загрузите все {count} видео, чтобы завершить"
+            },
+            "zh": {
+                "other": "上传全部 {count} 个视频即可完成"
+            },
+            "ar": {
+                "zero": "ارفع المقاطع الـ{count} كلها للإنهاء",
+                "one": "ارفع المقطع للإنهاء",
+                "two": "ارفع المقطعين كليهما للإنهاء",
+                "few": "ارفع المقاطع الـ{count} كلها للإنهاء",
+                "many": "ارفع المقاطع الـ{count} كلها للإنهاء",
+                "other": "ارفع المقاطع الـ{count} كلها للإنهاء"
+            }
+        }
+    },
+    "passport.confirm_minor.text_count": {
+        "plural": {
+            "fr": {
+                "one": "Avec cette date, vous avez {count} an, donc moins de 18 ans. Une fois enregistrée, vous ne pourrez plus la modifier vous-même : seul le support Contactfoot pourra la corriger. Vos vidéos et photos publiques seront alors visibles uniquement par les clubs vérifiés.",
+                "other": "Avec cette date, vous avez {count} ans, donc moins de 18 ans. Une fois enregistrée, vous ne pourrez plus la modifier vous-même : seul le support Contactfoot pourra la corriger. Vos vidéos et photos publiques seront alors visibles uniquement par les clubs vérifiés."
+            },
+            "en": {
+                "one": "With this date you are {count}, so under 18. Once saved, you can't change it yourself: only Contactfoot support can correct it. Your public videos and photos will then be visible to verified clubs only.",
+                "other": "With this date you are {count}, so under 18. Once saved, you can't change it yourself: only Contactfoot support can correct it. Your public videos and photos will then be visible to verified clubs only."
+            },
+            "es": {
+                "one": "Con esta fecha tienes {count} año, es decir, menos de 18. Una vez guardada, no podrás cambiarla tú mismo: solo el soporte de Contactfoot podrá corregirla. Tus vídeos y fotos públicos serán entonces visibles solo para clubes verificados.",
+                "other": "Con esta fecha tienes {count} años, es decir, menos de 18. Una vez guardada, no podrás cambiarla tú mismo: solo el soporte de Contactfoot podrá corregirla. Tus vídeos y fotos públicos serán entonces visibles solo para clubes verificados."
+            },
+            "pt": {
+                "one": "Com esta data tem {count} ano, ou seja, menos de 18. Depois de guardada, não a poderá alterar sozinho: só o apoio da Contactfoot a poderá corrigir. Os seus vídeos e fotos públicos ficarão então visíveis apenas para clubes verificados.",
+                "other": "Com esta data tem {count} anos, ou seja, menos de 18. Depois de guardada, não a poderá alterar sozinho: só o apoio da Contactfoot a poderá corrigir. Os seus vídeos e fotos públicos ficarão então visíveis apenas para clubes verificados."
+            },
+            "de": {
+                "one": "Mit diesem Datum sind Sie {count} Jahr alt, also unter 18. Nach dem Speichern können Sie es nicht mehr selbst ändern: Nur der Contactfoot-Support kann es korrigieren. Ihre öffentlichen Videos und Fotos sind dann nur noch für verifizierte Vereine sichtbar.",
+                "other": "Mit diesem Datum sind Sie {count} Jahre alt, also unter 18. Nach dem Speichern können Sie es nicht mehr selbst ändern: Nur der Contactfoot-Support kann es korrigieren. Ihre öffentlichen Videos und Fotos sind dann nur noch für verifizierte Vereine sichtbar."
+            },
+            "ru": {
+                "one": "С этой датой вам {count} год, то есть меньше 18 лет. После сохранения вы не сможете изменить её сами: исправить её сможет только поддержка Contactfoot. Ваши публичные видео и фото станут видны только проверенным клубам.",
+                "few": "С этой датой вам {count} года, то есть меньше 18 лет. После сохранения вы не сможете изменить её сами: исправить её сможет только поддержка Contactfoot. Ваши публичные видео и фото станут видны только проверенным клубам.",
+                "many": "С этой датой вам {count} лет, то есть меньше 18 лет. После сохранения вы не сможете изменить её сами: исправить её сможет только поддержка Contactfoot. Ваши публичные видео и фото станут видны только проверенным клубам.",
+                "other": "С этой датой вам {count} года, то есть меньше 18 лет. После сохранения вы не сможете изменить её сами: исправить её сможет только поддержка Contactfoot. Ваши публичные видео и фото станут видны только проверенным клубам."
+            },
+            "zh": {
+                "other": "按此日期您现在 {count} 岁，未满 18 岁。保存后您将无法自行修改，只有 Contactfoot 客服可以更正。您的公开视频和照片将仅对已认证俱乐部可见。"
+            },
+            "ar": {
+                "zero": "بهذا التاريخ يكون عمرك {count} سنة، أي أقل من 18 سنة. بعد الحفظ لن تتمكن من تغييره بنفسك: وحده دعم Contactfoot يمكنه تصحيحه. وستصبح مقاطع الفيديو والصور العامة مرئية للأندية الموثّقة فقط.",
+                "one": "بهذا التاريخ يكون عمرك {count} سنة، أي أقل من 18 سنة. بعد الحفظ لن تتمكن من تغييره بنفسك: وحده دعم Contactfoot يمكنه تصحيحه. وستصبح مقاطع الفيديو والصور العامة مرئية للأندية الموثّقة فقط.",
+                "two": "بهذا التاريخ يكون عمرك {count} سنة، أي أقل من 18 سنة. بعد الحفظ لن تتمكن من تغييره بنفسك: وحده دعم Contactfoot يمكنه تصحيحه. وستصبح مقاطع الفيديو والصور العامة مرئية للأندية الموثّقة فقط.",
+                "few": "بهذا التاريخ يكون عمرك {count} سنوات، أي أقل من 18 سنة. بعد الحفظ لن تتمكن من تغييره بنفسك: وحده دعم Contactfoot يمكنه تصحيحه. وستصبح مقاطع الفيديو والصور العامة مرئية للأندية الموثّقة فقط.",
+                "many": "بهذا التاريخ يكون عمرك {count} سنة، أي أقل من 18 سنة. بعد الحفظ لن تتمكن من تغييره بنفسك: وحده دعم Contactfoot يمكنه تصحيحه. وستصبح مقاطع الفيديو والصور العامة مرئية للأندية الموثّقة فقط.",
+                "other": "بهذا التاريخ يكون عمرك {count} سنة، أي أقل من 18 سنة. بعد الحفظ لن تتمكن من تغييره بنفسك: وحده دعم Contactfoot يمكنه تصحيحه. وستصبح مقاطع الفيديو والصور العامة مرئية للأندية الموثّقة فقط."
+            }
+        }
+    }
+}

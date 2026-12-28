@@ -480,7 +480,7 @@ function ApplicantItem({ row, canMessage }: { row: Applicant; canMessage: boolea
                         <p className="text-mute text-sm">
                             {[
                                 p.role ? t(`roles.${p.role}`) : null,
-                                p.age !== null ? t('virtual_trials.club.age', { age: p.age }) : null,
+                                p.age !== null ? t('virtual_trials.club.age_count', { count: p.age }) : null,
                                 labels.position(p.position),
                                 labels.country(p.country),
                                 t('club_offers.applicants.sent', { date: date(row.sent_at) }),

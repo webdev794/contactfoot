@@ -219,7 +219,7 @@ class HomeController extends Controller
         $lessons = Codes::list('training_lessons');
         $doneLessons = $user->trainingCompletions()->whereIn('lesson', $lessons)->count();
         if ($doneLessons < count($lessons)) {
-            $steps[] = ['key' => 'home.steps.training', 'params' => ['done' => $doneLessons, 'total' => count($lessons)], 'page' => 'training'];
+            $steps[] = ['key' => 'home.steps.training_count', 'params' => ['done' => $doneLessons, 'count' => count($lessons)], 'page' => 'training'];
         }
 
         return $steps;

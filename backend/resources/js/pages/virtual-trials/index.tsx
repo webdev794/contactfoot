@@ -213,7 +213,7 @@ function TrialCard({ trial: tr, mode, active, onSelect }: { trial: Trial; mode: 
                         </span>
                     )}
                     <span className={cn('text-mute text-sm', mode !== 'player' && 'mt-auto')}>
-                        {status ? t(status) : t('virtual_trials.drills_done', { done, total })}
+                        {status ? t(status) : t('virtual_trials.drills_done_count', { done, count: total })}
                     </span>
                 </>
             )}
@@ -300,7 +300,9 @@ function TrialDetail(props: Props & { trial: Trial }) {
                 ) : (
                     draft && (
                         <button type="button" onClick={send} disabled={!all || busy} className={cn(btnSun, 'mt-3')}>
-                            {all ? t('virtual_trials.send', { club: tr.club ?? '' }) : t('virtual_trials.upload_all', { count: tr.drills.length })}
+                            {all
+                                ? t('virtual_trials.send', { club: tr.club ?? '' })
+                                : t('virtual_trials.upload_all_count', { count: tr.drills.length })}
                         </button>
                     )
                 ))}
@@ -583,7 +585,7 @@ function ReviewItem({ row }: { row: ReviewRow }) {
                     <b dir="auto">{p.name}</b>
                     <p className="text-mute text-sm">
                         {[
-                            p.age !== null ? t('virtual_trials.club.age', { age: p.age }) : null,
+                            p.age !== null ? t('virtual_trials.club.age_count', { count: p.age }) : null,
                             labels.position(p.position),
                             labels.country(p.country),
                             t('virtual_trials.club.sent', { date: date(row.sent_at) }),

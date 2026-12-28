@@ -40,7 +40,7 @@ export default function SettingsLayout({ children }: { children: React.ReactNode
                         (a plain file download) and "Sign out" are here. */}
                 {appMode && (
                     <div className="mt-4 flex flex-wrap gap-2 lg:flex-col">
-                        <Button variant="outline" size="sm" asChild>
+                        <Button variant="outline" size="sm" asChild className="min-h-11">
                             <a href={appUrl('/account/export')} download="contactfoot-my-data.json">
                                 {t('account.copy_data')}
                             </a>
@@ -48,6 +48,7 @@ export default function SettingsLayout({ children }: { children: React.ReactNode
                         <Button
                             variant="outline"
                             size="sm"
+                            className="min-h-11"
                             onClick={() => {
                                 router.flushAll();
                                 router.post(appUrl('/logout'));
