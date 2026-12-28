@@ -1,9 +1,9 @@
 // The website's green band under the header with the page title (prototype "hero"), and its headline numbers.
 
 import type { ReactNode } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
-import { AppText } from '@/components/ui';
+import { AppText, FontText } from '@/components/ui';
 import { Brand, Fonts, Spacing } from '@/constants/theme';
 
 export function Hero({ title, subtitle, children }: { title: string; subtitle?: string; children?: ReactNode }) {
@@ -21,8 +21,8 @@ export function Hero({ title, subtitle, children }: { title: string; subtitle?: 
 export function HeroStat({ value, label }: { value: string; label: string }) {
   return (
     <View style={styles.stat}>
-      <Text style={[styles.statValue, { fontFamily: Fonts.display }]}>{value}</Text>
-      <Text style={[styles.statLabel, { fontFamily: Fonts.sans }]}>{label}</Text>
+      <FontText style={[styles.statValue, { fontFamily: Fonts.display }]}>{value}</FontText>
+      <FontText style={styles.statLabel}>{label}</FontText>
     </View>
   );
 }

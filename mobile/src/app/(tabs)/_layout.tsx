@@ -1,16 +1,20 @@
 // Bottom tabs, matching the website's menu (decisions.md 2026-12-24): Home, Opportunities, My space, Network, and
 // "Menu" with Football, Data, Plans, the account and the language. Each tab's header carries the logo, the bell (signed
-// in) and the language button; My space shows the unread messages (phone app part 2: /app/badge).
+// in) and the language button; My space shows the unread messages (phone app part 2: /app/badge). The bar is high
+// enough for a full label line under the icons, also with bigger text on the phone (B249, packages/shared/src/appUi.ts).
 
+import { TAB_BAR, tabBarHeight } from '@shared/appUi';
 import { badgeText } from '@shared/appWeb';
 import { Image } from 'expo-image';
 import { Tabs } from 'expo-router';
 import { SymbolView, type SymbolViewProps } from 'expo-symbols';
-import { View, type ColorValue } from 'react-native';
+import { View, useWindowDimensions, type ColorValue } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { BellButton } from '@/components/bell-button';
 import { LanguageButton } from '@/components/language-button';
-import { Brand, headerStyle } from '@/constants/theme';
+import { FontText, useHeaderStyle } from '@/components/ui';
+import { Brand } from '@/constants/theme';
 import { useColors } from '@/hooks/use-colors';
 import { useAccount } from '@/lib/account';
 import { useT } from '@/lib/i18n';
@@ -48,16 +52,34 @@ export default function TabLayout() {
   const colors = useColors();
   const { badge } = useAccount();
   const messages = badge?.signedIn ? badgeText(badge.messages) : '';
+  const insets = useSafeAreaInsets();
+  const header = useHeaderStyle();
+  const { fontScale } = useWindowDimensions();
   return (
     <Tabs
       screenOptions={{
-        ...headerStyle,
+        ...header,
         headerTitle: () => <Logo />,
         headerTitleAlign: 'left',
         headerRight: () => <HeaderButtons />,
         tabBarActiveTintColor: colors.accent,
         tabBarInactiveTintColor: colors.mute,
-        tabBarStyle: { backgroundColor: colors.card, borderTopColor: colors.line },
+        tabBarStyle: {
+          backgroundColor: colors.card,
+          borderTopColor: colors.line,
+          height: tabBarHeight(insets.bottom, fontScale),
+        },
+        tabBarLabel: ({ color, children, position }) => (
+          <FontText
+            numberOfLines={1}
+            maxFontSizeMultiplier={TAB_BAR.maxFontScale}
+            style={[
+              { color, fontSize: TAB_BAR.labelFontSize, lineHeight: TAB_BAR.labelLineHeight, textAlign: 'center' },
+              position === 'beside-icon' && { marginStart: 5 },
+            ]}>
+            {children}
+          </FontText>
+        ),
         tabBarActiveBackgroundColor: colors.soft,
       }}>
       <Tabs.Screen

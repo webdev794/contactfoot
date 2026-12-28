@@ -135,3 +135,37 @@ it('has the Android build setup: identity, permissions, icons and an APK profile
     $deps = json_decode(file_get_contents(base_path('../mobile/package.json')), true)['dependencies'];
     expect($deps)->toHaveKey('react-native-webview');
 });
+
+it('gives the tab labels a full line under their icons (B249)', function () {
+    $tabs = file_get_contents(base_path('../mobile/src/app/(tabs)/_layout.tsx'));
+    expect($tabs)->toContain("from '@shared/appUi'")
+        ->and($tabs)->toContain('height: tabBarHeight(insets.bottom, fontScale)')
+        ->and($tabs)->toContain('lineHeight: TAB_BAR.labelLineHeight')
+        ->and($tabs)->toContain('maxFontSizeMultiplier={TAB_BAR.maxFontScale}');
+    $ui = file_get_contents(base_path('../packages/shared/src/appUi.ts'));
+    preg_match_all('/^  (height|labelLineHeight|iconBox|itemPadding|border): (\d+),$/m', $ui, $m);
+    $bar = array_combine($m[1], array_map('intval', $m[2]));
+    expect($bar['height'] - $bar['border'] - 2 * $bar['itemPadding'] - $bar['iconBox'])->toBeGreaterThanOrEqual($bar['labelLineHeight']);
+});
+
+it('draws the app texts in the website fonts, restarts by itself for a new direction and keeps the Home numbers', function () {
+    $deps = json_decode(file_get_contents(base_path('../mobile/package.json')), true)['dependencies'];
+    expect($deps)->toHaveKeys(['@expo-google-fonts/barlow', '@expo-google-fonts/barlow-condensed', 'expo-font']);
+    $src = mobileSources();
+    $byPath = [];
+    foreach ($src as $path => $code) {
+        $byPath[substr(str_replace('\\', '/', $path), strlen(str_replace('\\', '/', base_path('../mobile/src/'))))] = $code;
+    }
+    $file = fn (string $path) => $byPath[$path];
+    // Every text goes through FontText (no raw react-native Text outside components/ui.tsx).
+    foreach ($src as $path => $code) {
+        if (! str_ends_with(str_replace('\\', '/', $path), 'components/ui.tsx')) {
+            expect($code)->not->toMatch('/<Text[\s>]/');
+        }
+    }
+    expect($file('lib/fonts.tsx'))->toContain('useFonts(')->toContain('appFontStyle(');
+    expect($file('app/_layout.tsx'))->toContain('textsReady && fonts.ready');
+    expect($file('lib/i18n.tsx'))->toContain('mayRestartForDirection(')->toContain('restartApp().catch(() => setRestartNeeded(true))');
+    expect($file('lib/direction.ts'))->toContain('reloadAppAsync(');
+    expect($file('app/(tabs)/index.tsx'))->toContain('homeNumbersToSave(stats)')->toContain("t('app.saved_numbers'");
+});

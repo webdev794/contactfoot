@@ -614,6 +614,7 @@
     "app.loading": "Chargement de la page…",
     "app.restart": "Fermez l'application et rouvrez-la pour changer le sens de l'affichage.",
     "app.retry": "Réessayer",
+    "app.saved_numbers": "Derniers chiffres reçus le {date} à {time}.",
     "app.signing_out": "Déconnexion…",
     "app_mode.notifications_text": "Vos 10 dernières notifications. Elles sont marquées comme lues à l'ouverture de cette page.",
     "app_mode.signed_in_as": "Connecté en tant que {name}",

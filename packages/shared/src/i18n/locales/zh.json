@@ -614,6 +614,7 @@
     "app.loading": "正在加载页面…",
     "app.restart": "请关闭应用后重新打开，以切换界面方向。",
     "app.retry": "重试",
+    "app.saved_numbers": "上次收到的数据：{date} {time}",
     "app.signing_out": "正在退出登录…",
     "app_mode.notifications_text": "您最近的 10 条通知。打开此页面时会标记为已读。",
     "app_mode.signed_in_as": "当前登录：{name}",

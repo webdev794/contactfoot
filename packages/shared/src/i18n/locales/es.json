@@ -614,6 +614,7 @@
     "app.loading": "Cargando la página…",
     "app.restart": "Cierra la aplicación y vuelve a abrirla para cambiar la dirección de la pantalla.",
     "app.retry": "Reintentar",
+    "app.saved_numbers": "Últimas cifras recibidas el {date} a las {time}.",
     "app.signing_out": "Cerrando sesión…",
     "app_mode.notifications_text": "Tus 10 últimas notificaciones. Se marcan como leídas al abrir esta página.",
     "app_mode.signed_in_as": "Sesión iniciada como {name}",

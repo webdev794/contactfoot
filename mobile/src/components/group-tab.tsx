@@ -7,10 +7,11 @@ import { badgeText, bestPagePath } from '@shared/appWeb';
 import { pageById, type MenuGroupId, type PageId } from '@shared/nav';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { SiteView } from '@/components/site-view';
-import { Brand, Fonts, MinTouch, Spacing } from '@/constants/theme';
+import { FontText } from '@/components/ui';
+import { Brand, MinTouch, Spacing } from '@/constants/theme';
 import { useColors } from '@/hooks/use-colors';
 import { useAccount } from '@/lib/account';
 import { useI18n } from '@/lib/i18n';
@@ -69,12 +70,12 @@ export function GroupTab({ group }: { group: MenuGroupId }) {
                 on && { backgroundColor: Brand.pitch },
                 pressed && !on && { backgroundColor: colors.soft },
               ]}>
-              <Text style={[styles.chipText, { fontFamily: Fonts.sans, color: on ? '#ffffff' : colors.ink }]}>
+              <FontText style={[styles.chipText, { color: on ? '#ffffff' : colors.ink }]}>
                 {t(`nav.${id}`)}
-              </Text>
+              </FontText>
               {count ? (
                 <View style={styles.count}>
-                  <Text style={[styles.countText, { fontFamily: Fonts.sans }]}>{count}</Text>
+                  <FontText style={styles.countText}>{count}</FontText>
                 </View>
               ) : null}
             </Pressable>

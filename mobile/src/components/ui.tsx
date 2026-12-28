@@ -1,4 +1,5 @@
 // Small building blocks in the website's style: text in the brand fonts, panels, buttons and the page scroller.
+// Every brand text goes through FontText, which picks the bundled Barlow file of the weight on phones (lib/fonts.tsx).
 
 import type { ReactNode } from 'react';
 import {
@@ -14,8 +15,9 @@ import {
   type ViewStyle,
 } from 'react-native';
 
-import { Brand, Fonts, MaxContentWidth, MinTouch, Radius, Spacing } from '@/constants/theme';
+import { Brand, Fonts, MaxContentWidth, MinTouch, Radius, Spacing, headerStyle } from '@/constants/theme';
 import { useColors } from '@/hooks/use-colors';
+import { useBrandFont } from '@/lib/fonts';
 
 type Variant = 'body' | 'small' | 'title' | 'heading' | 'display';
 
@@ -27,6 +29,18 @@ const variants: Record<Variant, TextStyle> = {
   display: { fontSize: 34, lineHeight: 36, fontWeight: '800', fontFamily: Fonts.display },
 };
 
+/** Text in the brand font of its weight (Fonts.sans unless the style says Fonts.display), no colour of its own. */
+export function FontText({ style, ...props }: TextProps) {
+  const brand = useBrandFont();
+  return <Text {...props} style={brand([{ fontFamily: Fonts.sans }, style])} />;
+}
+
+/** Header options of the tabs and screens, with the title in the brand font. */
+export function useHeaderStyle() {
+  const brand = useBrandFont();
+  return { ...headerStyle, headerTitleStyle: brand(headerStyle.headerTitleStyle) };
+}
+
 /** Text in the brand font and the theme's ink (or muted) colour. */
 export function AppText({
   variant = 'body',
@@ -36,7 +50,7 @@ export function AppText({
 }: TextProps & { variant?: Variant; mute?: boolean }) {
   const colors = useColors();
   return (
-    <Text
+    <FontText
       {...props}
       style={[{ fontFamily: Fonts.sans, color: mute ? colors.mute : colors.ink }, variants[variant], style]}
     />
@@ -77,7 +91,7 @@ export function Button({
       accessibilityHint={accessibilityHint}
       onPress={onPress}
       style={({ pressed }) => [styles.button, look[kind].box, pressed && { opacity: 0.8 }]}>
-      <Text style={[styles.buttonText, { fontFamily: Fonts.sans }, look[kind].text]}>{label}</Text>
+      <FontText style={[styles.buttonText, look[kind].text]}>{label}</FontText>
     </Pressable>
   );
 }
@@ -87,7 +101,7 @@ export function TextLink({ label, onPress }: { label: string; onPress: () => voi
   const colors = useColors();
   return (
     <Pressable accessibilityRole="link" onPress={onPress} style={styles.link}>
-      <Text style={[styles.linkText, { color: colors.accent, fontFamily: Fonts.sans }]}>{label}</Text>
+      <FontText style={[styles.linkText, { color: colors.accent }]}>{label}</FontText>
     </Pressable>
   );
 }

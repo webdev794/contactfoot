@@ -1,9 +1,10 @@
 // Header button that opens the language picker, showing the current language (as the website's header).
 
 import { useRouter } from 'expo-router';
-import { Pressable, StyleSheet, Text } from 'react-native';
+import { Pressable, StyleSheet } from 'react-native';
 
-import { Brand, Fonts, MinTouch } from '@/constants/theme';
+import { FontText } from '@/components/ui';
+import { Brand, MinTouch } from '@/constants/theme';
 import { useI18n } from '@/lib/i18n';
 
 export function LanguageButton() {
@@ -15,7 +16,7 @@ export function LanguageButton() {
       accessibilityLabel={`${t('header.language')}: ${locale.toUpperCase()}`}
       onPress={() => router.push('/language')}
       style={({ pressed }) => [styles.button, pressed && { opacity: 0.8 }]}>
-      <Text style={[styles.text, { fontFamily: Fonts.sans }]}>{locale.toUpperCase()}</Text>
+      <FontText style={styles.text}>{locale.toUpperCase()}</FontText>
     </Pressable>
   );
 }

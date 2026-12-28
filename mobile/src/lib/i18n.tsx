@@ -2,8 +2,11 @@
 // scripts/i18n/build-locales.mjs), the same keys, fallbacks (English, then French) and plural rules as the website.
 //
 // The language is the one saved on the phone (Language picker), else the phone's language when it is one of the 8,
-// else French (the site's default). Arabic is laid out right-to-left (lib/direction.ts).
+// else French (the site's default). Arabic is laid out right-to-left (lib/direction.ts); when the picker changes the
+// direction on a phone, the app restarts by itself, at most once a minute (packages/shared/src/appUi.ts), else the
+// picker asks to close and reopen it.
 
+import { mayRestartForDirection } from '@shared/appUi';
 import {
   DEFAULT_LOCALE,
   INTL_LOCALES,
@@ -17,10 +20,12 @@ import {
 } from '@shared/i18n';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 
-import { applyDirection, isLayoutRtl } from '@/lib/direction';
+import { applyDirection, isLayoutRtl, restartApp } from '@/lib/direction';
 import { getSetting, setSetting } from '@/lib/storage';
 
 const SETTING = 'locale';
+/** When the app last restarted by itself for a direction (ISO time). */
+const RESTART_SETTING = 'direction_restart';
 
 /** The phone's (or browser's) language when it is one of the site's 8, else null. */
 export function deviceLocale(): Locale | null {
@@ -52,7 +57,7 @@ interface I18nValue {
   ready: boolean;
   t: (key: string, params?: TranslateParams) => string;
   number: (value: number) => string;
-  /** Saves the language; true when the app must be opened again for its direction (phones). */
+  /** Saves the language; true when the app restarts (or must be opened again) for its direction (phones). */
   setLocale: (locale: Locale) => boolean;
 }
 
@@ -81,7 +86,14 @@ export function I18nProvider({ children }: { children: ReactNode }) {
   const setLocale = useCallback((next: Locale) => {
     setSetting(SETTING, next);
     const restart = applyDirection(localeDir(next) === 'rtl', next);
-    setRestartNeeded(restart);
+    if (restart && mayRestartForDirection(getSetting(RESTART_SETTING))) {
+      // Restart by itself; the "close and reopen" message only if the phone did not restart the app.
+      setSetting(RESTART_SETTING, new Date().toISOString());
+      setRestartNeeded(false);
+      restartApp().catch(() => setRestartNeeded(true));
+    } else {
+      setRestartNeeded(restart);
+    }
     setLocaleState(next);
     return restart;
   }, []);
