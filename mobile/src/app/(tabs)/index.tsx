@@ -190,7 +190,7 @@ export default function HomeScreen() {
           <>
             {unread > 0 ? (
               <Step
-                label={t('home.steps.unread', { count: number(unread) })}
+                label={t('home.steps.unread', { count: unread })}
                 onPress={() => openPage(router, 'messages')}
               />
             ) : null}

@@ -107,7 +107,7 @@ export function HomeOffers({ offers }: { offers: HomeOffer[] }) {
 }
 
 export function HomeTrialDays({ days }: { days: HomeTrialDay[] }) {
-  const { t, intl, number } = useI18n();
+  const { t, intl } = useI18n();
   const label = useLabels();
   const router = useRouter();
   const colors = useColors();
@@ -130,7 +130,7 @@ export function HomeTrialDays({ days }: { days: HomeTrialDay[] }) {
             ages(t, d.ageMin, d.ageMax),
           ].filter(Boolean);
           const spots =
-            d.spotsLeft > 0 ? t('trial_days.spots_left', { count: number(d.spotsLeft) }) : t('trial_days.full');
+            d.spotsLeft > 0 ? t('trial_days.spots_left', { count: d.spotsLeft }) : t('trial_days.full');
           const day = [shortDate(d.date, intl, { weekday: true }), d.time ?? ''].filter(Boolean).join(' · ');
           return (
             <Card

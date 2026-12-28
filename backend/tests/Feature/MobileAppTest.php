@@ -330,6 +330,19 @@ it('says "not available right now" when the phone is online, and keeps at most t
 
 // Phone app part 5 (decisions.md 2026-12-28): Share, Contactfoot links opened in the app, offline copies of pages
 // reached through links. The rules themselves are checked in packages/shared appUi.part5.test.ts.
+// B267: translate() picks a plural form (`key.one` / `key.other`) only when count is a number; the app once passed
+// number(...) (a formatted string) and Home showed the raw key `trial_days.spots_left`.
+it('passes counts to the texts as numbers, so their plural forms are used', function () {
+    $files = new RecursiveIteratorIterator(new RecursiveDirectoryIterator(base_path('../mobile/src'), FilesystemIterator::SKIP_DOTS));
+    $found = [];
+    foreach ($files as $file) {
+        if (preg_match('/\.tsx?$/', $file->getFilename()) && preg_match('/count:\s*number\(/', file_get_contents($file->getPathname()))) {
+            $found[] = $file->getFilename();
+        }
+    }
+    expect($found)->toBe([]);
+});
+
 it('shares only pages a guest can open, opens Contactfoot links in the app and saves pages reached through links', function () {
     // Every page with a Share button opens for a friend without an account (no sign-in page, no 403).
     preg_match('/export const SHARE_PAGE_PATHS: readonly string\[\] = \[([^\]]+)\]/', file_get_contents(base_path('../packages/shared/src/appUi.ts')), $list);

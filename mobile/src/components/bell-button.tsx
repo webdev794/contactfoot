@@ -13,13 +13,13 @@ import { useI18n } from '@/lib/i18n';
 import { openPage } from '@/lib/pages';
 
 export function BellButton() {
-  const { t, number } = useI18n();
+  const { t } = useI18n();
   const { badge } = useAccount();
   const router = useRouter();
   if (!badge?.signedIn) return null;
   const count = badgeText(badge.bells);
   const label = count
-    ? `${t('notifications.title')}, ${t('notifications.unread', { count: number(badge.bells) })}`
+    ? `${t('notifications.title')}, ${t('notifications.unread', { count: badge.bells })}`
     : t('notifications.title');
   return (
     <Pressable
