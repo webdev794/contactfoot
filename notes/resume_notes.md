@@ -8,6 +8,12 @@ How to resume: open the project and tell Claude "read notes/resume_notes.md and 
 ---
 
 
+## 2026-12-28 (Mon) 14:52 — 5-hour limit hit at ~14:45 and reset at 14:50; multiple agents again (owner)
+
+- The limit stopped worker A's run wf_db4ac65a-daa after it committed f5169ed (B259 plural forms, the B74 follow-up plurals, app-mode Settings buttons 44 px, JSON 419 translated); Trial days part 2 had not been saved yet (main's tree clean).
+- Owner 14:51: "you can use multiple agents now" → two workers + the tester again: worker A Trial days part 2 RESUME 1 (run wf_064a9454-b6f), worker B phone app part 5 (run wf_7433ae16-646; stream-b at 1794e4a), tester job 13 (run wf_cf62f104-b92).
+- Today's list: item 4 (sign-in, sign-up, password and Settings pages in the site's look, messages in 8 languages) added after job 12. Administration part 3c goes on the list once job 13 verifies B259; phone app parts 3–5 after the end-of-day phone test, with the new APK link.
+
 ## 2026-12-28 (Mon) 14:02 — stream-b merged (phone app parts 3 + 4); tester job 12 on merged main
 
 - Worker B: phone app part 4 done, 0d90923 (error texts by cause: "Contactfoot is not available right now…" when online but the site fails, "Check your connection" only without network; at most 2 WebViews alive; `npx expo lint` runs). Report: scratchpad `main-setup\b-0d90923-report.json`.
