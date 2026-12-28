@@ -614,6 +614,7 @@
     "app.loading": "Loading the page…",
     "app.restart": "Close the app and open it again to switch the layout direction.",
     "app.retry": "Try again",
+    "app.saved_numbers": "Last numbers received on {date} at {time}.",
     "app.signing_out": "Signing out…",
     "app_mode.notifications_text": "Your latest 10 notifications. They are marked as read when this page opens.",
     "app_mode.signed_in_as": "Signed in as {name}",

@@ -2,22 +2,26 @@
 // ((tabs)/_layout.tsx) and, above them, the website pages opened from the Menu, the bell or the account buttons
 // (page/[id], in a WebView) and the language picker. AccountProvider reads the website's /app/badge (signed in, counts).
 
-import { DarkTheme, DefaultTheme, LocaleProvider, Stack, ThemeProvider } from 'expo-router';
+import { DarkTheme, DefaultTheme, LocaleProvider, Stack, ThemeProvider, type Theme } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 
 import { DirectionRoot } from '@/components/direction-root';
+import { useHeaderStyle } from '@/components/ui';
 import { AccountProvider } from '@/lib/account';
-import { Colors, headerStyle } from '@/constants/theme';
+import { Colors } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
+import { FontsLoadedProvider, useAppFonts } from '@/lib/fonts';
 import { I18nProvider, useI18n } from '@/lib/i18n';
 
 void SplashScreen.preventAutoHideAsync().catch(() => undefined);
 
 function Frame() {
   const scheme = useColorScheme() === 'dark' ? 'dark' : 'light';
-  const { t, ready, locale, rtl, layoutRtl } = useI18n();
+  const { t, ready: textsReady, locale, rtl, layoutRtl } = useI18n();
+  const fonts = useAppFonts();
+  const ready = textsReady && fonts.ready;
 
   useEffect(() => {
     if (ready) void SplashScreen.hideAsync().catch(() => undefined);
@@ -30,18 +34,37 @@ function Frame() {
     colors: { ...base.colors, primary: colors.accent, background: colors.page, card: colors.card, text: colors.ink, border: colors.line },
   };
 
-  // Keep the splash screen until the language's texts are loaded (no flash of translation keys).
+  // Keep the splash screen until the language's texts and the fonts are loaded (no flash of translation keys or of
+  // the phone's font).
   if (!ready) return null;
 
   return (
-    <DirectionRoot rtl={rtl} lang={locale}>
+    <FontsLoadedProvider value={fonts.loaded}>
+      <Screens rtl={rtl} lang={locale} layoutRtl={layoutRtl} theme={theme} homeTitle={t('nav.home')} languageTitle={t('header.language')} />
+    </FontsLoadedProvider>
+  );
+}
+
+function Screens(props: {
+  rtl: boolean;
+  lang: string;
+  layoutRtl: boolean;
+  theme: Theme;
+  homeTitle: string;
+  languageTitle: string;
+}) {
+  const { rtl, lang, layoutRtl, theme, homeTitle, languageTitle } = props;
+  // Inside FontsLoadedProvider: the header titles get the brand font once it is loaded.
+  const header = useHeaderStyle();
+  return (
+    <DirectionRoot rtl={rtl} lang={lang}>
       <LocaleProvider direction={layoutRtl ? 'rtl' : 'ltr'}>
         <ThemeProvider value={theme}>
           <StatusBar style="light" />
-          <Stack screenOptions={headerStyle}>
-            <Stack.Screen name="(tabs)" options={{ headerShown: false, title: t('nav.home') }} />
+          <Stack screenOptions={header}>
+            <Stack.Screen name="(tabs)" options={{ headerShown: false, title: homeTitle }} />
             <Stack.Screen name="page/[id]" options={{ title: '' }} />
-            <Stack.Screen name="language" options={{ title: t('header.language'), presentation: 'modal' }} />
+            <Stack.Screen name="language" options={{ title: languageTitle, presentation: 'modal' }} />
           </Stack>
         </ThemeProvider>
       </LocaleProvider>

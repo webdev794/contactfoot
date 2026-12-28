@@ -48,8 +48,9 @@ export type Palette = (typeof Colors)['light' | 'dark'];
 
 /**
  * The website's fonts: Barlow for text, Barlow Condensed 800 for headings, Noto for Arabic, Chinese and Cyrillic.
- * In the browser they come from Google Fonts (src/lib/fonts.web.ts, as the website); on phones the system font is used
- * until the font packages are added (notes/work_done.md, phone app follow-ups).
+ * In the browser they come from Google Fonts (src/global.css, as the website). On phones these two names only mark the
+ * role: text drawn with FontText or AppText (components/ui.tsx) gets the bundled Barlow file of its weight, or the
+ * phone's font for Russian, Chinese and Arabic (lib/fonts.tsx).
  */
 export const Fonts = Platform.select({
   web: {
@@ -57,10 +58,10 @@ export const Fonts = Platform.select({
     display: "'Barlow Condensed', Barlow, 'Noto Sans', 'Noto Sans Arabic', 'Noto Sans SC', sans-serif",
   },
   default: {
-    sans: undefined,
-    display: undefined,
+    sans: 'Barlow',
+    display: 'BarlowCondensed',
   },
-}) as { sans: string | undefined; display: string | undefined };
+}) as { sans: string; display: string };
 
 export const Spacing = {
   half: 2,
@@ -84,5 +85,5 @@ export const MaxContentWidth = 900;
 export const headerStyle = {
   headerStyle: { backgroundColor: Brand.pitch },
   headerTintColor: '#ffffff',
-  headerTitleStyle: { fontWeight: '700' as const },
+  headerTitleStyle: { fontFamily: Fonts.sans, fontWeight: '700' as const },
 };

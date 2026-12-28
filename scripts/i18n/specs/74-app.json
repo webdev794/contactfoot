@@ -18,5 +18,8 @@
     },
     "app.language_saved": {
         "manual": { "fr": "La langue est enregistrée sur ce téléphone.", "en": "The language is saved on this phone.", "es": "El idioma se guarda en este teléfono.", "pt": "O idioma fica guardado neste telemóvel.", "de": "Die Sprache wird auf diesem Telefon gespeichert.", "ru": "Язык сохраняется на этом телефоне.", "zh": "语言设置保存在此手机上。", "ar": "تُحفظ اللغة على هذا الهاتف." }
+    },
+    "app.saved_numbers": {
+        "manual": { "fr": "Derniers chiffres reçus le {date} à {time}.", "en": "Last numbers received on {date} at {time}.", "es": "Últimas cifras recibidas el {date} a las {time}.", "pt": "Últimos números recebidos a {date} às {time}.", "de": "Zuletzt empfangene Zahlen: {date}, {time}.", "ru": "Последние полученные данные: {date}, {time}.", "zh": "上次收到的数据：{date} {time}", "ar": "آخر أرقام وصلت في {date} الساعة {time}." }
     }
 }

@@ -2,8 +2,11 @@
 // as the website), the poster, the greeting card, "Recommended for you", "Next steps" and "All services" (the 24
 // cards of packages/shared/src/nav.ts). A guest gets "Create my account" and "Sign in" (the website's pages, in the
 // app); a signed-in member (/app/badge) gets "My space", the unread messages and the passport step. Every page opens
-// in the app (lib/pages.ts).
+// in the app (lib/pages.ts). The last numbers the app got are kept on the phone: without network, Home shows them with
+// their date instead of dashes (packages/shared/src/appUi.ts), and "Try again" stays.
 
+import { homeNumbersToSave, readSavedHomeNumbers, type SavedHomeNumbers } from '@shared/appUi';
+import { shortDate } from '@shared/i18n';
 import { SERVICES } from '@shared/nav';
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
@@ -18,21 +21,30 @@ import { fetchHomeStats, type HomeStats } from '@/lib/api';
 import { useI18n } from '@/lib/i18n';
 import { useAccount } from '@/lib/account';
 import { initials, openPage } from '@/lib/pages';
+import { getSetting, setSetting } from '@/lib/storage';
+
+const SAVED_NUMBERS = 'home_numbers';
 
 type Load = { state: 'loading' } | { state: 'error' } | { state: 'done'; stats: HomeStats };
 
 export default function HomeScreen() {
-  const { t, number } = useI18n();
+  const { t, number, intl } = useI18n();
   const { signedIn, badge, refresh: refreshBadge } = useAccount();
   const unread = signedIn ? (badge?.messages ?? 0) : 0;
   const colors = useColors();
   const router = useRouter();
   const [load, setLoad] = useState<Load>({ state: 'loading' });
   const [refreshing, setRefreshing] = useState(false);
+  // The last numbers the app got (read once from the phone; updated after each answer).
+  const [saved, setSaved] = useState<SavedHomeNumbers | null>(() => readSavedHomeNumbers(getSetting(SAVED_NUMBERS)));
 
   const refresh = useCallback(async () => {
     try {
-      setLoad({ state: 'done', stats: await fetchHomeStats() });
+      const stats = await fetchHomeStats();
+      const raw = homeNumbersToSave(stats);
+      setSetting(SAVED_NUMBERS, raw);
+      setSaved(readSavedHomeNumbers(raw));
+      setLoad({ state: 'done', stats });
     } catch {
       setLoad({ state: 'error' });
     }
@@ -44,7 +56,16 @@ export default function HomeScreen() {
     void refresh();
   }, [refresh]);
 
-  const stat = (key: keyof HomeStats) => (load.state === 'done' ? number(load.stats[key]) : '—');
+  // Live numbers; while loading or without network the saved ones (with their date), else dashes.
+  const shown = load.state === 'done' ? null : saved;
+  const stat = (key: keyof HomeStats) =>
+    load.state === 'done' ? number(load.stats[key]) : shown ? number(shown.stats[key]) : '—';
+  const savedWhen = shown
+    ? t('app.saved_numbers', {
+        date: shortDate(shown.savedAt, intl),
+        time: new Intl.DateTimeFormat(intl, { hour: '2-digit', minute: '2-digit' }).format(new Date(shown.savedAt)),
+      })
+    : '';
 
   return (
     <Screen
@@ -64,6 +85,7 @@ export default function HomeScreen() {
             <HeroStat value={stat('countries_covered')} label={t('home.stats.countries_covered')} />
             <HeroStat value={stat('new_today')} label={t('home.stats.new_today')} />
           </View>
+          {savedWhen ? <AppText style={styles.savedWhen}>{savedWhen}</AppText> : null}
         </Hero>
       </View>
 
@@ -211,6 +233,7 @@ function Step({ label, onPress }: { label: string; onPress: () => void }) {
 const styles = StyleSheet.create({
   bleed: { marginHorizontal: -Spacing.three },
   stats: { flexDirection: 'row', flexWrap: 'wrap', gap: 18, marginTop: 10 },
+  savedWhen: { color: Brand.chalk, fontSize: 13, lineHeight: 18 },
   poster: { width: '100%', aspectRatio: 3 / 2, borderRadius: 16, backgroundColor: Brand.posterBg },
   greeting: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   avatar: {

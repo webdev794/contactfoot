@@ -1,5 +1,6 @@
 // Language picker: the website's 8 languages by their own names; the choice is saved on the phone. Arabic is laid
-// out right-to-left (on phones after the app is opened again: React Native reads the direction at start-up).
+// out right-to-left: on phones React Native reads the direction at start-up, so the app restarts by itself when the
+// direction changes (lib/i18n.tsx); if it cannot, a message asks to close and reopen the app.
 
 import { LOCALE_NAMES, LOCALES, localeDir } from '@shared/i18n';
 import { useRouter } from 'expo-router';
@@ -32,7 +33,7 @@ export default function LanguageScreen() {
               accessibilityState={{ checked: selected }}
               accessibilityLanguage={code}
               onPress={() => {
-                // Back to the screen before, unless the phone must be restarted for the new direction.
+                // Back to the screen before, unless the app restarts (or must be reopened) for the new direction.
                 if (!setLocale(code) && router.canGoBack()) router.back();
               }}
               style={({ pressed }) => [

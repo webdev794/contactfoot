@@ -10,3 +10,8 @@ export function applyDirection(rtl: boolean, lang: string): boolean {
 }
 
 export const isLayoutRtl = (rtl: boolean): boolean => rtl;
+
+/** Never needed in the browser (applyDirection never asks for a restart). */
+export async function restartApp(): Promise<void> {
+  throw new Error('No restart in the browser');
+}

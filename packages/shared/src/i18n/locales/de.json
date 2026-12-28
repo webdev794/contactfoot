@@ -614,6 +614,7 @@
     "app.loading": "Seite wird geladen …",
     "app.restart": "Schließe die App und öffne sie erneut, um die Leserichtung umzustellen.",
     "app.retry": "Erneut versuchen",
+    "app.saved_numbers": "Zuletzt empfangene Zahlen: {date}, {time}.",
     "app.signing_out": "Abmeldung …",
     "app_mode.notifications_text": "Deine 10 neuesten Benachrichtigungen. Sie werden beim Öffnen dieser Seite als gelesen markiert.",
     "app_mode.signed_in_as": "Angemeldet als {name}",

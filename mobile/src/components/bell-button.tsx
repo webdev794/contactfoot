@@ -4,9 +4,10 @@
 import { badgeText } from '@shared/appWeb';
 import { useRouter } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
-import { Brand, Fonts, MinTouch } from '@/constants/theme';
+import { FontText } from '@/components/ui';
+import { Brand, MinTouch } from '@/constants/theme';
 import { useAccount } from '@/lib/account';
 import { useI18n } from '@/lib/i18n';
 import { openPage } from '@/lib/pages';
@@ -33,7 +34,7 @@ export function BellButton() {
       />
       {count ? (
         <View style={styles.badge} pointerEvents="none">
-          <Text style={[styles.badgeText, { fontFamily: Fonts.sans }]}>{count}</Text>
+          <FontText style={styles.badgeText}>{count}</FontText>
         </View>
       ) : null}
     </Pressable>
