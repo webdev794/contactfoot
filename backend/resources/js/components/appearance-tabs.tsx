@@ -15,7 +15,12 @@ export default function AppearanceToggleTab({ className = '', ...props }: HTMLAt
     ];
 
     return (
-        <div className={cn('inline-flex gap-1 rounded-lg bg-neutral-100 p-1 dark:bg-neutral-800', className)} {...props}>
+        // B260: the Settings card breaks long words anywhere ([overflow-wrap:anywhere]); here a label breaks only between words
+        // (break-words keeps whole words in the buttons' minimum width) and the buttons go to a new row when they don't fit.
+        <div
+            className={cn('inline-flex max-w-full flex-wrap gap-1 rounded-lg bg-neutral-100 p-1 break-words dark:bg-neutral-800', className)}
+            {...props}
+        >
             {tabs.map(({ value, icon: Icon, label }) => (
                 <button
                     key={value}

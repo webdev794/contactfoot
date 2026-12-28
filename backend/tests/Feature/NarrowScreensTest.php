@@ -35,3 +35,10 @@ it('B258: the Opportunities board is one shrinkable column below 980 px and its 
     expect($type)->toHaveCount(2)->and($continent)->toHaveCount(2)
         ->and((int) $type[1] + 10 + (int) $continent[1])->toBeLessThanOrEqual(288);
 });
+
+it('B260: the Light / Dark / System buttons break labels only between words and wrap to a new row', function () {
+    $tabs = jsSource('components/appearance-tabs.tsx');
+    expect($tabs)->toContain("'inline-flex max-w-full flex-wrap gap-1 rounded-lg bg-neutral-100 p-1 break-words dark:bg-neutral-800'");
+    // The Settings card around them breaks anywhere: the buttons' own break-words is what keeps whole words.
+    expect(jsSource('layouts/settings/layout.tsx'))->toContain('[overflow-wrap:anywhere]');
+});
