@@ -6,12 +6,14 @@ use App\Models\Concerns\ValidatesCodes;
 use App\Services\Codes;
 use App\Services\TypedText;
 use Database\Factories\PlayerProfileFactory;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 /** The player passport. Age is computed from date_of_birth (never stored). */
@@ -34,6 +36,12 @@ class PlayerProfile extends Model
 
     protected $appends = ['age'];
 
+    /** The public card link is never serialised ("Copy my data" says only whether sharing is on, decisions.md 2026-12-28). */
+    protected $hidden = ['card_token'];
+
+    /** Length of a card token (letters and digits: about 190 bits, unguessable). */
+    public const CARD_TOKEN_LENGTH = 32;
+
     protected array $codeFields = [
         'position' => 'positions',
         'strong_foot' => 'strong_foot',
@@ -51,6 +59,7 @@ class PlayerProfile extends Model
             'height_cm' => 'integer',
             'completeness' => 'integer',
             'in_talent_search' => 'boolean',
+            'card_shared_at' => 'datetime',
         ];
     }
 
@@ -61,6 +70,12 @@ class PlayerProfile extends Model
                 throw ValidationException::withMessages(['position' => 'A player position is required, not a coach speciality.']);
             }
             $profile->completeness = $profile->calculateCompleteness();
+            // Shareable player card: only for players 18 and over by date of birth. A passport saved under 18 (a date of
+            // birth corrected) turns sharing off, so the link never comes back by itself (read-time rule too: findCard).
+            if ($profile->card_token !== null && ! $profile->canShareCard()) {
+                $profile->card_token = null;
+                $profile->card_shared_at = null;
+            }
         });
 
         // Minors' media is never public: if a saved date of birth makes the user a minor, lock it down.
@@ -112,6 +127,62 @@ class PlayerProfile extends Model
     public function displayName(): string
     {
         return TypedText::clean($this->name) ?: TypedText::clean($this->user?->name);
+    }
+
+    /** The public player card may be shared: a known date of birth, 18 or over (under-18s never get a public card). */
+    public function canShareCard(): bool
+    {
+        return $this->date_of_birth !== null && ! $this->isMinor();
+    }
+
+    /** Turns sharing on (keeps the link when it is already on). The caller checks the account (player, not suspended). */
+    public function shareCard(): void
+    {
+        if ($this->card_token === null) {
+            $this->newCardLink();
+        }
+    }
+
+    /** A new link: the old one stops working at once. */
+    public function newCardLink(): void
+    {
+        if (! $this->canShareCard()) {
+            throw new AuthorizationException('Only players 18 and over share a public card.');
+        }
+        $this->forceFill(['card_token' => self::newCardToken(), 'card_shared_at' => $this->card_shared_at ?? now()])->save();
+    }
+
+    /** Sharing off: the link stops working at once. */
+    public function stopSharingCard(): void
+    {
+        $this->forceFill(['card_token' => null, 'card_shared_at' => null])->save();
+    }
+
+    private static function newCardToken(): string
+    {
+        do {
+            $token = Str::random(self::CARD_TOKEN_LENGTH);
+        } while (self::where('card_token', $token)->exists());
+
+        return $token;
+    }
+
+    /**
+     * The passport behind a public card link, or null (the page answers 404): read-time rules, whatever the columns say —
+     * sharing on, an active player account (suspended: 404, the link works again after a reactivation), 18 or over by
+     * date of birth today (a token of someone now under 18 never shows).
+     */
+    public static function findCard(string $token): ?self
+    {
+        if (strlen($token) !== self::CARD_TOKEN_LENGTH || ! ctype_alnum($token)) {
+            return null;
+        }
+        $profile = self::where('card_token', $token)
+            ->whereHas('user', fn (Builder $q) => $q->where('role', 'player')->where('status', 'active'))
+            ->with('user')->first();
+
+        // Exact match (a case-insensitive database collation must not let a look-alike token in).
+        return $profile !== null && hash_equals((string) $profile->card_token, $token) && $profile->canShareCard() ? $profile : null;
     }
 
     /**

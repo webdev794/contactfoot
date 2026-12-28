@@ -216,6 +216,7 @@ class DemoSeeder extends Seeder
             $this->sponsorTexts();      // idempotent: Administration › Sponsor texts: demo texts approved, one new text waiting, once
             $this->adminRequests();     // idempotent: Administration › Requests: demo plan, gift and Photographer Pro requests, once
             $this->careerChecks();      // idempotent: career entries confirmed by demo clubs, checks waiting for club@ and academy@, once
+            $this->playerCard();        // idempotent: Yaya's (test@) shareable player card turned on, once
             $this->command?->warn('Demo data already present; run "php artisan migrate:fresh --seed" to rebuild it.');
 
             return;
@@ -411,6 +412,7 @@ class DemoSeeder extends Seeder
         $this->sponsorTexts();
         $this->adminRequests();
         $this->careerChecks();
+        $this->playerCard();
 
         $this->notification($yaya, 'new_match', ['percent' => 88, 'club' => 'Kristall FK', 'country' => 'LV'], now()->subMinutes(10));
         $this->notification($yaya, 'video_viewed', ['club' => 'SK Nordvik'], now()->subHours(3));
@@ -1545,6 +1547,27 @@ class DemoSeeder extends Seeder
 
     /** Marker row of careerChecks(): done once. */
     public const CAREER_CHECKS_SEEDED_ACTION = 'demo.career_checks';
+
+    /** Marker row of playerCard(): done once. */
+    public const PLAYER_CARD_SEEDED_ACTION = 'demo.player_card';
+
+    /**
+     * Shareable player card (decisions.md 2026-12-28): Yaya Kouamé (test@example.com, an adult) shares his card, so the
+     * public page /card/{token} can be shown (the link is on his My passport). Done once (the audit-log marker): a later
+     * db:seed never turns it on again after he turned it off or made a new link.
+     */
+    private function playerCard(): void
+    {
+        if (AuditLog::where('action', self::PLAYER_CARD_SEEDED_ACTION)->exists()) {
+            return;
+        }
+        $profile = User::where('email', 'test@example.com')->where('role', 'player')->first()?->playerProfile()->first();
+        if ($profile === null || ! $profile->canShareCard()) {
+            return;
+        }
+        $profile->shareCard();
+        AuditLog::record(null, self::PLAYER_CARD_SEEDED_ACTION, $profile);
+    }
 
     /**
      * Career confirmations: the 2025 seasons of Chinedu Okafor (Kristall FK), Samuel Owusu (SK Nordvik), Awa Diallo (FC

@@ -121,7 +121,7 @@ export const PLAN_CARDS: readonly PlanCard[] = [
       now("unlimited_applications"),
       now("agents"),
       later("ai_video"), // Q15
-      later("player_card"),
+      now("player_card"), // shareable player card: built 2026-12-28 (free for now, like everything)
       later("featured"),
     ],
   },

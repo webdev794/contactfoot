@@ -129,6 +129,10 @@ class AppServiceProvider extends ServiceProvider
             'compare' => [60, 600],
             // Plans: asking for a plan or cancelling it, and gift requests (no payment; each one is read by a person later).
             'plans' => [20, 120],
+            // Shareable player card: page loads of a public card and its photo (guests by IP; link previews of chat apps come
+            // from their servers), and a player turning sharing on or off or making a new link.
+            'player-card' => [60, 600],
+            'player-card-edit' => [10, 60],
             // Administration (admin accounts only): decisions (verify, refuse, check, undo, suspend, reactivate: a person
             // goes through a queue quickly), and account searches (each one is a page visit listing emails).
             'admin-actions' => [60, 600],

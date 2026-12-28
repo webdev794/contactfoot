@@ -1,0 +1,471 @@
+{
+    "// note": "Shareable player card (decisions.md 2026-12-28): the share section of My passport and the public card /card/{token}. Params: {date} (local date), {from} / {to} (ages), {count}. Link preview texts (Open Graph) are in backend/lang/<locale>/card.php. Manual texts: native review needed.",
+    "player_card.intro": {
+        "manual": {
+            "fr": "Partagez un lien public vers votre carte joueur, par exemple sur WhatsApp. Toute personne qui a le lien voit vos informations publiques, jamais votre e-mail, votre téléphone ni votre date de naissance.",
+            "en": "Share a public link to your player card, for example on WhatsApp. Anyone with the link sees your public facts, never your email, phone or date of birth.",
+            "es": "Comparte un enlace público a tu tarjeta de jugador, por ejemplo en WhatsApp. Quien tenga el enlace ve tus datos públicos, nunca tu correo, tu teléfono ni tu fecha de nacimiento.",
+            "pt": "Partilhe um link público para o seu cartão de jogador, por exemplo no WhatsApp. Quem tiver o link vê os seus dados públicos, nunca o seu e-mail, telefone ou data de nascimento.",
+            "de": "Teilen Sie einen öffentlichen Link zu Ihrer Spielerkarte, zum Beispiel auf WhatsApp. Wer den Link hat, sieht Ihre öffentlichen Angaben, nie Ihre E-Mail, Telefonnummer oder Ihr Geburtsdatum.",
+            "ru": "Поделитесь публичной ссылкой на карточку игрока, например в WhatsApp. Любой, у кого есть ссылка, видит ваши открытые данные, но никогда не видит e-mail, телефон или дату рождения.",
+            "zh": "分享您球员卡的公开链接，例如通过 WhatsApp。持有链接的人可以看到您的公开信息，但绝不会看到您的邮箱、电话或出生日期。",
+            "ar": "شارك رابطًا عامًا لبطاقة اللاعب الخاصة بك، مثلًا على واتساب. يرى كل من لديه الرابط معلوماتك العامة، ولا يرى أبدًا بريدك الإلكتروني أو هاتفك أو تاريخ ميلادك."
+        }
+    },
+    "player_card.what": {
+        "manual": {
+            "fr": "Votre carte montre : nom, poste, pied fort, taille, nationalité, tranche d'âge, club actuel, carrière avec son niveau de vérification, complétude du passeport, et les photos et vidéos que vous avez rendues publiques.",
+            "en": "Your card shows: name, position, strong foot, height, nationality, age group, current club, career with its check level, passport completeness, and the photos and videos you made public.",
+            "es": "Tu tarjeta muestra: nombre, posición, pierna hábil, estatura, nacionalidad, franja de edad, club actual, trayectoria con su nivel de verificación, perfil completado y las fotos y vídeos que hiciste públicos.",
+            "pt": "O seu cartão mostra: nome, posição, pé preferido, altura, nacionalidade, faixa etária, clube atual, carreira com o seu nível de verificação, perfil completo e as fotos e vídeos que tornou públicos.",
+            "de": "Ihre Karte zeigt: Name, Position, starker Fuß, Größe, Nationalität, Altersgruppe, aktueller Verein, Karriere mit Prüfstufe, Vollständigkeit des Passes sowie die Fotos und Videos, die Sie öffentlich gemacht haben.",
+            "ru": "На карточке: имя, позиция, ведущая нога, рост, гражданство, возрастная группа, текущий клуб, карьера с уровнем проверки, заполненность паспорта, а также фото и видео, которые вы сделали публичными.",
+            "zh": "您的球员卡显示：姓名、位置、惯用脚、身高、国籍、年龄段、当前俱乐部、带核实级别的生涯记录、资料完整度，以及您设为公开的照片和视频。",
+            "ar": "تعرض بطاقتك: الاسم، المركز، القدم المفضلة، الطول، الجنسية، الفئة العمرية، النادي الحالي، المسيرة مع مستوى التحقق، اكتمال الجواز، والصور والمقاطع التي جعلتها عامة."
+        }
+    },
+    "player_card.turn_on": {
+        "manual": {
+            "fr": "Créer mon lien public",
+            "en": "Make my public link",
+            "es": "Crear mi enlace público",
+            "pt": "Criar o meu link público",
+            "de": "Meinen öffentlichen Link erstellen",
+            "ru": "Создать публичную ссылку",
+            "zh": "生成我的公开链接",
+            "ar": "إنشاء رابطي العام"
+        }
+    },
+    "player_card.off": {
+        "manual": {
+            "fr": "Le partage est désactivé : personne ne peut ouvrir votre carte par un lien.",
+            "en": "Sharing is off: nobody can open your card by a link.",
+            "es": "Compartir está desactivado: nadie puede abrir tu tarjeta con un enlace.",
+            "pt": "A partilha está desativada: ninguém pode abrir o seu cartão por um link.",
+            "de": "Teilen ist aus: Niemand kann Ihre Karte über einen Link öffnen.",
+            "ru": "Доступ по ссылке выключен: никто не может открыть вашу карточку.",
+            "zh": "分享已关闭：任何人都无法通过链接打开您的球员卡。",
+            "ar": "المشاركة متوقفة: لا يمكن لأحد فتح بطاقتك عبر رابط."
+        }
+    },
+    "player_card.since": {
+        "manual": {
+            "fr": "Partage activé depuis le {date}. Toute personne qui a le lien peut voir votre carte.",
+            "en": "Sharing on since {date}. Anyone with the link can see your card.",
+            "es": "Compartido desde el {date}. Quien tenga el enlace puede ver tu tarjeta.",
+            "pt": "Partilha ativa desde {date}. Quem tiver o link pode ver o seu cartão.",
+            "de": "Geteilt seit {date}. Jeder mit dem Link kann Ihre Karte sehen.",
+            "ru": "Доступ по ссылке включён с {date}. Любой, у кого есть ссылка, может открыть карточку.",
+            "zh": "自 {date} 起已开启分享。任何持有链接的人都能查看您的球员卡。",
+            "ar": "المشاركة مفعّلة منذ {date}. يمكن لكل من لديه الرابط رؤية بطاقتك."
+        }
+    },
+    "player_card.link_label": {
+        "manual": {
+            "fr": "Lien de ma carte joueur",
+            "en": "Link to my player card",
+            "es": "Enlace de mi tarjeta de jugador",
+            "pt": "Link do meu cartão de jogador",
+            "de": "Link zu meiner Spielerkarte",
+            "ru": "Ссылка на мою карточку игрока",
+            "zh": "我的球员卡链接",
+            "ar": "رابط بطاقة اللاعب الخاصة بي"
+        }
+    },
+    "player_card.copied": {
+        "manual": {
+            "fr": "Lien copié",
+            "en": "Link copied",
+            "es": "Enlace copiado",
+            "pt": "Link copiado",
+            "de": "Link kopiert",
+            "ru": "Ссылка скопирована",
+            "zh": "链接已复制",
+            "ar": "تم نسخ الرابط"
+        }
+    },
+    "player_card.copy_failed": {
+        "manual": {
+            "fr": "Copie impossible ici : sélectionnez le lien et copiez-le vous-même.",
+            "en": "Copying is not possible here: select the link and copy it yourself.",
+            "es": "No se puede copiar aquí: selecciona el enlace y cópialo tú mismo.",
+            "pt": "Não é possível copiar aqui: selecione o link e copie-o.",
+            "de": "Kopieren ist hier nicht möglich: Markieren Sie den Link und kopieren Sie ihn selbst.",
+            "ru": "Здесь нельзя скопировать: выделите ссылку и скопируйте её сами.",
+            "zh": "此处无法复制：请选中链接后自行复制。",
+            "ar": "لا يمكن النسخ هنا: حدّد الرابط وانسخه بنفسك."
+        }
+    },
+    "player_card.share": {
+        "manual": {
+            "fr": "Partager",
+            "en": "Share",
+            "es": "Compartir",
+            "pt": "Partilhar",
+            "de": "Teilen",
+            "ru": "Поделиться",
+            "zh": "分享",
+            "ar": "مشاركة"
+        }
+    },
+    "player_card.share_text": {
+        "manual": {
+            "fr": "Ma carte joueur sur Contactfoot",
+            "en": "My player card on Contactfoot",
+            "es": "Mi tarjeta de jugador en Contactfoot",
+            "pt": "O meu cartão de jogador no Contactfoot",
+            "de": "Meine Spielerkarte auf Contactfoot",
+            "ru": "Моя карточка игрока на Contactfoot",
+            "zh": "我在 Contactfoot 上的球员卡",
+            "ar": "بطاقة اللاعب الخاصة بي على Contactfoot"
+        }
+    },
+    "player_card.open": {
+        "manual": {
+            "fr": "Voir ma carte",
+            "en": "See my card",
+            "es": "Ver mi tarjeta",
+            "pt": "Ver o meu cartão",
+            "de": "Meine Karte ansehen",
+            "ru": "Открыть мою карточку",
+            "zh": "查看我的球员卡",
+            "ar": "عرض بطاقتي"
+        }
+    },
+    "player_card.new_link": {
+        "manual": {
+            "fr": "Nouveau lien",
+            "en": "New link",
+            "es": "Nuevo enlace",
+            "pt": "Novo link",
+            "de": "Neuer Link",
+            "ru": "Новая ссылка",
+            "zh": "新链接",
+            "ar": "رابط جديد"
+        }
+    },
+    "player_card.new_link_confirm": {
+        "manual": {
+            "fr": "Créer un nouveau lien ? L'ancien lien cessera de fonctionner immédiatement.",
+            "en": "Make a new link? The old link stops working at once.",
+            "es": "¿Crear un nuevo enlace? El enlace anterior dejará de funcionar de inmediato.",
+            "pt": "Criar um novo link? O link antigo deixa de funcionar de imediato.",
+            "de": "Einen neuen Link erstellen? Der alte Link funktioniert sofort nicht mehr.",
+            "ru": "Создать новую ссылку? Старая ссылка сразу перестанет работать.",
+            "zh": "生成新链接？旧链接将立即失效。",
+            "ar": "إنشاء رابط جديد؟ سيتوقف الرابط القديم عن العمل فورًا."
+        }
+    },
+    "player_card.turn_off": {
+        "manual": {
+            "fr": "Arrêter le partage",
+            "en": "Turn sharing off",
+            "es": "Dejar de compartir",
+            "pt": "Parar de partilhar",
+            "de": "Teilen beenden",
+            "ru": "Закрыть доступ",
+            "zh": "关闭分享",
+            "ar": "إيقاف المشاركة"
+        }
+    },
+    "player_card.turn_off_confirm": {
+        "manual": {
+            "fr": "Arrêter le partage ? Le lien cessera de fonctionner immédiatement.",
+            "en": "Turn sharing off? The link stops working at once.",
+            "es": "¿Dejar de compartir? El enlace dejará de funcionar de inmediato.",
+            "pt": "Parar de partilhar? O link deixa de funcionar de imediato.",
+            "de": "Teilen beenden? Der Link funktioniert sofort nicht mehr.",
+            "ru": "Закрыть доступ? Ссылка сразу перестанет работать.",
+            "zh": "关闭分享？链接将立即失效。",
+            "ar": "إيقاف المشاركة؟ سيتوقف الرابط عن العمل فورًا."
+        }
+    },
+    "player_card.errors.minor": {
+        "manual": {
+            "fr": "Les cartes joueur publiques sont réservées aux joueurs de 18 ans et plus.",
+            "en": "Public player cards are for players 18 and over.",
+            "es": "Las tarjetas públicas de jugador son para jugadores de 18 años o más.",
+            "pt": "Os cartões públicos de jogador são para jogadores com 18 anos ou mais.",
+            "de": "Öffentliche Spielerkarten gibt es nur für Spieler ab 18 Jahren.",
+            "ru": "Публичные карточки игрока доступны только игрокам от 18 лет.",
+            "zh": "公开球员卡仅适用于 18 岁及以上的球员。",
+            "ar": "بطاقات اللاعب العامة مخصصة للاعبين الذين تبلغ أعمارهم 18 عامًا فأكثر."
+        }
+    },
+    "player_card.errors.no_dob": {
+        "manual": {
+            "fr": "Ajoutez votre date de naissance pour partager votre carte : les cartes publiques sont réservées aux joueurs de 18 ans et plus.",
+            "en": "Add your date of birth to share your card: public cards are for players 18 and over.",
+            "es": "Añade tu fecha de nacimiento para compartir tu tarjeta: las tarjetas públicas son para jugadores de 18 años o más.",
+            "pt": "Adicione a sua data de nascimento para partilhar o seu cartão: os cartões públicos são para jogadores com 18 anos ou mais.",
+            "de": "Geben Sie Ihr Geburtsdatum an, um Ihre Karte zu teilen: Öffentliche Karten gibt es nur für Spieler ab 18 Jahren.",
+            "ru": "Укажите дату рождения, чтобы поделиться карточкой: публичные карточки доступны только игрокам от 18 лет.",
+            "zh": "请先填写出生日期才能分享球员卡：公开球员卡仅适用于 18 岁及以上的球员。",
+            "ar": "أضف تاريخ ميلادك لمشاركة بطاقتك: البطاقات العامة مخصصة للاعبين الذين تبلغ أعمارهم 18 عامًا فأكثر."
+        }
+    },
+    "player_card.errors.no_profile": {
+        "manual": {
+            "fr": "Créez d'abord votre passeport pour partager votre carte joueur.",
+            "en": "Create your passport first to share your player card.",
+            "es": "Crea primero tu pasaporte para compartir tu tarjeta de jugador.",
+            "pt": "Crie primeiro o seu passaporte para partilhar o seu cartão de jogador.",
+            "de": "Erstellen Sie zuerst Ihren Pass, um Ihre Spielerkarte zu teilen.",
+            "ru": "Сначала создайте паспорт, чтобы поделиться карточкой игрока.",
+            "zh": "请先创建您的资料，才能分享球员卡。",
+            "ar": "أنشئ جوازك أولًا لتتمكن من مشاركة بطاقة اللاعب."
+        }
+    },
+    "player_card.errors.suspended": {
+        "manual": {
+            "fr": "Votre compte est suspendu : votre carte ne peut pas être partagée.",
+            "en": "Your account is suspended: your card can't be shared.",
+            "es": "Tu cuenta está suspendida: tu tarjeta no se puede compartir.",
+            "pt": "A sua conta está suspensa: o seu cartão não pode ser partilhado.",
+            "de": "Ihr Konto ist gesperrt: Ihre Karte kann nicht geteilt werden.",
+            "ru": "Ваш аккаунт заблокирован: карточкой нельзя поделиться.",
+            "zh": "您的账户已被暂停：无法分享您的球员卡。",
+            "ar": "حسابك موقوف: لا يمكن مشاركة بطاقتك."
+        }
+    },
+    "player_card.subtitle": {
+        "manual": {
+            "fr": "Carte joueur sur Contactfoot",
+            "en": "Player card on Contactfoot",
+            "es": "Tarjeta de jugador en Contactfoot",
+            "pt": "Cartão de jogador no Contactfoot",
+            "de": "Spielerkarte auf Contactfoot",
+            "ru": "Карточка игрока на Contactfoot",
+            "zh": "Contactfoot 球员卡",
+            "ar": "بطاقة لاعب على Contactfoot"
+        }
+    },
+    "player_card.age_group": {
+        "manual": {
+            "fr": "{from}–{to} ans",
+            "en": "{from}–{to} years",
+            "es": "{from}–{to} años",
+            "pt": "{from}–{to} anos",
+            "de": "{from}–{to} Jahre",
+            "ru": "{from}–{to} лет",
+            "zh": "{from}–{to} 岁",
+            "ar": "{from}–{to} سنة"
+        }
+    },
+    "player_card.age_group_over": {
+        "manual": {
+            "fr": "{from} ans et plus",
+            "en": "{from} years and over",
+            "es": "{from} años o más",
+            "pt": "{from} anos ou mais",
+            "de": "{from} Jahre und älter",
+            "ru": "{from} лет и старше",
+            "zh": "{from} 岁及以上",
+            "ar": "{from} سنة فأكثر"
+        }
+    },
+    "player_card.age": {
+        "manual": {
+            "fr": "Âge",
+            "en": "Age",
+            "es": "Edad",
+            "pt": "Idade",
+            "de": "Alter",
+            "ru": "Возраст",
+            "zh": "年龄",
+            "ar": "العمر"
+        }
+    },
+    "player_card.height": {
+        "manual": {
+            "fr": "Taille",
+            "en": "Height",
+            "es": "Estatura",
+            "pt": "Altura",
+            "de": "Größe",
+            "ru": "Рост",
+            "zh": "身高",
+            "ar": "الطول"
+        }
+    },
+    "player_card.nationality": {
+        "manual": {
+            "fr": "Nationalité",
+            "en": "Nationality",
+            "es": "Nacionalidad",
+            "pt": "Nacionalidade",
+            "de": "Nationalität",
+            "ru": "Гражданство",
+            "zh": "国籍",
+            "ar": "الجنسية"
+        }
+    },
+    "player_card.career": {
+        "manual": {
+            "fr": "Carrière",
+            "en": "Career",
+            "es": "Trayectoria",
+            "pt": "Carreira",
+            "de": "Karriere",
+            "ru": "Карьера",
+            "zh": "生涯",
+            "ar": "المسيرة"
+        }
+    },
+    "player_card.career_empty": {
+        "manual": {
+            "fr": "Aucune étape de carrière pour l'instant.",
+            "en": "No career entries yet.",
+            "es": "Todavía no hay etapas en la trayectoria.",
+            "pt": "Ainda não há etapas na carreira.",
+            "de": "Noch keine Karrierestationen.",
+            "ru": "Пока нет этапов карьеры.",
+            "zh": "暂无生涯记录。",
+            "ar": "لا توجد مراحل في المسيرة بعد."
+        }
+    },
+    "player_card.career_more": {
+        "manual": {
+            "fr": "Seules les {count} dernières étapes sont affichées.",
+            "en": "Only the latest {count} entries are shown.",
+            "es": "Solo se muestran las {count} últimas etapas.",
+            "pt": "Só são mostradas as {count} etapas mais recentes.",
+            "de": "Nur die letzten {count} Stationen werden angezeigt.",
+            "ru": "Показаны только последние этапы: {count}.",
+            "zh": "仅显示最近的 {count} 条记录。",
+            "ar": "تُعرض آخر {count} مراحل فقط."
+        }
+    },
+    "player_card.levels_note": {
+        "manual": {
+            "fr": "« Déclaré » : saisi par le joueur. « Vérifié lors d'une journée de détection » : vérifié par l'équipe Contactfoot. « Confirmé par le club » : confirmé par le club nommé.",
+            "en": "\"Declared\": entered by the player. \"Checked at a trial day\": checked by the Contactfoot team. \"Confirmed by the club\": confirmed by the club named.",
+            "es": "«Declarado»: introducido por el jugador. «Verificado en una jornada de prueba»: verificado por el equipo de Contactfoot. «Confirmado por el club»: confirmado por el club indicado.",
+            "pt": "«Declarado»: introduzido pelo jogador. «Verificado num dia de testes»: verificado pela equipa Contactfoot. «Confirmado pelo clube»: confirmado pelo clube indicado.",
+            "de": "„Angegeben“: vom Spieler eingetragen. „Bei einem Sichtungstag geprüft“: vom Contactfoot-Team geprüft. „Vom Verein bestätigt“: vom genannten Verein bestätigt.",
+            "ru": "«Заявлено» — внесено игроком. «Проверено на дне просмотров» — проверено командой Contactfoot. «Подтверждено клубом» — подтверждено указанным клубом.",
+            "zh": "“已申报”：由球员填写。“已在选拔日核实”：由 Contactfoot 团队核实。“已获俱乐部确认”：由所列俱乐部确认。",
+            "ar": "«مُصرَّح به»: أدخله اللاعب. «تم التحقق في يوم اختبارات»: تحقق منه فريق Contactfoot. «مؤكد من النادي»: أكده النادي المذكور."
+        }
+    },
+    "player_card.videos": {
+        "manual": {
+            "fr": "Vidéos",
+            "en": "Videos",
+            "es": "Vídeos",
+            "pt": "Vídeos",
+            "de": "Videos",
+            "ru": "Видео",
+            "zh": "视频",
+            "ar": "مقاطع الفيديو"
+        }
+    },
+    "player_card.videos_empty": {
+        "manual": {
+            "fr": "Aucune vidéo publique pour l'instant.",
+            "en": "No public videos yet.",
+            "es": "Todavía no hay vídeos públicos.",
+            "pt": "Ainda não há vídeos públicos.",
+            "de": "Noch keine öffentlichen Videos.",
+            "ru": "Пока нет публичных видео.",
+            "zh": "暂无公开视频。",
+            "ar": "لا توجد مقاطع فيديو عامة بعد."
+        }
+    },
+    "player_card.video": {
+        "manual": {
+            "fr": "Vidéo",
+            "en": "Video",
+            "es": "Vídeo",
+            "pt": "Vídeo",
+            "de": "Video",
+            "ru": "Видео",
+            "zh": "视频",
+            "ar": "فيديو"
+        }
+    },
+    "player_card.guest": {
+        "manual": {
+            "fr": "Vous êtes un club vérifié ? Connectez-vous pour voir le passeport complet de ce joueur.",
+            "en": "Are you a verified club? Sign in to see this player's full passport.",
+            "es": "¿Eres un club verificado? Inicia sesión para ver el pasaporte completo de este jugador.",
+            "pt": "É um clube verificado? Inicie sessão para ver o passaporte completo deste jogador.",
+            "de": "Sind Sie ein verifizierter Verein? Melden Sie sich an, um den vollständigen Pass dieses Spielers zu sehen.",
+            "ru": "Вы проверенный клуб? Войдите, чтобы увидеть полный паспорт этого игрока.",
+            "zh": "您是已认证俱乐部吗？登录即可查看该球员的完整资料。",
+            "ar": "هل أنت نادٍ موثّق؟ سجّل الدخول لرؤية الجواز الكامل لهذا اللاعب."
+        }
+    },
+    "player_card.club_open": {
+        "manual": {
+            "fr": "Voir le passeport complet",
+            "en": "See the full passport",
+            "es": "Ver el pasaporte completo",
+            "pt": "Ver o passaporte completo",
+            "de": "Vollständigen Pass ansehen",
+            "ru": "Открыть полный паспорт",
+            "zh": "查看完整资料",
+            "ar": "عرض الجواز الكامل"
+        }
+    },
+    "player_card.club_note": {
+        "manual": {
+            "fr": "Le passeport complet s'ouvre dans « Comparer des joueurs », avec les règles de votre recherche de talents.",
+            "en": "The full passport opens in \"Compare players\", with the rules of your talent search.",
+            "es": "El pasaporte completo se abre en «Comparar jugadores», con las reglas de tu búsqueda de talentos.",
+            "pt": "O passaporte completo abre em «Comparar jogadores», com as regras da sua pesquisa de talentos.",
+            "de": "Der vollständige Pass öffnet sich unter „Spieler vergleichen“, mit den Regeln Ihrer Talentsuche.",
+            "ru": "Полный паспорт открывается в разделе «Сравнить игроков» по правилам вашего поиска талантов.",
+            "zh": "完整资料将在“球员对比”中打开，遵循您的人才搜索规则。",
+            "ar": "يُفتح الجواز الكامل في «مقارنة اللاعبين» وفق قواعد بحثك عن المواهب."
+        }
+    },
+    "player_card.club_not_listed": {
+        "manual": {
+            "fr": "Ce joueur n'est pas dans votre recherche de talents : son passeport complet n'est pas disponible.",
+            "en": "This player is not in your talent search: their full passport is not available.",
+            "es": "Este jugador no está en tu búsqueda de talentos: su pasaporte completo no está disponible.",
+            "pt": "Este jogador não está na sua pesquisa de talentos: o passaporte completo não está disponível.",
+            "de": "Dieser Spieler ist nicht in Ihrer Talentsuche: Sein vollständiger Pass ist nicht verfügbar.",
+            "ru": "Этого игрока нет в вашем поиске талантов: полный паспорт недоступен.",
+            "zh": "该球员不在您的人才搜索中：无法查看其完整资料。",
+            "ar": "هذا اللاعب ليس ضمن بحثك عن المواهب: جوازه الكامل غير متاح."
+        }
+    },
+    "player_card.member": {
+        "manual": {
+            "fr": "Seuls les clubs et académies vérifiés voient le passeport complet des joueurs.",
+            "en": "Only verified clubs and academies see players' full passports.",
+            "es": "Solo los clubes y academias verificados ven el pasaporte completo de los jugadores.",
+            "pt": "Só os clubes e academias verificados veem o passaporte completo dos jogadores.",
+            "de": "Nur verifizierte Vereine und Akademien sehen die vollständigen Pässe der Spieler.",
+            "ru": "Полные паспорта игроков видят только проверенные клубы и академии.",
+            "zh": "只有已认证的俱乐部和学院才能查看球员的完整资料。",
+            "ar": "لا يرى الجوازات الكاملة للاعبين إلا الأندية والأكاديميات الموثّقة."
+        }
+    },
+    "player_card.owner": {
+        "manual": {
+            "fr": "Voici votre carte telle que les autres la voient.",
+            "en": "This is your card as others see it.",
+            "es": "Así ven los demás tu tarjeta.",
+            "pt": "É assim que os outros veem o seu cartão.",
+            "de": "So sehen andere Ihre Karte.",
+            "ru": "Так вашу карточку видят другие.",
+            "zh": "这是其他人看到的您的球员卡。",
+            "ar": "هكذا يرى الآخرون بطاقتك."
+        }
+    },
+    "player_card.safety": {
+        "manual": {
+            "fr": "Les joueurs sont contactés par des clubs vérifiés, via Contactfoot. Ne payez jamais personne pour un essai ou un contrat.",
+            "en": "Players are contacted by verified clubs, through Contactfoot. Never pay anyone for a trial or a contract.",
+            "es": "Los jugadores son contactados por clubes verificados, a través de Contactfoot. Nunca pagues a nadie por una prueba o un contrato.",
+            "pt": "Os jogadores são contactados por clubes verificados, através do Contactfoot. Nunca pague a ninguém por um teste ou um contrato.",
+            "de": "Spieler werden von verifizierten Vereinen über Contactfoot kontaktiert. Zahlen Sie nie jemandem Geld für ein Probetraining oder einen Vertrag.",
+            "ru": "С игроками связываются проверенные клубы через Contactfoot. Никогда никому не платите за просмотр или контракт.",
+            "zh": "球员由已认证的俱乐部通过 Contactfoot 联系。切勿为试训或合同向任何人付款。",
+            "ar": "تتواصل الأندية الموثّقة مع اللاعبين عبر Contactfoot. لا تدفع أبدًا لأي شخص مقابل تجربة أو عقد."
+        }
+    }
+}

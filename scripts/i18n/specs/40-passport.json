@@ -127,9 +127,6 @@
     "passport.item_missing": {
         "manual": { "fr": "À compléter", "en": "Missing", "es": "Pendiente", "pt": "Em falta", "de": "Fehlt", "ru": "Не заполнено", "zh": "待填写", "ar": "ناقص" }
     },
-    "passport.share.later": {
-        "manual": { "fr": "Le lien de votre carte joueur publique arrive bientôt.", "en": "Your public player card link is coming soon.", "es": "El enlace de tu tarjeta pública de jugador llegará pronto.", "pt": "O link do seu cartão público de jogador chega em breve.", "de": "Der Link zu Ihrer öffentlichen Spielerkarte kommt bald.", "ru": "Ссылка на публичную карточку игрока скоро появится.", "zh": "公开球员卡链接即将推出。", "ar": "رابط بطاقة اللاعب العامة قادم قريباً." }
-    },
     "passport.upload.title": {
         "manual": { "fr": "Ajoutez vos vidéos et photos du terrain", "en": "Add your match videos and photos", "es": "Añade tus vídeos y fotos de partido", "pt": "Adicione os seus vídeos e fotos de jogo", "de": "Fügen Sie Ihre Spielvideos und Fotos hinzu", "ru": "Добавьте видео и фото с матчей", "zh": "添加您的比赛视频和照片", "ar": "أضف مقاطع وصور مبارياتك" }
     },

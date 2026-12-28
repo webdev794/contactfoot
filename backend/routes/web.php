@@ -35,6 +35,7 @@ use App\Http\Controllers\OpportunitiesController;
 use App\Http\Controllers\PassportController;
 use App\Http\Controllers\PhotographersController;
 use App\Http\Controllers\PlansController;
+use App\Http\Controllers\PlayerCardController;
 use App\Http\Controllers\ProtectController;
 use App\Http\Controllers\ScholarshipsController;
 use App\Http\Controllers\SponsorsController;
@@ -71,6 +72,19 @@ Route::get('passport', [PassportController::class, 'show'])->name('passport');
 Route::middleware(['auth', 'throttle:passport'])->group(function () {
     Route::put('passport', [PassportController::class, 'update'])->name('passport.update');
     Route::patch('passport/countries', [PassportController::class, 'updateCountries'])->name('passport.countries');
+});
+
+// Shareable player card (decisions.md 2026-12-28): on My passport a player 18 or over turns sharing on, makes a new link
+// or turns it off; /card/{token} is the public card (guests too), only the player's public facts, 404 for a link that is
+// off, replaced, of a suspended or deleted account or of someone under 18. Page loads and the photo share one limiter.
+Route::middleware(['auth', 'throttle:player-card-edit'])->prefix('passport/card')->name('passport.card.')->group(function () {
+    Route::post('/', [PlayerCardController::class, 'share'])->name('share');
+    Route::post('new', [PlayerCardController::class, 'renew'])->name('renew');
+    Route::delete('/', [PlayerCardController::class, 'stop'])->name('stop');
+});
+Route::middleware('throttle:player-card')->prefix('card/{token}')->name('card.')->group(function () {
+    Route::get('/', [PlayerCardController::class, 'show'])->name('show');
+    Route::get('photo', [PlayerCardController::class, 'photo'])->name('photo');
 });
 
 // Guardian link (Q20), on My passport › "Parent or guardian": a child under 18 names a parent or guardian by email

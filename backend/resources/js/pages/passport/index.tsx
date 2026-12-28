@@ -1,5 +1,6 @@
 import { DeleteMediaButton, duration, PublicBlockNote, VisibilitySelect, type PublicBlock } from '@/components/media/media-controls';
 import { btnGhost, btnPitch } from '@/components/opportunities/offer-card';
+import { CardShare, type CardShareData } from '@/components/passport/card-share';
 import { CoachEditDialog, PlayerEditDialog } from '@/components/passport/edit-dialog';
 import { CountryOptions, FieldError, inputClass, useLanguageName } from '@/components/passport/fields';
 import { GuardianPanel, type GuardianPanelData } from '@/components/passport/guardian-panel';
@@ -27,6 +28,8 @@ interface Props {
     trainingBadge: boolean;
     /** Completeness items filled in the Edit popup (PassportController::FORM_ITEMS). */
     formItems: string[];
+    /** Shareable player card (players only): the public link, or why it can't be shared. */
+    card: CardShareData | null;
     media: MediaItem[];
     guardian: { minor: boolean; linked: boolean } | null;
     wards: string[];
@@ -105,7 +108,7 @@ function NoPassport({ mode, role }: { mode: Mode; role: string | null }) {
     );
 }
 
-function OwnPassport({ mode, profile, completeness, formItems, media, guardian, guardianPanel, options, openEdit, trainingBadge }: Props) {
+function OwnPassport({ mode, profile, completeness, formItems, card, media, guardian, guardianPanel, options, openEdit, trainingBadge }: Props) {
     const t = useT();
     const { auth } = usePage<SharedData>().props;
     const [editing, setEditing] = useState(openEdit);
@@ -143,6 +146,7 @@ function OwnPassport({ mode, profile, completeness, formItems, media, guardian, 
                     formItems={formItems}
                     onEdit={edit}
                     countries={isPlayer ? <CountryPickers profile={player} options={options} /> : null}
+                    card={isPlayer && card ? <CardShare data={card} /> : null}
                 />
             </div>
 
@@ -272,11 +276,13 @@ function CompletenessPanel({
     formItems,
     onEdit,
     countries,
+    card,
 }: {
     completeness: Completeness | null;
     formItems: string[];
     onEdit: () => void;
     countries: ReactNode;
+    card: ReactNode;
 }) {
     const t = useT();
     const { percent } = useLocale();
@@ -308,17 +314,7 @@ function CompletenessPanel({
             </ul>
             {!completeness && <p className="text-mute mt-2 text-sm">{t('passport.create_intro')}</p>}
             {countries}
-            {countries && (
-                <>
-                    <h3 className="mt-4 text-[22px]">{t('passport.share.title')}</h3>
-                    <div className="mt-1 flex items-start gap-2">
-                        <p className={cn(inputClass, 'text-mute flex items-center')}>{t('passport.share.later')}</p>
-                        <button type="button" disabled className={btnPitch}>
-                            {t('passport.share.copy')}
-                        </button>
-                    </div>
-                </>
-            )}
+            {card}
             <label className="text-mute mt-3 flex items-center gap-2 text-sm">
                 <input type="checkbox" disabled className="size-5" />
                 <span>

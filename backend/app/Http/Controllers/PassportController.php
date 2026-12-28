@@ -69,6 +69,8 @@ class PassportController extends Controller
             // All training lessons finished (My space › Training).
             'trainingBadge' => $user && in_array($mode, ['player', 'coach'], true) && $user->hasTrainingBadge(),
             'formItems' => self::FORM_ITEMS,
+            // Shareable player card (players 18 and over): the public link, or why it can't be shared.
+            'card' => $mode === 'player' ? PlayerCardController::ownerData($user, $profile instanceof PlayerProfile ? $profile : null) : null,
             'media' => $profile ? $this->media($user) : [],
             'guardian' => $user && in_array($mode, ['player', 'coach'], true) ? [
                 'minor' => $user->isMinor(),

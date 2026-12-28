@@ -209,6 +209,14 @@ class AccountController extends Controller
                 ];
             })->values()->all();
 
+        // Shareable player card (decisions.md 2026-12-28): whether sharing is on and since when, never the link's token (a
+        // copy of this file must not open the card; the player sees the link on My passport).
+        if ($user->isPlayer()) {
+            $card = $user->playerProfile()->first();
+            $shared = $card?->card_token !== null;
+            $data['player_card'] = ['shared' => $shared, 'shared_since' => $shared ? $card->card_shared_at?->toIso8601String() : null];
+        }
+
         return response()->json($data, 200, [
             'Content-Disposition' => 'attachment; filename="contactfoot-my-data.json"',
         ], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
