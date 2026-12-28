@@ -7,4 +7,26 @@ Status: **open** = waiting for you · **blocking** = work on that part is stoppe
 
 ---
 
-_No open questions._
+## 1. Phone app photos to check (open, 2026-12-28)
+
+Photos of the Android app on the test phone (Android 14 emulator, 360 dp wide; this morning's app, using the test site). Ctrl+click a link to open the photo.
+
+- Home, English (signed in as test@): [01-home-en.png](../releases/phone-photos/2026-12-28/01-home-en.png)
+- Home, Arabic: [02-home-ar.png](../releases/phone-photos/2026-12-28/02-home-ar.png)
+- Opportunities (guest): [03-opportunities.png](../releases/phone-photos/2026-12-28/03-opportunities.png)
+- Offers with match % (signed in): [04-offers-signed-in.png](../releases/phone-photos/2026-12-28/04-offers-signed-in.png)
+- My space › My passport: [05-my-passport.png](../releases/phone-photos/2026-12-28/05-my-passport.png)
+- My space › My passport, Arabic: [06-my-passport-ar.png](../releases/phone-photos/2026-12-28/06-my-passport-ar.png)
+- Sign in (after "Apply"): [07-sign-in.png](../releases/phone-photos/2026-12-28/07-sign-in.png)
+- Menu: [08-menu.png](../releases/phone-photos/2026-12-28/08-menu.png)
+- Menu, account part (guest): [09-menu-account.png](../releases/phone-photos/2026-12-28/09-menu-account.png)
+- Network › Licensed agents: [10-licensed-agents.png](../releases/phone-photos/2026-12-28/10-licensed-agents.png)
+- No network: [11-offline.png](../releases/phone-photos/2026-12-28/11-offline.png)
+
+Known in these photos:
+- Home shows "—" and "Contactfoot could not be reached" because the test site does not have the update with Home's numbers yet (the small update tar). After it, Home shows the numbers.
+- "Opportuniti…" is cut at the side (B253; worker B is fixing it).
+
+**Suggestion:** look at them and tell me anything to change in the look. Photos of the final app follow after the end-of-day phone test.
+
+Answer:
