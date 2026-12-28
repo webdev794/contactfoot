@@ -8,6 +8,11 @@ How to resume: open the project and tell Claude "read notes/resume_notes.md and 
 ---
 
 
+## 2026-12-28 (Mon) 10:55 — restarted OK, agents running again
+
+- PC restarted 10:38: page file now E:\pagefile.sys (6144–10240 MB), none on C:; C: 7.4 GB free. Memory watch: `E:\android-user\memory.log` (alert: free commit < 800 MB or C: < 1.5 GB).
+- Running: worker A RESUME 2 (run wf_120f2568-071), worker B RESUME (run wf_3a40f925-0c1), tester job 9 from the start (run wf_aa237571-7e1). Emulator cf34 started by the main session for the APK check (releases\contactfoot-2026-12-24-app-preview-2.apk).
+
 ## 2026-12-28 (Mon) 10:35 — all agents paused for a PC restart (page file moved to E:); START HERE after the restart
 
 **Why:** the emulator, two workers and the tester filled C: (Windows grew C:\pagefile.sys; C: fell to 0.25 GB). Owner OK'd moving the page file: script `E:\android-user\set-pagefile.ps1` (admin prompt) sets C:\pagefile.sys 512–1024 MB and E:\pagefile.sys 6144–10240 MB, automatic management off; result in `E:\android-user\pagefile-setting.txt`. It takes effect after the restart. **Done 10:45** (owner clicked Yes): the setting is now E:\pagefile.sys 6144–10240 MB, automatic management off; the C: entry was not created, so after the restart there is NO page file on C: (fine; only no crash dumps). After the restart C: should gain about 5 GB (the old C:\pagefile.sys goes).
