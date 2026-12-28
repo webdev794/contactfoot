@@ -1,5 +1,5 @@
-import AppLogo from '@/components/app-logo';
-import { Link } from '@inertiajs/react';
+import { SiteHero } from '@/components/site/site-hero';
+import SiteLayout from '@/layouts/site-layout';
 
 interface AuthLayoutProps {
     children: React.ReactNode;
@@ -8,25 +8,17 @@ interface AuthLayoutProps {
     description?: string;
 }
 
+/**
+ * Frame of the sign-in pages (/login, /register, password reset, verify email, confirm password): the website's own frame
+ * (header with the logo and language picker, green title band, footer; in the phone app the app-mode frame) with the form
+ * in a card, so they look like the rest of the site (decisions.md 2026-12-28). The title is the page's h1, in the band.
+ */
 export default function AuthSimpleLayout({ children, title, description }: AuthLayoutProps) {
     return (
-        <div className="bg-background flex min-h-svh flex-col items-center justify-center gap-6 p-6 md:p-10">
-            <div className="w-full max-w-sm">
-                <div className="flex flex-col gap-8">
-                    <div className="flex flex-col items-center gap-4">
-                        {/* The site's logo (B109), named "ContactFoot – Home" for screen readers; the page title is the h1 below. */}
-                        <Link href={route('home')} className="mb-1 flex flex-col items-center gap-2 rounded-md font-medium">
-                            <AppLogo className="h-10 rounded-lg" />
-                        </Link>
-
-                        <div className="space-y-2 text-center">
-                            <h1 className="text-xl font-medium">{title}</h1>
-                            <p className="text-muted-foreground text-center text-sm">{description}</p>
-                        </div>
-                    </div>
-                    {children}
-                </div>
+        <SiteLayout hero={<SiteHero title={title ?? ''} subtitle={description} />}>
+            <div className="border-line bg-surface mx-auto w-full max-w-md min-w-0 rounded-[14px] border p-[18px] [overflow-wrap:anywhere] sm:p-6">
+                {children}
             </div>
-        </div>
+        </SiteLayout>
     );
 }

@@ -8,9 +8,10 @@ use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Exceptions\PostTooLargeException;
 use Illuminate\Http\Exceptions\ThrottleRequestsException;
-use Illuminate\Http\Request;
 use Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -32,6 +33,14 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias(['admin' => EnsureUserIsAdmin::class]);
     })
     ->withExceptions(function (Exceptions $exceptions) {
+        // Laravel's error pages are translated (lang/*.json): a request refused before SetLocale ran (an unknown
+        // address, an expired form) gets them in the visitor's language too. Returns null: the normal rendering follows.
+        $exceptions->render(function (HttpExceptionInterface $e, Request $request) {
+            SetLocale::forErrorPage($request);
+
+            return null;
+        });
+
         // B38/B39: a request refused before the controller (rate limit, body over PHP's post_max_size).
         // Inside the site (Inertia visit) answer with a short body that only carries the translation key:
         // the page's RequestNotice shows the translated message and keeps the page as it was, instead of

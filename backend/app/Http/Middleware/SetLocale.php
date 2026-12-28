@@ -5,9 +5,11 @@ namespace App\Http\Middleware;
 use App\Models\User;
 use App\Services\AppMode;
 use Closure;
+use Illuminate\Cookie\CookieValuePrefix;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cookie;
 use Symfony\Component\HttpFoundation\Response;
+use Throwable;
 
 /**
  * Picks the website language: the `locale` cookie (chosen in this browser), else the signed-in
@@ -32,6 +34,9 @@ class SetLocale
     ];
 
     public const RTL = ['ar'];
+
+    /** Request attribute: the language was chosen by this middleware (see forErrorPage). */
+    public const DETECTED = 'contactfoot.locale';
 
     public static function isSupported(mixed $locale): bool
     {
@@ -75,7 +80,12 @@ class SetLocale
             return $fromUser;
         }
 
-        // getLanguages() is ordered by q-value, e.g. ['ar_EG', 'en_US', 'en']
+        return self::fromHeader($request) ?? self::DEFAULT;
+    }
+
+    /** The browser's Accept-Language: getLanguages() is ordered by q-value, e.g. ['ar_EG', 'en_US', 'en']. */
+    public static function fromHeader(Request $request): ?string
+    {
         foreach ($request->getLanguages() as $language) {
             $code = strtolower(substr($language, 0, 2));
             if (self::isSupported($code)) {
@@ -83,7 +93,32 @@ class SetLocale
             }
         }
 
-        return self::DEFAULT;
+        return null;
+    }
+
+    /**
+     * Laravel's error pages (404 for an unknown address, 419 for an expired form, 503…) for a request refused before this
+     * middleware ran: the server messages are translated (lang/*.json), so pick the visitor's language from the
+     * `locale` cookie (still encrypted when no route matched) or the browser, never the account (the session may not be
+     * started). A request this middleware already handled keeps its language.
+     */
+    public static function forErrorPage(Request $request): void
+    {
+        if ($request->attributes->has(self::DETECTED)) {
+            return;
+        }
+        $raw = $request->cookies->get(self::COOKIE);
+        $fromCookie = self::isSupported($raw) ? $raw : null;
+        if ($fromCookie === null && is_string($raw) && $raw !== '') {
+            try {
+                $encrypter = app('encrypter');
+                $value = CookieValuePrefix::validate(self::COOKIE, $encrypter->decrypt($raw, false), $encrypter->getAllKeys());
+                $fromCookie = self::isSupported($value) ? $value : null;
+            } catch (Throwable) {
+                // Not a cookie this site wrote: ignore it.
+            }
+        }
+        app()->setLocale($fromCookie ?? self::fromHeader($request) ?? self::DEFAULT);
     }
 
     public function handle(Request $request, Closure $next): Response
@@ -108,6 +143,7 @@ class SetLocale
         }
 
         app()->setLocale(self::detect($request));
+        $request->attributes->set(self::DETECTED, true);
 
         return $next($request);
     }
