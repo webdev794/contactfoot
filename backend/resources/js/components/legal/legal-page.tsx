@@ -4,7 +4,7 @@ import SiteLayout from '@/layouts/site-layout';
 import { useLocale, useT } from '@/lib/i18n';
 import { CONTACT, CONTACT_IS_DEMO } from '@/lib/site';
 import { Head } from '@inertiajs/react';
-import { shortDate } from '@shared/i18n';
+import { longDate } from '@shared/i18n';
 import type { ReactNode } from 'react';
 
 export const legalLink = 'text-pitch-2 dark:text-sun font-semibold underline underline-offset-2';
@@ -23,7 +23,7 @@ export function LegalPage({ title, subtitle, updated, children }: { title: strin
             <Head title={title} />
             <article className="mx-auto max-w-3xl space-y-5">
                 <p role="note" className="border-sun bg-sun/15 text-ink rounded-[10px] border px-3 py-2.5 text-sm">
-                    <span className="font-semibold">{t('legal.draft')}</span> {t('legal.updated', { date: shortDate(updated, intl) })}
+                    <span className="font-semibold">{t('legal.draft')}</span> {t('legal.updated', { date: longDate(updated, intl) })}
                 </p>
                 {children}
             </article>

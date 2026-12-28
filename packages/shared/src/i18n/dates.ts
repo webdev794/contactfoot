@@ -51,3 +51,16 @@ export function otherYear(
     return "";
   return new Intl.DateTimeFormat(intl, { year: "numeric" }).format(d);
 }
+
+/**
+ * A full date with the year ("28 December 2026"), whatever the year: for texts read long after they were written, such as
+ * the "Last updated" date of the legal pages (B255). The day-month rule of shortDate (B121) is for cards and bells.
+ */
+export function longDate(date: Date | string, intl: string): string {
+  const d =
+    typeof date === "string"
+      ? new Date(/^\d{4}-\d{2}-\d{2}$/.test(date) ? `${date}T12:00:00` : date)
+      : date;
+  if (Number.isNaN(d.getTime())) return "";
+  return new Intl.DateTimeFormat(intl, { dateStyle: "long" }).format(d);
+}

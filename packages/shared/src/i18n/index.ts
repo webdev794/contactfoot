@@ -114,7 +114,7 @@ export function translate(catalog: readonly Messages[], key: string, params?: Tr
     return key;
 }
 
-export { otherYear, shortDate } from './dates';
+export { longDate, otherYear, shortDate } from './dates';
 
 /** "10 min ago" style text in the given locale. */
 export function relativeTime(date: Date | string, locale: Locale, now: Date = new Date()): string {

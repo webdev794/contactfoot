@@ -1,7 +1,7 @@
 // Run: node --test packages/shared/src/i18n/dates.test.ts   (Node 23.6+ runs TypeScript directly)
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { otherYear, shortDate } from "./dates.ts";
+import { longDate, otherYear, shortDate } from "./dates.ts";
 
 const now = new Date(2026, 11, 22, 10, 0, 0); // 22 Dec 2026
 
@@ -43,4 +43,12 @@ test("B121: otherYear gives the year only for another year", () => {
   assert.equal(otherYear("2026-01-21", "en-GB", now), "");
   assert.equal(otherYear("2027-01-21", "en-GB", now), "2027");
   assert.equal(otherYear("bad", "en-GB", now), "");
+});
+
+test("B255: longDate always shows the year (legal pages)", () => {
+  assert.equal(longDate("2026-12-28", "en-GB"), "28 December 2026");
+  assert.match(longDate("2026-12-28", "fr-FR"), /28 décembre 2026/);
+  assert.match(longDate("2026-12-28", "ar"), /2026|٢٠٢٦/);
+  assert.match(longDate("2026-12-28", "zh-CN"), /2026/);
+  assert.equal(longDate("not a date", "en-GB"), "");
 });

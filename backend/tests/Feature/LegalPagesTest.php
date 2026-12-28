@@ -92,7 +92,9 @@ it('marks both pages as drafts for the lawyer in every language', function () {
         expect(legalLocale($lang)['legal.draft'])->not->toBe(legalLocale($lang === 'en' ? 'fr' : 'en')['legal.draft']);
     }
     $page = file_get_contents(resource_path('js/components/legal/legal-page.tsx'));
-    expect($page)->toContain("t('legal.draft')")->toContain("t('legal.updated'");
+    expect($page)->toContain("t('legal.draft')")->toContain("t('legal.updated'")
+        // B255: a full date with the year (longDate), never the day-month card date (shortDate).
+        ->toContain('longDate(updated, intl)')->not->toContain('shortDate(');
 });
 
 it('links the pages from the footer, the sign-up forms, the app account bar and Settings', function () {
