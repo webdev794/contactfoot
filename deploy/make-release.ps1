@@ -4,8 +4,9 @@
 # USAGE (from the contactfoot folder, PowerShell):
 #
 #   .\deploy\make-release.ps1            UPDATE tar: only the files changed since the last release made here
-#                                        (recorded in releases/last-release.json), plus a delete list and a
-#                                        README. If no release is recorded yet it makes a FULL tar instead.
+#                                        (recorded in releases/last-release.json). How to apply it and the
+#                                        files to delete on the server are saved next to it, not inside it.
+#                                        If no release is recorded yet it makes a FULL tar instead.
 #   .\deploy\make-release.ps1 -Full      FULL tar: the whole site (code, built JS/CSS, no-dev vendor/).
 #                                        Use it the first time, or whenever you are unsure what the server has.
 #
@@ -23,6 +24,7 @@
 #
 # OUTPUT (releases/ is git-ignored, local only):
 #   releases/contactfoot-<stamp>-full.tar.gz  or  -update.tar.gz
+#   releases/contactfoot-<stamp>-README.txt   how to apply it (kept on this PC: the tar holds only site files)
 #   releases/contactfoot-<stamp>-DELETE.txt   files to delete on the server (deleted in git), if any
 #   releases/last-release.json                commit, time, mode, tar, ASSET_URL of the newest release
 #   releases/history.json                     every release made
@@ -32,7 +34,8 @@
 #   - public/build (rebuilt with ASSET_URL) only when the frontend changed (resources/js, resources/css,
 #     resources/views (Tailwind reads them), packages/shared, vite/npm/ts config) or the AssetUrl differs from the last release
 #   - vendor/ (no dev packages) + bootstrap/cache/packages.php, services.php only when composer.json/.lock changed
-#   - RELEASE-README.txt (how to apply it) and RELEASE-DELETE.txt (files to delete on the server)
+# Nothing else: no notes inside the tar, so the owner never has files to delete after extracting it
+# (owner, 2026-12-28: "Do not give me useless tasks").
 #
 # The tar NEVER contains: .env* (the server keeps its own), *.sqlite (live data), storage/ files
 # (uploads, logs, sessions), LOGINS.private.md, tests/, node_modules. The host needs neither Node nor Composer.
@@ -42,8 +45,7 @@
 #                  .\deploy\make-first-deploy-db.ps1     -> releases\contactfoot-first-db-<date>.tar.gz
 #  2. In the hosting file manager, open the (empty) ContactFoot folder, upload the release tar and
 #     "Extract" it there. You now see app, bootstrap, public, vendor, artisan, .htaccess... directly
-#     inside ContactFoot (not inside a sub-folder of it). Delete the uploaded tar and the two
-#     RELEASE-*.txt files.
+#     inside ContactFoot (not inside a sub-folder of it). You can delete the uploaded tar.
 #  3. Upload the first-db tar into the same ContactFoot folder and extract it: it adds
 #     database/database.sqlite with the demo data. Delete that tar. (Only this once: later uploads
 #     must never replace the database.)
@@ -59,10 +61,11 @@
 #     Check https://testcaresortwork.co.in/ContactFoot/.env gives an error page (403/404), not the file.
 #
 # ===================== UPDATE (every later release) =====================
-#  1. .\deploy\make-release.ps1   (NOT the first-db script). Follow RELEASE-README.txt inside the tar:
+#  1. .\deploy\make-release.ps1   (NOT the first-db script). How to apply it is saved next to the tar as
+#     releases\contactfoot-<stamp>-README.txt:
 #  2. Upload the tar into ContactFoot and extract it over the existing files (overwrite). Your .env,
-#     database and uploads stay as they are. Delete the tar.
-#  3. Delete the files listed in RELEASE-DELETE.txt (if any), then the two RELEASE-*.txt files.
+#     database and uploads stay as they are.
+#  3. Only if the script lists files to delete: delete them on the server.
 #  4. Open .../ContactFoot/_deploy, paste the token, press the button (or over SSH:
 #     php artisan migrate --force; php artisan optimize:clear).
 #  An update tar only works on top of the release it was made from: upload every update tar in order.
@@ -220,6 +223,7 @@ $stamp   = Get-Date -Format 'yyyy-MM-dd_HHmmss'
 $tarName = "contactfoot-$stamp-$mode.tar.gz"
 $tarFile = Join-Path $outDir $tarName
 $delFile = Join-Path $outDir "contactfoot-$stamp-DELETE.txt"
+$readmeFile = Join-Path $outDir "contactfoot-$stamp-README.txt"
 if (Test-Path $tarFile) { throw "$tarFile already exists; run again." }
 $work  = Join-Path $env:TEMP "contactfoot-release-$stamp"
 $stage = Join-Path $work 'full'
@@ -310,7 +314,9 @@ try {
     if ($bad) { throw "Refusing to package: $($bad.FullName -join ', ')" }
     if ($Full -and -not (Test-Path (Join-Path $pack '.htaccess'))) { throw 'The root .htaccess (subfolder support) is missing' }
 
-    # ------------------------------------------------------------ 7. README + DELETE list inside the tar
+    # ------------------------------------------------------------ 7. README + DELETE list, kept NEXT TO the tar
+    # Not inside it: the tar holds only site files, so the owner never has notes to delete after extracting
+    # it (owner, 2026-12-28). Both are written to releases/ once the tar is made (step 9).
     $sinceText = if ($base -and $baseKnown) { $base.Substring(0,7) } else { '-' }
     $where = if ($AssetUrl) { "the $($AssetUrl.TrimStart('/').Split('/')[-1]) folder" } else { 'the site folder' }
     $delHeader = @(
@@ -329,24 +335,27 @@ try {
         'It never contains .env, the database (*.sqlite) or storage/ files: those on the server stay as they are.',
         '',
         'HOW TO APPLY',
-        "1. Upload the tar into $where and extract it there, overwriting existing files. Delete the tar.",
-        $(if ($deleteList) { "2. Delete the $($deleteList.Count) path(s) listed in RELEASE-DELETE.txt (paths are relative to $where)." }
-          else { '2. Nothing to delete (RELEASE-DELETE.txt lists no paths).' }),
-        '3. Delete RELEASE-README.txt and RELEASE-DELETE.txt.',
-        '4. Open <site>/_deploy, paste the DEPLOY_TOKEN and press "Run update steps" (every step should say OK).',
+        "1. Upload the tar into $where and extract it there; it overwrites the old files."
+    )
+    $step = 2
+    if ($deleteList) {
+        $readme += "$step. Delete these $($deleteList.Count) path(s) inside $where (lines ending in / are folders):"
+        $readme += @($deleteList | ForEach-Object { "     $_" })
+        $step++
+    }
+    $readme += @(
+        "$step. Open <site>/_deploy, paste the DEPLOY_TOKEN and press ""Run update steps"" (every step should say OK).",
         '   Or over SSH, inside the site folder:  php artisan migrate --force  and  php artisan optimize:clear',
-        '5. Open the site and check it works.'
+        "$($step + 1). Open the site and check it works."
     )
     if ($deleteList) {
         $files = @($deleteList | Where-Object { -not $_.EndsWith('/') })
         $dirs  = @($deleteList | Where-Object { $_.EndsWith('/') })
-        $readme += @('', 'Step 2 over SSH, inside the site folder:')
+        $readme += @('', 'The delete step over SSH, inside the site folder:')
         if ($files) { $readme += '  rm -f -- ' + (($files | ForEach-Object { "'$_'" }) -join ' ') }
         if ($dirs)  { $readme += '  rm -rf -- ' + (($dirs | ForEach-Object { "'$_'" }) -join ' ') }
     }
     $utf8 = New-Object System.Text.UTF8Encoding($false)
-    [IO.File]::WriteAllText((Join-Path $pack 'RELEASE-README.txt'), (($readme -join "`n") + "`n"), $utf8)
-    [IO.File]::WriteAllText((Join-Path $pack 'RELEASE-DELETE.txt'), $delText + "`n", $utf8)
 
     # ------------------------------------------------------------ 8. pack
     tar -czf $tarFile -C $pack .
@@ -355,6 +364,7 @@ try {
     Remove-Item $work -Recurse -Force -ErrorAction SilentlyContinue
 }
 
+[IO.File]::WriteAllText($readmeFile, (($readme -join "`n") + "`n"), $utf8)
 if ($deleteList) { [IO.File]::WriteAllText($delFile, $delText + "`n", $utf8) }
 
 # ---------------------------------------------------------------- 9. record the release
@@ -384,10 +394,10 @@ $size = if ($sizeBytes -ge 1MB) { "$([math]::Round($sizeBytes / 1MB, 1)) MB" } e
 Write-Host "`nRelease ready ($mode): $tarFile" -ForegroundColor Green
 Write-Host "  $size, $($packFiles.Count) files$(if ($frontendChanged) { ', new JS/CSS build' } else { ', no JS/CSS build (frontend unchanged)' })$(if ($composerChanged) { ', includes vendor/' } else { ', no vendor/ (composer unchanged)' })"
 if ($deleteList) {
-    Write-Host "`nDELETE THESE ON THE SERVER (also in RELEASE-DELETE.txt and $delFile):" -ForegroundColor Yellow
+    Write-Host "`nDELETE THESE ON THE SERVER (also in $delFile):" -ForegroundColor Yellow
     $deleteList | ForEach-Object { Write-Host "  $_" -ForegroundColor Yellow }
 }
-Write-Host "`nHow to apply it: see RELEASE-README.txt inside the tar (extract over $where, delete listed files, run _deploy)."
+Write-Host "`nHow to apply it: $readmeFile (extract over $where$(if ($deleteList) { ', delete the listed files' }), run _deploy)."
 if (-not $Full) {
     Write-Host "This update assumes the server has the release of commit $($base.Substring(0,7)). If an earlier tar was never uploaded, upload it first or use -Full." -ForegroundColor DarkGray
 }

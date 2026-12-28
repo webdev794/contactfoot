@@ -194,12 +194,12 @@ cd E:\Projects\contactfoot
 .\deploy\make-release.ps1 -Full           # FULL: the whole site -> releases\contactfoot-<stamp>-full.tar.gz
 .\deploy\make-first-deploy-db.ps1         # FIRST upload only: demo database -> releases\contactfoot-first-db-<date>.tar.gz
 ```
-Commit everything first: the script refuses to run with uncommitted changes. The last release made (commit + date) is kept in `releases\last-release.json` (all releases in `releases\history.json`); an update tar holds the files changed since that commit, plus `RELEASE-README.txt` (how to apply) and `RELEASE-DELETE.txt` (files to delete on the server). New JS/CSS (`public/build`) only when frontend files changed, `vendor/` only when composer files changed. Upload every update tar in order; if one was never uploaded, use `-Full` or `-Since <commit the server has>`.
+Commit everything first: the script refuses to run with uncommitted changes. The last release made (commit + date) is kept in `releases\last-release.json` (all releases in `releases\history.json`); an update tar holds only the files changed since that commit. How to apply it and the files to delete on the server (if any) are saved next to it in `releases\` (`contactfoot-<stamp>-README.txt`, `contactfoot-<stamp>-DELETE.txt`), not inside it. New JS/CSS (`public/build`) only when frontend files changed, `vendor/` only when composer files changed. Upload every update tar in order; if one was never uploaded, use `-Full` or `-Since <commit the server has>`.
 Releases are built for the `/ContactFoot` folder. For a site at the domain root use `-AssetUrl ''`.
 The tar never contains `.env` or the database, so live data is safe.
 
 ### First upload (once)
-1. In the hosting file manager open the empty `ContactFoot` folder. Upload the **full** release tar (`make-release.ps1 -Full`) and extract it **there** (you should see `app`, `public`, `vendor`, `artisan`, `.htaccess` directly inside `ContactFoot`). Delete the tar, `RELEASE-README.txt` and `RELEASE-DELETE.txt`.
+1. In the hosting file manager open the empty `ContactFoot` folder. Upload the **full** release tar (`make-release.ps1 -Full`) and extract it **there** (you should see `app`, `public`, `vendor`, `artisan`, `.htaccess` directly inside `ContactFoot`). You can delete the tar.
 2. Upload `contactfoot-first-db-<date>.tar.gz` to the same folder and extract it (adds `database/database.sqlite` with the demo data). Delete the tar. **Never do this again** — it would replace the live data.
 3. Copy `deploy\env.testserver.example`, fill in:
    - `APP_KEY`: run `php artisan key:generate --show` in `backend` on this PC and paste the result.
@@ -211,8 +211,8 @@ The tar never contains `.env` or the database, so live data is safe.
 
 ### Every later update
 1. `.\deploy\make-release.ps1` (not the first-db script). It prints the files to delete, if any.
-2. Upload the tar into `ContactFoot`, extract over the old files (your `.env`, database and uploads stay), delete the tar.
-3. Delete the files listed in `RELEASE-DELETE.txt` (if any), then `RELEASE-README.txt` and `RELEASE-DELETE.txt`.
+2. Upload the tar into `ContactFoot` and extract it there: it overwrites the old files (your `.env`, database and uploads stay).
+3. Only if the script listed files to delete: delete them on the server (the list is also in `releases\contactfoot-<stamp>-DELETE.txt`). Old files that nothing loads, such as old `public/build` files, can stay.
 4. Open `/ContactFoot/_deploy`, paste the token, press the button. (With SSH instead: `php artisan migrate --force` then `php artisan optimize:clear`.)
 
 **Cron job (once, in the hosting panel):** the trial day reminders (a bell the day before each event) are sent by Laravel's scheduler. Add a cron job that runs every minute (or at least every hour): `cd /path/to/ContactFoot && php artisan schedule:run >> /dev/null 2>&1`. Without it nothing breaks, but no reminders are sent. Safe to run often: a registration is never reminded twice. By hand: `php artisan trial-days:remind`.

@@ -8,11 +8,18 @@ How to resume: open the project and tell Claude "read notes/resume_notes.md and 
 ---
 
 
+## 2026-12-28 (Mon) 16:31 — owner: "Do not give me useless tasks"; tar steps corrected; the release script keeps its notes out of the tar
+
+- Owner: "tar extract will just overlap files, isn't it? Why do you add these .txt files if you want me to delete them? Do not give me useless tasks." Answered: yes, extracting overwrites; deleting the old `public/build` was not needed (nothing loads the old files, B22) and the two RELEASE-*.txt can stay (the root .htaccess sends every web request into public/). Steps re-sent: extract, /_deploy with the token + demo data, cron once.
+- `deploy/make-release.ps1`: README and delete list now saved next to the tar in `releases/` (`contactfoot-<stamp>-README.txt`, `-DELETE.txt` only when files were deleted), never inside it; README.md steps updated. Tested in a scratch worktree (removed after): with a deleted file (tar = 1 site file; README step 2 lists it; DELETE.txt written) and without (steps 1-3, no DELETE.txt); main's `releases/last-release.json` untouched (still 03e205d). From PowerShell only: in Git Bash `tar` is GNU tar, which fails on `C:\` paths.
+- Rules: CLAUDE.md tar checklist + decisions.md row (only needed steps; no deleting harmless leftovers).
+- Next: owner applies the tar, quits Chrome; I check the site, then the phone test.
+
 ## 2026-12-28 (Mon) 16:19 — update tar for the test site made and checked
 
 - Owner: "Yes, todays work in tar to extract, to move to https://testcaresortwork.co.in/ContactFoot/". Worker A fixed B265 first (a9ef954; full suite 2593 passed on main).
 - **Tar `releases/contactfoot-2026-12-28_161719-update.tar.gz`** (commit 03e205d, since eef7fe7; 217 files + RELEASE-README/DELETE; 1.2 MB; new public/build; no vendor; nothing to delete in git). File list: `releases/contactfoot-2026-12-28_161719-FILES.txt`. Checked: unpacked in the scratchpad, 124 code files byte-equal to git, manifest's 92 files present, /ContactFoot/build/ base, no .env / sqlite / storage / logs / tests; temp folder deleted. last-release.json and history.json updated by the script.
-- Owner's steps: delete the old `public/build` folder on the server (old JS/CSS, B22), upload + extract the tar in ContactFoot, delete the two RELEASE-*.txt, open /ContactFoot/_deploy with the DEPLOY_TOKEN (LOGINS.private.md) and "Also add the demo data" ticked (3 migrations + demo career checks + demo player card), add the cron job once (`cd <ContactFoot folder> && php artisan schedule:run >> /dev/null 2>&1`, every minute or hourly).
+- Owner's steps (as corrected at the next entry): upload + extract the tar in ContactFoot, open /ContactFoot/_deploy with the DEPLOY_TOKEN (LOGINS.private.md) and "Also add the demo data" ticked (3 migrations + demo career checks + demo player card), add the cron job once (`cd <ContactFoot folder> && php artisan schedule:run >> /dev/null 2>&1`, every minute or hourly).
 - Not pushed to GitHub: the push was blocked this time; push when the owner asks (main is ahead of origin since df67c26).
 - APK build 8405e0e1 (main 42cbf89, 4th of 15 free builds) finished and downloaded: `releases/contactfoot-2026-12-28-app-preview-4.apk` (20.5 MB; zip checked: manifest + JS bundle; only arm64-v8a + armeabi-v7a, as made smaller in part 3). Link: https://expo.dev/artifacts/eas/upjX34uQtBq-8XenB5KIowZ2bqkPcQU-wZiH36OKkZ8.apk
 - Next: owner applies the tar → quits Chrome → phone test on the emulator (7 pending + app parts 3–6 + B254; B266 known). After it: tasks_done_today gets the player card + app parts 3–6 + the preview-4 link.
