@@ -8,6 +8,23 @@ How to resume: open the project and tell Claude "read notes/resume_notes.md and 
 ---
 
 
+## 2026-12-28 (Mon) 10:35 — all agents paused for a PC restart (page file moved to E:); START HERE after the restart
+
+**Why:** the emulator, two workers and the tester filled C: (Windows grew C:\pagefile.sys; C: fell to 0.25 GB). Owner OK'd moving the page file: script `E:\android-user\set-pagefile.ps1` (admin prompt) sets C:\pagefile.sys 512–1024 MB and E:\pagefile.sys 6144–10240 MB, automatic management off; result in `E:\android-user\pagefile-setting.txt`. It takes effect after the restart.
+
+**After the restart, first:**
+1. Check: `Get-CimInstance Win32_PageFileUsage` lists E:\pagefile.sys, and C: has more free space. If the setting is missing (admin prompt not accepted), run the script again with `Start-Process powershell -Verb RunAs` (owner clicks Yes) and restart again.
+2. Start the memory watch again (every 30 s to `E:\android-user\memory.log`, alert when free commit < 600 MB or C: < 0.5 GB).
+3. Relaunch the three agents (owner, 2026-12-28: two workers on separate tasks + one tester; worker B = Android only, worker A = website), each with a RESUME note: "your unfinished work is uncommitted in your folder; read the end of your old transcript".
+
+**Worker A** (main, `E:\Projects\contactfoot`): website side of the app part 2 = in-app links (no target=_blank in app mode), /privacy, /account-deletion, notes/store-listing.md, `role` in /app/badge, tidy the work_done follow-up line. Same args as run wf_701b8ed3-fd1 (stream-dev-v4). Uncommitted at 10:35: AppController.php, AppModeTest.php, LegalController.php, components/legal/, pages/legal/, new-tab-link.tsx, site-layout, account-menu, delete-user, register, news, compare-offers, news/show, passport, training-rewards, routes/web.php, LegalPagesTest.php, links.ts (+test), spec 69-privacy.json, locales, notes/decisions.md, notes/work_done.md, notes/store-listing.md (new). Old transcript: `C:\Users\Caresort\.claude\projects\e--Projects\c7ba8cf6-ae67-40a4-be43-8a9b860ef5a0\subagents\workflows\wf_701b8ed3-fd1\agent-a27728e0baba16830.jsonl`. Then worker A's NEXT task (owner: one worker on new website tasks): Administration part 3c — the team and clubs confirm players' career entries (`CareerEntry::setVerificationLevel`), so "Confirmed by the club" is real.
+
+**Worker B** (`E:\Projects\contactfoot-b`, stream-b, now at main 14de75d + fc3ae2e): B250 fixed and committed (fc3ae2e). Uncommitted at 10:35: B249 (tab labels cut: packages/shared/src/appUi.ts (+test), mobile/src/app/(tabs)/_layout.tsx), mobile/package.json + package-lock.json (fonts being installed), MobileAppTest.php. Rest of the task: Barlow fonts in the app, restart by itself after a direction change, Home's last numbers kept for offline. Same args as run wf_6b2d3218-6e6. Old transcript: `C:\Users\Caresort\.claude\projects\e--Projects\c7ba8cf6-ae67-40a4-be43-8a9b860ef5a0\subagents\workflows\wf_6b2d3218-6e6\agent-a52380d4404676aa0.jsonl`.
+
+**Tester job 9** (run wf_eb67da0b-b33, same args, from the start: nothing written to test.md yet): the full phone app on main 14de75d via Expo web in test-b + B244–B248 re-tests. Then job 10: the APK on the emulator (`releases\contactfoot-2026-12-24-app-preview-2.apk`; start command in the 2026-12-24 17:40 entry) — only after the page file is on E:, and with the memory watch on.
+
+**Still waiting for the owner:** the small update tar for the test site (since eef7fe7: /api/v1/home for the app's Home numbers, B244–B248), only when the owner asks.
+
 ## 2026-12-24 (Thu) 18:30 — stopped for today; START HERE on Monday 2026-12-28
 
 - The 17:39 tar is uploaded to the test site and `/_deploy` ran (7 migrations of 2026-12-24); /app/badge answers there. The owner first extracted it into ANOTHER project on the server by mistake (file list: releases/contactfoot-2026-12-24_173919-FILES.txt); they are cleaning that up with that project's AI.
