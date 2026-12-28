@@ -8,6 +8,15 @@ How to resume: open the project and tell Claude "read notes/resume_notes.md and 
 ---
 
 
+## 2026-12-28 (Mon) 17:55 — phone test done (APK preview 4): 3 new bugs; end of day
+
+- Where we stopped: no agent running. Tar 03e205d applied on the test server and checked. Phone test on the emulator (Chrome quit by the owner; the PC's free memory stayed near 0, as this morning): results in `notes/test.md` › Test runs (2026-12-28 phone test); screenshots `E:\android-user\shots\p4-*.png`.
+- New bugs: **B267** stream B (Home trial days: `trial_days.spots_left` shown; one-line fix in `home-lists.tsx`: pass the number, not the formatted string), **B268** stream A (website: /opportunities?offer=<id> doesn't scroll to or mark the offer, also in Chrome), **B269** stream B (offline: Coaches and My passport show the panel instead of their saved copy; Licensed agents and My career work). B254 verified and moved to Fixed. Still open: B266 (stream B, Share on /card), B263-B265 waiting for the tester's re-test.
+- tsconfig: VS Code's TypeScript 6 warned that `baseUrl` is deprecated; removed from `backend/tsconfig.json` (a868331; tsc and eslint pass; `ignoreDeprecations: "6.0"` would break the backend's TypeScript 5.7). Note: run eslint with Node 24 (`E:\tools\node24` first on PATH): Node 16 fails with "structuredClone is not defined".
+- Client list: the player card is not added yet (B265 waits for the tester's re-test); the app link stays on preview 3 until preview 5 has B267 fixed.
+- Not pushed to GitHub (main is ahead of origin since df67c26).
+- **First tomorrow:** worker B: B267 + B269 + B266; worker A: B268; tester: re-test B263-B265 and the fixes; then APK preview 5 (5th of 15 free builds) and a short phone check (B267, B269, B266, B268 in the app), then the client list (player card, app parts 3-6, preview 5 link).
+
 ## 2026-12-28 (Mon) 16:31 — owner: "Do not give me useless tasks"; tar steps corrected; the release script keeps its notes out of the tar
 
 - Owner: "tar extract will just overlap files, isn't it? Why do you add these .txt files if you want me to delete them? Do not give me useless tasks." Answered: yes, extracting overwrites; deleting the old `public/build` was not needed (nothing loads the old files, B22) and the two RELEASE-*.txt can stay (the root .htaccess sends every web request into public/). Steps re-sent: extract, /_deploy with the token + demo data, cron once.
