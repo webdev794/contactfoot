@@ -1,5 +1,5 @@
 {
-    "// note": "Phone app (mobile/, Expo), parts 1 and 2: the texts only the app needs; everything else comes from the website's keys (nav.*, pages.*, home.*, services.*, header.*, account.*, notifications.*). Manual texts: review by native speakers.",
+    "// note": "Phone app (mobile/, Expo), parts 1 to 3: the texts only the app needs (app.tab_*: shorter tab labels where the website's word is too wide for a 360 dp phone, B253); everything else comes from the website's keys (nav.*, pages.*, home.*, services.*, header.*, account.*, notifications.*). Manual texts: review by native speakers.",
 
     "app.loading": {
         "manual": { "fr": "Chargement de la page…", "en": "Loading the page…", "es": "Cargando la página…", "pt": "A carregar a página…", "de": "Seite wird geladen …", "ru": "Загрузка страницы…", "zh": "正在加载页面…", "ar": "جارٍ تحميل الصفحة…" }
@@ -21,5 +21,14 @@
     },
     "app.saved_numbers": {
         "manual": { "fr": "Derniers chiffres reçus le {date} à {time}.", "en": "Last numbers received on {date} at {time}.", "es": "Últimas cifras recibidas el {date} a las {time}.", "pt": "Últimos números recebidos a {date} às {time}.", "de": "Zuletzt empfangene Zahlen: {date}, {time}.", "ru": "Последние полученные данные: {date}, {time}.", "zh": "上次收到的数据：{date} {time}", "ar": "آخر أرقام وصلت في {date} الساعة {time}." }
+    },
+    "app.offline_saved": {
+        "manual": { "fr": "Vous êtes hors ligne : copie enregistrée", "en": "You are offline: saved copy", "es": "Sin conexión: copia guardada", "pt": "Está offline: cópia guardada", "de": "Du bist offline: gespeicherte Kopie", "ru": "Нет сети: сохранённая копия", "zh": "您已离线：显示已保存的副本", "ar": "أنت غير متصل: نسخة محفوظة" }
+    },
+    "app.tab_opportunities": {
+        "manual": { "fr": "Offres", "en": "Offers", "es": "Ofertas", "pt": "Ofertas", "de": "Angebote", "ru": "Вакансии", "zh": "机会", "ar": "الفرص" }
+    },
+    "app.tab_my_space": {
+        "manual": { "fr": "Mon espace", "en": "My space", "es": "Mi espacio", "pt": "Meu espaço", "de": "Mein Bereich", "ru": "Кабинет", "zh": "我的空间", "ar": "مساحتي" }
     }
 }

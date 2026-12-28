@@ -8,10 +8,9 @@
 import { homeNumbersToSave, readSavedHomeNumbers, type SavedHomeNumbers } from '@shared/appUi';
 import { shortDate } from '@shared/i18n';
 import { SERVICES } from '@shared/nav';
-import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import { Pressable, RefreshControl, StyleSheet, View } from 'react-native';
+import { Image, Pressable, RefreshControl, StyleSheet, View } from 'react-native';
 
 import { Hero, HeroStat } from '@/components/hero';
 import { AppText, Button, Panel, Screen, TextLink } from '@/components/ui';
@@ -106,7 +105,7 @@ export default function HomeScreen() {
         source={require('@/assets/images/home-poster.webp')}
         accessibilityLabel={t('home.poster_alt')}
         style={styles.poster}
-        contentFit="cover"
+        resizeMode="cover"
       />
 
       {/* Greeting card */}

@@ -62,6 +62,7 @@ export function GroupTab({ group }: { group: MenuGroupId }) {
               key={id}
               accessibilityRole="tab"
               accessibilityState={{ selected: on }}
+              aria-selected={on}
               accessibilityLabel={count ? `${t(`nav.${id}`)}: ${count}` : t(`nav.${id}`)}
               onPress={() => setTarget((prev) => ({ id, n: prev.n + 1 }))}
               style={({ pressed }) => [

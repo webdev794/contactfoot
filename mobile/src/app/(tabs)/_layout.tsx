@@ -1,29 +1,29 @@
 // Bottom tabs, matching the website's menu (decisions.md 2026-12-24): Home, Opportunities, My space, Network, and
 // "Menu" with Football, Data, Plans, the account and the language. Each tab's header carries the logo, the bell (signed
 // in) and the language button; My space shows the unread messages (phone app part 2: /app/badge). The bar is high
-// enough for a full label line under the icons, also with bigger text on the phone (B249, packages/shared/src/appUi.ts).
+// enough for a full label line under the icons, also with bigger text on the phone (B249, packages/shared/src/appUi.ts),
+// and the five labels share one size that fits the narrowest tab (B253: shorter app labels app.tab_*, full names for
+// screen readers).
 
-import { TAB_BAR, tabBarHeight } from '@shared/appUi';
+import { tabBarHeight, tabLabelFont } from '@shared/appUi';
 import { badgeText } from '@shared/appWeb';
-import { Image } from 'expo-image';
 import { Tabs } from 'expo-router';
-import { SymbolView, type SymbolViewProps } from 'expo-symbols';
-import { View, useWindowDimensions, type ColorValue } from 'react-native';
+import { Image, View, useWindowDimensions, type ColorValue } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { BellButton } from '@/components/bell-button';
+import { Icon, type IconName } from '@/components/icon';
 import { LanguageButton } from '@/components/language-button';
 import { FontText, useHeaderStyle } from '@/components/ui';
 import { Brand } from '@/constants/theme';
 import { useColors } from '@/hooks/use-colors';
 import { useAccount } from '@/lib/account';
+import { useBrandFont } from '@/lib/fonts';
 import { useT } from '@/lib/i18n';
 
-type Icon = SymbolViewProps['name'];
-
-const icon = (name: Icon) =>
+const icon = (name: IconName) =>
   function TabIcon({ color }: { color: ColorValue }) {
-    return <SymbolView name={name} tintColor={color} size={24} />;
+    return <Icon name={name} color={color} />;
   };
 
 function Logo() {
@@ -33,7 +33,7 @@ function Logo() {
       source={require('@/assets/images/contactfoot-logo.webp')}
       accessibilityLabel={t('header.logo_alt')}
       style={{ width: 150, height: 27, borderRadius: 6 }}
-      contentFit="contain"
+      resizeMode="contain"
     />
   );
 }
@@ -54,7 +54,16 @@ export default function TabLayout() {
   const messages = badge?.signedIn ? badgeText(badge.messages) : '';
   const insets = useSafeAreaInsets();
   const header = useHeaderStyle();
-  const { fontScale } = useWindowDimensions();
+  const { fontScale, width } = useWindowDimensions();
+  const brandFont = useBrandFont();
+  const titles = {
+    index: t('nav.home'),
+    opportunities: t('app.tab_opportunities'),
+    mySpace: t('app.tab_my_space'),
+    network: t('nav.network'),
+    menu: t('header.menu'),
+  };
+  const label = tabLabelFont(Object.values(titles), width, fontScale, brandFont({}).fontFamily !== undefined);
   return (
     <Tabs
       screenOptions={{
@@ -72,9 +81,9 @@ export default function TabLayout() {
         tabBarLabel: ({ color, children, position }) => (
           <FontText
             numberOfLines={1}
-            maxFontSizeMultiplier={TAB_BAR.maxFontScale}
+            allowFontScaling={false}
             style={[
-              { color, fontSize: TAB_BAR.labelFontSize, lineHeight: TAB_BAR.labelLineHeight, textAlign: 'center' },
+              { color, fontSize: label.fontSize, lineHeight: label.lineHeight, textAlign: 'center' },
               position === 'beside-icon' && { marginStart: 5 },
             ]}>
             {children}
@@ -84,17 +93,21 @@ export default function TabLayout() {
       }}>
       <Tabs.Screen
         name="index"
-        options={{ title: t('nav.home'), tabBarIcon: icon({ ios: 'house.fill', android: 'home', web: 'home' }) }}
+        options={{ title: titles.index, tabBarIcon: icon('home') }}
       />
       <Tabs.Screen
         name="opportunities"
-        options={{ title: t('nav.opportunities'), tabBarIcon: icon({ ios: 'briefcase.fill', android: 'work', web: 'work' }) }}
+        options={{
+          title: titles.opportunities,
+          tabBarIcon: icon('work'),
+          tabBarAccessibilityLabel: t('nav.opportunities'),
+        }}
       />
       <Tabs.Screen
         name="my-space"
         options={{
-          title: t('nav.my_space'),
-          tabBarIcon: icon({ ios: 'person.crop.circle', android: 'person', web: 'person' }),
+          title: titles.mySpace,
+          tabBarIcon: icon('person'),
           tabBarBadge: messages || undefined,
           tabBarBadgeStyle: { backgroundColor: Brand.alert, color: '#ffffff' },
           tabBarAccessibilityLabel: messages
@@ -104,13 +117,13 @@ export default function TabLayout() {
       />
       <Tabs.Screen
         name="network"
-        options={{ title: t('nav.network'), tabBarIcon: icon({ ios: 'person.3.fill', android: 'groups', web: 'groups' }) }}
+        options={{ title: titles.network, tabBarIcon: icon('groups') }}
       />
       <Tabs.Screen
         name="menu"
         options={{
-          title: t('header.menu'),
-          tabBarIcon: icon({ ios: 'line.3.horizontal', android: 'menu', web: 'menu' }),
+          title: titles.menu,
+          tabBarIcon: icon('menu'),
         }}
       />
     </Tabs>

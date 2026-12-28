@@ -1,6 +1,7 @@
 // App frame: translations (8 languages, Arabic right-to-left), the brand theme in light and dark mode, the tabs
 // ((tabs)/_layout.tsx) and, above them, the website pages opened from the Menu, the bell or the account buttons
-// (page/[id], in a WebView) and the language picker. AccountProvider reads the website's /app/badge (signed in, counts).
+// (page/[id], in a WebView) and the language picker. AccountProvider reads the website's /app/badge (signed in, counts);
+// WebDataCleaner clears the WebViews' saved pages and cookies when a member is no longer signed in (part 3).
 
 import { DarkTheme, DefaultTheme, LocaleProvider, Stack, ThemeProvider, type Theme } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
@@ -9,6 +10,7 @@ import { useEffect } from 'react';
 
 import { DirectionRoot } from '@/components/direction-root';
 import { useHeaderStyle } from '@/components/ui';
+import { WebDataCleaner } from '@/components/web-data-cleaner';
 import { AccountProvider } from '@/lib/account';
 import { Colors } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
@@ -77,6 +79,7 @@ export default function RootLayout() {
     <I18nProvider>
       <AccountProvider>
         <Frame />
+        <WebDataCleaner />
       </AccountProvider>
     </I18nProvider>
   );

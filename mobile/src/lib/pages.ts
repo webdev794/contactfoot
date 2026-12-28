@@ -10,7 +10,8 @@ import * as WebBrowser from 'expo-web-browser';
 export const EXTRA_PAGES = {
   login: { path: '/login', title: 'account.sign_in_title' },
   register: { path: '/register', title: 'account.create_title' },
-  notifications: { path: '/notifications', title: 'notifications.title' },
+  // The website's notifications page for the app (/notifications is the header bell's JSON feed, B251).
+  notifications: { path: '/app/notifications', title: 'notifications.title' },
   account: { path: '/settings/profile', title: 'header.account' },
   sign_out: { path: '/settings/profile', title: 'header.sign_out' },
 } as const;

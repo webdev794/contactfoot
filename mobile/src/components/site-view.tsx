@@ -3,22 +3,40 @@
 //   pages in the app's language (?lang=);
 // - keeps the website's session cookie between WebViews and app restarts (iPhone: sharedCookiesEnabled; Android: the
 //   app-wide CookieManager), so the member stays signed in;
-// - goes back in the page's history with Android's back button, then lets the tab or screen handle it;
+// - goes back in the page's history with Android's back button, then lets the tab or screen handle it (this handler runs
+//   before expo-router's: Android asks the newest first); the pages chosen in a tab's list are loaded by the WebView
+//   itself, as a page changed by script without a tap is skipped by Android's back (B254);
 // - shows a loading bar, and an error panel with "Try again" when the page can't be loaded (offline);
+// - offline on Android (phone app part 3, decisions.md 2026-12-28): a page that fails to load opens again from the
+//   WebView's saved copy (cache mode LOAD_CACHE_ELSE_NETWORK only then), under a thin bar "You are offline: saved
+//   copy" + Try again; a page never opened before shows the error panel; "Try again" or the website answering the
+//   app again (lib/account.tsx) loads pages normally. Saved pages and cookies are cleared when the member is no longer
+//   signed in (web-data-cleaner.tsx), and every WebView then starts again without its history;
 // - opens other websites in the phone's browser and phone / email / WhatsApp links in their app;
 // - lets file inputs pick photos, videos and documents (camera permission in app.json);
 // - hands "Copy my data" (a JSON file the page makes in the browser) to the phone's share sheet, and other downloads to
 //   Android's download manager or, on iPhone, to the browser.
 // The browser version (Expo web, for testing) is site-view.web.tsx.
 
-import { APP_USER_AGENT_MARKER, linkAction, sitePath, withLang } from '@shared/appWeb';
+import {
+  APP_USER_AGENT_MARKER,
+  linkAction,
+  nextOfflineView,
+  ONLINE_VIEW,
+  showsSavedCopyBar,
+  sitePath,
+  webCacheMode,
+  withLang,
+  type OfflineEvent,
+  type OfflineView,
+} from '@shared/appWeb';
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useRef, useState, type ComponentType, type Ref } from 'react';
-import { ActivityIndicator, BackHandler, Linking, Share, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, BackHandler, Linking, Platform, Share, StyleSheet, View } from 'react-native';
 import { WebView, type WebViewMessageEvent, type WebViewNavigation, type WebViewProps } from 'react-native-webview';
 
 import type { SiteViewProps } from '@/components/site-view-props';
-import { AppText, Button, Panel } from '@/components/ui';
+import { AppText, Button, FontText, Panel, TextLink } from '@/components/ui';
 import { Brand, Spacing } from '@/constants/theme';
 import { useColors } from '@/hooks/use-colors';
 import { useAccount } from '@/lib/account';
@@ -31,6 +49,18 @@ type WebViewHandle = Pick<WebView<object>, 'goBack' | 'reload' | 'stopLoading' |
 
 // The package types its class as WebView<P = undefined> with props `WebViewProps & P`, which TypeScript reads as never.
 const AppWebView = WebView as unknown as ComponentType<WebViewProps & { ref?: Ref<WebViewHandle> }>;
+
+/** Saved copies for offline reading: Android only (WKWebView on iPhone has no "cache, else network" mode). */
+const SAVED_COPIES = Platform.OS === 'android';
+
+/**
+ * Android: the WebView wrapper always sends cacheEnabled (true = cache mode LOAD_DEFAULT) next to cacheMode, and native
+ * props are applied in no fixed order; without it (undefined props are not sent), cacheMode alone decides.
+ */
+const NATIVE_CONFIG = SAVED_COPIES ? { props: { cacheEnabled: undefined } } : undefined;
+
+/** Sent with a page the app opens again (the number of the choice), so that the WebView loads it even at the same address. */
+const OPENED_HEADER = 'X-Contactfoot-Open';
 
 /** Largest file a page may hand to the share sheet (the "Copy my data" JSON is far smaller). */
 const MAX_SHARE_CHARS = 2_000_000;
@@ -98,15 +128,39 @@ function openOutside(url: string) {
 export function SiteView({ path, nonce = 0, onPathChange, onSiteHome, injectOnLoad, coverText }: SiteViewProps) {
   const { t, locale } = useI18n();
   const colors = useColors();
-  const { signedIn, refreshSoon } = useAccount();
+  const { signedIn, refresh, refreshSoon, online, webEpoch } = useAccount();
   const ref = useRef<WebViewHandle>(null);
   const [uri, setUri] = useState(() => pageUrl(path, locale));
   const [progress, setProgress] = useState(0);
-  const [failed, setFailed] = useState(false);
+  const [view, setView] = useState<OfflineView>(ONLINE_VIEW);
+  const viewRef = useRef<OfflineView>(ONLINE_VIEW);
+  /** A new number opens the page in a new WebView (with the new cache mode, or without the old history). */
+  const [mount, setMount] = useState(0);
+  /** A new number loads `uri` again (a page chosen in the tab's list), in the same WebView: its history is kept. */
+  const [opened, setOpened] = useState(0);
+  const failed = view.failed;
   const canGoBack = useRef(false);
   const current = useRef(uri);
   const loaded = useRef(false);
   const leftHome = useRef(false);
+
+  /** Opens an address in a new WebView (new cache mode, or a fresh start), without the old history. */
+  const reopen = (url: string) => {
+    canGoBack.current = false;
+    loaded.current = false;
+    current.current = url;
+    setUri(url);
+    setMount((m) => m + 1);
+    setProgress(0.05);
+  };
+
+  /** Applies an offline event (packages/shared/src/appWeb.ts nextOfflineView). */
+  const step = (event: OfflineEvent, url: string = current.current) => {
+    const next = nextOfflineView(viewRef.current, event, SAVED_COPIES);
+    viewRef.current = next.view;
+    setView(next.view);
+    if (next.reopen) reopen(url);
+  };
 
   // A page of the tab's list was chosen (or chosen again): open it, keeping the history.
   const first = useRef(true);
@@ -116,16 +170,19 @@ export function SiteView({ path, nonce = 0, onPathChange, onSiteHome, injectOnLo
       return;
     }
     const target = pageUrl(path, locale);
-    if (failed || !loaded.current) {
-      setFailed(false);
-      if (target === uri) ref.current?.reload();
-      else {
-        // A new page chosen in the tab's list while this one failed or is still loading: start it again.
-        // eslint-disable-next-line react-hooks/set-state-in-effect
-        setUri(target);
-      }
-    } else {
-      ref.current?.injectJavaScript(`window.location.assign(${JSON.stringify(target)}); true;`);
+    const failedBefore = viewRef.current.failed;
+    if (failedBefore) {
+      // The panel goes; the page loads from the same source (the network, or the saved copies while offline).
+      viewRef.current = { source: viewRef.current.source, failed: false };
+      setView(viewRef.current);
+    }
+    if (target === current.current && (failedBefore || loaded.current)) ref.current?.reload();
+    else {
+      // B254: the app opens the page itself (the WebView's loadUrl, through a new source), never by the page's
+      // script: Android's WebView skips on back a page that changed address by script without a tap in it, so the
+      // page before was lost and back left the tab. A new number loads it even when the source's address is the same.
+      setUri(target);
+      setOpened((n) => n + 1);
     }
     // Only a new choice re-opens the page (not a language change or a reload).
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -138,6 +195,28 @@ export function SiteView({ path, nonce = 0, onPathChange, onSiteHome, injectOnLo
     lastLocale.current = locale;
     setUri(withLang(current.current, locale));
   }, [locale]);
+
+  // The saved pages and cookies were cleared (a member signed out): a new WebView, without history, at the tab's page.
+  const lastEpoch = useRef(webEpoch);
+  useEffect(() => {
+    if (lastEpoch.current === webEpoch) return;
+    lastEpoch.current = webEpoch;
+    viewRef.current = ONLINE_VIEW;
+    setView(ONLINE_VIEW);
+    reopen(pageUrl(path, locale));
+    // Only a new clearing starts again.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [webEpoch]);
+
+  // The website answers the app again after failing to: pages load normally again (saved copy or panel replaced).
+  const lastOnline = useRef(online);
+  useEffect(() => {
+    const was = lastOnline.current;
+    lastOnline.current = online;
+    if (online === true && was === false) step('back-online');
+    // Only the change from offline to online counts.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [online]);
 
   // Signed in or out in another screen: this page shows the member's state again.
   const lastSignedIn = useRef(signedIn);
@@ -209,9 +288,20 @@ export function SiteView({ path, nonce = 0, onPathChange, onSiteHome, injectOnLo
 
   return (
     <View style={[styles.fill, { backgroundColor: colors.page }]}>
+      {showsSavedCopyBar(view) ? (
+        <View
+          accessibilityLiveRegion="polite"
+          style={[styles.offlineBar, { backgroundColor: colors.soft, borderBottomColor: colors.line }]}>
+          <FontText style={[styles.offlineText, { color: colors.ink }]}>{t('app.offline_saved')}</FontText>
+          <TextLink label={t('app.retry')} onPress={() => step('retry')} />
+        </View>
+      ) : null}
       <AppWebView
+        key={`${webEpoch}-${mount}`}
         ref={ref}
-        source={{ uri }}
+        source={opened ? { uri, headers: { [OPENED_HEADER]: String(opened) } } : { uri }}
+        cacheMode={webCacheMode(view.source)}
+        nativeConfig={NATIVE_CONFIG}
         style={[styles.fill, { backgroundColor: colors.page }]}
         applicationNameForUserAgent={APP_USER_AGENT_MARKER}
         sharedCookiesEnabled
@@ -249,8 +339,15 @@ export function SiteView({ path, nonce = 0, onPathChange, onSiteHome, injectOnLo
           loaded.current = true;
           refreshSoon();
         }}
-        onLoad={() => setFailed(false)}
-        onError={() => setFailed(true)}
+        onLoad={() => step('loaded')}
+        onError={({ nativeEvent }) => {
+          // The saved copy of the page that failed (a page of the website), else of the page on screen.
+          const failedUrl =
+            nativeEvent.url && sitePath(SITE_URL, nativeEvent.url) !== null ? nativeEvent.url : current.current;
+          step('load-error', failedUrl);
+          // Tells the app it is offline, so it notices when the network comes back.
+          void refresh();
+        }}
         onRenderProcessGone={() => ref.current?.reload()}
         onContentProcessDidTerminate={() => ref.current?.reload()}
         onFileDownload={({ nativeEvent }) => openOutside(nativeEvent.downloadUrl)}
@@ -271,14 +368,7 @@ export function SiteView({ path, nonce = 0, onPathChange, onSiteHome, injectOnLo
         <View style={[styles.cover, { backgroundColor: colors.page }]}>
           <Panel style={{ gap: 12, borderColor: Brand.alert }}>
             <AppText accessibilityRole="alert">{t('app.load_error')}</AppText>
-            <Button
-              label={t('app.retry')}
-              onPress={() => {
-                setFailed(false);
-                setProgress(0.05);
-                ref.current?.reload();
-              }}
-            />
+            <Button label={t('app.retry')} onPress={() => step('retry')} />
           </Panel>
         </View>
       ) : null}
@@ -298,5 +388,13 @@ const styles = StyleSheet.create({
   track: { position: 'absolute', top: 0, left: 0, right: 0, height: 3 },
   bar: { height: 3, backgroundColor: Brand.sun },
   cover: { ...StyleSheet.absoluteFill, padding: Spacing.three, justifyContent: 'center' },
+  offlineBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.two,
+    paddingHorizontal: Spacing.three,
+    borderBottomWidth: 1,
+  },
+  offlineText: { flex: 1, fontSize: 13, fontWeight: '600', paddingVertical: 6 },
   center: { alignItems: 'center', gap: 12 },
 });

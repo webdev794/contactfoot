@@ -70,6 +70,12 @@ cd android; .\gradlew assembleRelease
 # -> android\app\build\outputs\apk\release\app-release.apk
 ```
 
+Release builds (both ways) are made smaller by `expo-build-properties` in `app.json` (decisions.md 2026-12-28): R8 code
+shrinking and resource shrinking, ARM phones only (`armeabi-v7a`, `arm64-v8a`: every real Android phone; x86 emulators
+need an image with ARM translation, Android 11+), native libraries compressed in the APK; `package.json`
+`expo.autolinking.exclude` keeps out gesture-handler, reanimated and worklets (installed only as peers of expo-router's
+drawer, never used). Minimum Android: Expo's default API 24 (Android 7), so Android 8 phones are covered.
+
 Expo's generated project signs the release APK with the **debug key** (fine to install and test, not for Google Play;
 a real upload key is set up before the store). A plain `http://` server needs `usesCleartextTraffic` and is for local
 tests only; the test server is `https`.
@@ -82,9 +88,12 @@ tests only; the test server is `https`.
   `page/[id].tsx`: a website page above the tabs (Menu pages, Notifications, sign-in, sign-up, My account, sign-out);
   `language.tsx`: the language picker.
 - `src/components/site-view.tsx`: the WebView (User-Agent marker, cookies kept, Android back, loading bar, error panel
-  with Try again, other sites in the browser, file inputs, "Copy my data" to the share sheet); `site-view.web.tsx`: the
-  browser version (`<iframe>`).
-- `src/lib/account.tsx`: `/app/badge` (on start, when the app comes back, every 3 minutes, after page loads).
+  with Try again, other sites in the browser, file inputs, "Copy my data" to the share sheet; offline on Android: the
+  saved copy of a page opened before, under "You are offline: saved copy" + Try again); `site-view.web.tsx`: the
+  browser version (`<iframe>`). `components/web-data-cleaner.tsx`: clears the WebViews' cookies and saved pages when a
+  member who was signed in on the phone no longer is. `components/icon.tsx`: the 6 icons (PNGs from Material Symbols).
+- `src/lib/account.tsx`: `/app/badge` (on start, when the app comes back, every 3 minutes, after page loads); whether
+  the website answered (network back: saved copies are left); when to clear member pages (`memberDataStep`).
 - Shared with the website (`../packages/shared`, imported as `@shared/...`, never copied): the 8 locale files
   (`@shared/i18n`), the menu and pages (`@shared/nav`), the app's address and badge rules (`@shared/appWeb`, node tests
   `appWeb.test.ts`), code lists. New app texts go in `scripts/i18n/specs/74-app.json`, then

@@ -8,6 +8,7 @@ import {
   StyleSheet,
   Text,
   View,
+  type ColorValue,
   type RefreshControlProps,
   type StyleProp,
   type TextProps,
@@ -35,10 +36,25 @@ export function FontText({ style, ...props }: TextProps) {
   return <Text {...props} style={brand([{ fontFamily: Fonts.sans }, style])} />;
 }
 
+/**
+ * A screen's title in the header, drawn by React Native in the brand font: Android's own title bar (Notifications,
+ * Language) kept the phone's font although headerTitleStyle named Barlow.
+ */
+function HeaderTitle({ children, tintColor }: { children: string; tintColor?: ColorValue }) {
+  return (
+    <FontText
+      accessibilityRole="header"
+      numberOfLines={1}
+      style={[headerStyle.headerTitleStyle, styles.headerTitle, { color: tintColor ?? headerStyle.headerTintColor }]}>
+      {children}
+    </FontText>
+  );
+}
+
 /** Header options of the tabs and screens, with the title in the brand font. */
 export function useHeaderStyle() {
   const brand = useBrandFont();
-  return { ...headerStyle, headerTitleStyle: brand(headerStyle.headerTitleStyle) };
+  return { ...headerStyle, headerTitleStyle: brand(headerStyle.headerTitleStyle), headerTitle: HeaderTitle };
 }
 
 /** Text in the brand font and the theme's ink (or muted) colour. */
@@ -126,6 +142,7 @@ export function Screen({
 }
 
 export const styles = StyleSheet.create({
+  headerTitle: { fontSize: 20 },
   panel: {
     borderWidth: 1,
     borderRadius: Radius.panel,

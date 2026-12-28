@@ -3,9 +3,9 @@
 
 import { badgeText } from '@shared/appWeb';
 import { useRouter } from 'expo-router';
-import { SymbolView } from 'expo-symbols';
 import { Pressable, StyleSheet, View } from 'react-native';
 
+import { Icon } from '@/components/icon';
 import { FontText } from '@/components/ui';
 import { Brand, MinTouch } from '@/constants/theme';
 import { useAccount } from '@/lib/account';
@@ -27,11 +27,7 @@ export function BellButton() {
       accessibilityLabel={label}
       onPress={() => openPage(router, 'notifications')}
       style={({ pressed }) => [styles.button, pressed && { opacity: 0.8 }]}>
-      <SymbolView
-        name={{ ios: 'bell.fill', android: 'notifications', web: 'notifications' }}
-        tintColor="#ffffff"
-        size={24}
-      />
+      <Icon name="notifications" color="#ffffff" />
       {count ? (
         <View style={styles.badge} pointerEvents="none">
           <FontText style={styles.badgeText}>{count}</FontText>
