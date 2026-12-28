@@ -8,6 +8,11 @@ How to resume: open the project and tell Claude "read notes/resume_notes.md and 
 ---
 
 
+## 2026-12-28 (Mon) 15:49 — player card done; owner: yes to the update tar
+
+- Worker A: **Shareable player card** done (c977c03, 04ade1d, 869c2e4, 06727b8, 5bcbe88; 2582 tests): /card/{token} for players 18+ (switch, new link, off on My passport; Open Graph previews, noindex; 404 when off, replaced, suspended, deleted or under 18), Plans tag removed, spec 69d; B260 (Appearance labels), B261 (Arabic emails rtl), B262 (long club names) fixed. Migration 2026_12_28_320001: owner's DB backed up `before-card-2026-12-28.sqlite`, migrated, db:seed (demo card for test@). Report: scratchpad `main-setup\a-5bcbe88-report.json` → tester job 15.
+- Owner: "yes, make the tar" (after the current tasks). Tar since eef7fe7 (releases/last-release.json): migrations 300001, 310001, 320001; composer unchanged (no vendor); public/build ships (add the old build assets to the delete list, B22); first scheduled job (`trial-days:remind` hourly) → the owner adds a cron job `php artisan schedule:run` in the hosting panel (README line ~217); /_deploy with "Also add the demo data" ticked; give the DEPLOY_TOKEN from LOGINS.private.md. Show the owner the file list and wait for OK before packing; make-release.ps1 needs a clean tree (no agent edits in main).
+
 ## 2026-12-28 (Mon) 15:34 — owner: finish the current tasks, then the phone test (no new tasks)
 
 - The PC froze ~15:30:35–15:32:20 (memory log gap; free RAM down to 175 MB at 15:21: Chrome ~880 MB, VS Code ~770 MB, Defender ~290 MB + 3 agents). All three agents kept going.
