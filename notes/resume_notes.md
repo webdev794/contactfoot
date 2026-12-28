@@ -8,6 +8,14 @@ How to resume: open the project and tell Claude "read notes/resume_notes.md and 
 ---
 
 
+## 2026-12-28 (Mon) 16:19 — update tar for the test site made and checked
+
+- Owner: "Yes, todays work in tar to extract, to move to https://testcaresortwork.co.in/ContactFoot/". Worker A fixed B265 first (a9ef954; full suite 2593 passed on main).
+- **Tar `releases/contactfoot-2026-12-28_161719-update.tar.gz`** (commit 03e205d, since eef7fe7; 217 files + RELEASE-README/DELETE; 1.2 MB; new public/build; no vendor; nothing to delete in git). File list: `releases/contactfoot-2026-12-28_161719-FILES.txt`. Checked: unpacked in the scratchpad, 124 code files byte-equal to git, manifest's 92 files present, /ContactFoot/build/ base, no .env / sqlite / storage / logs / tests; temp folder deleted. last-release.json and history.json updated by the script.
+- Owner's steps: delete the old `public/build` folder on the server (old JS/CSS, B22), upload + extract the tar in ContactFoot, delete the two RELEASE-*.txt, open /ContactFoot/_deploy with the DEPLOY_TOKEN (LOGINS.private.md) and "Also add the demo data" ticked (3 migrations + demo career checks + demo player card), add the cron job once (`cd <ContactFoot folder> && php artisan schedule:run >> /dev/null 2>&1`, every minute or hourly).
+- Not pushed to GitHub: the push was blocked this time; push when the owner asks (main is ahead of origin since df67c26).
+- Next: APK build 8405e0e1 (main 42cbf89) → download to releases → owner quits Chrome → phone test (7 pending + app parts 3–6 + B254; B266 known).
+
 ## 2026-12-28 (Mon) 16:06 — all current tasks done; stream-b merged (42cbf89); APK building; tar list shown
 
 - Worker B: phone app part 6 done, afb345d (2565 tests): Home lists the 3 newest public offers and the next 3 trial days (GET /api/v1/home), header fits 320 dp, new-version notice (config/mobile_app.php: APP_LATEST_VERSION, APP_DOWNLOAD_URL; empty = none). Report: scratchpad `main-setup\b-afb345d-report.json`. Worker A: B263, B264 fixed (fa02e58). Both workers idle (owner: no new tasks).
