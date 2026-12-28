@@ -8,6 +8,12 @@ How to resume: open the project and tell Claude "read notes/resume_notes.md and 
 ---
 
 
+## 2026-12-28 (Mon) 11:20 — emulator tried with only worker B running: not enough memory
+
+- Worker A and the tester were paused; the emulator booted, but free RAM fell to 12 MB and the watchdog stopped it at 11:13. Rule: emulator only with NO agent running (e.g. when worker B finishes and before the next launch).
+- Relaunched: worker A RESUME 4 (run wf_6386ffcd-3c8), tester job 9 (run wf_2a1d65a4-847). Worker B still running (wf_22ca5a93-902).
+- Next emulator check: the new APK after B's polish task is merged, with all agents paused (helper E:\android-user\shot.sh; start the app with `am start`, not monkey).
+
 ## 2026-12-28 (Mon) 11:05 — PC froze and restarted (out of memory); agents relaunched, NO emulator with agents
 
 - 10:56 free RAM fell to 10 MB with the emulator + 2 workers + tester; the PC restarted 10:58. Rule from now: run the emulator ONLY when all agents are paused (4 GB RAM).
