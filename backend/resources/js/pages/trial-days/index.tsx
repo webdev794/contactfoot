@@ -647,7 +647,14 @@ function ClubEvent({ event: d, selected, clubs, options }: { event: ClubTrialDay
         router.post(
             route('trial_days.cancel', d.id),
             {},
-            { preserveScroll: true, onError: (e) => setError(e.trial_day ?? Object.values(e)[0]), onSuccess: () => setConfirm(false) },
+            {
+                preserveScroll: true,
+                onError: (e) => setError(e.trial_day ?? Object.values(e)[0]),
+                onSuccess: () => {
+                    setConfirm(false);
+                    setEditing(false);
+                },
+            },
         );
 
     return (
@@ -717,7 +724,8 @@ function ClubEvent({ event: d, selected, clubs, options }: { event: ClubTrialDay
                 <div className="flex w-full flex-wrap items-center justify-end gap-x-3 gap-y-1 sm:w-auto sm:flex-col sm:items-end">
                     {d.editable && !confirm && (
                         <button type="button" onClick={() => setEditing((v) => !v)} className={editing ? btnGhost : btnPitch} aria-expanded={editing}>
-                            {editing ? t('virtual_trials.cancel') : t('trial_days.edit.button')}
+                            {/* B263: "Close without saving", never "Cancel" beside "Cancel this trial day". */}
+                            {editing ? t('trial_days.edit.close') : t('trial_days.edit.button')}
                         </button>
                     )}
                     {confirm ? (
@@ -730,7 +738,7 @@ function ClubEvent({ event: d, selected, clubs, options }: { event: ClubTrialDay
                                 onClick={() => setConfirm(false)}
                                 className="text-mute min-h-10 text-sm underline underline-offset-2"
                             >
-                                {t('virtual_trials.cancel')}
+                                {t('trial_days.club.cancel_no')}
                             </button>
                         </>
                     ) : (
@@ -741,7 +749,9 @@ function ClubEvent({ event: d, selected, clubs, options }: { event: ClubTrialDay
                     <FieldError message={error} />
                 </div>
             )}
-            {editing && d.editable && (
+            {/* B264: the form stays open once the event can no longer be edited (hidden, cancelled or over meanwhile), so the
+                refused save shows its reason (trial_days.errors.edit_*) and keeps the typed values; it has its own Close then. */}
+            {editing && (
                 <div className="w-full">
                     <TrialDayForm clubs={clubs} options={options} event={d} onDone={() => setEditing(false)} />
                 </div>
@@ -980,9 +990,17 @@ function TrialDayForm({ clubs, options, event, onDone }: { clubs: Props['clubs']
             <div className="sm:col-span-2">
                 <FieldError message={errors.free_trial_declared ?? errors.trial_day} />
                 {event && registered > 0 && <p className="text-mute mb-1 text-[13px]">{t('trial_days.edit.players_told')}</p>}
-                <button type="submit" disabled={form.processing} className={cn(btnPitch, 'mt-1')}>
-                    {t(event ? 'trial_days.edit.save' : 'trial_days.form.publish')}
-                </button>
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                    <button type="submit" disabled={form.processing} className={cn(btnPitch, 'mt-1')}>
+                        {t(event ? 'trial_days.edit.save' : 'trial_days.form.publish')}
+                    </button>
+                    {/* B264: the card's Edit / Close button is gone once the event can't be edited: close the form here. */}
+                    {event && !event.editable && (
+                        <button type="button" onClick={onDone} className={cn(btnGhost, 'mt-1')}>
+                            {t('trial_days.edit.close')}
+                        </button>
+                    )}
+                </div>
             </div>
         </form>
     );

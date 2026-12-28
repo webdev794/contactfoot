@@ -288,3 +288,59 @@ it('shows a guardian their child\'s registrations read only, only through a link
     expect(td2Props($this, $adult)['wardRegistrations'])->toBe([])->and(td2Props($this, $stranger)['wardRegistrations'])->toBe([]);
     $this->get(route('trial_days'))->assertInertia(fn (Assert $p) => $p->where('wardRegistrations', []));
 });
+
+it('closes the Edit form with a button that is not called "Cancel" beside "Cancel this trial day" (B263)', function () {
+    $page = file_get_contents(resource_path('js/pages/trial-days/index.tsx'));
+    $club = substr($page, strpos($page, 'function ClubEvent('), strpos($page, 'function TrialDayForm(') - strpos($page, 'function ClubEvent('));
+    // The club's event card no longer uses the generic "Cancel" for closing the form or saying no to the cancel.
+    expect($club)->not->toContain("t('virtual_trials.cancel')")
+        ->toContain("editing ? t('trial_days.edit.close') : t('trial_days.edit.button')")
+        ->toContain("t('trial_days.club.cancel_no')");
+
+    // In the 8 languages, both differ from the event's cancel button and from the plain "Cancel".
+    foreach (['fr', 'en', 'es', 'pt', 'de', 'ru', 'zh', 'ar'] as $lang) {
+        $l = json_decode(file_get_contents(base_path("../packages/shared/src/i18n/locales/$lang.json")), true);
+        foreach (['trial_days.edit.close', 'trial_days.club.cancel_no'] as $key) {
+            expect($l[$key] ?? '')->not->toBe('')
+                ->not->toBe($l['virtual_trials.cancel'])
+                ->not->toBe($l['trial_days.club.cancel']);
+        }
+    }
+    $ar = json_decode(file_get_contents(base_path('../packages/shared/src/i18n/locales/ar.json')), true);
+    expect($ar['trial_days.edit.close'])->not->toContain('إلغاء');
+});
+
+it('keeps the Edit form open with the typed values and its reason when the save is refused meanwhile (B264)', function () {
+    [$club, $staff] = td2Club();
+    $admin = User::factory()->admin()->create();
+    $day = td2Day($club);
+    expect(collect(td2Props($this, $staff)['clubEvents'])->firstWhere('id', $day->id)['editable'])->toBeTrue();
+
+    // The form was opened; meanwhile the event is hidden, cancelled or over. The save comes back to the page with the
+    // reason as `errors.trial_day` (shown by the form's FieldError, translated) and the event no longer editable.
+    $day->hide($admin, 'check');
+    $this->actingAs($staff)->from(route('trial_days'))
+        ->patch(route('trial_days.update', $day), td2Edit($day, ['title' => 'New title typed']))
+        ->assertRedirect(route('trial_days'))->assertSessionHasErrors(['trial_day' => 'trial_days.errors.edit_review']);
+    $this->actingAs($staff)->get(route('trial_days'))->assertInertia(fn (Assert $p) => $p
+        ->where('errors.trial_day', 'trial_days.errors.edit_review')
+        ->where('clubEvents', fn ($events) => collect($events)->firstWhere('id', $day->id)['editable'] === false));
+    expect($day->fresh()->title)->toBe('Pro player trial day');
+
+    // The page keeps the form mounted while `editing` (not only while the event is editable), the form shows the
+    // trial_day reason, has its own Close once the card's Edit / Close button is gone, and closes after a cancel.
+    $page = file_get_contents(resource_path('js/pages/trial-days/index.tsx'));
+    expect($page)->not->toContain('editing && d.editable')
+        ->toContain('{editing && (')
+        ->toContain('<FieldError message={errors.free_trial_declared ?? errors.trial_day} />')
+        ->toContain("{event && !event.editable && (\n                        <button type=\"button\" onClick={onDone}")
+        ->toContain("setConfirm(false);\n                    setEditing(false);");
+
+    // The three reasons exist in the 8 languages.
+    foreach (['fr', 'en', 'es', 'pt', 'de', 'ru', 'zh', 'ar'] as $lang) {
+        $l = json_decode(file_get_contents(base_path("../packages/shared/src/i18n/locales/$lang.json")), true);
+        foreach (['edit_cancelled', 'edit_past', 'edit_review'] as $reason) {
+            expect($l["trial_days.errors.$reason"] ?? '')->not->toBe('');
+        }
+    }
+});

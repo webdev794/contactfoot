@@ -48,6 +48,32 @@
             "ar": "حفظ التغييرات"
         }
     },
+    "trial_days.edit.close": {
+        "// note": "B263: closes the Edit form without saving; must read differently from 'Cancel this trial day' (trial_days.club.cancel) next to it.",
+        "manual": {
+            "fr": "Fermer sans enregistrer",
+            "en": "Close without saving",
+            "es": "Cerrar sin guardar",
+            "pt": "Fechar sem guardar",
+            "de": "Schließen ohne Speichern",
+            "ru": "Закрыть без сохранения",
+            "zh": "关闭，不保存",
+            "ar": "إغلاق دون حفظ"
+        }
+    },
+    "trial_days.club.cancel_no": {
+        "// note": "B263: the 'no' answer beside 'Yes, cancel it' when a club cancels its trial day (the event stays).",
+        "manual": {
+            "fr": "Non, la garder",
+            "en": "No, keep it",
+            "es": "No, mantenerla",
+            "pt": "Não, manter",
+            "de": "Nein, behalten",
+            "ru": "Нет, оставить",
+            "zh": "不，保留",
+            "ar": "لا، أبقِه"
+        }
+    },
     "trial_days.edit.players_told": {
         "manual": {
             "fr": "Les joueurs inscrits (et le parent ou tuteur d'un moins de 18 ans) reçoivent une notification si la date, l'heure ou le lieu change.",
