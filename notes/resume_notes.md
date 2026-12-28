@@ -8,6 +8,15 @@ How to resume: open the project and tell Claude "read notes/resume_notes.md and 
 ---
 
 
+## 2026-12-28 (Mon) 13:55 — Administration part 3c done; owner's DB migrated; worker A on server messages in 8 languages
+
+- Worker A: **Administration part 3c** done, e279f5c (2531 tests): "Career confirmations" for verified clubs on My career, Administration › "Career checks" for the team, levels in My career; migration 2026_12_28_300001 (old "Confirmed by the club" demo levels back to "Declared"), demo marker `demo.career_checks`, spec 69a. Owner's DB backed up `before-admin3c-2026-12-28.sqlite`, migrated 300001 + db:seed. Report for the tester: scratchpad `main-setup\a-e279f5c-report.json` → tester job 12 after job 11.
+- Worker A next (run wf_fafec594-abc): B255 first, then Laravel's server messages (validation, sign-in, passwords) in 8 languages + the starter-kit pages (/login, /register, password reset, /settings) checked in 8 languages and 360 px.
+- Tester job 10 done (1d9a71b): B249, B250 verified; new B255 (stream A). Job 11 running: every page the app shows in APP MODE at 360 px.
+- Today's list: items 2 (Privacy policy, Delete your account) and 3 (app polish) added, app link → preview-3 (update again with the end-of-day APK). questions.md item 1: 11 phone photos (`releases/phone-photos/2026-12-28/`, git-ignored).
+- **For worker B's next task** (owner noticed it on the photos): Home's "Contactfoot could not be reached. Check your connection…" also shows when the phone is online but the site answers with an error (404/500); show a different text then (site not available, try later), keep the no-network text for real offline.
+- main's mobile/node_modules: react-native-webview and the two Barlow font packages copied from contactfoot-b (git-ignored), so `npx tsc` in main/mobile passes again.
+
 ## 2026-12-28 (Mon) 13:15 — second phone pass (owner: "finish these tests"); agents relaunched
 
 - Agents paused 12:40–13:15 for it. Emulator with the same APK (preview-3, main d14876e, on the test site), all **OK**: stays signed in after the app and the phone were closed; offline → Try again after reconnecting loads the page; outside link (FIFA directory) opens Chrome; mailto (Protect) opens Gmail; tel (Protect) opens the dialer with the number; Video studio "Choose a file" opens Android's photo picker (no camera choice there, so the camera permission was not seen); Copy my data saves contactfoot-my-data.json (40 KB) to Downloads; Menu pages (News and scores, My estimated value) open above the tabs with a back arrow; sign-out from My account → guest Menu, bell and count gone (the site's redirect to Home handled by the app); sign-in inside the My space tab returns to the same page. No new bug. The tester logged the first pass's bugs as **B253** (tab label cut at the side) and **B254** (back after a page button jumps to Home), both stream B.
