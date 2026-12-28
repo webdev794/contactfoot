@@ -9,7 +9,7 @@ Only what was added to the website or app, in words for the client. Newest day o
 3. Phone app: the website's fonts; when you switch to or from Arabic, the app restarts by itself in the right direction; without network, Home shows the last numbers it received.
 4. "Sign in", "Sign up", "Forgot password" and "Settings" now look like the rest of the website, and all their messages (wrong password, form errors, the password reset email, "Page not found") come in the visitor's language, in all 8 languages.
 5. "My career": each season now shows how far it is checked: "Declared", "Checked at a trial day" or "Confirmed by the club". Verified clubs confirm or refuse the seasons players spent with them ("Career confirmations" on their "My career" page), and the Contactfoot team marks seasons checked at a trial day ("Administration" › "Career checks").
-6. "Trial days": clubs can now edit their own trial day (date, time, place, number of places). Registered players and their parents get a bell when the date, time or place changes, and a reminder bell the day before. Parents see their child's trial days on the page.
+6. "Trial days": clubs can now edit their own trial day (date, time, place, number of places). Registered players and their parents get a bell when the date, time or place changes, and a reminder bell the day before (the reminder starts once the site is on your hosting; the test site does not send it). Parents see their child's trial days on the page.
 
 **To test today's pages** (password for all: `password`; full login list under 2026-12-14):
 - Any visitor: "Privacy policy" and "Delete your account" (links at the bottom of every page).
