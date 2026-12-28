@@ -1,5 +1,6 @@
 import { panel } from '@/components/network/directory';
 import { ArticleCard, ArticleMeta } from '@/components/news/article-meta';
+import { NewTabLink } from '@/components/site/new-tab-link';
 import SiteLayout from '@/layouts/site-layout';
 import { useT } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
@@ -60,15 +61,14 @@ export default function NewsArticle({ article: a, more }: Props) {
                     {source && (
                         <p className="text-mute border-line mt-5 border-t pt-3 text-sm">
                             {url ? (
-                                <a
+                                <NewTabLink
                                     href={url}
-                                    target="_blank"
                                     rel="noopener noreferrer nofollow"
                                     className="text-pitch-2 dark:text-sun inline-flex items-center gap-1 font-semibold underline underline-offset-2"
                                 >
                                     {t('news.source', { source })}
                                     <ExternalLink className="size-3.5" aria-hidden />
-                                </a>
+                                </NewTabLink>
                             ) : (
                                 t('news.source', { source })
                             )}

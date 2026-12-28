@@ -2,6 +2,7 @@ import { AdminShell, DecisionDialog, isolate, sub, tag, type AdminFrame, type De
 import { fieldLabel, linkBtn, panel } from '@/components/network/directory';
 import { btnGhost, btnPitch, btnSun } from '@/components/opportunities/offer-card';
 import { FieldError, inputClass } from '@/components/passport/fields';
+import { NewTabLink } from '@/components/site/new-tab-link';
 import { getJson } from '@/lib/http';
 import { useLocale, useT } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
@@ -245,15 +246,14 @@ export default function AdminNews(props: Props) {
                                                     {t('admin.news.publish')}
                                                 </button>
                                             )}
-                                            <a
+                                            <NewTabLink
                                                 href={route('news.show', a.id)}
-                                                target="_blank"
                                                 rel="noopener"
                                                 className={cn(linkBtn, 'inline-flex min-h-11 items-center px-2')}
                                                 aria-describedby={titleId}
                                             >
                                                 {a.status === 'published' ? t('admin.news.open') : t('admin.news.preview')}
-                                            </a>
+                                            </NewTabLink>
                                         </div>
                                     </article>
                                 </li>

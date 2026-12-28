@@ -2,6 +2,7 @@ import { fieldLabel, linkBtn, panel } from '@/components/network/directory';
 import { chip } from '@/components/news/article-meta';
 import { btnGhost } from '@/components/opportunities/offer-card';
 import { CountryOptions, inputClass } from '@/components/passport/fields';
+import { NewTabLink } from '@/components/site/new-tab-link';
 import { HeroStat, SiteHero } from '@/components/site/site-hero';
 import SiteLayout from '@/layouts/site-layout';
 import { useLocale, useT } from '@/lib/i18n';
@@ -136,14 +137,16 @@ function useMoney() {
     }, [intl]);
 }
 
-/** A link to another page that opens in a new tab, so what was typed here stays (B208: nothing is kept on leaving). */
-function NewTabLink({ page, className, children }: { page: PageId; className?: string; children: ReactNode }) {
+/**
+ * A link to another page that opens in a new tab, so what was typed here stays (B208: nothing is kept on leaving). In the
+ * phone app it opens in the same view (no tabs there; NewTabLink).
+ */
+function PageLink({ page, className, children }: { page: PageId; className?: string; children: ReactNode }) {
     const t = useT();
     return (
-        <a href={pagePath(page)} target="_blank" rel="noopener noreferrer" className={className}>
+        <NewTabLink href={pagePath(page)} newTabLabel={t('compare_offers.new_tab')} className={className}>
             {children}
-            <span className="sr-only"> {t('compare_offers.new_tab')}</span>
-        </a>
+        </NewTabLink>
     );
 }
 
@@ -194,9 +197,9 @@ export default function CompareOffers({ stats, viewer, options }: Props) {
     ) : viewer.noBirthDate ? (
         <>
             {t('compare_offers.no_birth_date')}{' '}
-            <NewTabLink page="passport" className={cn(linkBtn, 'text-[13px]')}>
+            <PageLink page="passport" className={cn(linkBtn, 'text-[13px]')}>
                 {t('nav.passport')}
-            </NewTabLink>
+            </PageLink>
         </>
     ) : null;
 
@@ -322,9 +325,9 @@ function MinorRules() {
             </ul>
             <p className="mt-3 text-sm font-semibold">
                 {t('compare_offers.minor.help')}{' '}
-                <NewTabLink page="protect" className={linkBtn}>
+                <PageLink page="protect" className={linkBtn}>
                     {t('nav.protect')}
-                </NewTabLink>
+                </PageLink>
             </p>
         </section>
     );
@@ -507,9 +510,9 @@ function OfferColumn({
                                     {(w.code === 'asked_for_money' || (w.code === 'club_signs' && w.level === 'red')) && (
                                         <>
                                             {' '}
-                                            <NewTabLink page="protect" className="underline underline-offset-2">
+                                            <PageLink page="protect" className="underline underline-offset-2">
                                                 {t('compare_offers.report')}
-                                            </NewTabLink>
+                                            </PageLink>
                                         </>
                                     )}
                                 </li>

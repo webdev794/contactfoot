@@ -1,4 +1,4 @@
-import { useForm } from '@inertiajs/react';
+import { Link, useForm } from '@inertiajs/react';
 import { FormEventHandler, useRef } from 'react';
 
 // Components...
@@ -34,13 +34,20 @@ export default function DeleteUser() {
     };
 
     return (
-        <div className="space-y-6">
+        // id: the account deletion page's button opens this section (/settings/profile#delete-account).
+        <div id="delete-account" className="scroll-mt-4 space-y-6">
             <HeadingSmall title={t('settings.delete.heading')} description={t('settings.delete.text')} />
             <div className="space-y-4 rounded-lg border border-red-100 bg-red-50 p-4 dark:border-red-200/10 dark:bg-red-700/10">
                 <div className="relative space-y-0.5 text-red-600 dark:text-red-100">
                     <p className="font-medium">{t('settings.delete.warning')}</p>
                     <p className="text-sm">{t('settings.delete.caution')}</p>
                 </div>
+                {/* What erasing removes and keeps, and how to ask without signing in (Google Play's account deletion page). */}
+                <p className="text-sm">
+                    <Link href={route('account_deletion')} className="underline underline-offset-4">
+                        {t('deletion.settings_link')}
+                    </Link>
+                </p>
 
                 <Dialog>
                     <DialogTrigger asChild>

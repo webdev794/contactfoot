@@ -6,7 +6,7 @@ import { useAppMode } from '@/lib/app-mode';
 import { useT } from '@/lib/i18n';
 import { appUrl, CONTACT } from '@/lib/site';
 import type { SharedData } from '@/types';
-import { router, usePage } from '@inertiajs/react';
+import { Link, router, usePage } from '@inertiajs/react';
 import { ReactNode } from 'react';
 
 /**
@@ -49,6 +49,14 @@ export default function SiteLayout({ hero, children }: { hero?: ReactNode; child
             <footer className="bg-pitch text-chalk text-sm">
                 <div className="mx-auto flex max-w-[1320px] flex-wrap justify-between gap-5 px-[max(4vw,16px)] pt-[22px] pb-[84px]">
                     <span>{t('footer.copyright', { year: new Date().getFullYear() })}</span>
+                    <span className="flex flex-wrap gap-x-3">
+                        <Link href={route('privacy')} className="hover:text-white hover:underline">
+                            {t('privacy.title')}
+                        </Link>
+                        <Link href={route('account_deletion')} className="hover:text-white hover:underline">
+                            {t('deletion.link')}
+                        </Link>
+                    </span>
                     <span className="flex flex-wrap gap-x-3">
                         <a href={`mailto:${CONTACT.email}`} className="hover:text-white hover:underline">
                             {CONTACT.email}
@@ -100,6 +108,15 @@ function AppAccountBar() {
                         </button>
                     </>
                 )}
+                {/* The footer with these links is hidden in the app; Google Play asks that both pages stay reachable. */}
+                <span className="text-mute flex basis-full flex-wrap gap-x-3 text-sm">
+                    <Link href={route('privacy')} className="underline underline-offset-2">
+                        {t('privacy.title')}
+                    </Link>
+                    <Link href={route('account_deletion')} className="underline underline-offset-2">
+                        {t('deletion.link')}
+                    </Link>
+                </span>
             </div>
         </section>
     );

@@ -1,4 +1,5 @@
 import InputError from '@/components/input-error';
+import { NewTabLink } from '@/components/site/new-tab-link';
 import { useAppMode } from '@/lib/app-mode';
 import { getJson } from '@/lib/http';
 import { useT } from '@/lib/i18n';
@@ -277,6 +278,17 @@ function AuthForms({ mode, setMode, role, onDone }: { mode: AuthMode; setMode: (
                     />
                 </Field>
             </div>
+            {/* The privacy policy, in a new tab so what was typed here stays (in the phone app, in the same view). */}
+            <p className="text-mute mt-3 text-[13px]">
+                {t('legal.signup_note')}{' '}
+                <NewTabLink
+                    href={route('privacy')}
+                    newTabLabel={t('compare_offers.new_tab')}
+                    className="text-pitch-2 dark:text-sun font-semibold underline"
+                >
+                    {t('privacy.title')}
+                </NewTabLink>
+            </p>
             <div className="mt-4 flex flex-wrap justify-end gap-2.5">
                 <Dialog.Close className={btnGhost}>{t('account.cancel')}</Dialog.Close>
                 <button type="submit" disabled={create.processing} className={btnSun}>

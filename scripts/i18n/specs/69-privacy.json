@@ -1,0 +1,915 @@
+{
+    "// note": "Privacy policy (/privacy) and account deletion (/account-deletion), decisions.md 2026-12-28: draft texts written from what the site really stores, to be checked by the client's lawyer (requirements.md section 5). Manual texts: native review needed. Menu and button names come in as {params} from their own keys.",
+    "legal.draft": {
+        "manual": {
+            "fr": "Projet : ce texte décrit ce que Contactfoot fait réellement aujourd'hui. Un avocat le vérifiera avant le lancement, et il peut encore changer.",
+            "en": "Draft: this text describes what Contactfoot really does today. A lawyer will check it before launch, and it may change.",
+            "es": "Borrador: este texto describe lo que Contactfoot hace realmente hoy. Un abogado lo revisará antes del lanzamiento y puede cambiar.",
+            "pt": "Rascunho: este texto descreve o que a Contactfoot faz realmente hoje. Um advogado vai revê-lo antes do lançamento, e pode mudar.",
+            "de": "Entwurf: Dieser Text beschreibt, was Contactfoot heute tatsächlich tut. Ein Anwalt prüft ihn vor dem Start; er kann sich noch ändern.",
+            "ru": "Черновик: этот текст описывает, что Contactfoot действительно делает сегодня. Перед запуском его проверит юрист, и он может измениться.",
+            "zh": "草案：本文描述 Contactfoot 目前的实际做法。上线前将由律师审核，内容可能会有变动。",
+            "ar": "مسودة: يصف هذا النص ما تقوم به Contactfoot فعليًا اليوم. سيراجعه محامٍ قبل الإطلاق، وقد يتغيّر."
+        }
+    },
+    "legal.updated": {
+        "manual": {
+            "fr": "Dernière mise à jour : {date}",
+            "en": "Last updated: {date}",
+            "es": "Última actualización: {date}",
+            "pt": "Última atualização: {date}",
+            "de": "Zuletzt aktualisiert: {date}",
+            "ru": "Последнее обновление: {date}",
+            "zh": "最后更新：{date}",
+            "ar": "آخر تحديث: {date}"
+        }
+    },
+    "legal.signup_note": {
+        "manual": {
+            "fr": "Comment nous utilisons vos données :",
+            "en": "How we use your data:",
+            "es": "Cómo usamos tus datos:",
+            "pt": "Como usamos os seus dados:",
+            "de": "Wie wir deine Daten verwenden:",
+            "ru": "Как мы используем ваши данные:",
+            "zh": "我们如何使用您的数据：",
+            "ar": "كيف نستخدم بياناتك:"
+        }
+    },
+    "privacy.title": {
+        "manual": {
+            "fr": "Politique de confidentialité",
+            "en": "Privacy policy",
+            "es": "Política de privacidad",
+            "pt": "Política de privacidade",
+            "de": "Datenschutzerklärung",
+            "ru": "Политика конфиденциальности",
+            "zh": "隐私政策",
+            "ar": "سياسة الخصوصية"
+        }
+    },
+    "privacy.subtitle": {
+        "manual": {
+            "fr": "Ce que Contactfoot collecte, pourquoi, qui le voit et combien de temps c'est conservé.",
+            "en": "What Contactfoot collects, why, who sees it and how long it is kept.",
+            "es": "Qué recoge Contactfoot, para qué, quién lo ve y cuánto tiempo se conserva.",
+            "pt": "O que a Contactfoot recolhe, porquê, quem o vê e durante quanto tempo é guardado.",
+            "de": "Was Contactfoot erfasst, warum, wer es sieht und wie lange es aufbewahrt wird.",
+            "ru": "Что собирает Contactfoot, зачем, кто это видит и как долго это хранится.",
+            "zh": "Contactfoot 收集哪些数据、为什么收集、谁能看到以及保存多久。",
+            "ar": "ما تجمعه Contactfoot، ولماذا، ومن يراه، وكم من الوقت يُحتفَظ به."
+        }
+    },
+    "privacy.intro": {
+        "manual": {
+            "fr": "Contactfoot met en relation des joueurs et entraîneurs de football avec des clubs vérifiés. C'est un service d'annonces et de mise en contact : ce n'est pas un agent et il ne prend aucun argent sur les transferts. Cette page explique quelles données personnelles le site et l'application mobile conservent, et pourquoi.",
+            "en": "Contactfoot connects football players and coaches with verified clubs. It is a listing and contact service: it is not an agent and takes no money from transfers. This page explains what personal data the website and the phone app keep, and why.",
+            "es": "Contactfoot pone en contacto a jugadores y entrenadores de fútbol con clubes verificados. Es un servicio de anuncios y de contacto: no es un agente y no cobra nada por los traspasos. Esta página explica qué datos personales guardan el sitio web y la aplicación móvil, y para qué.",
+            "pt": "A Contactfoot põe jogadores e treinadores de futebol em contacto com clubes verificados. É um serviço de anúncios e de contacto: não é um agente e não recebe dinheiro de transferências. Esta página explica que dados pessoais o site e a aplicação móvel guardam, e porquê.",
+            "de": "Contactfoot bringt Fußballspieler und Trainer mit verifizierten Vereinen zusammen. Es ist ein Anzeigen- und Kontaktdienst: kein Spielervermittler, und es nimmt kein Geld aus Transfers. Diese Seite erklärt, welche personenbezogenen Daten die Website und die App speichern und warum.",
+            "ru": "Contactfoot связывает футболистов и тренеров с проверенными клубами. Это сервис объявлений и контактов: он не является агентом и не берёт денег с трансферов. На этой странице объясняется, какие персональные данные хранят сайт и мобильное приложение и зачем.",
+            "zh": "Contactfoot 将足球运动员和教练与经过验证的俱乐部联系起来。它是一个信息发布和联系服务：不是经纪人，也不从转会中收取任何费用。本页说明网站和手机应用保存哪些个人数据以及原因。",
+            "ar": "تربط Contactfoot لاعبي كرة القدم والمدربين بأندية موثَّقة. إنها خدمة إعلانات وتواصل: ليست وكيلًا ولا تأخذ أي مال من الانتقالات. توضّح هذه الصفحة البيانات الشخصية التي يحتفظ بها الموقع وتطبيق الهاتف، ولماذا."
+        }
+    },
+    "privacy.collect.title": {
+        "manual": {
+            "fr": "Ce que nous collectons",
+            "en": "What we collect",
+            "es": "Qué recogemos",
+            "pt": "O que recolhemos",
+            "de": "Was wir erfassen",
+            "ru": "Что мы собираем",
+            "zh": "我们收集什么",
+            "ar": "ما الذي نجمعه"
+        }
+    },
+    "privacy.collect.account": {
+        "manual": {
+            "fr": "Votre compte : nom, adresse e-mail, numéro de téléphone si vous le donnez, type de compte (joueur, entraîneur, club…), langue et mot de passe (conservé uniquement sous une forme brouillée que personne ne peut lire).",
+            "en": "Your account: name, email address, phone number if you give it, account type (player, coach, club…), language, and password (stored only in a scrambled form that nobody can read).",
+            "es": "Tu cuenta: nombre, correo electrónico, número de teléfono si lo das, tipo de cuenta (jugador, entrenador, club…), idioma y contraseña (guardada solo de forma cifrada que nadie puede leer).",
+            "pt": "A sua conta: nome, endereço de e-mail, número de telefone se o indicar, tipo de conta (jogador, treinador, clube…), idioma e palavra-passe (guardada apenas numa forma cifrada que ninguém consegue ler).",
+            "de": "Dein Konto: Name, E-Mail-Adresse, Telefonnummer, falls du sie angibst, Kontotyp (Spieler, Trainer, Verein …), Sprache und Passwort (nur verschlüsselt gespeichert, sodass niemand es lesen kann).",
+            "ru": "Ваш аккаунт: имя, адрес электронной почты, номер телефона, если вы его указали, тип аккаунта (игрок, тренер, клуб…), язык и пароль (хранится только в зашифрованном виде, который никто не может прочитать).",
+            "zh": "您的账户：姓名、电子邮箱、电话号码（如果您提供）、账户类型（球员、教练、俱乐部……）、语言和密码（仅以无人能读取的加密形式保存）。",
+            "ar": "حسابك: الاسم، والبريد الإلكتروني، ورقم الهاتف إن قدّمته، ونوع الحساب (لاعب، مدرب، نادٍ…)، واللغة، وكلمة المرور (تُحفَظ فقط بصيغة مشفّرة لا يستطيع أحد قراءتها)."
+        }
+    },
+    "privacy.collect.birth": {
+        "manual": {
+            "fr": "Votre date de naissance, si vous la donnez : elle décide des règles pour les joueurs de moins de 18 ans. Les autres ne voient jamais la date elle-même, au plus votre âge.",
+            "en": "Your date of birth, if you give it: it decides the rules for players under 18. Others never see the date itself, at most your age.",
+            "es": "Tu fecha de nacimiento, si la das: decide las reglas para los jugadores menores de 18 años. Los demás nunca ven la fecha en sí, como mucho tu edad.",
+            "pt": "A sua data de nascimento, se a indicar: define as regras para jogadores com menos de 18 anos. Os outros nunca veem a data em si, no máximo a sua idade.",
+            "de": "Dein Geburtsdatum, falls du es angibst: Es bestimmt die Regeln für Spieler unter 18. Andere sehen nie das Datum selbst, höchstens dein Alter.",
+            "ru": "Ваша дата рождения, если вы её указали: от неё зависят правила для игроков младше 18 лет. Другие никогда не видят саму дату, самое большее ваш возраст.",
+            "zh": "您的出生日期（如果您提供）：它决定适用于未满 18 岁球员的规则。其他人永远看不到具体日期，最多只能看到您的年龄。",
+            "ar": "تاريخ ميلادك، إن قدّمته: يحدّد القواعد الخاصة باللاعبين دون 18 عامًا. لا يرى الآخرون التاريخ نفسه أبدًا، بل عمرك على الأكثر."
+        }
+    },
+    "privacy.collect.passport": {
+        "manual": {
+            "fr": "« {passport} » et « {career} » : poste, taille, pied fort, nationalités, clubs, saisons, statistiques, licences et palmarès que vous saisissez.",
+            "en": "“{passport}” and “{career}”: position, height, strong foot, nationalities, clubs, seasons, statistics, licences and achievements that you type in.",
+            "es": "«{passport}» y «{career}»: posición, estatura, pie hábil, nacionalidades, clubes, temporadas, estadísticas, licencias y logros que escribes.",
+            "pt": "«{passport}» e «{career}»: posição, altura, pé preferido, nacionalidades, clubes, épocas, estatísticas, licenças e conquistas que escreve.",
+            "de": "„{passport}“ und „{career}“: Position, Größe, starker Fuß, Staatsangehörigkeiten, Vereine, Saisons, Statistiken, Lizenzen und Erfolge, die du einträgst.",
+            "ru": "«{passport}» и «{career}»: позиция, рост, ведущая нога, гражданства, клубы, сезоны, статистика, лицензии и достижения, которые вы вводите.",
+            "zh": "“{passport}”和“{career}”：您填写的位置、身高、惯用脚、国籍、俱乐部、赛季、数据、执照和成就。",
+            "ar": "«{passport}» و«{career}»: المركز، والطول، والقدم المفضّلة، والجنسيات، والأندية، والمواسم، والإحصاءات، والرخص، والإنجازات التي تُدخلها."
+        }
+    },
+    "privacy.collect.media": {
+        "manual": {
+            "fr": "Les photos et vidéos que vous envoyez, et les liens vidéo que vous ajoutez.",
+            "en": "Photos and videos you upload, and the video links you add.",
+            "es": "Las fotos y vídeos que subes, y los enlaces de vídeo que añades.",
+            "pt": "As fotos e vídeos que envia, e as ligações de vídeo que adiciona.",
+            "de": "Fotos und Videos, die du hochlädst, und die Videolinks, die du hinzufügst.",
+            "ru": "Фото и видео, которые вы загружаете, и ссылки на видео, которые вы добавляете.",
+            "zh": "您上传的照片和视频，以及您添加的视频链接。",
+            "ar": "الصور والفيديوهات التي ترفعها، وروابط الفيديو التي تضيفها."
+        }
+    },
+    "privacy.collect.activity": {
+        "manual": {
+            "fr": "Ce que vous faites sur Contactfoot : messages, publications et « j'aime » dans « {community} », candidatures, inscriptions aux « {trial_days} », offres enregistrées, « {scholarships} » suivies, et demandes de formule ou de cadeau.",
+            "en": "What you do on Contactfoot: messages, posts and likes in “{community}”, applications, “{trial_days}” registrations, saved offers, the “{scholarships}” you follow, and plan or gift requests.",
+            "es": "Lo que haces en Contactfoot: mensajes, publicaciones y «me gusta» en «{community}», candidaturas, inscripciones en «{trial_days}», ofertas guardadas, las «{scholarships}» que sigues y solicitudes de plan o de regalo.",
+            "pt": "O que faz na Contactfoot: mensagens, publicações e «gostos» em «{community}», candidaturas, inscrições em «{trial_days}», ofertas guardadas, as «{scholarships}» que acompanha e pedidos de plano ou de oferta.",
+            "de": "Was du auf Contactfoot tust: Nachrichten, Beiträge und Likes in „{community}“, Bewerbungen, Anmeldungen zu „{trial_days}“, gespeicherte Angebote, „{scholarships}“, denen du folgst, sowie Tarif- oder Geschenkanfragen.",
+            "ru": "Ваши действия на Contactfoot: сообщения, публикации и отметки «нравится» в разделе «{community}», отклики, записи на «{trial_days}», сохранённые предложения, отслеживаемые «{scholarships}», запросы тарифа или подарка.",
+            "zh": "您在 Contactfoot 上的活动：消息、在“{community}”中的帖子和点赞、申请、“{trial_days}”报名、收藏的机会、您关注的“{scholarships}”，以及套餐或赠送请求。",
+            "ar": "ما تفعله على Contactfoot: الرسائل، والمنشورات والإعجابات في «{community}»، والترشّحات، والتسجيل في «{trial_days}»، والعروض المحفوظة، و«{scholarships}» التي تتابعها، وطلبات الخطط أو الهدايا."
+        }
+    },
+    "privacy.collect.reports": {
+        "manual": {
+            "fr": "Les signalements que vous envoyez, et les décisions de l'équipe Contactfoot à leur sujet.",
+            "en": "Reports you send, and the Contactfoot team's decisions about them.",
+            "es": "Las denuncias que envías y las decisiones del equipo de Contactfoot sobre ellas.",
+            "pt": "As denúncias que envia e as decisões da equipa Contactfoot sobre elas.",
+            "de": "Meldungen, die du sendest, und die Entscheidungen des Contactfoot-Teams dazu.",
+            "ru": "Ваши жалобы и решения команды Contactfoot по ним.",
+            "zh": "您提交的举报以及 Contactfoot 团队对其作出的决定。",
+            "ar": "البلاغات التي ترسلها، وقرارات فريق Contactfoot بشأنها."
+        }
+    },
+    "privacy.collect.guardian": {
+        "manual": {
+            "fr": "Les liens parent ou tuteur : qui est lié à qui, la date du consentement et les invitations envoyées.",
+            "en": "Parent or guardian links: who is linked to whom, the date consent was given, and the invitations sent.",
+            "es": "Los vínculos con padres o tutores: quién está vinculado con quién, la fecha del consentimiento y las invitaciones enviadas.",
+            "pt": "As ligações com pais ou tutores: quem está ligado a quem, a data do consentimento e os convites enviados.",
+            "de": "Verknüpfungen mit Eltern oder Erziehungsberechtigten: wer mit wem verknüpft ist, das Datum der Einwilligung und die gesendeten Einladungen.",
+            "ru": "Связи с родителями или опекунами: кто с кем связан, дата согласия и отправленные приглашения.",
+            "zh": "家长或监护人关联：谁与谁关联、同意的日期以及发出的邀请。",
+            "ar": "روابط الوالدين أو الأوصياء: من مرتبط بمن، وتاريخ إعطاء الموافقة، والدعوات المرسلة."
+        }
+    },
+    "privacy.collect.clubs": {
+        "manual": {
+            "fr": "Clubs et académies : les informations du club, les documents envoyés pour sa vérification, et les offres, détections et bourses qu'il publie.",
+            "en": "Clubs and academies: the club's details, the documents sent for its verification, and the offers, trial days and scholarships it posts.",
+            "es": "Clubes y academias: los datos del club, los documentos enviados para su verificación y las ofertas, jornadas de prueba y becas que publica.",
+            "pt": "Clubes e academias: os dados do clube, os documentos enviados para a sua verificação e as ofertas, dias de testes e bolsas que publica.",
+            "de": "Vereine und Akademien: die Angaben des Vereins, die für seine Verifizierung gesendeten Dokumente sowie die Angebote, Sichtungstage und Stipendien, die er veröffentlicht.",
+            "ru": "Клубы и академии: данные клуба, документы, отправленные для его проверки, а также публикуемые им предложения, дни просмотров и стипендии.",
+            "zh": "俱乐部和青训学院：俱乐部资料、为验证提交的文件，以及其发布的机会、选拔日和奖学金。",
+            "ar": "الأندية والأكاديميات: بيانات النادي، والمستندات المرسلة للتحقق منه، والعروض وأيام الاختبارات والمنح التي ينشرها."
+        }
+    },
+    "privacy.collect.technical": {
+        "manual": {
+            "fr": "Données techniques : l'adresse internet de votre appareil et le nom de votre navigateur ou de l'application, conservés avec votre session de connexion, et des compteurs de courte durée qui bloquent trop de demandes à la suite.",
+            "en": "Technical data: your device's internet address and the name of your browser or app, kept with your sign-in session, and short-lived counters that block too many requests in a row.",
+            "es": "Datos técnicos: la dirección de internet de tu dispositivo y el nombre de tu navegador o de la aplicación, guardados con tu sesión, y contadores de corta duración que bloquean demasiadas solicitudes seguidas.",
+            "pt": "Dados técnicos: o endereço de internet do seu dispositivo e o nome do seu navegador ou da aplicação, guardados com a sua sessão, e contadores de curta duração que bloqueiam demasiados pedidos seguidos.",
+            "de": "Technische Daten: die Internetadresse deines Geräts und der Name deines Browsers oder der App, gespeichert mit deiner Anmeldesitzung, und kurzlebige Zähler, die zu viele Anfragen hintereinander blockieren.",
+            "ru": "Технические данные: интернет-адрес вашего устройства и название браузера или приложения, хранящиеся вместе с сеансом входа, а также кратковременные счётчики, блокирующие слишком много запросов подряд.",
+            "zh": "技术数据：您设备的网络地址以及浏览器或应用的名称（与您的登录会话一起保存），以及用于阻止连续过多请求的短期计数器。",
+            "ar": "البيانات التقنية: عنوان الإنترنت لجهازك واسم متصفحك أو التطبيق، ويُحفَظان مع جلسة تسجيل دخولك، وعدّادات قصيرة الأمد تمنع الطلبات الكثيرة المتتالية."
+        }
+    },
+    "privacy.collect.not": {
+        "manual": {
+            "fr": "Nous ne collectons ni votre position, ni vos contacts, ni aucune donnée de paiement (rien n'est payant sur Contactfoot pour l'instant).",
+            "en": "We do not collect your location, your contacts or any payment details (nothing is paid on Contactfoot for now).",
+            "es": "No recogemos tu ubicación, tus contactos ni ningún dato de pago (por ahora nada es de pago en Contactfoot).",
+            "pt": "Não recolhemos a sua localização, os seus contactos nem quaisquer dados de pagamento (por agora nada é pago na Contactfoot).",
+            "de": "Wir erfassen weder deinen Standort noch deine Kontakte oder Zahlungsdaten (auf Contactfoot wird derzeit nichts bezahlt).",
+            "ru": "Мы не собираем ваше местоположение, ваши контакты и какие-либо платёжные данные (пока на Contactfoot ничего не оплачивается).",
+            "zh": "我们不收集您的位置、通讯录或任何支付信息（目前 Contactfoot 上没有任何付费项目）。",
+            "ar": "لا نجمع موقعك ولا جهات اتصالك ولا أي بيانات دفع (لا شيء مدفوع على Contactfoot حاليًا)."
+        }
+    },
+    "privacy.why.title": {
+        "manual": {
+            "fr": "Pourquoi nous les utilisons",
+            "en": "Why we use it",
+            "es": "Para qué los usamos",
+            "pt": "Para que os usamos",
+            "de": "Wofür wir sie verwenden",
+            "ru": "Зачем мы их используем",
+            "zh": "我们为什么使用这些数据",
+            "ar": "لماذا نستخدمها"
+        }
+    },
+    "privacy.why.service": {
+        "manual": {
+            "fr": "Pour fournir le service que vous demandez : votre profil, vos candidatures, messages, inscriptions et demandes.",
+            "en": "To provide the service you ask for: your profile, applications, messages, registrations and requests.",
+            "es": "Para prestar el servicio que pides: tu perfil, candidaturas, mensajes, inscripciones y solicitudes.",
+            "pt": "Para prestar o serviço que pede: o seu perfil, candidaturas, mensagens, inscrições e pedidos.",
+            "de": "Um den Dienst zu erbringen, den du nutzt: dein Profil, Bewerbungen, Nachrichten, Anmeldungen und Anfragen.",
+            "ru": "Чтобы предоставлять услугу, которую вы запрашиваете: ваш профиль, отклики, сообщения, записи и запросы.",
+            "zh": "为了提供您所需的服务：您的资料、申请、消息、报名和请求。",
+            "ar": "لتقديم الخدمة التي تطلبها: ملفك الشخصي، وترشّحاتك، ورسائلك، وتسجيلاتك، وطلباتك."
+        }
+    },
+    "privacy.why.safety": {
+        "manual": {
+            "fr": "Pour protéger les joueurs : les règles pour les moins de 18 ans, la vérification automatique qui avertit des demandes d'argent et des contacts extérieurs, et l'examen des signalements par l'équipe.",
+            "en": "To protect players: the rules for under-18s, the automatic check that warns about money requests and outside contacts, and the team's review of reports.",
+            "es": "Para proteger a los jugadores: las reglas para menores de 18 años, la comprobación automática que avisa de peticiones de dinero y contactos externos, y la revisión de las denuncias por el equipo.",
+            "pt": "Para proteger os jogadores: as regras para menores de 18 anos, a verificação automática que avisa sobre pedidos de dinheiro e contactos externos, e a análise das denúncias pela equipa.",
+            "de": "Um Spieler zu schützen: die Regeln für unter 18-Jährige, die automatische Prüfung, die vor Geldforderungen und Kontakten außerhalb warnt, und die Prüfung von Meldungen durch das Team.",
+            "ru": "Чтобы защищать игроков: правила для несовершеннолетних, автоматическая проверка, предупреждающая о требованиях денег и внешних контактах, и рассмотрение жалоб командой.",
+            "zh": "为了保护球员：未满 18 岁者的规则、对索要钱财和站外联系方式发出警告的自动检查，以及团队对举报的审核。",
+            "ar": "لحماية اللاعبين: قواعد من هم دون 18 عامًا، والفحص الآلي الذي ينبّه إلى طلبات المال وجهات الاتصال الخارجية، ومراجعة الفريق للبلاغات."
+        }
+    },
+    "privacy.why.verify": {
+        "manual": {
+            "fr": "Pour vérifier les clubs, les licences et les profils avant qu'ils reçoivent un badge « vérifié » ou « contrôlé ».",
+            "en": "To check clubs, licences and profiles before they get a “verified” or “checked” badge.",
+            "es": "Para comprobar clubes, licencias y perfiles antes de que reciban una insignia de «verificado» o «comprobado».",
+            "pt": "Para verificar clubes, licenças e perfis antes de receberem um selo de «verificado» ou «confirmado».",
+            "de": "Um Vereine, Lizenzen und Profile zu prüfen, bevor sie ein Abzeichen „verifiziert“ oder „geprüft“ erhalten.",
+            "ru": "Чтобы проверять клубы, лицензии и профили, прежде чем они получат значок «проверено».",
+            "zh": "为了在俱乐部、执照和资料获得“已验证”或“已核查”标志之前对其进行核查。",
+            "ar": "للتحقق من الأندية والرخص والملفات قبل حصولها على شارة «موثَّق» أو «تم التحقق»."
+        }
+    },
+    "privacy.why.notify": {
+        "manual": {
+            "fr": "Pour vous prévenir sur le site et dans l'application, et par e-mail (demandes de parent ou tuteur) dès que l'e-mail de Contactfoot est configuré.",
+            "en": "To notify you on the site and in the app, and by email (parent or guardian requests) once Contactfoot's email is set up.",
+            "es": "Para avisarte en el sitio y en la aplicación, y por correo (solicitudes de padres o tutores) cuando el correo de Contactfoot esté configurado.",
+            "pt": "Para o avisar no site e na aplicação, e por e-mail (pedidos de pais ou tutores) quando o e-mail da Contactfoot estiver configurado.",
+            "de": "Um dich auf der Website und in der App zu benachrichtigen, und per E-Mail (Anfragen von Eltern oder Erziehungsberechtigten), sobald die E-Mail von Contactfoot eingerichtet ist.",
+            "ru": "Чтобы уведомлять вас на сайте и в приложении, а также по электронной почте (запросы родителей или опекунов), когда почта Contactfoot будет настроена.",
+            "zh": "为了在网站和应用中通知您，并在 Contactfoot 的电子邮件设置好后通过电子邮件通知您（家长或监护人请求）。",
+            "ar": "لإشعارك على الموقع وفي التطبيق، وبالبريد الإلكتروني (طلبات الوالدين أو الأوصياء) بعد إعداد البريد الإلكتروني لـ Contactfoot."
+        }
+    },
+    "privacy.why.never": {
+        "manual": {
+            "fr": "Nous ne vendons jamais vos données et ne les utilisons jamais pour de la publicité.",
+            "en": "We never sell your data and never use it for advertising.",
+            "es": "Nunca vendemos tus datos ni los usamos para publicidad.",
+            "pt": "Nunca vendemos os seus dados nem os usamos para publicidade.",
+            "de": "Wir verkaufen deine Daten nie und nutzen sie nie für Werbung.",
+            "ru": "Мы никогда не продаём ваши данные и не используем их для рекламы.",
+            "zh": "我们绝不出售您的数据，也绝不将其用于广告。",
+            "ar": "لا نبيع بياناتك أبدًا ولا نستخدمها للإعلانات أبدًا."
+        }
+    },
+    "privacy.who.title": {
+        "manual": {
+            "fr": "Qui voit quoi",
+            "en": "Who sees what",
+            "es": "Quién ve qué",
+            "pt": "Quem vê o quê",
+            "de": "Wer was sieht",
+            "ru": "Кто что видит",
+            "zh": "谁能看到什么",
+            "ar": "من يرى ماذا"
+        }
+    },
+    "privacy.who.public": {
+        "manual": {
+            "fr": "Les pages publiques ne montrent que ce qui est fait pour être public : les offres des clubs vérifiés, les annuaires (clubs, entraîneurs, agents, photographes, sponsors) et les publications de « {community} ».",
+            "en": "Public pages show only what is meant to be public: offers from verified clubs, the directories (clubs, coaches, agents, photographers, sponsors) and posts in “{community}”.",
+            "es": "Las páginas públicas solo muestran lo que está hecho para ser público: ofertas de clubes verificados, los directorios (clubes, entrenadores, agentes, fotógrafos, patrocinadores) y las publicaciones de «{community}».",
+            "pt": "As páginas públicas mostram apenas o que é feito para ser público: ofertas de clubes verificados, os diretórios (clubes, treinadores, agentes, fotógrafos, patrocinadores) e as publicações em «{community}».",
+            "de": "Öffentliche Seiten zeigen nur, was öffentlich sein soll: Angebote verifizierter Vereine, die Verzeichnisse (Vereine, Trainer, Spielervermittler, Fotografen, Sponsoren) und Beiträge in „{community}“.",
+            "ru": "Публичные страницы показывают только то, что предназначено для всех: предложения проверенных клубов, каталоги (клубы, тренеры, агенты, фотографы, спонсоры) и публикации в разделе «{community}».",
+            "zh": "公开页面只显示本就公开的内容：已验证俱乐部的机会、名录（俱乐部、教练、经纪人、摄影师、赞助商）以及“{community}”中的帖子。",
+            "ar": "لا تعرض الصفحات العامة إلا ما هو مُعَدّ ليكون عامًا: عروض الأندية الموثَّقة، والأدلة (الأندية، المدربون، الوكلاء، المصورون، الرعاة)، والمنشورات في «{community}»."
+        }
+    },
+    "privacy.who.talent": {
+        "manual": {
+            "fr": "Les joueurs majeurs apparaissent dans la recherche de talents des clubs, sauf s'ils la désactivent dans « {passport} ». Seul le personnel des clubs et académies vérifiés la voit.",
+            "en": "Adult players appear in the clubs' talent search unless they turn it off in “{passport}”. Only staff of verified clubs and academies see it.",
+            "es": "Los jugadores mayores de edad aparecen en la búsqueda de talentos de los clubes, salvo que la desactiven en «{passport}». Solo la ve el personal de clubes y academias verificados.",
+            "pt": "Os jogadores maiores de idade aparecem na pesquisa de talentos dos clubes, a menos que a desativem em «{passport}». Só o pessoal de clubes e academias verificados a vê.",
+            "de": "Volljährige Spieler erscheinen in der Talentsuche der Vereine, außer sie schalten das in „{passport}“ aus. Nur Mitarbeiter verifizierter Vereine und Akademien sehen sie.",
+            "ru": "Совершеннолетние игроки появляются в поиске талантов для клубов, если не отключат это в разделе «{passport}». Его видят только сотрудники проверенных клубов и академий.",
+            "zh": "成年球员会出现在俱乐部的人才搜索中，除非他们在“{passport}”中关闭此项。只有已验证俱乐部和青训学院的工作人员能看到。",
+            "ar": "يظهر اللاعبون البالغون في بحث الأندية عن المواهب ما لم يوقفوا ذلك في «{passport}». ولا يراه إلا العاملون في الأندية والأكاديميات الموثَّقة."
+        }
+    },
+    "privacy.who.minors": {
+        "manual": {
+            "fr": "Joueurs de moins de 18 ans : aucune photo ni vidéo publique ; visibles par les clubs seulement après le consentement d'un parent ou tuteur ; seuls les clubs vérifiés peuvent leur écrire, et le parent ou tuteur lié reçoit une copie de ces conversations. Un joueur sans date de naissance est protégé de la même façon et n'est pas montré.",
+            "en": "Players under 18: no public photos or videos; shown to clubs only once a parent or guardian has given consent; only verified clubs can write to them, and the linked parent or guardian gets a copy of those conversations. A player without a date of birth is protected in the same way and is not shown.",
+            "es": "Jugadores menores de 18 años: ninguna foto ni vídeo público; visibles para los clubes solo cuando un padre, madre o tutor ha dado su consentimiento; solo los clubes verificados pueden escribirles, y el padre, madre o tutor vinculado recibe una copia de esas conversaciones. Un jugador sin fecha de nacimiento está protegido del mismo modo y no se muestra.",
+            "pt": "Jogadores com menos de 18 anos: nenhuma foto ou vídeo público; visíveis para os clubes só depois do consentimento de um dos pais ou tutor; só os clubes verificados lhes podem escrever, e o pai, mãe ou tutor ligado recebe uma cópia dessas conversas. Um jogador sem data de nascimento é protegido da mesma forma e não é mostrado.",
+            "de": "Spieler unter 18: keine öffentlichen Fotos oder Videos; für Vereine erst sichtbar, wenn ein Elternteil oder Erziehungsberechtigter eingewilligt hat; nur verifizierte Vereine können ihnen schreiben, und der verknüpfte Elternteil oder Erziehungsberechtigte erhält eine Kopie dieser Unterhaltungen. Ein Spieler ohne Geburtsdatum wird genauso geschützt und nicht angezeigt.",
+            "ru": "Игроки младше 18 лет: никаких публичных фото и видео; клубы видят их только после согласия родителя или опекуна; писать им могут только проверенные клубы, а связанный родитель или опекун получает копию этих переписок. Игрок без даты рождения защищён так же и не показывается.",
+            "zh": "未满 18 岁的球员：照片和视频从不公开；只有在家长或监护人同意后才会向俱乐部显示；只有已验证的俱乐部可以给他们发消息，关联的家长或监护人会收到这些对话的副本。没有填写出生日期的球员受到同样的保护，并且不会被显示。",
+            "ar": "اللاعبون دون 18 عامًا: لا صور ولا فيديوهات عامة؛ لا تراهم الأندية إلا بعد موافقة أحد الوالدين أو الوصي؛ لا يراسلهم إلا الأندية الموثَّقة، ويتلقى الوالد أو الوصي المرتبط نسخة من تلك المحادثات. اللاعب الذي لم يُدخل تاريخ ميلاده محمي بالطريقة نفسها ولا يُعرَض."
+        }
+    },
+    "privacy.who.private": {
+        "manual": {
+            "fr": "« {value} » est privée : vous seul la voyez (et votre parent ou tuteur si vous avez moins de 18 ans).",
+            "en": "“{value}” is private: only you see it (and your parent or guardian if you are under 18).",
+            "es": "«{value}» es privado: solo lo ves tú (y tu padre, madre o tutor si tienes menos de 18 años).",
+            "pt": "«{value}» é privado: só você o vê (e o seu pai, mãe ou tutor se tiver menos de 18 anos).",
+            "de": "„{value}“ ist privat: Nur du siehst ihn (und dein Elternteil oder Erziehungsberechtigter, wenn du unter 18 bist).",
+            "ru": "«{value}» видна только вам (и вашему родителю или опекуну, если вам меньше 18 лет).",
+            "zh": "“{value}”是私密的：只有您能看到（未满 18 岁时，您的家长或监护人也能看到）。",
+            "ar": "«{value}» خاصة: لا يراها غيرك (ووالدك أو وصيّك إن كان عمرك دون 18 عامًا)."
+        }
+    },
+    "privacy.who.team": {
+        "manual": {
+            "fr": "L'équipe Contactfoot voit ce dont elle a besoin pour vérifier les clubs et traiter les signalements. Chacune de ses décisions est inscrite dans un journal d'audit.",
+            "en": "The Contactfoot team sees what it needs to check clubs and handle reports. Each of its decisions is written in an audit log.",
+            "es": "El equipo de Contactfoot ve lo que necesita para comprobar clubes y tramitar denuncias. Cada una de sus decisiones queda anotada en un registro de auditoría.",
+            "pt": "A equipa Contactfoot vê o que precisa para verificar clubes e tratar denúncias. Cada uma das suas decisões fica registada num registo de auditoria.",
+            "de": "Das Contactfoot-Team sieht, was es braucht, um Vereine zu prüfen und Meldungen zu bearbeiten. Jede seiner Entscheidungen wird in einem Prüfprotokoll festgehalten.",
+            "ru": "Команда Contactfoot видит то, что ей нужно для проверки клубов и рассмотрения жалоб. Каждое её решение записывается в журнал аудита.",
+            "zh": "Contactfoot 团队只查看核查俱乐部和处理举报所需的内容。团队的每项决定都会记录在审计日志中。",
+            "ar": "يرى فريق Contactfoot ما يحتاجه للتحقق من الأندية ومعالجة البلاغات. ويُسجَّل كل قرار يتخذه في سجل تدقيق."
+        }
+    },
+    "privacy.services.title": {
+        "manual": {
+            "fr": "Les services que nous utilisons",
+            "en": "Services we use",
+            "es": "Servicios que usamos",
+            "pt": "Serviços que usamos",
+            "de": "Dienste, die wir nutzen",
+            "ru": "Сервисы, которые мы используем",
+            "zh": "我们使用的服务",
+            "ar": "الخدمات التي نستخدمها"
+        }
+    },
+    "privacy.services.hosting": {
+        "manual": {
+            "fr": "Hébergement web : le site, sa base de données et les fichiers envoyés sont stockés sur les serveurs de notre hébergeur.",
+            "en": "Web hosting: the site, its database and uploaded files are stored on our hosting provider's servers.",
+            "es": "Alojamiento web: el sitio, su base de datos y los archivos subidos se guardan en los servidores de nuestro proveedor de alojamiento.",
+            "pt": "Alojamento web: o site, a sua base de dados e os ficheiros enviados são guardados nos servidores do nosso fornecedor de alojamento.",
+            "de": "Webhosting: Die Website, ihre Datenbank und hochgeladene Dateien liegen auf den Servern unseres Hosting-Anbieters.",
+            "ru": "Хостинг: сайт, его база данных и загруженные файлы хранятся на серверах нашего хостинг-провайдера.",
+            "zh": "网站托管：网站、数据库和上传的文件存储在我们托管服务商的服务器上。",
+            "ar": "الاستضافة: يُخزَّن الموقع وقاعدة بياناته والملفات المرفوعة على خوادم مزوّد الاستضافة لدينا."
+        }
+    },
+    "privacy.services.fonts": {
+        "manual": {
+            "fr": "Google Fonts : les pages chargent leurs polices depuis Google, qui voit l'adresse internet de votre appareil.",
+            "en": "Google Fonts: pages load their fonts from Google, which sees your device's internet address.",
+            "es": "Google Fonts: las páginas cargan sus tipos de letra desde Google, que ve la dirección de internet de tu dispositivo.",
+            "pt": "Google Fonts: as páginas carregam os tipos de letra a partir da Google, que vê o endereço de internet do seu dispositivo.",
+            "de": "Google Fonts: Die Seiten laden ihre Schriften von Google, das dabei die Internetadresse deines Geräts sieht.",
+            "ru": "Google Fonts: страницы загружают шрифты с серверов Google, которые видят интернет-адрес вашего устройства.",
+            "zh": "Google Fonts：页面从 Google 加载字体，Google 会看到您设备的网络地址。",
+            "ar": "Google Fonts: تحمّل الصفحات خطوطها من Google، التي ترى عنوان الإنترنت لجهازك."
+        }
+    },
+    "privacy.services.email": {
+        "manual": {
+            "fr": "E-mail : dès qu'un service d'e-mail est configuré, Contactfoot envoie ses e-mails par son intermédiaire (par exemple les demandes de parent ou tuteur).",
+            "en": "Email: once an email service is set up, Contactfoot sends its emails through it (for example parent or guardian requests).",
+            "es": "Correo: cuando se configure un servicio de correo, Contactfoot enviará sus correos a través de él (por ejemplo, las solicitudes de padres o tutores).",
+            "pt": "E-mail: quando um serviço de e-mail estiver configurado, a Contactfoot envia os seus e-mails através dele (por exemplo, os pedidos de pais ou tutores).",
+            "de": "E-Mail: Sobald ein E-Mail-Dienst eingerichtet ist, versendet Contactfoot seine E-Mails darüber (zum Beispiel Anfragen von Eltern oder Erziehungsberechtigten).",
+            "ru": "Электронная почта: когда почтовый сервис будет настроен, Contactfoot будет отправлять через него свои письма (например, запросы родителей или опекунов).",
+            "zh": "电子邮件：设置好电子邮件服务后，Contactfoot 会通过它发送邮件（例如家长或监护人请求）。",
+            "ar": "البريد الإلكتروني: بعد إعداد خدمة بريد، ترسل Contactfoot رسائلها عبرها (مثل طلبات الوالدين أو الأوصياء)."
+        }
+    },
+    "privacy.services.video": {
+        "manual": {
+            "fr": "Vidéos : pour l'instant, elles sont conservées en privé sur notre propre serveur ; un service vidéo (Cloudflare Stream) sera utilisé plus tard.",
+            "en": "Videos: for now they are stored privately on our own server; a video service (Cloudflare Stream) will be used later.",
+            "es": "Vídeos: por ahora se guardan de forma privada en nuestro propio servidor; más adelante se usará un servicio de vídeo (Cloudflare Stream).",
+            "pt": "Vídeos: por agora são guardados de forma privada no nosso próprio servidor; mais tarde será usado um serviço de vídeo (Cloudflare Stream).",
+            "de": "Videos: Vorerst werden sie privat auf unserem eigenen Server gespeichert; später wird ein Videodienst (Cloudflare Stream) genutzt.",
+            "ru": "Видео: пока они хранятся закрыто на нашем собственном сервере; позже будет использоваться видеосервис (Cloudflare Stream).",
+            "zh": "视频：目前以私密方式存储在我们自己的服务器上；以后将使用视频服务（Cloudflare Stream）。",
+            "ar": "الفيديوهات: تُحفَظ حاليًا بشكل خاص على خادمنا؛ وسنستخدم لاحقًا خدمة فيديو (Cloudflare Stream)."
+        }
+    },
+    "privacy.services.push": {
+        "manual": {
+            "fr": "Notifications sur le téléphone : elles utiliseront le service Firebase de Google quand elles seront ajoutées.",
+            "en": "Notifications on the phone: they will use Google's Firebase service once they are added.",
+            "es": "Notificaciones en el teléfono: usarán el servicio Firebase de Google cuando se añadan.",
+            "pt": "Notificações no telemóvel: vão usar o serviço Firebase da Google quando forem adicionadas.",
+            "de": "Benachrichtigungen auf dem Handy: Sie nutzen den Dienst Firebase von Google, sobald sie hinzugefügt sind.",
+            "ru": "Уведомления на телефоне: когда они появятся, они будут использовать сервис Firebase от Google.",
+            "zh": "手机通知：添加后将使用 Google 的 Firebase 服务。",
+            "ar": "الإشعارات على الهاتف: ستستخدم خدمة Firebase من Google عند إضافتها."
+        }
+    },
+    "privacy.cookies.title": {
+        "manual": {
+            "fr": "Cookies",
+            "en": "Cookies",
+            "es": "Cookies",
+            "pt": "Cookies",
+            "de": "Cookies",
+            "ru": "Файлы cookie",
+            "zh": "Cookie",
+            "ar": "ملفات تعريف الارتباط"
+        }
+    },
+    "privacy.cookies.text": {
+        "manual": {
+            "fr": "Seulement les cookies nécessaires au site : votre session de connexion (et « {remember} » si vous le cochez), un jeton de sécurité qui protège les formulaires, et votre langue. Votre choix d'affichage clair ou sombre est gardé dans votre navigateur. Aucun cookie de publicité ou de mesure d'audience.",
+            "en": "Only the cookies the site needs: your sign-in session (and “{remember}” when you tick it), a security token that protects forms, and your language. Your light or dark display choice is kept in your browser. No advertising or audience-measurement cookies.",
+            "es": "Solo las cookies que el sitio necesita: tu sesión (y «{remember}» si lo marcas), un código de seguridad que protege los formularios y tu idioma. Tu elección de modo claro u oscuro se guarda en tu navegador. Ninguna cookie de publicidad ni de medición de audiencia.",
+            "pt": "Apenas os cookies de que o site precisa: a sua sessão (e «{remember}» se o marcar), um código de segurança que protege os formulários e o seu idioma. A sua escolha de modo claro ou escuro é guardada no seu navegador. Nenhum cookie de publicidade ou de medição de audiências.",
+            "de": "Nur die Cookies, die die Website braucht: deine Anmeldesitzung (und „{remember}“, wenn du es ankreuzt), ein Sicherheitstoken, das Formulare schützt, und deine Sprache. Deine Wahl zwischen hellem und dunklem Design bleibt in deinem Browser. Keine Werbe- oder Reichweitenmessungs-Cookies.",
+            "ru": "Только необходимые сайту файлы cookie: сеанс входа (и «{remember}», если вы отметили этот пункт), защитный токен для форм и ваш язык. Выбор светлой или тёмной темы хранится в вашем браузере. Никаких рекламных cookie и cookie для измерения аудитории.",
+            "zh": "只使用网站必需的 Cookie：您的登录会话（勾选“{remember}”时也包括它）、保护表单的安全令牌以及您的语言。您选择的浅色或深色显示保存在您的浏览器中。没有广告或受众统计 Cookie。",
+            "ar": "نستخدم فقط ملفات تعريف الارتباط التي يحتاجها الموقع: جلسة تسجيل دخولك (و«{remember}» إذا حدّدته)، ورمز أمان يحمي النماذج، ولغتك. ويُحفَظ اختيارك للعرض الفاتح أو الداكن في متصفحك. لا ملفات تعريف ارتباط للإعلانات أو لقياس الجمهور."
+        }
+    },
+    "privacy.keep.title": {
+        "manual": {
+            "fr": "Combien de temps nous les conservons",
+            "en": "How long we keep it",
+            "es": "Cuánto tiempo los conservamos",
+            "pt": "Durante quanto tempo os guardamos",
+            "de": "Wie lange wir sie aufbewahren",
+            "ru": "Как долго мы их храним",
+            "zh": "我们保存多久",
+            "ar": "مدة الاحتفاظ بها"
+        }
+    },
+    "privacy.keep.account": {
+        "manual": {
+            "fr": "Vos données sont conservées tant que votre compte existe, et supprimées quand vous effacez votre compte.",
+            "en": "Your data is kept as long as your account exists, and deleted when you erase your account.",
+            "es": "Tus datos se conservan mientras exista tu cuenta, y se borran cuando eliminas la cuenta.",
+            "pt": "Os seus dados são guardados enquanto a sua conta existir, e apagados quando elimina a conta.",
+            "de": "Deine Daten bleiben gespeichert, solange dein Konto besteht, und werden gelöscht, wenn du dein Konto löschst.",
+            "ru": "Ваши данные хранятся, пока существует ваш аккаунт, и удаляются, когда вы удаляете аккаунт.",
+            "zh": "您的数据在账户存在期间保存，删除账户时即被删除。",
+            "ar": "تُحفَظ بياناتك ما دام حسابك موجودًا، وتُحذَف عندما تمسح حسابك."
+        }
+    },
+    "privacy.keep.session": {
+        "manual": {
+            "fr": "Une session de connexion se termine après {minutes} minutes sans activité ou quand vous vous déconnectez ; « {remember} » vous garde connecté sur cet appareil jusqu'à ce que vous vous déconnectiez.",
+            "en": "A sign-in session ends after {minutes} minutes without activity or when you sign out; “{remember}” keeps you signed in on that device until you sign out.",
+            "es": "Una sesión termina tras {minutes} minutos sin actividad o cuando cierras sesión; «{remember}» mantiene la sesión abierta en ese dispositivo hasta que la cierres.",
+            "pt": "Uma sessão termina após {minutes} minutos sem atividade ou quando termina a sessão; «{remember}» mantém a sessão iniciada nesse dispositivo até a terminar.",
+            "de": "Eine Anmeldesitzung endet nach {minutes} Minuten ohne Aktivität oder wenn du dich abmeldest; „{remember}“ hält dich auf diesem Gerät angemeldet, bis du dich abmeldest.",
+            "ru": "Сеанс входа завершается после {minutes} минут бездействия или когда вы выходите; «{remember}» сохраняет вход на этом устройстве, пока вы не выйдете.",
+            "zh": "登录会话在 {minutes} 分钟无操作后或您退出登录时结束；“{remember}”会让您在该设备上保持登录，直到您退出。",
+            "ar": "تنتهي جلسة تسجيل الدخول بعد {minutes} دقيقة دون نشاط أو عند تسجيل خروجك؛ ويُبقيك «{remember}» مسجّلًا على ذلك الجهاز حتى تسجّل خروجك."
+        }
+    },
+    "privacy.keep.after": {
+        "manual": {
+            "fr": "Quelques éléments restent après l'effacement d'un compte, sans le nom : les messages envoyés (l'autre personne les voit toujours, de la part de « {deleted} »), les publications signalées dans « {community} » (pour les modérateurs), les signalements envoyés et le journal d'audit de l'équipe.",
+            "en": "A few things stay after an account is erased, without the name: messages sent (the other person still sees them, from “{deleted}”), reported posts in “{community}” (for the moderators), reports sent and the team's audit log.",
+            "es": "Algunas cosas quedan tras borrar una cuenta, sin el nombre: los mensajes enviados (la otra persona los sigue viendo, de «{deleted}»), las publicaciones denunciadas en «{community}» (para los moderadores), las denuncias enviadas y el registro de auditoría del equipo.",
+            "pt": "Algumas coisas ficam depois de uma conta ser eliminada, sem o nome: as mensagens enviadas (a outra pessoa continua a vê-las, de «{deleted}»), as publicações denunciadas em «{community}» (para os moderadores), as denúncias enviadas e o registo de auditoria da equipa.",
+            "de": "Einiges bleibt nach dem Löschen eines Kontos, ohne Namen: gesendete Nachrichten (die andere Person sieht sie weiter, von „{deleted}“), gemeldete Beiträge in „{community}“ (für die Moderatoren), gesendete Meldungen und das Prüfprotokoll des Teams.",
+            "ru": "Кое-что остаётся после удаления аккаунта, но без имени: отправленные сообщения (собеседник по-прежнему видит их от имени «{deleted}»), публикации в разделе «{community}», на которые пожаловались (для модераторов), отправленные жалобы и журнал аудита команды.",
+            "zh": "账户删除后，有少数内容会保留，但不带姓名：已发送的消息（对方仍能看到，显示为“{deleted}”）、“{community}”中被举报的帖子（供版主处理）、已提交的举报以及团队的审计日志。",
+            "ar": "تبقى بعض الأشياء بعد مسح الحساب، دون الاسم: الرسائل المرسلة (يظل الطرف الآخر يراها باسم «{deleted}»)، والمنشورات المُبلَّغ عنها في «{community}» (للمشرفين)، والبلاغات المرسلة، وسجل تدقيق الفريق."
+        }
+    },
+    "privacy.rights.title": {
+        "manual": {
+            "fr": "Vos choix",
+            "en": "Your choices",
+            "es": "Tus opciones",
+            "pt": "As suas opções",
+            "de": "Deine Möglichkeiten",
+            "ru": "Ваши возможности",
+            "zh": "您的选择",
+            "ar": "خياراتك"
+        }
+    },
+    "privacy.rights.copy": {
+        "manual": {
+            "fr": "Copier vos données : « {copy} » dans « {account} » vous donne une copie de tout ce que contient votre compte.",
+            "en": "Copy your data: “{copy}” in “{account}” gives you a copy of everything your account holds.",
+            "es": "Copiar tus datos: «{copy}» en «{account}» te da una copia de todo lo que contiene tu cuenta.",
+            "pt": "Copiar os seus dados: «{copy}» em «{account}» dá-lhe uma cópia de tudo o que a sua conta contém.",
+            "de": "Deine Daten kopieren: „{copy}“ unter „{account}“ gibt dir eine Kopie von allem, was dein Konto enthält.",
+            "ru": "Копия ваших данных: «{copy}» в разделе «{account}» даёт копию всего, что хранится в вашем аккаунте.",
+            "zh": "复制您的数据：在“{account}”中点击“{copy}”，即可获得您账户所有内容的副本。",
+            "ar": "نسخ بياناتك: يمنحك «{copy}» في «{account}» نسخة من كل ما يحتويه حسابك."
+        }
+    },
+    "privacy.rights.edit": {
+        "manual": {
+            "fr": "Corrigez vos informations à tout moment dans « {passport} », « {career} » et « {settings} ».",
+            "en": "Correct your details at any time in “{passport}”, “{career}” and “{settings}”.",
+            "es": "Corrige tus datos cuando quieras en «{passport}», «{career}» y «{settings}».",
+            "pt": "Corrija os seus dados a qualquer momento em «{passport}», «{career}» e «{settings}».",
+            "de": "Korrigiere deine Angaben jederzeit in „{passport}“, „{career}“ und „{settings}“.",
+            "ru": "Исправляйте свои данные в любое время в разделах «{passport}», «{career}» и «{settings}».",
+            "zh": "您可以随时在“{passport}”、“{career}”和“{settings}”中更正您的信息。",
+            "ar": "صحّح بياناتك في أي وقت في «{passport}» و«{career}» و«{settings}»."
+        }
+    },
+    "privacy.rights.erase": {
+        "manual": {
+            "fr": "Effacez votre compte et ses données à tout moment :",
+            "en": "Erase your account and its data at any time:",
+            "es": "Borra tu cuenta y sus datos cuando quieras:",
+            "pt": "Elimine a sua conta e os seus dados a qualquer momento:",
+            "de": "Lösche dein Konto und seine Daten jederzeit:",
+            "ru": "Удалите аккаунт и его данные в любой момент:",
+            "zh": "您可以随时删除账户及其数据：",
+            "ar": "امسح حسابك وبياناته في أي وقت:"
+        }
+    },
+    "privacy.rights.ask": {
+        "manual": {
+            "fr": "Pour toute autre demande sur vos données, écrivez-nous (coordonnées ci-dessous).",
+            "en": "For any other request about your data, write to us (contact details below).",
+            "es": "Para cualquier otra solicitud sobre tus datos, escríbenos (datos de contacto abajo).",
+            "pt": "Para qualquer outro pedido sobre os seus dados, escreva-nos (contactos abaixo).",
+            "de": "Für jede andere Anfrage zu deinen Daten schreib uns (Kontaktdaten unten).",
+            "ru": "По любому другому вопросу о ваших данных напишите нам (контакты ниже).",
+            "zh": "关于您数据的其他任何请求，请写信给我们（联系方式见下文）。",
+            "ar": "لأي طلب آخر بشأن بياناتك، راسلنا (بيانات الاتصال أدناه)."
+        }
+    },
+    "privacy.security.title": {
+        "manual": {
+            "fr": "Sécurité",
+            "en": "Security",
+            "es": "Seguridad",
+            "pt": "Segurança",
+            "de": "Sicherheit",
+            "ru": "Безопасность",
+            "zh": "安全",
+            "ar": "الأمان"
+        }
+    },
+    "privacy.security.text": {
+        "manual": {
+            "fr": "Les pages circulent chiffrées (HTTPS), les mots de passe sont conservés brouillés, les fichiers envoyés sont privés et chaque page vérifie qui peut les voir, et les tentatives de connexion répétées sont bloquées.",
+            "en": "Pages travel encrypted (HTTPS), passwords are stored scrambled, uploaded files are private and each page checks who may see them, and repeated sign-in attempts are blocked.",
+            "es": "Las páginas viajan cifradas (HTTPS), las contraseñas se guardan cifradas, los archivos subidos son privados y cada página comprueba quién puede verlos, y se bloquean los intentos de inicio de sesión repetidos.",
+            "pt": "As páginas circulam cifradas (HTTPS), as palavras-passe são guardadas cifradas, os ficheiros enviados são privados e cada página verifica quem os pode ver, e as tentativas repetidas de início de sessão são bloqueadas.",
+            "de": "Seiten werden verschlüsselt übertragen (HTTPS), Passwörter verschlüsselt gespeichert, hochgeladene Dateien sind privat und jede Seite prüft, wer sie sehen darf, und wiederholte Anmeldeversuche werden blockiert.",
+            "ru": "Страницы передаются в зашифрованном виде (HTTPS), пароли хранятся в зашифрованном виде, загруженные файлы закрыты, и каждая страница проверяет, кто может их видеть, а повторные попытки входа блокируются.",
+            "zh": "页面以加密方式传输（HTTPS），密码以加密形式保存，上传的文件是私密的且每个页面都会检查谁可以查看，多次重复的登录尝试会被阻止。",
+            "ar": "تنتقل الصفحات مشفّرة (HTTPS)، وتُحفَظ كلمات المرور مشفّرة، والملفات المرفوعة خاصة وتتحقق كل صفحة ممن يحق له رؤيتها، وتُحظَر محاولات تسجيل الدخول المتكررة."
+        }
+    },
+    "privacy.contact.title": {
+        "manual": {
+            "fr": "Contact",
+            "en": "Contact",
+            "es": "Contacto",
+            "pt": "Contacto",
+            "de": "Kontakt",
+            "ru": "Контакты",
+            "zh": "联系我们",
+            "ar": "اتصل بنا"
+        }
+    },
+    "privacy.contact.text": {
+        "manual": {
+            "fr": "Questions sur vos données ou sur cette politique :",
+            "en": "Questions about your data or this policy:",
+            "es": "Preguntas sobre tus datos o sobre esta política:",
+            "pt": "Perguntas sobre os seus dados ou sobre esta política:",
+            "de": "Fragen zu deinen Daten oder zu dieser Erklärung:",
+            "ru": "Вопросы о ваших данных или об этой политике:",
+            "zh": "关于您的数据或本政策的问题：",
+            "ar": "أسئلة حول بياناتك أو حول هذه السياسة:"
+        }
+    },
+    "privacy.changes": {
+        "manual": {
+            "fr": "Si cette politique change, la nouvelle version est publiée sur cette page avec sa date.",
+            "en": "If this policy changes, the new version is published on this page with its date.",
+            "es": "Si esta política cambia, la nueva versión se publica en esta página con su fecha.",
+            "pt": "Se esta política mudar, a nova versão é publicada nesta página com a sua data.",
+            "de": "Ändert sich diese Erklärung, wird die neue Fassung mit ihrem Datum auf dieser Seite veröffentlicht.",
+            "ru": "Если политика изменится, новая версия будет опубликована на этой странице с датой.",
+            "zh": "如本政策有变，新版本将连同日期发布在本页。",
+            "ar": "إذا تغيّرت هذه السياسة، تُنشَر النسخة الجديدة في هذه الصفحة مع تاريخها."
+        }
+    },
+    "deletion.title": {
+        "manual": {
+            "fr": "Supprimer votre compte",
+            "en": "Delete your account",
+            "es": "Eliminar tu cuenta",
+            "pt": "Eliminar a sua conta",
+            "de": "Dein Konto löschen",
+            "ru": "Удаление аккаунта",
+            "zh": "删除您的账户",
+            "ar": "حذف حسابك"
+        }
+    },
+    "deletion.link": {
+        "manual": {
+            "fr": "Suppression du compte",
+            "en": "Account deletion",
+            "es": "Eliminación de la cuenta",
+            "pt": "Eliminação da conta",
+            "de": "Kontolöschung",
+            "ru": "Удаление аккаунта",
+            "zh": "删除账户",
+            "ar": "حذف الحساب"
+        }
+    },
+    "deletion.subtitle": {
+        "manual": {
+            "fr": "Comment effacer votre compte Contactfoot, et ce que deviennent vos données. Pas besoin d'être connecté pour lire cette page.",
+            "en": "How to erase your Contactfoot account, and what happens to your data. You don't need to sign in to read this page.",
+            "es": "Cómo borrar tu cuenta de Contactfoot y qué pasa con tus datos. No hace falta iniciar sesión para leer esta página.",
+            "pt": "Como eliminar a sua conta Contactfoot e o que acontece aos seus dados. Não precisa de iniciar sessão para ler esta página.",
+            "de": "Wie du dein Contactfoot-Konto löschst und was mit deinen Daten geschieht. Zum Lesen dieser Seite musst du nicht angemeldet sein.",
+            "ru": "Как удалить аккаунт Contactfoot и что происходит с вашими данными. Чтобы прочитать эту страницу, входить не нужно.",
+            "zh": "如何删除您的 Contactfoot 账户，以及您的数据会如何处理。阅读本页无需登录。",
+            "ar": "كيف تمسح حسابك على Contactfoot، وماذا يحدث لبياناتك. لا تحتاج إلى تسجيل الدخول لقراءة هذه الصفحة."
+        }
+    },
+    "deletion.how.title": {
+        "manual": {
+            "fr": "Comment supprimer votre compte",
+            "en": "How to delete your account",
+            "es": "Cómo eliminar tu cuenta",
+            "pt": "Como eliminar a sua conta",
+            "de": "So löschst du dein Konto",
+            "ru": "Как удалить аккаунт",
+            "zh": "如何删除账户",
+            "ar": "كيف تحذف حسابك"
+        }
+    },
+    "deletion.how.app": {
+        "manual": {
+            "fr": "Dans l'application Contactfoot : touchez « {account} » en bas d'une page, puis « {erase} », saisissez votre mot de passe et touchez « {confirm} ».",
+            "en": "In the Contactfoot app: tap “{account}” at the bottom of a page, then “{erase}”, type your password and tap “{confirm}”.",
+            "es": "En la aplicación Contactfoot: toca «{account}» al final de una página, luego «{erase}», escribe tu contraseña y toca «{confirm}».",
+            "pt": "Na aplicação Contactfoot: toque em «{account}» no fim de uma página, depois em «{erase}», escreva a sua palavra-passe e toque em «{confirm}».",
+            "de": "In der Contactfoot-App: Tippe unten auf einer Seite auf „{account}“, dann auf „{erase}“, gib dein Passwort ein und tippe auf „{confirm}“.",
+            "ru": "В приложении Contactfoot: нажмите «{account}» внизу страницы, затем «{erase}», введите пароль и нажмите «{confirm}».",
+            "zh": "在 Contactfoot 应用中：点击页面底部的“{account}”，然后点击“{erase}”，输入密码并点击“{confirm}”。",
+            "ar": "في تطبيق Contactfoot: اضغط «{account}» أسفل الصفحة، ثم «{erase}»، واكتب كلمة المرور واضغط «{confirm}»."
+        }
+    },
+    "deletion.how.web": {
+        "manual": {
+            "fr": "Sur le site : ouvrez votre menu de compte en haut de la page, puis « {erase} », saisissez votre mot de passe et cliquez sur « {confirm} ».",
+            "en": "On the website: open your account menu at the top of the page, then “{erase}”, type your password and click “{confirm}”.",
+            "es": "En el sitio web: abre el menú de tu cuenta arriba de la página, luego «{erase}», escribe tu contraseña y haz clic en «{confirm}».",
+            "pt": "No site: abra o menu da sua conta no topo da página, depois «{erase}», escreva a sua palavra-passe e clique em «{confirm}».",
+            "de": "Auf der Website: Öffne oben auf der Seite dein Kontomenü, dann „{erase}“, gib dein Passwort ein und klicke auf „{confirm}“.",
+            "ru": "На сайте: откройте меню аккаунта вверху страницы, затем «{erase}», введите пароль и нажмите «{confirm}».",
+            "zh": "在网站上：打开页面顶部的账户菜单，然后点击“{erase}”，输入密码并点击“{confirm}”。",
+            "ar": "على الموقع: افتح قائمة حسابك أعلى الصفحة، ثم «{erase}»، واكتب كلمة المرور وانقر «{confirm}»."
+        }
+    },
+    "deletion.how.settings": {
+        "manual": {
+            "fr": "Ou, dans l'application comme sur le site : « {settings} », onglet « {profile} », « {delete} ».",
+            "en": "Or, in the app and on the website: “{settings}”, “{profile}” tab, “{delete}”.",
+            "es": "O, en la aplicación y en el sitio: «{settings}», pestaña «{profile}», «{delete}».",
+            "pt": "Ou, na aplicação e no site: «{settings}», separador «{profile}», «{delete}».",
+            "de": "Oder, in der App und auf der Website: „{settings}“, Reiter „{profile}“, „{delete}“.",
+            "ru": "Или, в приложении и на сайте: «{settings}», вкладка «{profile}», «{delete}».",
+            "zh": "或者，在应用和网站中：“{settings}”，“{profile}”标签，“{delete}”。",
+            "ar": "أو، في التطبيق وعلى الموقع: «{settings}»، تبويب «{profile}»، «{delete}»."
+        }
+    },
+    "deletion.how.copy": {
+        "manual": {
+            "fr": "Avant de le supprimer, vous pouvez garder une copie de vos données avec « {copy} ».",
+            "en": "Before deleting it, you can keep a copy of your data with “{copy}”.",
+            "es": "Antes de eliminarla, puedes guardar una copia de tus datos con «{copy}».",
+            "pt": "Antes de a eliminar, pode guardar uma cópia dos seus dados com «{copy}».",
+            "de": "Bevor du es löschst, kannst du mit „{copy}“ eine Kopie deiner Daten behalten.",
+            "ru": "Перед удалением вы можете сохранить копию своих данных с помощью «{copy}».",
+            "zh": "删除前，您可以通过“{copy}”保留一份数据副本。",
+            "ar": "قبل حذفه، يمكنك الاحتفاظ بنسخة من بياناتك عبر «{copy}»."
+        }
+    },
+    "deletion.how.now": {
+        "manual": {
+            "fr": "Le compte est supprimé immédiatement, et c'est définitif.",
+            "en": "The account is deleted at once, and this cannot be undone.",
+            "es": "La cuenta se elimina en el acto y no se puede deshacer.",
+            "pt": "A conta é eliminada de imediato e não é possível anular.",
+            "de": "Das Konto wird sofort gelöscht; das lässt sich nicht rückgängig machen.",
+            "ru": "Аккаунт удаляется сразу, и отменить это нельзя.",
+            "zh": "账户会立即删除，且无法撤销。",
+            "ar": "يُحذَف الحساب فورًا، ولا يمكن التراجع عن ذلك."
+        }
+    },
+    "deletion.deleted.title": {
+        "manual": {
+            "fr": "Ce qui est supprimé",
+            "en": "What is deleted",
+            "es": "Qué se borra",
+            "pt": "O que é apagado",
+            "de": "Was gelöscht wird",
+            "ru": "Что удаляется",
+            "zh": "会删除什么",
+            "ar": "ما الذي يُحذَف"
+        }
+    },
+    "deletion.deleted.profile": {
+        "manual": {
+            "fr": "Votre compte et votre profil (« {passport} », « {career} »), vos photos et vidéos, candidatures, inscriptions, offres enregistrées, demandes et notifications.",
+            "en": "Your account and profile (“{passport}”, “{career}”), your photos and videos, applications, registrations, saved offers, requests and notifications.",
+            "es": "Tu cuenta y tu perfil («{passport}», «{career}»), tus fotos y vídeos, candidaturas, inscripciones, ofertas guardadas, solicitudes y notificaciones.",
+            "pt": "A sua conta e o seu perfil («{passport}», «{career}»), as suas fotos e vídeos, candidaturas, inscrições, ofertas guardadas, pedidos e notificações.",
+            "de": "Dein Konto und Profil („{passport}“, „{career}“), deine Fotos und Videos, Bewerbungen, Anmeldungen, gespeicherten Angebote, Anfragen und Benachrichtigungen.",
+            "ru": "Ваш аккаунт и профиль («{passport}», «{career}»), ваши фото и видео, отклики, записи, сохранённые предложения, запросы и уведомления.",
+            "zh": "您的账户和资料（“{passport}”、“{career}”）、照片和视频、申请、报名、收藏的机会、请求和通知。",
+            "ar": "حسابك وملفك («{passport}»، «{career}»)، وصورك وفيديوهاتك، وترشّحاتك، وتسجيلاتك، والعروض المحفوظة، وطلباتك، وإشعاراتك."
+        }
+    },
+    "deletion.deleted.guardian": {
+        "manual": {
+            "fr": "Vos liens parent ou tuteur : l'autre personne est prévenue que le lien a pris fin, sans votre nom.",
+            "en": "Your parent or guardian links: the other person is told that the link has ended, without your name.",
+            "es": "Tus vínculos con padres o tutores: se avisa a la otra persona de que el vínculo terminó, sin tu nombre.",
+            "pt": "As suas ligações com pais ou tutores: a outra pessoa é avisada de que a ligação terminou, sem o seu nome.",
+            "de": "Deine Verknüpfungen mit Eltern oder Erziehungsberechtigten: Die andere Person erfährt, dass die Verknüpfung beendet ist, ohne deinen Namen.",
+            "ru": "Ваши связи с родителями или опекунами: другая сторона получает уведомление о том, что связь прекращена, без вашего имени.",
+            "zh": "您与家长或监护人的关联：对方会收到关联已结束的通知，但不显示您的姓名。",
+            "ar": "روابطك مع الوالدين أو الأوصياء: يُبلَّغ الطرف الآخر بانتهاء الرابط، دون ذكر اسمك."
+        }
+    },
+    "deletion.deleted.community": {
+        "manual": {
+            "fr": "Vos publications et « j'aime » dans « {community} », sauf les publications signalées ou marquées comme à risque (voir plus bas).",
+            "en": "Your posts and likes in “{community}”, except posts that were reported or flagged as risky (see below).",
+            "es": "Tus publicaciones y «me gusta» en «{community}», salvo las publicaciones denunciadas o marcadas como de riesgo (ver abajo).",
+            "pt": "As suas publicações e «gostos» em «{community}», exceto as publicações denunciadas ou marcadas como de risco (ver abaixo).",
+            "de": "Deine Beiträge und Likes in „{community}“, außer gemeldeten oder als riskant markierten Beiträgen (siehe unten).",
+            "ru": "Ваши публикации и отметки «нравится» в разделе «{community}», кроме публикаций, на которые пожаловались или которые отмечены как опасные (см. ниже).",
+            "zh": "您在“{community}”中的帖子和点赞，被举报或被标记为有风险的帖子除外（见下文）。",
+            "ar": "منشوراتك وإعجاباتك في «{community}»، باستثناء المنشورات المُبلَّغ عنها أو المُعلَّمة كخطرة (انظر أدناه)."
+        }
+    },
+    "deletion.deleted.conversations": {
+        "manual": {
+            "fr": "Les conversations où il ne reste personne d'autre.",
+            "en": "Conversations in which nobody else is left.",
+            "es": "Las conversaciones en las que no queda nadie más.",
+            "pt": "As conversas em que não resta mais ninguém.",
+            "de": "Unterhaltungen, in denen niemand sonst mehr ist.",
+            "ru": "Переписки, в которых больше никого не осталось.",
+            "zh": "没有其他参与者的对话。",
+            "ar": "المحادثات التي لم يبقَ فيها أحد غيرك."
+        }
+    },
+    "deletion.kept.title": {
+        "manual": {
+            "fr": "Ce qui est conservé, et pourquoi",
+            "en": "What is kept, and why",
+            "es": "Qué se conserva, y por qué",
+            "pt": "O que é guardado, e porquê",
+            "de": "Was bleibt, und warum",
+            "ru": "Что сохраняется и почему",
+            "zh": "会保留什么，以及原因",
+            "ar": "ما الذي يُحتفَظ به، ولماذا"
+        }
+    },
+    "deletion.kept.messages": {
+        "manual": {
+            "fr": "Les messages que vous avez envoyés restent dans la conversation de l'autre personne, affichés de la part de « {deleted} » : c'est aussi sa conversation.",
+            "en": "Messages you sent stay in the other person's conversation, shown from “{deleted}”: it is their conversation too.",
+            "es": "Los mensajes que enviaste se quedan en la conversación de la otra persona, mostrados como de «{deleted}»: también es su conversación.",
+            "pt": "As mensagens que enviou ficam na conversa da outra pessoa, mostradas como de «{deleted}»: a conversa também é dela.",
+            "de": "Nachrichten, die du gesendet hast, bleiben in der Unterhaltung der anderen Person, angezeigt als von „{deleted}“: Es ist auch ihre Unterhaltung.",
+            "ru": "Отправленные вами сообщения остаются в переписке собеседника от имени «{deleted}»: это и его переписка.",
+            "zh": "您发送的消息会保留在对方的对话中，显示为来自“{deleted}”：这也是对方的对话。",
+            "ar": "تبقى الرسائل التي أرسلتها في محادثة الطرف الآخر، معروضة باسم «{deleted}»: فهي محادثته أيضًا."
+        }
+    },
+    "deletion.kept.reported": {
+        "manual": {
+            "fr": "Les publications de « {community} » signalées ou marquées comme à risque restent pour les modérateurs, sans votre nom.",
+            "en": "Posts in “{community}” that were reported or flagged as risky stay for the moderators, without your name.",
+            "es": "Las publicaciones de «{community}» denunciadas o marcadas como de riesgo se quedan para los moderadores, sin tu nombre.",
+            "pt": "As publicações em «{community}» denunciadas ou marcadas como de risco ficam para os moderadores, sem o seu nome.",
+            "de": "Gemeldete oder als riskant markierte Beiträge in „{community}“ bleiben für die Moderatoren, ohne deinen Namen.",
+            "ru": "Публикации в разделе «{community}», на которые пожаловались или которые отмечены как опасные, остаются для модераторов без вашего имени.",
+            "zh": "“{community}”中被举报或被标记为有风险的帖子会保留给版主处理，但不显示您的姓名。",
+            "ar": "تبقى المنشورات في «{community}» المُبلَّغ عنها أو المُعلَّمة كخطرة للمشرفين، دون اسمك."
+        }
+    },
+    "deletion.kept.reports": {
+        "manual": {
+            "fr": "Les signalements que vous avez envoyés et le journal d'audit de l'équipe restent, sans votre nom, pour la sécurité et pour que l'équipe puisse finir de les traiter.",
+            "en": "Reports you sent and the team's audit log stay, without your name, for safety and so that the team can finish handling them.",
+            "es": "Las denuncias que enviaste y el registro de auditoría del equipo se conservan, sin tu nombre, por seguridad y para que el equipo pueda terminar de tramitarlas.",
+            "pt": "As denúncias que enviou e o registo de auditoria da equipa ficam, sem o seu nome, por segurança e para que a equipa possa terminar de as tratar.",
+            "de": "Gesendete Meldungen und das Prüfprotokoll des Teams bleiben ohne deinen Namen, aus Sicherheitsgründen und damit das Team sie zu Ende bearbeiten kann.",
+            "ru": "Отправленные вами жалобы и журнал аудита команды сохраняются без вашего имени — для безопасности и чтобы команда могла завершить их рассмотрение.",
+            "zh": "您提交的举报和团队的审计日志会保留（不显示您的姓名），以保障安全并让团队完成处理。",
+            "ar": "تبقى البلاغات التي أرسلتها وسجل تدقيق الفريق، دون اسمك، لدواعٍ أمنية ولكي يُكمل الفريق معالجتها."
+        }
+    },
+    "deletion.kept.club": {
+        "manual": {
+            "fr": "Les offres, détections et bourses publiées pour un club restent au club.",
+            "en": "Offers, trial days and scholarships posted for a club stay with the club.",
+            "es": "Las ofertas, jornadas de prueba y becas publicadas para un club se quedan con el club.",
+            "pt": "As ofertas, dias de testes e bolsas publicados para um clube ficam com o clube.",
+            "de": "Angebote, Sichtungstage und Stipendien, die für einen Verein veröffentlicht wurden, bleiben beim Verein.",
+            "ru": "Предложения, дни просмотров и стипендии, опубликованные от имени клуба, остаются у клуба.",
+            "zh": "为俱乐部发布的机会、选拔日和奖学金仍归俱乐部所有。",
+            "ar": "تبقى العروض وأيام الاختبارات والمنح المنشورة باسم نادٍ لدى النادي."
+        }
+    },
+    "deletion.email.title": {
+        "manual": {
+            "fr": "Vous ne pouvez pas vous connecter ?",
+            "en": "You can't sign in?",
+            "es": "¿No puedes iniciar sesión?",
+            "pt": "Não consegue iniciar sessão?",
+            "de": "Du kannst dich nicht anmelden?",
+            "ru": "Не можете войти?",
+            "zh": "无法登录？",
+            "ar": "لا تستطيع تسجيل الدخول؟"
+        }
+    },
+    "deletion.email.text": {
+        "manual": {
+            "fr": "Écrivez-nous depuis l'adresse e-mail de votre compte, avec le nom du compte, pour demander sa suppression. Nous vérifions que la demande vient bien du titulaire du compte et supprimons le compte sous 30 jours.",
+            "en": "Write to us from your account's email address, with the account's name, and ask us to delete it. We check that the request comes from the account's owner and delete the account within 30 days.",
+            "es": "Escríbenos desde el correo de tu cuenta, con el nombre de la cuenta, y pídenos que la eliminemos. Comprobamos que la solicitud viene del titular de la cuenta y la eliminamos en un plazo de 30 días.",
+            "pt": "Escreva-nos a partir do e-mail da sua conta, com o nome da conta, e peça-nos que a eliminemos. Verificamos que o pedido vem do titular da conta e eliminamos a conta no prazo de 30 dias.",
+            "de": "Schreib uns von der E-Mail-Adresse deines Kontos, mit dem Namen des Kontos, und bitte uns, es zu löschen. Wir prüfen, ob die Anfrage vom Inhaber des Kontos kommt, und löschen das Konto innerhalb von 30 Tagen.",
+            "ru": "Напишите нам с адреса электронной почты вашего аккаунта, укажите имя аккаунта и попросите его удалить. Мы проверим, что запрос пришёл от владельца аккаунта, и удалим аккаунт в течение 30 дней.",
+            "zh": "请用您账户的电子邮箱写信给我们，注明账户名称并要求删除。我们会核实请求确实来自账户所有者，并在 30 天内删除该账户。",
+            "ar": "راسلنا من البريد الإلكتروني لحسابك، مع اسم الحساب، واطلب حذفه. نتحقق من أن الطلب صادر عن صاحب الحساب ونحذف الحساب خلال 30 يومًا."
+        }
+    },
+    "deletion.privacy": {
+        "manual": {
+            "fr": "Plus d'informations sur vos données :",
+            "en": "More about your data:",
+            "es": "Más sobre tus datos:",
+            "pt": "Mais sobre os seus dados:",
+            "de": "Mehr zu deinen Daten:",
+            "ru": "Подробнее о ваших данных:",
+            "zh": "关于您数据的更多信息：",
+            "ar": "المزيد عن بياناتك:"
+        }
+    },
+    "deletion.settings_link": {
+        "manual": {
+            "fr": "Ce qui est supprimé et ce qui est conservé",
+            "en": "What is deleted and what is kept",
+            "es": "Qué se borra y qué se conserva",
+            "pt": "O que é apagado e o que é guardado",
+            "de": "Was gelöscht wird und was bleibt",
+            "ru": "Что удаляется и что сохраняется",
+            "zh": "会删除什么、保留什么",
+            "ar": "ما الذي يُحذَف وما الذي يُحتفَظ به"
+        }
+    },
+    "deletion.signed_in": {
+        "manual": {
+            "fr": "Vous êtes connecté : supprimez votre compte depuis vos paramètres.",
+            "en": "You are signed in: delete your account from your settings.",
+            "es": "Has iniciado sesión: elimina tu cuenta desde tus ajustes.",
+            "pt": "Tem sessão iniciada: elimine a sua conta nas suas definições.",
+            "de": "Sie sind angemeldet: Löschen Sie Ihr Konto in Ihren Einstellungen.",
+            "ru": "Вы вошли в аккаунт: удалите его в своих настройках.",
+            "zh": "您已登录：可在设置中删除您的账户。",
+            "ar": "أنت مسجّل الدخول: احذف حسابك من إعداداتك."
+        }
+    },
+    "deletion.go_settings": {
+        "manual": {
+            "fr": "Supprimer mon compte dans les paramètres",
+            "en": "Delete my account in Settings",
+            "es": "Eliminar mi cuenta en los ajustes",
+            "pt": "Eliminar a minha conta nas definições",
+            "de": "Mein Konto in den Einstellungen löschen",
+            "ru": "Удалить аккаунт в настройках",
+            "zh": "在设置中删除我的账户",
+            "ar": "حذف حسابي من الإعدادات"
+        }
+    }
+}

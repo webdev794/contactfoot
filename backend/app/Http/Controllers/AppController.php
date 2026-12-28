@@ -15,7 +15,10 @@ class AppController extends Controller
 {
     /**
      * GET /app/badge: the numbers of the app's bell and Messages tab for the session's member, the same counts as the
-     * website's header (unread notifications, conversations with unread messages). Nothing else: no name, no id.
+     * website's header (unread notifications, conversations with unread messages), and the member's own account type
+     * (`role`: player, club, academy, admin…; null for guests) so the app shows My posted offers and Administration as the
+     * website's menu does. A suspended admin gets null, as the website hides the console from them (isActiveAdmin). Nothing
+     * else: no name, no id.
      */
     public function badge(Request $request): JsonResponse
     {
@@ -25,6 +28,7 @@ class AppController extends Controller
             'signed_in' => $user !== null,
             'bells' => $user ? $user->unreadNotifications()->count() : 0,
             'messages' => $user ? Conversation::unreadCountFor($user) : 0,
+            'role' => $user && ($user->isActiveAdmin() || ! $user->isAdmin()) ? $user->role : null,
         ])->header('Cache-Control', 'no-store, private');
     }
 

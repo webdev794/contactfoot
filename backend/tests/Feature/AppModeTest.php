@@ -104,7 +104,7 @@ it('reads ?lang on page loads only, never on a form sent', function () {
 
 it('gives a guest the badge with nothing in it', function () {
     $this->getJson(route('app.badge'))->assertOk()
-        ->assertExactJson(['signed_in' => false, 'bells' => 0, 'messages' => 0])
+        ->assertExactJson(['signed_in' => false, 'bells' => 0, 'messages' => 0, 'role' => null])
         ->assertHeader('Cache-Control', 'no-store, private');
     expect(route('app.badge', absolute: false))->toBe('/app/badge');
 });
@@ -117,13 +117,13 @@ it('gives a member the website\'s unread counts and nothing else', function () {
     appNotify($agent);
 
     $this->actingAs($player)->getJson(route('app.badge'))->assertOk()
-        ->assertExactJson(['signed_in' => true, 'bells' => 1, 'messages' => 0]);
+        ->assertExactJson(['signed_in' => true, 'bells' => 1, 'messages' => 0, 'role' => 'player']);
 
     // A message from the agent: one unread conversation, and its bell.
     $this->actingAs($agent)->post(route('messages.contact', $player), ['body' => 'Hello, could you send your stats?']);
     expect(Conversation::unreadCountFor($player))->toBe(1);
     $badge = $this->actingAs($player)->getJson(route('app.badge'))->assertOk()
-        ->assertExactJson(['signed_in' => true, 'bells' => 2, 'messages' => 1])->json();
+        ->assertExactJson(['signed_in' => true, 'bells' => 2, 'messages' => 1, 'role' => 'player'])->json();
     // The same numbers as the website's header (shared props) and its poll.
     $this->actingAs($player)->getJson(route('messages.unread'))->assertJson(['messages' => $badge['messages'], 'notifications' => $badge['bells']]);
     $this->actingAs($player)->get('/')->assertInertia(fn (Assert $p) => $p
@@ -131,7 +131,31 @@ it('gives a member the website\'s unread counts and nothing else', function () {
 
     // Read: back to zero.
     $this->actingAs($player)->postJson('/notifications/read');
-    $this->actingAs($player)->getJson(route('app.badge'))->assertExactJson(['signed_in' => true, 'bells' => 0, 'messages' => 1]);
+    $this->actingAs($player)->getJson(route('app.badge'))->assertExactJson(['signed_in' => true, 'bells' => 0, 'messages' => 1, 'role' => 'player']);
+});
+
+it('sends the member\'s own account type, so the app shows the website\'s menu (null for a suspended admin)', function () {
+    foreach (['club', 'academy', 'admin', 'coach', 'agent', 'scout', 'photographer', 'sponsor'] as $role) {
+        $user = User::factory()->role($role)->create();
+        $this->actingAs($user)->getJson(route('app.badge'))->assertOk()
+            ->assertExactJson(['signed_in' => true, 'bells' => 0, 'messages' => 0, 'role' => $role]);
+    }
+    // A suspended admin: no Administration in the app, as on the website (the console refuses them).
+    $admin = User::factory()->role('admin')->create(['status' => 'suspended']);
+    $this->actingAs($admin)->getJson(route('app.badge'))->assertJson(['signed_in' => true, 'role' => null]);
+    // A suspended club member keeps its type (the website keeps My posted offers in its menu and explains there).
+    $club = User::factory()->role('club')->create(['status' => 'suspended']);
+    $this->actingAs($club)->getJson(route('app.badge'))->assertJson(['role' => 'club']);
+});
+
+it('keeps the badge private: no cache, no CORS, nothing for another origin', function () {
+    $user = User::factory()->role('admin')->create();
+    $this->actingAs($user)->withHeader('Origin', 'https://evil.example')->getJson(route('app.badge'))->assertOk()
+        ->assertHeader('Cache-Control', 'no-store, private')
+        ->assertHeaderMissing('Access-Control-Allow-Origin')
+        ->assertHeaderMissing('Access-Control-Allow-Credentials');
+    $this->withHeader('Origin', 'https://evil.example')->withHeader('Access-Control-Request-Method', 'GET')
+        ->options('/app/badge')->assertHeaderMissing('Access-Control-Allow-Origin');
 });
 
 it('has its own limiter on the badge', function () {

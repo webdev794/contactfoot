@@ -5,6 +5,7 @@ import { CountryOptions, FieldError, inputClass, useLanguageName } from '@/compo
 import { GuardianPanel, type GuardianPanelData } from '@/components/passport/guardian-panel';
 import type { CoachPassport, Completeness, MediaItem, Mode, PassportOptions, PlayerPassport } from '@/components/passport/types';
 import { openAuthDialog } from '@/components/site/account-menu';
+import { NewTabLink } from '@/components/site/new-tab-link';
 import { HeroStat, SiteHero } from '@/components/site/site-hero';
 import SiteLayout from '@/layouts/site-layout';
 import { useLocale, useT } from '@/lib/i18n';
@@ -441,9 +442,9 @@ function PassportTags({ player, coach, badge }: { player: PlayerPassport | null;
         );
     if (player?.video_url)
         items.push(
-            <a href={player.video_url} target="_blank" rel="noopener noreferrer nofollow" className={cn(tag, 'underline')}>
+            <NewTabLink href={player.video_url} rel="noopener noreferrer nofollow" className={cn(tag, 'underline')}>
                 {t('passport.watch_video')}
-            </a>,
+            </NewTabLink>,
         );
     // My career: players' seasons, coaches' coaching career.
     if (player || coach)

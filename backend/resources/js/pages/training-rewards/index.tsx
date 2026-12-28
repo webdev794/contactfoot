@@ -2,6 +2,7 @@ import { linkBtn, panel } from '@/components/network/directory';
 import { chip } from '@/components/news/article-meta';
 import { btnGhost } from '@/components/opportunities/offer-card';
 import { inputClass } from '@/components/passport/fields';
+import { NewTabLink } from '@/components/site/new-tab-link';
 import { HeroStat, SiteHero } from '@/components/site/site-hero';
 import SiteLayout from '@/layouts/site-layout';
 import { useLocale, useT } from '@/lib/i18n';
@@ -338,10 +339,9 @@ export default function TrainingRewards({ stats, viewer }: Props) {
                         <p className="font-semibold">{t('training_rewards.never_pay')}</p>
                         <p>
                             {t('training_rewards.report')}{' '}
-                            <a href={pagePath('protect')} target="_blank" rel="noopener noreferrer" className={cn(linkBtn, 'text-sm')}>
+                            <NewTabLink href={pagePath('protect')} newTabLabel={t('training_rewards.new_tab')} className={cn(linkBtn, 'text-sm')}>
                                 {t('nav.protect')}
-                                <span className="sr-only"> {t('training_rewards.new_tab')}</span>
-                            </a>
+                            </NewTabLink>
                         </p>
                     </div>
                 </aside>
@@ -361,15 +361,13 @@ export default function TrainingRewards({ stats, viewer }: Props) {
 
             <p className="text-mute mt-4 text-[13px]">
                 {t('training_rewards.note')}{' '}
-                <a
+                <NewTabLink
                     href={CLEARING_HOUSE_URL}
-                    target="_blank"
-                    rel="noopener noreferrer"
+                    newTabLabel={t('training_rewards.new_tab')}
                     className="text-pitch-2 dark:text-sun font-semibold whitespace-nowrap underline underline-offset-2"
                 >
                     {t('training_rewards.clearing_house')}
-                    <span className="sr-only"> {t('training_rewards.new_tab')}</span>
-                </a>
+                </NewTabLink>
             </p>
             <div className="border-line text-mute mt-4 space-y-1.5 border-t pt-3 text-[13px]">
                 <p>{t('training_rewards.example_note')}</p>
@@ -395,14 +393,14 @@ function CareerFill({ career, filled, onFill }: { career: NonNullable<Props['vie
         );
     }
     if (!career.needsBirthDate) return null;
-    // A link to another page opens in a new tab, so what was typed here stays (nothing is kept on leaving, B208).
+    // A link to another page opens in a new tab, so what was typed here stays (nothing is kept on leaving, B208); in the
+    // phone app, in the same view (NewTabLink).
     return (
         <p className="text-mute mt-2 text-[13px]">
             {t('training_rewards.career.no_birth_date')}{' '}
-            <a href={pagePath('passport')} target="_blank" rel="noopener noreferrer" className={cn(linkBtn, 'text-[13px]')}>
+            <NewTabLink href={pagePath('passport')} newTabLabel={t('training_rewards.new_tab')} className={cn(linkBtn, 'text-[13px]')}>
                 {t('nav.passport')}
-                <span className="sr-only"> {t('training_rewards.new_tab')}</span>
-            </a>
+            </NewTabLink>
         </p>
     );
 }

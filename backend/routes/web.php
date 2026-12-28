@@ -24,6 +24,7 @@ use App\Http\Controllers\ComparePlayersController;
 use App\Http\Controllers\FreeAgentsController;
 use App\Http\Controllers\GuardianController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\LegalController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\MessagesController;
 use App\Http\Controllers\NewsController;
@@ -359,6 +360,11 @@ Route::post('locale', [LocaleController::class, 'update'])->name('locale.update'
 // open); the notifications page is the bell's panel as a page.
 Route::get('app/badge', [AppController::class, 'badge'])->middleware('throttle:app-badge')->name('app.badge');
 Route::get('app/notifications', [AppController::class, 'notifications'])->name('app.notifications');
+
+// Privacy policy and account deletion (decisions.md 2026-12-28): public pages (Google Play asks for both URLs), drafts for
+// the client's lawyer; nothing is sent or stored from them (LegalController).
+Route::get('privacy', [LegalController::class, 'privacy'])->name('privacy');
+Route::get('account-deletion', [LegalController::class, 'accountDeletion'])->name('account_deletion');
 
 Route::middleware('auth')->group(function () {
     Route::get('notifications', [NotificationController::class, 'index'])->name('notifications.index');
