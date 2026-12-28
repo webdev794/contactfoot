@@ -182,6 +182,28 @@ Add bugs to **Open bugs**. When fixed, move them to **Fixed bugs** with the comm
 - Fix in: stream B
 - Status: open
 
+### B253. Phone app on a 360 dp wide phone: the "Opportunities" tab label is cut at the side ("Opportuniti…")
+- Found: 2026-12-28 by the main session on the Android emulator, logged by Claude tester agent (job 10) · Task: B249 fix and phone app polish (worker B c3ce5b2, merged into main d14876e; APK build 5e4740df, `releases\contactfoot-2026-12-28-app-preview-3.apk`) · Where: Android, mobile `src/app/(tabs)/_layout.tsx` (`tabBarLabel`: `numberOfLines={1}`, `TAB_BAR.labelFontSize` from `packages/shared/src/appUi.ts`)
+- Steps: 1. Install the APK on a 720 × 1520 phone at 320 dpi (360 dp wide), English. 2. Open the Opportunities tab (or any tab) and look at the bottom tab bar.
+- Expected: the 5 labels fully readable ("Opportunities"), as B249 asked.
+- Actual: the labels are no longer cut at the bottom (B249 OK), but "Opportunities" is too wide for its fifth of a 360 dp screen and is cut at the side with an ellipsis: "Opportuniti…" (active and inactive). The other 4 labels fit. Longer translations (fr "Opportunités", de, ru, pt…) not checked on the phone and may be cut too.
+- Fix idea: a smaller label size or `adjustsFontSizeToFit` / `minimumFontScale` for the label, or a shorter tab title for the app only; check the 8 languages at 360 dp.
+- Severity: minor
+- Screenshot: `E:\android-user\shots\12-opps.png`, `E:\android-user\shots\18-myspace.png`
+- Fix in: stream B
+- Status: open
+
+### B254. Phone app: Android back from a page chosen inside My space jumps to the app's Home tab instead of the previous page of the tab
+- Found: 2026-12-28 by the main session on the Android emulator, logged by Claude tester agent (job 10) · Task: phone app part 2 / polish (main d14876e; APK build 5e4740df, `releases\contactfoot-2026-12-28-app-preview-3.apk`) · Where: Android, mobile `src/components/site-view.tsx` (`BackHandler` in `useFocusEffect`: goes back only when `canGoBack.current`, set from `onNavigationStateChange`; a page button opens its page with `injectJavaScript(window.location.assign(...))`), `components/group-tab.tsx`, tabs `_layout.tsx`
+- Steps: 1. APK on the emulator, English, sign in as test@example.com. 2. My space tab: My passport is shown. 3. Tap the "My career" page button: My career loads. 4. Press Android back.
+- Expected: back goes in the page's history first (site-view.tsx: "goes back in the page's history with Android's back button, then lets the tab or screen handle it"): My passport again, still in My space.
+- Actual: the app leaves My space and shows its own Home tab (`20-career-back.png`: Home with the Home tab marked). The member loses the page they came from; probably `canGoBack` is still false for a page opened by `location.assign` (or the tab bar's own back handler runs first). Same risk in Network and Opportunities (an offer opened from the board, then back), not checked.
+- Fix idea: track the history in the app (count the pages opened since the tab's first page, also from the `path` messages) or read `canGoBack` after each `onLoadEnd`; a test that back from a second page stays in the tab.
+- Severity: major (Android back is the main way back on Android; it breaks the in-tab navigation the part 2 spec promises)
+- Screenshot: `E:\android-user\shots\19-career.png` then `E:\android-user\shots\20-career-back.png` (and `20-career-back.xml`)
+- Fix in: stream B
+- Status: open
+
 ## Fixed bugs
 
 ### B247. B245 leftovers: a WhatsApp group or Facebook page in Arabic script, Russian, Chinese, Spanish or German, and the French "prix en espèces", are still refused in a coach's achievements
