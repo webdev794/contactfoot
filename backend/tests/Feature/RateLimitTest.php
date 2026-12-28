@@ -19,6 +19,8 @@ it('uses a named limiter with its own counter on every throttled site route', fu
     $named = [...$named, 'api-home'];
     // Administration part 3c: Career confirmations (club staff).
     $named = [...$named, 'career-confirmations'];
+    // Shareable player card: the public card and its photo, and the player's switch.
+    $named = [...$named, 'player-card', 'player-card-edit'];
     foreach ($named as $name) {
         expect(RateLimiter::limiter($name))->not->toBeNull();
     }
@@ -35,6 +37,9 @@ it('uses a named limiter with its own counter on every throttled site route', fu
     }
 
     foreach (['passport.update', 'career.store', 'video_studio.store', 'media.update', 'offers.save', 'offers.apply', 'offers.report', 'virtual_trials.attach', 'virtual_trials.send', 'virtual_trials.review', 'scholarships.track', 'scholarships.store', 'scholarships.posted.store', 'scholarships.posted.update', 'scholarships.posted.close', 'scholarships.posted.reopen', 'account.export', 'messages.unread', 'messages.contact', 'messages.send', 'messages.report', 'club_offers.store', 'club_offers.update', 'club_offers.publish', 'club_offers.close', 'club_offers.destroy', 'club_offers.decide', 'protect.report', 'protect.agents', 'agents.profile', 'coaches.listing', 'clubs.listing', 'clubs.invite', 'clubs.shortlist', 'clubs.unshortlist', 'clubs.notes.store', 'clubs.notes.destroy', 'clubs.academy.store', 'clubs.academy.update', 'clubs.academy.destroy', 'photographers.profile', 'photographers.book', 'community.store', 'community.destroy', 'community.like', 'community.unlike', 'community.report', 'sponsors.profile', 'sponsors.apply', 'sponsors.withdraw', 'trial_days.store', 'trial_days.update', 'trial_days.cancel', 'trial_days.register', 'trial_days.withdraw', 'trial_days.report', 'messages.trial_day', 'value.settings', 'compare_players', 'free_agents', 'free_agents.decide', 'plans.request', 'plans.cancel', 'plans.gift', 'plans.gift.cancel', 'admin.accounts', 'admin.verifications.decide', 'admin.accounts.suspend', 'admin.accounts.reactivate'] as $name) {
+        expect(collect(Route::getRoutes()->getByName($name)->gatherMiddleware())->contains(fn ($m) => is_string($m) && str_starts_with($m, 'throttle:')))->toBeTrue($name);
+    }
+    foreach (['card.show', 'card.photo', 'passport.card.share', 'passport.card.renew', 'passport.card.stop'] as $name) {
         expect(collect(Route::getRoutes()->getByName($name)->gatherMiddleware())->contains(fn ($m) => is_string($m) && str_starts_with($m, 'throttle:')))->toBeTrue($name);
     }
     // Administration part 2b.
