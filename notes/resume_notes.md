@@ -12,8 +12,8 @@ How to resume: open the project and tell Claude "read notes/resume_notes.md and 
 
 - Owner: the client gets the app link today; the rest tomorrow. B267 fixed by the main session (3b50b0d: Home trial days, the bell's and Home's unread labels pass counts as numbers; MobileAppTest checks no `count: number(` is left in mobile/src); stream-b fast-forwarded to it.
 - APK preview 5 = build e4877c42 (5th of 15 free builds), `releases/contactfoot-2026-12-28-app-preview-5.apk` (20.5 MB), link https://expo.dev/artifacts/eas/xrR9UmW1dH1HsTBQTzfQpf7-vtuKY1jTj1vbEdQ_kLg.apk. Emulator check: Home › "Next trial days" shows "39 places left" / "28 places left" (`E:\android-user\shots\p5-01-home-trial-days.png`). The PC's free memory stayed near 0: "Process system isn't responding" kept coming back; `adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS` closes it (tapping Wait didn't). Nothing else checked.
-- Client list `tasks_done_today.md` (Monday): item 1's link is now preview 5; new item 7 (the app's new version: smaller download, Home lists, Share, links open the app, no-network message, small phones) and a To-test line.
-- Not pushed to GitHub.
+- Client list `tasks_done_today.md` (Monday): item 1's link is now preview 5; new item 7 (the app's new version: smaller download, Home lists, Share, links open the app, no-network message, small phones) and a To-test line; then shortened to one line per task (owner).
+- Pushed to GitHub at 18:41 (owner): 77 commits df67c26..98ec5e9. Checked first: a scan of every commit for the known secret values (APP_KEYs, deploy token, Expo token, live card token) and risky files, plus two read-only reviewers over all 267 files: nothing to hide.
 - **First tomorrow:** worker B: B269 + B266 (also MobileAppTest's GETs of the share paths, /card alone gives 404); worker A: B268; tester: re-test B263-B265 and the fixes; a new APK and phone check only after app changes; the player card in the client list after B265's re-test.
 
 ## 2026-12-28 (Mon) 17:55 — phone test done (APK preview 4): 3 new bugs; end of day
