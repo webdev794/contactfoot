@@ -8,6 +8,14 @@ How to resume: open the project and tell Claude "read notes/resume_notes.md and 
 ---
 
 
+## 2026-12-28 (Mon) 13:52 — owner: only one agent for now (can increase later)
+
+- Kept worker A (it was finishing): c1b403c "Server messages and account pages in the 8 languages", then B256 (0378b75), B257 (c55fa5f), B258 (e043f2f); main's tree clean.
+- Paused 13:50 (nothing of theirs left running; no servers on 85xx/86xx/95xx/96xx):
+  - Worker B, phone app part 4 (run wf_7a2bedf2-ca5): nearly done, uncommitted in contactfoot-b: new `mobile/src/lib/network.ts` and `webview-pool.ts`, api.ts, site-view.tsx, (tabs)/index.tsx, package.json + lock, appUi.ts, spec 74 + locales, MobileAppTest.php, decisions.md, work_done.md; it was running the final checks. Resume: same script, brief "RESUME 1" with its transcript `C:\Users\Caresort\.claude\projects\e--Projects\c7ba8cf6-ae67-40a4-be43-8a9b860ef5a0\subagents\workflows\wf_7a2bedf2-ca5\agent-a31711cdc8b77bf56.jsonl`: re-run the checks, finish, commit.
+  - Tester job 12 (run wf_467b4e3a-93c): had started on Administration part 3c (test-a now at c60aaeb; scratch t-job12). Transcript `C:\Users\Caresort\.claude\projects\e--Projects\c7ba8cf6-ae67-40a4-be43-8a9b860ef5a0\subagents\workflows\wf_467b4e3a-93c\agent-aa35a983110302ada.jsonl`.
+- Order with one agent: worker B finishes part 4 → the main session merges stream-b (parts 3 + 4) into main → tester job 12 on merged main (3c, server messages and account pages, app parts 3 and 4, re-tests B255–B258) → next tasks. End of day: APK from merged main, then the phone test.
+
 ## 2026-12-28 (Mon) 13:40 — phone app part 3 done; worker B on part 4; Claude checks the other languages
 
 - Worker B: **phone app part 3** done, stream-b e9ecaf3 (2515 tests): smaller app (code and resource shrinking, ARM phones only; JS 4.09 → 3.77 MB, images 1.69 → 0.72 MB), the saved copy of each page shown offline under "You are offline: saved copy" (cleared at sign-out and account deletion), B251–B254 fixed (bell → /app/notifications; shorter tab labels sized to fit a 360 dp phone; back after a page button). Report: scratchpad `main-setup\b-e9ecaf3-report.json` → tester job 12 with A's 3c. **Merge stream-b into main after worker A's current task** (A works in main's tree; the locales would clash), then build + tests + the tester on merged main; the end-of-day APK comes from merged main.
