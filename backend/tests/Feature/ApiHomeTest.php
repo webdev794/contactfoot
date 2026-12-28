@@ -17,7 +17,7 @@ it('gives the website Home\'s hero numbers as JSON, to guests, counting publicly
     DB::table('offers')->where('id', $hidden->id)->update(['status' => 'hidden']);
 
     $response = $this->getJson('/api/v1/home')->assertOk()->assertHeader('Content-Type', 'application/json');
-    expect($response->json())->toBe(['stats' => OfferBoard::heroStats()])
+    expect($response->json('stats'))->toBe(OfferBoard::heroStats())
         ->and($response->json('stats.open_offers'))->toBe(2)
         ->and($response->json('stats.countries_covered'))->toBe(2)
         ->and(route('api.home', [], false))->toBe('/api/v1/home');
@@ -25,7 +25,7 @@ it('gives the website Home\'s hero numbers as JSON, to guests, counting publicly
 
 it('is stateless: no session cookie, the same answer whoever is signed in on the website', function () {
     $response = $this->actingAs(User::factory()->role('admin')->create())->getJson('/api/v1/home')->assertOk();
-    expect(array_keys($response->json()))->toBe(['stats'])
+    expect(array_keys($response->json()))->toBe(['stats', 'lang', 'offers', 'trial_days', 'app'])
         ->and(collect($response->headers->getCookies())->map->getName()->all())->not->toContain(config('session.cookie'));
 });
 

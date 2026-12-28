@@ -482,3 +482,389 @@ export function linkPlace(
     return "network";
   return "above";
 }
+
+// ---- Phone app part 6 (decisions.md 2026-12-28): Home's newest offers and next trial days, small phones (320 dp),
+// the new-version notice.
+
+/** How many offers and trial days Home shows (the API's HomeController::LIST_SIZE). */
+export const HOME_LIST_SIZE = 3;
+
+/** An offer card on Home: codes (translated by the app), the club's name, the place, the deadline. */
+export interface HomeOffer {
+  id: number;
+  role: string | null;
+  position: string | null;
+  type: string | null;
+  level: string | null;
+  club: string;
+  city: string;
+  country: string | null;
+  countryName: string | null;
+  ageMin: number | null;
+  ageMax: number | null;
+  deadline: string | null;
+  womens: boolean;
+}
+
+/** A trial day card on Home. */
+export interface HomeTrialDay {
+  id: number;
+  title: string;
+  club: string;
+  city: string;
+  country: string | null;
+  countryName: string | null;
+  date: string;
+  time: string | null;
+  position: string | null;
+  ageMin: number | null;
+  ageMax: number | null;
+  womens: boolean;
+  spotsLeft: number;
+}
+
+/** The newest app version and where to download it (both null: no notice). */
+export interface AppRelease {
+  latestVersion: string | null;
+  downloadUrl: string | null;
+}
+
+/** GET /api/v1/home, checked. `offers` / `trialDays` are null when not known (numbers saved by an older app). */
+export interface HomeFeed {
+  stats: HomeNumbers;
+  offers: HomeOffer[] | null;
+  trialDays: HomeTrialDay[] | null;
+  app: AppRelease;
+}
+
+const NO_RELEASE: AppRelease = { latestVersion: null, downloadUrl: null };
+
+const obj = (v: unknown): Record<string, unknown> | null =>
+  v && typeof v === "object" && !Array.isArray(v)
+    ? (v as Record<string, unknown>)
+    : null;
+
+/** A one-line text of at most `max` characters (control and direction characters out), else "". */
+function line(v: unknown, max: number): string {
+  if (typeof v !== "string") return "";
+  const clean = v
+    .replace(
+      /[\u0000-\u001f\u007f-\u009f\u200e\u200f\u202a-\u202e\u2066-\u2069]/g,
+      " ",
+    )
+    .replace(/\s+/g, " ")
+    .trim();
+  return Array.from(clean).slice(0, max).join("");
+}
+
+const code = (v: unknown): string | null =>
+  typeof v === "string" && /^[a-z0-9_]{1,40}$/.test(v) ? v : null;
+const country = (v: unknown): string | null =>
+  typeof v === "string" && /^[A-Z]{2}$/.test(v) ? v : null;
+const age = (v: unknown): number | null =>
+  typeof v === "number" && Number.isInteger(v) && v >= 0 && v <= 99 ? v : null;
+const day = (v: unknown): string | null =>
+  typeof v === "string" &&
+  /^\d{4}-\d{2}-\d{2}$/.test(v) &&
+  !Number.isNaN(new Date(`${v}T00:00:00Z`).getTime())
+    ? v
+    : null;
+const id = (v: unknown): number | null =>
+  typeof v === "number" && Number.isSafeInteger(v) && v > 0 ? v : null;
+
+function readOffer(raw: unknown): HomeOffer | null {
+  const o = obj(raw);
+  const offerId = o ? id(o.id) : null;
+  if (!o || offerId === null) return null;
+  return {
+    id: offerId,
+    role: code(o.role),
+    position: code(o.position),
+    type: code(o.type),
+    level: code(o.level),
+    club: line(o.club, 120),
+    city: line(o.city, 80),
+    country: country(o.country),
+    countryName: line(o.country_name ?? o.countryName, 80) || null,
+    ageMin: age(o.age_min ?? o.ageMin),
+    ageMax: age(o.age_max ?? o.ageMax),
+    deadline: day(o.deadline),
+    womens: (o.is_womens ?? o.womens) === true,
+  };
+}
+
+function readTrialDay(raw: unknown): HomeTrialDay | null {
+  const o = obj(raw);
+  const dayId = o ? id(o.id) : null;
+  const date = o ? day(o.date) : null;
+  if (!o || dayId === null || date === null) return null;
+  const spots = o.spots_left ?? o.spotsLeft;
+  return {
+    id: dayId,
+    title: line(o.title, 120),
+    club: line(o.club, 120),
+    city: line(o.city, 80),
+    country: country(o.country),
+    countryName: line(o.country_name ?? o.countryName, 80) || null,
+    date,
+    time:
+      typeof o.time === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(o.time)
+        ? o.time
+        : null,
+    position: code(o.position),
+    ageMin: age(o.age_min ?? o.ageMin),
+    ageMax: age(o.age_max ?? o.ageMax),
+    womens: (o.is_womens ?? o.womens) === true,
+    spotsLeft:
+      typeof spots === "number" && Number.isInteger(spots) && spots >= 0
+        ? spots
+        : 0,
+  };
+}
+
+function readList<T>(raw: unknown, read: (v: unknown) => T | null): T[] | null {
+  if (!Array.isArray(raw)) return null;
+  const out: T[] = [];
+  for (const item of raw) {
+    const v = read(item);
+    if (v) out.push(v);
+    if (out.length === HOME_LIST_SIZE) break;
+  }
+  return out;
+}
+
+/** A version of 1 to 4 whole numbers ("1.2.0"), else null. */
+export function parseVersion(v: unknown): number[] | null {
+  if (typeof v !== "string") return null;
+  const t = v.trim();
+  if (!/^\d{1,5}(\.\d{1,5}){0,3}$/.test(t)) return null;
+  return t.split(".").map(Number);
+}
+
+/** -1, 0 or 1 ("1.2" = "1.2.0" < "1.10"); null when one of them is not a version. */
+export function compareVersions(a: unknown, b: unknown): -1 | 0 | 1 | null {
+  const x = parseVersion(a);
+  const y = parseVersion(b);
+  if (!x || !y) return null;
+  for (let i = 0; i < Math.max(x.length, y.length); i++) {
+    const d = (x[i] ?? 0) - (y[i] ?? 0);
+    if (d !== 0) return d < 0 ? -1 : 1;
+  }
+  return 0;
+}
+
+/** The address to download the app: http(s) only (never javascript:, intent:, file:), one piece, at most 500 characters. */
+export function safeDownloadUrl(v: unknown): string | null {
+  if (typeof v !== "string") return null;
+  const t = v.trim();
+  return t.length <= 500 && /^https?:\/\/[^\s/?#]+[^\s]*$/i.test(t) ? t : null;
+}
+
+function readRelease(raw: unknown): AppRelease {
+  const o = obj(raw);
+  if (!o) return NO_RELEASE;
+  const version = o.latest_version ?? o.latestVersion;
+  const url = safeDownloadUrl(o.download_url ?? o.downloadUrl);
+  return parseVersion(version) && url
+    ? { latestVersion: (version as string).trim(), downloadUrl: url }
+    : NO_RELEASE;
+}
+
+/** The API's answer, checked: numbers (0 when missing), at most 3 valid cards per list, the release block. */
+export function readHomeFeed(raw: unknown): HomeFeed {
+  const o = obj(raw) ?? {};
+  const s = obj(o.stats) ?? {};
+  const n = (v: unknown) =>
+    typeof v === "number" && Number.isFinite(v) && v >= 0 ? Math.floor(v) : 0;
+  return {
+    stats: {
+      open_offers: n(s.open_offers),
+      countries_covered: n(s.countries_covered),
+      new_today: n(s.new_today),
+    },
+    offers: readList(o.offers, readOffer) ?? [],
+    trialDays: readList(o.trial_days ?? o.trialDays, readTrialDay) ?? [],
+    app: readRelease(o.app),
+  };
+}
+
+/** The text saved on the phone for Home (numbers, cards, release, the language of the country names, the time). */
+export function homeFeedToSave(
+  feed: HomeFeed,
+  locale: string,
+  now: Date = new Date(),
+): string {
+  return JSON.stringify({
+    stats: feed.stats,
+    offers: feed.offers,
+    trialDays: feed.trialDays,
+    app: feed.app,
+    locale,
+    savedAt: now.toISOString(),
+  });
+}
+
+/** What Home saved: the numbers' rules (readSavedHomeNumbers) plus the cards; an older save has numbers only (lists null). */
+export interface SavedHomeFeed extends SavedHomeNumbers {
+  feed: HomeFeed;
+  locale: string | null;
+}
+
+export function readSavedHomeFeed(
+  raw: string | null | undefined,
+  now: Date = new Date(),
+): SavedHomeFeed | null {
+  const numbers = readSavedHomeNumbers(raw, now);
+  if (!numbers || !raw) return null;
+  const data = obj(JSON.parse(raw)) ?? {};
+  return {
+    ...numbers,
+    feed: {
+      stats: numbers.stats,
+      offers: readList(data.offers, readOffer),
+      trialDays: readList(data.trialDays, readTrialDay),
+      app: readRelease(data.app),
+    },
+    locale: typeof data.locale === "string" ? data.locale : null,
+  };
+}
+
+/**
+ * The new-version notice: shown when the app's own version is lower than the newest one, there is a download address,
+ * and the member has not hidden the notice for that version; else null (also when a version is not readable).
+ */
+export function updateNotice(
+  ownVersion: unknown,
+  release: AppRelease,
+  dismissedVersion: string | null | undefined,
+): { version: string; url: string } | null {
+  const { latestVersion, downloadUrl } = release;
+  if (!latestVersion || !downloadUrl || !safeDownloadUrl(downloadUrl))
+    return null;
+  if (compareVersions(ownVersion, latestVersion) !== -1) return null;
+  if (
+    dismissedVersion &&
+    compareVersions(dismissedVersion, latestVersion) === 0
+  )
+    return null;
+  return { version: latestVersion, url: downloadUrl };
+}
+
+/**
+ * The header of the tabs (logo, then Share, bell and language). React Navigation keeps 16 dp around the title; Share
+ * and the bell are 44 dp touch targets; the language button is 44 dp (or its label, at most 1.4× text size) plus its
+ * margins. Below 340 dp the language button's margins shrink and the logo gets smaller (at most 120 dp), so the
+ * header never overlaps on a 320 dp phone, even with the three buttons shown.
+ */
+export const HEADER = {
+  logoWidth: 150,
+  logoHeight: 27,
+  narrowLogoWidth: 120,
+  minLogoWidth: 88,
+  narrowWidth: 340,
+  titleMargin: 16,
+  button: 44,
+  languageMargin: 12,
+  narrowLanguageMargin: 4,
+  languagePadding: 10,
+  languageFontSize: 14,
+  maxFontScale: 1.4,
+  gap: 6,
+} as const;
+
+/** Width (dp) of the language button's label box: 2 capital letters at the phone's text size plus padding. */
+export function languageLabelWidth(fontScale = 1): number {
+  const scale = Math.min(
+    Math.max(Number.isFinite(fontScale) ? fontScale : 1, 1),
+    HEADER.maxFontScale,
+  );
+  return Math.ceil(
+    2 * HEADER.languagePadding + 2 * 0.72 * HEADER.languageFontSize * scale,
+  );
+}
+
+export function headerLayout(
+  screenWidth: number,
+  fontScale = 1,
+): {
+  logoWidth: number;
+  logoHeight: number;
+  languageMargin: number;
+  buttonsWidth: number;
+} {
+  const width =
+    Number.isFinite(screenWidth) && screenWidth > 0 ? screenWidth : 360;
+  const narrow = width < HEADER.narrowWidth;
+  const languageMargin = narrow
+    ? HEADER.narrowLanguageMargin
+    : HEADER.languageMargin;
+  const buttonsWidth =
+    2 * HEADER.button +
+    Math.max(HEADER.button, languageLabelWidth(fontScale)) +
+    2 * languageMargin;
+  const room = width - 2 * HEADER.titleMargin - buttonsWidth - HEADER.gap;
+  const logoWidth = Math.max(
+    HEADER.minLogoWidth,
+    Math.floor(
+      Math.min(narrow ? HEADER.narrowLogoWidth : HEADER.logoWidth, room),
+    ),
+  );
+  return {
+    logoWidth,
+    logoHeight:
+      Math.round(((logoWidth * HEADER.logoHeight) / HEADER.logoWidth) * 10) /
+      10,
+    languageMargin,
+    buttonsWidth,
+  };
+}
+
+/**
+ * Home's cards (offers, trial days, services). The screen keeps 16 dp a side and a panel 18 dp inside; a trial day
+ * card has a date box (52 dp, growing with the text size) next to its text. Below `minText` dp of text the date box
+ * goes above the text instead. Service cards are 230 dp wide at least: one column below 2 × 230 + 10.
+ */
+export const HOME_CARD = {
+  screenPadding: 16,
+  panelPadding: 18,
+  cardPadding: 12,
+  dateBox: 52,
+  gap: 10,
+  minText: 150,
+  serviceMinWidth: 230,
+  maxContentWidth: 900,
+  maxFontScale: 1.4,
+} as const;
+
+export function homeCardLayout(
+  screenWidth: number,
+  fontScale = 1,
+): {
+  contentWidth: number;
+  dateBox: number;
+  dateBeside: boolean;
+  textWidth: number;
+  serviceColumns: number;
+} {
+  const width =
+    Number.isFinite(screenWidth) && screenWidth > 0 ? screenWidth : 360;
+  const scale = Math.min(
+    Math.max(Number.isFinite(fontScale) ? fontScale : 1, 1),
+    HOME_CARD.maxFontScale,
+  );
+  const contentWidth =
+    Math.min(width, HOME_CARD.maxContentWidth) - 2 * HOME_CARD.screenPadding;
+  const inner =
+    contentWidth - 2 * HOME_CARD.panelPadding - 2 * HOME_CARD.cardPadding;
+  const dateBox = Math.ceil(HOME_CARD.dateBox * scale);
+  const beside = inner - dateBox - HOME_CARD.gap;
+  const dateBeside = beside >= HOME_CARD.minText;
+  return {
+    contentWidth,
+    dateBox,
+    dateBeside,
+    textWidth: dateBeside ? beside : inner,
+    serviceColumns:
+      contentWidth >= 2 * HOME_CARD.serviceMinWidth + HOME_CARD.gap ? 2 : 1,
+  };
+}

@@ -3,9 +3,11 @@
 // in) and the language button; My space shows the unread messages (phone app part 2: /app/badge). The bar is high
 // enough for a full label line under the icons, also with bigger text on the phone (B249, packages/shared/src/appUi.ts),
 // and the five labels share one size that fits the narrowest tab (B253: shorter app labels app.tab_*, full names for
-// screen readers). The header's Share button (part 5) shows on the pages that may be shared (lib/share.ts).
+// screen readers). The header's Share button (part 5) shows on the pages that may be shared (lib/share.ts). On a small
+// phone (below 340 dp) the logo is smaller and the language button's margins shrink, so the logo, Share, the bell and
+// the language never overlap at 320 dp (part 6, packages/shared/src/appUi.ts headerLayout).
 
-import { tabBarHeight, tabLabelFont } from '@shared/appUi';
+import { headerLayout, tabBarHeight, tabLabelFont } from '@shared/appUi';
 import { badgeText } from '@shared/appWeb';
 import { Tabs } from 'expo-router';
 import { Image, View, useWindowDimensions, type ColorValue } from 'react-native';
@@ -29,22 +31,25 @@ const icon = (name: IconName) =>
 
 function Logo() {
   const t = useT();
+  const { width, fontScale } = useWindowDimensions();
+  const { logoWidth, logoHeight } = headerLayout(width, fontScale);
   return (
     <Image
       source={require('@/assets/images/contactfoot-logo.webp')}
       accessibilityLabel={t('header.logo_alt')}
-      style={{ width: 150, height: 27, borderRadius: 6 }}
+      style={{ width: logoWidth, height: logoHeight, borderRadius: 6 }}
       resizeMode="contain"
     />
   );
 }
 
 function HeaderButtons() {
+  const { width, fontScale } = useWindowDimensions();
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center' }}>
       <ShareButton />
       <BellButton />
-      <LanguageButton />
+      <LanguageButton margin={headerLayout(width, fontScale).languageMargin} />
     </View>
   );
 }
