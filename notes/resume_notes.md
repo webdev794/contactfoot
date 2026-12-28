@@ -8,6 +8,13 @@ How to resume: open the project and tell Claude "read notes/resume_notes.md and 
 ---
 
 
+## 2026-12-28 (Mon) 16:06 — all current tasks done; stream-b merged (42cbf89); APK building; tar list shown
+
+- Worker B: phone app part 6 done, afb345d (2565 tests): Home lists the 3 newest public offers and the next 3 trial days (GET /api/v1/home), header fits 320 dp, new-version notice (config/mobile_app.php: APP_LATEST_VERSION, APP_DOWNLOAD_URL; empty = none). Report: scratchpad `main-setup\b-afb345d-report.json`. Worker A: B263, B264 fixed (fa02e58). Both workers idle (owner: no new tasks).
+- Merge 42cbf89 (stream-b a6bec91 + afb345d into main): conflict only in decisions.md (kept both); build-locales --check OK, npm run build OK, 2593 PHP tests, 129 node tests, mobile tsc OK. stream-b fast-forwarded.
+- APK: build copy `E:\Projects\contactfoot-build` at 42cbf89 (node_modules copied from contactfoot-b), EAS build **8405e0e1** (4th of 15 free builds) started 16:05. eas.py printing needs `python -X utf8` (it crashed on a ✔ but the build had started; check with build:list, never start twice).
+- Update tar since eef7fe7: 124 files + public/build (no composer change, nothing deleted in git; 3 migrations 300001, 310001, 320001; new config/mobile_app.php); list in scratchpad `main-setup\tar-files-1228.txt`; shown to the owner, waiting for OK. Old JS/CSS on the server: tell the owner to delete public/build before extracting (B22).
+
 ## 2026-12-28 (Mon) 15:49 — player card done; owner: yes to the update tar
 
 - Worker A: **Shareable player card** done (c977c03, 04ade1d, 869c2e4, 06727b8, 5bcbe88; 2582 tests): /card/{token} for players 18+ (switch, new link, off on My passport; Open Graph previews, noindex; 404 when off, replaced, suspended, deleted or under 18), Plans tag removed, spec 69d; B260 (Appearance labels), B261 (Arabic emails rtl), B262 (long club names) fixed. Migration 2026_12_28_320001: owner's DB backed up `before-card-2026-12-28.sqlite`, migrated, db:seed (demo card for test@). Report: scratchpad `main-setup\a-5bcbe88-report.json` → tester job 15.
