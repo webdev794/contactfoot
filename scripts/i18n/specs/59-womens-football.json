@@ -377,28 +377,16 @@
             "ar": "الرعاة والمنح الدراسية"
         }
     },
-    "womens.more.text": {
-        "manual": {
-            "fr": "Les programmes de sponsors et les bourses ne peuvent pas encore être marqués « football féminin » : cela viendra plus tard. En attendant, voyez-les tous :",
-            "en": "Sponsor programmes and scholarships can't be marked as women's football yet: this will come later. Meanwhile, see all of them:",
-            "es": "Los programas de patrocinio y las becas todavía no pueden marcarse como fútbol femenino: llegará más adelante. Mientras tanto, consúltalos todos:",
-            "pt": "Os programas de patrocínio e as bolsas ainda não podem ser marcados como futebol feminino: isso virá mais tarde. Entretanto, veja-os todos:",
-            "de": "Sponsorenprogramme und Stipendien können noch nicht als Frauenfußball markiert werden: Das kommt später. Bis dahin finden Sie alle hier:",
-            "ru": "Спонсорские программы и стипендии пока нельзя отметить как женский футбол: это появится позже. А пока посмотрите их все:",
-            "zh": "赞助计划和奖学金暂时还不能标注为女子足球：此功能稍后推出。目前可查看全部：",
-            "ar": "لا يمكن بعدُ وسم برامج الرعاة والمنح الدراسية بأنها لكرة القدم النسائية: سيأتي ذلك لاحقًا. في الأثناء، اطّلع عليها كلها:"
-        }
-    },
     "womens.note": {
         "manual": {
-            "fr": "Les clubs marquent eux-mêmes leurs offres et journées de détection « football féminin » ; joueuses et coachs l'indiquent dans Mon passeport. Les chiffres sont comptés sur le site : aucune note ni aucun classement.",
-            "en": "Clubs mark their own offers and trial days as women's football; players and coaches say so in My passport. The numbers are counted on the site: no ratings or rankings.",
-            "es": "Los clubes marcan ellos mismos sus ofertas y jornadas de prueba como fútbol femenino; jugadoras y entrenadores lo indican en Mi pasaporte. Las cifras se cuentan en el sitio: sin notas ni clasificaciones.",
-            "pt": "Os clubes marcam eles próprios as suas ofertas e dias de testes como futebol feminino; jogadoras e treinadores indicam-no em O meu passaporte. Os números são contados no site: sem notas nem classificações.",
-            "de": "Vereine markieren ihre Angebote und Sichtungstage selbst als Frauenfußball; Spielerinnen und Trainer geben es in Mein Pass an. Die Zahlen werden auf der Website gezählt: keine Bewertungen oder Ranglisten.",
-            "ru": "Клубы сами отмечают свои предложения и дни просмотров как женский футбол; игроки и тренеры указывают это в «Моём паспорте». Цифры подсчитаны на сайте: без оценок и рейтингов.",
-            "zh": "俱乐部自行将其机会和选拔日标注为女子足球；球员和教练在“我的护照”中注明。数字由网站统计：没有评分或排名。",
-            "ar": "تَسِم الأندية بنفسها عروضها وأيام اختباراتها بأنها لكرة القدم النسائية؛ وتذكر اللاعبات والمدربون ذلك في «جوازي الرياضي». الأرقام محسوبة من الموقع: لا تقييمات ولا تصنيفات."
+            "fr": "Les clubs marquent eux-mêmes leurs offres, journées de détection et bourses « football féminin » ; joueuses et coachs l'indiquent dans Mon passeport. Les chiffres sont comptés sur le site : aucune note ni aucun classement.",
+            "en": "Clubs mark their own offers, trial days and scholarships as women's football; players and coaches say so in My passport. The numbers are counted on the site: no ratings or rankings.",
+            "es": "Los clubes marcan ellos mismos sus ofertas, jornadas de prueba y becas como fútbol femenino; jugadoras y entrenadores lo indican en Mi pasaporte. Las cifras se cuentan en el sitio: sin notas ni clasificaciones.",
+            "pt": "Os clubes marcam eles próprios as suas ofertas, dias de testes e bolsas como futebol feminino; jogadoras e treinadores indicam-no em O meu passaporte. Os números são contados no site: sem notas nem classificações.",
+            "de": "Vereine markieren ihre Angebote, Sichtungstage und Stipendien selbst als Frauenfußball; Spielerinnen und Trainer geben es in Mein Pass an. Die Zahlen werden auf der Website gezählt: keine Bewertungen oder Ranglisten.",
+            "ru": "Клубы сами отмечают свои предложения, дни просмотров и стипендии как женский футбол; игроки и тренеры указывают это в «Моём паспорте». Цифры подсчитаны на сайте: без оценок и рейтингов.",
+            "zh": "俱乐部自行将其机会、选拔日和奖学金标注为女子足球；球员和教练在“我的护照”中注明。数字由网站统计：没有评分或排名。",
+            "ar": "تَسِم الأندية بنفسها عروضها وأيام اختباراتها ومنحها بأنها لكرة القدم النسائية؛ وتذكر اللاعبات والمدربون ذلك في «جوازي الرياضي». الأرقام محسوبة من الموقع: لا تقييمات ولا تصنيفات."
         }
     },
     "passport.edit.womens_football": {

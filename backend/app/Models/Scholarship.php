@@ -32,6 +32,10 @@ use Illuminate\Validation\ValidationException;
  * club's scholarship at once (Report::created, hideBySystem()), as offers and trial days. The team decides on
  * Administration › Reports (AdminReports): putBack() (the listing rules again), remove(), and Undo through restoreBy().
  * Only listed while published. NEVER mass-update scholarships.status: one by one through these methods (audit_log).
+ *
+ * Follow-ups (decisions.md 2026-12-29): is_womens marks a women's football scholarship (the club in its form, the
+ * Contactfoot team on its own rows through markWomensByTeam()); the trackers get a bell a week before the deadline
+ * (BELL_DAYS, App\Services\ScholarshipReminders, scholarships:remind).
  */
 class Scholarship extends Model
 {
@@ -55,6 +59,12 @@ class Scholarship extends Model
     /** The tracker says "Deadline in N days" from this many days before the deadline. */
     public const REMIND_DAYS = 14;
 
+    /**
+     * The bell reminder (scholarships:remind, decisions.md 2026-12-29) goes once the deadline is this many days away or
+     * fewer: one week to finish the application, inside the page's two-week reminder window.
+     */
+    public const BELL_DAYS = 7;
+
     /** Each level is one country's university sport: a club's scholarship takes its country from its level. */
     public const LEVEL_COUNTRIES = ['ncaa_d1' => 'US', 'ncaa_d2' => 'US', 'naia' => 'US', 'njcaa' => 'US', 'u_sports' => 'CA'];
 
@@ -66,10 +76,10 @@ class Scholarship extends Model
 
     protected $fillable = [
         'club_id', 'institution', 'country', 'level', 'funding', 'deadline', 'age_min', 'age_max', 'is_demo',
-        'description', 'how_to_apply', 'free_declared',
+        'description', 'how_to_apply', 'free_declared', 'is_womens',
     ];
 
-    protected $attributes = ['free_declared' => false, 'status' => 'published'];
+    protected $attributes = ['free_declared' => false, 'is_womens' => false, 'status' => 'published'];
 
     protected array $codeFields = [
         'country' => 'countries',
@@ -85,6 +95,7 @@ class Scholarship extends Model
             'age_max' => 'integer',
             'is_demo' => 'boolean',
             'free_declared' => 'boolean',
+            'is_womens' => 'boolean',
             'closed_at' => 'datetime',
         ];
     }
@@ -302,6 +313,28 @@ class Scholarship extends Model
         AuditLog::record($member, 'scholarship.reopened', $this, ['by' => 'club']);
     }
 
+    // ---- Women's football mark (decisions.md 2026-12-29) -------------------
+
+    /**
+     * The Contactfoot team marks one of its own scholarships (club_id null) as women's football, or takes the mark off
+     * (audit_log "scholarship.womens_marked"). A club's scholarship is marked by the club itself (post / editByClub).
+     * Nothing is written when the mark doesn't change.
+     *
+     * @throws ScholarshipRefused not_team_row for a club's scholarship
+     */
+    public function markWomensByTeam(User $admin, bool $womens): void
+    {
+        self::requireAdmin($admin);
+        if ($this->club_id !== null) {
+            throw new ScholarshipRefused('not_team_row');
+        }
+        if ($this->is_womens === $womens) {
+            return;
+        }
+        $this->forceFill(['is_womens' => $womens])->save();
+        AuditLog::record($admin, 'scholarship.womens_marked', $this, ['is_womens' => $womens]);
+    }
+
     // ---- Moderation (Administration › Reports, decisions.md 2026-12-29) ---
 
     /** Admin hides the scholarship pending review (Undo of a decision). */
@@ -398,6 +431,7 @@ class Scholarship extends Model
             'age_max' => $data['age_max'] ?? null,
             'description' => $data['description'] ?? null,
             'how_to_apply' => $data['how_to_apply'] ?? null,
+            'is_womens' => (bool) ($data['is_womens'] ?? false),
         ]);
     }
 

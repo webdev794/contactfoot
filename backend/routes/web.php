@@ -162,6 +162,8 @@ Route::middleware(['auth', 'throttle:scholarships'])->prefix('scholarships')->na
     Route::put('posted/{scholarship}', [ScholarshipsController::class, 'editScholarship'])->name('posted.update');
     Route::post('posted/{scholarship}/close', [ScholarshipsController::class, 'closeScholarship'])->name('posted.close');
     Route::post('posted/{scholarship}/reopen', [ScholarshipsController::class, 'reopenScholarship'])->name('posted.reopen');
+    // The Contactfoot team marks its own scholarships as women's football (decisions.md 2026-12-29; clubs mark theirs in the form).
+    Route::post('{scholarship}/womens', [ScholarshipsController::class, 'markWomens'])->name('womens');
 });
 // Anyone signed in reports a listed scholarship (decisions.md 2026-12-29: "asks for money" hides a club's one pending review).
 Route::post('scholarships/{scholarship}/report', [ScholarshipsController::class, 'report'])

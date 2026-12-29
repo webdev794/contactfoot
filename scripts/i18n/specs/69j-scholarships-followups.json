@@ -1,0 +1,159 @@
+{
+  "// Scholarships follow-ups, last part (2026-12-29)": "Deadline bell reminder (scholarships:remind), women's football mark on scholarships (/scholarships, Football › Women's football), live checker warning in the club's scholarship form. Manual texts: native review pending.",
+  "notifications.scholarship_deadline": {
+    "manual": {
+      "fr": "Rappel : la bourse « {institution} » que vous suivez se termine le {date}. Elle est encore « À préparer » dans Mes dossiers.",
+      "en": "Reminder: the scholarship \"{institution}\" you track closes on {date}. It is still \"To prepare\" in My applications.",
+      "es": "Recordatorio: la beca «{institution}» que sigues cierra el {date}. Sigue «Por preparar» en Mis candidaturas.",
+      "pt": "Lembrete: a bolsa «{institution}» que acompanha fecha a {date}. Continua «A preparar» em As minhas candidaturas.",
+      "de": "Erinnerung: Das Stipendium „{institution}“, dem Sie folgen, endet am {date}. Es steht in Meine Bewerbungen noch auf „In Vorbereitung“.",
+      "ru": "Напоминание: приём на стипендию «{institution}», которую вы отслеживаете, заканчивается {date}. В разделе «Мои заявки» она всё ещё в статусе «Готовлю».",
+      "zh": "提醒：您关注的奖学金“{institution}”将于 {date} 截止。它在“我的申请”中仍为“准备中”。",
+      "ar": "تذكير: تُغلق المنحة «{institution}» التي تتابعها في {date}. ما زالت «قيد التحضير» في طلباتي."
+    }
+  },
+  "scholarships.filter.label": {
+    "manual": {
+      "fr": "Afficher",
+      "en": "Show",
+      "es": "Mostrar",
+      "pt": "Mostrar",
+      "de": "Anzeigen",
+      "ru": "Показать",
+      "zh": "显示",
+      "ar": "عرض"
+    }
+  },
+  "scholarships.filter.all": {
+    "manual": {
+      "fr": "Toutes les bourses",
+      "en": "All scholarships",
+      "es": "Todas las becas",
+      "pt": "Todas as bolsas",
+      "de": "Alle Stipendien",
+      "ru": "Все стипендии",
+      "zh": "全部奖学金",
+      "ar": "كل المنح"
+    }
+  },
+  "scholarships.filter.empty": {
+    "manual": {
+      "fr": "Aucune bourse de football féminin n'est proposée pour le moment.",
+      "en": "No women's football scholarship is listed right now.",
+      "es": "No hay ninguna beca de fútbol femenino en este momento.",
+      "pt": "Não há nenhuma bolsa de futebol feminino de momento.",
+      "de": "Derzeit ist kein Stipendium für Frauenfußball gelistet.",
+      "ru": "Сейчас нет стипендий в женском футболе.",
+      "zh": "目前没有女子足球奖学金。",
+      "ar": "لا توجد حاليًا أي منحة لكرة القدم النسائية."
+    }
+  },
+  "scholarships.form.womens": {
+    "manual": {
+      "fr": "Bourse de football féminin",
+      "en": "Women's football scholarship",
+      "es": "Beca de fútbol femenino",
+      "pt": "Bolsa de futebol feminino",
+      "de": "Stipendium im Frauenfußball",
+      "ru": "Стипендия в женском футболе",
+      "zh": "女子足球奖学金",
+      "ar": "منحة لكرة القدم النسائية"
+    }
+  },
+  "scholarships.form.womens_hint": {
+    "manual": {
+      "fr": "Elle apparaît aussi sur la page Football féminin et avec le filtre « Football féminin ».",
+      "en": "It also appears on the Women's football page and under the \"Women's football\" filter.",
+      "es": "También aparece en la página Fútbol femenino y con el filtro «Fútbol femenino».",
+      "pt": "Também aparece na página Futebol feminino e com o filtro «Futebol feminino».",
+      "de": "Es erscheint auch auf der Seite Frauenfußball und unter dem Filter „Frauenfußball“.",
+      "ru": "Она также появится на странице «Женский футбол» и в фильтре «Женский футбол».",
+      "zh": "它也会显示在“女足”页面和“女足”筛选中。",
+      "ar": "تظهر أيضًا في صفحة كرة القدم النسائية وضمن عامل التصفية «كرة القدم النسائية»."
+    }
+  },
+  "scholarships.team.mark": {
+    "manual": {
+      "fr": "Marquer « football féminin »",
+      "en": "Mark as women's football",
+      "es": "Marcar como fútbol femenino",
+      "pt": "Marcar como futebol feminino",
+      "de": "Als Frauenfußball markieren",
+      "ru": "Отметить как женский футбол",
+      "zh": "标记为女足",
+      "ar": "وسمها لكرة القدم النسائية"
+    }
+  },
+  "scholarships.team.unmark": {
+    "manual": {
+      "fr": "Retirer la marque « football féminin »",
+      "en": "Remove the women's football mark",
+      "es": "Quitar la marca de fútbol femenino",
+      "pt": "Retirar a marca de futebol feminino",
+      "de": "Markierung Frauenfußball entfernen",
+      "ru": "Снять отметку «женский футбол»",
+      "zh": "取消女足标记",
+      "ar": "إزالة وسم كرة القدم النسائية"
+    }
+  },
+  "scholarships.errors.not_team_row": {
+    "manual": {
+      "fr": "Seules les bourses proposées par Contactfoot se marquent ici : un club marque les siennes.",
+      "en": "Only the scholarships Contactfoot lists are marked here: a club marks its own.",
+      "es": "Aquí solo se marcan las becas que publica Contactfoot: cada club marca las suyas.",
+      "pt": "Aqui só se marcam as bolsas que a Contactfoot publica: cada clube marca as suas.",
+      "de": "Hier werden nur die von Contactfoot gelisteten Stipendien markiert: Ein Verein markiert seine eigenen.",
+      "ru": "Здесь отмечаются только стипендии, которые размещает Contactfoot: клуб отмечает свои сам.",
+      "zh": "此处只能标记 Contactfoot 发布的奖学金：俱乐部自行标记自己的奖学金。",
+      "ar": "تُوسم هنا المنح التي تعرضها Contactfoot فقط: يسِم كل نادٍ منحه بنفسه."
+    }
+  },
+  "scholarships.checker.sign": {
+    "manual": {
+      "fr": "Signe d'alerte détecté pendant la saisie (vérification automatique par règles, pas une IA) : Contactfoot refusera ce texte tel quel.",
+      "en": "Warning sign found while you type (automatic rule-based check, not AI): Contactfoot will refuse this text as it is.",
+      "es": "Señal de alerta detectada mientras escribes (comprobación automática por reglas, no IA): Contactfoot rechazará este texto tal como está.",
+      "pt": "Sinal de alerta detetado enquanto escreve (verificação automática por regras, não IA): a Contactfoot vai recusar este texto tal como está.",
+      "de": "Warnzeichen beim Tippen gefunden (automatische regelbasierte Prüfung, keine KI): Contactfoot wird diesen Text so ablehnen.",
+      "ru": "Во время ввода найден тревожный признак (автоматическая проверка по правилам, не ИИ): Contactfoot отклонит этот текст в таком виде.",
+      "zh": "输入时发现警示信号（基于规则的自动检查，并非 AI）：Contactfoot 将拒绝按原样发布此文字。",
+      "ar": "علامة تحذير ظهرت أثناء الكتابة (فحص آلي بالقواعد، وليس ذكاءً اصطناعيًا): سترفض Contactfoot هذا النص كما هو."
+    }
+  },
+  "womens.more.scholarships_empty": {
+    "manual": {
+      "fr": "Aucune bourse marquée « football féminin » n'est proposée pour le moment.",
+      "en": "No scholarship marked women's football is listed right now.",
+      "es": "No hay ninguna beca marcada como fútbol femenino en este momento.",
+      "pt": "Não há nenhuma bolsa marcada como futebol feminino de momento.",
+      "de": "Derzeit ist kein als Frauenfußball markiertes Stipendium gelistet.",
+      "ru": "Сейчас нет стипендий с отметкой «женский футбол».",
+      "zh": "目前没有标记为女足的奖学金。",
+      "ar": "لا توجد حاليًا أي منحة موسومة لكرة القدم النسائية."
+    }
+  },
+  "womens.more.scholarships_all": {
+    "manual": {
+      "fr": "Voir les bourses de football féminin",
+      "en": "See women's football scholarships",
+      "es": "Ver las becas de fútbol femenino",
+      "pt": "Ver as bolsas de futebol feminino",
+      "de": "Stipendien im Frauenfußball ansehen",
+      "ru": "Стипендии в женском футболе",
+      "zh": "查看女足奖学金",
+      "ar": "عرض منح كرة القدم النسائية"
+    }
+  },
+  "womens.more.sponsors": {
+    "manual": {
+      "fr": "Les programmes de sponsors ne peuvent pas encore être marqués « football féminin » : cela viendra plus tard. En attendant, voyez-les tous :",
+      "en": "Sponsor programmes can't be marked as women's football yet: this will come later. Meanwhile, see all of them:",
+      "es": "Los programas de patrocinio todavía no pueden marcarse como fútbol femenino: llegará más adelante. Mientras tanto, consúltalos todos:",
+      "pt": "Os programas de patrocínio ainda não podem ser marcados como futebol feminino: isso virá mais tarde. Entretanto, veja-os todos:",
+      "de": "Sponsorenprogramme können noch nicht als Frauenfußball markiert werden: Das kommt später. Bis dahin finden Sie alle hier:",
+      "ru": "Спонсорские программы пока нельзя отметить как женский футбол: это появится позже. А пока посмотрите их все:",
+      "zh": "赞助计划暂时还不能标注为女子足球：此功能稍后推出。目前可查看全部：",
+      "ar": "لا يمكن بعدُ وسم برامج الرعاة بأنها لكرة القدم النسائية: سيأتي ذلك لاحقًا. في الأثناء، اطّلع عليها كلها:"
+    }
+  }
+}

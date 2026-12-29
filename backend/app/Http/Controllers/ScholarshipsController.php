@@ -77,9 +77,13 @@ class ScholarshipsController extends Controller
             ->whereHas('participants', fn ($q) => $q->where('user_id', $user->id)->where('role', ConversationParticipant::PERSON))
             ->pluck('id', 'context_id')->mapWithKeys(fn ($id, $sid) => [(int) $sid => (int) $id])->all() : [];
 
+        $canMark = (bool) $user?->isActiveAdmin();
+
         return Inertia::render('scholarships/index', [
             'stats' => OfferBoard::heroStats(),
             'mode' => $mode,
+            // ?womens=1 (link from Football › Women's football): the list opens on the women's football filter.
+            'womensOnly' => $request->boolean('womens'),
             'scholarships' => $scholarships->map(fn (Scholarship $s) => [
                 'id' => $s->id,
                 'institution' => $s->institution,
@@ -92,6 +96,10 @@ class ScholarshipsController extends Controller
                 'age_min' => $s->age_min,
                 'age_max' => $s->age_max,
                 'is_demo' => $s->is_demo,
+                // Marked women's football by its club or the Contactfoot team (tag, filter, Women's football page).
+                'is_womens' => $s->is_womens,
+                // The Contactfoot team marks its own rows (active admins; a club marks its own in its form).
+                'can_mark' => $canMark && $s->club_id === null,
                 // A club's own texts (null for the scholarships Contactfoot lists).
                 'about' => $s->description,
                 'how_to_apply' => $s->how_to_apply,
@@ -287,6 +295,23 @@ class ScholarshipsController extends Controller
         return $this->refusable(fn () => $scholarship->reopenByClub($user));
     }
 
+    // ---- The Contactfoot team: women's football mark on its own rows --------
+
+    /**
+     * An active admin marks one of the scholarships Contactfoot lists as women's football, or takes the mark off
+     * (Scholarship::markWomensByTeam, audit_log). Other accounts 403; a club's scholarship 404 (its club marks it).
+     */
+    public function markWomens(Request $request, Scholarship $scholarship): RedirectResponse
+    {
+        /** @var User $user */
+        $user = $request->user();
+        abort_unless($user->isActiveAdmin(), 403);
+        abort_unless($scholarship->club_id === null, 404);
+        $data = $request->validate(['is_womens' => ['required', 'boolean']], ['is_womens.*' => 'scholarships.errors.invalid']);
+
+        return $this->refusable(fn () => $scholarship->markWomensByTeam($user, (bool) $data['is_womens']));
+    }
+
     // ---- Helpers -------------------------------------------------------------
 
     private function own(Request $request, ScholarshipApplication $application): void
@@ -343,6 +368,7 @@ class ScholarshipsController extends Controller
             'age_max' => ['nullable', 'integer', 'between:'.Scholarship::MIN_AGE.','.Scholarship::MAX_AGE, Rule::when($request->filled('age_min'), 'gte:age_min')],
             'description' => ['nullable', 'string', 'max:'.Scholarship::MAX_DESCRIPTION],
             'how_to_apply' => ['required', 'string', 'max:'.Scholarship::MAX_HOW_TO_APPLY],
+            'is_womens' => ['boolean'],
         ];
         if ($posting) {
             $rules['club_id'] = ['required', 'integer', Rule::in($user->clubs()->pluck('clubs.id')->all())];
@@ -362,6 +388,7 @@ class ScholarshipsController extends Controller
             'how_to_apply.required' => 'scholarships.errors.how_to_apply_required',
             'how_to_apply.*' => 'scholarships.errors.too_long',
             'free_declared.*' => 'scholarships.errors.free_required',
+            'is_womens.*' => 'scholarships.errors.invalid',
         ]);
 
         // The institution is one line (TypedText::clean). B233: "About" and "How to apply" are free texts, as in News and
@@ -401,6 +428,7 @@ class ScholarshipsController extends Controller
             'age_max' => isset($data['age_max']) ? (int) $data['age_max'] : null,
             'description' => $clean['description'] === '' ? null : $clean['description'],
             'how_to_apply' => $clean['how_to_apply'],
+            'is_womens' => (bool) ($data['is_womens'] ?? false),
         ];
     }
 
@@ -454,6 +482,7 @@ class ScholarshipsController extends Controller
             'description' => $s->description,
             'how_to_apply' => $s->how_to_apply,
             'is_demo' => $s->is_demo,
+            'is_womens' => $s->is_womens,
             'state' => $s->clubState(),
             'trackers' => (int) $s->trackers_count,
             'closed_on' => $s->closed_at?->toDateString(),

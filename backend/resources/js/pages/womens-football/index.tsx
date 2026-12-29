@@ -59,6 +59,20 @@ interface WomensTrialDay {
     example: boolean;
 }
 
+/** A listed scholarship marked women's football by its club or the Contactfoot team (Scholarship::publiclyVisible). */
+interface WomensScholarship {
+    id: number;
+    institution: string;
+    /** The club or academy that posted it, null when Contactfoot lists it. */
+    club: string | null;
+    country: string;
+    level: string;
+    funding: string;
+    /** Y-m-d */
+    deadline: string;
+    example: boolean;
+}
+
 type Viewer = { mode: 'guest' | 'recruiter' | 'other' } | { mode: 'player'; womens: boolean; counted: boolean };
 
 interface Props {
@@ -69,6 +83,7 @@ interface Props {
     players: WomensPlayer[] | null;
     coaches: WomensCoach[];
     trialDays: WomensTrialDay[];
+    scholarships: WomensScholarship[];
     news: ArticleCard[];
     viewer: Viewer;
 }
@@ -132,20 +147,7 @@ export default function WomensFootball(props: Props) {
 
             <div className="mt-5 grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,25rem)]">
                 <NewsPanel news={props.news} />
-                <aside className={panel} aria-labelledby="wf-more">
-                    <h2 id="wf-more" className="text-[24px]">
-                        {t('womens.more.title')}
-                    </h2>
-                    <p className="text-mute mt-1 text-sm">{t('womens.more.text')}</p>
-                    <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1">
-                        <Link href={pagePath('sponsors')} className={cn(linkBtn, 'inline-flex min-h-10 items-center')}>
-                            {t('nav.sponsors')}
-                        </Link>
-                        <Link href={pagePath('scholarships')} className={cn(linkBtn, 'inline-flex min-h-10 items-center')}>
-                            {t('nav.scholarships')}
-                        </Link>
-                    </div>
-                </aside>
+                <MorePanel scholarships={props.scholarships} />
             </div>
 
             <p className="text-mute mt-4 text-[13px]">{t('womens.note')}</p>
@@ -401,6 +403,62 @@ function TrialDaysPanel({ days }: { days: WomensTrialDay[] }) {
                 </ul>
             )}
         </Panel>
+    );
+}
+
+/** "Sponsors and scholarships": the women's football scholarships; sponsor programmes can't be marked yet (says so). */
+function MorePanel({ scholarships }: { scholarships: WomensScholarship[] }) {
+    const t = useT();
+    const label = useLabels();
+    const { intl } = useLocale();
+
+    return (
+        <aside className={panel} aria-labelledby="wf-more">
+            <h2 id="wf-more" className="text-[24px]">
+                {t('womens.more.title')}
+            </h2>
+            <h3 className="mt-2 font-sans text-base font-bold">{t('nav.scholarships')}</h3>
+            {scholarships.length === 0 ? (
+                <Empty text={t('womens.more.scholarships_empty')} />
+            ) : (
+                <ul>
+                    {scholarships.map((s) => (
+                        <li key={s.id} className={listItem}>
+                            <Link href={`${pagePath('scholarships')}?womens=1`} className={rowLink}>
+                                <span aria-hidden className={avatar}>
+                                    {initials(s.institution)}
+                                </span>
+                                <span className="min-w-0">
+                                    <b className={rowTitle} dir="auto">
+                                        {s.institution}
+                                    </b>
+                                    <span className="text-mute flex flex-wrap gap-x-3 text-sm">
+                                        <span>{label.country(s.country)}</span>
+                                        <span>{t(`scholarships.levels.${s.level}`)}</span>
+                                        <span>{t(`scholarships.funding.${s.funding}`)}</span>
+                                        <span>{t('scholarships.by', { date: shortDate(s.deadline, intl) })}</span>
+                                    </span>
+                                    {s.club && (
+                                        <span className="text-mute block text-sm [overflow-wrap:anywhere]">
+                                            {t('scholarships.posted_by', { club: `\u2068${s.club}\u2069` })}
+                                        </span>
+                                    )}
+                                    {s.example && <span className={cn(chip, 'mt-1')}>{t('news.example')}</span>}
+                                </span>
+                            </Link>
+                        </li>
+                    ))}
+                </ul>
+            )}
+            <Link href={`${pagePath('scholarships')}?womens=1`} className={cn(linkBtn, 'inline-flex min-h-10 items-center')}>
+                {t('womens.more.scholarships_all')}
+            </Link>
+            <h3 className="border-line mt-3 border-t pt-3 font-sans text-base font-bold">{t('nav.sponsors')}</h3>
+            <p className="text-mute mt-1 text-sm">{t('womens.more.sponsors')}</p>
+            <Link href={pagePath('sponsors')} className={cn(linkBtn, 'inline-flex min-h-10 items-center')}>
+                {t('nav.sponsors')}
+            </Link>
+        </aside>
     );
 }
 

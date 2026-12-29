@@ -1,6 +1,7 @@
 <?php
 
 use App\Services\DemoDates;
+use App\Services\ScholarshipReminders;
 use App\Services\TrialDayReminders;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
@@ -35,3 +36,13 @@ Artisan::command('trial-days:remind', function () {
 })->purpose('Send the trial day reminders due today (the day before each event); safe to run again');
 
 Schedule::command('trial-days:remind')->hourly();
+
+// Scholarships follow-ups (decisions.md 2026-12-29): the reminder bell a week before the deadline of a listed scholarship a
+// member tracks and still has "To prepare". Same pattern as trial-days:remind: hourly through the host's cron, never twice.
+Artisan::command('scholarships:remind', function () {
+    $this->line('Scholarship reminders sent: '.ScholarshipReminders::send());
+
+    return 0;
+})->purpose('Send the scholarship deadline reminders due now (a week before the deadline); safe to run again');
+
+Schedule::command('scholarships:remind')->hourly();
