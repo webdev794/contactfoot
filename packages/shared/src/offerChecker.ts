@@ -87,8 +87,16 @@ const GUARANTEE_NOT_BEFORE = String.raw`(?:no|not|ne|n['’]|pas|jamais|rien|non
 const GUARANTEE_VERB = String.raw`^(?=[\s\S]*?(?:garant|asegur|assegur|гарантиру))[\s\S]*?(?:^|[.!?,:;\n] ?|(?:^|[^\p{L}\p{N}'’])(?!${GUARANTEE_NOT_BEFORE}(?![\p{L}]))\p{L}+ )(?:(?:te|le|les|os|vos|nos|se|lhe|lhes|vous|lui|leur) )?(?:garantiz\p{L}*|garant(?:o|e|es|em|imos|ir|ira|ir[áa]|iremos)|asegur(?:o|a|amos|an|ar)|assegur(?:o|a|amos|am|ar)|garantiss\p{L}*|garantier(?:e|en|t|st)|гарантиру\p{L}*)(?: (?:te|le|les|os|vos|lhe|lhes|vous|lui|leur|dir|ihnen|euch|ihm|вам|тебе|ему|им|un|una|um|uma|une|el|la|o|a|tu|su|seu|sua|teu|tua|ton|votre|einen|ein|eine|den|das|die))*`;
 // The same for Arabic ("نضمن لك عقد", "نضمن لك التأشيرة"), not after "لا", "لن", "ما", "ليس", "مش", "غير", "لم".
 const AR_GUARANTEE_VERB = String.raw`^(?=[\s\S]*?ضمن)[\s\S]*?(?:^|[.!?,:;\n،؛] ?|(?:^|[^\p{L}\p{N}])(?!(?:لا|لن|ما|ليس|مش|غير|لم)(?![\p{L}]))\p{L}+ )(?:نضمن|يضمن|اضمن|تضمن|سنضمن)(?: (?:لك|لكم|له|لكي))?`;
-// Chinese has no spaces: a promise not right after "不", "没" or "无" ("不一定能签约" is "not sure to sign").
-const ZH_NOT_NEGATED = String.raw`(?:^|[^不没无])`;
+// Chinese has no spaces: a promise not right after "不", "没" or "无" ("不一定能签约" is "not sure to sign"), nor after
+// "能", "会", "敢" or "可" that follow one of them, or "无法" / "没法" / "没有" ("不能保证签约", "无法保证签约", "没有包签约":
+// cannot promise it; offer checker follow-ups 2026-12-29, B272; "我们能保证签约" is still a promise).
+const ZH_NOT_NEGATED = String.raw`(?:^|[^不没无能会敢可法有]|(?:^|[^不没无])[能会敢可]|(?:^|[^没无])[法有])`;
+// Offer checker follow-ups (2026-12-29, manual): a Russian contract or visa "100%" ("Контракт 100% будет", "Виза будет
+// 100%"), not 100% of a salary or a cost ("Контракт: 100% зарплаты").
+const RU_FOR_SURE = String.raw`(?: (?:будет|будут|точно|у тебя|у вас))? 100 ?%(?! ?(?:(?:зарплат|оплат|оклад|сумм|предоплат|стоимост|расход)\p{L}*|от${END}))`;
+// Offer checker follow-ups (2026-12-29, manual): the Arabic "ضمان عقد" (a contract guarantee), not after a negation
+// ("لا يوجد ضمان عقد", "بدون ضمان عقد", "عدم ضمان العقد"); read from the start of the text, as AR_GUARANTEE_VERB.
+const AR_CONTRACT_GUARANTEE = String.raw`^(?=[\s\S]*?ضمان)[\s\S]*?(?:^|[.!?,:;\n،؛] ?|(?:^|[^\p{L}\p{N}])(?!(?:لا|لن|ما|ليس|مش|غير|لم|بدون|دون|بلا|عدم|يوجد|توجد|هناك)(?![\p{L}]))\p{L}+ )(?:ال)?ضمان (?:ال)?عقد`;
 // B235, B236: an amount with a currency next to a word for the registration: "50 000 F", "$50", "50 cedis", "50 000 FCFA",
 // "fifty thousand francs", "50k" (two or three digits: "5k" and "10km" are races). A bare "F" only after three digits or a
 // thousands group, not after a year: "U17 F", "Ligue 2 F" and "Division 1F" are women's teams. Read after the start of a
@@ -172,6 +180,11 @@ const MONEY_MORE_AT_WORD = [
   String.raw`(?:das |die |der )?(?:probetraining|probespiel|probewoche|sichtung|lizenz|anmeldung|registrierung|teilnahme|vermittlung)\p{L}* kostet(?: \p{L}+){0,2} (?:[$€£] ?)?[1-9]`,
   String.raw`kosten (?:f[üu]r|des|der) (?:das |die |den )?(?:probetraining|probespiel|probewoche|sichtung|lizenz|anmeldung|registrierung|teilnahme|vermittlung|berater|spielerberater)\p{L}*(?: \p{L}+){0,2}[ :]+(?:[$€£] ?)?[1-9]`,
   String.raw`provision (?:f[üu]r|an|des|der) (?:den |die |das )?(?:berater|agent|vermittl|spielerberater)\p{L}*`,
+  // Offer checker follow-ups (2026-12-29, manual): the visa costs on their own, as "Tasa de visado" or "مصاريف الفيزا"
+  // ("Kosten für das Visum", "Visakosten", "Стоимость визы"); the club paying them is taken out first
+  // (REGISTRATION_NOT_SIGNS: "Die Kosten für das Visum übernimmt der Verein", "Стоимость визы оплачивает клуб").
+  String.raw`kosten (?:f[üu]r|des|der) (?:das |die |den )?(?:visum|visa|visums)${END}|(?:visa|visum)s?kosten${END}`,
+  String.raw`стоимост\p{L}* (?:оформлени\p{L}* )?виз(?:а|ы|е|у)?${END}`,
   // Russian: money sent to a card or a wallet ("Переведи на карту", "Скинь деньги на карту"), Russian payment services
   // ("по СБП", Qiwi, ЮMoney, "Золотая корона"), the price of the trial with an amount ("Просмотр стоит 100 евро"), a fee for
   // the trial or the papers ("Сбор за оформление"), the agent's commission ("Комиссия агента").
@@ -406,7 +419,10 @@ export const OFFER_CHECK_RULES: readonly {
         String.raw`${B}(?:visas?|visados?|vistos?)${GUARANTEE_GAP}(?:garanti(?:e|s|es)?|garantizad[oa]s?|garantid[oa]s?)${END}`,
         String.raw`garantiert\p{L}*${GUARANTEE_GAP}\p{L}*visum|visum${GUARANTEE_GAP}garantiert${END}`,
         String.raw`гарантированн\p{L}*${GUARANTEE_GAP}виз|${B}виз\p{L}*${GUARANTEE_GAP}гарантирован`,
-        String.raw`保证签证|签证保证|包签证|包办签证|保签`,
+        // Offer checker follow-ups (2026-12-29): not after a negation ("不保证签证").
+        String.raw`${ZH_NOT_NEGATED}(?:保证签证|签证保证|包签证|包办签证|保签)`,
+        // Offer checker follow-ups (2026-12-29, manual): "Виза 100% будет", "100% получишь визу".
+        String.raw`${B}виз(?:а|у|ы|ой)?${RU_FOR_SURE}|${B}100 ?% (?:будет|будешь|получишь|получите|получит|сделаем|оформим) (?:\p{L}+ )?виз(?:а|у|ы|ой)?${END}`,
         String.raw`تاشير[ةه] مضمون|ضمان التاشير|فيزا مضمون`,
         // 2026-12-29 (manual): "Te garantizamos el visado", "Garantimos o visto", "Wir garantieren dir das Visum",
         // "Гарантируем визу", "نضمن لك التأشيرة", "包出签", "百分百出签".
@@ -434,7 +450,11 @@ export const OFFER_CHECK_RULES: readonly {
         String.raw`${B}(?:contrats?|contratos?|fichajes?)${GUARANTEE_GAP}(?:garanti(?:e|s|es)?|garantizad[oa]s?|garantid[oa]s?)${END}`,
         String.raw`garantiert\p{L}*${GUARANTEE_GAP}\p{L}*vertr[äa]g|vertrag${GUARANTEE_GAP}garantiert${END}`,
         String.raw`гарантированн\p{L}*${GUARANTEE_GAP}контракт|${B}контракт\p{L}*${GUARANTEE_GAP}гарантирован`,
-        String.raw`保证合同|合同保证|保证签约|包签约`,
+        // Offer checker follow-ups (2026-12-29): not after a negation ("不保证签约" is "signing not guaranteed").
+        String.raw`${ZH_NOT_NEGATED}(?:保证合同|合同保证|保证签约|包签约)`,
+        // Offer checker follow-ups (2026-12-29, manual): "Контракт 100% будет", "100% подпишешь контракт", "ضمان عقد".
+        String.raw`${B}контракт\p{L}*${RU_FOR_SURE}|${B}100 ?% (?:будет|будешь|получишь|получите|получит|подпишешь|подпишете|подпишем) (?:\p{L}+ )?контракт\p{L}*`,
+        AR_CONTRACT_GUARANTEE,
         String.raw`عقد (?:احترافي )?مضمون|توقيع مضمون`,
         // 2026-12-29 (manual): "Te garantizamos un contrato", "Garantimos um contrato", "Wir garantieren dir einen
         // Profivertrag", "Гарантируем контракт", "نضمن لك عقد"; "Firma garantizada", "Contrato assegurado", "Profivertrag
@@ -616,12 +636,14 @@ function plainChar(ch: string): string | null {
  * maths, circled, keycap emoji), no invisible characters or Arabic short vowels, spaces as plain spaces,
  * one space for a run of spaces (B92: no rule re-reads a long run of spaces from each of them), Arabic alef forms as
  * "ا", "ى" and the Persian "ی" as "ي", "ک" as "ك", and the veh and peh used for V and P as "ف" and "ب" ("ڤيزا",
- * 2026-12-29), lower case. A full stop between a word and a capitalised short word that is also a web address
+ * 2026-12-29), traditional Chinese characters as the simplified ones the rules are written with ("簽證費" as "签证费",
+ * TRADITIONAL; offer checker follow-ups 2026-12-29), lower case. A full stop between a word and a capitalised short word that is also a web address
  * ending ("Dakar.Ma famille", B90: Portuguese "bem.Eu estou") is a new sentence, not a link: a space is put after it (B85).
  */
 export function normalizeText(text: string): string {
   return text
     .normalize("NFKC")
+    .replace(TRADITIONAL_CHARS, (ch) => SIMPLIFIED_OF.get(ch) ?? ch)
     .replace(INVISIBLE, "")
     .replace(PLAIN_CHAR_CANDIDATES, (ch) => plainChar(ch) ?? ch)
     .replace(/\p{Zs}+/gu, " ")
@@ -634,8 +656,47 @@ export function normalizeText(text: string): string {
       /(\p{Ll})\.(?=(?:Ma|Me|De|Es|Ne|Et|Sa|Ca|Us|Be|Co|Eu)(?![\p{L}\p{N}]))/gu,
       "$1. ",
     )
-    .toLowerCase();
+    .toLowerCase()
+    .replace(
+      /^(?=[\s\S]*\p{Script=Cyrillic})(?=[\s\S]*[aeopcxykmth])[\s\S]*/u,
+      (all) => all.replace(/\p{L}+/gu, cyrillicWord),
+    );
 }
+
+// B271: Latin letters that look like Cyrillic ones, typed inside a word that also holds Cyrillic letters ("Пepeвeди дeньги
+// нa кapту", "Oплaтa чepeз CБП"), read as the Cyrillic letters, so the Russian rules read the word. Only letters that
+// CONFUSABLES reads back as the same Latin letter: wordForm still reads such a word as Latin ("whаtsаpp" with a Cyrillic а).
+const LATIN_IN_CYRILLIC: Readonly<Record<string, string>> = {
+  a: "а",
+  e: "е",
+  o: "о",
+  p: "р",
+  c: "с",
+  x: "х",
+  y: "у",
+  k: "к",
+  m: "м",
+  t: "т",
+  h: "н",
+};
+function cyrillicWord(letters: string): string {
+  return /\p{Script=Cyrillic}/u.test(letters)
+    ? letters.replace(/[aeopcxykmth]/gu, (ch) => LATIN_IN_CYRILLIC[ch])
+    : letters;
+}
+
+// Offer checker follow-ups (2026-12-29): the traditional forms of the Chinese characters the rules use, then the simplified
+// form of each, in the same order ("簽證" visa, "保證" guarantee, "費用" costs, "俱樂部" club, "轉帳" transfer…). Same
+// strings in ScamSignals.php (TRADITIONAL, SIMPLIFIED). Two traditional forms may give one simplified character (帳 / 賬).
+export const TRADITIONAL =
+  "萬業兩個樂書僅會內冊別辦務發號後員週場塊復複奪獎寶對將盡戶掃護報擔無時機歐匯溝沒測現電碼簽籤係繫緊紅約級紀納紙線練紹經給絕續綠繳職聯勝臉薦營見視訂訓證証試話請負責賬帳費資賽贏趕轉過進遠裡裏鐘鍾錢銀銷隊須頻額飛馬註臺";
+export const SIMPLIFIED =
+  "万业两个乐书仅会内册别办务发号后员周场块复复夺奖宝对将尽户扫护报担无时机欧汇沟没测现电码签签系系紧红约级纪纳纸线练绍经给绝续绿缴职联胜脸荐营见视订训证证试话请负责账账费资赛赢赶转过进远里里钟钟钱银销队须频额飞马注台";
+const SIMPLIFIED_CHARS = Array.from(SIMPLIFIED);
+const SIMPLIFIED_OF: ReadonlyMap<string, string> = new Map(
+  Array.from(TRADITIONAL, (ch, i) => [ch, SIMPLIFIED_CHARS[i]]),
+);
+const TRADITIONAL_CHARS = new RegExp(`[${TRADITIONAL}]`, "gu");
 
 // Cyrillic and Greek letters that look like Latin ones ("whаtsаpp" with Cyrillic "а").
 const CONFUSABLES: Readonly<Record<string, string>> = {
@@ -1135,6 +1196,14 @@ const REGISTRATION_NOT_SIGNS = new RegExp(
     // "Registration 50 000 F, paid by the club", "L'inscription de 25 000 F est offerte par le club", "Die Anmeldung für
     // 50 000 F wird vom Verein bezahlt", "Регистрация за 50 000 F оплачивается клубом").
     String.raw`${B}(?:${CURRENCY_AMOUNT} (?:d['’] ?|de (?:l['’] ?)?)?)?${REGISTRATION}(?: fees?)?(?: (?:of |for |de |à |für |von |за )?${CURRENCY_AMOUNT})?,? (?:(?:(?:is|are|will be|gets|est|sera|sont|es|ser[áa]|est[áa]|é|ist|wird) )?(?:(?:fully|entirely|always|also|enti[èe]rement|toujours|aussi|totalmente|siempre|sempre|komplett|immer) )?(?:paid|covered|offered|funded|sponsored|refunded|reimbursed|pay[ée]e?s?|offert(?:e|s|es)?|pris(?:es?)? en charge|couvert(?:e|s|es)?|rembours[ée]e?s?|financ[ée]e?s?|pagad[oa]s?|cubiert[oa]s?|ofrecid[oa]s?|financiad[oa]s?|pag[oa]s?|cobert[oa]s?|oferecid[oa]s?|bezahlt|[üu]bernommen|erstattet|finanziert)(?: for)? (?:by|par|por|pel[oa]|von|vom)(?: (?:the|our|this|your|a|le|la|l['’]|notre|votre|ce|cette|sa|el|nuestr[oa]|est[ea]|o|der|dem|unser\p{L}*))? ?${REGISTRATION_PAYER}|(?:wird|werden|ist) (?:vom|von der|von dem|von unserem) ${REGISTRATION_PAYER} (?:bezahlt|[üu]bernommen|erstattet|finanziert)|(?:оплачива\p{L}*|оплачен\p{L}*|покрыва\p{L}*) ${REGISTRATION_PAYER})${END}`,
+    // Offer checker follow-ups (2026-12-29, manual): visa costs named first and paid by the club ("Die Kosten für das Visum
+    // übernimmt der Verein", "…werden vom Verein bezahlt", "Стоимость визы оплачивает клуб", "…оплачивается клубом", "…за счёт
+    // клуба"), taken out with the payer: NOT_SIGNS would take out only "übernimmt der Verein" and leave the costs, which
+    // count on their own (MONEY_MORE_AT_WORD).
+    String.raw`${B}(?:kosten (?:f[üu]r|des|der) (?:das |die |den )?(?:visum|visa|visums)|(?:visa|visum)s?kosten|стоимост\p{L}* (?:оформлени\p{L}* )?виз(?:а|ы|е|у)?)(?: [\p{L}-]+){0,4}? (?:(?:[üu]bernimmt|[üu]bernehmen|zahlt|bezahlt|tr[äa]gt|erstattet|finanziert) (?:der|die|das|unser\p{L}*) ${REGISTRATION_PAYER}|(?:wird|werden|ist|sind) (?:vom|von der|von dem|von unserem) ${REGISTRATION_PAYER} (?:bezahlt|[üu]bernommen|getragen|erstattet|finanziert)|(?:оплачивает|оплатит|платит|покрывает|компенсирует|бер[её]т на себя) ${REGISTRATION_PAYER}|(?:оплачива\p{L}*|оплачен\p{L}*|покрыва\p{L}*|компенсиру\p{L}*) ${REGISTRATION_PAYER}|за сч[её]т ${REGISTRATION_PAYER})${END}`,
+    // B272: a contract, signing or visa that is denied in Spanish, Portuguese or Arabic ("No hay contrato garantizado", "Não há
+    // contrato garantido", "لا يوجد عقد مضمون"), taken out as the French and English denials are in NOT_SIGNS.
+    String.raw`${B}(?:no|n[ãa]o) (?:hay|h[áa]|existe|existen|tenemos|temos)(?: (?:ning[úu]n|nenhum|un|una|um|uma))? (?:contratos?|fichajes?|visados?|vistos?|visas?|firmas?|assinaturas?)(?: [\p{L}'’-]+){0,3}? (?:garantizad[oa]s?|garantid[oa]s?|asegurad[oa]s?|assegurad[oa]s?)${END}|${B}(?:لا يوجد|لا توجد|ليس هناك|بدون|دون|بلا|لا|ليس|عدم وجود)(?: اي)? (?:عقد|توقيع|تاشير[ةه]|فيزا)(?: \p{L}+)? مضمون\p{L}*`,
     // B235: a condition is a request, not a denial ("You can't play if you don't pay the 50 000 F registration", "Players
     // who don't pay…", "Si tu ne paies pas les 50 000 F d'inscription…", "Если не заплатишь…"): "if / who … don't" before a
     // verb of paying, with a registration in the next 60 characters, is taken out first (the verb stays; in French up to

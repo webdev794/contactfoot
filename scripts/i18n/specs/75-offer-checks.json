@@ -1,0 +1,39 @@
+{
+    "// note": "My posted offers: the server refuses an offer going or staying online when the rule-based checker reads a request for money, a \"guaranteed\" contract or visa, or an outside contact (offer checker follow-ups, decisions.md 2026-12-29; the trial days' rule). Shown under the field (city, league, requirement, description) or under the buttons. Manual texts: review by native speakers.",
+    "club_offers.errors.asks_for_money": {
+        "manual": {
+            "fr": "Ce texte semble demander de l'argent aux joueurs (frais, inscription payante, paiement). Les offres sur Contactfoot sont gratuites pour les joueurs : retirez-le.",
+            "en": "This text seems to ask players for money (fees, paid registration, payment). Offers on Contactfoot are free for players: take it out.",
+            "es": "Este texto parece pedir dinero a los jugadores (cuotas, inscripción de pago, pago). Las ofertas en Contactfoot son gratuitas para los jugadores: quítalo.",
+            "pt": "Este texto parece pedir dinheiro aos jogadores (taxas, inscrição paga, pagamento). As ofertas no Contactfoot são gratuitas para os jogadores: retire-o.",
+            "de": "Dieser Text scheint von Spielern Geld zu verlangen (Gebühren, kostenpflichtige Anmeldung, Zahlung). Angebote auf Contactfoot sind für Spieler kostenlos: Entfernen Sie ihn.",
+            "ru": "Похоже, в этом тексте у игроков просят деньги (взносы, платная запись, оплата). Предложения на Contactfoot для игроков бесплатны: уберите это.",
+            "zh": "此文字似乎在向球员索要钱财（费用、付费报名、付款）。Contactfoot 上的机会对球员免费：请删除。",
+            "ar": "يبدو أن هذا النص يطلب المال من اللاعبين (رسوم، تسجيل مدفوع، دفع). العروض على Contactfoot مجانية للاعبين: احذفه."
+        }
+    },
+    "club_offers.errors.guarantee": {
+        "manual": {
+            "fr": "Ce texte semble promettre une sélection, un contrat ou un visa « garanti ». Personne ne peut le garantir : retirez-le.",
+            "en": "This text seems to promise a \"guaranteed\" selection, contract or visa. Nobody can guarantee that: take it out.",
+            "es": "Este texto parece prometer una selección, un contrato o un visado «garantizados». Nadie puede garantizarlo: quítalo.",
+            "pt": "Este texto parece prometer uma seleção, um contrato ou um visto «garantidos». Ninguém o pode garantir: retire-o.",
+            "de": "Dieser Text scheint eine „garantierte“ Auswahl, einen Vertrag oder ein Visum zu versprechen. Das kann niemand garantieren: Entfernen Sie ihn.",
+            "ru": "Похоже, в этом тексте обещают «гарантированный» отбор, контракт или визу. Никто не может это гарантировать: уберите это.",
+            "zh": "此文字似乎承诺“保证”入选、合同或签证。没有人能保证这些：请删除。",
+            "ar": "يبدو أن هذا النص يعد باختيار أو عقد أو تأشيرة «مضمونة». لا أحد يستطيع ضمان ذلك: احذفه."
+        }
+    },
+    "club_offers.errors.outside_contact": {
+        "manual": {
+            "fr": "Pas de numéro, d'e-mail, de lien ni de réseau social : les joueurs postulent et vous écrivent sur Contactfoot.",
+            "en": "No phone number, email, link or social media handle: players apply and write to you on Contactfoot.",
+            "es": "Sin número, correo, enlace ni redes sociales: los jugadores se postulan y te escriben en Contactfoot.",
+            "pt": "Sem número, e-mail, ligação ou redes sociais: os jogadores candidatam-se e escrevem-lhe no Contactfoot.",
+            "de": "Keine Telefonnummer, E-Mail, Link oder Social-Media-Name: Spieler bewerben sich und schreiben Ihnen auf Contactfoot.",
+            "ru": "Без телефона, e-mail, ссылок и соцсетей: игроки откликаются и пишут вам на Contactfoot.",
+            "zh": "请勿填写电话、邮箱、链接或社交账号：球员会通过 Contactfoot 申请并联系您。",
+            "ar": "بدون رقم هاتف أو بريد إلكتروني أو رابط أو حساب تواصل: يتقدم اللاعبون ويراسلونك عبر Contactfoot."
+        }
+    }
+}
