@@ -147,11 +147,34 @@ class MessagesController extends Controller
         abort_unless($club && ($application->user_id === $me->id || $me->isMemberOf($club)), 404);
         $body = $this->validatedBody($request, false);
         $person = $application->user;
-        if ($reason = Conversation::clubBlockReason($club, $person, $me) ?? $this->heldReason($me, $person, $application)) {
+        if ($reason = self::applicationBlockReason($application, $me)) {
             return $this->refuse($reason);
         }
 
         return $this->opened(Conversation::openWithClub($club, $person, $me, $application), $me, $body);
+    }
+
+    /**
+     * Why $me may not open (or start) the conversation about $application now, null when allowed: the Messages rules
+     * (Conversation::clubBlockReason: suspended, unavailable, B50 minors), then for the club side a verified club
+     * (My posted offers shows applicants only while verified, 2026-12-29) and B117 (offer held for a money report).
+     * Also used by My posted offers to explain, per applicant, why "Message" is not offered.
+     */
+    public static function applicationBlockReason(Application $application, User $me): ?string
+    {
+        $club = $application->offer?->club;
+        $person = $application->user;
+        if (! $club || ! $person) {
+            return 'unavailable';
+        }
+        if ($reason = Conversation::clubBlockReason($club, $person, $me)) {
+            return $reason;
+        }
+        if ($me->is($person)) {
+            return null;
+        }
+
+        return ! $club->isVerified() ? 'club_not_verified' : (Conversation::contextHeldForMoney($application) ? 'under_review' : null);
     }
 
     /** From a sent virtual trial: the player writes to the club, or a member of the club to the player. */

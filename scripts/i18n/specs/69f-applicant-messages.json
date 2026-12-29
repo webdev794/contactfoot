@@ -1,0 +1,53 @@
+{
+  "// note": "My posted offers › applicants: the Message button per applicant (decisions.md 2026-12-29). Manual texts: native review needed.",
+  "club_offers.applicants.open_conversation": {
+    "manual": {
+      "fr": "Ouvrir la conversation",
+      "en": "Open the conversation",
+      "es": "Abrir la conversación",
+      "pt": "Abrir a conversa",
+      "de": "Gespräch öffnen",
+      "ru": "Открыть переписку",
+      "zh": "打开对话",
+      "ar": "فتح المحادثة"
+    }
+  },
+  "club_offers.applicants.see_conversation": {
+    "// note": "A conversation the club can no longer write in (e.g. the parent's consent was withdrawn): old messages stay readable.",
+    "manual": {
+      "fr": "Lire la conversation",
+      "en": "Read the conversation",
+      "es": "Leer la conversación",
+      "pt": "Ler a conversa",
+      "de": "Gespräch lesen",
+      "ru": "Читать переписку",
+      "zh": "查看对话",
+      "ar": "قراءة المحادثة"
+    }
+  },
+  "club_offers.applicants.message_blocked": {
+    "// note": "Followed by the reason (messages.errors.*).",
+    "manual": {
+      "fr": "Pas de message possible :",
+      "en": "No message possible:",
+      "es": "No se puede enviar un mensaje:",
+      "pt": "Não é possível enviar mensagem:",
+      "de": "Keine Nachricht möglich:",
+      "ru": "Написать нельзя:",
+      "zh": "无法发送消息：",
+      "ar": "لا يمكن إرسال رسالة:"
+    }
+  },
+  "messages.errors.club_not_verified": {
+    "manual": {
+      "fr": "Votre club ou académie n'est pas vérifié : il ne peut pas écrire aux candidats.",
+      "en": "Your club or academy is not verified: it can't write to applicants.",
+      "es": "Tu club o academia no está verificado: no puede escribir a los candidatos.",
+      "pt": "O seu clube ou academia não está verificado: não pode escrever aos candidatos.",
+      "de": "Ihr Verein oder Ihre Akademie ist nicht verifiziert: Sie können den Bewerbern nicht schreiben.",
+      "ru": "Ваш клуб или академия не проверены: писать кандидатам нельзя.",
+      "zh": "您的俱乐部或青训营尚未认证：无法给申请者发消息。",
+      "ar": "ناديك أو أكاديميتك غير موثّق: لا يمكنه مراسلة المتقدمين."
+    }
+  }
+}
