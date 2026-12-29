@@ -7,6 +7,7 @@ use App\Models\Club;
 use App\Models\Media;
 use App\Models\PlayerProfile;
 use App\Models\User;
+use App\Services\ProfilePhoto;
 use App\Services\TypedText;
 use App\Services\Video\VideoStorage;
 use Illuminate\Http\RedirectResponse;
@@ -208,12 +209,12 @@ class PlayerCardController extends Controller
         return ['kind' => 'member'];
     }
 
+    /** The member's CURRENT profile photo when it is public by the Media rules, never an older row (B285). */
     private function publicPhoto(PlayerProfile $p): ?Media
     {
-        $photo = Media::publiclyVisible()->where('user_id', $p->user_id)->where('kind', 'photo')
-            ->whereNotNull('file_path')->latest()->latest('id')->first();
+        $photo = ProfilePhoto::of($p->user_id);
 
-        return $photo && Storage::disk('local')->exists($photo->file_path) ? $photo : null;
+        return $photo && Media::publiclyVisible()->whereKey($photo->id)->exists() && Storage::disk('local')->exists($photo->file_path) ? $photo : null;
     }
 
     /**

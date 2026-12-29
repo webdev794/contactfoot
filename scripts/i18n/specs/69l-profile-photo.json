@@ -55,11 +55,72 @@
         "zh": "未满 18 岁：您的照片永不公开，也不会出现在球员名片上。只有您本人、您的父母或监护人、Contactfoot 团队和已认证俱乐部能看到。",
         "ar": "دون 18 عامًا: لا تكون صورتك عامة أبدًا ولا تظهر على بطاقة لاعب. لا يراها إلا أنت ووليّ أمرك وفريق Contactfoot والأندية الموثّقة."
     }},
+    "passport.photo.visibility": {"manual": {"fr": "Qui peut la voir", "en": "Who can see it", "es": "Quién puede verla", "pt": "Quem a pode ver", "de": "Wer es sehen kann", "ru": "Кто может его видеть", "zh": "谁可以看到", "ar": "من يمكنه رؤيتها"}},
 
     "passport.photo.errors.required": {"manual": {"fr": "Choisissez une photo.", "en": "Choose a photo.", "es": "Elige una foto.", "pt": "Escolha uma foto.", "de": "Wählen Sie ein Foto.", "ru": "Выберите фото.", "zh": "请选择一张照片。", "ar": "اختر صورة."}},
     "passport.photo.errors.format": {"manual": {"fr": "Choisissez une photo JPEG, PNG ou WebP.", "en": "Choose a JPEG, PNG or WebP photo.", "es": "Elige una foto JPEG, PNG o WebP.", "pt": "Escolha uma foto JPEG, PNG ou WebP.", "de": "Wählen Sie ein JPEG-, PNG- oder WebP-Foto.", "ru": "Выберите фото в формате JPEG, PNG или WebP.", "zh": "请选择 JPEG、PNG 或 WebP 格式的照片。", "ar": "اختر صورة بصيغة JPEG أو PNG أو WebP."}},
     "passport.photo.errors.too_big": {"manual": {"fr": "Cette photo est trop lourde : voyez la taille maximale ci-dessous.", "en": "This photo is too large: see the size limit below.", "es": "Esta foto pesa demasiado: consulta el tamaño máximo abajo.", "pt": "Esta foto é demasiado grande: veja o tamanho máximo abaixo.", "de": "Dieses Foto ist zu groß: siehe die Höchstgröße unten.", "ru": "Фото слишком большое: см. максимальный размер ниже.", "zh": "照片文件过大：请查看下方的大小上限。", "ar": "حجم هذه الصورة كبير جدًا: راجع الحد الأقصى أدناه."}},
     "passport.photo.errors.too_small": {"manual": {"fr": "Cette photo est trop petite : voyez la taille minimale ci-dessous.", "en": "This photo is too small: see the minimum size below.", "es": "Esta foto es demasiado pequeña: consulta el tamaño mínimo abajo.", "pt": "Esta foto é demasiado pequena: veja o tamanho mínimo abaixo.", "de": "Dieses Foto ist zu klein: siehe die Mindestgröße unten.", "ru": "Фото слишком маленькое: см. минимальный размер ниже.", "zh": "照片尺寸太小：请查看下方的最小尺寸。", "ar": "هذه الصورة صغيرة جدًا: راجع الحد الأدنى أدناه."}},
     "passport.photo.errors.too_many_pixels": {"manual": {"fr": "Cette photo a trop de pixels (25 millions au plus) : choisissez-en une plus petite.", "en": "This photo has too many pixels (25 million at most): choose a smaller one.", "es": "Esta foto tiene demasiados píxeles (25 millones como máximo): elige una más pequeña.", "pt": "Esta foto tem demasiados píxeis (25 milhões no máximo): escolha uma mais pequena.", "de": "Dieses Foto hat zu viele Pixel (höchstens 25 Millionen): Wählen Sie ein kleineres.", "ru": "В фото слишком много пикселей (не больше 25 миллионов): выберите фото поменьше.", "zh": "照片像素过多（最多 2500 万像素）：请选择更小的照片。", "ar": "عدد بكسلات هذه الصورة كبير جدًا (25 مليونًا كحد أقصى): اختر صورة أصغر."}},
-    "passport.photo.errors.unreadable": {"manual": {"fr": "Cette photo n'a pas pu être lue. Essayez-en une autre, ou enregistrez-la à nouveau en JPEG.", "en": "This photo could not be read. Try another one, or save it again as a JPEG.", "es": "No se pudo leer esta foto. Prueba con otra o guárdala de nuevo como JPEG.", "pt": "Não foi possível ler esta foto. Experimente outra ou guarde-a novamente como JPEG.", "de": "Dieses Foto konnte nicht gelesen werden. Versuchen Sie ein anderes oder speichern Sie es erneut als JPEG.", "ru": "Не удалось прочитать фото. Попробуйте другое или сохраните его заново в формате JPEG.", "zh": "无法读取这张照片。请换一张，或重新另存为 JPEG。", "ar": "تعذّرت قراءة هذه الصورة. جرّب صورة أخرى، أو احفظها من جديد بصيغة JPEG."}}
+    "passport.photo.errors.unreadable": {"manual": {"fr": "Cette photo n'a pas pu être lue. Essayez-en une autre, ou enregistrez-la à nouveau en JPEG.", "en": "This photo could not be read. Try another one, or save it again as a JPEG.", "es": "No se pudo leer esta foto. Prueba con otra o guárdala de nuevo como JPEG.", "pt": "Não foi possível ler esta foto. Experimente outra ou guarde-a novamente como JPEG.", "de": "Dieses Foto konnte nicht gelesen werden. Versuchen Sie ein anderes oder speichern Sie es erneut als JPEG.", "ru": "Не удалось прочитать фото. Попробуйте другое или сохраните его заново в формате JPEG.", "zh": "无法读取这张照片。请换一张，或重新另存为 JPEG。", "ar": "تعذّرت قراءة هذه الصورة. جرّب صورة أخرى، أو احفظها من جديد بصيغة JPEG."}},
+    "passport.photo.errors.too_narrow": {"manual": {
+        "fr": "Cette photo est trop longue et étroite : recadrez-la pour la rapprocher d'un carré (pas plus de 5 fois plus longue que large).",
+        "en": "This photo is too long and narrow: crop it closer to a square (no more than 5 times as long as it is wide).",
+        "es": "Esta foto es demasiado larga y estrecha: recórtala para acercarla a un cuadrado (no más de 5 veces más larga que ancha).",
+        "pt": "Esta foto é demasiado comprida e estreita: recorte-a para a aproximar de um quadrado (no máximo 5 vezes mais comprida do que larga).",
+        "de": "Dieses Foto ist zu lang und schmal: Schneiden Sie es quadratischer zu (höchstens 5-mal so lang wie breit).",
+        "ru": "Фото слишком вытянутое: обрежьте его ближе к квадрату (одна сторона не длиннее другой более чем в 5 раз).",
+        "zh": "这张照片太窄长：请裁剪得更接近正方形（长边不超过短边的 5 倍）。",
+        "ar": "هذه الصورة طويلة وضيقة جدًا: قُصّها لتقترب من المربع (ألا يزيد طولها على 5 أضعاف عرضها)."
+    }},
+    "passport.photo.errors.too_big_to_process": {"manual": {
+        "fr": "Cette photo est trop grande pour être traitée par Contactfoot. Choisissez-en une copie plus petite (12 mégapixels suffisent largement).",
+        "en": "This photo is too big for Contactfoot to process. Choose a smaller copy of it (12 megapixels is plenty).",
+        "es": "Esta foto es demasiado grande para que Contactfoot la procese. Elige una copia más pequeña (12 megapíxeles son más que suficientes).",
+        "pt": "Esta foto é demasiado grande para a Contactfoot a processar. Escolha uma cópia mais pequena (12 megapíxeis chegam bem).",
+        "de": "Dieses Foto ist zu groß, um von Contactfoot verarbeitet zu werden. Wählen Sie eine kleinere Kopie (12 Megapixel reichen völlig).",
+        "ru": "Это фото слишком большое для обработки в Contactfoot. Выберите его уменьшенную копию (12 мегапикселей вполне достаточно).",
+        "zh": "这张照片太大，Contactfoot 无法处理。请选择较小的副本（1200 万像素已足够）。",
+        "ar": "هذه الصورة أكبر من أن تعالجها Contactfoot. اختر نسخة أصغر منها (12 ميغابكسل كافية تمامًا)."
+    }},
+    "passport.photo.errors.busy": {"manual": {
+        "fr": "Une autre photo est en cours de traitement. Réessayez dans un instant.",
+        "en": "Another photo is being processed right now. Try again in a moment.",
+        "es": "Ahora mismo se está procesando otra foto. Vuelve a intentarlo en un momento.",
+        "pt": "Outra foto está a ser processada neste momento. Tente novamente daqui a pouco.",
+        "de": "Gerade wird ein anderes Foto verarbeitet. Versuchen Sie es gleich noch einmal.",
+        "ru": "Сейчас обрабатывается другое фото. Попробуйте ещё раз чуть позже.",
+        "zh": "正在处理另一张照片。请稍后再试。",
+        "ar": "تجري الآن معالجة صورة أخرى. حاول مرة أخرى بعد لحظات."
+    }},
+    "passport.photo.errors.not_saved": {"manual": {
+        "fr": "La photo n'a pas pu être enregistrée. Votre photo précédente est conservée ; réessayez plus tard.",
+        "en": "The photo could not be saved. Your previous photo is kept; try again later.",
+        "es": "No se pudo guardar la foto. Se mantiene tu foto anterior; vuelve a intentarlo más tarde.",
+        "pt": "Não foi possível guardar a foto. A sua foto anterior mantém-se; tente novamente mais tarde.",
+        "de": "Das Foto konnte nicht gespeichert werden. Ihr bisheriges Foto bleibt erhalten; versuchen Sie es später erneut.",
+        "ru": "Не удалось сохранить фото. Предыдущее фото осталось; попробуйте позже.",
+        "zh": "无法保存这张照片。您之前的照片仍保留；请稍后再试。",
+        "ar": "تعذّر حفظ الصورة. احتفظنا بصورتك السابقة؛ حاول مرة أخرى لاحقًا."
+    }},
+    "passport.photo.errors.webp_unsupported": {"manual": {
+        "fr": "Les photos WebP ne peuvent pas être lues ici pour le moment : choisissez une photo JPEG ou PNG.",
+        "en": "WebP photos can't be read here at the moment: choose a JPEG or PNG photo.",
+        "es": "Por ahora no se pueden leer fotos WebP aquí: elige una foto JPEG o PNG.",
+        "pt": "De momento, as fotos WebP não podem ser lidas aqui: escolha uma foto JPEG ou PNG.",
+        "de": "WebP-Fotos können hier derzeit nicht gelesen werden: Wählen Sie ein JPEG- oder PNG-Foto.",
+        "ru": "Фото в формате WebP сейчас не читаются: выберите фото JPEG или PNG.",
+        "zh": "目前无法读取 WebP 照片：请选择 JPEG 或 PNG 照片。",
+        "ar": "لا يمكن قراءة صور WebP هنا حاليًا: اختر صورة بصيغة JPEG أو PNG."
+    }},
+    "passport.photo.errors.unavailable": {"manual": {
+        "fr": "L'envoi de photos n'est pas disponible pour le moment. Réessayez plus tard.",
+        "en": "Photo upload is not available at the moment. Try again later.",
+        "es": "La subida de fotos no está disponible por ahora. Vuelve a intentarlo más tarde.",
+        "pt": "O envio de fotos não está disponível de momento. Tente novamente mais tarde.",
+        "de": "Das Hochladen von Fotos ist derzeit nicht möglich. Versuchen Sie es später erneut.",
+        "ru": "Загрузка фото сейчас недоступна. Попробуйте позже.",
+        "zh": "目前无法上传照片。请稍后再试。",
+        "ar": "رفع الصور غير متاح حاليًا. حاول مرة أخرى لاحقًا."
+    }}
 }

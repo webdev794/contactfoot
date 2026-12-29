@@ -314,7 +314,7 @@ class PassportController extends Controller
             ] : null,
             'maxMb' => max(1, (int) floor(ProfilePhoto::maxBytes() / 1048576)),
             'minSide' => ProfilePhoto::MIN_SIDE,
-            'accept' => implode(',', (array) config('photos.mimes')),
+            'accept' => implode(',', ProfilePhoto::supportedMimes()), // WebP only when this server's GD reads it (B284)
         ];
     }
 }

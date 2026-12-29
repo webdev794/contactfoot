@@ -6,7 +6,9 @@ use App\Models\Media;
 use App\Models\User;
 use App\Services\Video\VideoStorage;
 use App\Services\Video\VideoUpload;
+use Illuminate\Contracts\Cache\Lock;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -14,15 +16,20 @@ use Illuminate\Validation\ValidationException;
 
 /**
  * Profile photo of a player or coach (My passport; decisions.md 2026-12-29 "Profile photo"): ONE Media row of kind
- * "photo", category "portrait". The upload is decoded with GD, turned upright (EXIF orientation), resized and saved again
+ * "photo", category "portrait". The upload is decoded with GD, resized, turned upright (EXIF orientation) and saved again
  * as a new JPEG, so no EXIF / GPS / camera data and never the original file is kept or served. Files live on the private
  * disk; links are short-lived, bound to the viewer and checked against MediaPolicy::view on every request (as videos).
  * A new photo replaces the old one (its row and file are deleted) and keeps its visibility when still allowed.
- * Errors are passport.photo.errors.* keys (scripts/i18n/specs/69l-profile-photo.json).
+ *
+ * Shared hosting safety (B279–B285): a JPEG is walked marker by marker as libjpeg reads it before anything is decoded
+ * (its size from that walk, at most photos.max_scans scans, no parameterless or unknown marker before the first scan,
+ * one frame); the memory the decode needs is estimated and the limit raised only that far (photos.max_memory_mb at
+ * most), else a clear refusal instead of a fatal error; one upload at a time per account and photos.parallel decodes at
+ * a time on the site; a failed write keeps the old photo. Errors are passport.photo.errors.* keys (spec 69l).
  */
 class ProfilePhoto
 {
-    /** Smallest side accepted, in pixels (link previews need 200 × 200; the texts say so). */
+    /** Smallest side accepted, in pixels, also for the stored copy (link previews need 200 × 200; the texts say so). */
     public const MIN_SIDE = 200;
 
     public const FOLDER = 'photos';
@@ -43,6 +50,20 @@ class ProfilePhoto
         return $php === null ? $own : min($own, $php);
     }
 
+    /** The accepted types this server's GD can read (WebP is dropped when GD was built without it: B284). */
+    public static function supportedMimes(): array
+    {
+        return array_values(array_filter((array) config('photos.mimes'), fn (string $mime) => self::canDecode($mime)));
+    }
+
+    private static function canDecode(string $mime): bool
+    {
+        $gd = ['image/jpeg' => ['imagecreatefromjpeg', 'IMG_JPG'], 'image/png' => ['imagecreatefrompng', 'IMG_PNG'], 'image/webp' => ['imagecreatefromwebp', 'IMG_WEBP']][$mime] ?? null;
+
+        return $gd !== null && function_exists('imagetypes') && function_exists('imagejpeg') && function_exists($gd[0])
+            && defined($gd[1]) && (imagetypes() & constant($gd[1])) !== 0;
+    }
+
     /** @return array<string, string> */
     public static function messages(): array
     {
@@ -55,34 +76,76 @@ class ProfilePhoto
         ];
     }
 
+    private static function fail(string $key): ValidationException
+    {
+        return ValidationException::withMessages(['photo' => "passport.photo.errors.$key"]);
+    }
+
+    private static function lockSeconds(): int
+    {
+        return max(30, (int) config('photos.lock_seconds', 90));
+    }
+
     /**
-     * Stores a new profile photo for the member, replacing the old one.
+     * Stores a new profile photo for the member, replacing the old one. One upload at a time per account (B285): a second
+     * one sent meanwhile is refused with "busy" instead of leaving two photos.
      *
      * @throws ValidationException
      */
     public function store(UploadedFile $file, User $user): Media
     {
-        $jpeg = $this->reencode($file);
-        $old = Media::where('user_id', $user->id)->where('kind', 'photo')->get();
-        $visibility = $old->sortByDesc('id')->first()?->visibility ?? 'verified_clubs';
+        $own = Cache::lock('profile-photo-user:'.$user->id, self::lockSeconds());
+        if (! $own->get()) {
+            throw self::fail('busy');
+        }
+        try {
+            return $this->save($this->reencode($file), $user);
+        } finally {
+            $own->release();
+        }
+    }
+
+    /** Writes the new JPEG, then the row, then removes every older photo of the member; a failed write keeps the old one. */
+    private function save(string $jpeg, User $user): Media
+    {
+        $latest = self::of($user);
+        $visibility = $latest?->visibility ?? 'verified_clubs';
         if ($visibility === 'public' && VideoUpload::publicBlock($user) !== null) {
             $visibility = 'verified_clubs';
         }
 
+        // B283: the private disk does not throw ('throw' => false): check the write, and never touch the old photo if it failed.
+        $disk = Storage::disk('local');
         $path = self::FOLDER.'/'.$user->id.'/'.Str::random(40).'.jpg';
-        Storage::disk('local')->put($path, $jpeg);
+        try {
+            $written = $disk->put($path, $jpeg) === true && $disk->size($path) === strlen($jpeg);
+        } catch (\Throwable $e) {
+            report($e);
+            $written = false;
+        }
+        if (! $written) {
+            try {
+                $disk->delete($path);
+            } catch (\Throwable) {
+                // nothing more to clean
+            }
+
+            throw self::fail('not_saved');
+        }
+
         $media = new Media(['kind' => 'photo', 'category' => 'portrait', 'visibility' => $visibility]);
         $media->file_path = $path;
         $media->user_id = $user->id;
         try {
             $media->save();
         } catch (\Throwable $e) {
-            Storage::disk('local')->delete($path); // no orphan file when the row cannot be saved
+            $disk->delete($path); // no orphan file when the row cannot be saved
 
             throw $e;
         }
-        // One photo: the old rows go one by one through the model (Media::deleted removes their files).
-        $old->each->delete();
+        // One photo: every older photo row of the member goes, one by one through the model (Media::deleted removes the
+        // files), also a stray one left by an upload that ran at the same time (B285).
+        Media::where('user_id', $user->id)->where('kind', 'photo')->where('id', '<', $media->id)->get()->each->delete();
 
         return $media;
     }
@@ -94,72 +157,130 @@ class ProfilePhoto
      */
     public function reencode(UploadedFile $file): string
     {
-        $fail = fn (string $key) => ValidationException::withMessages(['photo' => "passport.photo.errors.$key"]);
         $path = $file->getRealPath();
         $mime = $path ? (new \finfo(FILEINFO_MIME_TYPE))->file($path) : false; // real type from the content, not the name
         if (! $path || ! in_array($mime, (array) config('photos.mimes'), true)) {
-            throw $fail('format');
+            throw self::fail('format');
+        }
+        if (! self::canDecode($mime)) { // B284: GD missing, or built without WebP
+            throw self::fail($mime === 'image/webp' && self::canDecode('image/jpeg') ? 'webp_unsupported' : 'unavailable');
         }
         $info = @getimagesize($path);
         $types = ['image/jpeg' => IMAGETYPE_JPEG, 'image/png' => IMAGETYPE_PNG, 'image/webp' => IMAGETYPE_WEBP];
         if ($info === false || ($info[2] ?? null) !== $types[$mime]) {
-            throw $fail('unreadable');
+            throw self::fail('unreadable');
         }
         [$width, $height] = $info;
+        $size = (int) filesize($path);
+
+        $orientation = 1;
+        $external = 0; // memory the decoder takes outside PHP's memory_limit (libjpeg, libwebp)
+        $extra = 0;    // memory the decoder takes inside it besides the picture
+        if ($mime === 'image/jpeg') {
+            // B279 + B280: the size, the frame and the scans as libjpeg will read them, before decoding anything.
+            $layout = self::jpegLayout((string) file_get_contents($path));
+            if ($layout === null || $layout['width'] !== $width || $layout['height'] !== $height) {
+                throw self::fail('unreadable');
+            }
+            $orientation = $layout['orientation'];
+            $external = $layout['coefficients'];
+        } elseif ($mime === 'image/png') {
+            // libgd keeps the raw rows next to the picture while reading a PNG (16 bits a channel: twice as much).
+            $header = (string) file_get_contents($path, false, null, 0, 33);
+            $extra = $width * $height * 4 * (ord($header[24] ?? "\x08") === 16 ? 2 : 1);
+        } else {
+            $extra = 2 * $size;                // libgd reads the whole file into memory
+            $external = $width * $height * 4;  // libwebp decodes to its own ARGB buffer
+        }
+
         if ($width < self::MIN_SIDE || $height < self::MIN_SIDE) {
-            throw $fail('too_small');
+            throw self::fail('too_small');
         }
         if ($width * $height > (int) config('photos.max_pixels', 25_000_000)) {
-            throw $fail('too_many_pixels');
+            throw self::fail('too_many_pixels');
+        }
+        [$nw, $nh] = self::fitted($width, $height);
+        if (min($nw, $nh) < self::MIN_SIDE) { // B288: the stored copy keeps both sides at 200 px or more
+            throw self::fail('too_narrow');
         }
 
-        self::raiseMemoryLimit($width * $height);
-        $image = match ($mime) {
-            'image/jpeg' => @imagecreatefromjpeg($path),
-            'image/png' => @imagecreatefrompng($path),
-            'image/webp' => @imagecreatefromwebp($path), // animated WebP: false
-        };
+        // B281 + B282: room for the decode, the resized copy and its turned copy, or a clear refusal (never a fatal error).
+        $counted = self::gdBytes($width, $height) + 2 * self::gdBytes(1024, 1024) + $extra + 8 * 1048576;
+        if (! self::reserveMemory($counted, $external)) {
+            throw self::fail('too_big_to_process');
+        }
+
+        $slot = self::decodeSlot();
+        if ($slot === null) {
+            throw self::fail('busy');
+        }
+        try {
+            return self::convert($path, $mime, $width, $height, $orientation);
+        } finally {
+            $slot->release();
+        }
+    }
+
+    /** Decode, resize, turn upright, encode. */
+    private static function convert(string $path, string $mime, int $width, int $height, int $orientation): string
+    {
+        try {
+            $image = match ($mime) {
+                'image/jpeg' => @imagecreatefromjpeg($path),
+                'image/png' => @imagecreatefrompng($path),
+                'image/webp' => @imagecreatefromwebp($path), // animated WebP: false
+            };
+        } catch (\Throwable) {
+            $image = false;
+        }
         if (! $image instanceof \GdImage) {
-            throw $fail('unreadable');
+            throw self::fail('unreadable');
         }
-        $image = $this->upright($image, $mime === 'image/jpeg' ? $path : null);
+        if (imagesx($image) !== $width || imagesy($image) !== $height) {
+            imagedestroy($image);
 
-        // Resize (never enlarge) and flatten transparency onto white (JPEG has none).
-        $w = imagesx($image);
-        $h = imagesy($image);
-        $scale = min(1, (int) config('photos.max_side', 1024) / max($w, $h));
-        $nw = max(1, (int) round($w * $scale));
-        $nh = max(1, (int) round($h * $scale));
+            throw self::fail('unreadable');
+        }
+
+        // Resize first (never enlarge) and flatten transparency onto white (JPEG has none); then the small copy is turned.
+        [$nw, $nh] = self::fitted($width, $height);
         $out = imagecreatetruecolor($nw, $nh);
         imagefill($out, 0, 0, (int) imagecolorallocate($out, 255, 255, 255));
-        imagecopyresampled($out, $image, 0, 0, 0, 0, $nw, $nh, $w, $h);
+        imagecopyresampled($out, $image, 0, 0, 0, 0, $nw, $nh, $width, $height);
         imagedestroy($image);
+        $out = self::orient($out, $orientation);
 
         ob_start();
         imagejpeg($out, null, (int) config('photos.quality', 82));
         $jpeg = (string) ob_get_clean();
         imagedestroy($out);
         if ($jpeg === '') {
-            throw $fail('unreadable');
+            throw self::fail('unreadable');
         }
 
         return $jpeg;
     }
 
-    /** Turns a phone photo upright from its EXIF orientation (the saved copy has no EXIF to say it). */
-    private function upright(\GdImage $image, ?string $jpegPath): \GdImage
+    /** Size of the stored copy: the longest side at most photos.max_side, never enlarged. @return array{int, int} */
+    private static function fitted(int $w, int $h): array
     {
-        if ($jpegPath === null || ! function_exists('exif_read_data')) {
-            return $image;
-        }
-        $exif = @exif_read_data($jpegPath);
-        $orientation = is_array($exif) ? (int) ($exif['Orientation'] ?? 1) : 1;
+        $scale = min(1, (int) config('photos.max_side', 1024) / max($w, $h));
+
+        return [max(1, (int) round($w * $scale)), max(1, (int) round($h * $scale))];
+    }
+
+    /**
+     * Turns a picture as its EXIF orientation says (1–8), so it shows as a browser shows the original file (B286).
+     * The saved copy has no EXIF to say it. imagerotate turns anticlockwise.
+     */
+    public static function orient(\GdImage $image, int $orientation): \GdImage
+    {
         if (in_array($orientation, [2, 4, 5, 7], true)) {
             imageflip($image, IMG_FLIP_HORIZONTAL);
-            $orientation = [2 => 1, 4 => 3, 5 => 6, 7 => 8][$orientation];
+            // After a left-right mirror: 2 = upright, 4 = half a turn, 5 = a quarter anticlockwise, 7 = a quarter clockwise.
+            $orientation = [2 => 1, 4 => 3, 5 => 8, 7 => 6][$orientation];
         }
-        $angle = [3 => 180, 6 => 270, 8 => 90][$orientation] ?? 0; // imagerotate turns anticlockwise
-
+        $angle = [3 => 180, 6 => 270, 8 => 90][$orientation] ?? 0;
         if ($angle === 0) {
             return $image;
         }
@@ -173,13 +294,210 @@ class ProfilePhoto
         return $image;
     }
 
-    /** GD keeps about 5 bytes a pixel (plus the resized copy): give the request room on small shared-hosting limits. */
-    private static function raiseMemoryLimit(int $pixels): void
+    // ---- JPEG structure (B279, B280) --------------------------------------------------------------------------------
+
+    /**
+     * Walks a JPEG's markers the way libjpeg reads them. Null (= unreadable) for anything a camera or an image program
+     * does not write and where PHP's getimagesize() and libjpeg could disagree: bytes between segments, a parameterless
+     * (TEM, RST0–7) or unknown marker before the first scan, a frame other than baseline / extended / progressive 8-bit,
+     * a second frame, a scan before the frame, more than photos.max_scans scans (a progressive photo has about 10).
+     *
+     * @return array{width: int, height: int, progressive: bool, scans: int, orientation: int, coefficients: int}|null
+     */
+    public static function jpegLayout(string $b): ?array
     {
-        $limit = VideoStorage::iniBytes((string) ini_get('memory_limit'));
-        $needed = $pixels * 6 + 64 * 1048576;
-        if ($limit > 0 && $limit < $needed) {
-            @ini_set('memory_limit', (string) (int) ceil($needed / 1048576).'M');
+        $n = strlen($b);
+        if ($n < 4 || ! str_starts_with($b, "\xFF\xD8")) {
+            return null;
+        }
+        $p = 2;
+        $frame = null;
+        $orientation = null;
+        $segments = 0;
+        // Header: up to the first scan.
+        while (true) {
+            if ($p >= $n || $b[$p] !== "\xFF" || ++$segments > 1000) {
+                return null;
+            }
+            while ($p < $n && $b[$p] === "\xFF") {
+                $p++; // fill bytes
+            }
+            if ($p + 2 >= $n) {
+                return null;
+            }
+            $marker = ord($b[$p++]);
+            $allowed = in_array($marker, [0xC0, 0xC1, 0xC2, 0xC4, 0xCC, 0xDA, 0xDB, 0xDD, 0xFE], true) || ($marker >= 0xE0 && $marker <= 0xEF);
+            if (! $allowed) {
+                return null;
+            }
+            $length = unpack('n', substr($b, $p, 2))[1];
+            if ($length < 2 || $p + $length > $n) {
+                return null;
+            }
+            if ($marker === 0xDA) {
+                break;
+            }
+            $data = substr($b, $p + 2, $length - 2);
+            if ($marker <= 0xC2) {
+                if ($frame !== null || ($frame = self::frame($marker, $data)) === null) {
+                    return null;
+                }
+            } elseif ($marker === 0xE1 && $orientation === null && str_starts_with($data, "Exif\0\0")) {
+                $orientation = self::exifOrientation(substr($data, 6)); // the first Exif block counts, as for exif_read_data
+            }
+            $p += $length;
+        }
+        if ($frame === null) {
+            return null;
+        }
+
+        // Scans: count every SOS up to the end of the image (EOI); markers inside the coded data are found as libjpeg finds
+        // them (0xFF followed by anything but 0x00, RST0–7 or another 0xFF). Data after EOI (e.g. a motion photo) is ignored.
+        $max = max(1, (int) config('photos.max_scans', 64));
+        $scans = 1;
+        $p += $length; // past the first scan's header
+        while (preg_match('/\xFF+([^\x00\xD0-\xD7\xFF])/', $b, $m, PREG_OFFSET_CAPTURE, $p) === 1) {
+            if (++$segments > 2000) {
+                return null;
+            }
+            $marker = ord($m[1][0]);
+            $p = $m[1][1] + 1;
+            if ($marker === 0xD9) {
+                break;
+            }
+            if ($marker === 0x01) {
+                continue; // TEM: no length
+            }
+            $between = in_array($marker, [0xC4, 0xCC, 0xDA, 0xDB, 0xDC, 0xDD, 0xFE], true) || ($marker >= 0xE0 && $marker <= 0xEF);
+            if (! $between || $p + 2 > $n) {
+                return null; // a second frame, another image (SOI) or an unknown marker
+            }
+            if ($marker === 0xDA && ++$scans > $max) {
+                return null;
+            }
+            $length = unpack('n', substr($b, $p, 2))[1];
+            if ($length < 2) {
+                return null;
+            }
+            $p += $length;
+        }
+
+        return $frame + ['scans' => $scans, 'orientation' => $orientation ?? 1];
+    }
+
+    /** A baseline (C0), extended (C1) or progressive (C2) 8-bit frame with 1, 3 or 4 components. */
+    private static function frame(int $marker, string $data): ?array
+    {
+        if (strlen($data) < 6) {
+            return null;
+        }
+        ['p' => $precision, 'h' => $height, 'w' => $width, 'c' => $count] = unpack('Cp/nh/nw/Cc', $data);
+        if ($precision !== 8 || $width < 1 || $height < 1 || ! in_array($count, [1, 3, 4], true) || strlen($data) !== 6 + 3 * $count) {
+            return null;
+        }
+        $factors = [];
+        for ($i = 0; $i < $count; $i++) {
+            $hv = ord($data[6 + 3 * $i + 1]);
+            [$h, $v] = [$hv >> 4, $hv & 15];
+            if ($h < 1 || $h > 4 || $v < 1 || $v > 4) {
+                return null;
+            }
+            $factors[] = [$h, $v];
+        }
+        $progressive = $marker === 0xC2;
+        // A progressive picture keeps all its coefficients while it is read (2 bytes × 64 per 8 × 8 block and component).
+        $coefficients = 0;
+        if ($progressive) {
+            $hmax = max(array_column($factors, 0));
+            $vmax = max(array_column($factors, 1));
+            foreach ($factors as [$h, $v]) {
+                $coefficients += (int) (ceil($width * $h / $hmax / 8) + 1) * (int) (ceil($height * $v / $vmax / 8) + 1) * 128;
+            }
+        }
+
+        return ['width' => $width, 'height' => $height, 'progressive' => $progressive, 'coefficients' => $coefficients];
+    }
+
+    /** The Orientation tag (0x0112) of IFD0 in an Exif TIFF block, 1 when missing or odd (no exif extension needed: B284). */
+    public static function exifOrientation(string $tiff): int
+    {
+        $order = substr($tiff, 0, 2);
+        if ($order !== 'II' && $order !== 'MM' || strlen($tiff) < 8) {
+            return 1;
+        }
+        $short = fn (int $at) => unpack($order === 'II' ? 'v' : 'n', substr($tiff, $at, 2))[1];
+        $long = fn (int $at) => unpack($order === 'II' ? 'V' : 'N', substr($tiff, $at, 4))[1];
+        if ($short(2) !== 42) {
+            return 1;
+        }
+        $ifd = $long(4);
+        if ($ifd < 8 || $ifd + 2 > strlen($tiff)) {
+            return 1;
+        }
+        $entries = min($short($ifd), 500);
+        for ($i = 0; $i < $entries; $i++) {
+            $at = $ifd + 2 + 12 * $i;
+            if ($at + 12 > strlen($tiff)) {
+                return 1;
+            }
+            if ($short($at) === 0x0112) {
+                $value = $short($at + 2) === 3 ? $short($at + 8) : 1; // type SHORT, value in the entry itself
+
+                return $value >= 1 && $value <= 8 ? $value : 1;
+            }
+        }
+
+        return 1;
+    }
+
+    // ---- Memory and load (B281, B282) ------------------------------------------------------------------------------
+
+    /** What GD takes in PHP's memory for a true-colour picture: one block per row (rounded up to 4 KB pages) + pointers. */
+    private static function gdBytes(int $w, int $h): int
+    {
+        $row = $w * 4;
+        $row = $row <= 3072 ? (int) ceil($row * 1.25) : (int) ceil($row / 4096) * 4096;
+
+        return $row * $h + 8 * $h;
+    }
+
+    /**
+     * Makes sure PHP's memory limit leaves room for $counted more bytes, raising it only as far as needed, and that the
+     * whole cost (with what the decoders take outside the limit) stays under photos.max_memory_mb. False = refuse.
+     */
+    private static function reserveMemory(int $counted, int $external): bool
+    {
+        $used = memory_get_usage(true);
+        $cap = max(32, (int) config('photos.max_memory_mb', 320)) * 1048576;
+        if ($used + $counted + $external > $cap) {
+            return false;
+        }
+        $need = $used + $counted;
+        $limit = VideoStorage::iniBytes((string) ini_get('memory_limit')); // 0 = no limit ("-1")
+        if ($limit === 0 || $limit >= $need) {
+            return true;
+        }
+        @ini_set('memory_limit', (string) (int) ceil($need / 1048576).'M');
+
+        return VideoStorage::iniBytes((string) ini_get('memory_limit')) >= $need; // the host may forbid raising it
+    }
+
+    /** One of photos.parallel decode slots for the whole site, waiting up to photos.wait_seconds; null when all stay busy. */
+    private static function decodeSlot(): ?Lock
+    {
+        $slots = max(1, (int) config('photos.parallel', 2));
+        $until = microtime(true) + max(0, (float) config('photos.wait_seconds', 8));
+        while (true) {
+            for ($i = 0; $i < $slots; $i++) {
+                $lock = Cache::lock('profile-photo-decode:'.$i, self::lockSeconds());
+                if ($lock->get()) {
+                    return $lock;
+                }
+            }
+            if (microtime(true) >= $until) {
+                return null;
+            }
+            usleep(250_000);
         }
     }
 
