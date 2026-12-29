@@ -79,6 +79,11 @@ class ClubDocumentsController extends Controller
             if ($fresh === null || $fresh->decision !== $data['state'] || ! $expected) {
                 throw ValidationException::withMessages(['decision' => 'admin.errors.changed']);
             }
+            // B277: nobody could read a document whose file is not on the server, so it can't be accepted (the page
+            // offers only Refuse then; a page opened before the file went missing, or a crafted request, gets the message).
+            if ($decision === 'approved' && $fresh->storedFile() === null) {
+                throw ValidationException::withMessages(['decision' => 'club_documents.missing']);
+            }
             $fresh->decide($request->user(), $decision, $decision === 'rejected' ? ($data['reason'] ?? '') : null);
         });
 

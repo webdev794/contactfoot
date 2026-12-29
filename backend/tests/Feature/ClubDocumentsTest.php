@@ -125,6 +125,34 @@ it('sends the member back with a clear message when the file is missing, never a
     expect($item['documents'][0])->toMatchArray(['id' => $doc->id, 'missing' => true, 'decision' => 'pending']);
 });
 
+it('refuses to accept a document whose file is not on the server, but still lets the admin refuse it and undo (B277)', function () {
+    [, , $doc] = cdClub([], false);
+    $admin = User::factory()->admin()->create();
+    $this->actingAs($admin);
+    $decide = fn (array $data) => $this->post(route('admin.club_documents.decide', $doc->id), $data);
+
+    // A crafted request, or Accept from a page opened before the file went missing.
+    $decide(['decision' => 'accept', 'state' => 'pending'])->assertSessionHasErrors(['decision' => 'club_documents.missing']);
+    expect($doc->fresh()->decision)->toBe('pending')->and($doc->fresh()->reviewer_id)->toBeNull()
+        ->and(AuditLog::where('action', 'club_document.approved')->exists())->toBeFalse();
+
+    // A stored path outside the documents folder counts as missing too.
+    [, , $outside] = cdClub(['file_path' => '../../.env'], false);
+    $this->post(route('admin.club_documents.decide', $outside->id), ['decision' => 'accept', 'state' => 'pending'])
+        ->assertSessionHasErrors(['decision' => 'club_documents.missing']);
+    expect($outside->fresh()->decision)->toBe('pending');
+
+    $decide(['decision' => 'refuse', 'state' => 'pending', 'reason' => 'File missing, please send it again'])->assertSessionHasNoErrors();
+    expect($doc->fresh()->decision)->toBe('rejected');
+    $decide(['decision' => 'undo', 'state' => 'rejected'])->assertSessionHasNoErrors();
+    expect($doc->fresh()->decision)->toBe('pending');
+
+    // Once the file is there again, Accept works.
+    Storage::disk('local')->put($doc->file_path, DemoSeeder::examplePdf('Example'));
+    $decide(['decision' => 'accept', 'state' => 'pending'])->assertSessionHasNoErrors();
+    expect($doc->fresh()->decision)->toBe('approved');
+});
+
 it('shows images inline with the type read from the bytes, and anything else as a download', function () {
     $admin = User::factory()->admin()->create();
     $this->actingAs($admin);
