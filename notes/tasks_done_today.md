@@ -21,6 +21,7 @@ Only what was added to the website or app, in words for the client. Newest day o
 15. "For clubs": a "Compare" button on each player card.
 16. Numbers and words agree in all 8 languages ("1 offer", "5 offers"; Russian and Arabic forms too).
 17. "Opportunities": a "Women's football" filter.
+18. "Administration" › "Verifications": open each club's proof document and accept or refuse it; the club sees the answer on "My posted offers".
 
 **To test today's pages** (password for all: `password`; full login list under 2026-12-14):
 - test@example.com: "My passport" › "Share my player card" › open the link signed out.
@@ -33,6 +34,7 @@ Only what was added to the website or app, in words for the client. Newest day o
 - club@example.com: the bell about Jean Mukendi › "Free agents" › "Contract confirmations".
 - club@example.com: "For clubs" › a player card › "Compare".
 - Any visitor: "Opportunities" › "Women's football".
+- admin@example.com: "Administration" › "Verifications" › Étoile de Kribi's document › open, accept or refuse; then newclub@example.com: "My posted offers".
 
 ## 2026-12-28 (Monday)
 
