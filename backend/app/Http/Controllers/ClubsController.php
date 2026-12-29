@@ -380,6 +380,8 @@ class ClubsController extends Controller
 
             return [
                 'id' => $p->user_id,
+                // Passport id for the Compare button (Compare players picks passports, decisions.md 2026-12-29).
+                'profile' => $p->id,
                 'name' => $p->name ?: $player->name,
                 'position' => $p->position,
                 'age' => $p->age,

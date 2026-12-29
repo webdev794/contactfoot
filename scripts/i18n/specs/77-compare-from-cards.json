@@ -1,0 +1,34 @@
+{
+    "// note": "Compare players follow-up (2026-12-29, decisions.md 'Compare players from For clubs cards'): a Compare button on the For clubs player cards opens Compare players with that player in the first column. Manual texts: review by native speakers.",
+
+    "talent.card.compare": {
+        "// note": "Button on a For clubs player card, next to the star and Invite: opens Compare players with this player.",
+        "manual": { "fr": "Comparer", "en": "Compare", "es": "Comparar", "pt": "Comparar", "de": "Vergleichen", "ru": "Сравнить", "zh": "对比", "ar": "قارِن" }
+    },
+    "talent.card.compare_label": {
+        "// note": "Screen reader name and tooltip of the Compare button.",
+        "manual": {
+            "fr": "Comparer {name} avec d'autres joueurs",
+            "en": "Compare {name} with other players",
+            "es": "Comparar a {name} con otros jugadores",
+            "pt": "Comparar {name} com outros jogadores",
+            "de": "{name} mit anderen Spielern vergleichen",
+            "ru": "Сравнить {name} с другими игроками",
+            "zh": "将 {name} 与其他球员对比",
+            "ar": "قارِن {name} بلاعبين آخرين"
+        }
+    },
+    "compare.not_comparable": {
+        "// note": "Compare players, above the pickers, when a player in the link (Compare button, an old link) can't be compared: never says why.",
+        "manual": {
+            "fr": "Ce joueur ne peut pas être comparé ici : il n'est pas dans votre recherche de talents ou le lien n'est plus à jour. Choisissez un joueur dans la liste.",
+            "en": "This player can't be compared here: they are not in your talent search, or the link is out of date. Choose a player from the list.",
+            "es": "Este jugador no se puede comparar aquí: no está en tu búsqueda de talentos o el enlace ya no está al día. Elige un jugador de la lista.",
+            "pt": "Este jogador não pode ser comparado aqui: não está na sua pesquisa de talentos ou a ligação já não está atualizada. Escolha um jogador da lista.",
+            "de": "Dieser Spieler kann hier nicht verglichen werden: Er ist nicht in Ihrer Talentsuche oder der Link ist nicht mehr aktuell. Wählen Sie einen Spieler aus der Liste.",
+            "ru": "Этого игрока нельзя сравнить здесь: его нет в вашем поиске талантов, или ссылка устарела. Выберите игрока из списка.",
+            "zh": "无法在此对比该球员：他不在您的人才搜索中，或链接已过期。请从列表中选择球员。",
+            "ar": "لا يمكن مقارنة هذا اللاعب هنا: فهو ليس ضمن بحثك عن المواهب، أو أن الرابط لم يعد محدَّثًا. اختر لاعبًا من القائمة."
+        }
+    }
+}

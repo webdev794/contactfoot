@@ -84,9 +84,6 @@
     "opportunities.show_more": {
         "manual": { "fr": "Voir plus d'offres", "en": "Show more offers", "es": "Ver más ofertas", "pt": "Ver mais ofertas", "de": "Weitere Angebote anzeigen", "ru": "Показать ещё", "zh": "查看更多机会", "ar": "عرض المزيد من العروض" }
     },
-    "opportunities.count": {
-        "manual": { "fr": "{shown} sur {total} offres", "en": "{shown} of {total} offers", "es": "{shown} de {total} ofertas", "pt": "{shown} de {total} ofertas", "de": "{shown} von {total} Angeboten", "ru": "{shown} из {total} предложений", "zh": "共 {total} 个机会，显示 {shown} 个", "ar": "{shown} من {total} عرضًا" }
-    },
 
     "opportunities.match": "match",
     "opportunities.apply": "Apply",

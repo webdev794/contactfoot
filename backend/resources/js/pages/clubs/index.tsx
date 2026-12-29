@@ -16,6 +16,8 @@ import { FormEvent, useEffect, useMemo, useState } from 'react';
 /** What a verified club sees of a player: never email, phone or date of birth (the age is computed by the server). */
 interface Player {
     id: number;
+    /** Passport id, for the Compare button (Compare players picks passports, never user ids). */
+    profile: number;
     name: string;
     position: string | null;
     age: number | null;
@@ -521,7 +523,7 @@ function PlayerCard({ player: p, onInvite }: { player: Player; onInvite: () => v
                         <span className="font-display text-pitch-2 dark:text-sun text-[30px] font-extrabold">{number(p.completeness)}%</span>
                         <small className="text-mute block text-xs">{t('home.counters.passport_complete')}</small>
                     </div>
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center justify-end gap-2">
                         <button
                             type="button"
                             onClick={toggleShortlist}
@@ -540,6 +542,14 @@ function PlayerCard({ player: p, onInvite }: { player: Player; onInvite: () => v
                         >
                             <Star className={cn('size-5', p.shortlisted && 'fill-current')} aria-hidden />
                         </button>
+                        <Link
+                            href={route('compare_players', { player: p.profile })}
+                            className={btnGhost}
+                            aria-label={t('talent.card.compare_label', { name: p.name })}
+                            title={t('talent.card.compare_label', { name: p.name })}
+                        >
+                            {t('talent.card.compare')}
+                        </Link>
                         <button type="button" onClick={onInvite} className={btnPitch}>
                             {t('talent.card.invite')}
                         </button>
