@@ -135,6 +135,10 @@ class AppServiceProvider extends ServiceProvider
             // from their servers), and a player turning sharing on or off or making a new link.
             'player-card' => [60, 600],
             'player-card-edit' => [10, 60],
+            // My passport › Profile photo: uploads (each one is decoded and saved again by the server) and the photo's
+            // short-lived links (a page may show many photos; the browser caches each link).
+            'passport-photo' => [10, 60],
+            'passport-photo-view' => [300, 3000],
             // Administration (admin accounts only): decisions (verify, refuse, check, undo, suspend, reactivate: a person
             // goes through a queue quickly), and account searches (each one is a page visit listing emails).
             'admin-actions' => [60, 600],

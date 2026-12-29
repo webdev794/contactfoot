@@ -90,6 +90,7 @@ class PlayerCardController extends Controller
 
         return Storage::disk('local')->response($photo->file_path, null, [
             'Cache-Control' => 'no-cache',
+            'X-Content-Type-Options' => 'nosniff',
             'X-Robots-Tag' => 'noindex, nofollow',
         ]);
     }
@@ -140,10 +141,13 @@ class PlayerCardController extends Controller
     {
         $age = (int) $p->age;
         $group = collect(self::AGE_GROUPS)->first(fn (array $g) => $age >= $g[0] && ($g[1] === null || $age <= $g[1]));
+        $photo = $this->publicPhoto($p);
 
         return [
             'name' => $p->displayName(),
-            'photo' => $this->publicPhoto($p) ? route('card.photo', ['token' => $token]) : null,
+            // The profile photo only when public by the Media rules (adult, marked public); ?v= changes with a new photo, so
+            // browsers and chat apps that cached the old one fetch the new one.
+            'photo' => $photo ? route('card.photo', ['token' => $token, 'v' => $photo->id]) : null,
             'position' => $p->position,
             'strong_foot' => $p->strong_foot,
             'height_cm' => $p->height_cm,

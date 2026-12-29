@@ -26,6 +26,8 @@ it('uses a named limiter with its own counter on every throttled site route', fu
     // Scholarships: the Report button (decisions.md 2026-12-29).
     $named = [...$named, 'scholarship-reports'];
     expect(collect(Route::getRoutes()->getByName('scholarships.report')->gatherMiddleware()))->toContain('throttle:scholarship-reports');
+    // My passport › Profile photo: uploads and the photo's short-lived links.
+    $named = [...$named, 'passport-photo', 'passport-photo-view'];
     foreach ($named as $name) {
         expect(RateLimiter::limiter($name))->not->toBeNull();
     }

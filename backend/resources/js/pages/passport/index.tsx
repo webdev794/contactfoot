@@ -4,6 +4,7 @@ import { CardShare, type CardShareData } from '@/components/passport/card-share'
 import { CoachEditDialog, PlayerEditDialog } from '@/components/passport/edit-dialog';
 import { CountryOptions, FieldError, inputClass, useLanguageName } from '@/components/passport/fields';
 import { GuardianPanel, type GuardianPanelData } from '@/components/passport/guardian-panel';
+import { Avatar, ProfilePhotoPanel, type PhotoData } from '@/components/passport/profile-photo';
 import type { CoachPassport, Completeness, MediaItem, Mode, PassportOptions, PlayerPassport } from '@/components/passport/types';
 import { openAuthDialog } from '@/components/site/account-menu';
 import { NewTabLink } from '@/components/site/new-tab-link';
@@ -11,7 +12,7 @@ import { HeroStat, SiteHero } from '@/components/site/site-hero';
 import SiteLayout from '@/layouts/site-layout';
 import { useLocale, useT } from '@/lib/i18n';
 import { useLabels } from '@/lib/labels';
-import { initials, pagePath } from '@/lib/site';
+import { pagePath } from '@/lib/site';
 import { cn } from '@/lib/utils';
 import type { SharedData } from '@/types';
 import { Head, Link, router, usePage } from '@inertiajs/react';
@@ -31,6 +32,8 @@ interface Props {
     /** Shareable player card (players only): the public link, or why it can't be shared. */
     card: CardShareData | null;
     media: MediaItem[];
+    /** Profile photo (players and coaches): the own short-lived link and the upload rules. */
+    photo: PhotoData | null;
     guardian: { minor: boolean; linked: boolean } | null;
     wards: string[];
     /** Guardian link (Q20): null when there is nothing to show. */
@@ -108,7 +111,20 @@ function NoPassport({ mode, role }: { mode: Mode; role: string | null }) {
     );
 }
 
-function OwnPassport({ mode, profile, completeness, formItems, card, media, guardian, guardianPanel, options, openEdit, trainingBadge }: Props) {
+function OwnPassport({
+    mode,
+    profile,
+    completeness,
+    formItems,
+    card,
+    media,
+    photo,
+    guardian,
+    guardianPanel,
+    options,
+    openEdit,
+    trainingBadge,
+}: Props) {
     const t = useT();
     const { auth } = usePage<SharedData>().props;
     const [editing, setEditing] = useState(openEdit);
@@ -117,6 +133,7 @@ function OwnPassport({ mode, profile, completeness, formItems, card, media, guar
     const coach = !isPlayer ? (profile as CoachPassport | null) : null;
     const name = profile?.name || auth.user?.name || '';
     const edit = () => setEditing(true);
+    const block: PublicBlock = guardian?.minor ? 'minor' : profile?.date_of_birth ? null : 'no_dob';
     const close = () => {
         setEditing(false);
         clearEditParam();
@@ -140,7 +157,17 @@ function OwnPassport({ mode, profile, completeness, formItems, card, media, guar
             )}
 
             <div className="grid gap-4 lg:grid-cols-[minmax(0,330px)_minmax(0,1fr)]">
-                <IdentityCard mode={mode} name={name} player={player} coach={coach} score={completeness?.score ?? 0} />
+                <div className="flex min-w-0 flex-col gap-4">
+                    <IdentityCard
+                        mode={mode}
+                        name={name}
+                        player={player}
+                        coach={coach}
+                        score={completeness?.score ?? 0}
+                        photo={photo?.current?.url}
+                    />
+                    {photo && <ProfilePhotoPanel data={photo} name={name} block={block} isPlayer={isPlayer} />}
+                </div>
                 <CompletenessPanel
                     completeness={completeness}
                     formItems={formItems}
@@ -161,7 +188,7 @@ function OwnPassport({ mode, profile, completeness, formItems, card, media, guar
                 <PassportTags player={player} coach={coach} badge={trainingBadge} />
             </section>
 
-            <MediaSection media={media} minor={!!guardian?.minor} block={guardian?.minor ? 'minor' : profile?.date_of_birth ? null : 'no_dob'} />
+            <MediaSection media={media} minor={!!guardian?.minor} block={block} />
 
             {isPlayer ? (
                 <PlayerEditDialog open={editing} onClose={close} profile={player} fallbackName={name} options={options} />
@@ -196,12 +223,14 @@ function IdentityCard({
     player,
     coach,
     score,
+    photo,
 }: {
     mode: Mode;
     name: string;
     player: PlayerPassport | null;
     coach: CoachPassport | null;
     score: number;
+    photo: string | null | undefined;
 }) {
     const t = useT();
     const { number, intl } = useLocale();
@@ -221,12 +250,7 @@ function IdentityCard({
                     <b className="font-display text-sun block text-[56px] leading-none">{number(score)}</b>
                     <span className="text-chalk text-[13px]">{t('home.counters.passport_complete')}</span>
                 </div>
-                <div
-                    aria-hidden
-                    className="bg-sun font-display grid size-24 shrink-0 place-items-center rounded-full text-[40px] font-extrabold text-[#2b2000]"
-                >
-                    {initials(name)}
-                </div>
+                <Avatar url={photo} name={name} className="border-sun size-24 border-2 text-[40px]" />
             </div>
             <p className="mt-3 text-sm font-semibold">
                 {[
@@ -325,7 +349,7 @@ function CompletenessPanel({
     );
 }
 
-/** Link for a missing item: passport fields open the popup, career goes to My career, uploads come later. */
+/** Link for a missing item: passport fields open the popup, career goes to My career, the photo to its panel; videos later. */
 function MissingAction({ item, formItems, onEdit }: { item: string; formItems: string[]; onEdit: () => void }) {
     const t = useT();
     const link = 'text-pitch-2 min-h-10 px-1 text-sm font-semibold underline underline-offset-2';
@@ -341,6 +365,13 @@ function MissingAction({ item, formItems, onEdit }: { item: string; formItems: s
             <Link href={pagePath('career')} className={cn(link, 'inline-flex items-center')}>
                 {t('passport.add')}
             </Link>
+        );
+    }
+    if (item === 'photo') {
+        return (
+            <a href="#photo" className={cn(link, 'inline-flex items-center')}>
+                {t('passport.add')}
+            </a>
         );
     }
     return <span className={soon}>{t('coming_soon.badge')}</span>;

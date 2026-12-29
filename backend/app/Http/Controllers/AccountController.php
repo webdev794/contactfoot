@@ -11,6 +11,7 @@ use App\Models\Guardian;
 use App\Models\GuardianInvitation;
 use App\Models\Scholarship;
 use App\Models\SponsorText;
+use App\Services\ProfilePhoto;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -222,6 +223,16 @@ class AccountController extends Controller
             $shared = $card?->card_token !== null;
             $data['player_card'] = ['shared' => $shared, 'shared_since' => $shared ? $card->card_shared_at?->toIso8601String() : null];
         }
+
+        // Profile photo (decisions.md 2026-12-29): a short-lived link to the saved copy, for this account only (it expires
+        // like the page's links; the row itself is under "media"). The file is deleted with the account.
+        $photo = ProfilePhoto::of($user);
+        $data['profile_photo'] = $photo ? [
+            'link' => ProfilePhoto::url($photo, $user),
+            'link_expires_in_minutes' => max(1, (int) config('photos.link_minutes', 60)),
+            'visibility' => $photo->visibility,
+            'uploaded_at' => $photo->created_at?->toIso8601String(),
+        ] : null;
 
         return response()->json($data, 200, [
             'Content-Disposition' => 'attachment; filename="contactfoot-my-data.json"',

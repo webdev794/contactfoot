@@ -8,6 +8,7 @@ use App\Models\PlayerProfile;
 use App\Models\User;
 use App\Services\Codes;
 use App\Services\OfferBoard;
+use App\Services\ProfilePhoto;
 use App\Services\TypedText;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
@@ -72,6 +73,8 @@ class PassportController extends Controller
             // Shareable player card (players 18 and over): the public link, or why it can't be shared.
             'card' => $mode === 'player' ? PlayerCardController::ownerData($user, $profile instanceof PlayerProfile ? $profile : null) : null,
             'media' => $profile ? $this->media($user) : [],
+            // Profile photo (decisions.md 2026-12-29): the owner's own short-lived link, its visibility and the upload rules.
+            'photo' => in_array($mode, ['player', 'coach'], true) ? self::photoData($user) : null,
             'guardian' => $user && in_array($mode, ['player', 'coach'], true) ? [
                 'minor' => $user->isMinor(),
                 'linked' => $user->hasLinkedGuardian(),
@@ -283,10 +286,10 @@ class PassportController extends Controller
         ];
     }
 
-    /** The owner's own media (owner view: every item, with its visibility). */
+    /** The owner's own videos (owner view: every item, with its visibility). The profile photo has its own panel. */
     private function media(User $user): array
     {
-        return Media::where('user_id', $user->id)->latest()->get()
+        return Media::where('user_id', $user->id)->where('kind', '!=', 'photo')->latest()->get()
             ->map(fn (Media $m) => [
                 'id' => $m->id,
                 'kind' => $m->kind,
@@ -295,5 +298,23 @@ class PassportController extends Controller
                 'visibility' => $m->visibility,
                 'seconds' => $m->duration_seconds,
             ])->all();
+    }
+
+    /** @return array<string, mixed> the owner's profile photo and the upload rules shown on the page */
+    public static function photoData(User $user): array
+    {
+        $photo = ProfilePhoto::of($user);
+
+        return [
+            'current' => $photo ? [
+                'id' => $photo->id,
+                'url' => ProfilePhoto::url($photo, $user),
+                'visibility' => $photo->visibility,
+                'public' => $photo->isPublic(),
+            ] : null,
+            'maxMb' => max(1, (int) floor(ProfilePhoto::maxBytes() / 1048576)),
+            'minSide' => ProfilePhoto::MIN_SIDE,
+            'accept' => implode(',', (array) config('photos.mimes')),
+        ];
     }
 }

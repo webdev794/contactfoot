@@ -189,7 +189,7 @@ it('shows a public photo only when it is public by the Media rules', function ()
 
     $public = Media::factory()->photo()->create(['user_id' => $p->user_id]);
     Storage::disk('local')->put($public->file_path, UploadedFile::fake()->image('q.jpg')->getContent());
-    $photo = route('card.photo', ['token' => $token]);
+    $photo = route('card.photo', ['token' => $token, 'v' => $public->id]);
     $this->get(route('card.show', ['token' => $token]))
         ->assertInertia(fn (Assert $page) => $page->where('card.photo', $photo))
         ->assertSee('<meta property="og:image" content="'.e($photo).'">', false);

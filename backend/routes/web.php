@@ -36,6 +36,7 @@ use App\Http\Controllers\PassportController;
 use App\Http\Controllers\PhotographersController;
 use App\Http\Controllers\PlansController;
 use App\Http\Controllers\PlayerCardController;
+use App\Http\Controllers\ProfilePhotoController;
 use App\Http\Controllers\ProtectController;
 use App\Http\Controllers\ScholarshipsController;
 use App\Http\Controllers\SponsorsController;
@@ -133,6 +134,11 @@ Route::middleware(['auth', 'throttle:media-edit'])->prefix('media/{media}')->nam
 // Watching: short-lived link (expires + token, bound to the viewer) and MediaPolicy::view on each request.
 // No auth middleware: public videos of adults may be watched by guests. Not throttled: players send many Range requests.
 Route::get('media/{media}/stream', [VideoStudioController::class, 'stream'])->name('media.stream');
+// My passport › Profile photo (decisions.md 2026-12-29): one photo per player or coach (a new one replaces the old; visibility
+// and removal through media.update / media.destroy). Seen only through short-lived links bound to the viewer, MediaPolicy::view
+// checked on every request (no auth middleware: a public photo of an adult may be seen by guests with a link).
+Route::post('passport/photo', [ProfilePhotoController::class, 'store'])->middleware(['auth', 'throttle:passport-photo'])->name('passport.photo');
+Route::get('media/{media}/photo', [ProfilePhotoController::class, 'show'])->whereNumber('media')->middleware('throttle:passport-photo-view')->name('media.photo');
 
 // My space › Virtual trials: everyone may open the page (guests and other roles see the open trials with a
 // message); players answer drills with their own videos and send; clubs post, close and review.

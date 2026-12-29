@@ -1,0 +1,65 @@
+{
+    "// note": "My passport › Profile photo (decisions.md 2026-12-29 'Profile photo'): one photo, re-saved by the server (resized, hidden data removed), private storage, short-lived links. Manual texts: review by native speakers.",
+
+    "passport.photo.title": {"manual": {"fr": "Photo de profil", "en": "Profile photo", "es": "Foto de perfil", "pt": "Foto de perfil", "de": "Profilfoto", "ru": "Фото профиля", "zh": "头像照片", "ar": "صورة الملف الشخصي"}},
+    "passport.photo.add": {"manual": {"fr": "Ajouter une photo", "en": "Add a photo", "es": "Añadir una foto", "pt": "Adicionar uma foto", "de": "Foto hinzufügen", "ru": "Добавить фото", "zh": "添加照片", "ar": "إضافة صورة"}},
+    "passport.photo.replace": {"manual": {"fr": "Changer de photo", "en": "Replace the photo", "es": "Cambiar la foto", "pt": "Trocar a foto", "de": "Foto ersetzen", "ru": "Заменить фото", "zh": "更换照片", "ar": "تغيير الصورة"}},
+    "passport.photo.sending": {"manual": {"fr": "Envoi…", "en": "Sending…", "es": "Enviando…", "pt": "A enviar…", "de": "Wird gesendet…", "ru": "Отправка…", "zh": "正在上传…", "ar": "جارٍ الإرسال…"}},
+    "passport.photo.rules": {"manual": {
+        "fr": "JPEG, PNG ou WebP, {mb} Mo maximum, au moins {min} × {min} pixels. Contactfoot la redimensionne et retire ses données cachées (lieu, appareil, date) ; le fichier d'origine n'est pas gardé.",
+        "en": "JPEG, PNG or WebP, up to {mb} MB, at least {min} × {min} pixels. Contactfoot resizes it and removes its hidden data (place, camera, date); the original file is not kept.",
+        "es": "JPEG, PNG o WebP, hasta {mb} MB, al menos {min} × {min} píxeles. Contactfoot la redimensiona y elimina sus datos ocultos (lugar, cámara, fecha); el archivo original no se guarda.",
+        "pt": "JPEG, PNG ou WebP, até {mb} MB, pelo menos {min} × {min} píxeis. A Contactfoot redimensiona-a e remove os dados ocultos (local, câmara, data); o ficheiro original não é guardado.",
+        "de": "JPEG, PNG oder WebP, bis {mb} MB, mindestens {min} × {min} Pixel. Contactfoot verkleinert es und entfernt die versteckten Daten (Ort, Kamera, Datum); die Originaldatei wird nicht aufbewahrt.",
+        "ru": "JPEG, PNG или WebP, до {mb} МБ, не меньше {min} × {min} пикселей. Contactfoot уменьшает фото и удаляет скрытые данные (место, камера, дата); исходный файл не хранится.",
+        "zh": "JPEG、PNG 或 WebP，最大 {mb} MB，至少 {min} × {min} 像素。Contactfoot 会调整尺寸并删除其中的隐藏信息（地点、相机、日期），不保留原始文件。",
+        "ar": "JPEG أو PNG أو WebP، بحجم {mb} ميغابايت كحد أقصى، و{min} × {min} بكسل على الأقل. تعيد Contactfoot ضبط حجمها وتحذف بياناتها المخفية (المكان، الكاميرا، التاريخ)؛ ولا يُحتفظ بالملف الأصلي."
+    }},
+    "passport.photo.who_clubs": {"manual": {
+        "fr": "Votre photo n'a jamais d'adresse publique : seuls vous, votre parent ou tuteur, l'équipe Contactfoot et les clubs vérifiés la voient, par des liens qui expirent.",
+        "en": "Your photo never has a public address: only you, your parent or guardian, the Contactfoot team and verified clubs see it, through links that expire.",
+        "es": "Tu foto nunca tiene una dirección pública: solo tú, tu padre, madre o tutor, el equipo de Contactfoot y los clubes verificados la ven, mediante enlaces que caducan.",
+        "pt": "A sua foto nunca tem um endereço público: só você, o seu pai, mãe ou tutor, a equipa Contactfoot e os clubes verificados a veem, através de links que expiram.",
+        "de": "Ihr Foto hat nie eine öffentliche Adresse: Nur Sie, Ihr Elternteil oder Vormund, das Contactfoot-Team und verifizierte Vereine sehen es, über Links, die ablaufen.",
+        "ru": "У вашего фото никогда нет публичного адреса: его видят только вы, ваш родитель или опекун, команда Contactfoot и проверенные клубы — по ссылкам с ограниченным сроком действия.",
+        "zh": "您的照片从不使用公开地址：只有您本人、您的父母或监护人、Contactfoot 团队和已认证俱乐部能看到，且通过会过期的链接查看。",
+        "ar": "لا يكون لصورتك عنوان عام أبدًا: لا يراها إلا أنت ووليّ أمرك وفريق Contactfoot والأندية الموثّقة، عبر روابط تنتهي صلاحيتها."
+    }},
+    "passport.photo.who_public": {"manual": {
+        "fr": "Publique : elle peut aussi être montrée aux visiteurs là où votre profil est public.",
+        "en": "Public: it may also be shown to visitors where your profile is public.",
+        "es": "Pública: también puede mostrarse a los visitantes donde tu perfil es público.",
+        "pt": "Pública: também pode ser mostrada aos visitantes onde o seu perfil é público.",
+        "de": "Öffentlich: Es kann auch Besuchern gezeigt werden, wo Ihr Profil öffentlich ist.",
+        "ru": "Публичное: фото также могут видеть посетители там, где ваш профиль публичный.",
+        "zh": "公开：在您的资料公开的地方，访客也可能看到它。",
+        "ar": "عامة: قد تظهر أيضًا للزوار حيث يكون ملفك الشخصي عامًا."
+    }},
+    "passport.photo.who_public_player": {"manual": {
+        "fr": "Publique : elle apparaît aussi sur votre carte de joueur partagée et dans l'aperçu de son lien.",
+        "en": "Public: it also shows on your shared player card and in its link preview.",
+        "es": "Pública: también aparece en tu tarjeta de jugador compartida y en la vista previa de su enlace.",
+        "pt": "Pública: também aparece no seu cartão de jogador partilhado e na pré-visualização do link.",
+        "de": "Öffentlich: Es erscheint auch auf Ihrer geteilten Spielerkarte und in der Vorschau ihres Links.",
+        "ru": "Публичное: фото также видно на вашей открытой карточке игрока и в превью её ссылки.",
+        "zh": "公开：它也会显示在您分享的球员名片及其链接预览中。",
+        "ar": "عامة: تظهر أيضًا على بطاقة اللاعب التي تشاركها وفي معاينة رابطها."
+    }},
+    "passport.photo.minor": {"manual": {
+        "fr": "Moins de 18 ans : votre photo n'est jamais publique ni sur une carte de joueur. Seuls vous, votre parent ou tuteur, l'équipe Contactfoot et les clubs vérifiés la voient.",
+        "en": "Under 18: your photo is never public and never on a player card. Only you, your parent or guardian, the Contactfoot team and verified clubs see it.",
+        "es": "Menores de 18 años: tu foto nunca es pública ni aparece en una tarjeta de jugador. Solo tú, tu padre, madre o tutor, el equipo de Contactfoot y los clubes verificados la ven.",
+        "pt": "Menores de 18 anos: a sua foto nunca é pública nem aparece num cartão de jogador. Só você, o seu pai, mãe ou tutor, a equipa Contactfoot e os clubes verificados a veem.",
+        "de": "Unter 18: Ihr Foto ist nie öffentlich und nie auf einer Spielerkarte. Nur Sie, Ihr Elternteil oder Vormund, das Contactfoot-Team und verifizierte Vereine sehen es.",
+        "ru": "Младше 18 лет: ваше фото никогда не бывает публичным и не попадает на карточку игрока. Его видят только вы, ваш родитель или опекун, команда Contactfoot и проверенные клубы.",
+        "zh": "未满 18 岁：您的照片永不公开，也不会出现在球员名片上。只有您本人、您的父母或监护人、Contactfoot 团队和已认证俱乐部能看到。",
+        "ar": "دون 18 عامًا: لا تكون صورتك عامة أبدًا ولا تظهر على بطاقة لاعب. لا يراها إلا أنت ووليّ أمرك وفريق Contactfoot والأندية الموثّقة."
+    }},
+
+    "passport.photo.errors.required": {"manual": {"fr": "Choisissez une photo.", "en": "Choose a photo.", "es": "Elige una foto.", "pt": "Escolha uma foto.", "de": "Wählen Sie ein Foto.", "ru": "Выберите фото.", "zh": "请选择一张照片。", "ar": "اختر صورة."}},
+    "passport.photo.errors.format": {"manual": {"fr": "Choisissez une photo JPEG, PNG ou WebP.", "en": "Choose a JPEG, PNG or WebP photo.", "es": "Elige una foto JPEG, PNG o WebP.", "pt": "Escolha uma foto JPEG, PNG ou WebP.", "de": "Wählen Sie ein JPEG-, PNG- oder WebP-Foto.", "ru": "Выберите фото в формате JPEG, PNG или WebP.", "zh": "请选择 JPEG、PNG 或 WebP 格式的照片。", "ar": "اختر صورة بصيغة JPEG أو PNG أو WebP."}},
+    "passport.photo.errors.too_big": {"manual": {"fr": "Cette photo est trop lourde : voyez la taille maximale ci-dessous.", "en": "This photo is too large: see the size limit below.", "es": "Esta foto pesa demasiado: consulta el tamaño máximo abajo.", "pt": "Esta foto é demasiado grande: veja o tamanho máximo abaixo.", "de": "Dieses Foto ist zu groß: siehe die Höchstgröße unten.", "ru": "Фото слишком большое: см. максимальный размер ниже.", "zh": "照片文件过大：请查看下方的大小上限。", "ar": "حجم هذه الصورة كبير جدًا: راجع الحد الأقصى أدناه."}},
+    "passport.photo.errors.too_small": {"manual": {"fr": "Cette photo est trop petite : voyez la taille minimale ci-dessous.", "en": "This photo is too small: see the minimum size below.", "es": "Esta foto es demasiado pequeña: consulta el tamaño mínimo abajo.", "pt": "Esta foto é demasiado pequena: veja o tamanho mínimo abaixo.", "de": "Dieses Foto ist zu klein: siehe die Mindestgröße unten.", "ru": "Фото слишком маленькое: см. минимальный размер ниже.", "zh": "照片尺寸太小：请查看下方的最小尺寸。", "ar": "هذه الصورة صغيرة جدًا: راجع الحد الأدنى أدناه."}},
+    "passport.photo.errors.too_many_pixels": {"manual": {"fr": "Cette photo a trop de pixels (25 millions au plus) : choisissez-en une plus petite.", "en": "This photo has too many pixels (25 million at most): choose a smaller one.", "es": "Esta foto tiene demasiados píxeles (25 millones como máximo): elige una más pequeña.", "pt": "Esta foto tem demasiados píxeis (25 milhões no máximo): escolha uma mais pequena.", "de": "Dieses Foto hat zu viele Pixel (höchstens 25 Millionen): Wählen Sie ein kleineres.", "ru": "В фото слишком много пикселей (не больше 25 миллионов): выберите фото поменьше.", "zh": "照片像素过多（最多 2500 万像素）：请选择更小的照片。", "ar": "عدد بكسلات هذه الصورة كبير جدًا (25 مليونًا كحد أقصى): اختر صورة أصغر."}},
+    "passport.photo.errors.unreadable": {"manual": {"fr": "Cette photo n'a pas pu être lue. Essayez-en une autre, ou enregistrez-la à nouveau en JPEG.", "en": "This photo could not be read. Try another one, or save it again as a JPEG.", "es": "No se pudo leer esta foto. Prueba con otra o guárdala de nuevo como JPEG.", "pt": "Não foi possível ler esta foto. Experimente outra ou guarde-a novamente como JPEG.", "de": "Dieses Foto konnte nicht gelesen werden. Versuchen Sie ein anderes oder speichern Sie es erneut als JPEG.", "ru": "Не удалось прочитать фото. Попробуйте другое или сохраните его заново в формате JPEG.", "zh": "无法读取这张照片。请换一张，或重新另存为 JPEG。", "ar": "تعذّرت قراءة هذه الصورة. جرّب صورة أخرى، أو احفظها من جديد بصيغة JPEG."}}
+}
