@@ -25,16 +25,24 @@
 // - offline copies of pages reached through links inside a page (part 5; Android): the website changes such pages
 //   without loading them, so the WebView has no saved copy of them; 2 s after such a change the page loads its full
 //   address once in the background (a fetch inside the page fills the WebView's cache; packages/shared/src/appWeb.ts
-//   pageToSave), never while offline or while member data is being cleared (a fetch still running is stopped then).
+//   pageToSave), never while offline or while member data is being cleared (a fetch still running is stopped then);
+// - B269 (decisions.md 2026-12-29): the website's own requests (X-Inertia) carry INERTIA_NO_CACHE_HEADER, so they never
+//   replace a saved page with their JSON answer; a page changed by such a request (a sign-in, a form sent) is saved
+//   again in the background; no /app/badge answer (offline) reloads nothing; a page chosen again while a saved copy
+//   shows opens again from it (a reload would ask the network).
 // The browser version (Expo web, for testing) is site-view.web.tsx.
 
 import {
   APP_USER_AGENT_MARKER,
+  INERTIA_NO_CACHE_HEADER,
   linkAction,
+  memberReload,
   nextOfflineView,
   MAX_SAVED_IN_BACKGROUND,
   ONLINE_VIEW,
   pageToSave,
+  resaveDue,
+  sameChoiceStep,
   showsSavedCopyBar,
   sitePath,
   webCacheMode,
@@ -111,11 +119,29 @@ const DOWNLOAD_BRIDGE = `(function () {
     return true;
   }
   // The website changes pages without reloading (Inertia: history.pushState): tell the app each new address, and the
-  // address this page was loaded at (the one the WebView saved).
+  // address this page was loaded at (the one the WebView saved). visit: the page was changed by a request of the
+  // website (a link, a form sent; not a partial reload): the app saves it again (B269).
   var loadedAt = String(location.href);
-  function moved() {
-    if (window.ReactNativeWebView) window.ReactNativeWebView.postMessage(JSON.stringify({ type: 'path', url: String(location.href), doc: loadedAt }));
+  function moved(visit) {
+    if (window.ReactNativeWebView) window.ReactNativeWebView.postMessage(JSON.stringify({ type: 'path', url: String(location.href), doc: loadedAt, visit: visit === true }));
   }
+  var partial = false;
+  document.addEventListener('inertia:start', function (e) {
+    var v = e.detail && e.detail.visit;
+    partial = !!(v && ((v.only && v.only.length) || (v.except && v.except.length)));
+  });
+  document.addEventListener('inertia:success', function () {
+    if (!partial) setTimeout(function () { moved(true); }, 0);
+  });
+  // B269: the website's own requests skip the WebView's cache, so they never replace the page saved for offline.
+  var setHeader = XMLHttpRequest.prototype.setRequestHeader;
+  XMLHttpRequest.prototype.setRequestHeader = function (name, value) {
+    setHeader.apply(this, arguments);
+    if (!this.__cfNoCache && String(name).toLowerCase() === 'x-inertia') {
+      this.__cfNoCache = true;
+      setHeader.call(this, ${JSON.stringify(INERTIA_NO_CACHE_HEADER[0])}, ${JSON.stringify(INERTIA_NO_CACHE_HEADER[1])});
+    }
+  };
   ['pushState', 'replaceState'].forEach(function (name) {
     var original = history[name];
     history[name] = function () {
@@ -179,7 +205,7 @@ function openOutside(url: string) {
 export function SiteView({ path, nonce = 0, onPathChange, onSiteHome, injectOnLoad, coverText }: SiteViewProps) {
   const { t, locale } = useI18n();
   const colors = useColors();
-  const { signedIn, refresh, refreshSoon, online, webEpoch, clearing } = useAccount();
+  const { badge, refresh, refreshSoon, online, webEpoch, clearing } = useAccount();
   const ref = useRef<WebViewHandle>(null);
   const [uri, setUri] = useState(() => pageUrl(path, locale));
   const [progress, setProgress] = useState(0);
@@ -208,6 +234,8 @@ export function SiteView({ path, nonce = 0, onPathChange, onSiteHome, injectOnLo
   /** Pages reached through links that this WebView loaded in the background (part 5), oldest first. */
   const savedInBackground = useRef<string[]>([]);
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  /** When each address was last saved again after a request of the website (B269). */
+  const resavedAt = useRef(new Map<string, number>());
   const clearingRef = useRef(clearing);
 
   /** Opens an address in a new WebView (new cache mode, or a fresh start), without the old history. */
@@ -249,8 +277,11 @@ export function SiteView({ path, nonce = 0, onPathChange, onSiteHome, injectOnLo
       viewRef.current = { source: viewRef.current.source, failed: false };
       setView(viewRef.current);
     }
-    if (target === current.current && (failedBefore || loaded.current)) ref.current?.reload();
-    else {
+    if (target === current.current && (failedBefore || loaded.current)) {
+      // B269: offline (a saved copy or the panel), a new WebView opens the saved copy; a reload asks the network.
+      if (sameChoiceStep(viewRef.current) === 'reopen') reopen(target);
+      else ref.current?.reload();
+    } else {
       // B254: the app opens the page itself (the WebView's loadUrl, through a new source), never by the page's
       // script: Android's WebView skips on back a page that changed address by script without a tap in it, so the
       // page before was lost and back left the tab. A new number loads it even when the source's address is the same.
@@ -288,6 +319,7 @@ export function SiteView({ path, nonce = 0, onPathChange, onSiteHome, injectOnLo
     viewRef.current = ONLINE_VIEW;
     setView(ONLINE_VIEW);
     savedInBackground.current = [];
+    resavedAt.current.clear();
     reopen(pageUrl(path, locale));
     // Only a new clearing starts again.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -321,16 +353,25 @@ export function SiteView({ path, nonce = 0, onPathChange, onSiteHome, injectOnLo
    * screen SAVE_DELAY_MS, its full address is loaded once in the background so that it has a saved copy for offline
    * (Android; not while a saved copy is shown or the page failed, not while member data is cleared).
    */
-  const scheduleSave = (documentUrl: string, url: string) => {
+  const scheduleSave = (documentUrl: string, url: string, afterVisit: boolean) => {
     if (!SAVED_COPIES) return;
     if (saveTimer.current) clearTimeout(saveTimer.current);
     saveTimer.current = setTimeout(() => {
       saveTimer.current = null;
       const shown = viewRef.current;
       if (clearingRef.current || shown.source !== 'network' || shown.failed || current.current !== url) return;
-      const target = pageToSave(SITE_URL, documentUrl, url, lastLocale.current, new Set(savedInBackground.current));
+      const saved = new Set(savedInBackground.current);
+      const target = pageToSave(SITE_URL, documentUrl, url, lastLocale.current, saved, afterVisit);
       if (!target || !ref.current) return;
-      savedInBackground.current = [...savedInBackground.current, target].slice(-MAX_SAVED_IN_BACKGROUND);
+      if (afterVisit) {
+        // B269: saved again after the website's own request, at most once per RESAVE_GAP_MS for the same address.
+        const now = Date.now();
+        if (!resaveDue(resavedAt.current.get(target), now)) return;
+        resavedAt.current.set(target, now);
+        if (resavedAt.current.size > MAX_SAVED_IN_BACKGROUND) resavedAt.current.clear();
+      }
+      if (!saved.has(target))
+        savedInBackground.current = [...savedInBackground.current, target].slice(-MAX_SAVED_IN_BACKGROUND);
       ref.current.injectJavaScript(saveScript(target));
     }, SAVE_DELAY_MS);
   };
@@ -379,14 +420,16 @@ export function SiteView({ path, nonce = 0, onPathChange, onSiteHome, injectOnLo
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [online]);
 
-  // Signed in or out in another screen: this page shows the member's state again.
-  const lastSignedIn = useRef(signedIn);
+  // Signed in or out in another screen: this page shows the member's state again. B269: no answer (offline) is no
+  // change, and a saved copy or the offline panel loads again when the website answers (back-online), not now.
+  const knownSignedIn = useRef<boolean | null>(badge ? badge.signedIn : null);
   useEffect(() => {
-    if (lastSignedIn.current === signedIn) return;
-    lastSignedIn.current = signedIn;
+    const next = memberReload(knownSignedIn.current, badge, viewRef.current);
+    knownSignedIn.current = next.known;
+    if (!next.reload) return;
     stopSaving();
     ref.current?.reload();
-  }, [signedIn]);
+  }, [badge]);
 
   // Android's back button: back in the page's history first, then the tab or screen goes back.
   useFocusEffect(
@@ -439,10 +482,18 @@ export function SiteView({ path, nonce = 0, onPathChange, onSiteHome, injectOnLo
       return;
     }
     if (!data || typeof data !== 'object') return;
-    const d = data as { type?: unknown; name?: unknown; text?: unknown; url?: unknown; doc?: unknown; title?: unknown };
+    const d = data as {
+      type?: unknown;
+      name?: unknown;
+      text?: unknown;
+      url?: unknown;
+      doc?: unknown;
+      title?: unknown;
+      visit?: unknown;
+    };
     if (d.type === 'path' && typeof d.url === 'string') {
       onUrl(d.url);
-      if (typeof d.doc === 'string') scheduleSave(d.doc, d.url);
+      if (typeof d.doc === 'string') scheduleSave(d.doc, d.url, d.visit === true);
       return;
     }
     if (d.type === 'share') {

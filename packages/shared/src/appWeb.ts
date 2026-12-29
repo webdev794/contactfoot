@@ -266,6 +266,8 @@ export const MAX_SAVED_IN_BACKGROUND = 50;
  * changed the address without loading the page: `url`) has a saved copy for offline, or null: not on the website,
  * the website's Home (the app's own screen), not a page (NOT_SAVED_PATHS), the page loaded in full (`documentUrl`), or
  * already saved by this WebView (`saved`). The address is the one the app opens again offline: in the app's language.
+ * `afterVisit` (B269): the page was changed by a request of the website (a sign-in, a form sent): saved again even when
+ * it is the page loaded in full or was saved before, as the copy saved before is older than what the page shows now.
  */
 export function pageToSave(
     base: string,
@@ -273,6 +275,7 @@ export function pageToSave(
     url: string,
     locale: string,
     saved: ReadonlySet<string>,
+    afterVisit = false,
 ): string | null {
     const path = sitePath(base, url);
     const relative = siteRelative(base, url);
@@ -280,8 +283,58 @@ export function pageToSave(
     if (NOT_SAVED_PATHS.some((p) => underPath(path, p))) return null;
     const noHash = (r: string) => r.replace(/#.*$/, '');
     const target = sitePageUrl(base, noHash(relative), locale);
+    if (afterVisit) return target;
     const documentRelative = siteRelative(base, documentUrl);
     if (documentRelative !== null && sitePageUrl(base, noHash(documentRelative), locale) === target) return null;
     return saved.has(target) ? null : target;
 }
 
+
+// ---------------------------------------------------------------------------------------------------------------------
+// B269 (decisions.md 2026-12-29): pages opened before must reopen their saved copy offline. Three causes were found:
+// 1. the website's own requests (Inertia: a sign-in, a form sent and its redirect back, a reload) ask for the page's
+//    address with the X-Inertia header; Chromium's cache then replaced the saved page with that JSON answer (the page
+//    answers `Vary: X-Inertia`), which an offline page load can't use: the app's bridge now marks these requests so
+//    that Chromium neither reads nor writes its cache for them (INERTIA_NO_CACHE_HEADER);
+// 2. a page changed by the website's own request (signed in on My passport's panel) kept the copy saved before (the
+//    guest's sign-in panel): such a page is saved again in the background (pageToSave `afterVisit`);
+// 3. going offline makes /app/badge fail, which read as "signed out" and reloaded every WebView without network: the
+//    page on screen then failed even with a saved copy (memberReload: no answer is no change); and a page chosen again
+//    while a saved copy shows was reloaded (a reload asks the network): it now opens again from the saved copy.
+
+/**
+ * Added by the app to the website's own requests (X-Inertia): Chromium skips its cache for a request carrying
+ * If-Unmodified-Since (no read, no write), so the page saved for offline is not replaced by a JSON answer. A date far
+ * in the future: the condition is always met (a server that checks it never answers 412), and Laravel ignores it.
+ */
+export const INERTIA_NO_CACHE_HEADER: readonly [string, string] = ['If-Unmodified-Since', 'Fri, 31 Dec 9999 23:59:59 GMT'];
+
+/** A page saved again after the website's own request is not saved again before this long (the same address). */
+export const RESAVE_GAP_MS = 30_000;
+
+/** Whether a page saved again after a request of the website (`lastAt`, or never) may be saved again now. */
+export const resaveDue = (lastAt: number | undefined, now: number): boolean =>
+    lastAt === undefined || now - lastAt >= RESAVE_GAP_MS || now < lastAt;
+
+/**
+ * Whether a WebView loads its page again after an /app/badge answer (`badge`; null: no answer, e.g. offline), given
+ * the last signed-in state answered (`known`; null: none yet) and the WebView's offline state. Only a real change
+ * (signed in, or signed out) reloads, and only while the page comes from the network: a saved copy or the offline panel
+ * loads again when the website answers (`back-online`).
+ */
+export function memberReload(
+    known: boolean | null,
+    badge: AppBadge | null,
+    view: OfflineView,
+): { known: boolean | null; reload: boolean } {
+    if (!badge) return { known, reload: false };
+    const now = badge.signedIn;
+    if (known === null || known === now) return { known: now, reload: false };
+    return { known: now, reload: view.source === 'network' && !view.failed };
+}
+
+/**
+ * The page on screen chosen again in the tab's list: `reload` from the network; while a saved copy shows (offline),
+ * `reopen` in a new WebView, which takes the saved copy (Android's reload asks the network, so it failed offline).
+ */
+export const sameChoiceStep = (view: OfflineView): 'reload' | 'reopen' => (view.source === 'saved' ? 'reopen' : 'reload');

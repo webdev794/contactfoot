@@ -406,3 +406,26 @@ it('shows the newest offers and next trial days on Home, fits a 320 dp header an
     expect(file_get_contents(base_path('.env.example')))->toContain('APP_LATEST_VERSION=')->toContain('APP_DOWNLOAD_URL=');
     expect(file_get_contents(base_path('../README.md')))->toContain('APP_LATEST_VERSION')->toContain('APP_DOWNLOAD_URL');
 });
+
+// B269: offline, every page opened before reopens its saved copy. The app's bridge adds If-Unmodified-Since (a date far
+// in the future) to the website's own requests (X-Inertia), so Chromium's cache is neither read nor replaced by their JSON
+// answer; the website must answer those requests as usual (no 412), as a guest and as a member, GET and a form sent.
+it('answers the app\'s Inertia requests marked to skip the cache as usual (B269)', function () {
+    $view = file_get_contents(base_path('../mobile/src/components/site-view.tsx'));
+    $shared = file_get_contents(base_path('../packages/shared/src/appWeb.ts'));
+    preg_match("/INERTIA_NO_CACHE_HEADER: readonly \\[string, string\\] = \\['([^']+)', '([^']+)'\\]/", $shared, $h);
+    expect($h[1] ?? null)->toBe('If-Unmodified-Since')
+        ->and($view)->toContain('INERTIA_NO_CACHE_HEADER[0]')->toContain("String(name).toLowerCase() === 'x-inertia'")
+        ->toContain("document.addEventListener('inertia:success'")->toContain('memberReload(')->toContain('sameChoiceStep(');
+
+    $version = app(\App\Http\Middleware\HandleInertiaRequests::class)->version(request());
+    $headers = ['User-Agent' => 'Mozilla/5.0 ContactfootApp/1', 'X-Inertia' => 'true', 'X-Inertia-Version' => (string) $version,
+        'X-Requested-With' => 'XMLHttpRequest', $h[1] => $h[2]];
+    foreach (['/coaches?lang=en', '/agents?lang=en', '/passport?lang=en', '/career?lang=en'] as $path) {
+        $this->withHeaders($headers)->get($path)->assertOk()->assertHeader('X-Inertia', 'true');
+    }
+    $user = User::factory()->create(['password' => bcrypt('secret-pass-1')]);
+    $this->withHeaders($headers)->post('/login', ['email' => $user->email, 'password' => 'secret-pass-1'])->assertRedirect();
+    $this->assertAuthenticatedAs($user);
+    $this->withHeaders($headers)->get('/passport?lang=en')->assertOk()->assertHeader('X-Inertia', 'true');
+});
