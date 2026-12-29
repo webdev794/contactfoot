@@ -34,11 +34,38 @@ it('gives the same results without the intl extension', function (string $text, 
     }
 })->with('offer checker fixtures');
 
+// B270: a long text in Russian takes about 35 ms per 10,000 characters on an idle PC, the "pathological" B230 cases no
+// more than an ordinary one (the checker is linear), and a parallel suite on a busy PC slowed them to 114-153 ms. So a
+// case over the 100 ms limit fails only when it also takes 4 times an ordinary text of the same length timed just then
+// (or that text itself takes 500 ms): a busy PC slows both alike, while a real blow-up (B92: 290 ms - 1.8 s for 5,000
+// characters) is still caught.
+const SCAM_CHECK_ORDINARY_TEXT = 'Le club organise un essai pour les U17 le samedi 14 mars au stade municipal. Our academy trains five days a week. Клуб приглашает молодых игроков на просмотр в субботу. 俱乐部周六举行青训选拔。 يقيم النادي اختبارات للاعبين الشباب يوم السبت. El club busca un mediocentro. ';
+
+function scamCheckTooSlow(float $ms, callable $ordinaryMs): bool
+{
+    if ($ms < 100) {
+        return false;
+    }
+    $baseline = $ordinaryMs();
+
+    return $ms >= 4 * $baseline || $baseline >= 500;
+}
+
+it('B270: a case over 100 ms fails only when an ordinary text is much quicker', function () {
+    $never = fn (): float => throw new RuntimeException('not timed under 100 ms');
+    expect(scamCheckTooSlow(60, $never))->toBeFalse()
+        ->and(scamCheckTooSlow(114.4, fn (): float => 90))->toBeFalse()
+        ->and(scamCheckTooSlow(153, fn (): float => 140))->toBeFalse()
+        ->and(scamCheckTooSlow(290, fn (): float => 35))->toBeTrue()
+        ->and(scamCheckTooSlow(1800, fn (): float => 140))->toBeTrue()
+        ->and(scamCheckTooSlow(600, fn (): float => 520))->toBeTrue();
+});
+
 // B92: every rule takes linear time. The tester's pathological texts (5,000 characters) take 1-14 ms, with and without
 // intl, without a PCRE error. B94: 2 warm-up runs, then the best of 5 runs under 100 ms, so a busy PC does not fail the
 // test while a real blow-up (290 ms - 1.8 s, slow on every run) still does. B101: with `php artisan test --parallel`
 // (4 processes on 4 cores) the median reached 51-92 ms; the best run is the one least slowed by the other processes
-// (idle: 3-11 ms). A longer text is read as its first and last 5,000.
+// (idle: 3-11 ms). A longer text is read as its first and last 5,000. B270: see scamCheckTooSlow().
 it('checks long pathological texts quickly', function (bool $nfkc) {
     $fill = fn (string $unit, int $n = 5000) => mb_substr(str_repeat($unit, (int) ceil($n / mb_strlen($unit))), 0, $n);
     $zh = '我是一名来自塞内加尔的中场球员今年十九岁速度快传球准确曾在达喀尔青年队效力两个赛季希望获得试训机会';
@@ -70,20 +97,29 @@ it('checks long pathological texts quickly', function (bool $nfkc) {
         'conditions and denials (B235)' => $fill('if you don\'t pay the 50 000 f registration, si tu ne paies pas les 50 000 f d\'inscription, no 50 000 f registration, ', 10000),
         'phone words and look-alikes (B236)' => $fill('appelle le 77 l23 4s 67 llama: 1a, 2a, 3a y 4a звони 7 7 l 2 3 4 s 6 7 1990s !23 4$ ', 10000),
     ];
+    $best = function (string $text): float {
+        ScamSignals::check($text);
+        ScamSignals::check($text);
+        $times = [];
+        for ($i = 0; $i < 5; $i++) {
+            $start = hrtime(true);
+            ScamSignals::check($text);
+            $times[] = (hrtime(true) - $start) / 1e6;
+        }
+
+        return min($times);
+    };
+    $ordinary = $fill(SCAM_CHECK_ORDINARY_TEXT, 10000);
     ScamSignals::$useNfkc = $nfkc;
     try {
         foreach ($cases as $name => $text) {
-            ScamSignals::check($text);
-            ScamSignals::check($text);
-            $times = [];
-            for ($i = 0; $i < 5; $i++) {
-                $start = hrtime(true);
-                ScamSignals::check($text);
-                $times[] = (hrtime(true) - $start) / 1e6;
-            }
-            sort($times);
+            $ms = $best($text);
+            $baseline = null;
+            $tooSlow = scamCheckTooSlow($ms, function () use ($best, $ordinary, &$baseline): float {
+                return $baseline = $best($ordinary);
+            });
             expect(preg_last_error())->toBe(PREG_NO_ERROR, $name)
-                ->and($times[0])->toBeLessThan(100, sprintf('%s: best of 5 %.1f ms', $name, $times[0]));
+                ->and($tooSlow)->toBeFalse(sprintf('%s: best of 5 %.1f ms (ordinary text of 10,000 characters: %s ms)', $name, $ms, $baseline === null ? '-' : sprintf('%.1f', $baseline)));
         }
     } finally {
         ScamSignals::$useNfkc = true;
