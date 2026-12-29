@@ -5,6 +5,7 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
 
+        @include('partials.favicon')
         <title inertia>{{ isset($shareMeta) ? $shareMeta['title'] : config('app.name', 'ContactFoot') }}</title>
         @isset($shareMeta)
             {{-- Shareable player card (PlayerCardController::meta): link previews, never listed by search engines. --}}

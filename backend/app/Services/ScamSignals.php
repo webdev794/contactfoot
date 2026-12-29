@@ -125,7 +125,7 @@ class ScamSignals
      */
     private const CLUB_PAYS_THINGS = '(?:travel|trips?|flights?|tickets?|plane|airfare|transport\p{L}*|accommodation|lodging|housing|hotels?|rooms?|food|meals?|board|kit|equipment|visas?|medical|insurance|school\p{L}*(?: fees?)?|salar\p{L}*|wages?|voyages?|d[ée]placements?|billets?|vols?|avion|h[ée]bergement|logement|h[ôo]tel|repas|nourriture|[ée]quipement|maillots?|soins|assurance|salaires?|viajes?|vuelos?|billetes?|pasajes?|transporte|alojamiento|hospedaje|comida|alimentaci[óo]n|equipaci[óo]n|equipo|visado|seguro|sueldo|viage(?:m|ns)|voos?|passage(?:m|ns)|bilhetes?|alojamento|hospedagem|alimenta[çc][ãa]o|equipamento|visto|sal[áa]rio|reise\p{L}*|flug\p{L}*|unterkunft|verpflegung|essen|ausr[üu]stung|visum|versicherung|gehalt|anreise|дорог\p{L}*|перел[её]т\p{L}*|билет\p{L}*|проезд|поездк\p{L}*|проживани\p{L}*|жиль\p{L}*|гостиниц\p{L}*|отел\p{L}*|питани\p{L}*|экипировк\p{L}*|форм\p{L}*|виз\p{L}*|страховк\p{L}*|зарплат\p{L}*)'.self::END;
 
-    private const CLUB_PAYS_COSTS = '(?:tuition(?: fees?)?|costs?|expenses|fees?|everything|all|scolarit[ée]|frais|co[ûu]ts?|d[ée]penses|tout|tous|matr[íi]cula|gastos|costes?|costos?|todo|despesas|custos?|tudo|kosten|alles|расход\p{L}*|вс[её])'.self::END;
+    private const CLUB_PAYS_COSTS = '(?:tuition(?: fees?)?|costs?|expenses|fees?|everything|all|scolarit[ée]|frais|co[ûu]ts?|d[ée]penses|tout|tous|matr[íi]cula|gastos|tasas?|taxas?|honor[áa]rios|costes?|costos?|todo|despesas|custos?|tudo|kosten|alles|расход\p{L}*|вс[её])'.self::END;
 
     private const CLUB_PAYS_FOR = '(?:'.self::CLUB_PAYS_THINGS.'|'.self::CLUB_PAYS_COSTS.'(?!'.self::CLUB_FEE_AMOUNT.'))';
 
@@ -242,7 +242,7 @@ class ScamSignals
         ['(?:nie|niemals)(?: \p{L}+)? (?:zahlen|bezahlen|[üu]berweisen|senden|schicken)'.self::END, ''],
         ['(?:никогда )?не (?:плати\p{L}*|оплачива\p{L}*|переводи\p{L}*|отправля\p{L}*|перечисля\p{L}*|давай\p{L}*|сдава\p{L}*)', '(?: (?:деньги|денег|ничего|никому))?'.self::END],
         ['لا (?:تدفع|تدفعوا|تدفعي|ترسل|ترسلوا|تحول|تحولوا|تبعت)', '(?: (?:اي|ابدا|اية))?(?: (?:مال|فلوس|اموال|مبلغ|رسوم))?'],
-        ['(?:不要|别|切勿|绝不|永远不要|千万不要|请勿|不必|无需|不用)(?:[向给][^。，,！？!?\n]{1,6})?(?:付钱|付款|交钱|转账|汇款|打款|打钱|支付|缴费)', ''],
+        ['(?:不要|别|切勿|绝不|永远不要|千万不要|请勿|不必|无需|不用)(?:[向给][^。，,！？!?\n]{1,6})?(?:付钱|付款|交钱|转钱|给钱|转账|汇款|打款|打钱|支付|缴费)', ''],
         ['d[ée]p[ôo]t (?:de la |de |des |du |d[\'’] ?)?(?:candidatures?|dossiers?|cv|vid[ée]os?|plaintes?)'.self::END, ''],
         ['(?:date limite|d[ée]lai|cl[ôo]ture|ouverture) (?:de |du |des |d[\'’] ?)?d[ée]p[ôo]t'.self::END, ''],
     ];
@@ -335,7 +335,7 @@ class ScamSignals
     /** @var array<string, string>|null flag => PCRE pattern */
     private static ?array $rules = null;
 
-    /** @return array<string, string> flag => PCRE pattern (offerChecker.ts OFFER_CHECK_RULES, same strings) */
+    /** @return array<string, list<string>> flag => PCRE patterns (offerChecker.ts OFFER_CHECK_RULES, same strings) */
     private static function rules(): array
     {
         if (self::$rules !== null) {
@@ -356,6 +356,14 @@ class ScamSignals
         $notAfterApostrophe = '(?:^|[^\p{L}\p{N}\'’])';
         // B234: up to two words between a guarantee and the contract or visa (GUARANTEE_GAP).
         $gap = self::GUARANTEE_GAP;
+        // 2026-12-29 (manual: written by Claude, for a native speaker's review): a guarantee given with a verb ("Te
+        // garantizamos un contrato", "Гарантируем визу", "نضمن لك عقد"), not after a negation; Chinese not right after
+        // 不 / 没 / 无 (offerChecker.ts GUARANTEE_VERB, AR_GUARANTEE_VERB, ZH_NOT_NEGATED). "he" is the Russian "не" read
+        // as Latin look-alike letters (wordForm). Read from the start of the text and only when a verb is in it (B92 times).
+        $guaranteeNotBefore = '(?:no|not|ne|n[\'’]|pas|jamais|rien|non|nunca|jam[áa]s|ni|nadie|nada|n[ãa]o|nem|ningu[ée]m|nicht|nie|niemals|kein\p{L}*|niemand|не|he|ни|нельзя|никто|никогда|te|le|les|os|vos|nos|se|lhe|lhes|me|vous|lui|leur|dir|ihnen|euch|dich|ihm|вам|тебе|ему|им|вас)';
+        $guaranteeVerb = '^(?=[\s\S]*?(?:garant|asegur|assegur|гарантиру))[\s\S]*?(?:^|[.!?,:;\n] ?|(?:^|[^\p{L}\p{N}\'’])(?!'.$guaranteeNotBefore.'(?![\p{L}]))\p{L}+ )(?:(?:te|le|les|os|vos|nos|se|lhe|lhes|vous|lui|leur) )?(?:garantiz\p{L}*|garant(?:o|e|es|em|imos|ir|ira|ir[áa]|iremos)|asegur(?:o|a|amos|an|ar)|assegur(?:o|a|amos|am|ar)|garantiss\p{L}*|garantier(?:e|en|t|st)|гарантиру\p{L}*)(?: (?:te|le|les|os|vos|lhe|lhes|vous|lui|leur|dir|ihnen|euch|ihm|вам|тебе|ему|им|un|una|um|uma|une|el|la|o|a|tu|su|seu|sua|teu|tua|ton|votre|einen|ein|eine|den|das|die))*';
+        $arGuaranteeVerb = '^(?=[\s\S]*?ضمن)[\s\S]*?(?:^|[.!?,:;\n،؛] ?|(?:^|[^\p{L}\p{N}])(?!(?:لا|لن|ما|ليس|مش|غير|لم)(?![\p{L}]))\p{L}+ )(?:نضمن|يضمن|اضمن|تضمن|سنضمن)(?: (?:لك|لكم|له|لكي))?';
+        $zhNotNegated = '(?:^|[^不没无])';
         // What an amount is for ($money: "200 Euro für die Probe", "15 000 F to confirm your place"), also after a comma
         // ("15 000 рублей, чтобы подтвердить место"; offerChecker.ts AMOUNT_PURPOSE).
         $purpose = '(?: \p{L}+){0,2},? (?:for (?:the )?(?:trial|test|registration|form|application|file)|pour (?:l[\'’] ?|le |la )?(?:essai|test|dossier|inscription|formulaire)|para (?:la |el |a |o )?(?:prueba|inscripci[óo]n|registro|teste|inscri[çc][ãa]o|formulario|formul[áa]rio)|f[üu]r (?:die |das |den )?(?:probe\p{L}*|anmeldung|registrierung|bewerbung|test)|за (?:просмотр|регистрац\p{L}*|участие|оформлени\p{L}*)|(?:مقابل|من اجل) (?:الاختبار|التسجيل|التجرب[ةه])|لل(?:تسجيل|اختبار|تجرب[ةه])|to (?:confirm|secure|book|reserve|keep|guarantee) (?:your|ur|the|a|his|her) (?:place|spot|seat|slot)|pour (?:confirmer|r[ée]server|garantir|valider|bloquer|s[ée]curiser|garder) (?:ta|votre|sa|la) place|para (?:confirmar|reservar|asegurar|garantizar|guardar) (?:tu|su|la) (?:plaza|lugar|puesto)|para (?:confirmar|reservar|garantir|assegurar|guardar) (?:a (?:sua |tua )?|o (?:seu |teu )?|sua |tua |seu |teu )?(?:vaga|lugar)|um (?:deinen|ihren|den|seinen) platz zu (?:sichern|best[äa]tigen|reservieren|halten)|чтобы (?:подтвердить|забронировать|закрепить|сохранить) (?:сво[её] |за собой )?место|ل(?:تاكيد|حجز|ضمان) (?:مكانك|مكانه|المكان|حجزك))'.$end;
@@ -493,6 +501,50 @@ class ScamSignals
             // An amount together with a request to pay or send ($amount and $request above, anywhere in the text).
             '^(?=[\s\S]*(?:'.implode('|', $amount).'))(?=[\s\S]*(?:'.implode('|', $request).'))',
         ];
+        // 2026-12-29 (manual): more words in Spanish, Portuguese, German, Russian, Chinese and Arabic for the same signs
+        // (offerChecker.ts MONEY_MORE_AT_WORD and MONEY_MORE, same strings). A pattern of its own: $money is close to the
+        // PCRE size limit. The alternatives read at the start of a word are one group after a single $b (three times faster).
+        $moneyMoreAtWord = [
+            // Spanish and Portuguese: fees for the licence, the visa, the agent or the papers (not "taxa de transferência");
+            // the price of the trial or the registration with an amount; a bank deposit or money order (not "haz un giro");
+            // sending or advancing the money or the amount.
+            'tasas? (?:de |del |de la |para (?:el |la )?)?(?:inscripci[óo]n|registro|participaci[óo]n|prueba|tr[áa]mites?|tramitaci[óo]n|gesti[óo]n|visado|visa|licencia|agente|representante|solicitud|fichaje|documentaci[óo]n)'.$end,
+            '(?:cuotas?|tarifas?|gastos) (?:de |del |de la |para (?:el |la )?)(?:visa|licencia|agente|representante|intermediario|solicitud|fichaje|documentaci[óo]n|papeles|pasaporte)'.$end,
+            'taxas? (?:de |do |da |para (?:o |a ))(?:visto|licen[çc]a|agente|empres[áa]rio|procurador|documenta[çc][ãa]o|documentos|passaporte|avalia[çc][ãa]o)'.$end,
+            '(?:honor[áa]rios|comisi[óo]n|comiss[ãa]o) (?:del?|do|da|para (?:el|la|o|a)) (?:agente|representante|intermediari[oa]|empres[áa]rio|procurador|m[áa]nager)'.$end,
+            '(?:precio|coste|costo|pre[çc]o|custo)s? (?:de (?:la |el |a |o )?|del |da |do )(?:prueba|inscripci[óo]n|licencia|registro|teste|inscri[çc][ãa]o|licen[çc]a|avalia[çc][ãa]o)(?: \p{L}+){0,2}[ :]+(?:[$€£] ?)?[1-9]',
+            '(?:prueba|inscripci[óo]n|licencia|teste|inscri[çc][ãa]o|licen[çc]a) (?:cuesta|vale|custa|costar[áa]|custar[áa])(?: \p{L}+){0,2} (?:[$€£] ?)?[1-9]',
+            '(?:haz|haga|hagan|hacer|hazme|hacerme|realiza|realice|realizar|efect[úu]a|efect[úu]e) (?:un |el )?ingreso'.$end,
+            'giro (?:postal|bancario|telegr[áa]fico)'.$end,
+            '(?:env[íi]|mand|transfier|transfir|deposit|adelant|adiant)\p{L}* (?:\p{L}+ )?(?:dinero|dinheiro|importe|monto|cantidad|valor|quantia|montante)'.$end,
+            // German: an amount to pay or send after "musst", "bitte"…; the price of the trial or the licence with an amount;
+            // the agent's commission.
+            '(?:musst|m[üu]ssen|muss|sollst|sollen|bitte)(?: \p{L}+){0,3} (?:[$€£] ?[0-9]+|[0-9]+(?:[ .,][0-9]{3})* ?(?:€|euros?|eur|\$|dollars?|franken|chf|f ?cfa|cfa|f)'.$end.')(?: \p{L}+){0,2} (?:be|ein|an)?(?:zahlen|[üu]berweisen|schicken|senden)'.$end,
+            '(?:das |die |der )?(?:probetraining|probespiel|probewoche|sichtung|lizenz|anmeldung|registrierung|teilnahme|vermittlung)\p{L}* kostet(?: \p{L}+){0,2} (?:[$€£] ?)?[1-9]',
+            'kosten (?:f[üu]r|des|der) (?:das |die |den )?(?:probetraining|probespiel|probewoche|sichtung|lizenz|anmeldung|registrierung|teilnahme|vermittlung|berater|spielerberater)\p{L}*(?: \p{L}+){0,2}[ :]+(?:[$€£] ?)?[1-9]',
+            'provision (?:f[üu]r|an|des|der) (?:den |die |das )?(?:berater|agent|vermittl|spielerberater)\p{L}*',
+            // Russian: money sent to a card or a wallet, payment services, the price of the trial with an amount, a fee for the
+            // trial or the papers, the agent's commission.
+            'кин(?:ь|ьте)(?: \p{L}+){0,2} на (?:карт(?:у|очку)|кошел[её]к|сч[её]т)'.$end,
+            '(?:по|через) сбп'.$end,
+            'qiwi'.$end,
+            '(?:просмотр|участие|регистрация|оформление|тестирование|лицензия)\p{L}* сто(?:ит|ят|ить)(?: \p{L}+){0,2} (?:[$€£₽] ?)?[1-9]',
+            'сбор\p{L}* за (?:просмотр|оформлени|регистрац|участи|тестировани|лицензи)\p{L}*',
+            'комисси\p{L}* (?:агент|посредник|менеджер)\p{L}*',
+        ];
+        $moneyMore = [
+            $b.'(?:'.implode('|', $moneyMoreAtWord).')',
+            // Read anywhere: German compounds, Russian verbs of sending with their prefixes, payment services.
+            '(?:vermittlungs|berater|agenten|makler)provision',
+            '(?:перевед|переве(?!л)|перечисл|скин|закин|отправ|пополн)\p{L}*(?: \p{L}+){0,2} на (?:карт(?:у|очку)|кошел[её]к|сч[её]т)'.$end,
+            'киви ?кошел\p{L}*|yoomoney|юmoney|юмани|яндекс ?[.-]? ?деньг\p{L}*|золот\p{L}* корон\p{L}*',
+            // Chinese (no spaces): fees for the visa, the agent, a service or the training (not "签证费用", the club's costs),
+            // "交钱", "转钱", Alipay, money put on a bank card, "需要费用2000元".
+            '签证费(?!用)|经纪人?费|代理费|服务费|培训费|材料费|办证费|推荐费|介绍费|考察费|交钱|转钱|支付宝|(?:打|转|汇|存)(?:到|进|入)(?:我的?|你的?)?(?:银行卡|账户|账号|卡上|卡里)|(?:需要?|要|须|必须|得)先?(?:交|付|缴|支付)?费用 ?[0-9]',
+            // Arabic: costs of the registration, the trial, the visa or the papers, the agent's commission, a bank transfer,
+            // mobile money, M-Pesa, an advance payment.
+            'مصاريف (?:ال)?(?:تسجيل|اختبار|تجرب[ةه]|فيزا|تاشير[ةه]|ملف|وكيل|اوراق|معامل[ةه])|عمول[ةه] (?:ال)?(?:وكيل|وسيط|مدير)|تحويل بنكي|موبايل موني|ام ?بيسا|دفع[ةه] (?:مقدم[ةه]|اولي[ةه])',
+        ];
         $privateContact = [
             // WhatsApp, also misspelt ("whatsap", "watsapp", "wats app", "whats-app", "wasap", "wapp", "WA me"), and its
             // local names. Latin app names also match when glued to Chinese or Arabic text ($bl, $endl; B84). B89: "wtsp",
@@ -516,6 +568,11 @@ class ScamSignals
             // B229: "Écris-moi en privé", "Schreib mir privat" (as "DM me")
             $b.'(?:[ée]cri[st]|[ée]crivez|[ée]crire|contacte|contactez|contacter|parle|parlez|viens|venez|envoie|envoyez)(?:[ -](?:moi|nous))? en (?:priv[ée]|mp|pv)'.$end.'|'.$b.'(?:schreib\p{L}*|kontaktier\p{L}*|meld\p{L}*)(?: (?:mir|uns|dich|sich))? privat'.$end,
             $b.'(?:chama|chame|chamar|manda|mande|mandar|fala|fale|falar|escreve|escreva|envia|envie|me)(?: \p{L}+)? (?:no|pelo|por) direct'.$end.'|'.$b.'(?:on|via|by|sur) the gram'.$end,
+            // 2026-12-29 (manual): talking outside the site, private messages (offerChecker.ts, same strings).
+            'fuera de (?:la |esta )?(?:plataforma|web|aplicaci[óo]n|app|contactfoot)|fora d[ao] (?:plataforma|site|aplicativo|aplica[çc][ãa]o|app|contactfoot)|au(?:ß|ss)erhalb (?:der |von |dieser )?(?:plattform|website|app|contactfoot)|outside (?:of )?(?:the |this )?(?:platform|app|contactfoot)|en dehors (?:de la plateforme|de l[\'’] ?app\p{L}*|de contactfoot)|hors (?:de la )?plateforme',
+            'privatnachricht|личн\p{L}* (?:сообщени|переписк)\p{L}*|вне (?:сайта|платформы|приложения|contactfoot)|в обход (?:сайта|платформы|contactfoot)',
+            '私下(?:联系|交易|沟通|聊|转账|付款|见面)|加我(?:好友|电话|手机)|(?:站外|平台外)(?:联系|交易|沟通)',
+            'خارج (?:ال)?(?:موقع|منص[ةه]|تطبيق)|كلمني (?:علي )?(?:ال)?خاص|'.$b.'(?:في|ع) الخاص',
             // Free email addresses
             $b.'(?:gmail|yahoo|hotmail|ymail|proton ?mail)|@outlook\.|@icloud\.|@live\.|جيميل|جي ميل|هوتميل|ياهو',
         ];
@@ -534,6 +591,10 @@ class ScamSignals
             'гарантированн\p{L}*'.$gap.'виз|'.$b.'виз\p{L}*'.$gap.'гарантирован',
             '保证签证|签证保证|包签证|包办签证|保签',
             'تاشير[ةه] مضمون|ضمان التاشير|فيزا مضمون',
+            // 2026-12-29 (manual): "Te garantizamos el visado", "Гарантируем визу", "نضمن لك التأشيرة", "包出签", "百分百出签".
+            $guaranteeVerb.$gap.'(?:visas?|visados?|vistos?|\p{L}*visum|виз(?:а|у|ы|ой)?)'.$end,
+            $arGuaranteeVerb.' (?:ال)?(?:تاشير[ةه]|فيزا)',
+            $zhNotNegated.'(?:包|保证)(?:出签|过签|拿签)|(?:百分之?百|100 ?%) ?(?:能|可以)?(?:出签|拿到签证|过签)|签证包过',
         ];
         $contract = [
             'contrat (?:garanti(?:e|s|es)?|assuré(?:e|s|es)?)'.$end.'|signature (?:garantie|assurée)|guaranteed (?:contract|signing)|contract guaranteed',
@@ -550,6 +611,12 @@ class ScamSignals
             'гарантированн\p{L}*'.$gap.'контракт|'.$b.'контракт\p{L}*'.$gap.'гарантирован',
             '保证合同|合同保证|保证签约|包签约',
             'عقد (?:احترافي )?مضمون|توقيع مضمون',
+            // 2026-12-29 (manual): "Te garantizamos un contrato", "Wir garantieren dir einen Profivertrag", "نضمن لك عقد";
+            // "Firma garantizada", "Contrato assegurado", "Profivertrag sicher", "عقد احتراف مضمون"; "百分百签约", "包进职业队".
+            $guaranteeVerb.$gap.'(?:contrats?|contratos?|fichajes?|firmas?|assinaturas?|\p{L}*vertr[äa]g\p{L}*|контракт\p{L}*)'.$end,
+            $b.'(?:contratos?|fichajes?|firmas?|assinaturas?)'.$gap.'(?:asegurad[oa]s?|assegurad[oa]s?|garantizad[oa]s?|garantid[oa]s?)'.$end.'|vertr[äa]ge? (?:ist |sind )?(?:dir |ihnen |euch )?sicher'.$end,
+            $arGuaranteeVerb.' (?:ال)?عقد|عقد \p{L}+ مضمون',
+            '(?:百分之?百|100 ?%) ?(?:能|可以)?(?:签约|签合同|拿到合同)|'.$zhNotNegated.'(?:包|保证)(?:进|进入)(?:职业队|一线队|欧洲|俱乐部|职业俱乐部)|'.$zhNotNegated.'(?:一定|肯定|绝对)(?:能|可以|会)(?:签约|签合同|签下)|'.$zhNotNegated.'保证签(?:合同|下)',
         ];
         $urgency = [
             'urgent|derni[eè]re chance|places limit[ée]es|avant (?:vendredi|lundi|mardi|mercredi|jeudi|samedi|dimanche|demain|ce soir)|aujourd[\'’]hui|imm[ée]diatement',
@@ -560,6 +627,13 @@ class ScamSignals
             'срочно|последний шанс|мест мало|количество мест ограничено|до (?:понедельника|вторника|среды|четверга|пятницы|субботы|воскресенья|завтра)|немедленно|сегодня же',
             '紧急|最后机会|名额有限|周[一二三四五六日]前|星期[一二三四五六日天]前|立即|马上|今天之内',
             'عاجل|فرص[ةه] اخير[ةه]|اخر فرص[ةه]|الاماكن محدود[ةه]|اماكن محدود[ةه]|قبل (?:الاثنين|الثلاثاء|الاربعاء|الخميس|الجمع[ةه]|السبت|الاحد|الغد)|فورا|حالا',
+            // 2026-12-29 (manual): "Solo hoy", "Só hoje", "Nur heute", "Только сегодня", "仅限今天", "اليوم فقط"… (not "بسرعة").
+            's[óo]lo (?:por )?hoy'.$end.'|date prisa|d[ée]nse prisa|cuanto antes|lo antes posible|[úu]ltimas plazas|pocas plazas|quedan (?:s[óo]lo )?[0-9]+ plazas',
+            $b.'s[óo] (?:por )?hoje'.$end.'|o mais r[áa]pido poss[íi]vel|quanto antes|[úu]ltimas vagas|poucas vagas|restam (?:s[óo] )?[0-9]+ vagas',
+            'nur (?:noch )?heute|beeil (?:dich|euch)|beeilen sie sich|so schnell wie m[öo]glich|schnellstm[öo]glich|nur noch (?:[0-9]+|wenige) pl[äa]tze|wenige pl[äa]tze|letzte pl[äa]tze',
+            'только сегодня|поторопи\p{L}*|тороп(?:ись|итесь)|как можно (?:скорее|быстрее)|осталось (?:мало|всего|только) (?:[0-9]+ )?мест|последние места|успей(?:те)?'.$end,
+            '仅限今[天日]|只限今[天日]|今[天日]截止|抓紧|尽快|名额不多|仅剩|只剩|先到先得|过时不候|赶快|赶紧',
+            'اليوم فقط|فقط اليوم|في اسرع وقت|قبل فوات الاوان|(?:ال)?مقاعد محدود[ةه]|عدد (?:ال)?(?:مقاعد|اماكن) محدود|سارع(?:وا)?'.$end.'|لا تتاخر',
         ];
         $identity = [
             'passeport|passport|carte d[\'’]identit[ée]|pi[eè]ce d[\'’]identit[ée]|'.$b.'cni'.$end.'|id card|identity card|copy of your id|national id',
@@ -568,17 +642,93 @@ class ScamSignals
             'паспорт|удостоверени\p{L}* личности',
             '护照|身份证',
             'جواز (?:ال)?سفر|بطاق[ةه] (?:ال)?هوي[ةه]|الهوي[ةه] الوطني[ةه]',
+            // 2026-12-29 (manual): DNI, BI, RG, CPF (not "bi-campeão"), a German ID or passport copy, "证件照", "صورة الهوية".
+            $b.'dni'.$end.'|carn[ée]t? de identidad|documento nacional de identidad|'.$b.'(?:bi|rg|cpf)(?![\p{L}\p{N}-])',
+            'ausweis(?:kopie|nummer|foto)|'.$b.'ausweis(?:es)?'.$end.'|pass(?:kopie|foto)',
+            '证件(?:照|复印|扫描|号)',
+            'صور[ةه] (?:ال)?(?:هوي[ةه]|بطاق[ةه]|جواز)|(?:ال)?بطاق[ةه] (?:ال)?شخصي[ةه]|رقم (?:ال)?هوي[ةه]|بطاق[ةه] (?:ال)?تعريف',
         ];
-        $pattern = fn (array $parts) => '~'.implode('|', $parts).'~u';
+        // 2026-12-29: the parts written only in Chinese or Arabic letters are read only when the text holds such a letter
+        // (one quick scan instead of a try at every place of a long Latin or Russian text: B92 times, same matches).
+        // PHP only: the TS copy already tests its parts one by one behind their first words (alternatives()).
+        $pattern = function (array $parts): string {
+            $other = $hanOrArabic = [];
+            foreach ($parts as $part) {
+                foreach (self::topLevelParts($part) as $alternative) {
+                    if (self::onlyHanOrArabic($alternative)) {
+                        $hanOrArabic[] = $alternative;
+                    } else {
+                        $other[] = $alternative;
+                    }
+                }
+            }
+            if ($hanOrArabic !== []) {
+                $other[] = '^(?=[\s\S]*?[\p{Han}\p{Arabic}])[\s\S]*?(?:'.implode('|', $hanOrArabic).')';
+            }
 
+            return '~'.implode('|', $other).'~u';
+        };
+
+        // One or more patterns per flag: a flag is found when one of them matches.
         return self::$rules = [
-            'asks_for_money' => $pattern($money),
-            'guaranteed_visa' => $pattern($visa),
-            'guaranteed_contract' => $pattern($contract),
-            'private_contact' => $pattern($privateContact),
-            'urgency' => $pattern($urgency),
-            'identity_documents' => $pattern($identity),
+            'asks_for_money' => [$pattern($money), $pattern($moneyMore)],
+            'guaranteed_visa' => [$pattern($visa)],
+            'guaranteed_contract' => [$pattern($contract)],
+            'private_contact' => [$pattern($privateContact)],
+            'urgency' => [$pattern($urgency)],
+            'identity_documents' => [$pattern($identity)],
         ];
+    }
+
+    /**
+     * The top-level alternatives of a pattern part ("a|(?:b|c)" gives "a" and "(?:b|c)").
+     *
+     * @return list<string>
+     */
+    private static function topLevelParts(string $part): array
+    {
+        $parts = [];
+        $current = '';
+        $depth = 0;
+        $inClass = false;
+        for ($i = 0, $length = strlen($part); $i < $length; $i++) {
+            $char = $part[$i];
+            if ($char === '\\') {
+                $current .= $char.($part[++$i] ?? '');
+
+                continue;
+            }
+            if ($inClass) {
+                $inClass = $char !== ']';
+            } elseif ($char === '[') {
+                $inClass = true;
+            } elseif ($char === '(') {
+                $depth++;
+            } elseif ($char === ')') {
+                $depth--;
+            } elseif ($char === '|' && $depth === 0) {
+                $parts[] = $current;
+                $current = '';
+
+                continue;
+            }
+            $current .= $char;
+        }
+        $parts[] = $current;
+
+        return $parts;
+    }
+
+    /**
+     * Whether a pattern part is written only in Chinese or Arabic letters: outside escapes and [...] classes it has such
+     * letters and no other letter or digit, so it matches only a text that holds one of them.
+     */
+    private static function onlyHanOrArabic(string $part): bool
+    {
+        $literals = (string) preg_replace('~\\\\[pPx]\{[^}]*\}|\\\\.|\[(?:\\\\.|[^\]\\\\])*\]~u', '', $part);
+
+        return preg_match('~[\p{Han}\p{Arabic}]~u', $literals) === 1
+            && preg_match('~[^\p{Han}\p{Arabic}\P{L}]|\p{N}~u', $literals) === 0;
     }
 
     /**
@@ -604,10 +754,19 @@ class ScamSignals
         $plain = self::withoutAccents($words);
         $flags = [];
         $score = 0;
-        foreach (self::rules() as $flag => $pattern) {
-            if (preg_match($pattern, $normalized) || ($words !== $normalized && preg_match($pattern, $words))
+        foreach (self::rules() as $flag => $patterns) {
+            $found = function (string $text) use ($patterns): bool {
+                foreach ($patterns as $pattern) {
+                    if (preg_match($pattern, $text)) {
+                        return true;
+                    }
+                }
+
+                return false;
+            };
+            if ($found($normalized) || ($words !== $normalized && $found($words))
                 || ($flag === 'private_contact' && (self::misspeltApp($words)
-                    || ($plain !== $words && (preg_match($pattern, $plain) || self::misspeltApp($plain)))))) {
+                    || ($plain !== $words && ($found($plain) || self::misspeltApp($plain)))))) {
                 $flags[] = $flag;
                 $score += self::WEIGHTS[$flag];
             }
@@ -674,7 +833,7 @@ class ScamSignals
             '(?:оплачива\p{L}*|оплачен\p{L}*|покрыва\p{L}*) клубом|за сч[её]т клуба|(?:оплачивает|оплатит|платит|покрывает) клуб',
             // B93: not when an amount follows ("加入俱乐部支付500元"); a monthly salary may ("支付每月5000元工资").
             '(?:俱乐部|球队)(?:将|会|负责)?(?:支付|承担|负担|报销|提供)(?![^。，,！？!?\n月薪资]{0,8}[0-9][0-9,.]* ?(?:元|块|美元|欧元|万)(?!工资|薪))|由(?:俱乐部|球队)(?:支付|承担|负责)',
-            '(?:ال)?نادي(?: \p{L}+)? (?:يدفع|سيدفع|يتكفل|سيتكفل|يتحمل|سيتحمل)|(?:يدفع|سيدفع|يتكفل|سيتكفل|يتحمل|سيتحمل) (?:ال)?نادي|علي (?:حساب|نفق[ةه]) (?:ال)?نادي',
+            '(?:ال)?نادي(?: \p{L}+)? (?:يدفع|سيدفع|يتكفل|سيتكفل|يتحمل|سيتحمل)(?: ب?(?:كل|جميع))?(?: ب?(?:ال)?(?:رسوم|مصاريف|تكاليف)(?: (?:ال)?(?:تسجيل|اختبار|تجرب[ةه]|فيزا|تاشير[ةه]|ملف|سفر))?)?|(?:يدفع|سيدفع|يتكفل|سيتكفل|يتحمل|سيتحمل) (?:ال)?نادي(?: ب?(?:كل|جميع))?(?: ب?(?:ال)?(?:رسوم|مصاريف|تكاليف)(?: (?:ال)?(?:تسجيل|اختبار|تجرب[ةه]|فيزا|تاشير[ةه]|ملف|سفر))?)?|علي (?:حساب|نفق[ةه]) (?:ال)?نادي',
             '(?:referee|arbitre|[áa]rbitro|schiedsrichter|судь\p{L}*|裁判|الحكم)(?:[\'’]s)? (?:signal|сигнал)',
             // B90: positions ("DM or CM", "CB, FB", "je joue en DM"), "defensive line:", "frais" meaning fresh.
             self::BL.'(?:dm|fb)(?='.self::POSITION_LINK.self::POSITION.self::ENDL.')|'.self::BL.self::POSITION.self::POSITION_LINK.'(?:dm|fb)'.self::ENDL.'(?!'.self::HANDLE_AFTER.')',
@@ -683,7 +842,7 @@ class ScamSignals
             self::B.'(?:est|sont|suis|sommes|[êe]tes|es|[êe]tre|reste|restent|rester|fait|semble|semblent|tr[èe]s|bien|assez|trop|plus|toujours|encore|c[\'’]est) frais'.$end.'(?! (?:de|du|des|d[\'’]))|'.self::B.'frais et (?:dispos?|pr[êe]ts?|repos[ée]s?|en forme|motiv[ée]s?)'.$end,
             // B88: a fee or payment that is denied ("no fee is ever asked", "aucun frais", "keine Gebühr", "不收任何费用"; B95:
             // "0 € Gebühr").
-            self::B.'(?:no|aucune?s?|sans|pas de|jamais de|z[ée]ro|never|without|sin|ning[úu]na?|sem|nenhuma?|keine?n?|ohne|без|никаких|0 ?(?:€|euros?|eur|f|f ?cfa|cfa|francs?|\$|dollars?|reais|naira|руб\p{L}*))(?: (?!pa[yig]|zahl|bezahl|оплат|плат)[\p{L}\'’-]+){0,2} (?:fees?|frais|payments?|paiements?|cuotas?|pagos?|taxas?|pagamentos?|geb[üu]hr\p{L}*|zahlung\p{L}*|взнос\p{L}*|оплат\p{L}*|плат\p{L}*|сбор\p{L}*)'.$end.'|geb[üu]hrenfrei|不(?:收|需要?|用)(?:取|交|付)?(?:任何)?(?:试训|报名|注册)?费用?|(?:بدون|بلا|دون)(?: \p{L}+){0,2} (?:رسوم|دفع|مصاريف)',
+            self::B.'(?:no|aucune?s?|sans|pas de|jamais de|z[ée]ro|never|without|sin|ning[úu]na?|sem|nenhuma?|keine?n?|ohne|без|никаких|0 ?(?:€|euros?|eur|f|f ?cfa|cfa|francs?|\$|dollars?|reais|naira|руб\p{L}*))(?: (?!pa[yig]|zahl|bezahl|оплат|плат)[\p{L}\'’-]+){0,2} (?:fees?|frais|payments?|paiements?|cuotas?|pagos?|taxas?|pagamentos?|geb[üu]hr\p{L}*|zahlung\p{L}*|взнос\p{L}*|оплат\p{L}*|плат\p{L}*|сбор\p{L}*|tasas?|honor[áa]rios|comisi[óo]n(?:es)?|comiss(?:[ãa]o|[õo]es)|kosten|комисси\p{L}*)'.$end.'|geb[üu]hrenfrei|(?:不(?:收|需要?|用)(?:取|交|付)?|[无免])(?:任何)?(?:试训|报名|注册|签证|经纪人?|代理|服务|培训|中介|手续)?费用?|(?:بدون|بلا|دون|لا (?:توجد|يوجد|نطلب|يطلب|تطلب|ناخذ|ياخذ|نفرض|يفرض))(?: \p{L}+){0,2} (?:رسوم|دفع|مصاريف|عمول[ةه])',
             // B234: a contract or visa that is denied ("No contract is guaranteed", "Pas de contrat garanti", "Kein Vertrag ist
             // garantiert", "Ningún contrato está garantizado", "Without a guaranteed visa"): the guarantee rules read up to
             // two words between, and an honest text must not read as a promise.
@@ -800,7 +959,8 @@ class ScamSignals
         );
         $text = (string) preg_replace('/\p{Zs}+/u', ' ', $text);
         $text = (string) preg_replace('/[أإآٱ]/u', 'ا', $text);
-        $text = str_replace('ى', 'ي', $text);
+        // 2026-12-29: Persian yeh and keheh, and the veh and peh used for V and P ("ڤيزا", a visa), as the Arabic letters.
+        $text = str_replace(['ى', 'ی', 'ک', 'ڤ', 'پ'], ['ي', 'ي', 'ك', 'ف', 'ب'], $text);
         // B85: a full stop between a word and a capitalised short word that is also a web address ending ("Dakar.Ma
         // famille", B90: Portuguese "bem.Eu estou") is a new sentence, not a link.
         $text = (string) preg_replace('/(\p{Ll})\.(?=(?:Ma|Me|De|Es|Ne|Et|Sa|Ca|Us|Be|Co|Eu)(?![\p{L}\p{N}]))/u', '$1. ', $text);

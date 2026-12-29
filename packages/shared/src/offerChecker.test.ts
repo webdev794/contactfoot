@@ -220,11 +220,52 @@ test("phone numbers are also read in words, Chinese numerals and with letters fo
   assert.equal(hasOutsideContact("Call 7 7 1 2 3 4 5 6 7"), true);
 });
 
+// B270: an ordinary text of 10,000 characters takes 25-32 ms here, the "pathological" B230 cases no more (the checker
+// is linear), so a busy PC (parallel suites, other agents) put them over the 50 ms limit. A case over 50 ms fails only
+// when it also takes 4 times an ordinary text of the same length timed just then (or that text itself takes 250 ms):
+// a busy PC slows both alike, while a real blow-up (B92: 290 ms - 1.8 s for 5,000 characters) is still caught.
+const ORDINARY_TEXT =
+  "Le club organise un essai pour les U17 le samedi 14 mars au stade municipal. Our academy trains five days a week. Клуб приглашает молодых игроков на просмотр в субботу. 俱乐部周六举行青训选拔。 يقيم النادي اختبارات للاعبين الشباب يوم السبت. El club busca un mediocentro. ";
+
+function checkTooSlow(ms: number, ordinaryMs: () => number): boolean {
+  if (ms < 50) return false;
+  const baseline = ordinaryMs();
+  return ms >= 4 * baseline || baseline >= 250;
+}
+
+test("B270: a case over 50 ms fails only when an ordinary text is much quicker", () => {
+  const never = (): number => {
+    throw new Error("not timed under 50 ms");
+  };
+  assert.equal(checkTooSlow(30, never), false);
+  assert.equal(
+    checkTooSlow(52, () => 40),
+    false,
+  );
+  assert.equal(
+    checkTooSlow(140, () => 120),
+    false,
+  );
+  assert.equal(
+    checkTooSlow(290, () => 30),
+    true,
+  );
+  assert.equal(
+    checkTooSlow(1800, () => 120),
+    true,
+  );
+  assert.equal(
+    checkTooSlow(300, () => 260),
+    true,
+  );
+});
+
 // B92: every rule takes linear time. The tester's pathological texts (5,000 characters) take 1-16 ms per call; before B92
 // some took 290 ms to 1.8 s. B94: each call is timed on its own, 2 warm-up runs, limit 50 ms, so a busy PC (e.g. `php
 // artisan test` running at the same time) does not fail the test, while a real blow-up still does. B230: the best of 5
 // runs, as ScamSignalsTest (B101): with `php artisan test --parallel` running, the median of 5 of the 10,000-character
-// texts reached 53-66 ms (15 ms on an idle PC). A longer text is read as its first and last 5,000.
+// texts reached 53-66 ms (15 ms on an idle PC). A longer text is read as its first and last 5,000. B270: see
+// checkTooSlow().
 test("long pathological texts are checked quickly (B92)", () => {
   const zh =
     "我是一名来自塞内加尔的中场球员今年十九岁速度快传球准确曾在达喀尔青年队效力两个赛季希望获得试训机会";
@@ -332,13 +373,19 @@ test("long pathological texts are checked quickly (B92)", () => {
     }
     return Math.min(...times);
   };
+  const ordinary = fill(ORDINARY_TEXT, 10000);
   for (const [name, text] of cases) {
     for (const [fn, check] of [
       ["checkMessage", checkMessage],
       ["checkOffer", checkOffer],
     ] as const) {
       const ms = best(check, text);
-      assert.ok(ms < 50, `${name}, ${fn}: ${ms.toFixed(1)} ms`);
+      let baseline: number | undefined;
+      const slow = checkTooSlow(ms, () => (baseline = best(check, ordinary)));
+      assert.ok(
+        !slow,
+        `${name}, ${fn}: ${ms.toFixed(1)} ms (ordinary text of 10,000 characters: ${baseline?.toFixed(1) ?? "-"} ms)`,
+      );
     }
   }
 });

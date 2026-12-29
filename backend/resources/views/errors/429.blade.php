@@ -26,6 +26,7 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="robots" content="noindex">
+        @include('partials.favicon')
         <title>{{ config('app.name', 'ContactFoot') }}</title>
         <style>
             body { margin: 0; min-height: 100vh; background: #f4f7f5; color: #10201a; font-family: Barlow, 'Noto Sans', 'Noto Sans Arabic', 'Noto Sans SC', ui-sans-serif, system-ui, sans-serif; }
