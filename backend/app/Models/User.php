@@ -5,6 +5,7 @@ namespace App\Models;
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use App\Http\Controllers\PassportController;
 use App\Models\Concerns\ValidatesCodes;
+use App\Notifications\ContractStatusNotice;
 use App\Notifications\GuardianNotice;
 use App\Notifications\OfferRemovedNotice;
 use App\Notifications\TrialDayNotice;
@@ -119,6 +120,8 @@ class User extends Authenticatable
             DatabaseNotification::whereIn('type', TrialDayNotice::wardTypes())->where('data->ward_id', $user->id)->delete();
             // Administration part 2b: so do the bells "Contactfoot removed the offer {name} applied to".
             DatabaseNotification::whereIn('type', OfferRemovedNotice::wardTypes())->where('data->ward_id', $user->id)->delete();
+            // Free agents: the club staff's bells naming this player (a contract status waiting for them) go too.
+            DatabaseNotification::whereIn('type', ContractStatusNotice::types())->where('data->contract_player_id', $user->id)->delete();
             User::whereIn('id', $others)->get()->each->notify(new GuardianNotice('guardian_removed', [], null, null));
         });
         static::deleted(function (User $user) {

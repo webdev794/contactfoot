@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Models\Concerns\ValidatesCodes;
 use App\Services\Codes;
+use App\Services\ContractBells;
 use App\Services\TypedText;
 use Database\Factories\PlayerProfileFactory;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -95,6 +96,10 @@ class PlayerProfile extends Model
             if ($profile->date_of_birth === null || $profile->isMinor()) {
                 ValueSetting::where('user_id', $profile->user_id)->where('contract_visible_to_clubs', true)
                     ->update(['contract_visible_to_clubs' => false]);
+            }
+            // Free agents: back in the talent search (or 18 now) with a status waiting for the club: one bell to its staff.
+            if ($profile->wasChanged(['in_talent_search', 'date_of_birth']) || $profile->wasRecentlyCreated) {
+                ContractBells::waitingFor($profile->user_id);
             }
         });
     }

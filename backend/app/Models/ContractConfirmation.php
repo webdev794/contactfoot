@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\ContractBells;
 use Carbon\CarbonInterface;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Model;
@@ -112,6 +113,7 @@ class ContractConfirmation extends Model
         }
 
         $row = self::where('player_user_id', $player->id)->first() ?? new self;
+        $before = $row->exists ? clone $row : null;
         $row->forceFill([
             'player_user_id' => $player->id,
             'club_id' => $club->id,
@@ -126,6 +128,10 @@ class ContractConfirmation extends Model
             'decided_at' => now(),
         ])->save();
         AuditLog::record($by, $status === self::CONFIRMED ? self::CONFIRMED_ACTION : self::REJECTED_ACTION, $row, ['club_id' => $club->id]);
+        // The player's bell (decisions.md 2026-12-29); not for the demo seeder's decisions (no staff member).
+        if ($by !== null) {
+            ContractBells::decided($row, $before, $club);
+        }
 
         return $row;
     }

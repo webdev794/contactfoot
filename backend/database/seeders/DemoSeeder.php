@@ -42,6 +42,7 @@ use App\Models\ValueSetting;
 use App\Models\VirtualTrial;
 use App\Models\VirtualTrialSubmission;
 use App\Notifications\NewMessage;
+use App\Services\ContractBells;
 use App\Services\ContractStatus;
 use App\Services\DemoDates;
 use Illuminate\Database\Seeder;
@@ -218,6 +219,7 @@ class DemoSeeder extends Seeder
             $this->careerChecks();      // idempotent: career entries confirmed by demo clubs, checks waiting for club@ and academy@, once
             $this->playerCard();        // idempotent: Yaya's (test@) shareable player card turned on, once
             $this->scholarshipReports(); // idempotent: Administration › Reports: a report on Académie Horizon's scholarship, once
+            $this->contractBells();    // idempotent: club@'s bell for Jean Mukendi's contract status waiting, once
             $this->womensScholarship(); // idempotent: FC Rivière-Nord's example scholarship marked women's football, once
             $this->command?->warn('Demo data already present; run "php artisan migrate:fresh --seed" to rebuild it.');
 
@@ -417,6 +419,7 @@ class DemoSeeder extends Seeder
         $this->playerCard();
         $this->scholarshipReports();
         $this->womensScholarship();
+        $this->contractBells();
 
         $this->notification($yaya, 'new_match', ['percent' => 88, 'club' => 'Kristall FK', 'country' => 'LV'], now()->subMinutes(10));
         $this->notification($yaya, 'video_viewed', ['club' => 'SK Nordvik'], now()->subHours(3));
@@ -903,8 +906,14 @@ class DemoSeeder extends Seeder
                 continue;
             }
             $this->career($profile, 2025, 'season', $clubName, $matches, $goals, $assists, 'declared');
-            $settings = ValueSetting::create(['user_id' => $player->id, 'contract_months' => $months,
+            $settings = new ValueSetting(['user_id' => $player->id, 'contract_months' => $months,
                 'contract_set_on' => today()->subDays($daysAgo), 'contract_visible_to_clubs' => true]);
+            // Statuses the demo clubs already confirmed: no "waiting for your confirmation" bell (ContractBells); Jean's
+            // gets one (club@).
+            if ($confirmed) {
+                $settings->contract_bell_sent_for = $club->id.'|'.$months.'|'.today()->subDays($daysAgo)->toDateString();
+            }
+            $settings->save();
             $done = $settings;
             if ($confirmed) {
                 $decision = ContractConfirmation::decide($club, $player, $settings, ContractConfirmation::CONFIRMED, null);
@@ -1573,6 +1582,27 @@ class DemoSeeder extends Seeder
         $maple = Scholarship::where('is_demo', true)->where('institution', 'Maple Crest University')->whereNotNull('club_id')->first();
         $maple?->forceFill(['is_womens' => true])->save();
         AuditLog::record(null, self::WOMENS_SCHOLARSHIP_SEEDED_ACTION, $maple);
+    }
+
+    /** Marker row of contractBells(): run once. */
+    public const CONTRACT_BELLS_SEEDED_ACTION = 'demo.contract_bells';
+
+    /**
+     * Free agents follow-ups (decisions.md 2026-12-29): FC Rivière-Nord's staff (club@example.com) get the bell for Jean
+     * Mukendi's contract status waiting for their confirmation (freeAgents()), on databases seeded before the bells
+     * existed. ContractBells sends it only while the status still waits for the club and once per declaration (a fresh
+     * seed already sent it). Done once (marker row).
+     */
+    private function contractBells(): void
+    {
+        if (AuditLog::where('action', self::CONTRACT_BELLS_SEEDED_ACTION)->exists()) {
+            return;
+        }
+        $jean = User::where('email', 'jean.mukendi@example.com')->where('role', 'player')->first();
+        if ($jean !== null) {
+            ContractBells::waitingFor($jean->id);
+        }
+        AuditLog::record(null, self::CONTRACT_BELLS_SEEDED_ACTION, $jean);
     }
 
     /** Marker row of scholarshipReports(): the demo report is added once. */

@@ -32,6 +32,9 @@ class NotificationController extends Controller
                     isset($n->data['guardian']) => route('passport', ['guardian' => 1]),
                     // Scholarship deadline reminder (scholarships:remind): the member's own "My applications".
                     isset($n->data['tracked_scholarship_id']) => route('scholarships').'#my-applications',
+                    // Free agents (ContractStatusNotice): the club's Contract confirmations, or the player's own status.
+                    isset($n->data['contract_player_id']) => route('free_agents').'#contract-confirmations',
+                    isset($n->data['contract_club_id']) => route('free_agents'),
                     // Administration (AdminDecisionNotice): the page where the member sees the decision.
                     isset($n->data['admin_page']) => match ($n->data['admin_page']) {
                         'club_offers' => route('club_offers'),

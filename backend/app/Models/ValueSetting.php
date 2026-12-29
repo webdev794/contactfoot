@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\ValidatesCodes;
+use App\Services\ContractBells;
 use App\Services\ContractStatus;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Model;
@@ -48,6 +49,8 @@ class ValueSetting extends Model
             if (! $settings->wasRecentlyCreated && $settings->wasChanged(['contract_months', 'contract_set_on'])) {
                 ContractConfirmation::where('player_user_id', $settings->user_id)->delete();
             }
+            // A status now waiting for the current club: one bell to its staff (decisions.md 2026-12-29).
+            ContractBells::waitingFor($settings->user_id);
         });
     }
 

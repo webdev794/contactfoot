@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\ValidatesCodes;
+use App\Services\ContractBells;
 use App\Services\ContractStatus;
 use Database\Factories\CareerEntryFactory;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -56,6 +57,14 @@ class CareerEntry extends Model
         $refresh = fn (CareerEntry $entry) => $entry->playerProfile?->refreshCompleteness();
         static::saved($refresh);
         static::deleted($refresh);
+        // Free agents: a latest season naming another club may make the contract status wait for it (one bell to its staff).
+        $bell = function (CareerEntry $entry) {
+            if (in_array($entry->type, ContractStatus::CLUB_ENTRY_TYPES, true) && ($userId = $entry->playerProfile?->user_id)) {
+                ContractBells::waitingFor($userId);
+            }
+        };
+        static::saved($bell);
+        static::deleted($bell);
         // What was checked is no longer what is shown: back to "declared", the check request and the team's check dropped.
         static::updating(function (CareerEntry $entry) {
             if ($entry->isDirty(self::FACTS)) {

@@ -460,7 +460,8 @@ it('puts decisions in "copy my data" and erases them with the player or the club
     $mine = $this->actingAs($staff)->getJson(route('account.export'))->assertOk()
         ->assertJsonPath('contract_decisions_made.0.club', 'Home FC')
         ->assertJsonPath('contract_decisions_made.0.status', 'confirmed');
-    expect($mine->getContent())->not->toContain('Exported Player');
+    // No player data in the decisions (the staff member's own bells, such as "a status waits for you", are theirs: decisions.md 2026-12-29).
+    expect(json_encode($mine->json('contract_decisions_made')))->not->toContain('Exported Player');
 
     // The staff member's account goes: the club's decision stays, without who took it.
     $this->actingAs($staff)->delete(route('profile.destroy'), ['password' => 'password'])->assertSessionHasNoErrors();
