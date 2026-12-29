@@ -11,8 +11,20 @@ export const VISIBILITIES = ['verified_clubs', 'public'] as const;
 
 const linkBtn = 'text-pitch-2 min-h-10 px-1 text-sm font-semibold underline underline-offset-2 disabled:opacity-60';
 
-/** Who can watch one of the owner's media (Video studio and My passport). Saves on change. */
-export function VisibilitySelect({ id, value, block, className }: { id: number; value: string; block: PublicBlock; className?: string }) {
+/** Who can watch one of the owner's media (Video studio and My passport). Saves on change. `label`: the photo's own wording. */
+export function VisibilitySelect({
+    id,
+    value,
+    block,
+    label,
+    className,
+}: {
+    id: number;
+    value: string;
+    block: PublicBlock;
+    label?: string;
+    className?: string;
+}) {
     const t = useT();
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState<string | undefined>();
@@ -33,7 +45,7 @@ export function VisibilitySelect({ id, value, block, className }: { id: number; 
 
     return (
         <label className={cn('flex flex-col gap-1 text-sm font-semibold', className)}>
-            {t('video_studio.form.visibility')}
+            {label ?? t('video_studio.form.visibility')}
             <select value={value} disabled={busy} onChange={(e) => change(e.target.value)} className={cn(inputClass, 'min-h-10 py-1.5')}>
                 {VISIBILITIES.map((v) => (
                     <option key={v} value={v} disabled={v === 'public' && block !== null && value !== 'public'}>

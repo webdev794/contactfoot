@@ -18,10 +18,11 @@ export interface PhotoData {
 
 /** The round photo of a passport or card, else the initials (the old look). */
 export function Avatar({ url, name, className }: { url: string | null | undefined; name: string; className?: string }) {
-    const [broken, setBroken] = useState(false);
-    if (url && !broken) {
+    // The link that failed to load: a new link (new photo, page reloaded) is tried again (B287).
+    const [failed, setFailed] = useState<string | null>(null);
+    if (url && url !== failed) {
         // alt="": the name is written next to it.
-        return <img src={url} alt="" onError={() => setBroken(true)} className={cn('shrink-0 rounded-full object-cover', className)} />;
+        return <img src={url} alt="" onError={() => setFailed(url)} className={cn('shrink-0 rounded-full object-cover', className)} />;
     }
     return (
         <div aria-hidden className={cn('bg-sun font-display grid shrink-0 place-items-center rounded-full font-extrabold text-[#2b2000]', className)}>
@@ -81,7 +82,12 @@ export function ProfilePhotoPanel({ data, name, block, isPlayer }: { data: Photo
                         disabled={busy}
                         onChange={(e) => send(e.target.files?.[0])}
                     />
-                    <button type="button" onClick={() => input.current?.click()} disabled={busy} className={cn(btnPitch, 'disabled:opacity-60')}>
+                    <button
+                        type="button"
+                        onClick={() => input.current?.click()}
+                        disabled={busy}
+                        className={cn(btnPitch, 'gap-2 disabled:opacity-60')}
+                    >
                         <Camera className="size-4" aria-hidden />
                         {busy ? t('passport.photo.sending') : photo ? t('passport.photo.replace') : t('passport.photo.add')}
                     </button>
@@ -91,7 +97,9 @@ export function ProfilePhotoPanel({ data, name, block, isPlayer }: { data: Photo
             <div aria-live="polite">
                 <FieldError message={error} />
             </div>
-            {photo && <VisibilitySelect id={photo.id} value={photo.visibility} block={block} className="mt-3" />}
+            {photo && (
+                <VisibilitySelect id={photo.id} value={photo.visibility} block={block} label={t('passport.photo.visibility')} className="mt-3" />
+            )}
             <p className="text-mute mt-3 text-sm">{t('passport.photo.rules', { mb: data.maxMb, min: data.minSide })}</p>
             <p className="text-mute mt-1 text-sm">
                 {block === 'minor'
