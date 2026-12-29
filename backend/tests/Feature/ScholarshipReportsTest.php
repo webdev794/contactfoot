@@ -299,3 +299,52 @@ it('seeds one demo scholarship report once', function () {
     $this->seed(DemoSeeder::class);
     expect(Report::where('reportable_type', (new Scholarship)->getMorphClass())->count())->toBe(1);
 });
+
+it('B273: refuses to put back a removed scholarship (Put back or Undo) when the club already lists 20', function () {
+    $admin = User::factory()->admin()->create();
+    [$club, $owner] = srpClub();
+    $s = srpScholarship($club, $owner);
+    srpReport($this, srpPlayer(), $s, ['type' => 'fake_club']);
+    srpDecide($this, $admin, $s, 'remove', 'No football programme there')->assertSessionHasNoErrors();
+    // The removed row freed its place: the club fills all 20 again.
+    foreach (range(1, Scholarship::MAX_OPEN_PER_CLUB) as $i) {
+        srpScholarship($club, $owner, ['institution' => "College $i"]);
+    }
+    $decided = srpCase($this, $admin, $s->id)['_props']['decided'][0];
+    $this->actingAs($admin)->from(route('admin.reports'))->post(route('admin.reports.undo', ['decision' => $decided['id']]))
+        ->assertSessionHasErrors(['decision' => 'admin.reports.errors.scholarship_limit']);
+    expect($s->fresh()->status)->toBe('removed')
+        ->and(fn () => $s->fresh()->putBack($admin))->toThrow(ScholarshipRefused::class, 'too_many_open')
+        ->and(fn () => $s->fresh()->hide($admin, 'reported'))->toThrow(ScholarshipRefused::class, 'too_many_open')
+        ->and(Scholarship::where('club_id', $club->id)->publiclyVisible()->count())->toBe(20);
+
+    // A free place again (one closed by the club): the Undo works.
+    Scholarship::where('institution', 'College 1')->sole()->closeByClub($owner);
+    $this->actingAs($admin)->from(route('admin.reports'))->post(route('admin.reports.undo', ['decision' => $decided['id']]))->assertSessionHasNoErrors();
+    expect($s->fresh()->status)->toBe('published')->and(Scholarship::where('club_id', $club->id)->publiclyVisible()->count())->toBe(20);
+
+    // A removed row the club had closed takes no place: it comes back closed even at 20.
+    $two = Scholarship::where('institution', 'College 2')->sole();
+    $two->closeByClub($owner);
+    $closed = srpScholarship($club, $owner, ['institution' => 'Closed College']);
+    $closed->closeByClub($owner);
+    $two->fresh()->reopenByClub($owner); // 20 listed again
+    $closed->remove($admin, 'reported');
+    $closed->fresh()->putBack($admin);
+    expect($closed->fresh()->status)->toBe('published')->and($closed->fresh()->closed_at)->not->toBeNull();
+});
+
+it('B274: the put back bell says a scholarship the club closed stays closed', function () {
+    $admin = User::factory()->admin()->create();
+    [$club, $owner] = srpClub();
+    $s = srpScholarship($club, $owner);
+    srpReport($this, srpPlayer(), $s, ['type' => 'asks_for_money']);
+    $this->actingAs($owner)->post(route('scholarships.posted.close', $s))->assertSessionHasNoErrors();
+    srpDecide($this, $admin, $s, 'put_back', 'Checked with the club: no fee asked')->assertSessionHasNoErrors();
+    expect($s->fresh()->status)->toBe('published')->and($s->fresh()->closed_at)->not->toBeNull()
+        ->and(srpBell($owner, 'admin_scholarship_put_back'))->toBeNull()
+        ->and(srpBell($owner, 'admin_scholarship_put_back_closed'))->toMatchArray([
+            'admin_page' => 'scholarships', 'params' => ['institution' => 'Maple Crest University', 'club' => 'Lakeside FC', 'reason' => 'Checked with the club: no fee asked'],
+        ]);
+    $this->actingAs($owner)->getJson(route('notifications.index'))->assertJsonPath('items.0.href', route('scholarships'));
+});

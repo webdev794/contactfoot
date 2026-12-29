@@ -36,7 +36,8 @@ use Illuminate\Notifications\Notification;
  * B33 follow-up (Accounts tab): dob_corrected, dob_corrected_minor (the new date makes the member under 18: the bell says
  * the under-18 rules apply) — to the member, params date (the new date of birth) and reason, link My passport.
  * Scholarship reports (decisions.md 2026-12-29): scholarship_put_back, scholarship_removed (param reason),
- * scholarship_hidden_again, scholarship_undone (an Undo) — to the posting club's staff, params institution and club, link
+ * scholarship_put_back_closed (B274: put back but closed by the club, so not listed), scholarship_hidden_again,
+ * scholarship_undone (an Undo) — to the posting club's staff, params institution and club, link
  * My space › Scholarships ('Our scholarships').
  * `extra` holds the ids the bell links with (and nothing about other people).
  */
@@ -57,6 +58,7 @@ class AdminDecisionNotice extends Notification
         'career_checked', 'career_declared',
         'dob_corrected', 'dob_corrected_minor',
         'scholarship_put_back', 'scholarship_removed', 'scholarship_hidden_again', 'scholarship_undone',
+        'scholarship_put_back_closed',
     ];
 
     /**

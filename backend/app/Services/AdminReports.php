@@ -667,7 +667,12 @@ final class AdminReports
             $club->members()->get()->each->notify(new AdminDecisionNotice($kind, ['title' => self::name($target->title) ?? '', 'reason' => $reason], null, ['trial_day_id' => $target->id]));
         }
         if ($club !== null && $target instanceof Scholarship) {
-            $kind = $decision === 'put_back' ? 'scholarship_put_back' : 'scholarship_removed';
+            // B274: a row the club closed stays closed when put back: its own text (not "back on the list").
+            $kind = match (true) {
+                $decision !== 'put_back' => 'scholarship_removed',
+                $target->closed_at !== null => 'scholarship_put_back_closed',
+                default => 'scholarship_put_back',
+            };
             $club->members()->get()->each->notify(new AdminDecisionNotice($kind, [...self::scholarshipParams($target, $club), 'reason' => $reason], 'scholarships'));
         }
         if ($member !== null && $target instanceof CommunityPost) {
@@ -687,6 +692,7 @@ final class AdminReports
             'deadline_missing', 'deadline_passed', 'date_missing', 'date_passed' => 'admin.reports.errors.date_passed',
             'asks_for_money', 'guarantee', 'outside_contact' => 'admin.reports.errors.texts',
             'free_required' => 'admin.reports.errors.scholarship_not_free',
+            'too_many_open' => 'admin.reports.errors.scholarship_limit',
             default => 'admin.errors.changed',
         };
     }

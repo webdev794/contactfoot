@@ -228,6 +228,18 @@
       "ar": "تُزال المنحة التي نشرتها Contactfoot نهائيًا: تخرج من القائمة ويرى اللاعبون الذين يتابعونها «لم تعد متاحة». تُغلق البلاغات."
     }
   },
+  "admin.reports.errors.scholarship_limit": {
+    "manual": {
+      "fr": "Impossible de la remettre : le club a déjà 20 bourses en ligne (le maximum). Elle reste retirée.",
+      "en": "It can't be put back: the club already lists 20 scholarships (the most allowed). It stays removed.",
+      "es": "No se puede volver a publicar: el club ya tiene 20 becas en la lista (el máximo). Sigue retirada.",
+      "pt": "Não pode voltar: o clube já tem 20 bolsas na lista (o máximo). Continua removida.",
+      "de": "Kann nicht zurückgesetzt werden: Der Verein listet bereits 20 Stipendien (das Maximum). Es bleibt entfernt.",
+      "ru": "Вернуть нельзя: у клуба уже 20 стипендий в списке (максимум). Она остаётся удалённой.",
+      "zh": "无法恢复：该俱乐部已上架 20 个奖学金（上限）。它仍保持移除状态。",
+      "ar": "لا يمكن إعادتها: لدى النادي 20 منحة في القائمة بالفعل (الحد الأقصى). تبقى مُزالة."
+    }
+  },
   "admin.reports.errors.scholarship_not_free": {
     "manual": {
       "fr": "Impossible de la remettre en ligne : le club n'a pas déclaré qu'il ne demande aucune somme aux joueurs.",
@@ -250,6 +262,18 @@
       "ru": "Ваша стипендия «{institution}» ({club}) снова в списке после проверки Contactfoot: {reason}",
       "zh": "经 Contactfoot 核查，您的奖学金“{institution}”（{club}）已重新回到列表：{reason}",
       "ar": "عادت المنحة «{institution}» ({club}) إلى القائمة بعد مراجعة Contactfoot: {reason}"
+    }
+  },
+  "notifications.admin_scholarship_put_back_closed": {
+    "manual": {
+      "fr": "Contactfoot a vérifié votre bourse « {institution} » ({club}) : elle reste fermée et vous pouvez la rouvrir. Note de Contactfoot : {reason}",
+      "en": "Contactfoot checked your scholarship \"{institution}\" ({club}): it stays closed and you can reopen it. Contactfoot's note: {reason}",
+      "es": "Contactfoot revisó tu beca “{institution}” ({club}): sigue cerrada y puedes volver a abrirla. Nota de Contactfoot: {reason}",
+      "pt": "O Contactfoot verificou a sua bolsa “{institution}” ({club}): continua fechada e pode reabri-la. Nota do Contactfoot: {reason}",
+      "de": "Contactfoot hat Ihr Stipendium „{institution}“ ({club}) geprüft: Es bleibt geschlossen, und Sie können es wieder öffnen. Hinweis von Contactfoot: {reason}",
+      "ru": "Contactfoot проверил вашу стипендию «{institution}» ({club}): она остаётся закрытой, и вы можете открыть её снова. Примечание Contactfoot: {reason}",
+      "zh": "Contactfoot 已核查您的奖学金“{institution}”（{club}）：它仍保持关闭，您可以重新开放。Contactfoot 的说明：{reason}",
+      "ar": "راجعت Contactfoot المنحة «{institution}» ({club}): تبقى مغلقة ويمكنك إعادة فتحها. ملاحظة Contactfoot: {reason}"
     }
   },
   "notifications.admin_scholarship_removed": {
