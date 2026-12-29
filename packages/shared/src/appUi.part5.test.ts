@@ -55,6 +55,8 @@ test("Share: public pages and the pages under them; the member's own pages, acco
     "/protect",
     "/privacy",
     "/account-deletion",
+    // B266: the public player card.
+    "/card/AbCdEf0123456789AbCdEf0123456789",
   ])
     assert.equal(canSharePath(path), true, path);
   for (const path of [
@@ -80,6 +82,7 @@ test("Share: public pages and the pages under them; the member's own pages, acco
     "/opportunitiesX",
     "/newsletter",
     "/unknown",
+    "/cardX/abc",
     "",
     null,
     undefined,

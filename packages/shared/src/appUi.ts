@@ -389,6 +389,8 @@ export const SHARE_PAGE_PATHS: readonly string[] = [
   "/plans",
   "/privacy",
   "/account-deletion",
+  // B266: the public player card (/card/{token}), made to be sent to clubs and friends.
+  "/card",
 ];
 
 /**
