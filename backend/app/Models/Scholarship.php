@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Exceptions\ScholarshipRefused;
+use App\Models\Concerns\HeldForMoneyReport;
 use App\Models\Concerns\ValidatesCodes;
 use App\Services\ScamSignals;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -34,7 +35,9 @@ use Illuminate\Validation\ValidationException;
  */
 class Scholarship extends Model
 {
-    use ValidatesCodes;
+    // Messages about a club's scholarship (decisions.md 2026-12-29): the club doesn't write in them while it is held for
+    // an "asks for money" report (B117 / B119 rule, Conversation::contextHeldForMoney).
+    use HeldForMoneyReport, ValidatesCodes;
 
     public const MAX_INSTITUTION = 120;
 

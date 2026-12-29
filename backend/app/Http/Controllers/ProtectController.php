@@ -4,13 +4,17 @@ namespace App\Http\Controllers;
 
 use App\Models\CommunityPost;
 use App\Models\Conversation;
+use App\Models\ConversationParticipant;
+use App\Models\Guardian;
 use App\Models\Offer;
 use App\Models\Report;
 use App\Models\Scholarship;
+use App\Models\TrialDay;
 use App\Models\User;
 use App\Services\OfferBoard;
 use App\Services\TextSearch;
 use App\Services\TypedText;
+use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -147,20 +151,45 @@ class ProtectController extends Controller
      * The user's own reports, newest first: what it is about, its type and status (open/reviewing/resolved/dismissed;
      * the page shows received, in progress or closed). Never another person's reports.
      *
+     * What each report is about (decisions.md 2026-12-29): its kind and the names the reporter saw when reporting it, never
+     * more: Protect's own subject; an offer (club, position); a trial day (title, club, date); a scholarship (university,
+     * the posting club or none for Contactfoot's own rows); a conversation (the other side as the reporter's inbox names it);
+     * a Community post (its author; none when erased); a parent or guardian link (the other person). Never the team's note,
+     * who handled it or what the team did to the item; an item that no longer exists is "gone".
+     *
      * @return list<array<string, mixed>>
      */
     private function myReports(User $user): array
     {
-        return $user->reportsMade()->with('reportable')->latest('id')->limit(20)->get()
-            ->map(function (Report $r) {
+        return $user->reportsMade()
+            ->with(['reportable' => fn (MorphTo $m) => $m->morphWith([
+                Offer::class => ['club'],
+                TrialDay::class => ['club'],
+                Scholarship::class => ['club'],
+                Conversation::class => ['club', 'participants.user'],
+                CommunityPost::class => ['user'],
+                Guardian::class => ['guardian', 'minor'],
+            ])])
+            ->latest('id')->limit(20)->get()
+            ->map(function (Report $r) use ($user) {
                 $target = $r->reportable;
                 $about = match (true) {
-                    $r->subject !== null => ['kind' => 'text', 'text' => TypedText::clean($r->subject)],
-                    $target instanceof Offer => ['kind' => 'offer', 'text' => $target->club?->name, 'position' => $target->position],
-                    $target instanceof Conversation => ['kind' => 'conversation', 'text' => null],
-                    $target instanceof CommunityPost => ['kind' => 'community_post', 'text' => null],
-                    // Scholarships (decisions.md 2026-12-29): the university's name, as the list showed it.
-                    $target instanceof Scholarship => ['kind' => 'text', 'text' => TypedText::clean($target->institution)],
+                    $r->subject !== null => ['kind' => 'text', 'text' => self::name($r->subject)],
+                    $target instanceof Offer => ['kind' => 'offer', 'text' => self::name($target->club?->name), 'position' => $target->position],
+                    $target instanceof TrialDay => [
+                        'kind' => 'trial_day', 'text' => self::name($target->title), 'club' => self::name($target->club?->name),
+                        'date' => $target->event_date?->toDateString(),
+                    ],
+                    $target instanceof Scholarship => ['kind' => 'scholarship', 'text' => self::name($target->institution), 'club' => self::name($target->club?->name)],
+                    $target instanceof Conversation => ['kind' => 'conversation', 'text' => self::conversationName($target, $user)],
+                    $target instanceof CommunityPost => ['kind' => 'community_post', 'text' => self::name($target->user?->name)],
+                    $target instanceof Guardian => [
+                        'kind' => 'guardian_link',
+                        'text' => self::name(($target->minor_user_id === $user->id ? $target->guardian : $target->minor)?->name),
+                    ],
+                    // A link that ended since (deleted with Guardian::end): its kind, no name.
+                    $r->reportable_type === (new Guardian)->getMorphClass() => ['kind' => 'guardian_link', 'text' => null],
+                    $r->reportable_type !== null => ['kind' => 'gone', 'text' => null],
                     default => ['kind' => 'other', 'text' => null],
                 };
 
@@ -172,5 +201,28 @@ class ProtectController extends Controller
                     'created_at' => $r->created_at?->toIso8601String(),
                 ];
             })->values()->all();
+    }
+
+    /** A typed name on one line without invisible or direction characters; null when nothing visible is left. */
+    private static function name(?string $name): ?string
+    {
+        $clean = TypedText::clean($name);
+
+        return $clean === '' ? null : $clean;
+    }
+
+    /**
+     * The other side of a reported conversation as the reporter's inbox names it (MessagesController::header): the club
+     * for the person and their parent or guardian, else the other person. Null when that account was erased.
+     */
+    private static function conversationName(Conversation $c, User $me): ?string
+    {
+        $mine = $c->participants->firstWhere('user_id', $me->id);
+        if ($c->club && $mine?->role !== ConversationParticipant::CLUB) {
+            return self::name($c->club->name);
+        }
+        $other = $c->participants->first(fn (ConversationParticipant $p) => $p->role === ConversationParticipant::PERSON && $p->user_id !== $me->id);
+
+        return self::name($other?->user?->name);
     }
 }

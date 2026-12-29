@@ -3,6 +3,7 @@ import { chip } from '@/components/news/article-meta';
 import { btnGhost, btnPitch } from '@/components/opportunities/offer-card';
 import { FieldError, inputClass } from '@/components/passport/fields';
 import { openAuthDialog } from '@/components/site/account-menu';
+import { MessageButton } from '@/components/site/message-button';
 import { HeroStat, SiteHero } from '@/components/site/site-hero';
 import SiteLayout from '@/layouts/site-layout';
 import { ageRangeVariant } from '@/lib/age-range';
@@ -12,7 +13,7 @@ import { pagePath } from '@/lib/site';
 import { cn } from '@/lib/utils';
 import { Head, Link, router, useForm } from '@inertiajs/react';
 import { shortDate } from '@shared/i18n';
-import { X } from 'lucide-react';
+import { MessageCircle, X } from 'lucide-react';
 import { FormEvent, useCallback, useState } from 'react';
 
 type Mode = 'guest' | 'player' | 'club' | 'other';
@@ -39,6 +40,10 @@ interface Scholarship {
     reported: boolean;
     /** Why "Track" is refused for this player (scholarships.errors.*), null when allowed. */
     block: string | null;
+    /** "Message the club" is offered (a club's row; guests, players and coaches who are not its members). */
+    message: boolean;
+    /** The viewer's conversation about it in Messages, null when none yet. */
+    conversation: number | null;
 }
 
 interface TrackedApplication {
@@ -266,6 +271,7 @@ export default function Scholarships(props: Props) {
                                     key={s.id}
                                     s={s}
                                     canTrack={mode === 'guest' || mode === 'player'}
+                                    guest={mode === 'guest'}
                                     busy={busyId === s.id}
                                     onTrack={() => track(s)}
                                     onReport={() => report(s)}
@@ -332,6 +338,7 @@ export default function Scholarships(props: Props) {
 function ScholarshipRow({
     s,
     canTrack,
+    guest,
     busy,
     onTrack,
     onReport,
@@ -339,6 +346,7 @@ function ScholarshipRow({
 }: {
     s: Scholarship;
     canTrack: boolean;
+    guest: boolean;
     busy: boolean;
     onTrack: () => void;
     onReport: () => void;
@@ -395,6 +403,24 @@ function ScholarshipRow({
                         {open ? t('scholarships.hide_details') : t('scholarships.details')}
                     </button>
                 )}
+                {/* Message the club that posted it (messages.scholarship): one conversation per member and scholarship, in
+                    Messages, under the Messages rules; guests sign in first. */}
+                {s.message &&
+                    (guest ? (
+                        <button
+                            type="button"
+                            onClick={() => openAuthDialog('signin')}
+                            className="text-pitch-2 dark:text-sun inline-flex min-h-10 items-center gap-1.5 text-sm font-semibold underline underline-offset-2"
+                        >
+                            <MessageCircle className="size-4" aria-hidden />
+                            {t('messages.start.club')}
+                        </button>
+                    ) : (
+                        <MessageButton
+                            url={route('messages.scholarship', s.id)}
+                            label={s.conversation ? t('scholarships.message.open') : t('messages.start.club')}
+                        />
+                    ))}
                 {/* One open report per member: once sent, the button says so until the team closed it. */}
                 <button
                     type="button"

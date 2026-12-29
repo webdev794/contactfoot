@@ -427,14 +427,14 @@
     },
     "messages.errors.under_review": {
         "manual": {
-            "fr": "Masquée pendant que Contactfoot vérifie un signalement (demande d'argent) : pas de messages par cette offre ou journée de détection pour le moment.",
-            "en": "Hidden while Contactfoot checks a report (asks for money): no messages through this offer or trial day for now.",
-            "es": "Oculta mientras Contactfoot revisa una denuncia (pide dinero): por ahora no hay mensajes a través de esta oferta o jornada de prueba.",
-            "pt": "Oculta enquanto a Contactfoot verifica uma denúncia (pede dinheiro): por agora não há mensagens através desta oferta ou dia de testes.",
-            "de": "Ausgeblendet, während Contactfoot eine Meldung prüft (verlangt Geld): vorerst keine Nachrichten über dieses Angebot oder diesen Sichtungstag.",
-            "ru": "Скрыто, пока Contactfoot проверяет жалобу (просят деньги): пока нельзя писать через это предложение или день просмотров.",
-            "zh": "已隐藏，Contactfoot 正在核查一项举报（要求付款）：暂时无法通过此机会或选拔日发送消息。",
-            "ar": "مخفي بينما تتحقق Contactfoot من بلاغ (طلب مال): لا رسائل عبر هذا العرض أو يوم الاختبارات في الوقت الحالي."
+            "fr": "Masquée pendant que Contactfoot vérifie un signalement (demande d'argent) : pas de messages par cette offre, journée de détection ou bourse pour le moment.",
+            "en": "Hidden while Contactfoot checks a report (asks for money): no messages through this offer, trial day or scholarship for now.",
+            "es": "Oculta mientras Contactfoot revisa una denuncia (pide dinero): por ahora no hay mensajes a través de esta oferta, jornada de prueba o beca.",
+            "pt": "Oculta enquanto a Contactfoot verifica uma denúncia (pede dinheiro): por agora não há mensagens através desta oferta, dia de testes ou bolsa.",
+            "de": "Ausgeblendet, während Contactfoot eine Meldung prüft (verlangt Geld): vorerst keine Nachrichten über dieses Angebot, diesen Sichtungstag oder dieses Stipendium.",
+            "ru": "Скрыто, пока Contactfoot проверяет жалобу (просят деньги): пока нельзя писать через это предложение, день просмотров или стипендию.",
+            "zh": "已隐藏，Contactfoot 正在核查一项举报（要求付款）：暂时无法通过此机会、选拔日或奖学金发送消息。",
+            "ar": "مخفي بينما تتحقق Contactfoot من بلاغ (طلب مال): لا رسائل عبر هذا العرض أو يوم الاختبارات أو المنحة في الوقت الحالي."
         }
     }
 }

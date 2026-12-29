@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Exceptions\ScholarshipRefused;
 use App\Models\Club;
+use App\Models\Conversation;
+use App\Models\ConversationParticipant;
 use App\Models\Report;
 use App\Models\Scholarship;
 use App\Models\ScholarshipApplication;
@@ -67,6 +69,13 @@ class ScholarshipsController extends Controller
         $reportedIds = $user ? Report::unhandled()->where('reporter_id', $user->id)
             ->where('reportable_type', (new Scholarship)->getMorphClass())->whereIn('reportable_id', $scholarships->pluck('id'))
             ->pluck('reportable_id')->map(fn ($id) => (int) $id)->all() : [];
+        // "Message the club" (decisions.md 2026-12-29): guests (sign-in dialog), players and coaches, on a club's rows; the
+        // conversation this member already has about each one (the button then reopens it).
+        $canMessage = ! $user || $user->isPlayer() || $user->isCoach();
+        $conversations = $user && $canMessage ? Conversation::where('context_type', (new Scholarship)->getMorphClass())
+            ->whereIn('context_id', $scholarships->pluck('id'))
+            ->whereHas('participants', fn ($q) => $q->where('user_id', $user->id)->where('role', ConversationParticipant::PERSON))
+            ->pluck('id', 'context_id')->mapWithKeys(fn ($id, $sid) => [(int) $sid => (int) $id])->all() : [];
 
         return Inertia::render('scholarships/index', [
             'stats' => OfferBoard::heroStats(),
@@ -88,6 +97,9 @@ class ScholarshipsController extends Controller
                 'how_to_apply' => $s->how_to_apply,
                 'tracked' => in_array($s->id, $trackedIds, true),
                 'reported' => in_array($s->id, $reportedIds, true),
+                // Message the club that posted it (never on the rows Contactfoot lists, never to its own members).
+                'message' => $s->club_id !== null && $canMessage && ! ($user && $s->club && $user->isMemberOf($s->club)),
+                'conversation' => $conversations[$s->id] ?? null,
                 // Why "Track" is refused for this player (shown when clicked), null when allowed.
                 'block' => $mode === 'player' && ! in_array($s->id, $trackedIds, true) ? $user->scholarshipBlockReason($s) : null,
             ])->values(),

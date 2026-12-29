@@ -1,0 +1,171 @@
+{
+    "// Scholarships follow-ups (2026-12-29)": "\"Message the club\" on a club's scholarship (/scholarships → Messages) and clear names in Contactfoot Protect › My reports. Manual texts: native review pending.",
+    "scholarships.message.open": {
+        "manual": {
+            "fr": "Ouvrir la conversation",
+            "en": "Open the conversation",
+            "es": "Abrir la conversación",
+            "pt": "Abrir a conversa",
+            "de": "Unterhaltung öffnen",
+            "ru": "Открыть переписку",
+            "zh": "打开对话",
+            "ar": "فتح المحادثة"
+        }
+    },
+    "messages.context.scholarship": {
+        "manual": {
+            "fr": "Bourse : {what}",
+            "en": "Scholarship: {what}",
+            "es": "Beca: {what}",
+            "pt": "Bolsa: {what}",
+            "de": "Stipendium: {what}",
+            "ru": "Стипендия: {what}",
+            "zh": "奖学金：{what}",
+            "ar": "منحة: {what}"
+        }
+    },
+    "messages.errors.scholarship_players_only": {
+        "manual": {
+            "fr": "Seuls les joueurs et les entraîneurs peuvent écrire à un club au sujet de sa bourse.",
+            "en": "Only players and coaches can write to a club about its scholarship.",
+            "es": "Solo los jugadores y los entrenadores pueden escribir a un club sobre su beca.",
+            "pt": "Só jogadores e treinadores podem escrever a um clube sobre a sua bolsa.",
+            "de": "Nur Spieler und Trainer können einem Verein zu seinem Stipendium schreiben.",
+            "ru": "Писать клубу о его стипендии могут только игроки и тренеры.",
+            "zh": "只有球员和教练可以就奖学金联系俱乐部。",
+            "ar": "يمكن للاعبين والمدربين فقط مراسلة النادي بشأن منحته."
+        }
+    },
+    "messages.errors.scholarship_unavailable": {
+        "manual": {
+            "fr": "Cette bourse n'est plus dans la liste : vous ne pouvez pas ouvrir de conversation à son sujet.",
+            "en": "This scholarship is no longer listed: you can't start a conversation about it.",
+            "es": "Esta beca ya no está en la lista: no puedes iniciar una conversación sobre ella.",
+            "pt": "Esta bolsa já não está na lista: não pode iniciar uma conversa sobre ela.",
+            "de": "Dieses Stipendium ist nicht mehr gelistet: Sie können keine Unterhaltung dazu beginnen.",
+            "ru": "Этой стипендии больше нет в списке: начать переписку о ней нельзя.",
+            "zh": "此奖学金已不在列表中：无法就它发起对话。",
+            "ar": "لم تعد هذه المنحة في القائمة: لا يمكنك بدء محادثة بشأنها."
+        }
+    },
+    "admin.reports.context.scholarship": {
+        "manual": {
+            "fr": "Au sujet d'une bourse",
+            "en": "About a scholarship",
+            "es": "Sobre una beca",
+            "pt": "Sobre uma bolsa",
+            "de": "Zu einem Stipendium",
+            "ru": "О стипендии",
+            "zh": "关于一项奖学金",
+            "ar": "بشأن منحة"
+        }
+    },
+    "protect.mine.subject": {
+        "manual": {
+            "fr": "Concerne : {what}",
+            "en": "About: {what}",
+            "es": "Sobre: {what}",
+            "pt": "Sobre: {what}",
+            "de": "Betrifft: {what}",
+            "ru": "О ком или о чём: {what}",
+            "zh": "涉及：{what}",
+            "ar": "بشأن: {what}"
+        }
+    },
+    "protect.mine.trial_day": {
+        "manual": {
+            "fr": "Journée de détection : {what}",
+            "en": "Trial day: {what}",
+            "es": "Jornada de prueba: {what}",
+            "pt": "Dia de testes: {what}",
+            "de": "Sichtungstag: {what}",
+            "ru": "День просмотров: {what}",
+            "zh": "选拔日：{what}",
+            "ar": "يوم اختبارات: {what}"
+        }
+    },
+    "protect.mine.scholarship": {
+        "manual": {
+            "fr": "Bourse : {what}",
+            "en": "Scholarship: {what}",
+            "es": "Beca: {what}",
+            "pt": "Bolsa: {what}",
+            "de": "Stipendium: {what}",
+            "ru": "Стипендия: {what}",
+            "zh": "奖学金：{what}",
+            "ar": "منحة: {what}"
+        }
+    },
+    "protect.mine.scholarship_contactfoot": {
+        "manual": {
+            "fr": "Bourse : {what} (listée par Contactfoot)",
+            "en": "Scholarship: {what} (listed by Contactfoot)",
+            "es": "Beca: {what} (publicada por Contactfoot)",
+            "pt": "Bolsa: {what} (publicada pela Contactfoot)",
+            "de": "Stipendium: {what} (von Contactfoot gelistet)",
+            "ru": "Стипендия: {what} (в списке Contactfoot)",
+            "zh": "奖学金：{what}（由 Contactfoot 列出）",
+            "ar": "منحة: {what} (أدرجتها Contactfoot)"
+        }
+    },
+    "protect.mine.conversation_with": {
+        "manual": {
+            "fr": "Conversation dans Messages avec {name}",
+            "en": "Conversation in Messages with {name}",
+            "es": "Conversación en Mensajes con {name}",
+            "pt": "Conversa em Mensagens com {name}",
+            "de": "Unterhaltung in Nachrichten mit {name}",
+            "ru": "Переписка в «Сообщениях» с {name}",
+            "zh": "与 {name} 在消息中的对话",
+            "ar": "محادثة في الرسائل مع {name}"
+        }
+    },
+    "protect.mine.community_post_by": {
+        "manual": {
+            "fr": "Message de Communauté de {name}",
+            "en": "Community post by {name}",
+            "es": "Publicación de Comunidad de {name}",
+            "pt": "Publicação da Comunidade de {name}",
+            "de": "Community-Beitrag von {name}",
+            "ru": "Публикация в «Сообществе»: {name}",
+            "zh": "{name} 的社区帖子",
+            "ar": "منشور في المجتمع من {name}"
+        }
+    },
+    "protect.mine.guardian_link": {
+        "manual": {
+            "fr": "Lien parent ou tuteur avec {name}",
+            "en": "Parent or guardian link with {name}",
+            "es": "Vínculo de padre, madre o tutor con {name}",
+            "pt": "Ligação de pai, mãe ou tutor com {name}",
+            "de": "Eltern- oder Vormundverbindung mit {name}",
+            "ru": "Связь с родителем или опекуном: {name}",
+            "zh": "与 {name} 的家长或监护人关联",
+            "ar": "رابط ولي الأمر أو الوصي مع {name}"
+        }
+    },
+    "protect.mine.guardian_link_ended": {
+        "manual": {
+            "fr": "Un lien parent ou tuteur (terminé)",
+            "en": "A parent or guardian link (ended)",
+            "es": "Un vínculo de padre, madre o tutor (terminado)",
+            "pt": "Uma ligação de pai, mãe ou tutor (terminada)",
+            "de": "Eine Eltern- oder Vormundverbindung (beendet)",
+            "ru": "Связь с родителем или опекуном (прекращена)",
+            "zh": "一个家长或监护人关联（已结束）",
+            "ar": "رابط ولي أمر أو وصي (منتهٍ)"
+        }
+    },
+    "protect.mine.gone": {
+        "manual": {
+            "fr": "Un élément qui n'est plus sur Contactfoot",
+            "en": "Something no longer on Contactfoot",
+            "es": "Algo que ya no está en Contactfoot",
+            "pt": "Algo que já não está na Contactfoot",
+            "de": "Etwas, das nicht mehr auf Contactfoot ist",
+            "ru": "То, чего больше нет на Contactfoot",
+            "zh": "已不在 Contactfoot 上的内容",
+            "ar": "عنصر لم يعد موجودًا على Contactfoot"
+        }
+    }
+}

@@ -177,6 +177,7 @@ Route::middleware('auth')->prefix('messages')->name('messages.')->group(function
         Route::post('applications/{application}', [MessagesController::class, 'application'])->name('application');
         Route::post('trials/{submission}', [MessagesController::class, 'trial'])->name('trial');
         Route::post('trial-days/{registration}', [MessagesController::class, 'trialDay'])->name('trial_day');
+        Route::post('scholarships/{scholarship}', [MessagesController::class, 'scholarship'])->name('scholarship');
         Route::post('{conversation}', [MessagesController::class, 'send'])->name('send');
         Route::post('{conversation}/block', [MessagesController::class, 'block'])->name('block');
         Route::delete('{conversation}/block', [MessagesController::class, 'unblock'])->name('unblock');
