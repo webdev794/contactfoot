@@ -6,6 +6,7 @@ use App\Models\CommunityPost;
 use App\Models\Conversation;
 use App\Models\Offer;
 use App\Models\Report;
+use App\Models\Scholarship;
 use App\Models\User;
 use App\Services\OfferBoard;
 use App\Services\TextSearch;
@@ -158,6 +159,8 @@ class ProtectController extends Controller
                     $target instanceof Offer => ['kind' => 'offer', 'text' => $target->club?->name, 'position' => $target->position],
                     $target instanceof Conversation => ['kind' => 'conversation', 'text' => null],
                     $target instanceof CommunityPost => ['kind' => 'community_post', 'text' => null],
+                    // Scholarships (decisions.md 2026-12-29): the university's name, as the list showed it.
+                    $target instanceof Scholarship => ['kind' => 'text', 'text' => TypedText::clean($target->institution)],
                     default => ['kind' => 'other', 'text' => null],
                 };
 

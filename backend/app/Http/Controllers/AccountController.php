@@ -158,6 +158,9 @@ class AccountController extends Controller
                 'description' => $s->description,
                 'how_to_apply' => $s->how_to_apply,
                 'closed_at' => $s->closed_at?->toIso8601String(),
+                // published | hidden (while Contactfoot checks a report) | removed (by Contactfoot); the team's reasons are
+                // in admin_decisions (decisions.md 2026-12-29).
+                'status' => $s->status,
                 'posted_at' => $s->created_at?->toIso8601String(),
             ])->all();
 

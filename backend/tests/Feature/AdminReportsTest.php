@@ -197,7 +197,7 @@ it('lists one case per reported item, newest first, with filters, counts and no 
     $props = arpProps($this, $admin);
     expect($props['filter'])->toBe('all')
         ->and(collect($props['cases'])->pluck('key')->all())->toBe(['post-'.$flagged->id, 'report-'.$text->id, 'offer-'.$offer->id, 'report-'.$account->id])
-        ->and($props['counts'])->toBe(['all' => 4, 'protect' => 2, 'offers' => 1, 'community' => 1, 'conversations' => 0, 'guardian' => 0])
+        ->and($props['counts'])->toBe(['all' => 4, 'protect' => 2, 'offers' => 1, 'scholarships' => 0, 'community' => 1, 'conversations' => 0, 'guardian' => 0])
         ->and($props['more'])->toBeFalse()
         ->and($props['waiting'])->toBe(['reports' => 4, 'guardians' => 0, 'sponsor_texts' => 0, 'contracts' => 0, 'requests' => 0])
         ->and($props['counters'])->toMatchArray(['open_reports' => 4, 'suspicious_offers' => 1]);

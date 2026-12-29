@@ -163,6 +163,9 @@ Route::middleware(['auth', 'throttle:scholarships'])->prefix('scholarships')->na
     Route::post('posted/{scholarship}/close', [ScholarshipsController::class, 'closeScholarship'])->name('posted.close');
     Route::post('posted/{scholarship}/reopen', [ScholarshipsController::class, 'reopenScholarship'])->name('posted.reopen');
 });
+// Anyone signed in reports a listed scholarship (decisions.md 2026-12-29: "asks for money" hides a club's one pending review).
+Route::post('scholarships/{scholarship}/report', [ScholarshipsController::class, 'report'])
+    ->middleware(['auth', 'throttle:scholarship-reports'])->name('scholarships.report');
 
 // My space › Messages: the protected inbox (rules in App\Models\Conversation). Guests see a sign-in prompt.
 // Conversations open from an application, a sent virtual trial, a trial day registration or a "Contact" button (messages.contact).

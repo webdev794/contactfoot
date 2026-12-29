@@ -73,6 +73,8 @@ class AppServiceProvider extends ServiceProvider
             'trials-review' => [120, 1200],
             'training' => [60, 600],
             'scholarships' => [60, 600],
+            // Scholarships: the Report button (each report is read by a person; also 10 an hour per account in the controller).
+            'scholarship-reports' => [10, 30],
             'account-export' => [10, 30],
             // Messages: writing, opening, blocking (a fast typist sends a few per minute) and the unread poll
             // (every ~30 s per open tab, plus when a tab comes back).

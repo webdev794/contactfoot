@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Exceptions\OfferNotPublishable;
+use App\Exceptions\ScholarshipRefused;
 use App\Exceptions\TrialDayRefused;
 use App\Models\AdminDecision;
 use App\Models\Application;
@@ -15,6 +16,7 @@ use App\Models\Guardian;
 use App\Models\Message;
 use App\Models\Offer;
 use App\Models\Report;
+use App\Models\Scholarship;
 use App\Models\TrialDay;
 use App\Models\TrialDayRegistration;
 use App\Models\TrialInvitation;
@@ -47,6 +49,9 @@ use Illuminate\Validation\ValidationException;
  * while no new report came in: the reports open again and an item put back, removed or shown again goes back to how it
  * was before the decision (B240: a closed offer stays closed, a cancelled trial day cancelled, a post that was shown stays
  * shown). Guardian links on hold are decided on their own tab (AdminGuardians).
+ *
+ * Scholarships (decisions.md 2026-12-29) are decided as offers and trial days: put back (the listing rules again), removed,
+ * handled or dismissed; the posting club's staff get the bells (none for the scholarships Contactfoot lists itself).
  */
 final class AdminReports
 {
@@ -57,16 +62,18 @@ final class AdminReports
         'post' => CommunityPost::class,
         'conversation' => Conversation::class,
         'guardian' => Guardian::class,
+        'scholarship' => Scholarship::class,
     ];
 
     /** Every case kind (route segment): the grouped ones and 'report' (one report on its own). */
-    public const CASE_KINDS = ['report', 'offer', 'trial_day', 'post', 'conversation', 'guardian'];
+    public const CASE_KINDS = ['report', 'offer', 'trial_day', 'scholarship', 'post', 'conversation', 'guardian'];
 
     /** The page's filters => the case kinds they show (all: every case). */
     public const FILTERS = [
         'all' => self::CASE_KINDS,
         'protect' => ['report'],
         'offers' => ['offer', 'trial_day'],
+        'scholarships' => ['scholarship'],
         'community' => ['post'],
         'conversations' => ['conversation'],
         'guardian' => ['guardian'],
@@ -257,6 +264,7 @@ final class AdminReports
             match (true) {
                 $t instanceof Offer, $t instanceof TrialDay => [$t->status, $t->updated_at?->getTimestamp()],
                 $t instanceof CommunityPost => [$t->status, $t->updated_at?->getTimestamp(), $t->flagged_at?->getTimestamp()],
+                $t instanceof Scholarship => [$t->status, $t->updated_at?->getTimestamp(), $t->closed_at?->getTimestamp()],
                 $t instanceof Guardian => [$t->on_hold_at?->getTimestamp()],
                 default => [$t !== null],
             },
@@ -277,7 +285,7 @@ final class AdminReports
         $start = $case['reports']->contains(fn (Report $r) => $r->status === 'open') ? ['in_progress'] : [];
 
         return [...$start, ...match (true) {
-            $t instanceof Offer, $t instanceof TrialDay => match ($t->status) {
+            $t instanceof Offer, $t instanceof TrialDay, $t instanceof Scholarship => match ($t->status) {
                 'hidden' => ['put_back', 'remove'],
                 'removed' => ['put_back', 'handled', 'dismissed'],
                 default => ['remove', 'handled', 'dismissed'],
@@ -370,6 +378,20 @@ final class AdminReports
                 'text' => self::excerpt($t->description),
                 'link' => $t->isPubliclyVisible() ? route('trial_days', ['event' => $t->id]) : null,
             ],
+            $t instanceof Scholarship => [
+                // null: a scholarship Contactfoot lists itself (no club to tell).
+                'club' => $t->club_id ? self::name($t->club?->name) : null,
+                'title' => self::name($t->institution),
+                'country' => $t->country,
+                'level' => $t->level,
+                'funding' => $t->funding,
+                'deadline' => $t->deadline?->toDateString(),
+                'status' => $t->status,
+                'closed' => $t->closed_at !== null,
+                'text' => self::excerpt($t->description),
+                'how' => self::excerpt($t->how_to_apply),
+                'link' => $t->isOpen() ? route('scholarships') : null,
+            ],
             $t instanceof CommunityPost => [
                 'author' => self::name($t->user?->name),
                 'author_role' => $t->user?->role,
@@ -460,6 +482,12 @@ final class AdminReports
         };
     }
 
+    /** The bell's params about a club's scholarship: the university's and the club's names (cleaned, one line). */
+    private static function scholarshipParams(Scholarship $s, ?Club $club): array
+    {
+        return ['institution' => self::name($s->institution) ?? '', 'club' => self::name($club?->name) ?? ''];
+    }
+
     private static function name(?string $text): ?string
     {
         return TypedText::clean($text) ?: null;
@@ -525,7 +553,7 @@ final class AdminReports
                 case 'put_back':
                     try {
                         $target->putBack($admin);
-                    } catch (OfferNotPublishable|TrialDayRefused $e) {
+                    } catch (OfferNotPublishable|TrialDayRefused|ScholarshipRefused $e) {
                         throw ValidationException::withMessages(['decision' => self::putBackError($e->reason)]);
                     }
                     $club = $target->club;
@@ -598,8 +626,12 @@ final class AdminReports
                 'reviewed_by' => $t->reviewed_by,
             ];
         }
-        if (($t instanceof Offer || $t instanceof TrialDay) && in_array($t->status, ['hidden', 'removed'], true)) {
-            $action = ($t instanceof Offer ? 'offer.' : 'trial_day.').$t->status;
+        if (($t instanceof Offer || $t instanceof TrialDay || $t instanceof Scholarship) && in_array($t->status, ['hidden', 'removed'], true)) {
+            $action = match (true) {
+                $t instanceof Offer => 'offer.',
+                $t instanceof TrialDay => 'trial_day.',
+                default => 'scholarship.',
+            }.$t->status;
             $reason = AuditLog::where('target_type', $t->getMorphClass())->where('target_id', $t->getKey())->where('action', $action)
                 ->orderByDesc('created_at')->orderByDesc('id')->first(['meta'])?->meta['reason'] ?? null;
 
@@ -633,6 +665,10 @@ final class AdminReports
             $kind = $decision === 'put_back' ? 'trial_day_put_back' : 'trial_day_removed';
             $club->members()->get()->each->notify(new AdminDecisionNotice($kind, ['title' => self::name($target->title) ?? '', 'reason' => $reason], null, ['trial_day_id' => $target->id]));
         }
+        if ($club !== null && $target instanceof Scholarship) {
+            $kind = $decision === 'put_back' ? 'scholarship_put_back' : 'scholarship_removed';
+            $club->members()->get()->each->notify(new AdminDecisionNotice($kind, [...self::scholarshipParams($target, $club), 'reason' => $reason], 'scholarships'));
+        }
         if ($member !== null && $target instanceof CommunityPost) {
             $member->notify(new AdminDecisionNotice($decision === 'restore' ? 'post_restored' : 'post_removed', ['reason' => $reason], 'community'));
         }
@@ -649,6 +685,7 @@ final class AdminReports
             'free_trial_not_declared' => 'admin.reports.errors.not_free',
             'deadline_missing', 'deadline_passed', 'date_missing', 'date_passed' => 'admin.reports.errors.date_passed',
             'asks_for_money', 'guarantee', 'outside_contact' => 'admin.reports.errors.texts',
+            'free_required' => 'admin.reports.errors.scholarship_not_free',
             default => 'admin.errors.changed',
         };
     }
@@ -713,6 +750,7 @@ final class AdminReports
             $t instanceof Report => ['subject' => self::name($t->subject), 'type' => $t->type],
             $t instanceof Offer => ['club' => self::name($t->club?->name), 'what' => self::offerWhat($t)],
             $t instanceof TrialDay => ['club' => self::name($t->club?->name), 'title' => self::name($t->title)],
+            $t instanceof Scholarship => ['club' => $t->club_id ? self::name($t->club?->name) : null, 'title' => self::name($t->institution)],
             $t instanceof CommunityPost => ['author' => self::name($t->user?->name), 'text' => mb_strimwidth(TypedText::clean($t->body), 0, 80, '…')],
             $t instanceof Conversation => [
                 'club' => $t->club_id ? self::name(Club::whereKey($t->club_id)->value('name')) : null,
@@ -744,8 +782,8 @@ final class AdminReports
         }
 
         return match ($d->decision) {
-            AdminDecision::PUT_BACK => ($target instanceof Offer || $target instanceof TrialDay) && $target->status === 'published',
-            AdminDecision::REMOVED => ($target instanceof Offer || $target instanceof TrialDay || $target instanceof CommunityPost) && $target->status === 'removed',
+            AdminDecision::PUT_BACK => ($target instanceof Offer || $target instanceof TrialDay || $target instanceof Scholarship) && $target->status === 'published',
+            AdminDecision::REMOVED => ($target instanceof Offer || $target instanceof TrialDay || $target instanceof Scholarship || $target instanceof CommunityPost) && $target->status === 'removed',
             AdminDecision::RESTORED => $target instanceof CommunityPost && $target->status === 'published',
             default => true,
         };
@@ -801,7 +839,7 @@ final class AdminReports
      *
      * @param  Collection<int, Report>  $reports  the reports the decision closed
      */
-    private static function restoreItem(User $admin, Offer|TrialDay $target, string $status, mixed $reason, Collection $reports): void
+    private static function restoreItem(User $admin, Offer|TrialDay|Scholarship $target, string $status, mixed $reason, Collection $reports): void
     {
         // B119: hidden or removed again for asking money, the club can't write through it until the next decision.
         $money = $reports->contains(fn (Report $r) => $r->type === 'asks_for_money');
@@ -812,7 +850,7 @@ final class AdminReports
         };
         try {
             $target->restoreBy($admin, $status, $reason);
-        } catch (OfferNotPublishable|TrialDayRefused $e) {
+        } catch (OfferNotPublishable|TrialDayRefused|ScholarshipRefused $e) {
             throw ValidationException::withMessages(['decision' => self::putBackError($e->reason)]);
         }
         $club = $target->club;
@@ -821,6 +859,11 @@ final class AdminReports
                 $status === 'hidden' ? 'offer_hidden_again' : 'offer_undone',
                 array_filter(['what' => self::offerWhat($target), 'club' => self::name($club?->name)]),
                 'club_offers',
+            ),
+            $target instanceof Scholarship => new AdminDecisionNotice(
+                $status === 'hidden' ? 'scholarship_hidden_again' : 'scholarship_undone',
+                self::scholarshipParams($target, $club),
+                'scholarships',
             ),
             default => new AdminDecisionNotice(
                 $status === 'hidden' ? 'trial_day_hidden_again' : 'trial_day_undone',

@@ -5,10 +5,12 @@ namespace App\Models;
 use App\Exceptions\ScholarshipRefused;
 use App\Models\Concerns\ValidatesCodes;
 use App\Services\ScamSignals;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -23,6 +25,12 @@ use Illuminate\Validation\ValidationException;
  * money, and its texts may not ask for money, promise a contract or visa, or give an outside contact (ScamSignals,
  * checked on every Eloquent save). Clubs change their rows only through post(), editByClub(), closeByClub() and
  * reopenByClub() (they write audit_log); rows are closed, never deleted, so the players' tracker lines keep their link.
+ *
+ * Moderation (decisions.md 2026-12-29): status published | hidden (pending review) | removed (by the Contactfoot team),
+ * apart from the club's own close. Anyone signed in reports a listed scholarship; an "asks for money" report hides a
+ * club's scholarship at once (Report::created, hideBySystem()), as offers and trial days. The team decides on
+ * Administration › Reports (AdminReports): putBack() (the listing rules again), remove(), and Undo through restoreBy().
+ * Only listed while published. NEVER mass-update scholarships.status: one by one through these methods (audit_log).
  */
 class Scholarship extends Model
 {
@@ -58,7 +66,7 @@ class Scholarship extends Model
         'description', 'how_to_apply', 'free_declared',
     ];
 
-    protected $attributes = ['free_declared' => false];
+    protected $attributes = ['free_declared' => false, 'status' => 'published'];
 
     protected array $codeFields = [
         'country' => 'countries',
@@ -87,9 +95,10 @@ class Scholarship extends Model
             if ($s->club_id === null) {
                 return; // listed by the Contactfoot team
             }
-            // An open club row being listed (posted, reopened, new deadline or texts): every listing rule; a closed
-            // row: its texts only (they are checked again when the club reopens it).
-            if ($s->closed_at === null && $s->isDirty(['closed_at', 'club_id', 'deadline', 'free_declared', ...self::TEXTS])) {
+            // An open club row being listed (posted, reopened, put back by the team, new deadline or texts): every listing
+            // rule; a closed, hidden or removed row: its texts only (checked again when it is listed again).
+            if ($s->closed_at === null && $s->status === 'published'
+                && $s->isDirty(['closed_at', 'club_id', 'deadline', 'free_declared', 'status', ...self::TEXTS])) {
                 if ($reason = $s->listBlockReason()) {
                     throw new ScholarshipRefused($reason);
                 }
@@ -110,12 +119,21 @@ class Scholarship extends Model
         return $this->hasMany(ScholarshipApplication::class);
     }
 
+    /** Reports about this scholarship (Report button on /scholarships). */
+    public function reports(): MorphMany
+    {
+        return $this->morphMany(Report::class, 'reportable');
+    }
+
     // ---- Rules -----------------------------------------------------------
 
-    /** Deadline today or later, not closed and, when a club posted it, the club is verified (re-checked at read time). */
+    /**
+     * Published (not hidden or removed by the team), deadline today or later, not closed and, when a club posted it, the
+     * club is verified (re-checked at read time). Same rule as scopePubliclyVisible().
+     */
     public function isOpen(): bool
     {
-        return $this->deadline !== null && $this->deadline->gte(today()) && $this->closed_at === null
+        return $this->status === 'published' && $this->deadline !== null && $this->deadline->gte(today()) && $this->closed_at === null
             && ($this->club_id === null
                 || ($this->free_declared && Club::whereKey($this->club_id)->where('verification_status', 'verified')->exists()));
     }
@@ -123,7 +141,8 @@ class Scholarship extends Model
     /** Use for EVERY list shown to players or guests. */
     public function scopePubliclyVisible(Builder $query): Builder
     {
-        return $query->whereDate('deadline', '>=', today())
+        return $query->where('scholarships.status', 'published')
+            ->whereDate('deadline', '>=', today())
             ->whereNull('closed_at')
             ->where(fn (Builder $q) => $q->whereNull('club_id')
                 ->orWhere(fn (Builder $c) => $c->where('free_declared', true)
@@ -183,10 +202,15 @@ class Scholarship extends Model
         return null;
     }
 
-    /** For the club's own list: open (listed), unlisted (club not verified), expired (deadline passed) or closed. */
+    /**
+     * For the club's own list: removed (by Contactfoot), hidden (while Contactfoot checks a report), closed, expired
+     * (deadline passed), unlisted (club not verified) or open (listed).
+     */
     public function clubState(): string
     {
         return match (true) {
+            $this->status === 'removed' => 'removed',
+            $this->status === 'hidden' => 'hidden',
             $this->closed_at !== null => 'closed',
             $this->deadline === null || $this->deadline->lt(today()) => 'expired',
             ! ($this->free_declared && $this->club?->isVerified()) => 'unlisted',
@@ -234,6 +258,7 @@ class Scholarship extends Model
     public function editByClub(User $member, array $data): void
     {
         $this->requireMember($member);
+        $this->requireNotModerated();
         if (! Club::whereKey($this->club_id)->where('verification_status', 'verified')->exists()) {
             throw new ScholarshipRefused('club_not_verified');
         }
@@ -268,9 +293,88 @@ class Scholarship extends Model
         if ($this->closed_at === null) {
             throw new ScholarshipRefused('not_closed');
         }
+        $this->requireNotModerated();
         self::requireRoomFor($this->club_id, $this->id);
         $this->forceFill(['closed_at' => null])->save(); // the saving hook checks the listing rules
         AuditLog::record($member, 'scholarship.reopened', $this, ['by' => 'club']);
+    }
+
+    // ---- Moderation (Administration › Reports, decisions.md 2026-12-29) ---
+
+    /** Admin hides the scholarship pending review (Undo of a decision). */
+    public function hide(User $admin, ?string $reason = null): void
+    {
+        self::requireAdmin($admin);
+        $this->forceFill(['status' => 'hidden'])->save();
+        AuditLog::record($admin, 'scholarship.hidden', $this, array_filter(['reason' => $reason]));
+    }
+
+    /** Automatic hide by the system (a club's scholarship reported for asking money); the audit row has no actor. */
+    public function hideBySystem(string $reason): void
+    {
+        $this->forceFill(['status' => 'hidden'])->save();
+        AuditLog::record(null, 'scholarship.hidden', $this, ['reason' => $reason, 'by' => 'system']);
+    }
+
+    /**
+     * The Contactfoot team removes the scholarship: it leaves the list for good, players who track it see "No longer
+     * available", the club can't change or reopen it (its staff get a bell with the reason, AdminReports).
+     */
+    public function remove(User $admin, ?string $reason = null): void
+    {
+        self::requireAdmin($admin);
+        $this->forceFill(['status' => 'removed'])->save();
+        AuditLog::record($admin, 'scholarship.removed', $this, array_filter(['reason' => $reason]));
+    }
+
+    /**
+     * An admin checked the hidden (or removed) scholarship and puts it back: a club's row is listed again only through
+     * the listing rules (verified club, no money declared, deadline ahead, texts; ScholarshipRefused otherwise). A row the
+     * club closed stays closed.
+     *
+     * @throws ScholarshipRefused not_hidden, or listBlockReason()'s codes
+     */
+    public function putBack(User $admin): void
+    {
+        self::requireAdmin($admin);
+        if (! in_array($this->status, ['hidden', 'removed'], true)) {
+            throw new ScholarshipRefused('not_hidden');
+        }
+        $from = $this->status;
+        $this->forceFill(['status' => 'published'])->save(); // the saving hook checks the listing rules
+        AuditLog::record($admin, 'scholarship.put_back', $this, ['from' => $from]);
+    }
+
+    /**
+     * Undo of a team decision (Administration › Reports): back to the status it had before the decision, hidden / removed
+     * through hide() / remove() with the reason it had then, published through putBack() (the listing rules again).
+     *
+     * @throws ScholarshipRefused when the listing rules refuse it now (back to published)
+     */
+    public function restoreBy(User $admin, string $status, ?string $reason = null): void
+    {
+        self::requireAdmin($admin);
+        match ($status) {
+            'hidden' => $this->hide($admin, $reason),
+            'removed' => $this->remove($admin, $reason),
+            default => $this->putBack($admin),
+        };
+    }
+
+    /** Moderation: an admin account that is not suspended (B151). */
+    private static function requireAdmin(User $user): void
+    {
+        if (! $user->isActiveAdmin()) {
+            throw new AuthorizationException('Only admins moderate scholarships.');
+        }
+    }
+
+    /** @throws ScholarshipRefused under_review (hidden while checked) or removed (by Contactfoot): the club can't change it */
+    private function requireNotModerated(): void
+    {
+        if ($this->status !== 'published') {
+            throw new ScholarshipRefused($this->status === 'removed' ? 'removed' : 'under_review');
+        }
     }
 
     /**
@@ -297,7 +401,8 @@ class Scholarship extends Model
     /** @throws ScholarshipRefused when the club already lists MAX_OPEN_PER_CLUB scholarships */
     private static function requireRoomFor(int $clubId, ?int $except = null): void
     {
-        $open = self::where('club_id', $clubId)->notClosed()->when($except, fn (Builder $q) => $q->whereKeyNot($except))->count();
+        // A scholarship removed by the team no longer takes a place; one hidden while checked still does.
+        $open = self::where('club_id', $clubId)->notClosed()->where('status', '!=', 'removed')->when($except, fn (Builder $q) => $q->whereKeyNot($except))->count();
         if ($open >= self::MAX_OPEN_PER_CLUB) {
             throw new ScholarshipRefused('too_many_open');
         }

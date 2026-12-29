@@ -217,6 +217,7 @@ class DemoSeeder extends Seeder
             $this->adminRequests();     // idempotent: Administration › Requests: demo plan, gift and Photographer Pro requests, once
             $this->careerChecks();      // idempotent: career entries confirmed by demo clubs, checks waiting for club@ and academy@, once
             $this->playerCard();        // idempotent: Yaya's (test@) shareable player card turned on, once
+            $this->scholarshipReports(); // idempotent: Administration › Reports: a report on Académie Horizon's scholarship, once
             $this->command?->warn('Demo data already present; run "php artisan migrate:fresh --seed" to rebuild it.');
 
             return;
@@ -413,6 +414,7 @@ class DemoSeeder extends Seeder
         $this->adminRequests();
         $this->careerChecks();
         $this->playerCard();
+        $this->scholarshipReports();
 
         $this->notification($yaya, 'new_match', ['percent' => 88, 'club' => 'Kristall FK', 'country' => 'LV'], now()->subMinutes(10));
         $this->notification($yaya, 'video_viewed', ['club' => 'SK Nordvik'], now()->subHours(3));
@@ -1550,6 +1552,35 @@ class DemoSeeder extends Seeder
 
     /** Marker row of playerCard(): done once. */
     public const PLAYER_CARD_SEEDED_ACTION = 'demo.player_card';
+
+    // ---- Scholarships: Report button and moderation (decisions.md 2026-12-29) ----------------------------------------
+
+    /** Marker row of scholarshipReports(): the demo report is added once. */
+    public const SCHOLARSHIP_REPORTS_SEEDED_ACTION = 'demo.scholarship_reports';
+
+    /**
+     * One open report for admin@example.com to decide on: Ousmane Camara asks the team to check Académie Horizon's
+     * (academy@) "Silver Pine College" ("other": only "asks for money" hides it, so it stays listed). Saved through the
+     * Report model (its rules run); no bell. Done once (marker row): a decision taken on the page is never undone by a
+     * later db:seed.
+     */
+    private function scholarshipReports(): void
+    {
+        if (AuditLog::where('action', self::SCHOLARSHIP_REPORTS_SEEDED_ACTION)->exists()) {
+            return;
+        }
+        $by = User::where('email', 'ousmane.camara@example.com')->first();
+        $s = Scholarship::where('is_demo', true)->whereNotNull('club_id')->where('institution', 'Silver Pine College')->first();
+        if ($by === null || $s === null) {
+            return;
+        }
+        $report = Report::create([
+            'reporter_id' => $by->id, 'type' => 'other', 'reportable_type' => $s->getMorphClass(), 'reportable_id' => $s->id,
+            'description' => 'The academy coach told me the scholarship covers nothing in the first year. Can Contactfoot check what it really covers?',
+        ]);
+        $report->forceFill(['created_at' => now()->subHours(3), 'updated_at' => now()->subHours(3)])->saveQuietly();
+        AuditLog::record(null, self::SCHOLARSHIP_REPORTS_SEEDED_ACTION, $s);
+    }
 
     /**
      * Shareable player card (decisions.md 2026-12-28): Yaya Kouamé (test@example.com, an adult) shares his card, so the
