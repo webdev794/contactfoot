@@ -9,9 +9,6 @@ const ru: Record<string, string> = JSON.parse(
   readFileSync(new URL("./locales/ru.json", import.meta.url), "utf8"),
 );
 
-/** Stream A's texts, left to stream A (open point): Scholarships (spec 45) and the player card (spec 69d). */
-const STREAM_A = /^(scholarships\.|player_card\.)/;
-
 /** Plural keys carry their own forms (key.one / .few / .many). */
 const PLURAL = /\.(zero|one|two|few|many|other)$/;
 
@@ -21,7 +18,6 @@ const fill = (text: string, params: Record<string, number>) =>
 test("B275 ru: no age range or limit puts a fixed year word after its number", () => {
   const bad = Object.entries(ru).filter(
     ([key, text]) =>
-      !STREAM_A.test(key) &&
       !PLURAL.test(key) &&
       /\{(min|max|from|to)\}\s*(лет|года|год)(?!\p{L})/u.test(text),
   );
@@ -44,6 +40,15 @@ test("B275 ru: the age labels of the cards read well for any age", () => {
       { min: 18, max: 23 },
       "Возраст игроков для этого дня просмотров: от 18 до 23.",
     ],
+    // The player card shows them under the label "Возраст" (player_card.age), so no word is repeated.
+    ["player_card.age_group", { from: 21, to: 23 }, "21–23"],
+    ["player_card.age_group_over", { from: 35 }, "35 и старше"],
+    [
+      "scholarships.errors.age_between",
+      { min: 17, max: 21 },
+      "Возраст игроков для этой стипендии: от 17 до 21.",
+    ],
+    ["scholarships.form.ages_hint", { min: 14, max: 40 }, "Необязательно, от 14 до 40."],
   ] as const)
     assert.equal(fill(ru[key], params), expected, key);
 });

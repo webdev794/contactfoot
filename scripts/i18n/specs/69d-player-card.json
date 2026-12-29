@@ -247,7 +247,7 @@
             "es": "{from}–{to} años",
             "pt": "{from}–{to} anos",
             "de": "{from}–{to} Jahre",
-            "ru": "{from}–{to} лет",
+            "ru": "{from}–{to}",
             "zh": "{from}–{to} 岁",
             "ar": "{from}–{to} سنة"
         }
@@ -259,7 +259,7 @@
             "es": "{from} años o más",
             "pt": "{from} anos ou mais",
             "de": "{from} Jahre und älter",
-            "ru": "{from} лет и старше",
+            "ru": "{from} и старше",
             "zh": "{from} 岁及以上",
             "ar": "{from} سنة فأكثر"
         }
