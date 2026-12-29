@@ -35,6 +35,8 @@ export interface Filters {
     country?: string;
     q?: string;
     saved?: boolean;
+    /** Offers marked women's football by their club (?womens=1). */
+    womens?: boolean;
 }
 
 export interface FilterOptions {
@@ -42,6 +44,8 @@ export interface FilterOptions {
     types: string[];
     continents: string[];
     countries: { code: string; continent: string | null }[];
+    /** Listed offers marked women's football: the filter shows when there is one (or when it is on). */
+    womens: number;
 }
 
 export interface Viewer {

@@ -138,6 +138,8 @@ class AppServiceProvider extends ServiceProvider
             // Administration (admin accounts only): decisions (verify, refuse, check, undo, suspend, reactivate: a person
             // goes through a queue quickly), and account searches (each one is a page visit listing emails).
             'admin-actions' => [60, 600],
+            // A club's verification documents: each opening streams a file from the private disk (admins and the club's staff).
+            'club-documents' => [60, 300],
             'admin-search' => [60, 600],
             // Administration part 2b: the News and Scores editors (writing, editing, publishing, hiding articles; entering and
             // updating matches, often during a live match), apart from the moderation decisions.

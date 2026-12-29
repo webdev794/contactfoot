@@ -245,6 +245,16 @@ export default function Opportunities(props: Props) {
                         >
                             ★ {t('opportunities.filter.saved')} ({number(savedCount)})
                         </button>
+                        {(options.womens > 0 || filters.womens) && (
+                            <button
+                                type="button"
+                                aria-pressed={!!filters.womens}
+                                onClick={() => setFilter('womens', !filters.womens)}
+                                className={cn(btnGhost, filters.womens && 'border-pitch bg-pitch text-white')}
+                            >
+                                {t('opportunities.tag.womens')} ({number(options.womens)})
+                            </button>
+                        )}
                     </div>
 
                     {/* Offer opened by a link (?offer=) that is not in the list below */}

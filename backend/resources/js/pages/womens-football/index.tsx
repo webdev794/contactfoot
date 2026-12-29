@@ -185,7 +185,7 @@ function OffersPanel({ offers, total }: { offers: WomensOffer[]; total: number }
             id="wf-offers"
             title={t('womens.offers.title')}
             footer={
-                <Link href={pagePath('opportunities')} className={linkBtn}>
+                <Link href={`${pagePath('opportunities')}?womens=1`} className={linkBtn}>
                     {t('womens.offers.all')}
                 </Link>
             }

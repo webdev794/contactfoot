@@ -8,12 +8,13 @@ use Illuminate\Support\Str;
 
 /**
  * Filters of the offers board (query params, so URLs can be shared):
- *   role=player|coach, position=<code>, type=<code>, continent=<code>, country=<ISO>, q=<text>, saved=1
+ *   role=player|coach, position=<code>, type=<code>, continent=<code>, country=<ISO>, q=<text>, saved=1,
+ *   womens=1 (offers the club marked women's football, offers.is_womens; decisions.md 2026-12-29)
  * Always applied on top of Offer::publiclyVisible().
  */
 class OfferSearch
 {
-    public const FILTERS = ['role', 'position', 'type', 'continent', 'country', 'q', 'saved'];
+    public const FILTERS = ['role', 'position', 'type', 'continent', 'country', 'q', 'saved', 'womens'];
 
     /** Valid filter values only (unknown codes are dropped, not errors: old shared links keep working). */
     public static function normalise(array $input): array
@@ -35,6 +36,9 @@ class OfferSearch
         if (in_array($input['saved'] ?? null, ['1', 1, true, 'true'], true)) {
             $f['saved'] = true;
         }
+        if (in_array($input['womens'] ?? null, ['1', 1, true, 'true'], true)) {
+            $f['womens'] = true;
+        }
 
         return $f;
     }
@@ -52,6 +56,9 @@ class OfferSearch
         }
         if (! empty($f['saved'])) {
             $query->whereIn('id', $savedIds ?: [0]);
+        }
+        if (! empty($f['womens'])) {
+            $query->where('is_womens', true);
         }
         if (isset($f['q'])) {
             $q = $f['q'];
@@ -163,7 +170,7 @@ class OfferSearch
     /** Filter options that exist on the board right now (positions, types, continents, countries). */
     public static function options(): array
     {
-        $rows = Offer::publiclyVisible()->select(['role', 'position', 'type', 'country'])->get();
+        $rows = Offer::publiclyVisible()->select(['role', 'position', 'type', 'country', 'is_womens'])->get();
         $countries = $rows->pluck('country')->unique()->values();
 
         return [
@@ -174,6 +181,8 @@ class OfferSearch
             // Code-list order (Africa first), not the order the offers happen to come in (B26).
             'continents' => array_values(array_intersect(Codes::list('continents'), $countries->map(fn ($c) => Codes::continentOf($c))->all())),
             'countries' => $countries->map(fn ($c) => ['code' => $c, 'continent' => Codes::continentOf($c)])->all(),
+            // Women's football: listed offers marked by their club (the filter shows when there is one, or when it is on).
+            'womens' => $rows->where('is_womens', true)->count(),
         ];
     }
 }

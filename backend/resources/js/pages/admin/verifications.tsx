@@ -2,10 +2,11 @@ import { AdminShell, DecisionDialog, DecisionLine, isolate, sub, tag, type Admin
 import { linkBtn, panel } from '@/components/network/directory';
 import { btnGhost, btnPitch } from '@/components/opportunities/offer-card';
 import { FieldError } from '@/components/passport/fields';
+import { NewTabLink } from '@/components/site/new-tab-link';
 import { useLocale, useT } from '@/lib/i18n';
 import { useLabels } from '@/lib/labels';
 import { cn } from '@/lib/utils';
-import { router } from '@inertiajs/react';
+import { router, usePage } from '@inertiajs/react';
 import { shortDate } from '@shared/i18n';
 import { useState } from 'react';
 
@@ -42,7 +43,7 @@ interface Item {
     website?: string | null;
     is_womens?: boolean;
     members?: { name: string; email: string; role: string }[];
-    documents?: { type: string; name: string; uploaded_on: string | null }[];
+    documents?: ClubDoc[];
     // Agents and coaches
     licence?: string | null;
     licence_body?: string | null;
@@ -52,6 +53,28 @@ interface Item {
     sponsor_kind?: string | null;
     offer?: string | null;
     decision: { decision: State | 'undone' | 'changed'; on: string | null; by: string | null; reason: string | null } | null;
+}
+
+/** A club's proof document (AdminChecks::facts): opened by id (ClubDocumentsController), decided one by one. */
+interface ClubDoc {
+    id: number;
+    type: string;
+    name: string;
+    uploaded_on: string | null;
+    /** The file is not on the server: nothing to open. */
+    missing: boolean;
+    decision: DocState;
+    reason: string | null;
+    decided_on: string | null;
+    decided_by: string | null;
+}
+
+type DocState = 'pending' | 'approved' | 'rejected';
+type DocDecision = 'accept' | 'refuse' | 'undo';
+
+interface DocPending {
+    doc: ClubDoc;
+    decision: DocDecision;
 }
 
 interface Section {
@@ -91,6 +114,9 @@ export default function AdminVerifications(props: Props) {
     const { sections, options } = props;
     const [pending, setPending] = useState<Pending | null>(null);
     const [errors, setErrors] = useState<Record<string, string>>({});
+    const [docPending, setDocPending] = useState<DocPending | null>(null);
+    // A file missing on the server when opened (ClubDocumentsController::open sends the admin back here).
+    const missingError = (usePage().props.errors as Record<string, string> | undefined)?.document;
 
     const keyOf = (item: Item) => `${item.kind}-${item.id}`;
 
@@ -112,6 +138,30 @@ export default function AdminVerifications(props: Props) {
                     }
                     done.onSuccess();
                     setErrors((all) => ({ ...all, [key]: e.decision ?? e.state ?? e.version ?? Object.values(e)[0] ?? 'admin.errors.changed' }));
+                },
+                onFinish: () => done.onFinish(),
+            },
+        );
+    };
+
+    /** A decision on one document: a refused reason stays in the popup; anything else (decided meanwhile) shows under it. */
+    const sendDoc = (doc: ClubDoc, decision: DocDecision, reason: string | null, done: DecisionDone) => {
+        const key = `doc-${doc.id}`;
+        setErrors((e) => ({ ...e, [key]: '' }));
+        router.post(
+            route('admin.club_documents.decide', doc.id),
+            { decision, state: doc.decision, reason },
+            {
+                preserveScroll: true,
+                preserveState: true,
+                onSuccess: () => done.onSuccess(),
+                onError: (e) => {
+                    if (e.reason) {
+                        done.onError(e.reason);
+                        return;
+                    }
+                    done.onSuccess();
+                    setErrors((all) => ({ ...all, [key]: e.decision ?? e.state ?? Object.values(e)[0] ?? 'admin.errors.changed' }));
                 },
                 onFinish: () => done.onFinish(),
             },
@@ -154,13 +204,22 @@ export default function AdminVerifications(props: Props) {
                         kind={kind}
                         section={sections[kind]}
                         options={options}
-                        busy={pending !== null}
+                        busy={pending !== null || docPending !== null}
                         errors={errors}
                         keyOf={keyOf}
                         onDecide={(item, decision) => setPending({ item, decision })}
+                        onDocument={(doc, decision) => setDocPending({ doc, decision })}
+                        missingError={kind === 'club' ? missingError : undefined}
                     />
                 ))}
             </div>
+
+            <DocumentPopup
+                pending={docPending}
+                limits={options}
+                onSubmit={(reason, done) => docPending && sendDoc(docPending.doc, docPending.decision, reason, done)}
+                onClose={() => setDocPending(null)}
+            />
 
             <DecisionPopup
                 pending={pending}
@@ -180,6 +239,8 @@ function SectionPanel({
     errors,
     keyOf,
     onDecide,
+    onDocument,
+    missingError,
 }: {
     kind: Kind;
     section: Section;
@@ -188,6 +249,8 @@ function SectionPanel({
     errors: Record<string, string>;
     keyOf: (item: Item) => string;
     onDecide: (item: Item, decision: Decision) => void;
+    onDocument: (doc: ClubDoc, decision: DocDecision) => void;
+    missingError?: string;
 }) {
     const t = useT();
     const { number } = useLocale();
@@ -211,6 +274,11 @@ function SectionPanel({
                     </>
                 )}
             </p>
+            {missingError && (
+                <p role="alert" className="bg-alert/10 text-alert mt-2 rounded-[10px] px-3 py-2.5 text-[15px] font-semibold">
+                    {t(missingError)}
+                </p>
+            )}
 
             <h3 className="mt-4 text-[17px] font-bold">{t('admin.verify.waiting', { count: section.waitingTotal })}</h3>
             {section.waiting.length === 0 ? (
@@ -223,6 +291,9 @@ function SectionPanel({
                             <li key={key} className="border-line flex flex-wrap items-start justify-between gap-3 border-t py-3 first:border-t-0">
                                 <div className="min-w-0 flex-1 basis-72">
                                     <Facts item={item} />
+                                    {item.kind === 'club' && (
+                                        <Documents docs={item.documents ?? []} busy={busy} errors={errors} onDocument={onDocument} />
+                                    )}
                                     <WaitingNote item={item} />
                                     <FieldError message={errors[key] || undefined} />
                                 </div>
@@ -295,9 +366,7 @@ function SectionPanel({
 /** What the admin checks about an item (brief: in the decided list, without the longer facts). */
 function Facts({ item, brief = false }: { item: Item; brief?: boolean }) {
     const t = useT();
-    const { intl } = useLocale();
     const label = useLabels();
-    const date = (d: string | null | undefined) => (d ? shortDate(d, intl) : '');
     const joined = (...parts: (string | null | undefined)[]) => parts.filter(Boolean).join(' · ');
     const typed = (text: string | null | undefined) => (text ? isolate(text) : '');
 
@@ -363,25 +432,6 @@ function Facts({ item, brief = false }: { item: Item; brief?: boolean }) {
                                 </li>
                             ))}
                         </ul>
-                    )}
-                    <p className="text-mute mt-2 text-sm">{t('admin.facts.documents')}</p>
-                    {(item.documents ?? []).length === 0 ? (
-                        <p className="text-sm">{t('admin.facts.no_documents')}</p>
-                    ) : (
-                        <>
-                            <ul className="text-sm">
-                                {(item.documents ?? []).map((d, i) => (
-                                    <li key={i} className="break-words">
-                                        {joined(
-                                            t(`club_document_types.${d.type}`),
-                                            isolate(d.name),
-                                            d.uploaded_on ? t('admin.facts.sent_on', { date: date(d.uploaded_on) }) : '',
-                                        )}
-                                    </li>
-                                ))}
-                            </ul>
-                            <p className="text-mute mt-0.5 text-[13px]">{t('admin.facts.documents_note')}</p>
-                        </>
                     )}
                 </>
             )}
@@ -467,6 +517,150 @@ function DecisionPopup({
             reasonHint={needsReason ? t(subject === 'club' ? 'admin.reason.hint_club' : 'admin.reason.hint_member') : undefined}
             confirmLabel={confirm}
             danger={needsReason || decision === 'undo'}
+            limits={limits}
+            onSubmit={onSubmit}
+            onClose={onClose}
+        />
+    );
+}
+
+/** Colours of a document's state tag. */
+const DOC_TAG: Record<DocState, string> = {
+    pending: 'bg-sun/40 text-ink',
+    approved: 'bg-pitch text-white',
+    rejected: 'bg-alert/15 text-alert',
+};
+
+/**
+ * A waiting club's proof documents (decisions.md 2026-12-29): each opens in a new tab by its id (the private file is
+ * streamed by ClubDocumentsController), shows the team's decision, and is accepted, refused with a reason (the club's
+ * staff read it) or taken back. The club's verification stays the team's final step (note under the list).
+ */
+function Documents({
+    docs,
+    busy,
+    errors,
+    onDocument,
+}: {
+    docs: ClubDoc[];
+    busy: boolean;
+    errors: Record<string, string>;
+    onDocument: (doc: ClubDoc, decision: DocDecision) => void;
+}) {
+    const t = useT();
+    const { intl } = useLocale();
+    const date = (d: string | null) => (d ? shortDate(d, intl) : '');
+
+    return (
+        <div className="mt-2">
+            <p className="text-mute text-sm">{t('admin.facts.documents')}</p>
+            {docs.length === 0 ? (
+                <p className="text-sm">{t('admin.facts.no_documents')}</p>
+            ) : (
+                <>
+                    <ul className="mt-1 flex flex-col gap-2">
+                        {docs.map((d) => {
+                            const describedBy = `admin-doc-${d.id}`;
+                            return (
+                                <li key={d.id} className="border-line rounded-[10px] border p-2.5 text-sm">
+                                    <p id={describedBy} className="[overflow-wrap:anywhere]">
+                                        {[
+                                            t(`club_document_types.${d.type}`),
+                                            d.name ? isolate(d.name) : '',
+                                            d.uploaded_on ? t('admin.facts.sent_on', { date: date(d.uploaded_on) }) : '',
+                                        ]
+                                            .filter(Boolean)
+                                            .join(' · ')}
+                                    </p>
+                                    <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1.5">
+                                        <span className={cn(tag, DOC_TAG[d.decision])}>{t(`club_documents.state.${d.decision}`)}</span>
+                                        {d.missing ? (
+                                            <span className="text-alert font-semibold">{t('club_documents.missing')}</span>
+                                        ) : (
+                                            <NewTabLink
+                                                href={route('club_documents.open', d.id)}
+                                                newTabLabel={t('compare_offers.new_tab')}
+                                                className={cn(linkBtn, 'inline-flex min-h-11 items-center')}
+                                                aria-describedby={describedBy}
+                                            >
+                                                {t('club_documents.open')}
+                                            </NewTabLink>
+                                        )}
+                                    </div>
+                                    {d.decision !== 'pending' && <DecisionLine on={d.decided_on} by={d.decided_by} reason={d.reason} />}
+                                    <div className="mt-2 flex flex-wrap gap-2">
+                                        {d.decision === 'pending' ? (
+                                            <>
+                                                {!d.missing && (
+                                                    <button
+                                                        type="button"
+                                                        className={btnPitch}
+                                                        disabled={busy}
+                                                        aria-describedby={describedBy}
+                                                        onClick={() => onDocument(d, 'accept')}
+                                                    >
+                                                        {t('club_documents.accept')}
+                                                    </button>
+                                                )}
+                                                <button
+                                                    type="button"
+                                                    className={btnGhost}
+                                                    disabled={busy}
+                                                    aria-describedby={describedBy}
+                                                    onClick={() => onDocument(d, 'refuse')}
+                                                >
+                                                    {t('club_documents.refuse')}
+                                                </button>
+                                            </>
+                                        ) : (
+                                            <button
+                                                type="button"
+                                                className={btnGhost}
+                                                disabled={busy}
+                                                aria-describedby={describedBy}
+                                                onClick={() => onDocument(d, 'undo')}
+                                            >
+                                                {t('admin.undo.button')}
+                                            </button>
+                                        )}
+                                    </div>
+                                    <FieldError message={errors[`doc-${d.id}`] || undefined} />
+                                </li>
+                            );
+                        })}
+                    </ul>
+                    <p className="text-mute mt-1 text-[13px]">{t('admin.facts.documents_note')}</p>
+                </>
+            )}
+        </div>
+    );
+}
+
+/** The popup of a document decision: accept (confirmation), refuse (a reason the club's staff read) or undo. */
+function DocumentPopup({
+    pending,
+    limits,
+    onSubmit,
+    onClose,
+}: {
+    pending: DocPending | null;
+    limits: { minReason: number; maxReason: number };
+    onSubmit: (reason: string | null, done: DecisionDone) => void;
+    onClose: () => void;
+}) {
+    const t = useT();
+    const doc = pending?.doc;
+    const decision = pending?.decision ?? 'accept';
+    const name = doc ? isolate(doc.name || t(`club_document_types.${doc.type}`)) : '';
+
+    return (
+        <DecisionDialog
+            open={pending !== null}
+            title={doc ? t(`club_documents.${decision}_title`, { name }) : ''}
+            text={doc ? t(`club_documents.${decision}_text`) : ''}
+            reasonHint={decision === 'refuse' ? t('club_documents.reason_hint') : undefined}
+            confirmLabel={decision === 'undo' ? t('admin.undo.confirm') : t(`club_documents.${decision}_send`)}
+            danger={decision !== 'accept'}
             limits={limits}
             onSubmit={onSubmit}
             onClose={onClose}

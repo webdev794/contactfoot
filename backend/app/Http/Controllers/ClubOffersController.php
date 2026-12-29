@@ -6,6 +6,7 @@ use App\Exceptions\OfferNotPublishable;
 use App\Models\AdminDecision;
 use App\Models\Application;
 use App\Models\Club;
+use App\Models\ClubDocument;
 use App\Models\CoachProfile;
 use App\Models\Conversation;
 use App\Models\Offer;
@@ -74,6 +75,8 @@ class ClubOffersController extends Controller
                     'verified' => $c->isVerified(), 'verification' => $c->verification_status,
                     // Administration: the reason the Contactfoot team gave when it refused to verify the club.
                     'refused_reason' => $c->verification_status === 'rejected' ? $this->refusalReason($c) : null,
+                    // The club's proof documents with the team's decision on each (2026-12-29); a suspended member opens none.
+                    'documents' => $this->documents($c, $user),
                 ])->values() : [],
             'offers' => $offers->map(fn (Offer $o) => $this->offerData($o))->values(),
             'selectedId' => $selected?->id,
@@ -457,6 +460,23 @@ class ClubOffersController extends Controller
     }
 
     /** The reason of the latest Administration decision about the club when that decision is a refusal, else null. */
+    /**
+     * The club's verification documents as its staff see them: type, name, day sent, whether the file is on the server,
+     * the team's decision and, for a refused one, the reason (never who decided). Opened through ClubDocumentsController.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function documents(Club $club, User $user): array
+    {
+        return $club->documents()->orderBy('id')->get()->map(fn (ClubDocument $d) => [
+            'id' => $d->id, 'type' => $d->type, 'name' => TypedText::clean($d->original_name),
+            'uploaded_on' => $d->created_at?->toDateString(), 'missing' => $d->storedFile() === null,
+            'can_open' => $d->canBeOpenedBy($user),
+            'decision' => $d->decision, 'reason' => $d->decision === 'rejected' ? $d->decision_note : null,
+            'decided_on' => $d->decided_at?->toDateString(),
+        ])->values()->all();
+    }
+
     private function refusalReason(Club $club): ?string
     {
         $last = AdminDecision::where('kind', AdminDecision::CLUB)->where('club_id', $club->id)->latest('id')->first();
