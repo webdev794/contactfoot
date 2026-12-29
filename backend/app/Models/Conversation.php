@@ -178,6 +178,9 @@ class Conversation extends Model
     public static function openWithClub(Club $club, User $person, User $by, ?Model $context = null): self
     {
         return DB::transaction(function () use ($club, $person, $by, $context) {
+            // One conversation per club, person and context, also when two staff click at once (MySQL; SQLite
+            // already serialises writes): the context row (application, registration…) is locked first.
+            $context?->newQuery()->whereKey($context->getKey())->lockForUpdate()->first();
             $existing = self::query()
                 ->where('club_id', $club->id)
                 ->when($context,

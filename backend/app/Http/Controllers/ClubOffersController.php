@@ -7,6 +7,7 @@ use App\Models\AdminDecision;
 use App\Models\Application;
 use App\Models\Club;
 use App\Models\CoachProfile;
+use App\Models\Conversation;
 use App\Models\Offer;
 use App\Models\User;
 use App\Services\Codes;
@@ -354,14 +355,24 @@ class ClubOffersController extends Controller
         if (! Gate::forUser($user)->allows('viewApplications', $offer) || ! $offer->club?->isVerified()) {
             return ['allowed' => false, 'rows' => [], 'messaging_blocked' => false];
         }
-        $rows = $offer->applications()->with(['user.playerProfile', 'user.coachProfile', 'media'])
+        $applications = $offer->applications()->with(['user.playerProfile', 'user.coachProfile', 'media'])
             ->orderByRaw("case status when 'sent' then 0 else 1 end")->orderByDesc('created_at')->orderByDesc('id')
-            ->get()
-            ->map(function (Application $a) use ($offer, $user) {
+            ->get();
+        // The conversation about each application that the viewer can already open (one per application: Conversation::openWithClub).
+        $conversations = Conversation::where('club_id', $offer->club_id)
+            ->where('context_type', (new Application)->getMorphClass())
+            ->whereIn('context_id', $applications->modelKeys())
+            ->whereHas('participants', fn ($q) => $q->where('user_id', $user->id)->current())
+            ->pluck('id', 'context_id');
+
+        $rows = $applications
+            ->map(function (Application $a) use ($offer, $user, $conversations) {
                 $u = $a->user;
                 $profile = $u?->isCoach() ? $u->coachProfile : $u?->playerProfile;
                 $media = $a->media;
                 $visible = $media && Gate::forUser($user)->allows('view', $media);
+                $a->setRelation('offer', $offer);
+                $block = MessagesController::applicationBlockReason($a, $user);
 
                 return [
                     'id' => $a->id,
@@ -375,12 +386,22 @@ class ClubOffersController extends Controller
                         'role' => $u?->role,
                         'age' => $u?->age(),
                         'minor' => (bool) $u?->isMinor(),
+                        // Tag "Under 18: parent copied" only while a parent or guardian link counts (2026-12-29);
+                        // otherwise the row's "No message possible" reason explains it.
+                        'guardian_copied' => (bool) $u?->isMinor() && $u->hasLinkedGuardian(),
                         'position' => $u?->isCoach() ? $u->coachProfile?->speciality : $u?->playerProfile?->position,
                         'country' => $profile?->residence_country ?? $profile?->origin_country,
                     ],
                     'match' => $u && $u->role === $offer->role ? MatchScore::forUserAndOffer($u, $offer) : null,
                     'video' => $visible ? ['title' => $media->title, 'url' => $this->videos->watchUrl($media, $user)] : null,
                     'video_hidden' => $a->media_id !== null && ! $visible,
+                    // "Message" (messages.application): the conversation already open to the viewer (reused, never a
+                    // second one) and why the Messages rules refuse it now (messages.errors.*; under 18: a parent or
+                    // guardian whose link counts is needed and gets a copy, B50). Never an email or phone.
+                    'messaging' => [
+                        'conversation' => $conversations[$a->id] ?? null,
+                        'block' => $block,
+                    ],
                 ];
             })->values()->all();
 

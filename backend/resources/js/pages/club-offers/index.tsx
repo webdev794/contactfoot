@@ -11,7 +11,7 @@ import { pagePath } from '@/lib/site';
 import { cn } from '@/lib/utils';
 import { Head, Link, router, useForm } from '@inertiajs/react';
 import { checkOffer } from '@shared/offerChecker';
-import { Play } from 'lucide-react';
+import { MessageCircle, MessageCircleOff, Play } from 'lucide-react';
 import { FormEvent, useEffect, useMemo, useState } from 'react';
 
 type Mode = 'guest' | 'club' | 'other';
@@ -69,10 +69,20 @@ interface Applicant {
     sent_at: string | null;
     changed_at: string | null;
     message: string | null;
-    applicant: { name: string | null; role: string | null; age: number | null; minor: boolean; position: string | null; country: string | null };
+    applicant: {
+        name: string | null;
+        role: string | null;
+        age: number | null;
+        minor: boolean;
+        guardian_copied: boolean;
+        position: string | null;
+        country: string | null;
+    };
     match: number | null;
     video: { title: string | null; url: string | null } | null;
     video_hidden: boolean;
+    /** "Message": the conversation about this application the viewer can open (reused), and why the Messages rules refuse it now (messages.errors.*). */
+    messaging: { conversation: number | null; block: string | null };
 }
 
 interface Options {
@@ -438,7 +448,7 @@ function Applicants({ offer, applicants }: { offer: Offer; applicants: Props['ap
             )}
             <ul className="mt-2 flex flex-col gap-3">
                 {rows.map((a) => (
-                    <ApplicantItem key={a.id} row={a} canMessage={!applicants?.messaging_blocked} />
+                    <ApplicantItem key={a.id} row={a} />
                 ))}
             </ul>
             <p className="text-mute mt-3 text-[13px]">{t('club_offers.applicants.privacy')}</p>
@@ -446,7 +456,7 @@ function Applicants({ offer, applicants }: { offer: Offer; applicants: Props['ap
     );
 }
 
-function ApplicantItem({ row, canMessage }: { row: Applicant; canMessage: boolean }) {
+function ApplicantItem({ row }: { row: Applicant }) {
     const t = useT();
     const date = useDate();
     const labels = useLabels();
@@ -476,7 +486,7 @@ function ApplicantItem({ row, canMessage }: { row: Applicant; canMessage: boolea
                     )}
                     <div>
                         <b dir="auto">{p.name}</b>
-                        {p.minor && <span className={cn(tag, 'bg-alert ms-2 text-white')}>{t('club_offers.applicants.minor')}</span>}
+                        {p.guardian_copied && <span className={cn(tag, 'bg-alert ms-2 text-white')}>{t('club_offers.applicants.minor')}</span>}
                         <p className="text-mute text-sm">
                             {[
                                 p.role ? t(`roles.${p.role}`) : null,
@@ -519,9 +529,7 @@ function ApplicantItem({ row, canMessage }: { row: Applicant; canMessage: boolea
                     </button>
                 )}
                 {row.video_hidden && <span className="text-mute text-sm">{t('club_offers.applicants.video_hidden')}</span>}
-                {canMessage && (
-                    <MessageButton url={route('messages.application', row.id)} label={t('messages.start.player', { name: p.name ?? '' })} />
-                )}
+                <ApplicantMessage row={row} />
             </div>
             {watching && row.video?.url && (
                 <video
@@ -535,6 +543,44 @@ function ApplicantItem({ row, canMessage }: { row: Applicant; canMessage: boolea
             )}
             <FieldError message={error} />
         </li>
+    );
+}
+
+/**
+ * "Message" for one applicant (messages.application): opens the conversation about this application, or starts it
+ * (one per application, never a second one). When the Messages rules refuse it now, the reason is shown instead
+ * (B117's "under review" once above the list); a conversation that already exists stays readable.
+ */
+function ApplicantMessage({ row }: { row: Applicant }) {
+    const t = useT();
+    const { conversation, block } = row.messaging;
+
+    if (block === null) {
+        return (
+            <MessageButton
+                url={route('messages.application', row.id)}
+                label={conversation ? t('club_offers.applicants.open_conversation') : t('messages.start.player', { name: row.applicant.name ?? '' })}
+            />
+        );
+    }
+
+    return (
+        <>
+            {conversation !== null && (
+                <Link href={route('messages', { c: conversation })} className={cn(linkBtn, 'inline-flex items-center gap-1.5')}>
+                    <MessageCircle className="size-4" aria-hidden />
+                    {t('club_offers.applicants.see_conversation')}
+                </Link>
+            )}
+            {block !== 'under_review' && (
+                <span className="text-mute flex min-h-10 basis-full items-center gap-1.5 text-sm">
+                    <MessageCircleOff className="size-4 shrink-0" aria-hidden />
+                    <span>
+                        {t('club_offers.applicants.message_blocked')} {t(`messages.errors.${block}`)}
+                    </span>
+                </span>
+            )}
+        </>
     );
 }
 

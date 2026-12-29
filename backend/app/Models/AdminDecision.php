@@ -115,17 +115,23 @@ class AdminDecision extends Model
 
     public const DECLARED = 'declared';
 
+    // B33 follow-up (decisions.md 2026-12-29), Accounts tab (kind DATE_OF_BIRTH; user_id the member: the reason is in
+    // their bell): the date of birth of their passport corrected by the team; `details` = {from, to} (the two dates).
+    public const DATE_OF_BIRTH = 'date_of_birth';
+
+    public const CORRECTED = 'corrected';
+
     /** Longest reason accepted (characters, after cleaning). */
     public const MAX_REASON = 300;
 
     /** Shortest reason accepted where one is needed (a refusal, "not confirmed", a suspension or reactivation). */
     public const MIN_REASON = 3;
 
-    protected $fillable = ['kind', 'decision', 'club_id', 'user_id', 'reason', 'decided_by', 'subject_type', 'subject_id'];
+    protected $fillable = ['kind', 'decision', 'club_id', 'user_id', 'reason', 'decided_by', 'subject_type', 'subject_id', 'details'];
 
     protected function casts(): array
     {
-        return ['created_at' => 'datetime'];
+        return ['created_at' => 'datetime', 'details' => 'array'];
     }
 
     public function club(): BelongsTo
@@ -150,7 +156,7 @@ class AdminDecision extends Model
         return $this->morphTo();
     }
 
-    public static function record(User $admin, string $kind, string $decision, ?Club $club, ?User $user, ?string $reason = null, ?Model $subject = null): self
+    public static function record(User $admin, string $kind, string $decision, ?Club $club, ?User $user, ?string $reason = null, ?Model $subject = null, ?array $details = null): self
     {
         return static::create([
             'kind' => $kind,
@@ -161,6 +167,7 @@ class AdminDecision extends Model
             'decided_by' => $admin->id,
             'subject_type' => $subject?->getMorphClass(),
             'subject_id' => $subject?->getKey(),
+            'details' => $details,
         ]);
     }
 }

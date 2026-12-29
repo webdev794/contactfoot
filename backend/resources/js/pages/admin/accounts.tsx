@@ -1,16 +1,17 @@
 import { AdminShell, DecisionDialog, DecisionLine, isolate, sub, tag, type AdminFrame, type DecisionDone } from '@/components/admin/admin-shell';
 import { panel } from '@/components/network/directory';
 import { btnGhost, btnPitch } from '@/components/opportunities/offer-card';
-import { FieldError, inputClass } from '@/components/passport/fields';
+import { ageFrom, FieldError, inputClass, yearsAgo } from '@/components/passport/fields';
 import { useLocale, useT } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import { router } from '@inertiajs/react';
-import { shortDate } from '@shared/i18n';
-import { FormEvent, useState } from 'react';
+import { longDate, shortDate } from '@shared/i18n';
+import { FormEvent, useId, useState } from 'react';
 
 /**
  * A member account as the team sees it (AdminAccounts::card): the email is shown to find the right person (admin
- * only); never a password, phone number or date of birth. `locked`: no button (own account, administrator accounts).
+ * only); never a password or phone number. `locked`: no button (own account, administrator accounts). `dob`: the date of
+ * birth of a player's or coach's passport, which the team may correct (B33 follow-up), and `dob_last` its latest correction.
  */
 interface Account {
     id: number;
@@ -22,6 +23,8 @@ interface Account {
     clubs: string[];
     locked: 'own_account' | 'admin_account' | null;
     last: { decision: 'suspended' | 'reactivated'; on: string | null; by: string | null; reason: string | null } | null;
+    dob: { date: string; age: number; minor: boolean } | null;
+    dob_last: { on: string | null; by: string | null; reason: string | null; from: string | null; to: string | null } | null;
 }
 
 interface Props extends AdminFrame {
@@ -30,7 +33,7 @@ interface Props extends AdminFrame {
     queryTooShort: boolean;
     results: { accounts: Account[]; more: boolean } | null;
     suspendedCount: number;
-    options: { minQuery: number; maxQuery: number; maxResults: number; maxReason: number; minReason: number };
+    options: { minQuery: number; maxQuery: number; maxResults: number; maxReason: number; minReason: number; minAge: number; maxAge: number };
 }
 
 type Action = 'suspend' | 'reactivate';
@@ -42,6 +45,7 @@ export default function AdminAccounts(props: Props) {
     const [q, setQ] = useState(props.query);
     const [pending, setPending] = useState<{ account: Account; action: Action } | null>(null);
     const [errors, setErrors] = useState<Record<number, string>>({});
+    const [dobFor, setDobFor] = useState<Account | null>(null);
 
     const search = (e: FormEvent) => {
         e.preventDefault();
@@ -128,7 +132,12 @@ export default function AdminAccounts(props: Props) {
                         <ul className="mt-2 grid grid-cols-1 gap-3 lg:grid-cols-2">
                             {results.accounts.map((a) => (
                                 <li key={a.id}>
-                                    <AccountCard account={a} error={errors[a.id]} onAct={(action) => setPending({ account: a, action })} />
+                                    <AccountCard
+                                        account={a}
+                                        error={errors[a.id]}
+                                        onAct={(action) => setPending({ account: a, action })}
+                                        onCorrectDob={() => setDobFor(a)}
+                                    />
                                 </li>
                             ))}
                         </ul>
@@ -147,13 +156,30 @@ export default function AdminAccounts(props: Props) {
                 onSubmit={(reason, done) => pending && send(pending.account, pending.action, reason, done)}
                 onClose={() => setPending(null)}
             />
+
+            <DobDialog
+                account={dobFor}
+                options={options}
+                onClose={() => setDobFor(null)}
+                onRowError={(id, key) => setErrors((all) => ({ ...all, [id]: key }))}
+            />
         </AdminShell>
     );
 }
 
-function AccountCard({ account: a, error, onAct }: { account: Account; error?: string; onAct: (action: Action) => void }) {
+function AccountCard({
+    account: a,
+    error,
+    onAct,
+    onCorrectDob,
+}: {
+    account: Account;
+    error?: string;
+    onAct: (action: Action) => void;
+    onCorrectDob: () => void;
+}) {
     const t = useT();
-    const { intl } = useLocale();
+    const { intl, number } = useLocale();
     const suspended = a.status === 'suspended';
     const titleId = `admin-account-${a.id}`;
 
@@ -178,6 +204,23 @@ function AccountCard({ account: a, error, onAct }: { account: Account; error?: s
                     .filter(Boolean)
                     .join(' · ')}
             </p>
+            {a.dob && (
+                <p className="flex flex-wrap items-center gap-2 text-sm">
+                    {t('admin.dob.label', { date: longDate(a.dob.date, intl), age: number(a.dob.age) })}
+                    {a.dob.minor && <span className={cn(tag, 'bg-sun/30')}>{t('admin.dob.minor_tag')}</span>}
+                </p>
+            )}
+            {a.dob_last && (
+                <div>
+                    <span className={cn(tag, 'bg-soft')}>
+                        {t('admin.dob.last', {
+                            from: a.dob_last.from ? longDate(a.dob_last.from, intl) : '',
+                            to: a.dob_last.to ? longDate(a.dob_last.to, intl) : '',
+                        })}
+                    </span>
+                    <DecisionLine on={a.dob_last.on} by={a.dob_last.by} reason={a.dob_last.reason} />
+                </div>
+            )}
             {a.last && (
                 <div>
                     <span className={cn(tag, a.last.decision === 'suspended' ? 'bg-alert/15 text-alert' : 'bg-soft')}>
@@ -199,7 +242,108 @@ function AccountCard({ account: a, error, onAct }: { account: Account; error?: s
                         {t('admin.accounts.suspend')}
                     </button>
                 )}
+                {!a.locked && a.dob && (
+                    <button type="button" className={btnGhost} aria-describedby={titleId} onClick={onCorrectDob}>
+                        {t('admin.dob.correct')}
+                    </button>
+                )}
             </div>
         </article>
+    );
+}
+
+const ADULT_AGE = 18;
+
+/**
+ * B33 follow-up (decisions.md 2026-12-29): correct the date of birth of a player's or coach's passport, with a reason shown
+ * to the member. The popup shows the date now, the new age, and what changes when the new date crosses 18 (the server
+ * applies the passport's under-18 rules). Errors about the date stay in the popup; "changed meanwhile" goes on the card.
+ */
+function DobDialog({
+    account,
+    options,
+    onClose,
+    onRowError,
+}: {
+    account: Account | null;
+    options: Props['options'];
+    onClose: () => void;
+    onRowError: (id: number, key: string) => void;
+}) {
+    const t = useT();
+    const { intl, number } = useLocale();
+    const id = useId();
+    const [date, setDate] = useState('');
+    const [shownFor, setShownFor] = useState<number | null>(null);
+    if ((account?.id ?? null) !== shownFor) {
+        // A new popup starts empty.
+        setShownFor(account?.id ?? null);
+        setDate('');
+    }
+    const dob = account?.dob ?? null;
+    const age = ageFrom(date);
+    const crosses = dob && age !== null && date !== dob.date ? (age < ADULT_AGE ? !dob.minor && 'to_minor' : dob.minor && 'to_adult') : false;
+
+    const send = (reason: string | null, done: DecisionDone) => {
+        if (!account || !dob) return;
+        router.post(
+            route('admin.accounts.dob', account.id),
+            { shown: dob.date, date_of_birth: date, reason },
+            {
+                preserveScroll: true,
+                preserveState: true,
+                onSuccess: () => done.onSuccess(),
+                onError: (e) => {
+                    const key = e.reason ?? e.date_of_birth ?? e.shown ?? Object.values(e)[0] ?? 'admin.errors.changed';
+                    // The date or the reason can be corrected in the popup; anything else (changed meanwhile…) on the card.
+                    if (key === 'admin.errors.reason' || /^admin\.errors\.dob_/.test(key)) {
+                        done.onError(key);
+                        return;
+                    }
+                    done.onSuccess();
+                    onRowError(account.id, key);
+                },
+                onFinish: () => done.onFinish(),
+            },
+        );
+    };
+
+    return (
+        <DecisionDialog
+            open={account !== null}
+            title={account ? t('admin.dob.title', { name: isolate(account.name) }) : ''}
+            text={t('admin.dob.text')}
+            reasonHint={t('admin.reason.hint_member')}
+            confirmLabel={t('admin.dob.send')}
+            limits={options}
+            validate={() =>
+                !/^\d{4}-\d{2}-\d{2}$/.test(date) ? 'admin.errors.dob_invalid' : date === dob?.date ? 'admin.errors.dob_same' : undefined
+            }
+            onSubmit={send}
+            onClose={onClose}
+        >
+            {dob && (
+                <div className="flex flex-col gap-1">
+                    <p className="text-sm">{t('admin.dob.current', { date: longDate(dob.date, intl), age: number(dob.age) })}</p>
+                    <label htmlFor={`${id}-dob`} className="mt-1 text-sm font-semibold">
+                        {t('admin.dob.new')}
+                    </label>
+                    <input
+                        id={`${id}-dob`}
+                        type="date"
+                        className={inputClass}
+                        value={date}
+                        min={yearsAgo(options.maxAge)}
+                        max={yearsAgo(options.minAge)}
+                        aria-describedby={`${id}-age`}
+                        onChange={(e) => setDate(e.target.value)}
+                    />
+                    <p id={`${id}-age`} className="text-mute text-[13px]" aria-live="polite">
+                        {age !== null ? t('admin.dob.new_age', { age: number(age) }) : ''}
+                    </p>
+                    {crosses && <p className="bg-sun/20 rounded-lg p-2.5 text-sm">{t(`admin.dob.${crosses}`)}</p>}
+                </div>
+            )}
+        </DecisionDialog>
     );
 }

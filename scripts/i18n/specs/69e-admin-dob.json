@@ -1,0 +1,250 @@
+{
+    "// note": "B33 follow-up (decisions.md 2026-12-29): Administration › Accounts, the team corrects the date of birth of a player's or coach's passport with a reason shown to the member (bell). Manual texts: native review needed.",
+    "admin.dob.label": {
+        "// note": "{date}: the date of birth (long date); {age}: the age in years (a number).",
+        "manual": {
+            "fr": "Date de naissance : {date} · âge : {age}",
+            "en": "Date of birth: {date} · age: {age}",
+            "es": "Fecha de nacimiento: {date} · edad: {age}",
+            "pt": "Data de nascimento: {date} · idade: {age}",
+            "de": "Geburtsdatum: {date} · Alter: {age}",
+            "ru": "Дата рождения: {date} · возраст: {age}",
+            "zh": "出生日期：{date} · 年龄：{age}",
+            "ar": "تاريخ الميلاد: {date} · العمر: {age}"
+        }
+    },
+    "admin.dob.minor_tag": {
+        "manual": {
+            "fr": "Moins de 18 ans",
+            "en": "Under 18",
+            "es": "Menor de 18",
+            "pt": "Menor de 18",
+            "de": "Unter 18",
+            "ru": "Младше 18",
+            "zh": "未满 18 岁",
+            "ar": "دون 18 عامًا"
+        }
+    },
+    "admin.dob.correct": {
+        "manual": {
+            "fr": "Corriger la date de naissance",
+            "en": "Correct the date of birth",
+            "es": "Corregir la fecha de nacimiento",
+            "pt": "Corrigir a data de nascimento",
+            "de": "Geburtsdatum korrigieren",
+            "ru": "Исправить дату рождения",
+            "zh": "更正出生日期",
+            "ar": "تصحيح تاريخ الميلاد"
+        }
+    },
+    "admin.dob.title": {
+        "// note": "{name}: the member's name.",
+        "manual": {
+            "fr": "Corriger la date de naissance de {name}",
+            "en": "Correct the date of birth of {name}",
+            "es": "Corregir la fecha de nacimiento de {name}",
+            "pt": "Corrigir a data de nascimento de {name}",
+            "de": "Geburtsdatum von {name} korrigieren",
+            "ru": "Исправить дату рождения: {name}",
+            "zh": "更正 {name} 的出生日期",
+            "ar": "تصحيح تاريخ ميلاد {name}"
+        }
+    },
+    "admin.dob.text": {
+        "manual": {
+            "fr": "Seulement quand le membre montre que la date est fausse (par exemple avec une pièce d'identité). Le membre reçoit une notification avec la nouvelle date et votre motif.",
+            "en": "Only when the member shows that the date is wrong (for example with an identity document). The member gets a notification with the new date and your reason.",
+            "es": "Solo cuando el miembro demuestre que la fecha es incorrecta (por ejemplo, con un documento de identidad). El miembro recibe una notificación con la nueva fecha y tu motivo.",
+            "pt": "Apenas quando o membro mostrar que a data está errada (por exemplo, com um documento de identidade). O membro recebe uma notificação com a nova data e o seu motivo.",
+            "de": "Nur wenn das Mitglied zeigt, dass das Datum falsch ist (zum Beispiel mit einem Ausweis). Das Mitglied erhält eine Benachrichtigung mit dem neuen Datum und Ihrer Begründung.",
+            "ru": "Только если участник подтвердил, что дата неверна (например, документом, удостоверяющим личность). Участник получит уведомление с новой датой и вашей причиной.",
+            "zh": "仅在会员证明日期有误时使用（例如出示身份证件）。会员会收到一条通知，包含新日期和您填写的原因。",
+            "ar": "فقط عندما يُثبت العضو أن التاريخ خاطئ (مثلًا بوثيقة هوية). يتلقى العضو إشعارًا بالتاريخ الجديد وبالسبب الذي كتبته."
+        }
+    },
+    "admin.dob.current": {
+        "// note": "{date}: the date of birth now (long date); {age}: the age now (a number).",
+        "manual": {
+            "fr": "Date de naissance actuelle : {date} (âge : {age})",
+            "en": "Date of birth now: {date} (age: {age})",
+            "es": "Fecha de nacimiento actual: {date} (edad: {age})",
+            "pt": "Data de nascimento atual: {date} (idade: {age})",
+            "de": "Aktuelles Geburtsdatum: {date} (Alter: {age})",
+            "ru": "Дата рождения сейчас: {date} (возраст: {age})",
+            "zh": "当前出生日期：{date}（年龄：{age}）",
+            "ar": "تاريخ الميلاد الحالي: {date} (العمر: {age})"
+        }
+    },
+    "admin.dob.new": {
+        "manual": {
+            "fr": "Nouvelle date de naissance",
+            "en": "New date of birth",
+            "es": "Nueva fecha de nacimiento",
+            "pt": "Nova data de nascimento",
+            "de": "Neues Geburtsdatum",
+            "ru": "Новая дата рождения",
+            "zh": "新的出生日期",
+            "ar": "تاريخ الميلاد الجديد"
+        }
+    },
+    "admin.dob.new_age": {
+        "// note": "{age}: the age with the new date (a number).",
+        "manual": {
+            "fr": "Nouvel âge : {age}",
+            "en": "New age: {age}",
+            "es": "Nueva edad: {age}",
+            "pt": "Nova idade: {age}",
+            "de": "Neues Alter: {age}",
+            "ru": "Новый возраст: {age}",
+            "zh": "新的年龄：{age}",
+            "ar": "العمر الجديد: {age}"
+        }
+    },
+    "admin.dob.to_minor": {
+        "manual": {
+            "fr": "Avec cette date, le membre a moins de 18 ans : les règles des moins de 18 ans s'appliquent tout de suite. Ses vidéos et photos publiques ne sont plus visibles que par les clubs vérifiés, sa fiche joueur publique et son statut de contrat sont désactivés, un entraîneur quitte Réseau › Coachs, et il faut un parent ou tuteur lié pour apparaître dans la recherche de talents des clubs. Les Messages et les candidatures suivent les règles des moins de 18 ans.",
+            "en": "With this date the member is under 18: the under-18 rules apply at once. Their public videos and photos become visible to verified clubs only, their public player card and contract status are turned off, a coach leaves Network › Coaches, and a linked parent or guardian is needed to appear in the clubs' talent search. Messages and applications follow the under-18 rules.",
+            "es": "Con esta fecha, el miembro es menor de 18 años: las reglas para menores de 18 se aplican de inmediato. Sus vídeos y fotos públicos pasan a ser visibles solo para clubes verificados, su ficha pública de jugador y su estado de contrato se desactivan, un entrenador sale de Red › Entrenadores, y necesita un padre, madre o tutor vinculado para aparecer en la búsqueda de talentos de los clubes. Los Mensajes y las candidaturas siguen las reglas para menores de 18.",
+            "pt": "Com esta data, o membro tem menos de 18 anos: as regras para menores de 18 aplicam-se de imediato. Os seus vídeos e fotos públicos passam a ser visíveis apenas para clubes verificados, o seu cartão público de jogador e o estado do contrato são desativados, um treinador sai de Rede › Treinadores, e é preciso um pai, mãe ou tutor associado para aparecer na pesquisa de talentos dos clubes. As Mensagens e as candidaturas seguem as regras para menores de 18.",
+            "de": "Mit diesem Datum ist das Mitglied unter 18: Die Regeln für unter 18-Jährige gelten sofort. Öffentliche Videos und Fotos sind nur noch für verifizierte Vereine sichtbar, die öffentliche Spielerkarte und der Vertragsstatus werden ausgeschaltet, ein Trainer verlässt Netzwerk › Trainer, und für die Talentsuche der Vereine ist ein verknüpfter Elternteil oder Vormund nötig. Nachrichten und Bewerbungen folgen den Regeln für unter 18-Jährige.",
+            "ru": "С этой датой участнику меньше 18 лет: правила для несовершеннолетних действуют сразу. Его публичные видео и фото становятся видны только проверенным клубам, публичная карточка игрока и статус контракта отключаются, тренер исчезает из раздела Сеть › Тренеры, а для поиска талантов клубами нужен связанный родитель или опекун. Сообщения и отклики подчиняются правилам для несовершеннолетних.",
+            "zh": "按此日期，该会员未满 18 岁：未成年人规则立即生效。其公开的视频和照片将仅对已认证俱乐部可见，公开球员卡和合同状态将被关闭，教练将不再出现在“人脉 › 教练”中，并且需要关联的父母或监护人才能出现在俱乐部的人才搜索中。消息和申请遵循未成年人规则。",
+            "ar": "بهذا التاريخ يكون العضو دون 18 عامًا: تُطبَّق قواعد القاصرين فورًا. تصبح مقاطع الفيديو والصور العامة مرئية للأندية الموثَّقة فقط، وتُوقَف بطاقة اللاعب العامة وحالة العقد، ويخرج المدرب من الشبكة › المدربون، ويلزم ولي أمر أو وصي مرتبط للظهور في بحث الأندية عن المواهب. تتبع الرسائل والطلبات قواعد القاصرين."
+        }
+    },
+    "admin.dob.to_adult": {
+        "manual": {
+            "fr": "Avec cette date, le membre a 18 ans ou plus : les règles des moins de 18 ans s'arrêtent comme à un 18e anniversaire (le lien parent ou tuteur ne compte plus). Rien n'est rendu public automatiquement : le membre choisit.",
+            "en": "With this date the member is 18 or over: the under-18 rules stop as on an 18th birthday (the parent or guardian link no longer counts). Nothing is made public again by itself: the member chooses.",
+            "es": "Con esta fecha, el miembro tiene 18 años o más: las reglas para menores de 18 dejan de aplicarse como en un 18.º cumpleaños (el vínculo con el padre, la madre o el tutor ya no cuenta). Nada vuelve a ser público por sí solo: el miembro decide.",
+            "pt": "Com esta data, o membro tem 18 anos ou mais: as regras para menores de 18 deixam de se aplicar como num 18.º aniversário (a ligação ao pai, mãe ou tutor deixa de contar). Nada volta a ser público sozinho: o membro decide.",
+            "de": "Mit diesem Datum ist das Mitglied 18 oder älter: Die Regeln für unter 18-Jährige enden wie an einem 18. Geburtstag (die Verknüpfung mit dem Elternteil oder Vormund zählt nicht mehr). Nichts wird von selbst wieder öffentlich: Das Mitglied entscheidet.",
+            "ru": "С этой датой участнику 18 лет или больше: правила для несовершеннолетних перестают действовать, как в день 18-летия (связь с родителем или опекуном больше не учитывается). Ничего не становится публичным само: решает участник.",
+            "zh": "按此日期，该会员已满 18 岁：未成年人规则如同 18 岁生日当天一样停止（与父母或监护人的关联不再生效）。任何内容都不会自动重新公开：由会员自己决定。",
+            "ar": "بهذا التاريخ يكون عمر العضو 18 عامًا أو أكثر: تتوقف قواعد القاصرين كما في عيد الميلاد الثامن عشر (لم يعد الارتباط بولي الأمر أو الوصي معتبرًا). لا يصبح أي شيء عامًا من تلقاء نفسه: العضو هو من يختار."
+        }
+    },
+    "admin.dob.send": {
+        "manual": {
+            "fr": "Corriger la date",
+            "en": "Correct the date",
+            "es": "Corregir la fecha",
+            "pt": "Corrigir a data",
+            "de": "Datum korrigieren",
+            "ru": "Исправить дату",
+            "zh": "更正日期",
+            "ar": "تصحيح التاريخ"
+        }
+    },
+    "admin.dob.last": {
+        "// note": "{from}, {to}: the old and new dates of birth (long dates).",
+        "manual": {
+            "fr": "Date de naissance corrigée : {from} → {to}",
+            "en": "Date of birth corrected: {from} → {to}",
+            "es": "Fecha de nacimiento corregida: {from} → {to}",
+            "pt": "Data de nascimento corrigida: {from} → {to}",
+            "de": "Geburtsdatum korrigiert: {from} → {to}",
+            "ru": "Дата рождения исправлена: {from} → {to}",
+            "zh": "出生日期已更正：{from} → {to}",
+            "ar": "تم تصحيح تاريخ الميلاد: {from} ← {to}"
+        }
+    },
+    "admin.errors.dob_none": {
+        "manual": {
+            "fr": "Ce compte n'a pas de date de naissance à corriger.",
+            "en": "This account has no date of birth to correct.",
+            "es": "Esta cuenta no tiene fecha de nacimiento que corregir.",
+            "pt": "Esta conta não tem data de nascimento para corrigir.",
+            "de": "Dieses Konto hat kein Geburtsdatum, das korrigiert werden kann.",
+            "ru": "У этого аккаунта нет даты рождения, которую можно исправить.",
+            "zh": "此账户没有可更正的出生日期。",
+            "ar": "لا يوجد في هذا الحساب تاريخ ميلاد لتصحيحه."
+        }
+    },
+    "admin.errors.dob_invalid": {
+        "manual": {
+            "fr": "Choisissez une date valide.",
+            "en": "Choose a valid date.",
+            "es": "Elige una fecha válida.",
+            "pt": "Escolha uma data válida.",
+            "de": "Wählen Sie ein gültiges Datum.",
+            "ru": "Выберите правильную дату.",
+            "zh": "请选择有效的日期。",
+            "ar": "اختر تاريخًا صحيحًا."
+        }
+    },
+    "admin.errors.dob_same": {
+        "manual": {
+            "fr": "C'est déjà la date de naissance enregistrée.",
+            "en": "This is already the saved date of birth.",
+            "es": "Ya es la fecha de nacimiento guardada.",
+            "pt": "Esta já é a data de nascimento guardada.",
+            "de": "Das ist bereits das gespeicherte Geburtsdatum.",
+            "ru": "Это уже сохранённая дата рождения.",
+            "zh": "这已是保存的出生日期。",
+            "ar": "هذا هو تاريخ الميلاد المحفوظ بالفعل."
+        }
+    },
+    "admin.errors.dob_future": {
+        "manual": {
+            "fr": "Une date de naissance ne peut pas être dans le futur.",
+            "en": "A date of birth can't be in the future.",
+            "es": "Una fecha de nacimiento no puede estar en el futuro.",
+            "pt": "Uma data de nascimento não pode estar no futuro.",
+            "de": "Ein Geburtsdatum kann nicht in der Zukunft liegen.",
+            "ru": "Дата рождения не может быть в будущем.",
+            "zh": "出生日期不能是将来的日期。",
+            "ar": "لا يمكن أن يكون تاريخ الميلاد في المستقبل."
+        }
+    },
+    "admin.errors.dob_too_young": {
+        "manual": {
+            "fr": "Avec cette date, le membre aurait moins de 8 ans, l'âge minimum sur Contactfoot.",
+            "en": "With this date the member would be under 8, the youngest age allowed on Contactfoot.",
+            "es": "Con esta fecha, el miembro tendría menos de 8 años, la edad mínima en Contactfoot.",
+            "pt": "Com esta data, o membro teria menos de 8 anos, a idade mínima no Contactfoot.",
+            "de": "Mit diesem Datum wäre das Mitglied unter 8, dem Mindestalter auf Contactfoot.",
+            "ru": "С этой датой участнику было бы меньше 8 лет — это минимальный возраст на Contactfoot.",
+            "zh": "按此日期，该会员将不满 8 岁，而 8 岁是 Contactfoot 的最低年龄。",
+            "ar": "بهذا التاريخ سيكون عمر العضو أقل من 8 سنوات، وهو الحد الأدنى للعمر على Contactfoot."
+        }
+    },
+    "admin.errors.dob_too_old": {
+        "manual": {
+            "fr": "Vérifiez l'année de naissance.",
+            "en": "Check the year of birth.",
+            "es": "Comprueba el año de nacimiento.",
+            "pt": "Verifique o ano de nascimento.",
+            "de": "Prüfen Sie das Geburtsjahr.",
+            "ru": "Проверьте год рождения.",
+            "zh": "请检查出生年份。",
+            "ar": "تحقّق من سنة الميلاد."
+        }
+    },
+    "notifications.admin_dob_corrected": {
+        "// note": "{date}: the new date of birth; {reason}: the team's reason.",
+        "manual": {
+            "fr": "Contactfoot a corrigé votre date de naissance : {date}. Motif : {reason}",
+            "en": "Contactfoot corrected your date of birth: {date}. Reason: {reason}",
+            "es": "Contactfoot corrigió tu fecha de nacimiento: {date}. Motivo: {reason}",
+            "pt": "O Contactfoot corrigiu a sua data de nascimento: {date}. Motivo: {reason}",
+            "de": "Contactfoot hat Ihr Geburtsdatum korrigiert: {date}. Begründung: {reason}",
+            "ru": "Contactfoot исправил вашу дату рождения: {date}. Причина: {reason}",
+            "zh": "Contactfoot 已更正您的出生日期：{date}。原因：{reason}",
+            "ar": "صحّح Contactfoot تاريخ ميلادك: {date}. السبب: {reason}"
+        }
+    },
+    "notifications.admin_dob_corrected_minor": {
+        "// note": "Same as admin_dob_corrected, when the new date makes the member under 18.",
+        "manual": {
+            "fr": "Contactfoot a corrigé votre date de naissance : {date}. Vous avez moins de 18 ans : les règles des moins de 18 ans s'appliquent, liez un parent ou tuteur dans Mon passeport. Motif : {reason}",
+            "en": "Contactfoot corrected your date of birth: {date}. You are under 18: the under-18 rules apply, link a parent or guardian in My passport. Reason: {reason}",
+            "es": "Contactfoot corrigió tu fecha de nacimiento: {date}. Eres menor de 18 años: se aplican las reglas para menores, vincula a un padre, madre o tutor en Mi pasaporte. Motivo: {reason}",
+            "pt": "O Contactfoot corrigiu a sua data de nascimento: {date}. Tem menos de 18 anos: aplicam-se as regras para menores, associe um pai, mãe ou tutor em O meu passaporte. Motivo: {reason}",
+            "de": "Contactfoot hat Ihr Geburtsdatum korrigiert: {date}. Sie sind unter 18: Es gelten die Regeln für unter 18-Jährige, verknüpfen Sie einen Elternteil oder Vormund in Mein Pass. Begründung: {reason}",
+            "ru": "Contactfoot исправил вашу дату рождения: {date}. Вам меньше 18 лет: действуют правила для несовершеннолетних, привяжите родителя или опекуна в разделе «Мой паспорт». Причина: {reason}",
+            "zh": "Contactfoot 已更正您的出生日期：{date}。您未满 18 岁：未成年人规则适用，请在“我的护照”中关联父母或监护人。原因：{reason}",
+            "ar": "صحّح Contactfoot تاريخ ميلادك: {date}. عمرك أقل من 18 عامًا: تُطبَّق قواعد القاصرين، اربط ولي أمر أو وصيًّا في جوازي الرياضي. السبب: {reason}"
+        }
+    }
+}

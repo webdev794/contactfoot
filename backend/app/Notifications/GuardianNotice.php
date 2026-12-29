@@ -11,13 +11,15 @@ use Illuminate\Notifications\Notification;
  * guardian_invited_unnamed is the text of a guardian_invited bell whose child name failed the contact checker (B97).
  * guardian_released (Administration › Guardian links, part 2a): to both sides when the team releases a link on hold (it
  * counts again), guardian_held_again to both when that release is undone (on hold again); an admin ending the link sends guardian_ended signed "Contactfoot" (Guardian::end).
+ * guardian_dob_corrected (Administration › Accounts, 2026-12-29): to a parent or guardian whose link stopped counting
+ * because the team corrected the child's date of birth to 18 or over (User::correctDateOfBirthBy; no date, no reason).
  * guardian_child_id / guardian_user_id let the account erase remove bells that name an erased account.
  */
 class GuardianNotice extends Notification
 {
     public const TYPE_PREFIX = 'notifications.';
 
-    public const KEYS = ['guardian_invited', 'guardian_accepted', 'guardian_declined', 'guardian_ended', 'guardian_removed', 'guardian_released', 'guardian_held_again'];
+    public const KEYS = ['guardian_invited', 'guardian_accepted', 'guardian_declined', 'guardian_ended', 'guardian_removed', 'guardian_released', 'guardian_held_again', 'guardian_dob_corrected'];
 
     /** @return list<string> */
     public static function types(): array

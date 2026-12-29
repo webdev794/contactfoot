@@ -2,10 +2,12 @@
 
 namespace App\Services;
 
+use App\Http\Controllers\PassportController;
 use App\Models\AdminDecision;
 use App\Models\Club;
 use App\Models\User;
 use App\Notifications\AdminDecisionNotice;
+use Carbon\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -17,6 +19,9 @@ use Illuminate\Validation\ValidationException;
  * account (admins are managed by the site owner) and never the admin's own; nothing is ever deleted from here. Each
  * decision is stored in admin_decisions (who, when, reason) and the member gets a bell with the reason (the form says
  * it is shown to them).
+ *
+ * B33 follow-up (decisions.md 2026-12-29): the team also corrects a player's or coach's date of birth with a reason
+ * (correctDateOfBirth, User::correctDateOfBirthBy): admin_decisions kind date_of_birth with the two dates, a bell.
  */
 final class AdminAccounts
 {
@@ -44,12 +49,13 @@ final class AdminAccounts
             $ids = TextSearch::keys(clone $query, ['name', 'email'], $q, self::MAX_RESULTS + 1);
             $query->whereKey($ids);
         }
-        $users = $query->with('clubs:id,name')->limit(self::MAX_RESULTS + 1)->get();
+        $users = $query->with('clubs:id,name', 'playerProfile:id,user_id,date_of_birth', 'coachProfile:id,user_id,date_of_birth')->limit(self::MAX_RESULTS + 1)->get();
         $shown = $users->take(self::MAX_RESULTS);
         $last = self::lastDecisions($shown->pluck('id')->all());
+        $lastDob = self::lastDecisions($shown->pluck('id')->all(), AdminDecision::DATE_OF_BIRTH);
 
         return [
-            'accounts' => $shown->map(fn (User $u) => self::card($u, $last->get($u->id), $admin))->values()->all(),
+            'accounts' => $shown->map(fn (User $u) => self::card($u, $last->get($u->id), $lastDob->get($u->id), $admin))->values()->all(),
             'more' => $users->count() > self::MAX_RESULTS,
         ];
     }
@@ -98,22 +104,92 @@ final class AdminAccounts
     }
 
     /**
+     * B33 follow-up (decisions.md 2026-12-29): correct the date of birth of the member's passport ($shown: the date the
+     * page showed) to $date (Y-m-d), with a reason shown to the member in a bell. Refused (translation keys): an admin
+     * account or one's own (as suspend), no passport date of birth (admin.errors.dob_none), the date changed meanwhile
+     * (admin.errors.changed), the same date (admin.errors.dob_same), a date in the future (admin.errors.dob_future), one
+     * that makes the member younger than the site's minimum age (admin.errors.dob_too_young) or older than its maximum
+     * (admin.errors.dob_too_old). The passport model applies the under-18 rules (User::correctDateOfBirthBy).
+     */
+    public static function correctDateOfBirth(User $admin, User $account, string $date, string $shown, string $reason): void
+    {
+        DB::transaction(function () use ($admin, $account, $date, $shown, $reason) {
+            $account = User::lockForUpdate()->find($account->id);
+            if ($account === null) {
+                throw ValidationException::withMessages(['date_of_birth' => 'admin.errors.changed']);
+            }
+            if ($account->is($admin)) {
+                throw ValidationException::withMessages(['date_of_birth' => 'admin.errors.own_account']);
+            }
+            if ($account->isAdmin()) {
+                throw ValidationException::withMessages(['date_of_birth' => 'admin.errors.admin_account']);
+            }
+            $profile = $account->passportWithDateOfBirth();
+            if ($profile === null) {
+                throw ValidationException::withMessages(['date_of_birth' => 'admin.errors.dob_none']);
+            }
+            $from = $profile->date_of_birth->toDateString();
+            if ($from !== $shown) {
+                throw ValidationException::withMessages(['date_of_birth' => 'admin.errors.changed']);
+            }
+            $new = Carbon::createFromFormat('!Y-m-d', $date);
+            $error = match (true) {
+                $new->toDateString() === $from => 'admin.errors.dob_same',
+                $new->isAfter(today()) => 'admin.errors.dob_future',
+                $new->toDateString() > today()->subYears(PassportController::MIN_AGE)->toDateString() => 'admin.errors.dob_too_young',
+                ! User::dateOfBirthAllowed($new) => 'admin.errors.dob_too_old',
+                default => null,
+            };
+            if ($error !== null) {
+                throw ValidationException::withMessages(['date_of_birth' => $error]);
+            }
+
+            $decision = AdminDecision::record($admin, AdminDecision::DATE_OF_BIRTH, AdminDecision::CORRECTED, null, $account, $reason,
+                null, ['from' => $from, 'to' => $new->toDateString()]);
+            $account->correctDateOfBirthBy($admin, $new, $decision);
+            // Under 18 now: the bell also says the under-18 rules apply (a parent or guardian link to add).
+            $account->notify(new AdminDecisionNotice($account->isMinor() ? 'dob_corrected_minor' : 'dob_corrected',
+                ['date' => $new->toDateString(), 'reason' => $reason], 'passport'));
+        });
+    }
+
+    /**
      * @param  list<int>  $ids
      * @return Collection<int, AdminDecision>
      */
-    private static function lastDecisions(array $ids): Collection
+    private static function lastDecisions(array $ids, string $kind = AdminDecision::ACCOUNT): Collection
     {
-        return AdminDecision::where('kind', AdminDecision::ACCOUNT)->whereIn('user_id', $ids)->with('decider:id,name')
+        return AdminDecision::where('kind', $kind)->whereIn('user_id', $ids)->with('decider:id,name')
             ->orderByDesc('id')->get()->unique('user_id')->keyBy('user_id');
     }
 
     /**
-     * What the admin sees of an account (admin only: the email is shown to find the right person). Never a password, a
-     * phone number or a date of birth.
+     * The date of birth the team may correct (players' and coaches' passports that have one; B33 follow-up): the date
+     * (admin only, to compare with the member's proof), the age and whether it is under 18; null for other accounts.
+     *
+     * @return array{date: string, age: int, minor: bool}|null
+     */
+    private static function dob(User $u): ?array
+    {
+        $profile = match (true) {
+            $u->isPlayer() => $u->playerProfile,
+            $u->isCoach() => $u->coachProfile,
+            default => null,
+        };
+        if ($profile === null || $profile->date_of_birth === null) {
+            return null;
+        }
+
+        return ['date' => $profile->date_of_birth->toDateString(), 'age' => (int) $profile->age, 'minor' => $profile->isMinor()];
+    }
+
+    /**
+     * What the admin sees of an account (admin only: the email is shown to find the right person). Never a password or a
+     * phone number; the passport's date of birth only for players and coaches, to correct it (B33 follow-up, 2026-12-29).
      *
      * @return array<string, mixed>
      */
-    private static function card(User $u, ?AdminDecision $last, User $admin): array
+    private static function card(User $u, ?AdminDecision $last, ?AdminDecision $lastDob, User $admin): array
     {
         return [
             'id' => $u->id,
@@ -134,6 +210,15 @@ final class AdminAccounts
                 'on' => $last->created_at?->toDateString(),
                 'by' => TypedText::clean($last->decider?->name) ?: null,
                 'reason' => $last->reason,
+            ] : null,
+            // B33 follow-up: the passport's date of birth (players and coaches) and the team's latest correction of it.
+            'dob' => self::dob($u),
+            'dob_last' => $lastDob ? [
+                'on' => $lastDob->created_at?->toDateString(),
+                'by' => TypedText::clean($lastDob->decider?->name) ?: null,
+                'reason' => $lastDob->reason,
+                'from' => $lastDob->details['from'] ?? null,
+                'to' => $lastDob->details['to'] ?? null,
             ] : null,
         ];
     }

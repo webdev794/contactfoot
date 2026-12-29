@@ -3,6 +3,7 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Http\Controllers\PassportController;
 use App\Models\Concerns\ValidatesCodes;
 use App\Notifications\GuardianNotice;
 use App\Notifications\OfferRemovedNotice;
@@ -440,6 +441,65 @@ class User extends Authenticatable
         self::requireAccountAdmin($admin, $this);
         $this->forceFill(['status' => 'active'])->save();
         AuditLog::record($admin, 'user.reactivated', $this);
+    }
+
+    /**
+     * The passport that holds this account's date of birth (players: the player passport, coaches: the coach passport),
+     * when it has one; null otherwise (other account types have no date of birth).
+     */
+    public function passportWithDateOfBirth(): PlayerProfile|CoachProfile|null
+    {
+        $profile = match (true) {
+            $this->isPlayer() => $this->playerProfile()->first(),
+            $this->isCoach() => $this->coachProfile()->first(),
+            default => null,
+        };
+
+        return $profile?->date_of_birth !== null ? $profile : null;
+    }
+
+    /**
+     * Administration › Accounts (B33 follow-up, decisions.md 2026-12-29): the Contactfoot team corrects the date of birth
+     * of this member's passport ($decision: the AdminDecision with the reason and the two dates). Saved through the
+     * passport model, so the rules a passport saved under 18 already applies run as when the member saves it (public media
+     * to verified clubs only, player card and "show my contract" off, a coach out of Network › Coaches, guardian request
+     * bells forgotten); everything else follows the age at read time (guardian links, Messages, applications, the talent
+     * search, Free agents, Plans). Never an admin account or one's own; the date must be one a member could type
+     * (PassportController::MIN_AGE / MAX_AGE). Audit user.dob_corrected with the decision's id and whether the account
+     * was / is under 18: no date in it (audit rows outlive the account; the dates stay in the decision, which goes with it).
+     * A correction that makes the member 18 or over works like an 18th birthday (2026-12-29): each parent or guardian
+     * whose link counted and no longer does gets one neutral bell (guardian_dob_corrected: no date, never the team's
+     * reason); the member's guardian requests still waiting stay as they are (nobody can accept them any more:
+     * GuardianInvitation::acceptBlockReason child_unavailable; the member may cancel them).
+     */
+    public function correctDateOfBirthBy(User $admin, CarbonInterface $date, AdminDecision $decision): void
+    {
+        self::requireAccountAdmin($admin, $this);
+        $profile = $this->passportWithDateOfBirth();
+        if ($profile === null || ! self::dateOfBirthAllowed($date)) {
+            throw new \InvalidArgumentException('Only an existing date of birth, to a date a member could type.');
+        }
+        $wasMinor = $profile->isMinor();
+        $counted = Guardian::counting()->where('minor_user_id', $this->id)->pluck('guardian_user_id');
+        $profile->date_of_birth = $date->toDateString();
+        $profile->save();
+        $this->setRelation($profile instanceof PlayerProfile ? 'playerProfile' : 'coachProfile', $profile);
+        $stopped = $counted->diff(Guardian::counting()->where('minor_user_id', $this->id)->pluck('guardian_user_id'));
+        foreach (User::whereKey($stopped->all())->get() as $guardian) {
+            $guardian->notify(new GuardianNotice('guardian_dob_corrected', ['name' => $this->name], $this->id, $guardian->id));
+        }
+        AuditLog::record($admin, 'user.dob_corrected', $this, [
+            'decision' => $decision->id,
+            'was_minor' => $wasMinor,
+            'is_minor' => $profile->isMinor(),
+        ]);
+    }
+
+    /** A date of birth a member may have: at least PassportController::MIN_AGE years ago (so never in the future), under MAX_AGE. */
+    public static function dateOfBirthAllowed(CarbonInterface $date): bool
+    {
+        return $date->toDateString() <= today()->subYears(PassportController::MIN_AGE)->toDateString()
+            && $date->toDateString() > today()->subYears(PassportController::MAX_AGE)->toDateString();
     }
 
     private static function requireAccountAdmin(User $admin, User $account): void
