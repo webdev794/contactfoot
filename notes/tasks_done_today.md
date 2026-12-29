@@ -16,6 +16,9 @@ Only what was added to the website or app, in words for the client. Newest day o
 10. "Scholarships": clubs mark women's football scholarships; they also show on "Women's football".
 11. "Scholarships": a bell 7 days before the deadline of a scholarship you prepare (on your hosting).
 12. "Scholarships": the club's form warns while typing a fee, a visa promise or outside contacts.
+13. "Scholarships": a "Report this scholarship" button; the team checks reports in "Administration" › "Reports".
+14. "Free agents": clubs get a bell to confirm a player's contract status; the player gets a bell with the answer.
+15. "For clubs": a "Compare" button on each player card.
 
 **To test today's pages** (password for all: `password`; full login list under 2026-12-14):
 - test@example.com: "My passport" › "Share my player card" › open the link signed out.
@@ -24,6 +27,9 @@ Only what was added to the website or app, in words for the client. Newest day o
 - club@example.com: "My posted offers" › new offer with "Pay 20 000 F trial fee": refused.
 - test@example.com: "Scholarships" › "Maple Crest University" › "Message the club".
 - club@example.com: "Scholarships" › your scholarship › "Edit": tick "Women's football scholarship"; type "visa guaranteed": a warning shows.
+- test@example.com: "Scholarships" › a club's scholarship › "Report this scholarship"; then admin@example.com: "Administration" › "Reports".
+- club@example.com: the bell about Jean Mukendi › "Free agents" › "Contract confirmations".
+- club@example.com: "For clubs" › a player card › "Compare".
 
 ## 2026-12-28 (Monday)
 
