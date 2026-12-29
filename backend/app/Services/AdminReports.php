@@ -435,6 +435,7 @@ final class AdminReports
                 (new VirtualTrialSubmission)->getMorphClass() => 'virtual_trial',
                 (new TrialDayRegistration)->getMorphClass() => 'trial_day',
                 (new TrialInvitation)->getMorphClass() => 'trial_invitation',
+                (new Scholarship)->getMorphClass() => 'scholarship',
                 default => null,
             },
             'messages' => $messages->map(fn (Message $m) => [

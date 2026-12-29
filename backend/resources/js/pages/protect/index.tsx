@@ -11,7 +11,7 @@ import { useLabels } from '@/lib/labels';
 import { CONTACT, CONTACT_IS_DEMO, pagePath } from '@/lib/site';
 import { cn } from '@/lib/utils';
 import { Head, Link, useForm } from '@inertiajs/react';
-import { relativeTime } from '@shared/i18n';
+import { relativeTime, shortDate } from '@shared/i18n';
 import { FormEvent, RefObject, useEffect, useRef, useState } from 'react';
 
 interface MyReport {
@@ -19,7 +19,17 @@ interface MyReport {
     type: string;
     /** open | reviewing | resolved | dismissed (report_statuses) */
     status: string;
-    about: { kind: 'text' | 'offer' | 'conversation' | 'community_post' | 'other'; text: string | null; position?: string | null };
+    /**
+     * What the report is about, named as the reporter saw it (decisions.md 2026-12-29): text = Protect's own subject;
+     * gone = the item no longer exists; other = an item of another kind. text is the name (null when unknown or erased).
+     */
+    about: {
+        kind: 'text' | 'offer' | 'trial_day' | 'scholarship' | 'conversation' | 'community_post' | 'guardian_link' | 'gone' | 'other';
+        text: string | null;
+        position?: string | null;
+        club?: string | null;
+        date?: string | null;
+    };
     created_at: string | null;
 }
 
@@ -379,21 +389,37 @@ const STATUS_KEY: Record<string, string> = {
 
 function MyReports({ signedIn, reports }: { signedIn: boolean; reports: MyReport[] }) {
     const t = useT();
-    const { locale } = useLocale();
+    const { locale, intl } = useLocale();
     const label = useLabels();
 
+    // Every name is isolated (U+2068 … U+2069): a Latin club or university name keeps its place in an Arabic sentence.
+    const iso = (text: string | null | undefined) => (text ? `\u2068${text}\u2069` : '');
+    const list = (...parts: (string | null | undefined)[]) =>
+        parts
+            .filter((p): p is string => !!p)
+            .map(iso)
+            .join(' · ');
     const about = (r: MyReport) => {
-        switch (r.about.kind) {
+        const a = r.about;
+        switch (a.kind) {
             case 'text':
-                return r.about.text ?? '';
+                return a.text ? t('protect.mine.subject', { what: iso(a.text) }) : '';
             case 'offer':
-                return t('protect.mine.offer', {
-                    what: [r.about.text, r.about.position ? label.position(r.about.position) : null].filter(Boolean).join(' · '),
-                });
+                return t('protect.mine.offer', { what: list(a.text, a.position ? label.position(a.position) : null) });
+            case 'trial_day':
+                return t('protect.mine.trial_day', { what: list(a.text, a.club, a.date ? shortDate(a.date, intl) : null) });
+            case 'scholarship':
+                return a.club
+                    ? t('protect.mine.scholarship', { what: list(a.text, a.club) })
+                    : t('protect.mine.scholarship_contactfoot', { what: iso(a.text) });
             case 'conversation':
-                return t('protect.mine.conversation');
+                return a.text ? t('protect.mine.conversation_with', { name: iso(a.text) }) : t('protect.mine.conversation');
             case 'community_post':
-                return t('protect.mine.community_post');
+                return a.text ? t('protect.mine.community_post_by', { name: iso(a.text) }) : t('protect.mine.community_post');
+            case 'guardian_link':
+                return a.text ? t('protect.mine.guardian_link', { name: iso(a.text) }) : t('protect.mine.guardian_link_ended');
+            case 'gone':
+                return t('protect.mine.gone');
             default:
                 return '';
         }

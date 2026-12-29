@@ -7,6 +7,7 @@ use App\Models\CoachProfile;
 use App\Models\NewsArticle;
 use App\Models\Offer;
 use App\Models\PlayerProfile;
+use App\Models\Scholarship;
 use App\Models\TrialDay;
 use App\Models\User;
 use App\Services\OfferBoard;
@@ -26,7 +27,9 @@ use Inertia\Response;
  * - coaches who say they coach in women's football (coach_profiles.womens_football), listed on Network › Coaches;
  * - women's football trial days (trial_days.is_womens) through TrialDay::publiclyVisible();
  * - women's football news written by the Contactfoot team (news category "womens").
- * Sponsors and scholarships can't be marked as women's yet: the page says so (temporary wording, work_done.md).
+ * - scholarships marked women's football by their club or the Contactfoot team (scholarships.is_womens, decisions.md
+ *   2026-12-29) through Scholarship::publiclyVisible(), soonest deadline first.
+ * Sponsor programmes can't be marked as women's yet: the page says so (temporary wording, work_done.md).
  */
 class WomensFootballController extends Controller
 {
@@ -106,6 +109,18 @@ class WomensFootballController extends Controller
                     'time' => $d->start_time,
                     'club' => $d->club?->name,
                     'example' => $d->is_example,
+                ])->values(),
+            'scholarships' => Scholarship::publiclyVisible()->where('is_womens', true)->with('club')
+                ->orderBy('deadline')->orderBy('institution')->orderBy('id')->limit(self::LIST_LIMIT)->get()
+                ->map(fn (Scholarship $s) => [
+                    'id' => $s->id,
+                    'institution' => $s->institution,
+                    'club' => $s->club?->name,
+                    'country' => $s->country,
+                    'level' => $s->level,
+                    'funding' => $s->funding,
+                    'deadline' => $s->deadline->toDateString(),
+                    'example' => $s->is_demo,
                 ])->values(),
             'news' => NewsArticle::published()->where('category', 'womens')
                 ->orderByDesc('published_at')->orderByDesc('id')->limit(self::NEWS_LIMIT)->get()

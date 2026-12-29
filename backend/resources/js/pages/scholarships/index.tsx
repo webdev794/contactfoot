@@ -3,6 +3,7 @@ import { chip } from '@/components/news/article-meta';
 import { btnGhost, btnPitch } from '@/components/opportunities/offer-card';
 import { FieldError, inputClass } from '@/components/passport/fields';
 import { openAuthDialog } from '@/components/site/account-menu';
+import { MessageButton } from '@/components/site/message-button';
 import { HeroStat, SiteHero } from '@/components/site/site-hero';
 import SiteLayout from '@/layouts/site-layout';
 import { ageRangeVariant } from '@/lib/age-range';
@@ -12,8 +13,9 @@ import { pagePath } from '@/lib/site';
 import { cn } from '@/lib/utils';
 import { Head, Link, router, useForm } from '@inertiajs/react';
 import { shortDate } from '@shared/i18n';
-import { X } from 'lucide-react';
-import { FormEvent, useCallback, useState } from 'react';
+import { checkMessage, type OfferCheckFlag } from '@shared/offerChecker';
+import { MessageCircle, X } from 'lucide-react';
+import { FormEvent, useCallback, useMemo, useState } from 'react';
 
 type Mode = 'guest' | 'player' | 'club' | 'other';
 
@@ -31,6 +33,10 @@ interface Scholarship {
     age_max: number | null;
     /** Demo row ("Example" tag). */
     is_demo: boolean;
+    /** Marked women's football by its club or the Contactfoot team ("Women's football" tag and filter). */
+    is_womens: boolean;
+    /** The Contactfoot team (an active admin) can mark or unmark this row: one Contactfoot lists. */
+    can_mark: boolean;
     /** The club's own texts (null for the scholarships Contactfoot lists). */
     about: string | null;
     how_to_apply: string | null;
@@ -39,6 +45,10 @@ interface Scholarship {
     reported: boolean;
     /** Why "Track" is refused for this player (scholarships.errors.*), null when allowed. */
     block: string | null;
+    /** "Message the club" is offered (a club's row; guests, players and coaches who are not its members). */
+    message: boolean;
+    /** The viewer's conversation about it in Messages, null when none yet. */
+    conversation: number | null;
 }
 
 interface TrackedApplication {
@@ -69,6 +79,7 @@ interface PostedScholarship {
     description: string | null;
     how_to_apply: string | null;
     is_demo: boolean;
+    is_womens: boolean;
     /** hidden: while Contactfoot checks a report; removed: by Contactfoot (decisions.md 2026-12-29). */
     state: 'open' | 'unlisted' | 'expired' | 'closed' | 'hidden' | 'removed';
     /** How many players track it: a number only, never who. */
@@ -107,6 +118,8 @@ interface Options {
 interface Props {
     stats: { open_offers: number; countries_covered: number; new_today: number };
     mode: Mode;
+    /** Opened with ?womens=1 (link from Football › Women's football): the women's football filter is on. */
+    womensOnly: boolean;
     scholarships: Scholarship[];
     /** The list holds demo rows (tagged "Example"). */
     demo: boolean;
@@ -160,13 +173,32 @@ function useAges() {
     };
 }
 
+/** The checker flags that make the server refuse a club's text (Scholarship::BLOCKED_FLAGS, same order), with their reason. */
+const BLOCKED_FLAGS: [OfferCheckFlag, string][] = [
+    ['asks_for_money', 'asks_for_money'],
+    ['guaranteed_visa', 'guarantee'],
+    ['guaranteed_contract', 'guarantee'],
+];
+
+/**
+ * Why the server would refuse this text (Scholarship::textBlockReason, through the shared checker that mirrors ScamSignals):
+ * asks_for_money, guarantee or outside_contact, or null. Runs in the browser while the club types; nothing is sent.
+ */
+function textSign(text: string): string | null {
+    if (!text.trim()) return null;
+    const result = checkMessage(text);
+    const blocked = BLOCKED_FLAGS.find(([flag]) => result.flags.includes(flag));
+    if (blocked) return blocked[1];
+    return result.outsideContact || result.flags.includes('private_contact') ? 'outside_contact' : null;
+}
+
 /** A line still to prepare whose deadline is today or within the reminder window (and still listed). */
 function isSoon(a: TrackedApplication, remindDays: number): boolean {
     return a.state === null && a.status === 'to_prepare' && a.days_left !== null && a.days_left >= 0 && a.days_left <= remindDays;
 }
 
 export default function Scholarships(props: Props) {
-    const { stats, mode, scholarships, demo, applications, block, club, options } = props;
+    const { stats, mode, scholarships, demo, applications, block, club, options, womensOnly } = props;
     const t = useT();
     const { number } = useLocale();
     const date = useDate();
@@ -178,6 +210,10 @@ export default function Scholarships(props: Props) {
     // Guests are asked to sign in first (the route needs an account).
     const report = (s: Scholarship) => (mode === 'guest' ? openAuthDialog('signin') : setReporting(s));
     const soon = mode === 'player' ? applications.filter((a) => isSoon(a, options.remindDays)).length : 0;
+    // "Women's football" filter (decisions.md 2026-12-29): shown when a listed scholarship is marked, or when opened with it.
+    const [womens, setWomens] = useState(womensOnly);
+    const hasWomens = scholarships.some((s) => s.is_womens);
+    const shown = womens ? scholarships.filter((s) => s.is_womens) : scholarships;
 
     const track = (s: Scholarship) => {
         setRowError(null);
@@ -257,15 +293,36 @@ export default function Scholarships(props: Props) {
             <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,400px)]">
                 <section className={cn(panel, 'self-start')}>
                     <h2 className="text-[24px]">{t('scholarships.open_title')}</h2>
-                    {scholarships.length === 0 ? (
-                        <p className="text-mute mt-2">{t('scholarships.empty')}</p>
+                    {(hasWomens || womens) && (
+                        <div role="group" aria-label={t('scholarships.filter.label')} className="mt-2 flex flex-wrap gap-2">
+                            {[false, true].map((on) => (
+                                <button
+                                    key={String(on)}
+                                    type="button"
+                                    aria-pressed={womens === on}
+                                    onClick={() => setWomens(on)}
+                                    className={cn(
+                                        'min-h-10 rounded-full border px-3.5 text-sm font-semibold',
+                                        womens === on ? 'border-pitch bg-pitch text-white' : 'border-line bg-surface text-ink',
+                                    )}
+                                >
+                                    {on ? t('opportunities.tag.womens') : t('scholarships.filter.all')}
+                                </button>
+                            ))}
+                        </div>
+                    )}
+                    {shown.length === 0 ? (
+                        <p className="text-mute mt-2">
+                            {womens && scholarships.length > 0 ? t('scholarships.filter.empty') : t('scholarships.empty')}
+                        </p>
                     ) : (
                         <ul className="mt-1">
-                            {scholarships.map((s) => (
+                            {shown.map((s) => (
                                 <ScholarshipRow
                                     key={s.id}
                                     s={s}
                                     canTrack={mode === 'guest' || mode === 'player'}
+                                    guest={mode === 'guest'}
                                     busy={busyId === s.id}
                                     onTrack={() => track(s)}
                                     onReport={() => report(s)}
@@ -332,6 +389,7 @@ export default function Scholarships(props: Props) {
 function ScholarshipRow({
     s,
     canTrack,
+    guest,
     busy,
     onTrack,
     onReport,
@@ -339,6 +397,7 @@ function ScholarshipRow({
 }: {
     s: Scholarship;
     canTrack: boolean;
+    guest: boolean;
     busy: boolean;
     onTrack: () => void;
     onReport: () => void;
@@ -372,9 +431,10 @@ function ScholarshipRow({
                     </p>
                     <p className="text-mute text-sm">{meta.join(' · ')}</p>
                     {s.club && <p className="text-mute text-sm [overflow-wrap:anywhere]">{t('scholarships.posted_by', { club: isolate(s.club) })}</p>}
-                    {(s.club || s.is_demo) && (
+                    {(s.club || s.is_demo || s.is_womens) && (
                         <div className="mt-1 flex flex-wrap gap-1.5">
                             {s.club && <span className={tag}>{t('scholarships.verified_club')}</span>}
+                            {s.is_womens && <span className={tag}>{t('opportunities.tag.womens')}</span>}
                             {s.is_demo && <span className={chip}>{t('news.example')}</span>}
                         </div>
                     )}
@@ -395,6 +455,24 @@ function ScholarshipRow({
                         {open ? t('scholarships.hide_details') : t('scholarships.details')}
                     </button>
                 )}
+                {/* Message the club that posted it (messages.scholarship): one conversation per member and scholarship, in
+                    Messages, under the Messages rules; guests sign in first. */}
+                {s.message &&
+                    (guest ? (
+                        <button
+                            type="button"
+                            onClick={() => openAuthDialog('signin')}
+                            className="text-pitch-2 dark:text-sun inline-flex min-h-10 items-center gap-1.5 text-sm font-semibold underline underline-offset-2"
+                        >
+                            <MessageCircle className="size-4" aria-hidden />
+                            {t('messages.start.club')}
+                        </button>
+                    ) : (
+                        <MessageButton
+                            url={route('messages.scholarship', s.id)}
+                            label={s.conversation ? t('scholarships.message.open') : t('messages.start.club')}
+                        />
+                    ))}
                 {/* One open report per member: once sent, the button says so until the team closed it. */}
                 <button
                     type="button"
@@ -405,6 +483,7 @@ function ScholarshipRow({
                 >
                     {s.reported ? t('scholarships.report.reported') : t('opportunities.report.button')}
                 </button>
+                {s.can_mark && <TeamMark s={s} />}
             </div>
             {hasDetails && open && (
                 <div className="bg-soft mt-1 rounded-[10px] p-3 text-sm">
@@ -436,6 +515,37 @@ function ScholarshipRow({
             )}
             {error && <BlockNote reason={error} scholarship={s} />}
         </li>
+    );
+}
+
+/** The Contactfoot team marks one of its own scholarships as women's football, or takes the mark off (active admins). */
+function TeamMark({ s }: { s: Scholarship }) {
+    const t = useT();
+    const [busy, setBusy] = useState(false);
+    const [error, setError] = useState<string | undefined>();
+    const label = s.is_womens ? t('scholarships.team.unmark') : t('scholarships.team.mark');
+
+    return (
+        <>
+            <button
+                type="button"
+                disabled={busy}
+                aria-label={`${label}: ${s.institution}`}
+                onClick={() => {
+                    setError(undefined);
+                    setBusy(true);
+                    router.post(
+                        route('scholarships.womens', s.id),
+                        { is_womens: !s.is_womens },
+                        { preserveScroll: true, onError: (e) => setError(Object.values(e)[0]), onFinish: () => setBusy(false) },
+                    );
+                }}
+                className={linkBtn}
+            >
+                {label}
+            </button>
+            <FieldError message={error} />
+        </>
     );
 }
 
@@ -812,6 +922,7 @@ function PostedRow({ s, showClub, today, onEdit }: { s: PostedScholarship; showC
                 >
                     {t(`scholarships.club.states.${s.state}`)}
                 </span>
+                {s.is_womens && <span className={tag}>{t('opportunities.tag.womens')}</span>}
                 {s.is_demo && <span className={chip}>{t('news.example')}</span>}
             </div>
             <p className="mt-1.5 text-sm">
@@ -891,9 +1002,27 @@ function ClubForm({
         age_max: editing?.age_max?.toString() ?? '',
         description: editing?.description ?? '',
         how_to_apply: editing?.how_to_apply ?? '',
+        is_womens: editing?.is_womens ?? false,
         free_declared: false as boolean,
     });
     const errors = form.errors as Record<string, string | undefined>;
+    // Live checker (decisions.md 2026-12-29): the signs the server refuses, shown under each text while the club types.
+    const signs = useMemo(
+        () => ({
+            institution: textSign(form.data.institution),
+            description: textSign(form.data.description),
+            how_to_apply: textSign(form.data.how_to_apply),
+        }),
+        [form.data.institution, form.data.description, form.data.how_to_apply],
+    );
+    type TextField = keyof typeof signs;
+    // Typing in a text drops the server's old error for it: the live sign (or nothing) takes its place.
+    const setText = (field: TextField, value: string) => {
+        form.setData(field, value);
+        if (errors[field]) form.clearErrors(field);
+    };
+    // The server's error for the field, else the live sign.
+    const textError = (field: TextField) => (errors[field] ? <FieldError message={errors[field]} /> : <LiveSign reason={signs[field]} />);
 
     const submit = (e: FormEvent) => {
         e.preventDefault();
@@ -929,13 +1058,13 @@ function ClubForm({
                 <input
                     className={inputClass}
                     value={form.data.institution}
-                    onChange={(e) => form.setData('institution', e.target.value)}
+                    onChange={(e) => setText('institution', e.target.value)}
                     maxLength={options.maxInstitution}
                     required
                     dir="auto"
                     aria-invalid={!!errors.institution}
                 />
-                <FieldError message={errors.institution} />
+                {textError('institution')}
             </label>
             <label className={fieldLabel}>
                 {t('scholarships.form.level')}
@@ -1027,7 +1156,7 @@ function ClubForm({
                 {t('scholarships.about')}
                 <textarea
                     value={form.data.description}
-                    onChange={(e) => form.setData('description', e.target.value)}
+                    onChange={(e) => setText('description', e.target.value)}
                     rows={3}
                     maxLength={options.maxDescription}
                     className={inputClass}
@@ -1035,13 +1164,13 @@ function ClubForm({
                     aria-invalid={!!errors.description}
                 />
                 <span className="text-mute text-[13px] font-normal">{t('scholarships.form.description_hint')}</span>
-                <FieldError message={errors.description} />
+                {textError('description')}
             </label>
             <label className={cn(fieldLabel, 'sm:col-span-2')}>
                 {t('scholarships.how_to_apply')}
                 <textarea
                     value={form.data.how_to_apply}
-                    onChange={(e) => form.setData('how_to_apply', e.target.value)}
+                    onChange={(e) => setText('how_to_apply', e.target.value)}
                     rows={3}
                     maxLength={options.maxHowToApply}
                     className={inputClass}
@@ -1050,7 +1179,19 @@ function ClubForm({
                     aria-invalid={!!errors.how_to_apply}
                 />
                 <span className="text-mute text-[13px] font-normal">{t('scholarships.form.how_to_apply_hint')}</span>
-                <FieldError message={errors.how_to_apply} />
+                {textError('how_to_apply')}
+            </label>
+            <label className="flex items-start gap-2 text-sm sm:col-span-2">
+                <input
+                    type="checkbox"
+                    checked={form.data.is_womens}
+                    onChange={(e) => form.setData('is_womens', e.target.checked)}
+                    className="mt-1 size-4 flex-none"
+                />
+                <span>
+                    {t('scholarships.form.womens')}
+                    <span className="text-mute block text-[13px]">{t('scholarships.form.womens_hint')}</span>
+                </span>
             </label>
             {!editing && (
                 <label className="flex items-start gap-2 text-sm sm:col-span-2">
@@ -1075,5 +1216,17 @@ function ClubForm({
                 </button>
             </div>
         </form>
+    );
+}
+
+/** A sign the server would refuse, found while the club types (rule-based, not AI); the text is sent only if the club insists. */
+function LiveSign({ reason }: { reason: string | null }) {
+    const t = useT();
+    if (!reason) return null;
+    return (
+        <p role="status" className="bg-sun/30 rounded-[10px] p-2 text-[13px] font-normal">
+            <b className="block">{t('scholarships.checker.sign')}</b>
+            {t(`scholarships.errors.${reason}`)}
+        </p>
     );
 }

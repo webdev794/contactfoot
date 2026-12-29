@@ -30,6 +30,8 @@ class NotificationController extends Controller
                     isset($n->data['community_post_id']) => route('community'),
                     isset($n->data['sponsor_application_id']) => route('sponsors'),
                     isset($n->data['guardian']) => route('passport', ['guardian' => 1]),
+                    // Scholarship deadline reminder (scholarships:remind): the member's own "My applications".
+                    isset($n->data['tracked_scholarship_id']) => route('scholarships').'#my-applications',
                     // Administration (AdminDecisionNotice): the page where the member sees the decision.
                     isset($n->data['admin_page']) => match ($n->data['admin_page']) {
                         'club_offers' => route('club_offers'),

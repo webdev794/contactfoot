@@ -218,6 +218,7 @@ class DemoSeeder extends Seeder
             $this->careerChecks();      // idempotent: career entries confirmed by demo clubs, checks waiting for club@ and academy@, once
             $this->playerCard();        // idempotent: Yaya's (test@) shareable player card turned on, once
             $this->scholarshipReports(); // idempotent: Administration › Reports: a report on Académie Horizon's scholarship, once
+            $this->womensScholarship(); // idempotent: FC Rivière-Nord's example scholarship marked women's football, once
             $this->command?->warn('Demo data already present; run "php artisan migrate:fresh --seed" to rebuild it.');
 
             return;
@@ -415,6 +416,7 @@ class DemoSeeder extends Seeder
         $this->careerChecks();
         $this->playerCard();
         $this->scholarshipReports();
+        $this->womensScholarship();
 
         $this->notification($yaya, 'new_match', ['percent' => 88, 'club' => 'Kristall FK', 'country' => 'LV'], now()->subMinutes(10));
         $this->notification($yaya, 'video_viewed', ['club' => 'SK Nordvik'], now()->subHours(3));
@@ -1554,6 +1556,24 @@ class DemoSeeder extends Seeder
     public const PLAYER_CARD_SEEDED_ACTION = 'demo.player_card';
 
     // ---- Scholarships: Report button and moderation (decisions.md 2026-12-29) ----------------------------------------
+
+    /** Marker row of womensScholarship(): the demo mark is set once. */
+    public const WOMENS_SCHOLARSHIP_SEEDED_ACTION = 'demo.womens_scholarship';
+
+    /**
+     * Scholarships follow-ups (decisions.md 2026-12-29): FC Rivière-Nord's example "Maple Crest University" (club@) marked
+     * women's football, so Football › Women's football lists a scholarship and the filter on /scholarships finds one. Saved
+     * through the model; done once (marker row WOMENS_SCHOLARSHIP_SEEDED_ACTION): a mark the club took off never comes back.
+     */
+    private function womensScholarship(): void
+    {
+        if (AuditLog::where('action', self::WOMENS_SCHOLARSHIP_SEEDED_ACTION)->exists()) {
+            return;
+        }
+        $maple = Scholarship::where('is_demo', true)->where('institution', 'Maple Crest University')->whereNotNull('club_id')->first();
+        $maple?->forceFill(['is_womens' => true])->save();
+        AuditLog::record(null, self::WOMENS_SCHOLARSHIP_SEEDED_ACTION, $maple);
+    }
 
     /** Marker row of scholarshipReports(): the demo report is added once. */
     public const SCHOLARSHIP_REPORTS_SEEDED_ACTION = 'demo.scholarship_reports';

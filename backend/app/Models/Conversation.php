@@ -163,6 +163,8 @@ class Conversation extends Model
         $item = match (true) {
             $context instanceof Application => $context->offer,
             $context instanceof TrialDayRegistration => $context->trialDay,
+            // "Message the club" about a club's scholarship (decisions.md 2026-12-29): the scholarship itself.
+            $context instanceof Scholarship => $context,
             default => null,
         };
 

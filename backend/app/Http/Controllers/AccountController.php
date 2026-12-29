@@ -157,6 +157,7 @@ class AccountController extends Controller
                 'age_max' => $s->age_max,
                 'description' => $s->description,
                 'how_to_apply' => $s->how_to_apply,
+                'is_womens' => $s->is_womens,
                 'closed_at' => $s->closed_at?->toIso8601String(),
                 // published | hidden (while Contactfoot checks a report) | removed (by Contactfoot); the team's reasons are
                 // in admin_decisions (decisions.md 2026-12-29).

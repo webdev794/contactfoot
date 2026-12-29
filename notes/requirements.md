@@ -16,7 +16,7 @@ Work on the Contactfoot website and app has started, based on the demo you sent.
    - Which company is it with?
    - Please send the login for the hosting control panel (cPanel or similar).
 4. If you don't have hosting yet, we can suggest a good, low-cost option.
-5. Your hosting must allow a **scheduled task** (a "cron job"; cPanel and most hosting panels have it). We set it up when the site goes live: it sends the "Trial days" reminders (a bell the day before each event).
+5. Your hosting must allow a **scheduled task** (a "cron job"; cPanel and most hosting panels have it). We set it up when the site goes live: it sends the "Trial days" reminders (a bell the day before each event) and the "Scholarships" deadline reminders (a bell a week before the deadline of a tracked scholarship).
 
 ## 2. Contact details for the website (needed before going live)
 

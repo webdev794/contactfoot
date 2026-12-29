@@ -194,7 +194,7 @@ it('lists scholarship cases on the Reports tab and puts one back, telling the cl
 
     // The reporter's Contactfoot Protect "My reports": Received, then In progress, then Closed.
     $mine = fn () => $this->actingAs($reporter)->get(route('protect'))->assertInertia(fn (Assert $p) => $p)->viewData('page')['props']['myReports'][0];
-    expect($mine())->toMatchArray(['type' => 'asks_for_money', 'status' => 'open', 'about' => ['kind' => 'text', 'text' => 'Maple Crest University']]);
+    expect($mine())->toMatchArray(['type' => 'asks_for_money', 'status' => 'open', 'about' => ['kind' => 'scholarship', 'text' => 'Maple Crest University', 'club' => 'Lakeside FC']]);
     srpDecide($this, $admin, $s, 'in_progress', null)->assertSessionHasNoErrors();
     expect($mine()['status'])->toBe('reviewing');
     // Hidden: it can't be only dismissed.

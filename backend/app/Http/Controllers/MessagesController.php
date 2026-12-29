@@ -9,6 +9,7 @@ use App\Models\ConversationParticipant;
 use App\Models\Message;
 use App\Models\PhotoBooking;
 use App\Models\Report;
+use App\Models\Scholarship;
 use App\Models\TrialDayRegistration;
 use App\Models\TrialInvitation;
 use App\Models\User;
@@ -218,6 +219,57 @@ class MessagesController extends Controller
         return $this->opened(Conversation::openWithClub($club, $person, $me, $registration), $me, $body);
     }
 
+    /**
+     * My space › Scholarships "Message the club" (decisions.md 2026-12-29): a player or coach opens (or reopens) THE
+     * conversation with the club that posted the scholarship, about it (one per person and scholarship). The club answers
+     * from Messages; it never starts one from here. Scholarships Contactfoot lists itself have no club: 404.
+     */
+    public function scholarship(Request $request, Scholarship $scholarship): RedirectResponse
+    {
+        $me = $request->user();
+        $club = $scholarship->club;
+        abort_unless($club !== null, 404);
+        $body = $this->validatedBody($request, false);
+        if ($reason = self::scholarshipBlockReason($scholarship, $me)) {
+            return $this->refuse($reason);
+        }
+
+        return $this->opened(Conversation::openWithClub($club, $me, $me, $scholarship), $me, $body);
+    }
+
+    /**
+     * Why $me may not open the conversation about $scholarship with its club now, null when allowed: a suspended account;
+     * the club's own members (they answer from Messages) and roles other than players and coaches; a hidden scholarship
+     * (under_review: Contactfoot checks a report) or one no longer listed (removed by the team, closed by the club,
+     * deadline passed, club no longer verified: scholarship_unavailable); then the Messages rules for the person writing
+     * to a club (Conversation::clubBlockReason: B50 minors need a date of birth and a parent or guardian link that
+     * counts, who gets the read-only copy).
+     */
+    public static function scholarshipBlockReason(Scholarship $scholarship, User $me): ?string
+    {
+        $club = $scholarship->club;
+        if (! $club) {
+            return 'unavailable';
+        }
+        if ($me->isSuspended()) {
+            return 'suspended';
+        }
+        if ($me->isMemberOf($club)) {
+            return 'unavailable';
+        }
+        if (! $me->isPlayer() && ! $me->isCoach()) {
+            return 'scholarship_players_only';
+        }
+        if ($scholarship->status === 'hidden') {
+            return 'under_review';
+        }
+        if (! $scholarship->isOpen()) {
+            return 'scholarship_unavailable';
+        }
+
+        return Conversation::clubBlockReason($club, $me, $me);
+    }
+
     public function send(Request $request, Conversation $conversation): RedirectResponse
     {
         $me = $request->user();
@@ -365,6 +417,9 @@ class MessagesController extends Controller
             $context = ['type' => 'trial', 'title' => $c->context->trial?->title];
         } elseif ($c->context instanceof TrialDayRegistration) {
             $context = ['type' => 'trial_day', 'title' => $c->context->trialDay?->title, 'date' => $c->context->trialDay?->event_date?->toDateString()];
+        } elseif ($c->context instanceof Scholarship) {
+            // "Message the club" on /scholarships (decisions.md 2026-12-29): the university, as the list showed it.
+            $context = ['type' => 'scholarship', 'title' => TypedText::clean($c->context->institution)];
         } elseif ($c->context instanceof TrialInvitation || ($c->context_type === null && array_key_exists($c->id, $this->invitationDates))) {
             // Network › For clubs "Invite to trial": the latest invitation's trial date, shown in the reader's language.
             $context = ['type' => 'invitation', 'date' => $this->invitationDates[$c->id] ?? $c->context?->trial_date?->toDateString()];
