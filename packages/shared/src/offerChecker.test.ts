@@ -361,6 +361,26 @@ test("long pathological texts are checked quickly (B92)", () => {
         10000,
       ),
     ],
+    // Offer checker follow-ups (2026-12-29): the new rules on long texts
+    [
+      "visa costs and the club paying (follow-ups)",
+      fill(
+        "Die Kosten für das Visum werden vom Verein bezahlt, стоимость визы оплачивается клубом, kosten für das ",
+        10000,
+      ),
+    ],
+    [
+      "Arabic contract guarantees (follow-ups)",
+      fill("لا يوجد ضمان عقد بدون ضمان ضمان ", 10000),
+    ],
+    [
+      "traditional Chinese (follow-ups)",
+      fill("不保證簽約無法保證簽證費用俱樂部承擔", 10000),
+    ],
+    [
+      "Russian 100% (follow-ups)",
+      fill("контракт будет 100% зарплаты виза у вас 100 % от ", 10000),
+    ],
   ];
   const best = (check: (text: string) => unknown, text: string): number => {
     check(text);

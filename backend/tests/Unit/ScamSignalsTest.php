@@ -96,6 +96,11 @@ it('checks long pathological texts quickly', function (bool $nfkc) {
         'registration amounts (B235)' => $fill('the club, which pays the 50 000 f registration fee of 20 000 f is paid by our club, never ask a 50 000 f registration, ', 10000),
         'conditions and denials (B235)' => $fill('if you don\'t pay the 50 000 f registration, si tu ne paies pas les 50 000 f d\'inscription, no 50 000 f registration, ', 10000),
         'phone words and look-alikes (B236)' => $fill('appelle le 77 l23 4s 67 llama: 1a, 2a, 3a y 4a звони 7 7 l 2 3 4 s 6 7 1990s !23 4$ ', 10000),
+        // Offer checker follow-ups (2026-12-29): the new rules on long texts
+        'visa costs and the club paying (follow-ups)' => $fill('Die Kosten für das Visum werden vom Verein bezahlt, стоимость визы оплачивается клубом, kosten für das ', 10000),
+        'Arabic contract guarantees (follow-ups)' => $fill('لا يوجد ضمان عقد بدون ضمان ضمان ', 10000),
+        'traditional Chinese (follow-ups)' => $fill('不保證簽約無法保證簽證費用俱樂部承擔', 10000),
+        'Russian 100% (follow-ups)' => $fill('контракт будет 100% зарплаты виза у вас 100 % от ', 10000),
     ];
     $best = function (string $text): float {
         ScamSignals::check($text);
@@ -153,4 +158,17 @@ it('reads a text longer than MAX_CHECKED at both ends', function () {
     expect(ScamSignals::hasOutsideContact('Call +225 07 12 34 56 78. '.$filler))->toBeTrue()
         ->and(ScamSignals::hasOutsideContact($filler.' Call +225 07 12 34 56 78'))->toBeTrue()
         ->and(ScamSignals::hasOutsideContact($filler))->toBeFalse();
+});
+
+// Offer checker follow-ups (2026-12-29): the traditional Chinese map is the same in both copies (offerChecker.ts
+// TRADITIONAL, SIMPLIFIED), one simplified character for each traditional one.
+it('reads traditional Chinese characters with the same map as the shared checker', function () {
+    $source = file_get_contents(__DIR__.'/../../../packages/shared/src/offerChecker.ts');
+    preg_match('~export const TRADITIONAL =\s*"([^"]+)"~u', $source, $traditional);
+    preg_match('~export const SIMPLIFIED =\s*"([^"]+)"~u', $source, $simplified);
+    expect($traditional[1] ?? null)->toBe(ScamSignals::TRADITIONAL)
+        ->and($simplified[1] ?? null)->toBe(ScamSignals::SIMPLIFIED)
+        ->and(mb_strlen(ScamSignals::TRADITIONAL))->toBe(mb_strlen(ScamSignals::SIMPLIFIED))
+        ->and(ScamSignals::check('保證簽約，簽證費500元')['flags'])->toBe(ScamSignals::check('保证签约，签证费500元')['flags'])
+        ->and(ScamSignals::check('不保證簽約。')['flags'])->toBe([]);
 });

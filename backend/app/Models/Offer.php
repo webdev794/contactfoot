@@ -24,7 +24,10 @@ use Illuminate\Validation\ValidationException;
  * Trial, pro contract, academy place or coaching job posted by a club.
  * status: draft | published | closed (by the club) | hidden (pending review) | removed.
  * Rule: cannot become "published" unless the club is verified, free_trial_declared is true and a
- * deadline is set (checked on every Eloquent save).
+ * deadline is set (checked on every Eloquent save). Offer checker follow-ups (2026-12-29): a club (publishByClub) or the
+ * team (putBack) can't put an offer online while its texts (city, league, requirement, description) ask for money, promise
+ * a "guaranteed" contract or visa, or give an outside contact (textBlockReason(), the trial days' rule), and a published
+ * offer's texts are checked again on every save. publish() itself doesn't read them (the demo's reported offer).
  *
  * NEVER mass-update offers.status (or code columns) with Offer::query()->update() or DB::table():
  * builder updates skip model events, so the rules above would not run. Change offers one by one
@@ -37,6 +40,9 @@ class Offer extends Model
     use HasFactory, HeldForMoneyReport, ValidatesCodes;
 
     public const NEW_DAYS = 7;
+
+    /** The texts players read that the rule-based checker reads before an offer goes or stays online. */
+    public const CHECKED_TEXTS = ['city', 'league', 'requirement', 'description'];
 
     protected $fillable = [
         'club_id', 'created_by', 'role', 'position', 'type', 'country', 'city', 'level', 'league',
@@ -96,6 +102,10 @@ class Offer extends Model
                     throw new OfferNotPublishable($reason);
                 }
                 $offer->published_at ??= now();
+            } elseif ($offer->status === 'published' && $offer->isDirty(self::CHECKED_TEXTS)
+                && ($reason = self::textBlockReason($offer->only(self::CHECKED_TEXTS)))) {
+                // An edit of a published offer: its texts are read again (the other rules were checked when it went online).
+                throw new OfferNotPublishable($reason);
             }
         });
     }
@@ -163,6 +173,19 @@ class Offer extends Model
         return null;
     }
 
+    /**
+     * Offer checker follow-ups (2026-12-29): the rule-based checker (ScamSignals, not AI) on the offer's texts, with the
+     * trial days' rule (TrialDay::textBlockReason): asking for money, a "guaranteed" contract or visa, an outside contact
+     * (players apply and write through Contactfoot). Codes: asks_for_money, guarantee, outside_contact. Urgency and identity
+     * papers stay warnings in the club's form only.
+     *
+     * @param  array<array-key, string|null>  $texts
+     */
+    public static function textBlockReason(array $texts): ?string
+    {
+        return TrialDay::textBlockReason(array_values($texts));
+    }
+
     public function canBePublished(): bool
     {
         return $this->publishBlockReason() === null;
@@ -181,7 +204,8 @@ class Offer extends Model
 
     /**
      * Why a member of the club may not publish (or reopen) this offer now, or null. Codes: removed,
-     * under_review (hidden by Contactfoot), already_published, then publishBlockReason()'s codes, then description_required. An offer
+     * under_review (hidden by Contactfoot), already_published, then publishBlockReason()'s codes, then textBlockReason()'s codes
+     * (offer checker follow-ups 2026-12-29), then description_required. An offer
      * hidden only because its club lost its verification (Q11) may be republished once the club is verified again.
      */
     public function clubPublishBlockReason(): ?string
@@ -192,7 +216,8 @@ class Offer extends Model
             $this->status === 'published' => 'already_published',
             // The club's form asks for a description to publish; a draft saved without one, or an offer
             // edited while closed, must not go online through Publish/Reopen either (B56).
-            default => $this->publishBlockReason() ?? (blank($this->description) ? 'description_required' : null),
+            default => $this->publishBlockReason() ?? self::textBlockReason($this->only(self::CHECKED_TEXTS))
+                ?? (blank($this->description) ? 'description_required' : null),
         };
     }
 
@@ -288,13 +313,18 @@ class Offer extends Model
      * again. "Asks for money" reports made before no longer hold its club's messages (B119, isHeldForMoneyReport()).
      * A removed offer back on the board: the players told it was removed (and their guardians) get a bell (B240).
      *
-     * @throws OfferNotPublishable not_hidden, or publishBlockReason()'s codes
+     * Its texts are read too (offer checker follow-ups 2026-12-29): an offer that asks for money stays off the board.
+     *
+     * @throws OfferNotPublishable not_hidden, textBlockReason()'s codes, or publishBlockReason()'s codes
      */
     public function putBack(User $admin): void
     {
         self::requireAdmin($admin);
         if (! in_array($this->status, ['hidden', 'removed'], true)) {
             throw new OfferNotPublishable('not_hidden');
+        }
+        if ($reason = self::textBlockReason($this->only(self::CHECKED_TEXTS))) {
+            throw new OfferNotPublishable($reason);
         }
         $from = $this->status;
         $this->publish();

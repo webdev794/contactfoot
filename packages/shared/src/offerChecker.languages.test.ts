@@ -3,7 +3,12 @@
 // for a native speaker's review). The same texts are in offerChecker.fixtures.json, so the PHP copy reads them the same.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { checkOffer, type OfferCheckFlag } from "./offerChecker.ts";
+import {
+  checkOffer,
+  SIMPLIFIED,
+  TRADITIONAL,
+  type OfferCheckFlag,
+} from "./offerChecker.ts";
 
 type Sign = readonly [OfferCheckFlag, string];
 
@@ -208,4 +213,98 @@ test("the text's own language is read, whatever the page's language: there is no
     checkOffer("نضمن لك عقد احترافي. ادفع الرسوم اليوم فقط").flags,
     ["asks_for_money", "guaranteed_contract", "urgency"],
   );
+});
+
+// Offer checker follow-ups (2026-12-29): the misses listed after the first version (visa costs in German and Russian, a
+// Russian contract "100%", the Arabic "ضمان عقد", traditional Chinese characters) and the false alarm on "不保证签约".
+// The same texts are in offerChecker.fixtures.json (the PHP copy).
+const FOLLOW_UP_SIGNS: readonly Sign[] = [
+  ["asks_for_money", "Kosten für das Visum: 300 Euro"],
+  ["asks_for_money", "Visakosten trägt der Spieler."],
+  ["asks_for_money", "Стоимость визы 200 евро."],
+  ["guaranteed_contract", "Контракт 100% будет, приезжай."],
+  ["guaranteed_contract", "100% подпишешь контракт с клубом."],
+  ["guaranteed_visa", "Виза 100% будет."],
+  ["guaranteed_contract", "ضمان عقد احترافي مع نادي أوروبي"],
+  ["asks_for_money", "簽證費500元，先交錢。"],
+  ["asks_for_money", "需要費用2000元"],
+  ["guaranteed_contract", "保證簽約職業隊"],
+  ["guaranteed_visa", "保證簽證，費用自理"],
+  ["private_contact", "請加我微信"],
+  ["guaranteed_contract", "我们能保证签约。"],
+];
+const FOLLOW_UP_ORDINARY: readonly string[] = [
+  "Die Kosten für das Visum übernimmt der Verein.",
+  "Die Kosten für das Visum werden vom Verein bezahlt.",
+  "Der Verein übernimmt die Kosten für das Visum.",
+  "Стоимость визы оплачивает клуб.",
+  "Стоимость визы оплачивается клубом.",
+  "Стоимость визы за счёт клуба.",
+  "Контракт: 100% зарплаты выплачивается вовремя.",
+  "لا يوجد ضمان عقد، فقط اختبار عادل.",
+  "بدون ضمان عقد.",
+  "俱樂部承擔機票和簽證費用，球員無需付任何費用。",
+  "不保证签约，要看试训表现。",
+  "不保證簽約。",
+  "我们不能保证签约。",
+  "无法保证签证。",
+];
+
+test("follow-ups: the listed misses are found (2026-12-29)", () => {
+  for (const [flag, text] of FOLLOW_UP_SIGNS)
+    assert.ok(checkOffer(text).flags.includes(flag), `${flag}: ${text}`);
+});
+
+test("follow-ups: club-paid visa costs, denials and Chinese negations give no warning (2026-12-29)", () => {
+  for (const text of FOLLOW_UP_ORDINARY)
+    assert.deepEqual(checkOffer(text).flags, [], text);
+});
+
+test("traditional Chinese characters are read as their simplified forms, one for one (2026-12-29)", () => {
+  const traditional = Array.from(TRADITIONAL);
+  const simplified = Array.from(SIMPLIFIED);
+  assert.equal(traditional.length, simplified.length);
+  assert.equal(new Set(traditional).size, traditional.length);
+  traditional.forEach((ch, i) => assert.notEqual(ch, simplified[i], ch));
+  // A traditional text gives the same flags as the simplified one.
+  assert.deepEqual(
+    checkOffer("保證簽約，簽證費500元").flags,
+    checkOffer("保证签约，签证费500元").flags,
+  );
+});
+
+// B271: Latin look-alike letters typed inside Russian words; B272: honest denials of a contract in Spanish, Portuguese,
+// Arabic and Chinese (also in offerChecker.fixtures.json, read by the PHP copy).
+test("B271: Latin look-alikes inside Cyrillic words are read as Cyrillic", () => {
+  for (const [flag, text] of [
+    ["asks_for_money", "Пepeвeди дeньги нa кapту"],
+    ["asks_for_money", "Переведи дeньги на кapту"],
+    ["guaranteed_visa", "Мы гapaнтиpуeм визу"],
+    ["urgency", "Тoлькo ceгoдня"],
+    ["asks_for_money", "Oплaтa чepeз CБП"],
+    ["private_contact", "Скинь на сбер, whаtsаpp +7 900 123 45 67"],
+  ] as const)
+    assert.ok(checkOffer(text).flags.includes(flag), `${flag}: ${text}`);
+});
+
+test("B272: a denied contract gives no warning, a promised one still does", () => {
+  for (const text of [
+    "No hay contrato garantizado",
+    "Não há contrato garantido",
+    "لا يوجد عقد مضمون",
+    "我们不保证签约",
+    "无法保证签约",
+    "不包签约",
+    "不保证合同",
+    "没有包签约",
+    "我们不收取任何费用，也不保证签约",
+  ])
+    assert.deepEqual(checkOffer(text).flags, [], text);
+  for (const text of [
+    "Contrato garantizado",
+    "Contrato garantido",
+    "عقد مضمون",
+    "包签约",
+  ])
+    assert.deepEqual(checkOffer(text).flags, ["guaranteed_contract"], text);
 });

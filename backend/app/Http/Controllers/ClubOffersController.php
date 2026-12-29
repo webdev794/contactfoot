@@ -242,6 +242,22 @@ class ClubOffersController extends Controller
         if ($publishing && $description === null) {
             throw ValidationException::withMessages(['description' => 'club_offers.errors.description_required']);
         }
+        $texts = [
+            'city' => $line($data['city'] ?? null),
+            'league' => $line($data['league'] ?? null),
+            'requirement' => $line($data['requirement'] ?? null),
+            'description' => $description,
+        ];
+        // Offer checker follow-ups (2026-12-29): an offer going or staying online is refused, with the reason under the
+        // field, when the rule-based checker reads a request for money, a "guaranteed" contract or visa, or an outside
+        // contact (the trial days' rule, Offer::textBlockReason; the model checks again on save). Drafts are kept as typed:
+        // My posted offers shows why they can't be published yet. The form's own warning before publishing is unchanged.
+        if ($publishing) {
+            $refused = array_filter(array_map(fn ($text) => Offer::textBlockReason([$text]), $texts));
+            if ($refused) {
+                throw ValidationException::withMessages(array_map(fn ($reason) => 'club_offers.errors.'.$reason, $refused));
+            }
+        }
 
         return [
             'club_id' => $data['club_id'] ?? null,
@@ -249,13 +265,13 @@ class ClubOffersController extends Controller
             'type' => $data['type'],
             'position' => $data['position'] ?? null,
             'country' => $data['country'],
-            'city' => $line($data['city'] ?? null),
+            'city' => $texts['city'],
             'level' => $data['level'] ?? null,
-            'league' => $line($data['league'] ?? null),
+            'league' => $texts['league'],
             'age_min' => $data['age_min'] ?? null,
             'age_max' => $data['age_max'] ?? null,
-            'requirement' => $line($data['requirement'] ?? null),
-            'description' => $description,
+            'requirement' => $texts['requirement'],
+            'description' => $texts['description'],
             'deadline' => $data['deadline'] ?? null,
             'free_trial_declared' => (bool) ($data['free_trial_declared'] ?? false),
             'is_womens' => (bool) ($data['is_womens'] ?? false),

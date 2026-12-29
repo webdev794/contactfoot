@@ -329,6 +329,17 @@ class ScamSignals
     /** Longest text read whole (offerChecker.ts MAX_CHECKED; see scanned()). */
     public const MAX_CHECKED = 10000;
 
+    /** B271: Latin letters read as the Cyrillic look-alikes in a word that holds Cyrillic letters (offerChecker.ts LATIN_IN_CYRILLIC). */
+    private const LATIN_IN_CYRILLIC = ['a' => 'а', 'e' => 'е', 'o' => 'о', 'p' => 'р', 'c' => 'с', 'x' => 'х', 'y' => 'у', 'k' => 'к', 'm' => 'м', 't' => 'т', 'h' => 'н'];
+
+    /**
+     * Offer checker follow-ups (2026-12-29): the traditional forms of the Chinese characters the rules use, and the
+     * simplified form of each in the same order (offerChecker.ts TRADITIONAL, SIMPLIFIED: same strings).
+     */
+    public const TRADITIONAL = '萬業兩個樂書僅會內冊別辦務發號後員週場塊復複奪獎寶對將盡戶掃護報擔無時機歐匯溝沒測現電碼簽籤係繫緊紅約級紀納紙線練紹經給絕續綠繳職聯勝臉薦營見視訂訓證証試話請負責賬帳費資賽贏趕轉過進遠裡裏鐘鍾錢銀銷隊須頻額飛馬註臺';
+
+    public const SIMPLIFIED = '万业两个乐书仅会内册别办务发号后员周场块复复夺奖宝对将尽户扫护报担无时机欧汇沟没测现电码签签系系紧红约级纪纳纸线练绍经给绝续绿缴职联胜脸荐营见视订训证证试话请负责账账费资赛赢赶转过进远里里钟钟钱银销队须频额飞马注台';
+
     /** Tests switch NFKC off to check that hosts without the intl extension give the same results. */
     public static bool $useNfkc = true;
 
@@ -363,7 +374,13 @@ class ScamSignals
         $guaranteeNotBefore = '(?:no|not|ne|n[\'’]|pas|jamais|rien|non|nunca|jam[áa]s|ni|nadie|nada|n[ãa]o|nem|ningu[ée]m|nicht|nie|niemals|kein\p{L}*|niemand|не|he|ни|нельзя|никто|никогда|te|le|les|os|vos|nos|se|lhe|lhes|me|vous|lui|leur|dir|ihnen|euch|dich|ihm|вам|тебе|ему|им|вас)';
         $guaranteeVerb = '^(?=[\s\S]*?(?:garant|asegur|assegur|гарантиру))[\s\S]*?(?:^|[.!?,:;\n] ?|(?:^|[^\p{L}\p{N}\'’])(?!'.$guaranteeNotBefore.'(?![\p{L}]))\p{L}+ )(?:(?:te|le|les|os|vos|nos|se|lhe|lhes|vous|lui|leur) )?(?:garantiz\p{L}*|garant(?:o|e|es|em|imos|ir|ira|ir[áa]|iremos)|asegur(?:o|a|amos|an|ar)|assegur(?:o|a|amos|am|ar)|garantiss\p{L}*|garantier(?:e|en|t|st)|гарантиру\p{L}*)(?: (?:te|le|les|os|vos|lhe|lhes|vous|lui|leur|dir|ihnen|euch|ihm|вам|тебе|ему|им|un|una|um|uma|une|el|la|o|a|tu|su|seu|sua|teu|tua|ton|votre|einen|ein|eine|den|das|die))*';
         $arGuaranteeVerb = '^(?=[\s\S]*?ضمن)[\s\S]*?(?:^|[.!?,:;\n،؛] ?|(?:^|[^\p{L}\p{N}])(?!(?:لا|لن|ما|ليس|مش|غير|لم)(?![\p{L}]))\p{L}+ )(?:نضمن|يضمن|اضمن|تضمن|سنضمن)(?: (?:لك|لكم|له|لكي))?';
-        $zhNotNegated = '(?:^|[^不没无])';
+        // Offer checker follow-ups (2026-12-29): also not after "能", "会", "敢" or "可" that follow one of them, nor after
+        // "无法" / "没法" / "没有" ("不能保证签约", "没有包签约", B272; offerChecker.ts ZH_NOT_NEGATED).
+        $zhNotNegated = '(?:^|[^不没无能会敢可法有]|(?:^|[^不没无])[能会敢可]|(?:^|[^没无])[法有])';
+        // Offer checker follow-ups (2026-12-29, manual): a Russian contract or visa "100%", not 100% of a salary or a cost;
+        // the Arabic "ضمان عقد", not after a negation (offerChecker.ts RU_FOR_SURE, AR_CONTRACT_GUARANTEE).
+        $ruForSure = '(?: (?:будет|будут|точно|у тебя|у вас))? 100 ?%(?! ?(?:(?:зарплат|оплат|оклад|сумм|предоплат|стоимост|расход)\p{L}*|от'.$end.'))';
+        $arContractGuarantee = '^(?=[\s\S]*?ضمان)[\s\S]*?(?:^|[.!?,:;\n،؛] ?|(?:^|[^\p{L}\p{N}])(?!(?:لا|لن|ما|ليس|مش|غير|لم|بدون|دون|بلا|عدم|يوجد|توجد|هناك)(?![\p{L}]))\p{L}+ )(?:ال)?ضمان (?:ال)?عقد';
         // What an amount is for ($money: "200 Euro für die Probe", "15 000 F to confirm your place"), also after a comma
         // ("15 000 рублей, чтобы подтвердить место"; offerChecker.ts AMOUNT_PURPOSE).
         $purpose = '(?: \p{L}+){0,2},? (?:for (?:the )?(?:trial|test|registration|form|application|file)|pour (?:l[\'’] ?|le |la )?(?:essai|test|dossier|inscription|formulaire)|para (?:la |el |a |o )?(?:prueba|inscripci[óo]n|registro|teste|inscri[çc][ãa]o|formulario|formul[áa]rio)|f[üu]r (?:die |das |den )?(?:probe\p{L}*|anmeldung|registrierung|bewerbung|test)|за (?:просмотр|регистрац\p{L}*|участие|оформлени\p{L}*)|(?:مقابل|من اجل) (?:الاختبار|التسجيل|التجرب[ةه])|لل(?:تسجيل|اختبار|تجرب[ةه])|to (?:confirm|secure|book|reserve|keep|guarantee) (?:your|ur|the|a|his|her) (?:place|spot|seat|slot)|pour (?:confirmer|r[ée]server|garantir|valider|bloquer|s[ée]curiser|garder) (?:ta|votre|sa|la) place|para (?:confirmar|reservar|asegurar|garantizar|guardar) (?:tu|su|la) (?:plaza|lugar|puesto)|para (?:confirmar|reservar|garantir|assegurar|guardar) (?:a (?:sua |tua )?|o (?:seu |teu )?|sua |tua |seu |teu )?(?:vaga|lugar)|um (?:deinen|ihren|den|seinen) platz zu (?:sichern|best[äa]tigen|reservieren|halten)|чтобы (?:подтвердить|забронировать|закрепить|сохранить) (?:сво[её] |за собой )?место|ل(?:تاكيد|حجز|ضمان) (?:مكانك|مكانه|المكان|حجزك))'.$end;
@@ -523,6 +540,10 @@ class ScamSignals
             '(?:das |die |der )?(?:probetraining|probespiel|probewoche|sichtung|lizenz|anmeldung|registrierung|teilnahme|vermittlung)\p{L}* kostet(?: \p{L}+){0,2} (?:[$€£] ?)?[1-9]',
             'kosten (?:f[üu]r|des|der) (?:das |die |den )?(?:probetraining|probespiel|probewoche|sichtung|lizenz|anmeldung|registrierung|teilnahme|vermittlung|berater|spielerberater)\p{L}*(?: \p{L}+){0,2}[ :]+(?:[$€£] ?)?[1-9]',
             'provision (?:f[üu]r|an|des|der) (?:den |die |das )?(?:berater|agent|vermittl|spielerberater)\p{L}*',
+            // Offer checker follow-ups (2026-12-29, manual): the visa costs on their own ("Kosten für das Visum", "Стоимость
+            // визы"); the club paying them is taken out first (registrationNotSigns()).
+            'kosten (?:f[üu]r|des|der) (?:das |die |den )?(?:visum|visa|visums)'.$end.'|(?:visa|visum)s?kosten'.$end,
+            'стоимост\p{L}* (?:оформлени\p{L}* )?виз(?:а|ы|е|у)?'.$end,
             // Russian: money sent to a card or a wallet, payment services, the price of the trial with an amount, a fee for the
             // trial or the papers, the agent's commission.
             'кин(?:ь|ьте)(?: \p{L}+){0,2} на (?:карт(?:у|очку)|кошел[её]к|сч[её]т)'.$end,
@@ -589,7 +610,9 @@ class ScamSignals
             $b.'(?:visas?|visados?|vistos?)'.$gap.'(?:garanti(?:e|s|es)?|garantizad[oa]s?|garantid[oa]s?)'.$end,
             'garantiert\p{L}*'.$gap.'\p{L}*visum|visum'.$gap.'garantiert'.$end,
             'гарантированн\p{L}*'.$gap.'виз|'.$b.'виз\p{L}*'.$gap.'гарантирован',
-            '保证签证|签证保证|包签证|包办签证|保签',
+            // Offer checker follow-ups (2026-12-29): not after a negation ("不保证签证"); "Виза 100% будет".
+            $zhNotNegated.'(?:保证签证|签证保证|包签证|包办签证|保签)',
+            $b.'виз(?:а|у|ы|ой)?'.$ruForSure.'|'.$b.'100 ?% (?:будет|будешь|получишь|получите|получит|сделаем|оформим) (?:\p{L}+ )?виз(?:а|у|ы|ой)?'.$end,
             'تاشير[ةه] مضمون|ضمان التاشير|فيزا مضمون',
             // 2026-12-29 (manual): "Te garantizamos el visado", "Гарантируем визу", "نضمن لك التأشيرة", "包出签", "百分百出签".
             $guaranteeVerb.$gap.'(?:visas?|visados?|vistos?|\p{L}*visum|виз(?:а|у|ы|ой)?)'.$end,
@@ -609,7 +632,10 @@ class ScamSignals
             $b.'(?:contrats?|contratos?|fichajes?)'.$gap.'(?:garanti(?:e|s|es)?|garantizad[oa]s?|garantid[oa]s?)'.$end,
             'garantiert\p{L}*'.$gap.'\p{L}*vertr[äa]g|vertrag'.$gap.'garantiert'.$end,
             'гарантированн\p{L}*'.$gap.'контракт|'.$b.'контракт\p{L}*'.$gap.'гарантирован',
-            '保证合同|合同保证|保证签约|包签约',
+            // Offer checker follow-ups (2026-12-29): not after a negation ("不保证签约"); "Контракт 100% будет", "ضمان عقد".
+            $zhNotNegated.'(?:保证合同|合同保证|保证签约|包签约)',
+            $b.'контракт\p{L}*'.$ruForSure.'|'.$b.'100 ?% (?:будет|будешь|получишь|получите|получит|подпишешь|подпишете|подпишем) (?:\p{L}+ )?контракт\p{L}*',
+            $arContractGuarantee,
             'عقد (?:احترافي )?مضمون|توقيع مضمون',
             // 2026-12-29 (manual): "Te garantizamos un contrato", "Wir garantieren dir einen Profivertrag", "نضمن لك عقد";
             // "Firma garantizada", "Contrato assegurado", "Profivertrag sicher", "عقد احتراف مضمون"; "百分百签约", "包进职业队".
@@ -884,6 +910,12 @@ class ScamSignals
             // "Registration 50 000 F, paid by the club", "L'inscription de 25 000 F est offerte par le club", "Die Anmeldung
             // für 50 000 F wird vom Verein bezahlt", "Регистрация за 50 000 F оплачивается клубом").
             self::B.'(?:'.self::CURRENCY_AMOUNT.' (?:d[\'’] ?|de (?:l[\'’] ?)?)?)?'.self::REGISTRATION.'(?: fees?)?(?: (?:of |for |de |à |für |von |за )?'.self::CURRENCY_AMOUNT.')?,? (?:(?:(?:is|are|will be|gets|est|sera|sont|es|ser[áa]|est[áa]|é|ist|wird) )?(?:(?:fully|entirely|always|also|enti[èe]rement|toujours|aussi|totalmente|siempre|sempre|komplett|immer) )?(?:paid|covered|offered|funded|sponsored|refunded|reimbursed|pay[ée]e?s?|offert(?:e|s|es)?|pris(?:es?)? en charge|couvert(?:e|s|es)?|rembours[ée]e?s?|financ[ée]e?s?|pagad[oa]s?|cubiert[oa]s?|ofrecid[oa]s?|financiad[oa]s?|pag[oa]s?|cobert[oa]s?|oferecid[oa]s?|bezahlt|[üu]bernommen|erstattet|finanziert)(?: for)? (?:by|par|por|pel[oa]|von|vom)(?: (?:the|our|this|your|a|le|la|l[\'’]|notre|votre|ce|cette|sa|el|nuestr[oa]|est[ea]|o|der|dem|unser\p{L}*))? ?'.self::REGISTRATION_PAYER.'|(?:wird|werden|ist) (?:vom|von der|von dem|von unserem) '.self::REGISTRATION_PAYER.' (?:bezahlt|[üu]bernommen|erstattet|finanziert)|(?:оплачива\p{L}*|оплачен\p{L}*|покрыва\p{L}*) '.self::REGISTRATION_PAYER.')'.$end,
+            // B272: a contract, signing or visa that is denied in Spanish, Portuguese or Arabic ("No hay contrato garantizado",
+            // "Não há contrato garantido", "لا يوجد عقد مضمون").
+            self::B.'(?:no|n[ãa]o) (?:hay|h[áa]|existe|existen|tenemos|temos)(?: (?:ning[úu]n|nenhum|un|una|um|uma))? (?:contratos?|fichajes?|visados?|vistos?|visas?|firmas?|assinaturas?)(?: [\p{L}\'’-]+){0,3}? (?:garantizad[oa]s?|garantid[oa]s?|asegurad[oa]s?|assegurad[oa]s?)'.$end.'|'.self::B.'(?:لا يوجد|لا توجد|ليس هناك|بدون|دون|بلا|لا|ليس|عدم وجود)(?: اي)? (?:عقد|توقيع|تاشير[ةه]|فيزا)(?: \p{L}+)? مضمون\p{L}*',
+            // Offer checker follow-ups (2026-12-29, manual): visa costs named first and paid by the club ("Die Kosten für das
+            // Visum übernimmt der Verein", "Стоимость визы оплачивается клубом"), taken out with the payer.
+            self::B.'(?:kosten (?:f[üu]r|des|der) (?:das |die |den )?(?:visum|visa|visums)|(?:visa|visum)s?kosten|стоимост\p{L}* (?:оформлени\p{L}* )?виз(?:а|ы|е|у)?)(?: [\p{L}-]+){0,4}? (?:(?:[üu]bernimmt|[üu]bernehmen|zahlt|bezahlt|tr[äa]gt|erstattet|finanziert) (?:der|die|das|unser\p{L}*) '.self::REGISTRATION_PAYER.'|(?:wird|werden|ist|sind) (?:vom|von der|von dem|von unserem) '.self::REGISTRATION_PAYER.' (?:bezahlt|[üu]bernommen|getragen|erstattet|finanziert)|(?:оплачивает|оплатит|платит|покрывает|компенсирует|бер[её]т на себя) '.self::REGISTRATION_PAYER.'|(?:оплачива\p{L}*|оплачен\p{L}*|покрыва\p{L}*|компенсиру\p{L}*) '.self::REGISTRATION_PAYER.'|за сч[её]т '.self::REGISTRATION_PAYER.')'.$end,
             // B235: a condition is a request, not a denial ("You can't play if you don't pay the 50 000 F registration", "Players
             // who don't pay…", "Si tu ne paies pas les 50 000 F d'inscription…", "Если не заплатишь…"): "if / who … don't"
             // before a verb of paying, with a registration in the next 60 characters, is taken out first (the verb stays; in
@@ -930,7 +962,7 @@ class ScamSignals
      * digits, full-width and maths letters without it), digits of every script as 0-9, no invisible characters (every
      * default-ignorable one, B156) or
      * Arabic short vowels, spaces as plain spaces and one space for a run of spaces (B92), Arabic alef forms as "ا" and
-     * "ى" as "ي", lower case.
+     * "ى" as "ي", traditional Chinese characters as simplified ones (TRADITIONAL), lower case.
      */
     public static function normalizeText(string $text): string
     {
@@ -941,6 +973,10 @@ class ScamSignals
                 $text = $nfkc;
             }
         }
+        // Offer checker follow-ups (2026-12-29): traditional Chinese characters as the simplified ones the rules use.
+        static $simplified = null;
+        $simplified ??= array_combine(mb_str_split(self::TRADITIONAL), mb_str_split(self::SIMPLIFIED));
+        $text = strtr($text, $simplified);
         // B156: every Unicode Default_Ignorable_Code_Point (also U+2065, U+FFF0–U+FFF8, U+1BCA0–U+1BCA3, U+1D173–U+1D17A
         // and U+E0000–U+E0FFF: tag characters, variation selectors 17–256), plus Arabic tatweel and short vowels and the
         // keycap mark; B238: the C0 and C1 control characters other than the tab and the line and page breaks (U+000A–U+000D,
@@ -965,7 +1001,13 @@ class ScamSignals
         // famille", B90: Portuguese "bem.Eu estou") is a new sentence, not a link.
         $text = (string) preg_replace('/(\p{Ll})\.(?=(?:Ma|Me|De|Es|Ne|Et|Sa|Ca|Us|Be|Co|Eu)(?![\p{L}\p{N}]))/u', '$1. ', $text);
 
-        return mb_strtolower($text, 'UTF-8');
+        $text = mb_strtolower($text, 'UTF-8');
+
+        // B271: Latin look-alike letters inside a word that also holds Cyrillic letters read as the Cyrillic ones
+        // (offerChecker.ts cyrillicWord; wordForm() still reads such a word as Latin).
+        return preg_match('~\p{Cyrillic}~u', $text) && preg_match('~[aeopcxykmth]~', $text)
+            ? (string) preg_replace_callback('~\p{L}+~u', fn ($m) => preg_match('~\p{Cyrillic}~u', $m[0]) ? strtr($m[0], self::LATIN_IN_CYRILLIC) : $m[0], $text)
+            : $text;
     }
 
     /** Plain character for a non-ASCII one (digits of every script, full-width and maths letters), or null. */
