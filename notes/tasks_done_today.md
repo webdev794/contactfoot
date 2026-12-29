@@ -2,6 +2,14 @@
 
 Only what was added to the website or app, in words for the client. Newest day on top. No tests, notes, tools or agent tracking here (those are in work_done.md, test.md, resume_notes.md).
 
+## 2026-12-29 (Tuesday)
+
+1. "My passport" › "Share my player card": players 18+ share a public card link (WhatsApp, email…).
+2. Player card page: public facts, career with check levels, public videos and photo; 8 languages.
+
+**To test today's pages** (password for all: `password`; full login list under 2026-12-14):
+- test@example.com: "My passport" › "Share my player card" › open the link signed out.
+
 ## 2026-12-28 (Monday)
 
 1. Android phone app: every website page, sign-in, bell, 8 languages. Download: https://expo.dev/artifacts/eas/xrR9UmW1dH1HsTBQTzfQpf7-vtuKY1jTj1vbEdQ_kLg.apk
