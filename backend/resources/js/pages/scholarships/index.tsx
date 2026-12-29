@@ -650,7 +650,6 @@ function TrackedRow({
     date: (d: string | null) => string;
 }) {
     const t = useT();
-    const { number } = useLocale();
     const [error, setError] = useState<string | undefined>();
     const [busy, setBusy] = useState(false);
     // Why it left the list, shown as a tag instead of the days left.
