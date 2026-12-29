@@ -33,6 +33,8 @@ use Illuminate\Notifications\Notification;
  * waiting for the team again) — to the player, param club (the name typed on the latest season), link Data › Free agents.
  * Part 3c (Career checks tab): career_checked (an entry checked at a trial day), career_declared (back to "Declared") —
  * to the player, params club (the club typed on the entry), year and reason, link My career.
+ * B33 follow-up (Accounts tab): dob_corrected, dob_corrected_minor (the new date makes the member under 18: the bell says
+ * the under-18 rules apply) — to the member, params date (the new date of birth) and reason, link My passport.
  * `extra` holds the ids the bell links with (and nothing about other people).
  */
 class AdminDecisionNotice extends Notification
@@ -50,6 +52,7 @@ class AdminDecisionNotice extends Notification
         'sponsor_text_approved', 'sponsor_text_refused', 'sponsor_text_reset',
         'contract_confirmed', 'contract_rejected', 'contract_reset',
         'career_checked', 'career_declared',
+        'dob_corrected', 'dob_corrected_minor',
     ];
 
     /**

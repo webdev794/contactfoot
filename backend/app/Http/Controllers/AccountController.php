@@ -134,6 +134,8 @@ class AccountController extends Controller
                 'club' => $d->club?->name,
                 'decision' => $d->decision,
                 'reason' => $d->reason,
+                // B33 follow-up: a date of birth corrected by the team ({from, to}: the member's own dates).
+                'details' => $d->details,
                 'decided_at' => $d->created_at?->toIso8601String(),
             ])->all();
         $data['admin_decisions_made'] = AdminDecision::where('decided_by', $user->id)->orderBy('id')->get()

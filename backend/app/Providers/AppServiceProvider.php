@@ -143,6 +143,8 @@ class AppServiceProvider extends ServiceProvider
             'admin-scores' => [60, 600],
             // Administration part 3a: saving the email settings and sending test emails (each test connects to the mail server).
             'admin-settings' => [10, 60],
+            // Administration › Accounts: correcting a member's date of birth (B33 follow-up; rare, each one checked by a person).
+            'admin-dob' => [10, 60],
             // Website app mode: the phone app's bell and Messages counts (GET /app/badge), asked on every page the app opens
             // and every ~30 s while it is open; guests by IP (many phones share one address), so the limit is generous.
             'app-badge' => [60, 1800],

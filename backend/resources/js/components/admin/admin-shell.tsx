@@ -164,7 +164,8 @@ export interface DecisionDone {
 /**
  * The console's decision popup: a title, what the decision does, and either a reason to type (shown to the member or
  * the club's staff: the hint says so) or a plain confirmation. `onSubmit` sends the decision; errors are translation
- * keys from the server (admin.errors.*). Used by every tab.
+ * keys from the server (admin.errors.*). Used by every tab. `children`: extra fields above the reason (Accounts: the new
+ * date of birth), checked by `validate` before sending (a translation key, shown with the server's errors).
  */
 export function DecisionDialog({
     open,
@@ -176,6 +177,8 @@ export function DecisionDialog({
     limits,
     onSubmit,
     onClose,
+    children,
+    validate,
 }: {
     open: boolean;
     title: string;
@@ -187,6 +190,8 @@ export function DecisionDialog({
     limits: { minReason: number; maxReason: number };
     onSubmit: (reason: string | null, done: DecisionDone) => void;
     onClose: () => void;
+    children?: ReactNode;
+    validate?: () => string | undefined;
 }) {
     const t = useT();
     const { number } = useLocale();
@@ -209,6 +214,11 @@ export function DecisionDialog({
 
     const submit = (e: FormEvent) => {
         e.preventDefault();
+        const invalid = validate?.();
+        if (invalid) {
+            setError(invalid);
+            return;
+        }
         if (needsReason && trimmed.length < limits.minReason) {
             setError('admin.errors.reason');
             return;
@@ -226,6 +236,7 @@ export function DecisionDialog({
         <Shell open={open} onClose={onClose} title={title}>
             <form onSubmit={submit} className="mt-3 flex flex-col gap-3" noValidate>
                 <p className="text-[15px]">{text}</p>
+                {children}
                 {needsReason && (
                     <div className="flex flex-col gap-1">
                         <label htmlFor={`${id}-reason`} className="text-sm font-semibold">

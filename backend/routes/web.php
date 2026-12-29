@@ -376,6 +376,10 @@ Route::middleware(['auth', 'admin'])->group(function () {
     Route::get('admin/career-checks', [AdminCareerChecksController::class, 'show'])->middleware('throttle:admin-search')->name('admin.career_checks');
     Route::post('admin/career-checks/{entry}', [AdminCareerChecksController::class, 'decide'])->whereNumber('entry')
         ->middleware('throttle:admin-actions')->name('admin.career_checks.decide');
+    // B33 follow-up (decisions.md 2026-12-29): Accounts › correct a player's or coach's date of birth with a reason
+    // (AdminAccounts::correctDateOfBirth); its own limiter (admin-dob).
+    Route::post('admin/accounts/{user}/date-of-birth', [AdminAccountsController::class, 'correctDateOfBirth'])->whereNumber('user')
+        ->middleware('throttle:admin-dob')->name('admin.accounts.dob');
 });
 
 Route::post('locale', [LocaleController::class, 'update'])->name('locale.update');

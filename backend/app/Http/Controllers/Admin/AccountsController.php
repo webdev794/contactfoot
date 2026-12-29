@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\PassportController;
 use App\Models\AdminDecision;
 use App\Models\User;
 use App\Services\AdminAccounts;
@@ -44,6 +45,9 @@ class AccountsController extends Controller
                 'maxResults' => AdminAccounts::MAX_RESULTS,
                 'maxReason' => AdminDecision::MAX_REASON,
                 'minReason' => AdminDecision::MIN_REASON,
+                // B33 follow-up: the dates of birth a correction may give (as My passport).
+                'minAge' => PassportController::MIN_AGE,
+                'maxAge' => PassportController::MAX_AGE,
             ],
         ]);
     }
@@ -56,6 +60,31 @@ class AccountsController extends Controller
     public function reactivate(Request $request, User $user): RedirectResponse
     {
         return $this->decide($request, $user, 'reactivate');
+    }
+
+    /**
+     * B33 follow-up (decisions.md 2026-12-29): correct the date of birth of a player's or coach's passport. The page sends
+     * the date it showed (`shown`), the new date and a reason shown to the member (AdminAccounts::correctDateOfBirth).
+     */
+    public function correctDateOfBirth(Request $request, User $user): RedirectResponse
+    {
+        $data = $request->validate([
+            'shown' => ['required', 'string', 'date_format:Y-m-d'],
+            'date_of_birth' => ['required', 'string', 'date_format:Y-m-d'],
+            'reason' => ['required', 'string', 'max:2000'],
+        ], [
+            'shown.*' => 'admin.errors.changed',
+            'date_of_birth.*' => 'admin.errors.dob_invalid',
+            'reason.*' => 'admin.errors.reason',
+        ]);
+        $reason = TypedText::clean($data['reason']);
+        if (mb_strlen($reason) < AdminDecision::MIN_REASON || mb_strlen($reason) > AdminDecision::MAX_REASON) {
+            throw ValidationException::withMessages(['reason' => 'admin.errors.reason']);
+        }
+
+        AdminAccounts::correctDateOfBirth($request->user(), $user, $data['date_of_birth'], $data['shown'], $reason);
+
+        return back();
     }
 
     /** The page sends the status it showed; a reason is always needed (the suspension's is shown to the member). */
