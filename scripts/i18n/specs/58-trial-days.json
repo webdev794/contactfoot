@@ -1054,7 +1054,7 @@
             "es": "Esta jornada es para jugadores de {min} a {max} años.",
             "pt": "Este dia de testes destina-se a jogadores dos {min} aos {max} anos.",
             "de": "Dieser Sichtungstag richtet sich an Spieler im Alter von {min} bis {max} Jahren.",
-            "ru": "Этот день просмотров для игроков в возрасте от {min} до {max} лет.",
+            "ru": "Возраст игроков для этого дня просмотров: от {min} до {max}.",
             "zh": "此选拔日面向 {min}–{max} 岁的球员。",
             "ar": "يوم الاختبارات هذا مخصص للاعبين الذين تتراوح أعمارهم بين {min} و{max} سنة."
         }
@@ -1066,7 +1066,7 @@
             "es": "Esta jornada es para jugadores de {min} años o más.",
             "pt": "Este dia de testes destina-se a jogadores com {min} anos ou mais.",
             "de": "Dieser Sichtungstag richtet sich an Spieler ab {min} Jahren.",
-            "ru": "Этот день просмотров для игроков от {min} лет.",
+            "ru": "Возраст игроков для этого дня просмотров: от {min}.",
             "zh": "此选拔日面向 {min} 岁及以上的球员。",
             "ar": "يوم الاختبارات هذا مخصص للاعبين الذين تبلغ أعمارهم {min} سنة فأكثر."
         }
@@ -1078,7 +1078,7 @@
             "es": "Esta jornada es para jugadores de hasta {max} años.",
             "pt": "Este dia de testes destina-se a jogadores até aos {max} anos.",
             "de": "Dieser Sichtungstag richtet sich an Spieler bis {max} Jahre.",
-            "ru": "Этот день просмотров для игроков до {max} лет.",
+            "ru": "Возраст игроков для этого дня просмотров: до {max}.",
             "zh": "此选拔日面向 {max} 岁及以下的球员。",
             "ar": "يوم الاختبارات هذا مخصص للاعبين الذين لا تتجاوز أعمارهم {max} سنة."
         }
