@@ -34,6 +34,10 @@ use Inertia\Response;
  *   Never email, phone, the date of birth, user ids or the estimated value (private to the player). No pace / shooting /
  *   … ratings and no radar: those would be AI ratings from video (Q15), the page says they will come later.
  * - Pickers keep their place (B128): ?players=8,,10 leaves picker 2 empty, so a player keeps their picker and colour.
+ * - ?player=8 (the Compare button of the For clubs cards, decisions.md 2026-12-29): that player in picker 1, the other
+ *   pickers as without a link (shortlist first). A player in the link the club may not compare (not in its talent search,
+ *   e.g. an under-18 without a guardian link that counts, a hidden passport, an unknown id) leaves that picker empty with
+ *   the notice compare.not_comparable, which never says why.
  */
 class ComparePlayersController extends Controller
 {
@@ -81,7 +85,7 @@ class ComparePlayersController extends Controller
 
         $shortlisted = ClubShortlist::where('club_id', $club->id)->pluck('player_user_id')->all();
         $pool = $this->pool($shortlisted);
-        $slots = $this->selection($request, $pool);
+        [$slots, $refused] = $this->selection($request, $pool);
         $selected = collect($slots)->filter()->values();
         // A valid pick outside the first POOL_MAX (still in the talent search) stays offered in its picker.
         $missing = $selected->reject(fn (PlayerProfile $p) => $pool->contains('id', $p->id));
@@ -101,6 +105,8 @@ class ComparePlayersController extends Controller
             // The columns, in picker order (empty pickers left out).
             'players' => $this->columns($selected),
             'maxSelected' => self::MAX_SELECTED,
+            // A player in the link who can't be compared here (translation key), null otherwise.
+            'notice' => $refused ? 'compare.not_comparable' : null,
         ]);
     }
 
@@ -125,22 +131,36 @@ class ComparePlayersController extends Controller
      * ?players=12,,56 (passport ids, one part per picker in picker order; an empty part is an empty picker): only the
      * first MAX_SELECTED parts are read, each kept only when it is a player of the talent search not picked in an earlier
      * picker, else that picker is empty (B128: nobody moves to another picker). Empty pickers at the end are left out.
-     * Without the parameter: the first players of the pool (shortlist first).
+     * Without the parameter: ?player=12 (Compare button) puts that player in picker 1 and the first other players of the
+     * pool (shortlist first) in the next pickers; without either, the first players of the pool.
+     * "Refused" is true when a part that is not empty names no player of the talent search (any id, a text, an array):
+     * the notice, never an error, and never a reason.
      *
      * @param  Collection<int, PlayerProfile>  $pool
-     * @return list<PlayerProfile|null> one entry per picker
+     * @return array{0: list<PlayerProfile|null>, 1: bool} one entry per picker, refused
      */
     private function selection(Request $request, Collection $pool): array
     {
         if (! $request->has('players')) {
-            return $pool->take(self::MAX_SELECTED)->values()->all();
+            $raw = $request->query('player');
+            if ($raw === null) {
+                return [$pool->take(self::MAX_SELECTED)->values()->all(), false];
+            }
+            $id = is_string($raw) ? self::passportId($raw) : null;
+            $player = $id === null ? null : PlayerProfile::inTalentSearch()->whereKey($id)->with('user')->first();
+            $others = $pool->reject(fn (PlayerProfile $p) => $p->id === $player?->id)->take(self::MAX_SELECTED - 1)->values()->all();
+
+            return [[$player, ...$others], $player === null];
         }
         $raw = $request->query('players');
-        $ids = array_map(
-            fn (string $v) => filter_var(trim($v), FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: null,
-            is_string($raw) ? array_slice(explode(',', $raw), 0, self::MAX_SELECTED) : [],
-        );
+        $parts = is_string($raw) ? array_map('trim', array_slice(explode(',', $raw), 0, self::MAX_SELECTED)) : [];
+        $ids = array_map(fn (string $v) => self::passportId($v), $parts);
         $found = PlayerProfile::inTalentSearch()->whereIn('id', array_filter($ids))->with('user')->get()->keyBy('id');
+        // A part that is not empty but names nobody the club may compare (a repeated player is only dropped).
+        $refused = ! is_string($raw) && $raw !== null;
+        foreach ($parts as $i => $part) {
+            $refused = $refused || ($part !== '' && ($ids[$i] === null || ! $found->has($ids[$i])));
+        }
 
         $slots = [];
         foreach ($ids as $id) {
@@ -151,7 +171,15 @@ class ComparePlayersController extends Controller
             array_pop($slots);
         }
 
-        return $slots;
+        return [$slots, $refused];
+    }
+
+    /** A passport id typed in a link ("12"), null for anything else. */
+    private static function passportId(string $value): ?int
+    {
+        $id = filter_var(trim($value), FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+
+        return $id === false ? null : $id;
     }
 
     /**

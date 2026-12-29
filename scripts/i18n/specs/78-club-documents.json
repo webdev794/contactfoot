@@ -1,0 +1,201 @@
+{
+    "// note": "Administration › Verifications: the clubs' proof documents opened and decided one by one; the club's staff see them on My posted offers (2026-12-29, decisions.md 'Club proof documents'). Manual texts: review by native speakers.",
+
+    "club_documents.open": {
+        "manual": { "fr": "Ouvrir", "en": "Open", "es": "Abrir", "pt": "Abrir", "de": "Öffnen", "ru": "Открыть", "zh": "打开", "ar": "فتح" }
+    },
+    "club_documents.missing": {
+        "// note": "Next to a document whose file is not on the server: nothing to open.",
+        "manual": {
+            "fr": "Le fichier n'est pas sur le serveur.",
+            "en": "The file is not on the server.",
+            "es": "El archivo no está en el servidor.",
+            "pt": "O ficheiro não está no servidor.",
+            "de": "Die Datei ist nicht auf dem Server.",
+            "ru": "Файла нет на сервере.",
+            "zh": "服务器上没有此文件。",
+            "ar": "الملف غير موجود على الخادم."
+        }
+    },
+    "club_documents.errors.missing": {
+        "// note": "After Open, when the file is missing on the server: the member is sent back to the page with this message.",
+        "manual": {
+            "fr": "Ce fichier est introuvable sur le serveur : il n'a pas pu être ouvert.",
+            "en": "This file could not be found on the server, so it could not be opened.",
+            "es": "No se encontró este archivo en el servidor, así que no se pudo abrir.",
+            "pt": "Este ficheiro não foi encontrado no servidor, por isso não pôde ser aberto.",
+            "de": "Diese Datei wurde auf dem Server nicht gefunden und konnte daher nicht geöffnet werden.",
+            "ru": "Этот файл не найден на сервере, поэтому его не удалось открыть.",
+            "zh": "服务器上找不到此文件，因此无法打开。",
+            "ar": "تعذّر العثور على هذا الملف على الخادم، لذا لم يُفتح."
+        }
+    },
+    "club_documents.state.pending": {
+        "manual": { "fr": "Pas encore vérifié", "en": "Not checked yet", "es": "Aún sin revisar", "pt": "Ainda não verificado", "de": "Noch nicht geprüft", "ru": "Ещё не проверен", "zh": "尚未审核", "ar": "لم تتم مراجعته بعد" }
+    },
+    "club_documents.state.approved": {
+        "manual": { "fr": "Accepté", "en": "Accepted", "es": "Aceptado", "pt": "Aceite", "de": "Akzeptiert", "ru": "Принят", "zh": "已接受", "ar": "مقبول" }
+    },
+    "club_documents.state.rejected": {
+        "manual": { "fr": "Refusé", "en": "Refused", "es": "Rechazado", "pt": "Recusado", "de": "Abgelehnt", "ru": "Отклонён", "zh": "已拒绝", "ar": "مرفوض" }
+    },
+    "club_documents.decided_on": {
+        "// note": "The club's staff: a document's state and the day the team decided ({state} = Accepted / Refused).",
+        "manual": {
+            "fr": "{state} le {date}",
+            "en": "{state} on {date}",
+            "es": "{state} el {date}",
+            "pt": "{state} em {date}",
+            "de": "{state} am {date}",
+            "ru": "{state} {date}",
+            "zh": "{date} {state}",
+            "ar": "{state} في {date}"
+        }
+    },
+    "club_documents.accept": {
+        "manual": { "fr": "Accepter", "en": "Accept", "es": "Aceptar", "pt": "Aceitar", "de": "Akzeptieren", "ru": "Принять", "zh": "接受", "ar": "قبول" }
+    },
+    "club_documents.refuse": {
+        "manual": { "fr": "Refuser", "en": "Refuse", "es": "Rechazar", "pt": "Recusar", "de": "Ablehnen", "ru": "Отклонить", "zh": "拒绝", "ar": "رفض" }
+    },
+    "club_documents.accept_title": {
+        "manual": {
+            "fr": "Accepter le document {name} ?",
+            "en": "Accept the document {name}?",
+            "es": "¿Aceptar el documento {name}?",
+            "pt": "Aceitar o documento {name}?",
+            "de": "Dokument {name} akzeptieren?",
+            "ru": "Принять документ {name}?",
+            "zh": "接受文件 {name}？",
+            "ar": "قبول المستند {name}؟"
+        }
+    },
+    "club_documents.accept_text": {
+        "manual": {
+            "fr": "Le staff du club le verra comme accepté. Le club reste en attente jusqu'à ce que vous le vérifiiez : c'est une décision à part.",
+            "en": "The club's staff will see it as accepted. The club stays waiting until you verify it: that is a separate decision.",
+            "es": "El personal del club lo verá como aceptado. El club sigue en espera hasta que lo verifiques: es una decisión aparte.",
+            "pt": "A equipa do clube vai vê-lo como aceite. O clube continua em espera até o verificar: é uma decisão à parte.",
+            "de": "Die Mitarbeiter des Vereins sehen es als akzeptiert. Der Verein wartet weiter, bis Sie ihn verifizieren: Das ist eine eigene Entscheidung.",
+            "ru": "Сотрудники клуба увидят его как принятый. Клуб остаётся в ожидании, пока вы его не подтвердите: это отдельное решение.",
+            "zh": "俱乐部工作人员将看到该文件已被接受。在您验证俱乐部之前，俱乐部仍处于等待状态：那是另一项决定。",
+            "ar": "سيراه طاقم النادي مقبولًا. يبقى النادي في الانتظار إلى أن تتحقق منه: فذلك قرار منفصل."
+        }
+    },
+    "club_documents.accept_send": {
+        "manual": { "fr": "Accepter le document", "en": "Accept the document", "es": "Aceptar el documento", "pt": "Aceitar o documento", "de": "Dokument akzeptieren", "ru": "Принять документ", "zh": "接受文件", "ar": "قبول المستند" }
+    },
+    "club_documents.refuse_title": {
+        "manual": {
+            "fr": "Refuser le document {name} ?",
+            "en": "Refuse the document {name}?",
+            "es": "¿Rechazar el documento {name}?",
+            "pt": "Recusar o documento {name}?",
+            "de": "Dokument {name} ablehnen?",
+            "ru": "Отклонить документ {name}?",
+            "zh": "拒绝文件 {name}？",
+            "ar": "رفض المستند {name}؟"
+        }
+    },
+    "club_documents.refuse_text": {
+        "manual": {
+            "fr": "Le staff du club lira votre raison à côté du document. Un document refusé ne change pas à lui seul le statut du club.",
+            "en": "The club's staff will read your reason next to the document. A refused document does not change the club's status by itself.",
+            "es": "El personal del club leerá tu motivo junto al documento. Un documento rechazado no cambia por sí solo el estado del club.",
+            "pt": "A equipa do clube vai ler o seu motivo junto ao documento. Um documento recusado não muda, por si só, o estado do clube.",
+            "de": "Die Mitarbeiter des Vereins lesen Ihren Grund neben dem Dokument. Ein abgelehntes Dokument ändert den Status des Vereins nicht von selbst.",
+            "ru": "Сотрудники клуба прочитают вашу причину рядом с документом. Отклонённый документ сам по себе не меняет статус клуба.",
+            "zh": "俱乐部工作人员会在文件旁看到您的理由。被拒绝的文件本身不会改变俱乐部的状态。",
+            "ar": "سيقرأ طاقم النادي سببك بجانب المستند. المستند المرفوض لا يغيّر وحده حالة النادي."
+        }
+    },
+    "club_documents.refuse_send": {
+        "manual": { "fr": "Refuser le document", "en": "Refuse the document", "es": "Rechazar el documento", "pt": "Recusar o documento", "de": "Dokument ablehnen", "ru": "Отклонить документ", "zh": "拒绝文件", "ar": "رفض المستند" }
+    },
+    "club_documents.undo_title": {
+        "manual": {
+            "fr": "Annuler la décision sur {name} ?",
+            "en": "Undo the decision on {name}?",
+            "es": "¿Deshacer la decisión sobre {name}?",
+            "pt": "Anular a decisão sobre {name}?",
+            "de": "Entscheidung zu {name} zurücknehmen?",
+            "ru": "Отменить решение по {name}?",
+            "zh": "撤销对 {name} 的决定？",
+            "ar": "التراجع عن القرار بشأن {name}؟"
+        }
+    },
+    "club_documents.undo_text": {
+        "manual": {
+            "fr": "Le document repasse à « Pas encore vérifié » et le staff du club ne voit plus votre raison.",
+            "en": "The document goes back to \"Not checked yet\" and the club's staff no longer see your reason.",
+            "es": "El documento vuelve a «Aún sin revisar» y el personal del club deja de ver tu motivo.",
+            "pt": "O documento volta a «Ainda não verificado» e a equipa do clube deixa de ver o seu motivo.",
+            "de": "Das Dokument steht wieder auf „Noch nicht geprüft“, und die Mitarbeiter des Vereins sehen Ihren Grund nicht mehr.",
+            "ru": "Документ снова получает статус «Ещё не проверен», и сотрудники клуба больше не видят вашу причину.",
+            "zh": "该文件将恢复为“尚未审核”，俱乐部工作人员将不再看到您的理由。",
+            "ar": "يعود المستند إلى «لم تتم مراجعته بعد» ولن يرى طاقم النادي سببك بعد الآن."
+        }
+    },
+    "club_documents.reason_hint": {
+        "manual": {
+            "fr": "Montrée au staff du club, à côté du document (« Mes offres publiées »).",
+            "en": "Shown to the club's staff next to the document (\"My posted offers\").",
+            "es": "Se muestra al personal del club junto al documento («Mis ofertas publicadas»).",
+            "pt": "Mostrado à equipa do clube junto ao documento («As minhas ofertas publicadas»).",
+            "de": "Wird den Mitarbeitern des Vereins neben dem Dokument angezeigt („Meine veröffentlichten Angebote“).",
+            "ru": "Видна сотрудникам клуба рядом с документом («Мои предложения»).",
+            "zh": "会在文件旁显示给俱乐部工作人员（“我发布的机会”）。",
+            "ar": "تظهر لطاقم النادي بجانب المستند («عروضي المنشورة»)."
+        }
+    },
+    "club_documents.title": {
+        "// note": "My posted offers: the heading of one club's documents ({club} = the club's name).",
+        "manual": {
+            "fr": "Documents de vérification de {club}",
+            "en": "Verification documents of {club}",
+            "es": "Documentos de verificación de {club}",
+            "pt": "Documentos de verificação de {club}",
+            "de": "Verifizierungsdokumente von {club}",
+            "ru": "Документы для проверки клуба {club}",
+            "zh": "{club} 的验证文件",
+            "ar": "مستندات التحقق الخاصة بـ {club}"
+        }
+    },
+    "club_documents.hint": {
+        "manual": {
+            "fr": "Les documents envoyés à Contactfoot pour prouver que votre club est enregistré. Seuls le staff de votre club et l'équipe Contactfoot peuvent les ouvrir.",
+            "en": "The documents sent to Contactfoot to prove your club is registered. Only your club's staff and the Contactfoot team can open them.",
+            "es": "Los documentos enviados a Contactfoot para demostrar que tu club está registrado. Solo el personal de tu club y el equipo de Contactfoot pueden abrirlos.",
+            "pt": "Os documentos enviados à Contactfoot para provar que o seu clube está registado. Só a equipa do seu clube e a equipa Contactfoot os podem abrir.",
+            "de": "Die an Contactfoot gesendeten Dokumente, die belegen, dass Ihr Verein registriert ist. Nur die Mitarbeiter Ihres Vereins und das Contactfoot-Team können sie öffnen.",
+            "ru": "Документы, отправленные в Contactfoot, чтобы подтвердить регистрацию вашего клуба. Открыть их могут только сотрудники вашего клуба и команда Contactfoot.",
+            "zh": "为证明您的俱乐部已注册而发送给 Contactfoot 的文件。只有您俱乐部的工作人员和 Contactfoot 团队可以打开。",
+            "ar": "المستندات المرسلة إلى Contactfoot لإثبات أن ناديك مسجَّل. لا يمكن فتحها إلا لطاقم ناديك وفريق Contactfoot."
+        }
+    },
+    "club_documents.final": {
+        "manual": {
+            "fr": "L'équipe Contactfoot décide pour chaque document, puis pour votre club. Un document refusé ne change pas à lui seul le statut de votre club.",
+            "en": "The Contactfoot team decides on each document, then on your club. A refused document does not by itself change your club's status.",
+            "es": "El equipo de Contactfoot decide sobre cada documento y después sobre tu club. Un documento rechazado no cambia por sí solo el estado de tu club.",
+            "pt": "A equipa Contactfoot decide sobre cada documento e depois sobre o seu clube. Um documento recusado não muda, por si só, o estado do seu clube.",
+            "de": "Das Contactfoot-Team entscheidet über jedes Dokument und danach über Ihren Verein. Ein abgelehntes Dokument ändert den Status Ihres Vereins nicht von selbst.",
+            "ru": "Команда Contactfoot принимает решение по каждому документу, а затем по вашему клубу. Отклонённый документ сам по себе не меняет статус вашего клуба.",
+            "zh": "Contactfoot 团队会先对每份文件作出决定，再对您的俱乐部作出决定。被拒绝的文件本身不会改变您俱乐部的状态。",
+            "ar": "يقرّر فريق Contactfoot بشأن كل مستند، ثم بشأن ناديك. المستند المرفوض لا يغيّر وحده حالة ناديك."
+        }
+    },
+    "club_documents.resend": {
+        "// note": "Temporary wording (work_done.md): clubs can't send a new document from the site yet.",
+        "manual": {
+            "fr": "L'envoi d'un nouveau document depuis cette page arrivera plus tard.",
+            "en": "Sending a new document from this page will come later.",
+            "es": "El envío de un documento nuevo desde esta página llegará más adelante.",
+            "pt": "O envio de um novo documento a partir desta página chegará mais tarde.",
+            "de": "Ein neues Dokument von dieser Seite aus zu senden, kommt später.",
+            "ru": "Отправить новый документ с этой страницы можно будет позже.",
+            "zh": "稍后才能从本页发送新文件。",
+            "ar": "سيأتي إرسال مستند جديد من هذه الصفحة لاحقًا."
+        }
+    }
+}

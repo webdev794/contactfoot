@@ -15,6 +15,7 @@ use App\Http\Controllers\Admin\VerificationsController as AdminVerificationsCont
 use App\Http\Controllers\AgentsController;
 use App\Http\Controllers\AppController;
 use App\Http\Controllers\CareerController;
+use App\Http\Controllers\ClubDocumentsController;
 use App\Http\Controllers\ClubOffersController;
 use App\Http\Controllers\ClubsController;
 use App\Http\Controllers\CoachesController;
@@ -328,6 +329,11 @@ Route::middleware(['auth', 'throttle:plans'])->prefix('plans')->name('plans.')->
 // (AdminConsole). Part 1: Verifications (clubs and academies, licences of agents and coaches, photographer and sponsor
 // profiles: AdminChecks) and Accounts (find members, suspend or reactivate with a reason: AdminAccounts). Decisions have
 // their own limiter (admin-actions), searches theirs (admin-search). Later parts add their tabs here.
+// A club's verification documents (decisions.md 2026-12-29): opened by id only, streamed from the private disk, for
+// active admins and the club's own staff (everyone else 404; ClubDocumentsController). Own limiter: each opening reads a file.
+Route::get('club-documents/{document}', [ClubDocumentsController::class, 'open'])->whereNumber('document')
+    ->middleware(['auth', 'throttle:club-documents'])->name('club_documents.open');
+
 Route::middleware(['auth', 'admin'])->group(function () {
     Route::get('admin', [AdminVerificationsController::class, 'show'])->name('admin');
     Route::get('admin/accounts', [AdminAccountsController::class, 'show'])->middleware('throttle:admin-search')->name('admin.accounts');
@@ -362,6 +368,8 @@ Route::middleware(['auth', 'admin'])->group(function () {
     Route::middleware('throttle:admin-actions')->prefix('admin')->name('admin.')->group(function () {
         Route::post('verifications/{kind}/{id}', [AdminVerificationsController::class, 'decide'])
             ->whereIn('kind', array_keys(AdminChecks::KINDS))->whereNumber('id')->name('verifications.decide');
+        // A club's proof documents, one by one (decisions.md 2026-12-29): accept, refuse with a reason, undo.
+        Route::post('club-documents/{document}', [ClubDocumentsController::class, 'decide'])->whereNumber('document')->name('club_documents.decide');
         Route::post('accounts/{user}/suspend', [AdminAccountsController::class, 'suspend'])->whereNumber('user')->name('accounts.suspend');
         Route::post('accounts/{user}/reactivate', [AdminAccountsController::class, 'reactivate'])->whereNumber('user')->name('accounts.reactivate');
         Route::post('reports/{kind}/{id}', [AdminReportsController::class, 'decide'])

@@ -226,7 +226,7 @@ final class AdminChecks
      */
     public static function section(string $kind): array
     {
-        $with = $kind === 'club' ? ['members', 'documents'] : ['user'];
+        $with = $kind === 'club' ? ['members', 'documents.reviewer:id,name'] : ['user'];
         $waiting = self::waitingQuery($kind)->with($with)->limit(self::MAX_WAITING)->get();
         $decided = self::decidedQuery($kind)->with($with)->limit(self::MAX_DECIDED)->get();
         $last = self::lastDecisions($kind, $waiting->concat($decided));
@@ -294,8 +294,12 @@ final class AdminChecks
                 'members' => $s->members->map(fn (User $u) => [
                     'name' => TypedText::clean($u->name), 'email' => $u->email, 'role' => $u->pivot->member_role,
                 ])->values()->all(),
-                'documents' => $s->documents->map(fn (ClubDocument $d) => [
-                    'type' => $d->type, 'name' => TypedText::clean($d->original_name), 'uploaded_on' => $d->created_at?->toDateString(),
+                // Each document opens from the page (ClubDocumentsController, by id) and is decided one by one (2026-12-29).
+                'documents' => $s->documents->sortBy('id')->map(fn (ClubDocument $d) => [
+                    'id' => $d->id, 'type' => $d->type, 'name' => TypedText::clean($d->original_name), 'uploaded_on' => $d->created_at?->toDateString(),
+                    'missing' => $d->storedFile() === null,
+                    'decision' => $d->decision, 'reason' => $d->decision === 'rejected' ? $d->decision_note : null,
+                    'decided_on' => $d->decided_at?->toDateString(), 'decided_by' => $d->reviewer ? TypedText::clean($d->reviewer->name) : null,
                 ])->values()->all(),
             ],
             'agent' => [

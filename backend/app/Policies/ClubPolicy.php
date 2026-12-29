@@ -24,9 +24,9 @@ class ClubPolicy
         return $user->isActiveAdmin();
     }
 
-    /** Club members and admins see verification documents. */
+    /** Active admins and the club's own staff (not suspended) open its verification documents (ClubDocument::canBeOpenedBy). */
     public function viewDocuments(User $user, Club $club): bool
     {
-        return $user->isActiveAdmin() || $user->isMemberOf($club);
+        return $user->isActiveAdmin() || (! $user->isSuspended() && $user->isMemberOf($club));
     }
 }

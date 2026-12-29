@@ -1202,15 +1202,16 @@
         }
     },
     "admin.facts.documents_note": {
+        "// note": "Under a waiting club's documents (2026-12-29: opening the files and per-document decisions are done; was temporary wording).",
         "manual": {
-            "fr": "Les fichiers sont conservés en privé sur le serveur : les ouvrir depuis cette page arrivera plus tard.",
-            "en": "The files are kept privately on the server: opening them from this page will come later.",
-            "es": "Los archivos se guardan de forma privada en el servidor: abrirlos desde esta página llegará más adelante.",
-            "pt": "Os ficheiros são guardados de forma privada no servidor: abri-los a partir desta página chegará mais tarde.",
-            "de": "Die Dateien werden privat auf dem Server gespeichert: Sie von dieser Seite aus zu öffnen, kommt später.",
-            "ru": "Файлы хранятся на сервере в закрытом виде: открывать их с этой страницы можно будет позже.",
-            "zh": "文件以私密方式保存在服务器上：稍后才能从本页打开。",
-            "ar": "تُحفَظ الملفات بشكل خاص على الخادم: سيأتي فتحها من هذه الصفحة لاحقًا."
+            "fr": "Ouvrez chaque fichier pour le vérifier, puis acceptez-le ou refusez-le. Vérifier ou refuser le club reste votre décision finale : un document refusé ne change pas à lui seul le statut du club.",
+            "en": "Open each file to check it, then accept or refuse it. Verifying or refusing the club stays your final decision: a refused document does not change the club's status by itself.",
+            "es": "Abre cada archivo para revisarlo y luego acéptalo o recházalo. Verificar o rechazar el club sigue siendo tu decisión final: un documento rechazado no cambia por sí solo el estado del club.",
+            "pt": "Abra cada ficheiro para o verificar e depois aceite-o ou recuse-o. Verificar ou recusar o clube continua a ser a sua decisão final: um documento recusado não muda, por si só, o estado do clube.",
+            "de": "Öffnen Sie jede Datei, um sie zu prüfen, und akzeptieren oder lehnen Sie sie dann ab. Den Verein zu verifizieren oder abzulehnen bleibt Ihre endgültige Entscheidung: Ein abgelehntes Dokument ändert den Status des Vereins nicht von selbst.",
+            "ru": "Откройте каждый файл, чтобы проверить его, затем примите или отклоните. Подтвердить или отклонить клуб — по-прежнему ваше окончательное решение: отклонённый документ сам по себе не меняет статус клуба.",
+            "zh": "打开每个文件进行核查，然后接受或拒绝。验证或拒绝俱乐部仍是您的最终决定：被拒绝的文件本身不会改变俱乐部的状态。",
+            "ar": "افتح كل ملف لتتحقق منه، ثم اقبله أو ارفضه. يبقى التحقق من النادي أو رفضه قرارك النهائي: المستند المرفوض لا يغيّر وحده حالة النادي."
         }
     },
     "admin.errors.changed": {

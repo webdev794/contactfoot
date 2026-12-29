@@ -49,6 +49,7 @@ use Illuminate\Database\Seeder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 /**
@@ -221,6 +222,7 @@ class DemoSeeder extends Seeder
             $this->scholarshipReports(); // idempotent: Administration › Reports: a report on Académie Horizon's scholarship, once
             $this->contractBells();    // idempotent: club@'s bell for Jean Mukendi's contract status waiting, once
             $this->womensScholarship(); // idempotent: FC Rivière-Nord's example scholarship marked women's football, once
+            $this->clubDocumentFiles(); // idempotent: example files of the demo clubs' proof documents, when missing
             $this->command?->warn('Demo data already present; run "php artisan migrate:fresh --seed" to rebuild it.');
 
             return;
@@ -420,6 +422,7 @@ class DemoSeeder extends Seeder
         $this->scholarshipReports();
         $this->womensScholarship();
         $this->contractBells();
+        $this->clubDocumentFiles();
 
         $this->notification($yaya, 'new_match', ['percent' => 88, 'club' => 'Kristall FK', 'country' => 'LV'], now()->subMinutes(10));
         $this->notification($yaya, 'video_viewed', ['club' => 'SK Nordvik'], now()->subHours(3));
@@ -1603,6 +1606,51 @@ class DemoSeeder extends Seeder
             ContractBells::waitingFor($jean->id);
         }
         AuditLog::record(null, self::CONTRACT_BELLS_SEEDED_ACTION, $jean);
+    }
+
+    /**
+     * Administration › Verifications (2026-12-29): the demo clubs' proof documents (FC Rivière-Nord, Étoile de Kribi) get
+     * a small example PDF on the private disk when their file is missing, so the team and the club's staff can open
+     * them. Files only (no rows): written again only when missing, never over a file that is there. The release never
+     * ships storage/, so on a server without these files the pages say the file is missing.
+     */
+    private function clubDocumentFiles(): void
+    {
+        $disk = Storage::disk('local');
+        foreach (ClubDocument::whereIn('file_path', [
+            'club-documents/demo-riviere-nord-federation.pdf', 'club-documents/demo-etoile-kribi-fecafoot.pdf',
+        ])->with('club')->get() as $document) {
+            if (! $disk->exists($document->file_path)) {
+                $disk->put($document->file_path, self::examplePdf('Example document (demo): '.Str::ascii((string) $document->club?->name)));
+            }
+        }
+    }
+
+    /** A one-page PDF with one line of text (ASCII), for the demo documents. */
+    public static function examplePdf(string $line): string
+    {
+        $text = str_replace(['\\', '(', ')'], ['\\\\', '\\(', '\\)'], $line);
+        $stream = "BT /F1 18 Tf 60 760 Td ($text) Tj ET";
+        $objects = [
+            '<< /Type /Catalog /Pages 2 0 R >>',
+            '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+            '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>',
+            '<< /Length '.strlen($stream)." >>\nstream\n$stream\nendstream",
+            '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
+        ];
+        $pdf = "%PDF-1.4\n";
+        $offsets = [];
+        foreach ($objects as $i => $object) {
+            $offsets[] = strlen($pdf);
+            $pdf .= ($i + 1)." 0 obj\n$object\nendobj\n";
+        }
+        $xref = strlen($pdf);
+        $pdf .= "xref\n0 ".(count($objects) + 1)."\n0000000000 65535 f \n";
+        foreach ($offsets as $offset) {
+            $pdf .= sprintf("%010d 00000 n \n", $offset);
+        }
+
+        return $pdf."trailer\n<< /Size ".(count($objects) + 1)." /Root 1 0 R >>\nstartxref\n$xref\n%%EOF\n";
     }
 
     /** Marker row of scholarshipReports(): the demo report is added once. */

@@ -70,6 +70,8 @@ interface Props {
     selected?: (number | null)[];
     players?: Column[];
     maxSelected?: number;
+    /** Translation key when a player in the link can't be compared (never says why), null otherwise. */
+    notice?: string | null;
     // A player's own column
     me?: Column | null;
     myStatus?: { hasProfile: boolean; listed: boolean; contract: ContractState };
@@ -121,7 +123,13 @@ export default function ComparePlayers(props: Props) {
         >
             <Head title={t('nav.compare_players')} />
             {mode === 'recruiter' && props.pool && props.players && props.selected ? (
-                <Recruiter pool={props.pool} players={props.players} selected={props.selected} max={props.maxSelected ?? 3} />
+                <Recruiter
+                    pool={props.pool}
+                    players={props.players}
+                    selected={props.selected}
+                    max={props.maxSelected ?? 3}
+                    notice={props.notice ?? null}
+                />
             ) : mode === 'self' && props.myStatus ? (
                 <SelfView me={props.me ?? null} status={props.myStatus} />
             ) : (
@@ -169,7 +177,19 @@ function AccessPanel({ mode }: { mode: Mode }) {
 
 // ---- Verified club: pick up to three players of the talent search -----------------------------------------------
 
-function Recruiter({ pool, players, selected, max }: { pool: PoolEntry[]; players: Column[]; selected: (number | null)[]; max: number }) {
+function Recruiter({
+    pool,
+    players,
+    selected,
+    max,
+    notice,
+}: {
+    pool: PoolEntry[];
+    players: Column[];
+    selected: (number | null)[];
+    max: number;
+    notice: string | null;
+}) {
     const t = useT();
     const label = useLabels();
     const shown = Array.from({ length: max }, (_, i) => selected[i] ?? null);
@@ -209,9 +229,17 @@ function Recruiter({ pool, players, selected, max }: { pool: PoolEntry[]; player
         }, PICK_DELAY_MS);
     };
 
+    // A link with a player the club can't compare (Compare button, old link): the picker stays empty, with this note.
+    const noticeBox = notice && !busy && (
+        <p role="status" className="bg-sun/30 mb-4 rounded-[10px] p-3 text-sm">
+            {t(notice)}
+        </p>
+    );
+
     if (pool.length === 0) {
         return (
             <section className={cn(panel, 'mx-auto max-w-2xl px-6 py-10 text-center')}>
+                {noticeBox}
                 <h2 className={sub}>{t('nav.compare_players')}</h2>
                 <p className="text-mute mx-auto mt-2 max-w-[52ch]">{t('compare.empty')}</p>
                 <Link href={pagePath('clubs')} className={cn(btnPitch, 'mt-4')}>
@@ -232,6 +260,7 @@ function Recruiter({ pool, players, selected, max }: { pool: PoolEntry[]; player
 
     return (
         <>
+            {noticeBox}
             <div className="mb-4 flex flex-wrap gap-3">
                 {slots.map((key, slot) => (
                     <label key={slot} className="flex min-w-0 flex-1 basis-56 flex-col gap-1 text-sm font-semibold sm:max-w-[19rem] sm:flex-none">

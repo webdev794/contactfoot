@@ -205,7 +205,7 @@ it('has every career text, type and level in all 8 languages', function () {
     foreach (Codes::list('verification_levels') as $level) {
         $keys[] = "verification_levels.$level";
     }
-    $keys = array_merge($keys, ['passport.confirm_minor.title', 'passport.confirm_minor.text', 'passport.confirm_minor.back', 'passport.confirm_minor.ok']);
+    $keys = array_merge($keys, ['passport.confirm_minor.title', 'passport.confirm_minor.text_count.other', 'passport.confirm_minor.back', 'passport.confirm_minor.ok']);
 
     foreach (['fr', 'en', 'es', 'pt', 'de', 'ru', 'zh', 'ar'] as $lang) {
         $messages = json_decode(file_get_contents("$dir/$lang.json"), true);

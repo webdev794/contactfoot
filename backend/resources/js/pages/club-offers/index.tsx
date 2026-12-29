@@ -2,6 +2,7 @@ import { btnGhost, btnPitch, btnSun } from '@/components/opportunities/offer-car
 import { CountryOptions, FieldError, inputClass } from '@/components/passport/fields';
 import { openAuthDialog } from '@/components/site/account-menu';
 import { MessageButton } from '@/components/site/message-button';
+import { NewTabLink } from '@/components/site/new-tab-link';
 import { HeroStat, SiteHero } from '@/components/site/site-hero';
 import SiteLayout from '@/layouts/site-layout';
 import { ageRangeVariant } from '@/lib/age-range';
@@ -9,7 +10,8 @@ import { useLocale, useT } from '@/lib/i18n';
 import { useLabels } from '@/lib/labels';
 import { pagePath } from '@/lib/site';
 import { cn } from '@/lib/utils';
-import { Head, Link, router, useForm } from '@inertiajs/react';
+import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
+import { shortDate } from '@shared/i18n';
 import { checkOffer } from '@shared/offerChecker';
 import { MessageCircle, MessageCircleOff, Play } from 'lucide-react';
 import { FormEvent, useEffect, useMemo, useState } from 'react';
@@ -30,6 +32,21 @@ interface ClubInfo {
     verification: string;
     /** The reason the Contactfoot team gave when it refused to verify the club (Administration), else null. */
     refused_reason: string | null;
+    /** The club's proof documents with the team's decision on each (2026-12-29). */
+    documents: ClubDoc[];
+}
+
+/** One proof document as the club's staff see it: opened by id (ClubDocumentsController), the decision and the reason. */
+interface ClubDoc {
+    id: number;
+    type: string;
+    name: string;
+    uploaded_on: string | null;
+    missing: boolean;
+    can_open: boolean;
+    decision: 'pending' | 'approved' | 'rejected';
+    reason: string | null;
+    decided_on: string | null;
 }
 
 interface Offer {
@@ -215,6 +232,7 @@ export default function ClubOffers(props: Props) {
                             <p className="mt-1">{t('club_offers.refused_help')}</p>
                         </div>
                     ))}
+                    <ClubDocuments clubs={clubs} />
                     <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
                         <h2 className="text-[26px]">{t('club_offers.title')}</h2>
                         {editing === null && (
@@ -923,5 +941,92 @@ function OfferForm({ offer, clubs, options, onDone }: { offer: Offer | null; clu
                 </div>
             </div>
         </form>
+    );
+}
+
+const DOC_TAG: Record<ClubDoc['decision'], string> = {
+    pending: 'bg-sun/40 text-ink',
+    approved: 'bg-pitch text-white',
+    rejected: 'bg-alert/15 text-alert',
+};
+
+/**
+ * The club's verification documents (decisions.md 2026-12-29): each opens in a new tab (only the club's own staff and
+ * the Contactfoot team can), with the team's decision and, for a refused one, the reason. Open while the club is not
+ * verified, folded once it is. A refused document does not by itself change the club's status: the page says so.
+ */
+function ClubDocuments({ clubs }: { clubs: ClubInfo[] }) {
+    const t = useT();
+    const { intl } = useLocale();
+    // A file missing on the server when opened (ClubDocumentsController::open sends the member back here).
+    const missingError = (usePage().props.errors as Record<string, string> | undefined)?.document;
+    const date = (d: string | null) => (d ? shortDate(d, intl) : '');
+    const withDocs = clubs.filter((c) => c.documents.length > 0);
+    if (withDocs.length === 0 && !missingError) return null;
+
+    return (
+        <>
+            {missingError && (
+                <p role="alert" className="bg-alert/10 text-alert mb-4 rounded-[10px] p-3 text-sm font-semibold">
+                    {t(missingError)}
+                </p>
+            )}
+            {withDocs.map((c) => (
+                <details key={c.id} open={!c.verified} className="border-line bg-surface mb-4 rounded-[10px] border p-3 text-sm">
+                    <summary className="min-h-11 cursor-pointer py-2.5 font-semibold [overflow-wrap:anywhere]">
+                        {t('club_documents.title', { club: `\u2068${c.name}\u2069` })}
+                    </summary>
+                    <p className="text-mute">{t('club_documents.hint')}</p>
+                    <ul className="mt-2 flex flex-col gap-2">
+                        {c.documents.map((d) => (
+                            <li key={d.id} className="border-line rounded-[10px] border p-2.5">
+                                <p id={`club-doc-${d.id}`} className="[overflow-wrap:anywhere]">
+                                    {[
+                                        t(`club_document_types.${d.type}`),
+                                        d.name ? `\u2068${d.name}\u2069` : '',
+                                        d.uploaded_on ? t('admin.facts.sent_on', { date: date(d.uploaded_on) }) : '',
+                                    ]
+                                        .filter(Boolean)
+                                        .join(' · ')}
+                                </p>
+                                <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1.5">
+                                    <span className={cn('rounded-full px-2.5 py-0.5 text-[13px] font-semibold', DOC_TAG[d.decision])}>
+                                        {d.decided_on
+                                            ? t('club_documents.decided_on', {
+                                                  state: t(`club_documents.state.${d.decision}`),
+                                                  date: date(d.decided_on),
+                                              })
+                                            : t(`club_documents.state.${d.decision}`)}
+                                    </span>
+                                    {d.missing ? (
+                                        <span className="text-alert font-semibold">{t('club_documents.missing')}</span>
+                                    ) : (
+                                        d.can_open && (
+                                            <NewTabLink
+                                                href={route('club_documents.open', d.id)}
+                                                newTabLabel={t('compare_offers.new_tab')}
+                                                className="text-pitch-2 dark:text-sun inline-flex min-h-11 items-center font-semibold underline underline-offset-2"
+                                                aria-describedby={`club-doc-${d.id}`}
+                                            >
+                                                {t('club_documents.open')}
+                                            </NewTabLink>
+                                        )
+                                    )}
+                                </div>
+                                {d.reason && (
+                                    <p className="mt-1 [overflow-wrap:anywhere]">
+                                        {t('admin.reason.shown')} <span dir="auto">{d.reason}</span>
+                                    </p>
+                                )}
+                            </li>
+                        ))}
+                    </ul>
+                    <p className="text-mute mt-2">{t('club_documents.final')}</p>
+                    {c.documents.some((d) => d.decision === 'rejected' || d.missing) && (
+                        <p className="text-mute mt-1">{t('club_documents.resend')}</p>
+                    )}
+                </details>
+            ))}
+        </>
     );
 }

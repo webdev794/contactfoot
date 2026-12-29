@@ -1,10 +1,6 @@
 {
     "// note": "My space › My career (myspace_mycareer.png): entries with verification level, validation errors. Manual texts: review by native speakers.",
 
-    "career.kpi.matches": "matches",
-    "career.kpi.goals": "goals",
-    "career.kpi.assists": "assists",
-    "career.kpi.entries": "career entries",
     "career.path": "My path",
     "career.empty": "No entries yet.",
     "career.add_title": "Add an entry",
