@@ -219,6 +219,16 @@ Add bugs to **Open bugs**. When fixed, move them to **Fixed bugs** with the comm
 - Fix in: stream B
 - Status: open
 
+### B291. Arabic: the two lines of a big page title overlap in WebKit (Safari's engine)
+- Found: 2026-12-29 by the main session (iPhone check in WebKit 27.2, iPhone 13 screen) · Where: the page titles in the green band, e.g. Opportunities in Arabic ("أندية العالم تبحث عن" / "المواهب الأفريقية"); website and app mode
+- Steps: 1. Open /opportunities?lang=ar in WebKit with an iPhone screen (`E:\tools\webkit-check\shot.mjs`). 2. Look at the title in the green band.
+- Expected: room between the two lines.
+- Actual: in WebKit the lines touch and overlap ("تبحث" over "المواهب"); in Chrome 159 they are tight but readable. The title's line height suits the Latin title font; Arabic falls back to a taller font, and the iPhone's own Arabic font is tall too, so it is likely on real iPhones.
+- Fix idea: a larger line height for titles in Arabic (`[dir=rtl]` / `:lang(ar)`, about 1.3), then check in WebKit and Chrome.
+- Severity: minor (looks; Arabic only)
+- Fix in: stream B
+- Status: open
+
 ### B288. Profile photo: the 200 × 200 minimum is checked before the resize, so a long picture is stored with a side under 200 px
 - Found: 2026-12-29 by Claude tester agent (job 27, from the read-only code review of b310fbf, finding C6, verdict confirmed; reproduced through the page on 321b470) · Task: Profile photo upload (b310fbf) · Where: web, `ProfilePhoto::reencode` line 130 (`MIN_SIDE` uses the original size; the resize to a longest side of 1024 comes after)
 - Steps: 1. test@, My passport › Profile photo. 2. Upload a plain 300 × 1600 JPEG (`t-job27\img\tall_300x1600.jpg`). 3. Read the stored photo's size through the page's link.
@@ -2468,3 +2478,4 @@ Add bugs to **Open bugs**. When fixed, move them to **Fixed bugs** with the comm
 | 2026-12-29 | Short phone check of **APK preview 6** (main session, Android 14 emulator; test site after the f937a52 tar) | Signed in as test@ in the app; My space › My passport and its "Share my player card" section (link, Copy, Share) ✓; airplane mode on and off ✓ | **Not finished:** B266 and B269 not checked (the PC ran out of memory and VS Code hung; the owner's time ended; stopped at 18:26). Next time: tapping the link field only selects its text, so use "See my card"; switching tabs keeps the page loaded, so B269 needs a real reopen as in its steps. No new bugs. | main session |
 | 2026-12-29 | First **iPhone check (WebKit)**: WebKit 27.2 (Safari's engine, Playwright on this PC, `E:\tools\webkit-check\shot.mjs`), iPhone 13 screen, test site after the f937a52 tar; signed out (main session) | 10 public pages in English (Home, Opportunities, Scholarships, Women's football, For clubs, Free agents, Coaches, Licensed agents, Photographers, News) as a website and in app mode (`APP=1`), plus Home in Arabic | All 21 pages 200, no script errors; layouts fine in both modes (app mode: no site header, as on Android); Arabic right to left OK. Small: on Opportunities the search box is narrow, so its hint "Country, club, …" is cut (to compare in Chrome before logging). Left for the end-of-day check: signed-in pages (player, club, admin), the other languages, app mode of signed-in pages. | main session |
 | 2026-12-29 | iPhone check (WebKit), part 2: the other languages + a Chrome comparison (main session) | Home and Opportunities in fr, es, pt, de, ru, zh (WebKit 27.2, iPhone 13 screen, signed out); Opportunities in Chrome 159 on the same screen | All 12 pages 200, no script errors; texts and fonts fine in every language (Russian page titles show in a plainer bold font than the other languages, probably the title font has no Cyrillic: to compare with the prototype). The cut search hint is the same in Chrome, so not an iPhone problem: logged as **B290** (minor). | main session |
+| 2026-12-29 | iPhone check (WebKit), part 3: Arabic (main session) | Opportunities in Arabic as a website; Home and Opportunities in Arabic in app mode; Opportunities in Arabic in Chrome 159 | All 200; right to left fine, the search hint fits; the big title's two lines overlap in WebKit (tight but readable in Chrome): logged as **B291** (minor). | main session |
