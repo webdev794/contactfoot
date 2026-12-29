@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\PlayerProfile;
 use App\Models\User;
 
 // Phone app part 1 (mobile/, Expo; decisions.md 2026-12-24): the app reads the website's shared locale files and menu
@@ -349,9 +350,14 @@ it('shares only pages a guest can open, opens Contactfoot links in the app and s
     preg_match_all('/"([^"]+)"/', $list[1] ?? '', $paths);
     expect($paths[1])->toContain('/', '/opportunities', '/trial-days', '/news', '/privacy')
         ->not->toContain('/passport', '/messages', '/settings/profile', '/login');
+    // B266: "/card" is only a prefix (the page is /card/{token}): checked with a real card of an adult player.
+    $player = PlayerProfile::factory()->aged(24)->create(['name' => 'Yaya Card', 'position' => 'striker', 'origin_country' => 'CI', 'residence_country' => 'SN']);
+    $player->shareCard();
+    $pages = ['/card' => '/card/'.$player->fresh()->card_token];
+    expect($paths[1])->toContain('/card');
     foreach ($paths[1] as $path) {
-        $response = $this->withHeader('User-Agent', 'Mozilla/5.0 ContactfootApp/1')->get($path);
-        expect($response->status())->toBe(200, $path)
+        $response = $this->withHeader('User-Agent', 'Mozilla/5.0 ContactfootApp/1')->get($pages[$path] ?? $path);
+        expect($response->status())->toBe(200, $path.' '.$response->exception?->getMessage())
             ->and((string) $response->headers->get('Content-Type'))->toContain('text/html');
     }
 
