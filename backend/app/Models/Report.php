@@ -17,7 +17,7 @@ use Illuminate\Database\Eloquent\Relations\MorphTo;
  * A problem raised about any target (offer, user, club, media, player profile, conversation...), or, from
  * Contactfoot Protect, about someone named in free text (subject, no target row).
  * reporter_id is kept for signed-in users (rate limit per account) but is never shown when
- * is_anonymous; use visibleReporter(). An offer or trial day reported for asking money is hidden at once; Community posts: see
+ * is_anonymous; use visibleReporter(). An offer, a trial day or a club's scholarship reported for asking money is hidden at once; Community posts: see
  * CommunityPost::reported().
  * Administration › Reports (part 2a, decisions.md 2026-12-24): the team takes reports in hand (reviewing), closes them
  * (resolved = handled, dismissed) or opens them again (Undo), only through resolve() / reopen() (audit_log). Who closed
@@ -77,6 +77,11 @@ class Report extends Model
             }
             // Football › Trial days: same rule as offers (spec: "paid 'guaranteed' events blocked").
             if ($report->type === 'asks_for_money' && $target instanceof TrialDay && $target->status === 'published') {
+                $target->hideBySystem('reported_asks_for_money');
+            }
+            // Scholarships (decisions.md 2026-12-29): a club's scholarship too; the ones Contactfoot lists stay listed
+            // until the team decides (a report can't take the team's own rows off the page).
+            if ($report->type === 'asks_for_money' && $target instanceof Scholarship && $target->status === 'published' && $target->club_id !== null) {
                 $target->hideBySystem('reported_asks_for_money');
             }
             // Network › Community: money / minor at risk, or several people → hidden pending review.

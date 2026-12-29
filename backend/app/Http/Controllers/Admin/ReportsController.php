@@ -16,7 +16,7 @@ use Inertia\Response;
 
 /**
  * Administration › Reports (/admin/reports; admin accounts only: routes/web.php). One queue of the open reports, newest
- * first, filtered by type (?type=protect|offers|community|conversations|guardian), with the decisions and the latest
+ * first, filtered by type (?type=protect|offers|scholarships|community|conversations|guardian), with the decisions and the latest
  * ones with Undo. Everything goes through AdminReports (model methods with audit_log, admin_decisions, bells). Errors
  * are translation keys (admin.errors.*, admin.reports.errors.*).
  */

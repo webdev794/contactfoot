@@ -14,11 +14,11 @@ import { useState } from 'react';
  * first, by type. Each case shows what was reported (a safe excerpt), who reported it (never for an anonymous report),
  * when and its state, with the decisions possible on it now; the latest decisions are listed below with Undo.
  */
-type Kind = 'report' | 'offer' | 'trial_day' | 'post' | 'conversation' | 'guardian';
-type Filter = 'all' | 'protect' | 'offers' | 'community' | 'conversations' | 'guardian';
+type Kind = 'report' | 'offer' | 'trial_day' | 'scholarship' | 'post' | 'conversation' | 'guardian';
+type Filter = 'all' | 'protect' | 'offers' | 'scholarships' | 'community' | 'conversations' | 'guardian';
 type Action = 'in_progress' | 'handled' | 'dismissed' | 'no_action' | 'put_back' | 'remove' | 'restore' | 'warn' | 'suspend';
 
-const FILTERS: Filter[] = ['all', 'protect', 'offers', 'community', 'conversations', 'guardian'];
+const FILTERS: Filter[] = ['all', 'protect', 'offers', 'scholarships', 'community', 'conversations', 'guardian'];
 
 interface ReportInfo {
     id: number;
@@ -65,6 +65,11 @@ interface About {
     status?: string;
     text?: string | null;
     link?: string | null;
+    /** A scholarship: level and funding codes, closed by its club, its "How to apply" excerpt. */
+    level?: string | null;
+    funding?: string | null;
+    closed?: boolean;
+    how?: string | null;
     author?: string | null;
     author_role?: string | null;
     category?: string;
@@ -141,7 +146,8 @@ function actionKey(c: Case, action: Action): string {
 
 /** What the decision does (the popup's text). */
 function doesKey(c: Case, action: Action): string {
-    const item = c.kind === 'trial_day' ? 'trial_day' : 'offer';
+    // A scholarship Contactfoot lists itself has no club to tell.
+    const item = c.kind === 'scholarship' ? (c.about.club ? 'scholarship' : 'scholarship_team') : c.kind === 'trial_day' ? 'trial_day' : 'offer';
     switch (action) {
         case 'put_back':
             return `admin.reports.does.put_back_${item}`;
@@ -161,8 +167,9 @@ function hintKey(c: Case, action: Action): string | undefined {
         case 'in_progress':
             return undefined;
         case 'put_back':
-            return 'admin.reason.hint_club_bell';
+            return c.kind === 'scholarship' && !c.about.club ? 'admin.reason.hint_team' : 'admin.reason.hint_club_bell';
         case 'remove':
+            if (c.kind === 'scholarship' && !c.about.club) return 'admin.reason.hint_team';
             return c.kind === 'post' ? (c.about.author ? 'admin.reason.hint_member' : 'admin.reason.hint_team') : 'admin.reason.hint_club_bell';
         case 'restore':
             return c.about.status === 'hidden' && c.about.author ? 'admin.reason.hint_member' : 'admin.reason.hint_team';
@@ -187,6 +194,7 @@ function caseTitle(c: Case, t: TFunction): string {
         case 'offer':
             return [a.what ? t(a.what) : '', a.club ? isolate(a.club) : ''].filter(Boolean).join(' · ');
         case 'trial_day':
+        case 'scholarship':
             return [a.title ? isolate(a.title) : '', a.club ? isolate(a.club) : ''].filter(Boolean).join(' · ');
         case 'post':
             return t('admin.reports.post_title', { name: isolate(a.author ?? deleted) });
@@ -212,6 +220,7 @@ function labelText(d: Decided, t: TFunction): string {
         case 'offer':
             return [l.what ? t(l.what) : '', l.club ? isolate(l.club) : ''].filter(Boolean).join(' · ');
         case 'trial_day':
+        case 'scholarship':
             return [l.title ? isolate(l.title) : '', l.club ? isolate(l.club) : ''].filter(Boolean).join(' · ');
         case 'post':
             return `${isolate(l.author ?? deleted)}: “${isolate(l.text ?? '')}”`;
@@ -442,6 +451,8 @@ function CaseCard({
                 </div>
             )}
 
+            {c.kind === 'scholarship' && !a.gone && <ScholarshipAbout about={a} />}
+
             {c.kind === 'post' && !a.gone && (
                 <div className="text-sm">
                     <p className="flex flex-wrap items-center gap-2">
@@ -601,6 +612,42 @@ function CaseCard({
                 </div>
             )}
         </article>
+    );
+}
+
+/** A reported scholarship: its state, what it offers and the club's two texts (cut by the server). */
+function ScholarshipAbout({ about: a }: { about: About }) {
+    const t = useT();
+    const { intl } = useLocale();
+    const labels = useLabels();
+    const level = a.level ? t(`scholarships.levels.${a.level}`) : '';
+    return (
+        <div className="text-sm">
+            <p className="flex flex-wrap items-center gap-2">
+                {a.status && <span className={cn(tag, statusTone(a.status))}>{t(`admin.reports.status.${a.status}`)}</span>}
+                {a.closed && <span className={cn(tag, 'bg-soft')}>{t('admin.reports.status.closed')}</span>}
+                {!a.club && <span className={cn(tag, 'bg-soft')}>{t('admin.reports.listed_by_contactfoot')}</span>}
+                <span>{[labels.country(a.country), level, a.funding ? t(`scholarships.funding.${a.funding}`) : ''].filter(Boolean).join(' · ')}</span>
+                {a.deadline && <span>{t('admin.reports.deadline', { date: shortDate(a.deadline, intl) })}</span>}
+            </p>
+            {a.text && (
+                <>
+                    <h4 className="mt-1.5 font-semibold">{t('scholarships.about')}</h4>
+                    <Excerpt text={a.text} />
+                </>
+            )}
+            {a.how && (
+                <>
+                    <h4 className="mt-1.5 font-semibold">{t('scholarships.how_to_apply')}</h4>
+                    <Excerpt text={a.how} />
+                </>
+            )}
+            {a.link && (
+                <a href={a.link} className={cn(linkBtn, 'mt-1 inline-block')}>
+                    {t('admin.reports.open_scholarships')}
+                </a>
+            )}
+        </div>
     );
 }
 

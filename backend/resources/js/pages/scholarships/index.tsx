@@ -1,3 +1,4 @@
+import { DirectoryDialog } from '@/components/network/directory';
 import { chip } from '@/components/news/article-meta';
 import { btnGhost, btnPitch } from '@/components/opportunities/offer-card';
 import { FieldError, inputClass } from '@/components/passport/fields';
@@ -34,6 +35,8 @@ interface Scholarship {
     about: string | null;
     how_to_apply: string | null;
     tracked: boolean;
+    /** This member already sent a report about it that the team has not closed yet (one open report each). */
+    reported: boolean;
     /** Why "Track" is refused for this player (scholarships.errors.*), null when allowed. */
     block: string | null;
 }
@@ -47,8 +50,8 @@ interface TrackedApplication {
     deadline: string | null;
     days_left: number | null;
     status: string;
-    /** Why it left the list: closed by the club, deadline passed, or the club is no longer verified. */
-    state: 'closed' | 'passed' | 'unlisted' | null;
+    /** Why it left the list: hidden or removed by Contactfoot after a report, closed by the club, deadline passed, or the club is no longer verified. */
+    state: 'unavailable' | 'closed' | 'passed' | 'unlisted' | null;
 }
 
 /** A scholarship of the signed-in club or academy ("Our scholarships"). */
@@ -66,7 +69,8 @@ interface PostedScholarship {
     description: string | null;
     how_to_apply: string | null;
     is_demo: boolean;
-    state: 'open' | 'unlisted' | 'expired' | 'closed';
+    /** hidden: while Contactfoot checks a report; removed: by Contactfoot (decisions.md 2026-12-29). */
+    state: 'open' | 'unlisted' | 'expired' | 'closed' | 'hidden' | 'removed';
     /** How many players track it: a number only, never who. */
     trackers: number;
     closed_on: string | null;
@@ -84,6 +88,8 @@ interface ClubPanelData {
 
 interface Options {
     statuses: string[];
+    /** Reasons of the Report dialog (report_types). */
+    reportTypes: string[];
     today: string;
     maxInstitution: number;
     maxLevel: number;
@@ -117,6 +123,7 @@ const linkBtn = 'text-pitch-2 dark:text-sun min-h-10 text-sm font-semibold under
 const fieldLabel = 'flex flex-col gap-1 text-sm font-semibold';
 const tag = 'inline-flex items-center rounded-full bg-mint px-2.5 py-0.5 text-[13px] font-semibold text-pitch';
 const neutralTag = 'inline-flex items-center rounded-full bg-line px-2.5 py-0.5 text-[13px] font-semibold text-ink';
+const removedTag = 'inline-flex items-center rounded-full bg-alert/15 px-2.5 py-0.5 text-[13px] font-semibold text-alert';
 const soonTag = 'inline-flex items-center rounded-full bg-sun px-2.5 py-0.5 text-[13px] font-semibold text-[#2b2000]';
 const STEPS = ['level', 'eligibility', 'documents', 'english', 'coaches'] as const;
 /** Isolates a name typed by a member inside a translated sentence. */
@@ -167,6 +174,9 @@ export default function Scholarships(props: Props) {
     // Error shown under one scholarship row after "Track" (rule refused, client- or server-side).
     const [rowError, setRowError] = useState<{ id: number; message: string } | null>(null);
     const [busyId, setBusyId] = useState<number | null>(null);
+    const [reporting, setReporting] = useState<Scholarship | null>(null);
+    // Guests are asked to sign in first (the route needs an account).
+    const report = (s: Scholarship) => (mode === 'guest' ? openAuthDialog('signin') : setReporting(s));
     const soon = mode === 'player' ? applications.filter((a) => isSoon(a, options.remindDays)).length : 0;
 
     const track = (s: Scholarship) => {
@@ -258,6 +268,7 @@ export default function Scholarships(props: Props) {
                                     canTrack={mode === 'guest' || mode === 'player'}
                                     busy={busyId === s.id}
                                     onTrack={() => track(s)}
+                                    onReport={() => report(s)}
                                     error={rowError?.id === s.id ? rowError.message : null}
                                 />
                             ))}
@@ -313,6 +324,7 @@ export default function Scholarships(props: Props) {
                     )}
                 </aside>
             </div>
+            <ReportDialog scholarship={reporting} reportTypes={options.reportTypes} onClose={() => setReporting(null)} />
         </SiteLayout>
     );
 }
@@ -322,12 +334,14 @@ function ScholarshipRow({
     canTrack,
     busy,
     onTrack,
+    onReport,
     error,
 }: {
     s: Scholarship;
     canTrack: boolean;
     busy: boolean;
     onTrack: () => void;
+    onReport: () => void;
     error: string | null;
 }) {
     const t = useT();
@@ -375,11 +389,23 @@ function ScholarshipRow({
                     {s.tracked ? t('scholarships.tracked') : t('scholarships.track')}
                 </button>
             </div>
-            {hasDetails && (
-                <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} className={cn(linkBtn, 'ms-[52px] mt-1')}>
-                    {open ? t('scholarships.hide_details') : t('scholarships.details')}
+            <div className="ms-[52px] mt-1 flex flex-wrap items-center gap-x-4">
+                {hasDetails && (
+                    <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} className={linkBtn}>
+                        {open ? t('scholarships.hide_details') : t('scholarships.details')}
+                    </button>
+                )}
+                {/* One open report per member: once sent, the button says so until the team closed it. */}
+                <button
+                    type="button"
+                    onClick={onReport}
+                    disabled={s.reported}
+                    aria-label={`${s.reported ? t('scholarships.report.reported') : t('opportunities.report.button')}: ${s.institution}`}
+                    className="text-mute min-h-10 text-sm underline underline-offset-2 disabled:no-underline"
+                >
+                    {s.reported ? t('scholarships.report.reported') : t('opportunities.report.button')}
                 </button>
-            )}
+            </div>
             {hasDetails && open && (
                 <div className="bg-soft mt-1 rounded-[10px] p-3 text-sm">
                     {s.about && (
@@ -413,6 +439,93 @@ function ScholarshipRow({
     );
 }
 
+/** Report a scholarship: same form as reporting an offer or a trial day (reason, details, anonymous). */
+function ReportDialog({ scholarship, reportTypes, onClose }: { scholarship: Scholarship | null; reportTypes: string[]; onClose: () => void }) {
+    const t = useT();
+    return (
+        <DirectoryDialog open={scholarship !== null} onClose={onClose} title={t('scholarships.report.title')}>
+            {scholarship && <ReportForm key={scholarship.id} scholarship={scholarship} reportTypes={reportTypes} onClose={onClose} />}
+        </DirectoryDialog>
+    );
+}
+
+function ReportForm({ scholarship: s, reportTypes, onClose }: { scholarship: Scholarship; reportTypes: string[]; onClose: () => void }) {
+    const t = useT();
+    const [sent, setSent] = useState(false);
+    const form = useForm({ type: '', anonymous: false as boolean, description: '' });
+    const errors = form.errors as Record<string, string | undefined>;
+    const submit = (e: FormEvent) => {
+        e.preventDefault();
+        form.post(route('scholarships.report', s.id), { preserveScroll: true, onSuccess: () => setSent(true) });
+    };
+
+    if (sent) {
+        return (
+            <>
+                <p className="mt-4" role="status">
+                    {t('scholarships.report.thanks')}
+                </p>
+                <div className="mt-5 flex justify-end">
+                    <button type="button" onClick={onClose} className={btnPitch}>
+                        {t('opportunities.close')}
+                    </button>
+                </div>
+            </>
+        );
+    }
+
+    return (
+        <form onSubmit={submit} noValidate>
+            <p className="text-mute mt-1 text-sm [overflow-wrap:anywhere]" dir="auto">
+                {[s.institution, s.club].filter(Boolean).join(' · ')}
+            </p>
+            <label className={cn(fieldLabel, 'mt-4')}>
+                {t('opportunities.report.reason')}
+                <select value={form.data.type} onChange={(e) => form.setData('type', e.target.value)} className={inputClass} required>
+                    <option value="" disabled>
+                        {t('reports.choose_reason')}
+                    </option>
+                    {reportTypes.map((type) => (
+                        <option key={type} value={type}>
+                            {t(`report_types.${type}`)}
+                        </option>
+                    ))}
+                </select>
+                <FieldError message={errors.type} />
+            </label>
+            <label className={cn(fieldLabel, 'mt-3')}>
+                {t('opportunities.report.details')}
+                <textarea
+                    value={form.data.description}
+                    onChange={(e) => form.setData('description', e.target.value)}
+                    rows={3}
+                    maxLength={1000}
+                    className={inputClass}
+                />
+                <FieldError message={errors.description} />
+            </label>
+            <label className="mt-3 flex items-center gap-2 text-sm font-semibold">
+                <input
+                    type="checkbox"
+                    className="size-5"
+                    checked={form.data.anonymous}
+                    onChange={(e) => form.setData('anonymous', e.target.checked)}
+                />
+                {t('opportunities.report.anonymous')}
+            </label>
+            <FieldError message={errors.report} />
+            <div className="mt-5 flex flex-wrap justify-end gap-2.5">
+                <button type="button" onClick={onClose} className={btnGhost}>
+                    {t('opportunities.apply_dialog.cancel')}
+                </button>
+                <button type="submit" disabled={form.processing || !form.data.type} className={btnPitch}>
+                    {t('opportunities.report.send')}
+                </button>
+            </div>
+        </form>
+    );
+}
+
 function TrackedRow({
     app,
     statuses,
@@ -431,7 +544,12 @@ function TrackedRow({
     const [error, setError] = useState<string | undefined>();
     const [busy, setBusy] = useState(false);
     // Why it left the list, shown as a tag instead of the days left.
-    const stateText = { closed: t('scholarships.closed_by_club'), passed: t('scholarships.deadline_passed'), unlisted: t('scholarships.unlisted') };
+    const stateText = {
+        unavailable: t('scholarships.unavailable'),
+        closed: t('scholarships.closed_by_club'),
+        passed: t('scholarships.deadline_passed'),
+        unlisted: t('scholarships.unlisted'),
+    };
     const days = app.days_left;
     const deadlineText =
         app.state !== null || days === null || days < 0
@@ -681,7 +799,17 @@ function PostedRow({ s, showClub, today, onEdit }: { s: PostedScholarship; showC
             )}
             <p className="text-mute text-sm">{meta.join(' · ')}</p>
             <div className="mt-1.5 flex flex-wrap gap-1.5">
-                <span className={s.state === 'open' ? tag : s.state === 'unlisted' ? soonTag : neutralTag}>
+                <span
+                    className={
+                        s.state === 'open'
+                            ? tag
+                            : s.state === 'unlisted' || s.state === 'hidden'
+                              ? soonTag
+                              : s.state === 'removed'
+                                ? removedTag
+                                : neutralTag
+                    }
+                >
                     {t(`scholarships.club.states.${s.state}`)}
                 </span>
                 {s.is_demo && <span className={chip}>{t('news.example')}</span>}
@@ -690,6 +818,7 @@ function PostedRow({ s, showClub, today, onEdit }: { s: PostedScholarship; showC
                 {s.trackers > 0 ? t('scholarships.club.tracked', { count: s.trackers }) : t('scholarships.club.not_tracked')}
             </p>
             {s.closed_on && <p className="text-mute text-sm">{t('scholarships.club.closed_on', { date: date(s.closed_on) })}</p>}
+            {s.state === 'hidden' && <p className="text-mute text-[13px]">{t('scholarships.club.hidden_note')}</p>}
             {s.can_edit && passed && (
                 <p className="text-mute text-[13px]">
                     {s.state === 'closed' ? t('scholarships.club.new_deadline_closed') : t('scholarships.club.new_deadline')}

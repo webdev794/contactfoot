@@ -1,0 +1,291 @@
+{
+  "// Scholarships: Report button and moderation (2026-12-29)": "Report dialog on /scholarships, the tracker's 'No longer available', the club's hidden / removed states, the Reports tab's scholarship cases and the club's bells. Manual texts: native review pending.",
+  "scholarships.report.title": {
+    "manual": {
+      "fr": "Signaler cette bourse",
+      "en": "Report this scholarship",
+      "es": "Denunciar esta beca",
+      "pt": "Denunciar esta bolsa",
+      "de": "Dieses Stipendium melden",
+      "ru": "Пожаловаться на эту стипендию",
+      "zh": "举报此奖学金",
+      "ar": "الإبلاغ عن هذه المنحة"
+    }
+  },
+  "scholarships.report.thanks": {
+    "manual": {
+      "fr": "Merci. Notre équipe va vérifier cette bourse.",
+      "en": "Thank you. Our team will check this scholarship.",
+      "es": "Gracias. Nuestro equipo revisará esta beca.",
+      "pt": "Obrigado. A nossa equipa vai verificar esta bolsa.",
+      "de": "Danke. Unser Team prüft dieses Stipendium.",
+      "ru": "Спасибо. Наша команда проверит эту стипендию.",
+      "zh": "谢谢。我们的团队会核查此奖学金。",
+      "ar": "شكرًا. سيتحقق فريقنا من هذه المنحة."
+    }
+  },
+  "scholarships.report.not_available": {
+    "manual": {
+      "fr": "Cette bourse n'est plus disponible.",
+      "en": "This scholarship is no longer available.",
+      "es": "Esta beca ya no está disponible.",
+      "pt": "Esta bolsa já não está disponível.",
+      "de": "Dieses Stipendium ist nicht mehr verfügbar.",
+      "ru": "Эта стипендия больше недоступна.",
+      "zh": "此奖学金已不可用。",
+      "ar": "هذه المنحة لم تعد متاحة."
+    }
+  },
+  "scholarships.report.already": {
+    "manual": {
+      "fr": "Vous avez déjà signalé cette bourse : l'équipe Contactfoot la vérifie.",
+      "en": "You already reported this scholarship: the Contactfoot team is checking it.",
+      "es": "Ya denunciaste esta beca: el equipo de Contactfoot la está revisando.",
+      "pt": "Já denunciou esta bolsa: a equipa do Contactfoot está a verificá-la.",
+      "de": "Sie haben dieses Stipendium bereits gemeldet: Das Contactfoot-Team prüft es.",
+      "ru": "Вы уже пожаловались на эту стипендию: команда Contactfoot её проверяет.",
+      "zh": "您已举报过此奖学金：Contactfoot 团队正在核查。",
+      "ar": "لقد أبلغت عن هذه المنحة من قبل: فريق Contactfoot يتحقق منها."
+    }
+  },
+  "scholarships.report.reported": {
+    "manual": {
+      "fr": "Signalée",
+      "en": "Reported",
+      "es": "Denunciada",
+      "pt": "Denunciada",
+      "de": "Gemeldet",
+      "ru": "Жалоба отправлена",
+      "zh": "已举报",
+      "ar": "تم الإبلاغ"
+    }
+  },
+  "scholarships.unavailable": {
+    "manual": {
+      "fr": "Plus disponible",
+      "en": "No longer available",
+      "es": "Ya no está disponible",
+      "pt": "Já não está disponível",
+      "de": "Nicht mehr verfügbar",
+      "ru": "Больше недоступна",
+      "zh": "已不可用",
+      "ar": "لم تعد متاحة"
+    }
+  },
+  "scholarships.club.states.hidden": {
+    "manual": {
+      "fr": "Masquée : Contactfoot vérifie un signalement",
+      "en": "Hidden: Contactfoot is checking a report",
+      "es": "Oculta: Contactfoot revisa una denuncia",
+      "pt": "Oculta: o Contactfoot está a verificar uma denúncia",
+      "de": "Ausgeblendet: Contactfoot prüft eine Meldung",
+      "ru": "Скрыта: Contactfoot проверяет жалобу",
+      "zh": "已隐藏：Contactfoot 正在核查一条举报",
+      "ar": "مخفية: Contactfoot تتحقق من بلاغ"
+    }
+  },
+  "scholarships.club.states.removed": {
+    "manual": {
+      "fr": "Retirée par Contactfoot",
+      "en": "Removed by Contactfoot",
+      "es": "Retirada por Contactfoot",
+      "pt": "Removida pelo Contactfoot",
+      "de": "Von Contactfoot entfernt",
+      "ru": "Удалена Contactfoot",
+      "zh": "已被 Contactfoot 移除",
+      "ar": "أزالتها Contactfoot"
+    }
+  },
+  "scholarships.club.hidden_note": {
+    "manual": {
+      "fr": "Les joueurs ne la voient pas pendant la vérification. Vous pouvez la fermer, mais pas la modifier : Contactfoot vous informe de sa décision.",
+      "en": "Players don't see it during the check. You can close it but not change it: Contactfoot will tell you its decision.",
+      "es": "Los jugadores no la ven durante la revisión. Puedes cerrarla, pero no modificarla: Contactfoot te comunicará su decisión.",
+      "pt": "Os jogadores não a veem durante a verificação. Pode encerrá-la, mas não alterá-la: o Contactfoot informa-o da decisão.",
+      "de": "Spieler sehen es während der Prüfung nicht. Sie können es schließen, aber nicht ändern: Contactfoot teilt Ihnen die Entscheidung mit.",
+      "ru": "Игроки не видят её во время проверки. Её можно закрыть, но не изменить: Contactfoot сообщит вам своё решение.",
+      "zh": "核查期间球员看不到它。您可以关闭它，但不能修改：Contactfoot 会告知您结果。",
+      "ar": "لا يراها اللاعبون أثناء المراجعة. يمكنك إغلاقها لا تعديلها: ستُبلغك Contactfoot بقرارها."
+    }
+  },
+  "scholarships.errors.under_review": {
+    "manual": {
+      "fr": "Contactfoot vérifie cette bourse après un signalement : elle ne peut être ni modifiée ni rouverte avant la fin de la vérification.",
+      "en": "Contactfoot is checking this scholarship after a report: it can't be changed or reopened until the check is done.",
+      "es": "Contactfoot está revisando esta beca tras una denuncia: no se puede modificar ni reabrir hasta que termine la revisión.",
+      "pt": "O Contactfoot está a verificar esta bolsa após uma denúncia: não pode ser alterada nem reaberta até ao fim da verificação.",
+      "de": "Contactfoot prüft dieses Stipendium nach einer Meldung: Es kann bis zum Ende der Prüfung weder geändert noch wieder geöffnet werden.",
+      "ru": "Contactfoot проверяет эту стипендию после жалобы: до конца проверки её нельзя изменить или открыть снова.",
+      "zh": "Contactfoot 正在因一条举报核查此奖学金：核查完成前无法修改或重新开放。",
+      "ar": "تتحقق Contactfoot من هذه المنحة بعد بلاغ: لا يمكن تعديلها أو إعادة فتحها قبل انتهاء المراجعة."
+    }
+  },
+  "scholarships.errors.removed": {
+    "manual": {
+      "fr": "Contactfoot a retiré cette bourse : elle ne peut plus être modifiée ni affichée.",
+      "en": "Contactfoot removed this scholarship: it can't be changed or listed again.",
+      "es": "Contactfoot retiró esta beca: ya no se puede modificar ni volver a publicar.",
+      "pt": "O Contactfoot removeu esta bolsa: já não pode ser alterada nem voltar a ser publicada.",
+      "de": "Contactfoot hat dieses Stipendium entfernt: Es kann nicht mehr geändert oder wieder gelistet werden.",
+      "ru": "Contactfoot удалил эту стипендию: её больше нельзя изменить или опубликовать снова.",
+      "zh": "Contactfoot 已移除此奖学金：无法再修改或重新展示。",
+      "ar": "أزالت Contactfoot هذه المنحة: لا يمكن تعديلها أو عرضها مجددًا."
+    }
+  },
+  "admin.reports.kind.scholarship": {
+    "manual": {
+      "fr": "Bourse d'études",
+      "en": "Scholarship",
+      "es": "Beca",
+      "pt": "Bolsa de estudo",
+      "de": "Stipendium",
+      "ru": "Стипендия",
+      "zh": "奖学金",
+      "ar": "منحة دراسية"
+    }
+  },
+  "admin.reports.filter.scholarships": {
+    "manual": {
+      "fr": "Bourses d'études",
+      "en": "Scholarships",
+      "es": "Becas",
+      "pt": "Bolsas de estudo",
+      "de": "Stipendien",
+      "ru": "Стипендии",
+      "zh": "奖学金",
+      "ar": "المنح الدراسية"
+    }
+  },
+  "admin.reports.listed_by_contactfoot": {
+    "manual": {
+      "fr": "Publiée par Contactfoot",
+      "en": "Listed by Contactfoot",
+      "es": "Publicada por Contactfoot",
+      "pt": "Publicada pelo Contactfoot",
+      "de": "Von Contactfoot gelistet",
+      "ru": "Опубликована Contactfoot",
+      "zh": "由 Contactfoot 发布",
+      "ar": "نشرتها Contactfoot"
+    }
+  },
+  "admin.reports.open_scholarships": {
+    "manual": {
+      "fr": "Ouvrir Bourses d'études",
+      "en": "Open Scholarships",
+      "es": "Abrir Becas",
+      "pt": "Abrir Bolsas de estudo",
+      "de": "Stipendien öffnen",
+      "ru": "Открыть «Стипендии»",
+      "zh": "打开奖学金页面",
+      "ar": "فتح المنح الدراسية"
+    }
+  },
+  "admin.reports.does.put_back_scholarship": {
+    "manual": {
+      "fr": "La bourse revient dans la liste si elle respecte toujours les règles (club vérifié, aucune somme demandée, date limite non passée, textes sans demande d'argent ni contact extérieur). Les signalements sont clos. Le personnel du club reçoit une notification avec la raison.",
+      "en": "The scholarship goes back on the list if it still meets the rules (verified club, no money asked, deadline not passed, texts without money requests or outside contacts). The reports are closed. The club's staff get a notification with the reason.",
+      "es": "La beca vuelve a la lista si aún cumple las reglas (club verificado, sin pedir dinero, plazo no vencido, textos sin pedir dinero ni contactos externos). Las denuncias se cierran. El personal del club recibe una notificación con el motivo.",
+      "pt": "A bolsa volta à lista se ainda cumprir as regras (clube verificado, sem pedir dinheiro, prazo não ultrapassado, textos sem pedidos de dinheiro nem contactos externos). As denúncias são encerradas. O pessoal do clube recebe uma notificação com o motivo.",
+      "de": "Das Stipendium kommt zurück in die Liste, wenn es die Regeln weiter erfüllt (verifizierter Verein, keine Geldforderung, Frist nicht vorbei, Texte ohne Geldforderung oder externe Kontakte). Die Meldungen werden abgeschlossen. Die Vereinsmitarbeiter erhalten eine Benachrichtigung mit dem Grund.",
+      "ru": "Стипендия возвращается в список, если по-прежнему соответствует правилам (проверенный клуб, денег не просят, срок не истёк, в текстах нет просьб о деньгах и внешних контактов). Жалобы закрываются. Сотрудники клуба получат уведомление с причиной.",
+      "zh": "如果该奖学金仍符合规则（俱乐部已认证、不收取任何费用、截止日期未过、文字中没有收费要求或外部联系方式），它会重新回到列表。举报会被关闭。俱乐部工作人员会收到附有原因的通知。",
+      "ar": "تعود المنحة إلى القائمة إن كانت لا تزال تستوفي القواعد (نادٍ موثّق، لا يُطلب أي مال، الموعد النهائي لم يمضِ، نصوص بلا طلب مال ولا وسائل اتصال خارجية). تُغلق البلاغات. ويصل إلى طاقم النادي إشعار بالسبب."
+    }
+  },
+  "admin.reports.does.remove_scholarship": {
+    "manual": {
+      "fr": "La bourse est retirée définitivement : elle quitte la liste, les joueurs qui la suivent voient « Plus disponible » et le club ne peut plus la modifier ni la rouvrir. Les signalements sont clos. Le personnel du club reçoit une notification avec la raison.",
+      "en": "The scholarship is removed for good: it leaves the list, players who track it see \"No longer available\" and the club can't change or reopen it. The reports are closed. The club's staff get a notification with the reason.",
+      "es": "La beca se retira definitivamente: sale de la lista, los jugadores que la siguen ven “Ya no está disponible” y el club ya no puede modificarla ni reabrirla. Las denuncias se cierran. El personal del club recibe una notificación con el motivo.",
+      "pt": "A bolsa é removida definitivamente: sai da lista, os jogadores que a seguem veem “Já não está disponível” e o clube já não a pode alterar nem reabrir. As denúncias são encerradas. O pessoal do clube recebe uma notificação com o motivo.",
+      "de": "Das Stipendium wird endgültig entfernt: Es verschwindet aus der Liste, Spieler, die es verfolgen, sehen „Nicht mehr verfügbar“, und der Verein kann es weder ändern noch wieder öffnen. Die Meldungen werden abgeschlossen. Die Vereinsmitarbeiter erhalten eine Benachrichtigung mit dem Grund.",
+      "ru": "Стипендия удаляется окончательно: она исчезает из списка, отслеживающие её игроки видят «Больше недоступна», а клуб не может её изменить или открыть снова. Жалобы закрываются. Сотрудники клуба получат уведомление с причиной.",
+      "zh": "该奖学金将被永久移除：它会从列表中消失，关注它的球员会看到“已不可用”，俱乐部也无法再修改或重新开放。举报会被关闭。俱乐部工作人员会收到附有原因的通知。",
+      "ar": "تُزال المنحة نهائيًا: تخرج من القائمة ويرى اللاعبون الذين يتابعونها «لم تعد متاحة» ولا يمكن للنادي تعديلها أو إعادة فتحها. تُغلق البلاغات. ويصل إلى طاقم النادي إشعار بالسبب."
+    }
+  },
+  "admin.reports.does.put_back_scholarship_team": {
+    "manual": {
+      "fr": "La bourse publiée par Contactfoot revient dans la liste (si sa date limite n'est pas passée). Les signalements sont clos.",
+      "en": "The scholarship listed by Contactfoot goes back on the list (if its deadline has not passed). The reports are closed.",
+      "es": "La beca publicada por Contactfoot vuelve a la lista (si su plazo no ha vencido). Las denuncias se cierran.",
+      "pt": "A bolsa publicada pelo Contactfoot volta à lista (se o prazo não tiver passado). As denúncias são encerradas.",
+      "de": "Das von Contactfoot gelistete Stipendium kommt zurück in die Liste (wenn die Frist nicht vorbei ist). Die Meldungen werden abgeschlossen.",
+      "ru": "Стипендия, опубликованная Contactfoot, возвращается в список (если её срок не истёк). Жалобы закрываются.",
+      "zh": "由 Contactfoot 发布的奖学金会重新回到列表（如果截止日期未过）。举报会被关闭。",
+      "ar": "تعود المنحة التي نشرتها Contactfoot إلى القائمة (إن لم يمضِ موعدها النهائي). تُغلق البلاغات."
+    }
+  },
+  "admin.reports.does.remove_scholarship_team": {
+    "manual": {
+      "fr": "La bourse publiée par Contactfoot est retirée définitivement : elle quitte la liste et les joueurs qui la suivent voient « Plus disponible ». Les signalements sont clos.",
+      "en": "The scholarship listed by Contactfoot is removed for good: it leaves the list and players who track it see \"No longer available\". The reports are closed.",
+      "es": "La beca publicada por Contactfoot se retira definitivamente: sale de la lista y los jugadores que la siguen ven “Ya no está disponible”. Las denuncias se cierran.",
+      "pt": "A bolsa publicada pelo Contactfoot é removida definitivamente: sai da lista e os jogadores que a seguem veem “Já não está disponível”. As denúncias são encerradas.",
+      "de": "Das von Contactfoot gelistete Stipendium wird endgültig entfernt: Es verschwindet aus der Liste, und Spieler, die es verfolgen, sehen „Nicht mehr verfügbar“. Die Meldungen werden abgeschlossen.",
+      "ru": "Стипендия, опубликованная Contactfoot, удаляется окончательно: она исчезает из списка, а отслеживающие её игроки видят «Больше недоступна». Жалобы закрываются.",
+      "zh": "由 Contactfoot 发布的奖学金将被永久移除：它会从列表中消失，关注它的球员会看到“已不可用”。举报会被关闭。",
+      "ar": "تُزال المنحة التي نشرتها Contactfoot نهائيًا: تخرج من القائمة ويرى اللاعبون الذين يتابعونها «لم تعد متاحة». تُغلق البلاغات."
+    }
+  },
+  "admin.reports.errors.scholarship_not_free": {
+    "manual": {
+      "fr": "Impossible de la remettre en ligne : le club n'a pas déclaré qu'il ne demande aucune somme aux joueurs.",
+      "en": "It can't be put back: the club has not declared that it asks players for no money.",
+      "es": "No se puede volver a publicar: el club no ha declarado que no pide dinero a los jugadores.",
+      "pt": "Não pode voltar a ser publicada: o clube não declarou que não pede dinheiro aos jogadores.",
+      "de": "Kann nicht wieder veröffentlicht werden: Der Verein hat nicht erklärt, dass er von Spielern kein Geld verlangt.",
+      "ru": "Вернуть нельзя: клуб не заявил, что не просит у игроков денег.",
+      "zh": "无法恢复上线：俱乐部没有声明不向球员收取任何费用。",
+      "ar": "لا يمكن إعادة النشر: لم يُعلن النادي أنه لا يطلب أي مال من اللاعبين."
+    }
+  },
+  "notifications.admin_scholarship_put_back": {
+    "manual": {
+      "fr": "Votre bourse « {institution} » ({club}) est de nouveau en ligne après la vérification de Contactfoot : {reason}",
+      "en": "Your scholarship \"{institution}\" ({club}) is back on the list after Contactfoot's check: {reason}",
+      "es": "Tu beca “{institution}” ({club}) vuelve a estar en la lista tras la revisión de Contactfoot: {reason}",
+      "pt": "A sua bolsa “{institution}” ({club}) voltou à lista após a verificação do Contactfoot: {reason}",
+      "de": "Ihr Stipendium „{institution}“ ({club}) ist nach der Prüfung durch Contactfoot wieder in der Liste: {reason}",
+      "ru": "Ваша стипендия «{institution}» ({club}) снова в списке после проверки Contactfoot: {reason}",
+      "zh": "经 Contactfoot 核查，您的奖学金“{institution}”（{club}）已重新回到列表：{reason}",
+      "ar": "عادت المنحة «{institution}» ({club}) إلى القائمة بعد مراجعة Contactfoot: {reason}"
+    }
+  },
+  "notifications.admin_scholarship_removed": {
+    "manual": {
+      "fr": "Contactfoot a retiré votre bourse « {institution} » ({club}) : {reason}",
+      "en": "Contactfoot removed your scholarship \"{institution}\" ({club}): {reason}",
+      "es": "Contactfoot retiró tu beca “{institution}” ({club}): {reason}",
+      "pt": "O Contactfoot removeu a sua bolsa “{institution}” ({club}): {reason}",
+      "de": "Contactfoot hat Ihr Stipendium „{institution}“ ({club}) entfernt: {reason}",
+      "ru": "Contactfoot удалил вашу стипендию «{institution}» ({club}): {reason}",
+      "zh": "Contactfoot 已移除您的奖学金“{institution}”（{club}）：{reason}",
+      "ar": "أزالت Contactfoot المنحة «{institution}» ({club}): {reason}"
+    }
+  },
+  "notifications.admin_scholarship_hidden_again": {
+    "manual": {
+      "fr": "Contactfoot vérifie de nouveau votre bourse « {institution} » ({club}) : elle est masquée jusqu'à la fin de la vérification.",
+      "en": "Contactfoot is checking your scholarship \"{institution}\" ({club}) again: it is hidden until the check is done.",
+      "es": "Contactfoot vuelve a revisar tu beca “{institution}” ({club}): está oculta hasta que termine la revisión.",
+      "pt": "O Contactfoot está a verificar de novo a sua bolsa “{institution}” ({club}): fica oculta até ao fim da verificação.",
+      "de": "Contactfoot prüft Ihr Stipendium „{institution}“ ({club}) erneut: Es ist bis zum Ende der Prüfung ausgeblendet.",
+      "ru": "Contactfoot снова проверяет вашу стипендию «{institution}» ({club}): она скрыта до конца проверки.",
+      "zh": "Contactfoot 正在重新核查您的奖学金“{institution}”（{club}）：核查完成前将保持隐藏。",
+      "ar": "تراجع Contactfoot المنحة «{institution}» ({club}) من جديد: ستبقى مخفية حتى انتهاء المراجعة."
+    }
+  },
+  "notifications.admin_scholarship_undone": {
+    "manual": {
+      "fr": "Contactfoot est revenu sur sa dernière décision concernant votre bourse « {institution} » ({club}) : elle est de nouveau comme avant.",
+      "en": "Contactfoot took back its last decision on your scholarship \"{institution}\" ({club}): it is as it was before.",
+      "es": "Contactfoot deshizo su última decisión sobre tu beca “{institution}” ({club}): vuelve a estar como antes.",
+      "pt": "O Contactfoot anulou a sua última decisão sobre a sua bolsa “{institution}” ({club}): voltou a ficar como antes.",
+      "de": "Contactfoot hat seine letzte Entscheidung zu Ihrem Stipendium „{institution}“ ({club}) zurückgenommen: Es ist wieder wie vorher.",
+      "ru": "Contactfoot отменил своё последнее решение по вашей стипендии «{institution}» ({club}): она снова в прежнем состоянии.",
+      "zh": "Contactfoot 撤销了对您的奖学金“{institution}”（{club}）的最近一次决定：它已恢复为之前的状态。",
+      "ar": "تراجعت Contactfoot عن قرارها الأخير بشأن المنحة «{institution}» ({club}): عادت كما كانت من قبل."
+    }
+  }
+}

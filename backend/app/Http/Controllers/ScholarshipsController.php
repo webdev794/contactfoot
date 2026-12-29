@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Exceptions\ScholarshipRefused;
 use App\Models\Club;
+use App\Models\Report;
 use App\Models\Scholarship;
 use App\Models\ScholarshipApplication;
 use App\Models\User;
@@ -12,6 +13,7 @@ use App\Services\OfferBoard;
 use App\Services\TypedText;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -30,9 +32,16 @@ use Inertia\Response;
  * Clubs and academies (decisions.md 2026-12-23): "Our scholarships" lists their clubs' scholarships; a member of a
  * verified club posts, edits, closes and reopens them (Scholarship::post / editByClub / closeByClub / reopenByClub,
  * audit_log). Errors are translation keys (scholarships.errors.*; specs/45-scholarships.json, 80-scholarships-clubs.json).
+ *
+ * Report (decisions.md 2026-12-29; spec 69h-scholarship-reports.json): anyone signed in reports a listed scholarship, as
+ * an offer or a trial day (reason, details, anonymous; one open report per member and scholarship; 10 an hour); an
+ * "asks for money" report hides a club's scholarship pending review (Report::created). The team decides on Administration
+ * › Reports; a hidden or removed scholarship leaves the list and its trackers see "No longer available".
  */
 class ScholarshipsController extends Controller
 {
+    public const REPORTS_PER_HOUR = 10;
+
     public const MAX_INSTITUTION = 120;
 
     public const MAX_LEVEL = 40;
@@ -54,6 +63,10 @@ class ScholarshipsController extends Controller
         $trackedIds = $tracked->pluck('scholarship_id')->filter()->all();
 
         $scholarships = Scholarship::publiclyVisible()->with('club')->orderBy('deadline')->orderBy('institution')->get();
+        // The listed scholarships this member already reported and the team has not closed yet (one open report each).
+        $reportedIds = $user ? Report::unhandled()->where('reporter_id', $user->id)
+            ->where('reportable_type', (new Scholarship)->getMorphClass())->whereIn('reportable_id', $scholarships->pluck('id'))
+            ->pluck('reportable_id')->map(fn ($id) => (int) $id)->all() : [];
 
         return Inertia::render('scholarships/index', [
             'stats' => OfferBoard::heroStats(),
@@ -74,6 +87,7 @@ class ScholarshipsController extends Controller
                 'about' => $s->description,
                 'how_to_apply' => $s->how_to_apply,
                 'tracked' => in_array($s->id, $trackedIds, true),
+                'reported' => in_array($s->id, $reportedIds, true),
                 // Why "Track" is refused for this player (shown when clicked), null when allowed.
                 'block' => $mode === 'player' && ! in_array($s->id, $trackedIds, true) ? $user->scholarshipBlockReason($s) : null,
             ])->values(),
@@ -86,6 +100,7 @@ class ScholarshipsController extends Controller
             'club' => $mode === 'club' ? $this->clubPanel($user) : null,
             'options' => [
                 'statuses' => Codes::list('scholarship_statuses'),
+                'reportTypes' => Codes::list('report_types'),
                 'today' => today()->toDateString(),
                 'maxInstitution' => self::MAX_INSTITUTION,
                 'maxLevel' => self::MAX_LEVEL,
@@ -168,6 +183,46 @@ class ScholarshipsController extends Controller
     {
         $this->own($request, $application);
         $application->delete();
+
+        return back();
+    }
+
+    // ---- Report ------------------------------------------------------------
+
+    /**
+     * Report a listed scholarship (same form and rules as reporting an offer or a trial day): a reason from the list,
+     * optional details (cleaned by the Report model), anonymous or not. One open report per member and scholarship: sent
+     * again while the team has not closed the first, nothing is saved (scholarships.report.already); once closed, a new
+     * report is saved and its rules run again. 10 an hour per account. "Asks for money" hides a club's scholarship.
+     */
+    public function report(Request $request, Scholarship $scholarship): RedirectResponse
+    {
+        /** @var User $user */
+        $user = $request->user();
+        $data = $request->validate([
+            'type' => ['required', Codes::rule('report_types')],
+            'anonymous' => ['boolean'],
+            'description' => ['nullable', 'string', 'max:1000'],
+        ], ['type.*' => 'messages.errors.report_type', 'description.*' => 'messages.errors.report_details']);
+
+        if (! $scholarship->isOpen()) {
+            return back()->withErrors(['report' => 'scholarships.report.not_available']);
+        }
+        $key = ['reporter_id' => $user->id, 'reportable_type' => $scholarship->getMorphClass(), 'reportable_id' => $scholarship->id];
+        if (Report::unhandled()->where($key)->exists()) {
+            return back()->withErrors(['report' => 'scholarships.report.already']);
+        }
+        $limit = 'scholarship-report:'.$user->id;
+        if (RateLimiter::tooManyAttempts($limit, self::REPORTS_PER_HOUR)) {
+            return back()->withErrors(['report' => 'opportunities.report.rate_limited']);
+        }
+        RateLimiter::hit($limit, 3600);
+
+        Report::openOnce($key, [
+            'type' => $data['type'],
+            'is_anonymous' => (bool) ($data['anonymous'] ?? false),
+            'description' => $data['description'] ?? null,
+        ]);
 
         return back();
     }
@@ -346,7 +401,7 @@ class ScholarshipsController extends Controller
     private function clubPanel(User $user): array
     {
         $clubs = $user->clubs()->orderBy('name')->get();
-        $rank = ['open' => 0, 'unlisted' => 1, 'expired' => 2, 'closed' => 3];
+        $rank = ['hidden' => 0, 'open' => 1, 'unlisted' => 2, 'expired' => 3, 'closed' => 4, 'removed' => 5];
         $rows = Scholarship::whereIn('club_id', $clubs->pluck('id'))->with('club')->withCount('trackers')->get()
             ->map(fn (Scholarship $s) => $this->postedData($s, $user))
             ->sortBy([fn ($a, $b) => $rank[$a['state']] <=> $rank[$b['state']], ['deadline', 'asc'], ['id', 'asc']])
@@ -370,6 +425,8 @@ class ScholarshipsController extends Controller
     {
         $active = ! $user->isSuspended();
         $verified = (bool) $s->club?->isVerified();
+        // Hidden while Contactfoot checks a report, or removed by Contactfoot: the club only closes it (decisions.md 2026-12-29).
+        $moderated = $s->status !== 'published';
 
         return [
             'id' => $s->id,
@@ -388,9 +445,9 @@ class ScholarshipsController extends Controller
             'state' => $s->clubState(),
             'trackers' => (int) $s->trackers_count,
             'closed_on' => $s->closed_at?->toDateString(),
-            'can_edit' => $active && $verified,
+            'can_edit' => $active && $verified && ! $moderated,
             'can_close' => $active && $s->closed_at === null,
-            'can_reopen' => $active && $verified && $s->closed_at !== null && $s->deadline->gte(today()),
+            'can_reopen' => $active && $verified && ! $moderated && $s->closed_at !== null && $s->deadline->gte(today()),
         ];
     }
 
@@ -410,9 +467,11 @@ class ScholarshipsController extends Controller
             'deadline' => $deadline?->toDateString(),
             'days_left' => $daysLeft,
             'status' => $a->status,
-            // Why a tracked scholarship left the list: closed by the club, deadline passed, or its club is no longer
-            // verified ("No longer listed"); null while it is listed (and for lines added by hand, unless passed).
+            // Why a tracked scholarship left the list: hidden or removed by Contactfoot after a report ("No longer
+            // available", first: never why), closed by the club, deadline passed, or its club is no longer verified ("No
+            // longer listed"); null while it is listed (and for lines added by hand, unless passed).
             'state' => match (true) {
+                $s !== null && $s->status !== 'published' => 'unavailable',
                 $s?->closed_at !== null => 'closed',
                 $daysLeft !== null && $daysLeft < 0 => 'passed',
                 $s !== null && $s->club_id !== null && ! ($s->free_declared && $s->club?->isVerified()) => 'unlisted',
