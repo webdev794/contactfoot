@@ -76,6 +76,19 @@ const NOT_AFTER_APOSTROPHE = String.raw`(?:^|[^\p{L}\p{N}'’])`;
 // leads to something else ("Contract not guaranteed", "guaranteed housing and visa support"). Denials ("No contract is
 // guaranteed") are taken out first (NOT_SIGNS).
 const GUARANTEE_GAP = String.raw`(?: (?!(?:no|not|non|never|nor|neither|without|nothing|and|or|with|for|plus|but|than|pas|ni|jamais|sans|rien|et|ou|avec|pour|mais|aucun\p{L}*|nunca|sin|nada|ning[úu]n\p{L}*|y|o|con|para|pero|n[ãa]o|nem|sem|nenhum\p{L}*|e|com|mas|nicht|nie|niemals|kein\p{L}*|ohne|nichts|und|oder|mit|f[üu]r|aber|не|нет|ни|без|ничего|и|или|с|для|но)(?![\p{L}\p{N}-]))[\p{L}\p{N}][\p{L}\p{N}-]*){0,2} `;
+// 2026-12-29 (manual, see MONEY_MORE): a guarantee given with a verb ("Te garantizamos un contrato", "Garantimos o visto",
+// "Wir garantieren dir einen Profivertrag", "Гарантируем визу", "Nous vous garantissons un contrat"), then the contract or
+// visa after up to two words (GUARANTEE_GAP). Not after a negation ("No te garantizamos…", "Мы не гарантируем…", "Nadie te
+// garantiza…", "ne pouvons pas garantir"): without lookbehind, the word before the verb (and its pronoun) is read too, and
+// may be neither a negation nor a pronoun (a pronoun's own word before is then read instead). "he" is the Russian "не" read as
+// Latin look-alike letters (wordForm). Read from the start of the text and only when a verb is in it: reading the word
+// before the verb at every word of a long text was slow (B92 times; same matches).
+const GUARANTEE_NOT_BEFORE = String.raw`(?:no|not|ne|n['’]|pas|jamais|rien|non|nunca|jam[áa]s|ni|nadie|nada|n[ãa]o|nem|ningu[ée]m|nicht|nie|niemals|kein\p{L}*|niemand|не|he|ни|нельзя|никто|никогда|te|le|les|os|vos|nos|se|lhe|lhes|me|vous|lui|leur|dir|ihnen|euch|dich|ihm|вам|тебе|ему|им|вас)`;
+const GUARANTEE_VERB = String.raw`^(?=[\s\S]*?(?:garant|asegur|assegur|гарантиру))[\s\S]*?(?:^|[.!?,:;\n] ?|(?:^|[^\p{L}\p{N}'’])(?!${GUARANTEE_NOT_BEFORE}(?![\p{L}]))\p{L}+ )(?:(?:te|le|les|os|vos|nos|se|lhe|lhes|vous|lui|leur) )?(?:garantiz\p{L}*|garant(?:o|e|es|em|imos|ir|ira|ir[áa]|iremos)|asegur(?:o|a|amos|an|ar)|assegur(?:o|a|amos|am|ar)|garantiss\p{L}*|garantier(?:e|en|t|st)|гарантиру\p{L}*)(?: (?:te|le|les|os|vos|lhe|lhes|vous|lui|leur|dir|ihnen|euch|ihm|вам|тебе|ему|им|un|una|um|uma|une|el|la|o|a|tu|su|seu|sua|teu|tua|ton|votre|einen|ein|eine|den|das|die))*`;
+// The same for Arabic ("نضمن لك عقد", "نضمن لك التأشيرة"), not after "لا", "لن", "ما", "ليس", "مش", "غير", "لم".
+const AR_GUARANTEE_VERB = String.raw`^(?=[\s\S]*?ضمن)[\s\S]*?(?:^|[.!?,:;\n،؛] ?|(?:^|[^\p{L}\p{N}])(?!(?:لا|لن|ما|ليس|مش|غير|لم)(?![\p{L}]))\p{L}+ )(?:نضمن|يضمن|اضمن|تضمن|سنضمن)(?: (?:لك|لكم|له|لكي))?`;
+// Chinese has no spaces: a promise not right after "不", "没" or "无" ("不一定能签约" is "not sure to sign").
+const ZH_NOT_NEGATED = String.raw`(?:^|[^不没无])`;
 // B235, B236: an amount with a currency next to a word for the registration: "50 000 F", "$50", "50 cedis", "50 000 FCFA",
 // "fifty thousand francs", "50k" (two or three digits: "5k" and "10km" are races). A bare "F" only after three digits or a
 // thousands group, not after a year: "U17 F", "Ligue 2 F" and "Division 1F" are women's teams. Read after the start of a
@@ -130,6 +143,60 @@ const MONEY_ANYWHERE = String.raw`^(?=[\s\S]*(?:${MONEY_AMOUNT.join("|")}))(?=[\
 // What an amount is for (MONEY: "200 Euro für die Probe", "15 000 F to confirm your place"), also after a comma
 // ("15 000 рублей, чтобы подтвердить место", "15 000 F, um deinen Platz zu sichern").
 const AMOUNT_PURPOSE = String.raw`(?: \p{L}+){0,2},? (?:for (?:the )?(?:trial|test|registration|form|application|file)|pour (?:l['’] ?|le |la )?(?:essai|test|dossier|inscription|formulaire)|para (?:la |el |a |o )?(?:prueba|inscripci[óo]n|registro|teste|inscri[çc][ãa]o|formulario|formul[áa]rio)|f[üu]r (?:die |das |den )?(?:probe\p{L}*|anmeldung|registrierung|bewerbung|test)|за (?:просмотр|регистрац\p{L}*|участие|оформлени\p{L}*)|(?:مقابل|من اجل) (?:الاختبار|التسجيل|التجرب[ةه])|لل(?:تسجيل|اختبار|تجرب[ةه])|to (?:confirm|secure|book|reserve|keep|guarantee) (?:your|ur|the|a|his|her) (?:place|spot|seat|slot)|pour (?:confirmer|r[ée]server|garantir|valider|bloquer|s[ée]curiser|garder) (?:ta|votre|sa|la) place|para (?:confirmar|reservar|asegurar|garantizar|guardar) (?:tu|su|la) (?:plaza|lugar|puesto)|para (?:confirmar|reservar|garantir|assegurar|guardar) (?:a (?:sua |tua )?|o (?:seu |teu )?|sua |tua |seu |teu )?(?:vaga|lugar)|um (?:deinen|ihren|den|seinen) platz zu (?:sichern|best[äa]tigen|reservieren|halten)|чтобы (?:подтвердить|забронировать|закрепить|сохранить) (?:сво[её] |за собой )?место|ل(?:تاكيد|حجز|ضمان) (?:مكانك|مكانه|المكان|حجزك))${END}`;
+
+// 2026-12-29, "manual" (written by Claude, for a native speaker's review like the "manual" texts of scripts/i18n/specs):
+// more words in Spanish, Portuguese, German, Russian, Chinese and Arabic for the signs the French and English lists cover.
+// The PHP copy compiles them as a pattern of their own (`$moneyMore`: the money pattern is close to PCRE's size limit).
+// The alternatives read at the start of a word: here each after its own B, so alternatives() tests each one only when
+// its first words are in the text (B230); the PHP copy puts them in one group after a single $b, three times faster in
+// PCRE (ScamSignalsTest times long texts). The same matches either way.
+const MONEY_MORE_AT_WORD = [
+  // Spanish and Portuguese: a fee for the licence, the visa, the agent or the papers ("Tasa de licencia", "Gastos de
+  // visado", "Taxa de visto", "Honorarios del agente", "Comissão do empresário"; not "taxa de transferência", a transfer
+  // fee between clubs); the price of the trial or the registration with an amount ("Precio de la prueba: 100 €", "La
+  // prueba cuesta 100 €", "O teste custa 100 euros"); a bank deposit or money order ("Haz un ingreso", "giro postal"; not
+  // "haz un giro", a turn); sending or advancing the money or the amount ("Envie o valor", "adelantar el dinero").
+  String.raw`tasas? (?:de |del |de la |para (?:el |la )?)?(?:inscripci[óo]n|registro|participaci[óo]n|prueba|tr[áa]mites?|tramitaci[óo]n|gesti[óo]n|visado|visa|licencia|agente|representante|solicitud|fichaje|documentaci[óo]n)${END}`,
+  String.raw`(?:cuotas?|tarifas?|gastos) (?:de |del |de la |para (?:el |la )?)(?:visa|licencia|agente|representante|intermediario|solicitud|fichaje|documentaci[óo]n|papeles|pasaporte)${END}`,
+  String.raw`taxas? (?:de |do |da |para (?:o |a ))(?:visto|licen[çc]a|agente|empres[áa]rio|procurador|documenta[çc][ãa]o|documentos|passaporte|avalia[çc][ãa]o)${END}`,
+  String.raw`(?:honor[áa]rios|comisi[óo]n|comiss[ãa]o) (?:del?|do|da|para (?:el|la|o|a)) (?:agente|representante|intermediari[oa]|empres[áa]rio|procurador|m[áa]nager)${END}`,
+  String.raw`(?:precio|coste|costo|pre[çc]o|custo)s? (?:de (?:la |el |a |o )?|del |da |do )(?:prueba|inscripci[óo]n|licencia|registro|teste|inscri[çc][ãa]o|licen[çc]a|avalia[çc][ãa]o)(?: \p{L}+){0,2}[ :]+(?:[$€£] ?)?[1-9]`,
+  String.raw`(?:prueba|inscripci[óo]n|licencia|teste|inscri[çc][ãa]o|licen[çc]a) (?:cuesta|vale|custa|costar[áa]|custar[áa])(?: \p{L}+){0,2} (?:[$€£] ?)?[1-9]`,
+  String.raw`(?:haz|haga|hagan|hacer|hazme|hacerme|realiza|realice|realizar|efect[úu]a|efect[úu]e) (?:un |el )?ingreso${END}`,
+  String.raw`giro (?:postal|bancario|telegr[áa]fico)${END}`,
+  String.raw`(?:env[íi]|mand|transfier|transfir|deposit|adelant|adiant)\p{L}* (?:\p{L}+ )?(?:dinero|dinheiro|importe|monto|cantidad|valor|quantia|montante)${END}`,
+  // German: an amount to pay or send after "musst", "bitte"… ("Du musst 300 Euro zahlen", "Bitte 100 € überweisen"), the
+  // price of the trial or the licence with an amount ("Das Probetraining kostet 200 Euro", "Kosten für das Probetraining:
+  // 300 Euro"; not "Die Kosten für die Anmeldung übernimmt der Verein"), the agent's commission ("Vermittlungsprovision").
+  String.raw`(?:musst|m[üu]ssen|muss|sollst|sollen|bitte)(?: \p{L}+){0,3} (?:[$€£] ?[0-9]+|[0-9]+(?:[ .,][0-9]{3})* ?(?:€|euros?|eur|\$|dollars?|franken|chf|f ?cfa|cfa|f)${END})(?: \p{L}+){0,2} (?:be|ein|an)?(?:zahlen|[üu]berweisen|schicken|senden)${END}`,
+  String.raw`(?:das |die |der )?(?:probetraining|probespiel|probewoche|sichtung|lizenz|anmeldung|registrierung|teilnahme|vermittlung)\p{L}* kostet(?: \p{L}+){0,2} (?:[$€£] ?)?[1-9]`,
+  String.raw`kosten (?:f[üu]r|des|der) (?:das |die |den )?(?:probetraining|probespiel|probewoche|sichtung|lizenz|anmeldung|registrierung|teilnahme|vermittlung|berater|spielerberater)\p{L}*(?: \p{L}+){0,2}[ :]+(?:[$€£] ?)?[1-9]`,
+  String.raw`provision (?:f[üu]r|an|des|der) (?:den |die |das )?(?:berater|agent|vermittl|spielerberater)\p{L}*`,
+  // Russian: money sent to a card or a wallet ("Переведи на карту", "Скинь деньги на карту"), Russian payment services
+  // ("по СБП", Qiwi, ЮMoney, "Золотая корона"), the price of the trial with an amount ("Просмотр стоит 100 евро"), a fee for
+  // the trial or the papers ("Сбор за оформление"), the agent's commission ("Комиссия агента").
+  String.raw`кин(?:ь|ьте)(?: \p{L}+){0,2} на (?:карт(?:у|очку)|кошел[её]к|сч[её]т)${END}`,
+  String.raw`(?:по|через) сбп${END}`,
+  String.raw`qiwi${END}`,
+  String.raw`(?:просмотр|участие|регистрация|оформление|тестирование|лицензия)\p{L}* сто(?:ит|ят|ить)(?: \p{L}+){0,2} (?:[$€£₽] ?)?[1-9]`,
+  String.raw`сбор\p{L}* за (?:просмотр|оформлени|регистрац|участи|тестировани|лицензи)\p{L}*`,
+  String.raw`комисси\p{L}* (?:агент|посредник|менеджер)\p{L}*`,
+];
+const MONEY_MORE = [
+  ...MONEY_MORE_AT_WORD.map((part) => B + part),
+  // Read anywhere: German compounds ("Vermittlungsprovision"), Russian verbs of sending with their prefixes, payment
+  // services, Chinese (no spaces) and Arabic.
+  String.raw`(?:vermittlungs|berater|agenten|makler)provision`,
+  String.raw`(?:перевед|переве(?!л)|перечисл|скин|закин|отправ|пополн)\p{L}*(?: \p{L}+){0,2} на (?:карт(?:у|очку)|кошел[её]к|сч[её]т)${END}`,
+  String.raw`киви ?кошел\p{L}*|yoomoney|юmoney|юмани|яндекс ?[.-]? ?деньг\p{L}*|золот\p{L}* корон\p{L}*`,
+  // Chinese (no spaces between words): fees for the visa, the agent, a service or the training ("签证费", "经纪费", "代理费",
+  // "服务费"; not "签证费用" after "俱乐部承担…", the club's costs), "交钱", "转钱", Alipay, money put on a bank card ("打到我的
+  // 银行卡"), "需要费用2000元".
+  String.raw`签证费(?!用)|经纪人?费|代理费|服务费|培训费|材料费|办证费|推荐费|介绍费|考察费|交钱|转钱|支付宝|(?:打|转|汇|存)(?:到|进|入)(?:我的?|你的?)?(?:银行卡|账户|账号|卡上|卡里)|(?:需要?|要|须|必须|得)先?(?:交|付|缴|支付)?费用 ?[0-9]`,
+  // Arabic: costs of the registration, the trial, the visa or the papers ("مصاريف التسجيل", "مصاريف الفيزا"), the agent's
+  // commission ("عمولة الوكيل"), a bank transfer, mobile money, M-Pesa, an advance payment ("دفعة مقدمة").
+  String.raw`مصاريف (?:ال)?(?:تسجيل|اختبار|تجرب[ةه]|فيزا|تاشير[ةه]|ملف|وكيل|اوراق|معامل[ةه])|عمول[ةه] (?:ال)?(?:وكيل|وسيط|مدير)|تحويل بنكي|موبايل موني|ام ?بيسا|دفع[ةه] (?:مقدم[ةه]|اولي[ةه])`,
+];
 
 const MONEY = [
   // French
@@ -231,6 +298,7 @@ const MONEY = [
   String.raw`${B}(?:um|o|no|via|por|de|faz|fazer|manda|mande) pix${END}|${B}pix de [0-9]|chave pix|petite enveloppe`,
   // An amount together with a request to pay or send (MONEY_AMOUNT and MONEY_REQUEST above, anywhere in the text).
   MONEY_ANYWHERE,
+  ...MONEY_MORE,
 ];
 
 const PRIVATE_CONTACT = [
@@ -255,6 +323,13 @@ const PRIVATE_CONTACT = [
   // B229: "Écris-moi en privé", "Schreib mir privat" (as "DM me")
   String.raw`${B}(?:[ée]cri[st]|[ée]crivez|[ée]crire|contacte|contactez|contacter|parle|parlez|viens|venez|envoie|envoyez)(?:[ -](?:moi|nous))? en (?:priv[ée]|mp|pv)${END}|${B}(?:schreib\p{L}*|kontaktier\p{L}*|meld\p{L}*)(?: (?:mir|uns|dich|sich))? privat${END}`,
   String.raw`${B}(?:chama|chame|chamar|manda|mande|mandar|fala|fale|falar|escreve|escreva|envia|envie|me)(?: \p{L}+)? (?:no|pelo|por) direct${END}|${B}(?:on|via|by|sur) the gram${END}`,
+  // 2026-12-29 (manual, see MONEY_MORE): talking outside the site ("fuera de la plataforma", "fora da plataforma",
+  // "außerhalb der Plattform", "вне сайта", "خارج الموقع", "outside the platform", "en dehors de la plateforme"), private
+  // messages ("Privatnachricht", "в личные сообщения", "私下联系", "加我好友", "كلمني خاص").
+  String.raw`fuera de (?:la |esta )?(?:plataforma|web|aplicaci[óo]n|app|contactfoot)|fora d[ao] (?:plataforma|site|aplicativo|aplica[çc][ãa]o|app|contactfoot)|au(?:ß|ss)erhalb (?:der |von |dieser )?(?:plattform|website|app|contactfoot)|outside (?:of )?(?:the |this )?(?:platform|app|contactfoot)|en dehors (?:de la plateforme|de l['’] ?app\p{L}*|de contactfoot)|hors (?:de la )?plateforme`,
+  String.raw`privatnachricht|личн\p{L}* (?:сообщени|переписк)\p{L}*|вне (?:сайта|платформы|приложения|contactfoot)|в обход (?:сайта|платформы|contactfoot)`,
+  String.raw`私下(?:联系|交易|沟通|聊|转账|付款|见面)|加我(?:好友|电话|手机)|(?:站外|平台外)(?:联系|交易|沟通)`,
+  String.raw`خارج (?:ال)?(?:موقع|منص[ةه]|تطبيق)|كلمني (?:علي )?(?:ال)?خاص|${B}(?:في|ع) الخاص`,
   // Free email addresses
   String.raw`${B}(?:gmail|yahoo|hotmail|ymail|proton ?mail)|@outlook\.|@icloud\.|@live\.|جيميل|جي ميل|هوتميل|ياهو`,
 ];
@@ -333,6 +408,11 @@ export const OFFER_CHECK_RULES: readonly {
         String.raw`гарантированн\p{L}*${GUARANTEE_GAP}виз|${B}виз\p{L}*${GUARANTEE_GAP}гарантирован`,
         String.raw`保证签证|签证保证|包签证|包办签证|保签`,
         String.raw`تاشير[ةه] مضمون|ضمان التاشير|فيزا مضمون`,
+        // 2026-12-29 (manual): "Te garantizamos el visado", "Garantimos o visto", "Wir garantieren dir das Visum",
+        // "Гарантируем визу", "نضمن لك التأشيرة", "包出签", "百分百出签".
+        String.raw`${GUARANTEE_VERB}${GUARANTEE_GAP}(?:visas?|visados?|vistos?|\p{L}*visum|виз(?:а|у|ы|ой)?)${END}`,
+        String.raw`${AR_GUARANTEE_VERB} (?:ال)?(?:تاشير[ةه]|فيزا)`,
+        String.raw`${ZH_NOT_NEGATED}(?:包|保证)(?:出签|过签|拿签)|(?:百分之?百|100 ?%) ?(?:能|可以)?(?:出签|拿到签证|过签)|签证包过`,
       ].join("|"),
       "u",
     ),
@@ -356,6 +436,13 @@ export const OFFER_CHECK_RULES: readonly {
         String.raw`гарантированн\p{L}*${GUARANTEE_GAP}контракт|${B}контракт\p{L}*${GUARANTEE_GAP}гарантирован`,
         String.raw`保证合同|合同保证|保证签约|包签约`,
         String.raw`عقد (?:احترافي )?مضمون|توقيع مضمون`,
+        // 2026-12-29 (manual): "Te garantizamos un contrato", "Garantimos um contrato", "Wir garantieren dir einen
+        // Profivertrag", "Гарантируем контракт", "نضمن لك عقد"; "Firma garantizada", "Contrato assegurado", "Profivertrag
+        // sicher", "عقد احتراف مضمون"; "百分百签约", "包进职业队", "一定能签合同".
+        String.raw`${GUARANTEE_VERB}${GUARANTEE_GAP}(?:contrats?|contratos?|fichajes?|firmas?|assinaturas?|\p{L}*vertr[äa]g\p{L}*|контракт\p{L}*)${END}`,
+        String.raw`${B}(?:contratos?|fichajes?|firmas?|assinaturas?)${GUARANTEE_GAP}(?:asegurad[oa]s?|assegurad[oa]s?|garantizad[oa]s?|garantid[oa]s?)${END}|vertr[äa]ge? (?:ist |sind )?(?:dir |ihnen |euch )?sicher${END}`,
+        String.raw`${AR_GUARANTEE_VERB} (?:ال)?عقد|عقد \p{L}+ مضمون`,
+        String.raw`(?:百分之?百|100 ?%) ?(?:能|可以)?(?:签约|签合同|拿到合同)|${ZH_NOT_NEGATED}(?:包|保证)(?:进|进入)(?:职业队|一线队|欧洲|俱乐部|职业俱乐部)|${ZH_NOT_NEGATED}(?:一定|肯定|绝对)(?:能|可以|会)(?:签约|签合同|签下)|${ZH_NOT_NEGATED}保证签(?:合同|下)`,
       ].join("|"),
       "u",
     ),
@@ -378,6 +465,15 @@ export const OFFER_CHECK_RULES: readonly {
         String.raw`срочно|последний шанс|мест мало|количество мест ограничено|до (?:понедельника|вторника|среды|четверга|пятницы|субботы|воскресенья|завтра)|немедленно|сегодня же`,
         String.raw`紧急|最后机会|名额有限|周[一二三四五六日]前|星期[一二三四五六日天]前|立即|马上|今天之内`,
         String.raw`عاجل|فرص[ةه] اخير[ةه]|اخر فرص[ةه]|الاماكن محدود[ةه]|اماكن محدود[ةه]|قبل (?:الاثنين|الثلاثاء|الاربعاء|الخميس|الجمع[ةه]|السبت|الاحد|الغد)|فورا|حالا`,
+        // 2026-12-29 (manual, see MONEY_MORE): "Solo hoy", "Date prisa", "cuanto antes", "Só hoje", "o mais rápido
+        // possível", "Nur heute", "Beeil dich", "Только сегодня", "как можно скорее", "仅限今天", "抓紧", "只剩", "اليوم فقط",
+        // "قبل فوات الأوان", "عدد المقاعد محدود" (not "بسرعة": a player's speed).
+        String.raw`s[óo]lo (?:por )?hoy${END}|date prisa|d[ée]nse prisa|cuanto antes|lo antes posible|[úu]ltimas plazas|pocas plazas|quedan (?:s[óo]lo )?[0-9]+ plazas`,
+        String.raw`${B}s[óo] (?:por )?hoje${END}|o mais r[áa]pido poss[íi]vel|quanto antes|[úu]ltimas vagas|poucas vagas|restam (?:s[óo] )?[0-9]+ vagas`,
+        String.raw`nur (?:noch )?heute|beeil (?:dich|euch)|beeilen sie sich|so schnell wie m[öo]glich|schnellstm[öo]glich|nur noch (?:[0-9]+|wenige) pl[äa]tze|wenige pl[äa]tze|letzte pl[äa]tze`,
+        String.raw`только сегодня|поторопи\p{L}*|тороп(?:ись|итесь)|как можно (?:скорее|быстрее)|осталось (?:мало|всего|только) (?:[0-9]+ )?мест|последние места|успей(?:те)?${END}`,
+        String.raw`仅限今[天日]|只限今[天日]|今[天日]截止|抓紧|尽快|名额不多|仅剩|只剩|先到先得|过时不候|赶快|赶紧`,
+        String.raw`اليوم فقط|فقط اليوم|في اسرع وقت|قبل فوات الاوان|(?:ال)?مقاعد محدود[ةه]|عدد (?:ال)?(?:مقاعد|اماكن) محدود|سارع(?:وا)?${END}|لا تتاخر`,
       ].join("|"),
       "u",
     ),
@@ -393,6 +489,12 @@ export const OFFER_CHECK_RULES: readonly {
         String.raw`паспорт|удостоверени\p{L}* личности`,
         String.raw`护照|身份证`,
         String.raw`جواز (?:ال)?سفر|بطاق[ةه] (?:ال)?هوي[ةه]|الهوي[ةه] الوطني[ةه]`,
+        // 2026-12-29 (manual, see MONEY_MORE): the Spanish DNI, the Portuguese BI, the Brazilian RG and CPF ("bi-campeão"
+        // is not one), a German ID or passport copy, Chinese "证件照", Arabic "صورة الهوية", "البطاقة الشخصية", "بطاقة التعريف".
+        String.raw`${B}dni${END}|carn[ée]t? de identidad|documento nacional de identidad|${B}(?:bi|rg|cpf)(?![\p{L}\p{N}-])`,
+        String.raw`ausweis(?:kopie|nummer|foto)|${B}ausweis(?:es)?${END}|pass(?:kopie|foto)`,
+        String.raw`证件(?:照|复印|扫描|号)`,
+        String.raw`صور[ةه] (?:ال)?(?:هوي[ةه]|بطاق[ةه]|جواز)|(?:ال)?بطاق[ةه] (?:ال)?شخصي[ةه]|رقم (?:ال)?هوي[ةه]|بطاق[ةه] (?:ال)?تعريف`,
       ].join("|"),
       "u",
     ),
@@ -513,7 +615,8 @@ function plainChar(ch: string): string | null {
  * The text as the rules read it: Unicode NFKC, digits of every script as 0-9 (Arabic-Indic, Persian, full-width,
  * maths, circled, keycap emoji), no invisible characters or Arabic short vowels, spaces as plain spaces,
  * one space for a run of spaces (B92: no rule re-reads a long run of spaces from each of them), Arabic alef forms as
- * "ا" and "ى" as "ي", lower case. A full stop between a word and a capitalised short word that is also a web address
+ * "ا", "ى" and the Persian "ی" as "ي", "ک" as "ك", and the veh and peh used for V and P as "ف" and "ب" ("ڤيزا",
+ * 2026-12-29), lower case. A full stop between a word and a capitalised short word that is also a web address
  * ending ("Dakar.Ma famille", B90: Portuguese "bem.Eu estou") is a new sentence, not a link: a space is put after it (B85).
  */
 export function normalizeText(text: string): string {
@@ -523,7 +626,10 @@ export function normalizeText(text: string): string {
     .replace(PLAIN_CHAR_CANDIDATES, (ch) => plainChar(ch) ?? ch)
     .replace(/\p{Zs}+/gu, " ")
     .replace(/[أإآٱ]/gu, "ا")
-    .replace(/ى/gu, "ي")
+    .replace(/[ىی]/gu, "ي")
+    .replace(/ک/gu, "ك")
+    .replace(/ڤ/gu, "ف")
+    .replace(/پ/gu, "ب")
     .replace(
       /(\p{Ll})\.(?=(?:Ma|Me|De|Es|Ne|Et|Sa|Ca|Us|Be|Co|Eu)(?![\p{L}\p{N}]))/gu,
       "$1. ",
@@ -892,7 +998,7 @@ export function numericForm(normalized: string): string {
 // "to pay"); "the club pays / covers / prend en charge the fees (50 000 F)" is the club paying.
 const CLUB_FEE_AMOUNT = String.raw`[^.!?\n0-9]{0,20}(?!(?:19|20)[0-9]{2}(?![0-9]|[ .,][0-9]{3}))(?:[0-9]{1,3}(?:[ .,][0-9]{3})+|[0-9]{3,}|[0-9]+ ?(?:k|[$€£₦₵₽¥]|euros?|eur|usd|dollars?|francs?|f|f ?cfa|cfa|reais|naira|cedis?|руб\p{L}*)${END})(?![^.!?\n]{0,30}${SALARY})|[^.!?\n0-9]{0,20}(?:[$€£₦₵₽¥]|us\$|r\$) ?[0-9]`;
 const CLUB_PAYS_THINGS = String.raw`(?:travel|trips?|flights?|tickets?|plane|airfare|transport\p{L}*|accommodation|lodging|housing|hotels?|rooms?|food|meals?|board|kit|equipment|visas?|medical|insurance|school\p{L}*(?: fees?)?|salar\p{L}*|wages?|voyages?|d[ée]placements?|billets?|vols?|avion|h[ée]bergement|logement|h[ôo]tel|repas|nourriture|[ée]quipement|maillots?|soins|assurance|salaires?|viajes?|vuelos?|billetes?|pasajes?|transporte|alojamiento|hospedaje|comida|alimentaci[óo]n|equipaci[óo]n|equipo|visado|seguro|sueldo|viage(?:m|ns)|voos?|passage(?:m|ns)|bilhetes?|alojamento|hospedagem|alimenta[çc][ãa]o|equipamento|visto|sal[áa]rio|reise\p{L}*|flug\p{L}*|unterkunft|verpflegung|essen|ausr[üu]stung|visum|versicherung|gehalt|anreise|дорог\p{L}*|перел[её]т\p{L}*|билет\p{L}*|проезд|поездк\p{L}*|проживани\p{L}*|жиль\p{L}*|гостиниц\p{L}*|отел\p{L}*|питани\p{L}*|экипировк\p{L}*|форм\p{L}*|виз\p{L}*|страховк\p{L}*|зарплат\p{L}*)${END}`;
-const CLUB_PAYS_COSTS = String.raw`(?:tuition(?: fees?)?|costs?|expenses|fees?|everything|all|scolarit[ée]|frais|co[ûu]ts?|d[ée]penses|tout|tous|matr[íi]cula|gastos|costes?|costos?|todo|despesas|custos?|tudo|kosten|alles|расход\p{L}*|вс[её])${END}`;
+const CLUB_PAYS_COSTS = String.raw`(?:tuition(?: fees?)?|costs?|expenses|fees?|everything|all|scolarit[ée]|frais|co[ûu]ts?|d[ée]penses|tout|tous|matr[íi]cula|gastos|tasas?|taxas?|honor[áa]rios|costes?|costos?|todo|despesas|custos?|tudo|kosten|alles|расход\p{L}*|вс[её])${END}`;
 const CLUB_PAYS_FOR = String.raw`(?:${CLUB_PAYS_THINGS}|${CLUB_PAYS_COSTS}(?!${CLUB_FEE_AMOUNT}))`;
 // Who pays: the club; B90: also a university, school, academy or scholarship ("Scholarship covers tuition fees").
 const PAYER = String.raw`(?:club|clube|verein|klub|клуб|universit[ée]|university|universidad|universidade|universit[äa]t|университет\p{L}*|scholarship|bourse|beca|bolsa|stipendium|стипенди\p{L}*|acad[ée]mie|academy|academia|akademie|академи\p{L}*|[ée]cole|school|escuela|escola|schule)`;
@@ -948,7 +1054,7 @@ const NOT_BEFORE_AMOUNT: readonly (readonly [string, string])[] = [
     String.raw`(?: (?:اي|ابدا|اية))?(?: (?:مال|فلوس|اموال|مبلغ|رسوم))?`,
   ],
   [
-    String.raw`(?:不要|别|切勿|绝不|永远不要|千万不要|请勿|不必|无需|不用)(?:[向给][^。，,！？!?\n]{1,6})?(?:付钱|付款|交钱|转账|汇款|打款|打钱|支付|缴费)`,
+    String.raw`(?:不要|别|切勿|绝不|永远不要|千万不要|请勿|不必|无需|不用)(?:[向给][^。，,！？!?\n]{1,6})?(?:付钱|付款|交钱|转钱|给钱|转账|汇款|打款|打钱|支付|缴费)`,
     "",
   ],
   [
@@ -984,7 +1090,7 @@ const NOT_SIGNS = new RegExp(
     String.raw`(?:оплачива\p{L}*|оплачен\p{L}*|покрыва\p{L}*) клубом|за сч[её]т клуба|(?:оплачивает|оплатит|платит|покрывает) клуб`,
     // B93: not when an amount follows ("加入俱乐部支付500元"); a monthly salary may ("支付每月5000元工资").
     String.raw`(?:俱乐部|球队)(?:将|会|负责)?(?:支付|承担|负担|报销|提供)(?![^。，,！？!?\n月薪资]{0,8}[0-9][0-9,.]* ?(?:元|块|美元|欧元|万)(?!工资|薪))|由(?:俱乐部|球队)(?:支付|承担|负责)`,
-    String.raw`(?:ال)?نادي(?: \p{L}+)? (?:يدفع|سيدفع|يتكفل|سيتكفل|يتحمل|سيتحمل)|(?:يدفع|سيدفع|يتكفل|سيتكفل|يتحمل|سيتحمل) (?:ال)?نادي|علي (?:حساب|نفق[ةه]) (?:ال)?نادي`,
+    String.raw`(?:ال)?نادي(?: \p{L}+)? (?:يدفع|سيدفع|يتكفل|سيتكفل|يتحمل|سيتحمل)(?: ب?(?:كل|جميع))?(?: ب?(?:ال)?(?:رسوم|مصاريف|تكاليف)(?: (?:ال)?(?:تسجيل|اختبار|تجرب[ةه]|فيزا|تاشير[ةه]|ملف|سفر))?)?|(?:يدفع|سيدفع|يتكفل|سيتكفل|يتحمل|سيتحمل) (?:ال)?نادي(?: ب?(?:كل|جميع))?(?: ب?(?:ال)?(?:رسوم|مصاريف|تكاليف)(?: (?:ال)?(?:تسجيل|اختبار|تجرب[ةه]|فيزا|تاشير[ةه]|ملف|سفر))?)?|علي (?:حساب|نفق[ةه]) (?:ال)?نادي`,
     String.raw`(?:referee|arbitre|[áa]rbitro|schiedsrichter|судь\p{L}*|裁判|الحكم)(?:['’]s)? (?:signal|сигнал)`,
     // B90: positions ("DM or CM", "CB, FB", "je joue en DM"), "defensive line:", "frais" meaning fresh.
     String.raw`${BL}(?:dm|fb)(?=${POSITION_LINK}${POSITION}${ENDL})|${BL}${POSITION}${POSITION_LINK}(?:dm|fb)${ENDL}(?!${HANDLE_AFTER})`,
@@ -993,7 +1099,7 @@ const NOT_SIGNS = new RegExp(
     String.raw`${B}(?:est|sont|suis|sommes|[êe]tes|es|[êe]tre|reste|restent|rester|fait|semble|semblent|tr[èe]s|bien|assez|trop|plus|toujours|encore|c['’]est) frais${END}(?! (?:de|du|des|d['’]))|${B}frais et (?:dispos?|pr[êe]ts?|repos[ée]s?|en forme|motiv[ée]s?)${END}`,
     // B88: a fee or payment that is denied ("no fee is ever asked", "aucun frais", "keine Gebühr", "不收任何费用"; B95:
     // "0 € Gebühr").
-    String.raw`${B}(?:no|aucune?s?|sans|pas de|jamais de|z[ée]ro|never|without|sin|ning[úu]na?|sem|nenhuma?|keine?n?|ohne|без|никаких|0 ?(?:€|euros?|eur|f|f ?cfa|cfa|francs?|\$|dollars?|reais|naira|руб\p{L}*))(?: (?!pa[yig]|zahl|bezahl|оплат|плат)[\p{L}'’-]+){0,2} (?:fees?|frais|payments?|paiements?|cuotas?|pagos?|taxas?|pagamentos?|geb[üu]hr\p{L}*|zahlung\p{L}*|взнос\p{L}*|оплат\p{L}*|плат\p{L}*|сбор\p{L}*)${END}|geb[üu]hrenfrei|不(?:收|需要?|用)(?:取|交|付)?(?:任何)?(?:试训|报名|注册)?费用?|(?:بدون|بلا|دون)(?: \p{L}+){0,2} (?:رسوم|دفع|مصاريف)`,
+    String.raw`${B}(?:no|aucune?s?|sans|pas de|jamais de|z[ée]ro|never|without|sin|ning[úu]na?|sem|nenhuma?|keine?n?|ohne|без|никаких|0 ?(?:€|euros?|eur|f|f ?cfa|cfa|francs?|\$|dollars?|reais|naira|руб\p{L}*))(?: (?!pa[yig]|zahl|bezahl|оплат|плат)[\p{L}'’-]+){0,2} (?:fees?|frais|payments?|paiements?|cuotas?|pagos?|taxas?|pagamentos?|geb[üu]hr\p{L}*|zahlung\p{L}*|взнос\p{L}*|оплат\p{L}*|плат\p{L}*|сбор\p{L}*|tasas?|honor[áa]rios|comisi[óo]n(?:es)?|comiss(?:[ãa]o|[õo]es)|kosten|комисси\p{L}*)${END}|geb[üu]hrenfrei|(?:不(?:收|需要?|用)(?:取|交|付)?|[无免])(?:任何)?(?:试训|报名|注册|签证|经纪人?|代理|服务|培训|中介|手续)?费用?|(?:بدون|بلا|دون|لا (?:توجد|يوجد|نطلب|يطلب|تطلب|ناخذ|ياخذ|نفرض|يفرض))(?: \p{L}+){0,2} (?:رسوم|دفع|مصاريف|عمول[ةه])`,
     // B234: a contract or visa that is denied ("No contract is guaranteed", "Pas de contrat garanti", "Kein Vertrag ist
     // garantiert", "Ningún contrato está garantizado", "Without a guaranteed visa"): the guarantee rules read up to two
     // words between, and an honest text must not read as a promise.

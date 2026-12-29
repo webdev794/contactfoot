@@ -95,7 +95,13 @@ it('checks long pathological texts quickly', function (bool $nfkc) {
 // the largest (PCRE copies a lookahead with a counted repeat once per count). Each pattern must compile, with room for
 // 2,000 more characters (a host may run another PCRE version).
 it('compiles every pattern within the PCRE size limit', function () {
-    $patterns = (new ReflectionMethod(ScamSignals::class, 'rules'))->invoke(null);
+    // One or more patterns per flag (the money words of 2026-12-29 are a second pattern).
+    $patterns = [];
+    foreach ((new ReflectionMethod(ScamSignals::class, 'rules'))->invoke(null) as $flag => $list) {
+        foreach ($list as $i => $pattern) {
+            $patterns["$flag #$i"] = $pattern;
+        }
+    }
     $patterns['NOT_SIGNS'] = (new ReflectionMethod(ScamSignals::class, 'notSigns'))->invoke(null);
     $patterns['REGISTRATION_NOT_SIGNS'] = (new ReflectionMethod(ScamSignals::class, 'registrationNotSigns'))->invoke(null);
     foreach ($patterns as $name => $pattern) {
