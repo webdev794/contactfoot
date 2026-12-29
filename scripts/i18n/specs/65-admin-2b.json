@@ -1368,42 +1368,6 @@
             "ar": "أدخل تاريخ ووقت الانطلاق في حدود سنة من اليوم."
         }
     },
-    "home.steps.check_profiles": {
-        "manual": {
-            "fr": "Vérifier {count} licence(s) ou profil(s)",
-            "en": "Check {count} licence(s) or profile(s)",
-            "es": "Revisar {count} licencia(s) o perfil(es)",
-            "pt": "Verificar {count} licença(s) ou perfil(is)",
-            "de": "{count} Lizenz(en) oder Profil(e) prüfen",
-            "ru": "Проверить лицензии и профили: {count}",
-            "zh": "审核 {count} 个执照或资料",
-            "ar": "مراجعة {count} رخصة/ملف"
-        }
-    },
-    "home.steps.check_guardian_links": {
-        "manual": {
-            "fr": "Vérifier {count} lien(s) parent ou tuteur suspendu(s)",
-            "en": "Check {count} guardian link(s) on hold",
-            "es": "Revisar {count} vínculo(s) de tutor en suspenso",
-            "pt": "Verificar {count} ligação(ões) de tutor suspensa(s)",
-            "de": "{count} ausgesetzte Vormund-Verknüpfung(en) prüfen",
-            "ru": "Проверить приостановленные связи с опекунами: {count}",
-            "zh": "处理 {count} 个暂停的监护关联",
-            "ar": "مراجعة {count} رابط/روابط ولي أمر معلّقة"
-        }
-    },
-    "home.steps.review_sponsor_texts": {
-        "manual": {
-            "fr": "Relire {count} texte(s) de sponsor",
-            "en": "Review {count} sponsor text(s)",
-            "es": "Revisar {count} texto(s) de patrocinador",
-            "pt": "Rever {count} texto(s) de patrocinador",
-            "de": "{count} Sponsorentext(e) prüfen",
-            "ru": "Проверить тексты спонсоров: {count}",
-            "zh": "审核 {count} 份赞助商文字",
-            "ar": "مراجعة {count} نص/نصوص رعاة"
-        }
-    },
     "notifications.admin_sponsor_text_approved": {
         "manual": {
             "fr": "Contactfoot a approuvé les nouveaux textes de votre profil de sponsor : les joueurs les voient maintenant.",

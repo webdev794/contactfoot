@@ -1,5 +1,5 @@
 {
-    "// note": "Plural forms (B259: career numbers; B74 follow-up: ages, offers, lessons, drills, videos, the minor date-of-birth text). Used as t(key, { count }). Manual texts: review by native speakers.",
+    "// note": "Plural forms (B259: career numbers; B74 follow-up: ages, offers, lessons, drills, videos, the minor date-of-birth text). Used as t(key, { count }). Manual texts: review by native speakers. Arabic dual (2026-12-29 plural pass): a label next to a number uses the plural word, a full text says the dual without the number.",
     "career.kpi.matches_count": {
         "plural": {
             "fr": {
@@ -34,7 +34,7 @@
             "ar": {
                 "zero": "مباريات",
                 "one": "مباراة",
-                "two": "مباراتان",
+                "two": "مباريات",
                 "few": "مباريات",
                 "many": "مباراة",
                 "other": "مباراة"
@@ -75,7 +75,7 @@
             "ar": {
                 "zero": "أهداف",
                 "one": "هدف",
-                "two": "هدفان",
+                "two": "أهداف",
                 "few": "أهداف",
                 "many": "هدفًا",
                 "other": "هدف"
@@ -116,7 +116,7 @@
             "ar": {
                 "zero": "تمريرات حاسمة",
                 "one": "تمريرة حاسمة",
-                "two": "تمريرتان حاسمتان",
+                "two": "تمريرات حاسمة",
                 "few": "تمريرات حاسمة",
                 "many": "تمريرة حاسمة",
                 "other": "تمريرة حاسمة"
@@ -157,7 +157,7 @@
             "ar": {
                 "zero": "محطات في المسيرة",
                 "one": "محطة في المسيرة",
-                "two": "محطتان في المسيرة",
+                "two": "محطات في المسيرة",
                 "few": "محطات في المسيرة",
                 "many": "محطة في المسيرة",
                 "other": "محطة في المسيرة"
@@ -198,7 +198,7 @@
             "ar": {
                 "zero": "{count} سنة",
                 "one": "{count} سنة",
-                "two": "{count} سنة",
+                "two": "سنتان",
                 "few": "{count} سنوات",
                 "many": "{count} سنة",
                 "other": "{count} سنة"
@@ -239,7 +239,7 @@
             "ar": {
                 "zero": "{shown} من {count} عرض",
                 "one": "{shown} من {count} عرض",
-                "two": "{shown} من {count} عرضين",
+                "two": "{shown} من عرضين",
                 "few": "{shown} من {count} عروض",
                 "many": "{shown} من {count} عرضًا",
                 "other": "{shown} من {count} عرض"
@@ -332,7 +332,7 @@
     "virtual_trials.upload_all_count": {
         "plural": {
             "fr": {
-                "one": "Envoyez la vidéo pour terminer",
+                "one": "Envoyez {count} vidéo pour terminer",
                 "other": "Envoyez les {count} vidéos pour terminer"
             },
             "en": {
@@ -352,7 +352,7 @@
                 "other": "Laden Sie alle {count} Videos hoch, um abzuschließen"
             },
             "ru": {
-                "one": "Загрузите видео, чтобы завершить",
+                "one": "Загрузите {count} видео, чтобы завершить",
                 "few": "Загрузите все {count} видео, чтобы завершить",
                 "many": "Загрузите все {count} видео, чтобы завершить",
                 "other": "Загрузите все {count} видео, чтобы завершить"
@@ -404,7 +404,7 @@
             "ar": {
                 "zero": "بهذا التاريخ يكون عمرك {count} سنة، أي أقل من 18 سنة. بعد الحفظ لن تتمكن من تغييره بنفسك: وحده دعم Contactfoot يمكنه تصحيحه. وستصبح مقاطع الفيديو والصور العامة مرئية للأندية الموثّقة فقط.",
                 "one": "بهذا التاريخ يكون عمرك {count} سنة، أي أقل من 18 سنة. بعد الحفظ لن تتمكن من تغييره بنفسك: وحده دعم Contactfoot يمكنه تصحيحه. وستصبح مقاطع الفيديو والصور العامة مرئية للأندية الموثّقة فقط.",
-                "two": "بهذا التاريخ يكون عمرك {count} سنة، أي أقل من 18 سنة. بعد الحفظ لن تتمكن من تغييره بنفسك: وحده دعم Contactfoot يمكنه تصحيحه. وستصبح مقاطع الفيديو والصور العامة مرئية للأندية الموثّقة فقط.",
+                "two": "بهذا التاريخ يكون عمرك سنتان، أي أقل من 18 سنة. بعد الحفظ لن تتمكن من تغييره بنفسك: وحده دعم Contactfoot يمكنه تصحيحه. وستصبح مقاطع الفيديو والصور العامة مرئية للأندية الموثّقة فقط.",
                 "few": "بهذا التاريخ يكون عمرك {count} سنوات، أي أقل من 18 سنة. بعد الحفظ لن تتمكن من تغييره بنفسك: وحده دعم Contactfoot يمكنه تصحيحه. وستصبح مقاطع الفيديو والصور العامة مرئية للأندية الموثّقة فقط.",
                 "many": "بهذا التاريخ يكون عمرك {count} سنة، أي أقل من 18 سنة. بعد الحفظ لن تتمكن من تغييره بنفسك: وحده دعم Contactfoot يمكنه تصحيحه. وستصبح مقاطع الفيديو والصور العامة مرئية للأندية الموثّقة فقط.",
                 "other": "بهذا التاريخ يكون عمرك {count} سنة، أي أقل من 18 سنة. بعد الحفظ لن تتمكن من تغييره بنفسك: وحده دعم Contactfoot يمكنه تصحيحه. وستصبح مقاطع الفيديو والصور العامة مرئية للأندية الموثّقة فقط."

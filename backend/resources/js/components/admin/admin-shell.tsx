@@ -253,7 +253,7 @@ export function DecisionDialog({
                             onChange={(e) => setReason(e.target.value)}
                         />
                         <p id={`${id}-hint`} className="text-mute text-[13px]">
-                            {reasonHint} {t('admin.reason.count', { count: number(reason.length), max: number(limits.maxReason) })}
+                            {reasonHint} {t('admin.reason.count', { count: reason.length, max: number(limits.maxReason) })}
                         </p>
                     </div>
                 )}

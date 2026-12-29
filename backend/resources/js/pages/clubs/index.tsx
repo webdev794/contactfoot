@@ -297,12 +297,12 @@ function Recruiter({ filters, search, options, notes = [], notePlayers = [], aca
     const countries = useMemo(() => {
         const collator = new Intl.Collator(intl);
         const list = Object.entries(search.countryCounts).map(([code, count]) => ({ code, count, name: label.country(code) }));
-        if (filters.country && !search.countryCounts[filters.country]) list.push({ code: filters.country, count: 0, name: label.country(filters.country) });
+        if (filters.country && !search.countryCounts[filters.country])
+            list.push({ code: filters.country, count: 0, name: label.country(filters.country) });
         return list.sort((a, b) => collator.compare(a.name, b.name));
     }, [search.countryCounts, filters.country, label, intl]);
 
-    const segBtn = (on: boolean) =>
-        cn('min-h-11 px-3.5 font-semibold', on ? 'bg-pitch text-white' : 'text-ink hover:text-pitch-2 bg-transparent');
+    const segBtn = (on: boolean) => cn('min-h-11 px-3.5 font-semibold', on ? 'bg-pitch text-white' : 'text-ink hover:text-pitch-2 bg-transparent');
     const check = 'flex min-h-11 items-center gap-2 text-[15px] font-semibold';
     const shown = search.players.length;
 
@@ -395,7 +395,7 @@ function Recruiter({ filters, search, options, notes = [], notePlayers = [], aca
             </label>
 
             <p className="text-mute mt-3 text-sm" aria-live="polite">
-                {`${t('talent.count.profiles', { count: search.total })} · ${t('talent.count.shortlist', { count: number(search.shortlistCount) })}`}
+                {`${t('talent.count.profiles', { count: search.total })} · ${t('talent.count.shortlist', { count: search.shortlistCount })}`}
                 {search.total > shown && ` · ${t('talent.count.first', { shown: number(shown) })}`}
             </p>
 
@@ -419,7 +419,14 @@ function Recruiter({ filters, search, options, notes = [], notePlayers = [], aca
             </div>
             <p className="text-mute mt-4 text-[13px]">{t('talent.note')}</p>
 
-            <Tools notes={notes} notePlayers={notePlayers} searchPlayers={search.players} academy={academy} clubOffers={clubOffers} options={options} />
+            <Tools
+                notes={notes}
+                notePlayers={notePlayers}
+                searchPlayers={search.players}
+                academy={academy}
+                clubOffers={clubOffers}
+                options={options}
+            />
 
             <InviteDialog player={inviting} options={options} onClose={() => setInviting(null)} />
         </>
@@ -455,7 +462,10 @@ function PlayerCard({ player: p, onInvite }: { player: Player; onInvite: () => v
     return (
         <article className={cn(panel, 'flex h-full flex-col')}>
             <div className="flex items-center gap-3">
-                <span aria-hidden className="bg-sun font-display flex size-14 shrink-0 items-center justify-center rounded-full text-[22px] font-extrabold text-[#2b2000]">
+                <span
+                    aria-hidden
+                    className="bg-sun font-display flex size-14 shrink-0 items-center justify-center rounded-full text-[22px] font-extrabold text-[#2b2000]"
+                >
                     {initials(p.name)}
                 </span>
                 <div className="min-w-0">
@@ -483,7 +493,9 @@ function PlayerCard({ player: p, onInvite }: { player: Player; onInvite: () => v
                 )}
                 {p.second_nationality && (
                     <li>
-                        <span className={cn(tag, 'bg-sun text-[#2b2000]')}>{t('talent.card.dual', { country: label.country(p.second_nationality) })}</span>
+                        <span className={cn(tag, 'bg-sun text-[#2b2000]')}>
+                            {t('talent.card.dual', { country: label.country(p.second_nationality) })}
+                        </span>
                     </li>
                 )}
                 {p.sex === 'female' && (
@@ -515,8 +527,12 @@ function PlayerCard({ player: p, onInvite }: { player: Player; onInvite: () => v
                             onClick={toggleShortlist}
                             disabled={busy}
                             aria-pressed={p.shortlisted}
-                            aria-label={p.shortlisted ? t('talent.card.shortlist_remove', { name: p.name }) : t('talent.card.shortlist_add', { name: p.name })}
-                            title={p.shortlisted ? t('talent.card.shortlist_remove', { name: p.name }) : t('talent.card.shortlist_add', { name: p.name })}
+                            aria-label={
+                                p.shortlisted ? t('talent.card.shortlist_remove', { name: p.name }) : t('talent.card.shortlist_add', { name: p.name })
+                            }
+                            title={
+                                p.shortlisted ? t('talent.card.shortlist_remove', { name: p.name }) : t('talent.card.shortlist_add', { name: p.name })
+                            }
                             className={cn(
                                 'flex size-11 items-center justify-center rounded-[10px] border',
                                 p.shortlisted ? 'bg-sun border-sun text-[#2b2000]' : 'border-line text-mute hover:border-pitch-2',
@@ -529,7 +545,9 @@ function PlayerCard({ player: p, onInvite }: { player: Player; onInvite: () => v
                         </button>
                     </div>
                 </div>
-                {p.invited_for && <p className="text-pitch-2 dark:text-sun mt-2 text-sm font-semibold">{t('talent.card.invited', { date: date(p.invited_for) })}</p>}
+                {p.invited_for && (
+                    <p className="text-pitch-2 dark:text-sun mt-2 text-sm font-semibold">{t('talent.card.invited', { date: date(p.invited_for) })}</p>
+                )}
                 {p.video?.url && (
                     <button type="button" onClick={() => setWatching((v) => !v)} className={cn(linkBtn, 'mt-2')} aria-expanded={watching}>
                         <Play className="me-1 inline size-3.5" aria-hidden />
@@ -743,7 +761,6 @@ function Tools({
 function OffersTab({ offers }: { offers: ClubOffer[] }) {
     const t = useT();
     const label = useLabels();
-    const { number } = useLocale();
     const date = useDate();
     return (
         <div className="flex flex-col gap-3">
@@ -756,11 +773,13 @@ function OffersTab({ offers }: { offers: ClubOffer[] }) {
                             <div className="min-w-0">
                                 <b>{[label.position(o.position), label.offerType(o.type)].filter(Boolean).join(' · ')}</b>
                                 <p className="text-mute text-sm">
-                                    {[label.country(o.country), o.closes_at ? `${t('home.closes')} ${date(o.closes_at)}` : ''].filter(Boolean).join(' · ')}
+                                    {[label.country(o.country), o.closes_at ? `${t('home.closes')} ${date(o.closes_at)}` : '']
+                                        .filter(Boolean)
+                                        .join(' · ')}
                                 </p>
                             </div>
                             <Link href={route('club_offers', { offer: o.id })} className={linkBtn}>
-                                {t('talent.offers.applications', { count: number(o.applications) })}
+                                {t('talent.offers.applications', { count: o.applications })}
                             </Link>
                         </li>
                     ))}
@@ -803,7 +822,8 @@ function NotesTab({
         form.post(route('clubs.notes.store'), { preserveScroll: true, preserveState: true, onSuccess: () => form.reset('body') });
     };
     const remove = (id: number) => {
-        if (window.confirm(t('talent.notes.delete_confirm'))) router.delete(route('clubs.notes.destroy', id), { preserveScroll: true, preserveState: true });
+        if (window.confirm(t('talent.notes.delete_confirm')))
+            router.delete(route('clubs.notes.destroy', id), { preserveScroll: true, preserveState: true });
     };
 
     return (
@@ -823,7 +843,11 @@ function NotesTab({
                                 ) : (
                                     <b className="text-mute">{t('talent.notes.unavailable')}</b>
                                 )}
-                                <span className="text-lg tracking-wider text-[#b38600] dark:text-sun" role="img" aria-label={t('talent.notes.stars', { count: n.rating })}>
+                                <span
+                                    className="dark:text-sun text-lg tracking-wider text-[#b38600]"
+                                    role="img"
+                                    aria-label={t('talent.notes.stars', { count: n.rating })}
+                                >
                                     {stars(n.rating)}
                                 </span>
                             </div>
@@ -850,7 +874,12 @@ function NotesTab({
                     <>
                         <label className={fieldLabel}>
                             {t('talent.notes.player')}
-                            <select className={inputClass} value={form.data.player_id} onChange={(e) => form.setData('player_id', e.target.value)} required>
+                            <select
+                                className={inputClass}
+                                value={form.data.player_id}
+                                onChange={(e) => form.setData('player_id', e.target.value)}
+                                required
+                            >
                                 <option value="">{t('talent.notes.choose')}</option>
                                 {notePlayers.length > 0 && (
                                     <optgroup label={t('talent.notes.shortlisted')}>
@@ -1037,7 +1066,12 @@ function AcademyRowView({ row }: { row: AcademyRow }) {
                 />
                 <b className="w-12 shrink-0 text-end">{percent(progress)}</b>
             </span>
-            <button type="button" onClick={remove} className={cn(linkBtn, 'justify-self-start md:justify-self-end')} aria-label={t('talent.academy.remove', { name: row.name })}>
+            <button
+                type="button"
+                onClick={remove}
+                className={cn(linkBtn, 'justify-self-start md:justify-self-end')}
+                aria-label={t('talent.academy.remove', { name: row.name })}
+            >
                 {t('virtual_trials.remove')}
             </button>
             <span className="col-span-2 md:col-span-5">

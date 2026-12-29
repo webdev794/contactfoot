@@ -128,7 +128,7 @@ export default function AdminCareerChecks(props: Props) {
                         checked={props.requestedOnly}
                         onChange={(e) => toggleRequested(e.target.checked)}
                     />
-                    {t('admin.career.requested_only', { count: number(props.requestedCount) })}
+                    {t('admin.career.requested_only', { count: props.requestedCount })}
                 </label>
             </section>
 
@@ -180,7 +180,7 @@ function PlayerCard({
     onAct: (entry: CheckEntry, decision: Decision) => void;
 }) {
     const t = useT();
-    const { intl, number } = useLocale();
+    const { intl } = useLocale();
     const titleId = `admin-career-player-${p.id}`;
     const date = (d: string | null) => (d ? shortDate(d, intl) : '');
 
@@ -221,7 +221,7 @@ function PlayerCard({
                                     </p>
                                     {stats.length > 0 && (
                                         <p className="text-mute text-sm">
-                                            {stats.map((k) => `${number(e[k] ?? 0)} ${t(`career.kpi.${k}_count`, { count: e[k] ?? 0 })}`).join(' · ')}
+                                            {stats.map((k) => t(`career.stat.${k}_count`, { count: e[k] ?? 0 })).join(' · ')}
                                         </p>
                                     )}
                                     {e.details && (

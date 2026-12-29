@@ -1,0 +1,246 @@
+{
+    "// note": "Plural forms pass (2026-12-29, B74 follow-up; decisions.md 'Plural forms'): counted texts that had one word form or '(s)'. Used as t(key, { count: <number> }); a formatted string as count skips the forms (B267). Arabic: the dual form says 'two' without the number. Manual texts: review by native speakers.",
+
+    "career.stat.matches_count": {
+        "// note": "'17 matches' in a career entry's stats line (My career, player card, Career confirmations, Career checks).",
+        "plural": {
+            "fr": { "one": "{count} match", "other": "{count} matchs" },
+            "en": { "one": "{count} match", "other": "{count} matches" },
+            "es": { "one": "{count} partido", "other": "{count} partidos" },
+            "pt": { "one": "{count} jogo", "other": "{count} jogos" },
+            "de": { "one": "{count} Spiel", "other": "{count} Spiele" },
+            "ru": { "one": "{count} матч", "few": "{count} матча", "many": "{count} матчей", "other": "{count} матча" },
+            "zh": { "other": "{count} 场比赛" },
+            "ar": { "zero": "{count} مباريات", "one": "{count} مباراة", "two": "مباراتان", "few": "{count} مباريات", "many": "{count} مباراة", "other": "{count} مباراة" }
+        }
+    },
+    "career.stat.goals_count": {
+        "plural": {
+            "fr": { "one": "{count} but", "other": "{count} buts" },
+            "en": { "one": "{count} goal", "other": "{count} goals" },
+            "es": { "one": "{count} gol", "other": "{count} goles" },
+            "pt": { "one": "{count} golo", "other": "{count} golos" },
+            "de": { "one": "{count} Tor", "other": "{count} Tore" },
+            "ru": { "one": "{count} гол", "few": "{count} гола", "many": "{count} голов", "other": "{count} гола" },
+            "zh": { "other": "{count} 个进球" },
+            "ar": { "zero": "{count} أهداف", "one": "{count} هدف", "two": "هدفان", "few": "{count} أهداف", "many": "{count} هدفًا", "other": "{count} هدف" }
+        }
+    },
+    "career.stat.assists_count": {
+        "plural": {
+            "fr": { "one": "{count} passe déc.", "other": "{count} passes déc." },
+            "en": { "one": "{count} assist", "other": "{count} assists" },
+            "es": { "one": "{count} asistencia", "other": "{count} asistencias" },
+            "pt": { "one": "{count} assistência", "other": "{count} assistências" },
+            "de": { "one": "{count} Vorlage", "other": "{count} Vorlagen" },
+            "ru": { "one": "{count} передача", "few": "{count} передачи", "many": "{count} передач", "other": "{count} передачи" },
+            "zh": { "other": "{count} 次助攻" },
+            "ar": { "zero": "{count} تمريرات حاسمة", "one": "{count} تمريرة حاسمة", "two": "تمريرتان حاسمتان", "few": "{count} تمريرات حاسمة", "many": "{count} تمريرة حاسمة", "other": "{count} تمريرة حاسمة" }
+        }
+    },
+
+    "home.offer_applications": {
+        "// note": "Home 'Your offers' and My posted offers: applications of an offer.",
+        "plural": {
+            "fr": { "one": "{count} candidature", "other": "{count} candidatures" },
+            "en": { "one": "{count} application", "other": "{count} applications" },
+            "es": { "one": "{count} candidatura", "other": "{count} candidaturas" },
+            "pt": { "one": "{count} candidatura", "other": "{count} candidaturas" },
+            "de": { "one": "{count} Bewerbung", "other": "{count} Bewerbungen" },
+            "ru": { "one": "{count} отклик", "few": "{count} отклика", "many": "{count} откликов", "other": "{count} отклика" },
+            "zh": { "other": "{count} 份申请" },
+            "ar": { "zero": "{count} طلبات", "one": "{count} طلب", "two": "طلبان", "few": "{count} طلبات", "many": "{count} طلبًا", "other": "{count} طلب" }
+        }
+    },
+    "talent.offers.applications": {
+        "// note": "For clubs › 'Your open offers': applications of an offer.",
+        "plural": {
+            "fr": { "one": "{count} candidature", "other": "{count} candidatures" },
+            "en": { "one": "{count} application", "other": "{count} applications" },
+            "es": { "one": "{count} candidatura", "other": "{count} candidaturas" },
+            "pt": { "one": "{count} candidatura", "other": "{count} candidaturas" },
+            "de": { "one": "{count} Bewerbung", "other": "{count} Bewerbungen" },
+            "ru": { "one": "{count} заявка", "few": "{count} заявки", "many": "{count} заявок", "other": "{count} заявки" },
+            "zh": { "other": "{count} 份申请" },
+            "ar": { "zero": "{count} طلبات", "one": "{count} طلب", "two": "طلبان", "few": "{count} طلبات", "many": "{count} طلبًا", "other": "{count} طلب" }
+        }
+    },
+
+    "home.steps.unread": {
+        "// note": "Home › Next steps (sent by HomeController, also the app's Home).",
+        "plural": {
+            "fr": { "one": "{count} conversation non lue", "other": "{count} conversations non lues" },
+            "en": { "one": "{count} unread conversation", "other": "{count} unread conversations" },
+            "es": { "one": "{count} conversación sin leer", "other": "{count} conversaciones sin leer" },
+            "pt": { "one": "{count} conversa por ler", "other": "{count} conversas por ler" },
+            "de": { "one": "{count} ungelesene Unterhaltung", "other": "{count} ungelesene Unterhaltungen" },
+            "ru": { "one": "{count} непрочитанная переписка", "few": "{count} непрочитанные переписки", "many": "{count} непрочитанных переписок", "other": "{count} непрочитанные переписки" },
+            "zh": { "other": "{count} 个未读对话" },
+            "ar": { "zero": "{count} محادثات غير مقروءة", "one": "{count} محادثة غير مقروءة", "two": "محادثتان غير مقروءتين", "few": "{count} محادثات غير مقروءة", "many": "{count} محادثة غير مقروءة", "other": "{count} محادثة غير مقروءة" }
+        }
+    },
+    "home.steps.verify_clubs": {
+        "plural": {
+            "fr": { "one": "Vérifier {count} club", "other": "Vérifier {count} clubs" },
+            "en": { "one": "Verify {count} club", "other": "Verify {count} clubs" },
+            "es": { "one": "Verificar {count} club", "other": "Verificar {count} clubes" },
+            "pt": { "one": "Verificar {count} clube", "other": "Verificar {count} clubes" },
+            "de": { "one": "{count} Verein prüfen", "other": "{count} Vereine prüfen" },
+            "ru": { "one": "Проверить {count} клуб", "few": "Проверить {count} клуба", "many": "Проверить {count} клубов", "other": "Проверить {count} клуба" },
+            "zh": { "other": "认证 {count} 个俱乐部" },
+            "ar": { "zero": "توثيق {count} أندية", "one": "توثيق {count} نادٍ", "two": "توثيق ناديين", "few": "توثيق {count} أندية", "many": "توثيق {count} ناديًا", "other": "توثيق {count} نادٍ" }
+        }
+    },
+    "home.steps.check_profiles": {
+        "plural": {
+            "fr": { "one": "Vérifier {count} licence ou profil", "other": "Vérifier {count} licences ou profils" },
+            "en": { "one": "Check {count} licence or profile", "other": "Check {count} licences or profiles" },
+            "es": { "one": "Revisar {count} licencia o perfil", "other": "Revisar {count} licencias o perfiles" },
+            "pt": { "one": "Verificar {count} licença ou perfil", "other": "Verificar {count} licenças ou perfis" },
+            "de": { "one": "{count} Lizenz oder Profil prüfen", "other": "{count} Lizenzen oder Profile prüfen" },
+            "ru": { "one": "Проверить {count} лицензию или профиль", "few": "Проверить {count} лицензии или профиля", "many": "Проверить {count} лицензий или профилей", "other": "Проверить {count} лицензии или профиля" },
+            "zh": { "other": "审核 {count} 个执照或资料" },
+            "ar": { "zero": "مراجعة {count} رخص أو ملفات", "one": "مراجعة {count} رخصة أو ملف", "two": "مراجعة رخصتين أو ملفين", "few": "مراجعة {count} رخص أو ملفات", "many": "مراجعة {count} رخصة أو ملفًا", "other": "مراجعة {count} رخصة أو ملف" }
+        }
+    },
+    "home.steps.check_reports": {
+        "plural": {
+            "fr": { "one": "Traiter {count} signalement", "other": "Traiter {count} signalements" },
+            "en": { "one": "Check {count} report", "other": "Check {count} reports" },
+            "es": { "one": "Revisar {count} denuncia", "other": "Revisar {count} denuncias" },
+            "pt": { "one": "Analisar {count} denúncia", "other": "Analisar {count} denúncias" },
+            "de": { "one": "{count} Meldung prüfen", "other": "{count} Meldungen prüfen" },
+            "ru": { "one": "Рассмотреть {count} жалобу", "few": "Рассмотреть {count} жалобы", "many": "Рассмотреть {count} жалоб", "other": "Рассмотреть {count} жалобы" },
+            "zh": { "other": "处理 {count} 条举报" },
+            "ar": { "zero": "مراجعة {count} بلاغات", "one": "مراجعة {count} بلاغ", "two": "مراجعة بلاغين", "few": "مراجعة {count} بلاغات", "many": "مراجعة {count} بلاغًا", "other": "مراجعة {count} بلاغ" }
+        }
+    },
+    "home.steps.check_guardian_links": {
+        "plural": {
+            "fr": { "one": "Vérifier {count} lien parent ou tuteur suspendu", "other": "Vérifier {count} liens parent ou tuteur suspendus" },
+            "en": { "one": "Check {count} guardian link on hold", "other": "Check {count} guardian links on hold" },
+            "es": { "one": "Revisar {count} vínculo de tutor en suspenso", "other": "Revisar {count} vínculos de tutor en suspenso" },
+            "pt": { "one": "Verificar {count} ligação de tutor suspensa", "other": "Verificar {count} ligações de tutor suspensas" },
+            "de": { "one": "{count} ausgesetzte Vormund-Verknüpfung prüfen", "other": "{count} ausgesetzte Vormund-Verknüpfungen prüfen" },
+            "ru": { "one": "Проверить {count} приостановленную связь с опекуном", "few": "Проверить {count} приостановленные связи с опекунами", "many": "Проверить {count} приостановленных связей с опекунами", "other": "Проверить {count} приостановленные связи с опекунами" },
+            "zh": { "other": "处理 {count} 个暂停的监护关联" },
+            "ar": { "zero": "مراجعة {count} روابط ولي أمر معلّقة", "one": "مراجعة {count} رابط ولي أمر معلّق", "two": "مراجعة رابطَي ولي أمر معلّقين", "few": "مراجعة {count} روابط ولي أمر معلّقة", "many": "مراجعة {count} رابطًا لولي أمر معلّقًا", "other": "مراجعة {count} رابط ولي أمر معلّق" }
+        }
+    },
+    "home.steps.review_sponsor_texts": {
+        "plural": {
+            "fr": { "one": "Relire {count} texte de sponsor", "other": "Relire {count} textes de sponsor" },
+            "en": { "one": "Review {count} sponsor text", "other": "Review {count} sponsor texts" },
+            "es": { "one": "Revisar {count} texto de patrocinador", "other": "Revisar {count} textos de patrocinador" },
+            "pt": { "one": "Rever {count} texto de patrocinador", "other": "Rever {count} textos de patrocinador" },
+            "de": { "one": "{count} Sponsorentext prüfen", "other": "{count} Sponsorentexte prüfen" },
+            "ru": { "one": "Проверить {count} текст спонсора", "few": "Проверить {count} текста спонсоров", "many": "Проверить {count} текстов спонсоров", "other": "Проверить {count} текста спонсоров" },
+            "zh": { "other": "审核 {count} 份赞助商文字" },
+            "ar": { "zero": "مراجعة {count} نصوص للرعاة", "one": "مراجعة {count} نص للرعاة", "two": "مراجعة نصّين للرعاة", "few": "مراجعة {count} نصوص للرعاة", "many": "مراجعة {count} نصًا للرعاة", "other": "مراجعة {count} نص للرعاة" }
+        }
+    },
+    "home.steps.review_applications": {
+        "plural": {
+            "fr": { "one": "Examiner {count} nouvelle candidature", "other": "Examiner {count} nouvelles candidatures" },
+            "en": { "one": "Review {count} new application", "other": "Review {count} new applications" },
+            "es": { "one": "Revisar {count} candidatura nueva", "other": "Revisar {count} candidaturas nuevas" },
+            "pt": { "one": "Analisar {count} candidatura nova", "other": "Analisar {count} candidaturas novas" },
+            "de": { "one": "{count} neue Bewerbung prüfen", "other": "{count} neue Bewerbungen prüfen" },
+            "ru": { "one": "Просмотреть {count} новый отклик", "few": "Просмотреть {count} новых отклика", "many": "Просмотреть {count} новых откликов", "other": "Просмотреть {count} новых отклика" },
+            "zh": { "other": "查看 {count} 份新申请" },
+            "ar": { "zero": "مراجعة {count} طلبات جديدة", "one": "مراجعة {count} طلب جديد", "two": "مراجعة طلبين جديدين", "few": "مراجعة {count} طلبات جديدة", "many": "مراجعة {count} طلبًا جديدًا", "other": "مراجعة {count} طلب جديد" }
+        }
+    },
+
+    "notifications.unread": {
+        "// note": "Bell label (website header, app bell) and Messages' hidden unread text. ru / ar keep the number after the word (no noun form to match).",
+        "plural": {
+            "fr": { "one": "{count} non lue", "other": "{count} non lues" },
+            "en": { "one": "{count} unread", "other": "{count} unread" },
+            "es": { "one": "{count} sin leer", "other": "{count} sin leer" },
+            "pt": { "one": "{count} não lida", "other": "{count} não lidas" },
+            "de": { "one": "{count} ungelesen", "other": "{count} ungelesen" },
+            "ru": { "one": "Непрочитанных: {count}", "few": "Непрочитанных: {count}", "many": "Непрочитанных: {count}", "other": "Непрочитанных: {count}" },
+            "zh": { "other": "{count} 条未读" },
+            "ar": { "zero": "غير المقروءة: {count}", "one": "غير المقروءة: {count}", "two": "غير المقروءة: {count}", "few": "غير المقروءة: {count}", "many": "غير المقروءة: {count}", "other": "غير المقروءة: {count}" }
+        }
+    },
+    "virtual_trials.club.received": {
+        "// note": "Club's trial card: videos received.",
+        "plural": {
+            "fr": { "one": "{count} reçu", "other": "{count} reçus" },
+            "en": { "one": "{count} received", "other": "{count} received" },
+            "es": { "one": "{count} recibida", "other": "{count} recibidas" },
+            "pt": { "one": "{count} recebido", "other": "{count} recebidos" },
+            "de": { "one": "{count} erhalten", "other": "{count} erhalten" },
+            "ru": { "one": "Получено: {count}", "few": "Получено: {count}", "many": "Получено: {count}", "other": "Получено: {count}" },
+            "zh": { "other": "已收到 {count} 份" },
+            "ar": { "zero": "تم استلام {count}", "one": "تم استلام {count}", "two": "تم استلام {count}", "few": "تم استلام {count}", "many": "تم استلام {count}", "other": "تم استلام {count}" }
+        }
+    },
+    "virtual_trials.club.new_count": {
+        "plural": {
+            "fr": { "one": "{count} nouveau", "other": "{count} nouveaux" },
+            "en": { "one": "{count} new", "other": "{count} new" },
+            "es": { "one": "{count} nueva", "other": "{count} nuevas" },
+            "pt": { "one": "{count} novo", "other": "{count} novos" },
+            "de": { "one": "{count} neu", "other": "{count} neu" },
+            "ru": { "one": "Новых: {count}", "few": "Новых: {count}", "many": "Новых: {count}", "other": "Новых: {count}" },
+            "zh": { "other": "{count} 份新" },
+            "ar": { "zero": "{count} جديدة", "one": "{count} جديدة", "two": "{count} جديدة", "few": "{count} جديدة", "many": "{count} جديدة", "other": "{count} جديدة" }
+        }
+    },
+    "club_offers.new_count": {
+        "// note": "My posted offers: new applications of an offer.",
+        "plural": {
+            "fr": { "one": "{count} nouvelle", "other": "{count} nouvelles" },
+            "en": { "one": "{count} new", "other": "{count} new" },
+            "es": { "one": "{count} nueva", "other": "{count} nuevas" },
+            "pt": { "one": "{count} nova", "other": "{count} novas" },
+            "de": { "one": "{count} neu", "other": "{count} neu" },
+            "ru": { "one": "новых: {count}", "few": "новых: {count}", "many": "новых: {count}", "other": "новых: {count}" },
+            "zh": { "other": "{count} 份新申请" },
+            "ar": { "zero": "{count} جديد", "one": "{count} جديد", "two": "{count} جديد", "few": "{count} جديد", "many": "{count} جديد", "other": "{count} جديد" }
+        }
+    },
+
+    "value.projection.years": {
+        "// note": "My estimated value › projection (1 and 2 years).",
+        "plural": {
+            "fr": { "one": "Dans {count} an", "other": "Dans {count} ans" },
+            "en": { "one": "In {count} year", "other": "In {count} years" },
+            "es": { "one": "Dentro de {count} año", "other": "Dentro de {count} años" },
+            "pt": { "one": "Daqui a {count} ano", "other": "Daqui a {count} anos" },
+            "de": { "one": "In {count} Jahr", "other": "In {count} Jahren" },
+            "ru": { "one": "Через {count} год", "few": "Через {count} года", "many": "Через {count} лет", "other": "Через {count} года" },
+            "zh": { "other": "{count} 年后" },
+            "ar": { "zero": "بعد {count} سنة", "one": "بعد سنة", "two": "بعد سنتين", "few": "بعد {count} سنوات", "many": "بعد {count} سنة", "other": "بعد {count} سنة" }
+        }
+    },
+    "admin.reports.last_messages": {
+        "// note": "Administration › Reports: {shown} of {count} messages (count = all messages of the conversation).",
+        "plural": {
+            "fr": { "one": "{shown} sur {count} message avant le signalement :", "other": "Les {shown} derniers des {count} messages avant le signalement :" },
+            "en": { "one": "Last {shown} of {count} message before the report:", "other": "Last {shown} of {count} messages before the report:" },
+            "es": { "one": "{shown} de {count} mensaje antes de la denuncia:", "other": "Los {shown} últimos de {count} mensajes antes de la denuncia:" },
+            "pt": { "one": "{shown} de {count} mensagem antes da denúncia:", "other": "As {shown} últimas de {count} mensagens antes da denúncia:" },
+            "de": { "one": "{shown} von {count} Nachricht vor der Meldung:", "other": "Die letzten {shown} von {count} Nachrichten vor der Meldung:" },
+            "ru": { "one": "Последние {shown} из {count} сообщения до жалобы:", "few": "Последние {shown} из {count} сообщений до жалобы:", "many": "Последние {shown} из {count} сообщений до жалобы:", "other": "Последние {shown} из {count} сообщения до жалобы:" },
+            "zh": { "other": "举报前 {count} 条消息中的最后 {shown} 条：" },
+            "ar": { "zero": "آخر {shown} من أصل {count} رسائل قبل البلاغ:", "one": "آخر {shown} من أصل {count} رسالة قبل البلاغ:", "two": "آخر {shown} من أصل رسالتين قبل البلاغ:", "few": "آخر {shown} من أصل {count} رسائل قبل البلاغ:", "many": "آخر {shown} من أصل {count} رسالة قبل البلاغ:", "other": "آخر {shown} من أصل {count} رسالة قبل البلاغ:" }
+        }
+    },
+    "player_card.career_more": {
+        "// note": "Player card: only the latest entries are shown (20 today).",
+        "plural": {
+            "fr": { "one": "Seule la dernière étape est affichée ({count}).", "other": "Seules les {count} dernières étapes sont affichées." },
+            "en": { "one": "Only the latest {count} entry is shown.", "other": "Only the latest {count} entries are shown." },
+            "es": { "one": "Solo se muestra la última etapa.", "other": "Solo se muestran las {count} últimas etapas." },
+            "pt": { "one": "Só é mostrada a etapa mais recente.", "other": "Só são mostradas as {count} etapas mais recentes." },
+            "de": { "one": "Nur die letzte Station wird angezeigt.", "other": "Nur die letzten {count} Stationen werden angezeigt." },
+            "ru": { "one": "Показан только последний {count} этап.", "few": "Показаны только последние {count} этапа.", "many": "Показаны только последние {count} этапов.", "other": "Показаны только последние {count} этапа." },
+            "zh": { "other": "仅显示最近的 {count} 条记录。" },
+            "ar": { "zero": "تُعرض آخر {count} مراحل فقط.", "one": "تُعرض آخر مرحلة فقط.", "two": "تُعرض آخر مرحلتين فقط.", "few": "تُعرض آخر {count} مراحل فقط.", "many": "تُعرض آخر {count} مرحلة فقط.", "other": "تُعرض آخر {count} مرحلة فقط." }
+        }
+    }
+}

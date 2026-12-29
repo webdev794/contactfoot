@@ -184,7 +184,6 @@ function ViewerPanel({ viewer }: { viewer: Viewer }) {
 
 function Career({ card }: { card: Card }) {
     const t = useT();
-    const { number } = useLocale();
 
     return (
         <section className={panel}>
@@ -197,9 +196,9 @@ function Career({ card }: { card: Card }) {
                         {card.career.map((e, i) => {
                             const stats = (
                                 [
-                                    ['matches', 'career.kpi.matches_count'],
-                                    ['goals', 'career.kpi.goals_count'],
-                                    ['assists', 'career.kpi.assists_count'],
+                                    ['matches', 'career.stat.matches_count'],
+                                    ['goals', 'career.stat.goals_count'],
+                                    ['assists', 'career.stat.assists_count'],
                                 ] as const
                             ).filter(([k]) => e[k] != null);
                             return (
@@ -221,7 +220,7 @@ function Career({ card }: { card: Card }) {
                                         {stats.length > 0 && (
                                             <p className="text-mute mt-1 flex flex-wrap gap-x-3 text-sm">
                                                 {stats.map(([k, key]) => (
-                                                    <span key={k}>{`${number(e[k] ?? 0)} ${t(key, { count: e[k] ?? 0 })}`}</span>
+                                                    <span key={k}>{t(key, { count: e[k] ?? 0 })}</span>
                                                 ))}
                                             </p>
                                         )}
@@ -232,7 +231,7 @@ function Career({ card }: { card: Card }) {
                         })}
                     </ul>
                     {card.career_total > card.career.length && (
-                        <p className="text-mute mt-2 text-sm">{t('player_card.career_more', { count: number(card.career.length) })}</p>
+                        <p className="text-mute mt-2 text-sm">{t('player_card.career_more', { count: card.career.length })}</p>
                     )}
                     <p className="text-mute mt-2 text-[13px]">
                         {/* B265: the note quotes the tags above with their own texts. */}

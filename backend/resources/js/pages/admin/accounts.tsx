@@ -112,7 +112,7 @@ export default function AdminAccounts(props: Props) {
                         checked={props.suspendedOnly}
                         onChange={(e) => toggleSuspended(e.target.checked)}
                     />
-                    {t('admin.accounts.suspended_only', { count: number(props.suspendedCount) })}
+                    {t('admin.accounts.suspended_only', { count: props.suspendedCount })}
                 </label>
             </section>
 
@@ -126,7 +126,7 @@ export default function AdminAccounts(props: Props) {
                 ) : (
                     <>
                         <p className="text-mute text-sm">
-                            {t('admin.accounts.found', { count: number(results.accounts.length) })}
+                            {t('admin.accounts.found', { count: results.accounts.length })}
                             {results.more && ` · ${t('admin.accounts.more', { shown: number(options.maxResults) })}`}
                         </p>
                         <ul className="mt-2 grid grid-cols-1 gap-3 lg:grid-cols-2">

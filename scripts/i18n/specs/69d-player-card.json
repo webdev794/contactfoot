@@ -324,18 +324,6 @@
             "ar": "لا توجد مراحل في المسيرة بعد."
         }
     },
-    "player_card.career_more": {
-        "manual": {
-            "fr": "Seules les {count} dernières étapes sont affichées.",
-            "en": "Only the latest {count} entries are shown.",
-            "es": "Solo se muestran las {count} últimas etapas.",
-            "pt": "Só são mostradas as {count} etapas mais recentes.",
-            "de": "Nur die letzten {count} Stationen werden angezeigt.",
-            "ru": "Показаны только последние этапы: {count}.",
-            "zh": "仅显示最近的 {count} 条记录。",
-            "ar": "تُعرض آخر {count} مراحل فقط."
-        }
-    },
     "player_card.levels_note": {
         "// note": "B265: {declared} / {trial_day} / {club_confirmed} are filled with the tag texts verification_levels.* so the note always quotes the tags exactly.",
         "manual": {

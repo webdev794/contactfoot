@@ -478,7 +478,7 @@ function CaseCard({
                     ) : (
                         <>
                             <p className="text-mute">
-                                {t('admin.reports.last_messages', { shown: number(a.messages?.length ?? 0), total: number(a.messages_total ?? 0) })}
+                                {t('admin.reports.last_messages', { shown: number(a.messages?.length ?? 0), count: a.messages_total ?? 0 })}
                             </p>
                             <ol className="border-line mt-1.5 flex flex-col gap-2 border-s-2 ps-3">
                                 {(a.messages ?? []).map((m, i) => (
@@ -515,7 +515,7 @@ function CaseCard({
             {c.reports.length > 0 && (
                 <div className="mt-1">
                     <h4 className="text-sm font-semibold">
-                        {t('admin.reports.reports_count', { count: number(c.reports_total) })}
+                        {t('admin.reports.reports_count', { count: c.reports_total })}
                         {c.reports_total > c.reports.length && ` · ${t('admin.reports.reports_first', { shown: number(maxReports) })}`}
                     </h4>
                     <ul className="mt-1 flex flex-col gap-2">

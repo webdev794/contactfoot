@@ -37,6 +37,10 @@ it('has every plural form each language needs, and no plain key that would win o
             foreach ($needs[$lang] ?? ['one', 'other'] as $form) {
                 expect($messages)->toHaveKey("$key.$form");
                 foreach ($params as $param) {
+                    // The Arabic dual says "two" without the number (decisions.md 2026-12-29 "Plural forms").
+                    if ($lang === 'ar' && $form === 'two' && $param === '{count}') {
+                        continue;
+                    }
                     expect($messages["$key.$form"])->toContain($param);
                 }
             }
@@ -56,7 +60,9 @@ it('reads "1 goal", "1 career entry" and the Russian / Arabic forms (B259)', fun
         ->and($ru['career.kpi.goals_count.one'])->toBe('гол')
         ->and($ru['career.kpi.goals_count.few'])->toBe('гола')
         ->and($ru['career.kpi.goals_count.many'])->toBe('голов')
-        ->and($ar['career.kpi.goals_count.two'])->toBe('هدفان')
+        ->and($ar['career.kpi.goals_count.two'])->toBe('أهداف')
+        ->and($ar['career.stat.goals_count.two'])->toBe('هدفان')
+        ->and($ar['virtual_trials.club.age_count.two'])->toBe('سنتان')
         ->and($ru['virtual_trials.club.age_count.one'])->toBe('{count} год')
         ->and($ru['virtual_trials.club.age_count.many'])->toBe('{count} лет')
         ->and($ru['passport.confirm_minor.text_count.few'])->toContain('вам {count} года,')
@@ -67,8 +73,9 @@ it('uses the plural keys on the pages (My career, Career confirmations, Career c
     $js = base_path('resources/js');
     $uses = [
         'pages/career/index.tsx' => ["'career.kpi.goals_count'", "'career.kpi.entries_count'", '{ count: value }'],
-        'components/career/club-confirmations.tsx' => ['career.kpi.${k}_count`, { count:'],
-        'pages/admin/career-checks.tsx' => ['career.kpi.${k}_count`, { count:'],
+        'components/career/club-confirmations.tsx' => ['career.stat.${k}_count`, { count:'],
+        'pages/admin/career-checks.tsx' => ['career.stat.${k}_count`, { count:'],
+        'pages/card/show.tsx' => ["'career.stat.goals_count'", "'player_card.career_more', { count: card.career.length }"],
         'pages/opportunities/index.tsx' => ["'opportunities.count_total'"],
         'pages/virtual-trials/index.tsx' => ["'virtual_trials.drills_done_count'", "'virtual_trials.upload_all_count'", "'virtual_trials.club.age_count'"],
         'pages/club-offers/index.tsx' => ["'virtual_trials.club.age_count'"],

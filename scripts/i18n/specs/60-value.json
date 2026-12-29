@@ -37,12 +37,6 @@
     "value.settings.from_passport": "Age, goals, assists and checks come from your passport and career.",
     "value.projection.title": "Projection at the same level",
     "value.projection.today": "Today",
-    "value.projection.years": {
-        "en": "In {0} year(s)",
-        "params": {
-            "{0}": "{years}"
-        }
-    },
     "value.tips.title": "To raise my value",
     "value.tips.playing_time": "Look for more playing time: it weighs most after league level.",
     "value.tips.check": "Get your stats checked at a trial day: the range narrows and the value rises.",

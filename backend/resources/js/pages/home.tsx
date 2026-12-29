@@ -233,7 +233,7 @@ export default function Home({ stats, profile, mode, counters, recommended, reco
                                                 </span>
                                             </span>
                                             <span className="text-pitch-2 dark:text-sun text-sm font-semibold whitespace-nowrap">
-                                                {t('home.offer_applications', { count: number(o.applications) })}
+                                                {t('home.offer_applications', { count: o.applications })}
                                             </span>
                                         </Link>
                                     </li>

@@ -212,7 +212,7 @@ function SectionPanel({
                 )}
             </p>
 
-            <h3 className="mt-4 text-[17px] font-bold">{t('admin.verify.waiting', { count: number(section.waitingTotal) })}</h3>
+            <h3 className="mt-4 text-[17px] font-bold">{t('admin.verify.waiting', { count: section.waitingTotal })}</h3>
             {section.waiting.length === 0 ? (
                 <p className="bg-soft mt-2 rounded-[10px] px-3 py-2.5 text-[15px]">{t(`admin.verify.${kind}.none`)}</p>
             ) : (
@@ -257,7 +257,7 @@ function SectionPanel({
 
             <details className="mt-3">
                 <summary className="text-pitch-2 dark:text-sun min-h-11 cursor-pointer py-2.5 font-semibold">
-                    {t('admin.verify.decided', { count: number(section.decided.length) })}
+                    {t('admin.verify.decided', { count: section.decided.length })}
                 </summary>
                 {section.decided.length === 0 ? (
                     <p className="text-mute mt-1 text-sm">{t('admin.verify.decided_none')}</p>

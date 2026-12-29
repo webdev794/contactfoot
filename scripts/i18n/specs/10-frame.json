@@ -70,9 +70,6 @@
     "notifications.sign_in": {
         "manual": { "fr": "Connectez-vous pour voir vos notifications.", "en": "Sign in to see your notifications.", "es": "Inicia sesión para ver tus notificaciones.", "pt": "Inicie sessão para ver as suas notificações.", "de": "Melden Sie sich an, um Ihre Benachrichtigungen zu sehen.", "ru": "Войдите, чтобы увидеть уведомления.", "zh": "登录以查看您的通知。", "ar": "سجّل الدخول لرؤية إشعاراتك." }
     },
-    "notifications.unread": {
-        "manual": { "fr": "{count} non lue(s)", "en": "{count} unread", "es": "{count} sin leer", "pt": "{count} não lida(s)", "de": "{count} ungelesen", "ru": "Непрочитанных: {count}", "zh": "{count} 条未读", "ar": "{count} غير مقروءة" }
-    },
     "notifications.new_match": {
         "en": "New 88% match: Kristall FK (Latvia)",
         "replace": [
