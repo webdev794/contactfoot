@@ -52,15 +52,26 @@ export default function Opportunities(props: Props) {
     const [highlight, setHighlight] = useState<number | null>(null);
 
     // Links from Home, "My applications" and the bell use ?offer=<id> (older links #offer-<id>): scroll to
-    // that card once the list is rendered. Runs again when a link on this page opens another offer.
+    // that card and ring it. Runs again when a link on this page opens another offer.
+    // B268: Inertia moves the window after the page is shown (first load: back to the saved position, i.e. the
+    // top; a link: to the top) and then fires "navigate", so a scroll done on mount was undone. Scroll after the
+    // next painted frames and again after that "navigate" (once, within a few seconds of opening).
     useEffect(() => {
         const id = focusId ?? Number(window.location.hash.match(/^#offer-(\d+)$/)?.[1] ?? 0);
         if (!id) return;
-        const el = document.getElementById(`offer-${id}`);
-        if (el) {
-            el.scrollIntoView({ block: 'center' });
-            setHighlight(id);
-        }
+        setHighlight(id);
+        const scroll = () => document.getElementById(`offer-${id}`)?.scrollIntoView({ block: 'center' });
+        let frame = requestAnimationFrame(() => (frame = requestAnimationFrame(scroll)));
+        const stop = router.on('navigate', () => {
+            stop();
+            frame = requestAnimationFrame(scroll);
+        });
+        const expire = window.setTimeout(stop, 3000);
+        return () => {
+            stop();
+            cancelAnimationFrame(frame);
+            window.clearTimeout(expire);
+        };
     }, [focusId]);
 
     /** New filter set -> GET /opportunities?… (base-aware via route()). Changing a filter resets "show more". */

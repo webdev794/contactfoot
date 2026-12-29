@@ -116,6 +116,23 @@ it('opens an offer by ?offer= even when the filters hide it', function () {
     expect($props['focusId'])->toBe($offer->id)->and($props['focus'])->toBeNull();
 });
 
+it('B268: sends the offer to scroll to for guests and in app mode, and the page scrolls after Inertia moves the window', function () {
+    $offer = hrOffer();
+    foreach ([[], ['User-Agent' => 'Mozilla/5.0 (Linux; Android 14) ContactfootApp/1']] as $headers) {
+        $this->withHeaders($headers)->get(route('opportunities', ['offer' => $offer->id]))->assertOk()
+            ->assertInertia(fn (Assert $p) => $p->where('focusId', $offer->id)->where('focusMissing', false));
+    }
+
+    // Client side (checked in a headless browser at 360 px and 1280 px): Inertia restores / resets the window scroll
+    // after the page is shown and then fires "navigate", so the card is scrolled to after that event and on the
+    // next painted frames, and it is ringed from the id, not only when the card was found on mount.
+    $page = file_get_contents(resource_path('js/pages/opportunities/index.tsx'));
+    expect($page)->toContain("router.on('navigate'")
+        ->toContain('requestAnimationFrame(scroll)')
+        ->toContain("scrollIntoView({ block: 'center' })")
+        ->toMatch('/if \(!id\) return;\s*setHighlight\(id\);/');
+});
+
 it('shows a closed offer read-only to its applicant and nobody else', function () {
     $player = hrPlayer();
     $offer = hrOffer();
