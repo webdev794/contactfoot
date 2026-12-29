@@ -285,7 +285,7 @@ it('has every code label and page text in all 8 languages', function () {
 
     foreach (['fr', 'en', 'es', 'pt', 'de', 'ru', 'zh', 'ar'] as $lang) {
         $messages = json_decode(file_get_contents("$dir/$lang.json"), true);
-        $missing = array_values(array_filter($keys, fn ($k) => ! isset($messages[$k])));
+        $missing = array_values(array_filter($keys, fn ($k) => ! isset($messages[$k]) && ! isset($messages["$k.other"])));
         expect($missing)->toBe([], "$lang is missing keys");
     }
 });

@@ -336,7 +336,7 @@ function ArticleDialog({ open, article, options, onClose }: { open: boolean; art
     };
 
     const count = (value: string, max: number) => (
-        <span className="text-mute text-[13px] font-normal">{t('admin.reason.count', { count: number(value.length), max: number(max) })}</span>
+        <span className="text-mute text-[13px] font-normal">{t('admin.reason.count', { count: value.length, max: number(max) })}</span>
     );
     // Errors the fields don't show (a version in a language not offered, changed meanwhile).
     const general = errors.article ?? errors.translations;

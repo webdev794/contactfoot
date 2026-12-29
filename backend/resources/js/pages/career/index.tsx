@@ -179,7 +179,7 @@ function PlayerCareer({ entries, options }: { entries: Entry[]; options: Options
 
 function EntryRow({ entry: e, onEdit, editing }: { entry: Entry; onEdit: () => void; editing: boolean }) {
     const t = useT();
-    const { number, intl } = useLocale();
+    const { intl } = useLocale();
     const [busy, setBusy] = useState(false);
     const opts = { preserveScroll: true, preserveState: true, onFinish: () => setBusy(false) };
     const remove = () => {
@@ -193,9 +193,9 @@ function EntryRow({ entry: e, onEdit, editing }: { entry: Entry; onEdit: () => v
     };
     const stats = (
         [
-            ['matches', 'career.kpi.matches_count'],
-            ['goals', 'career.kpi.goals_count'],
-            ['assists', 'career.kpi.assists_count'],
+            ['matches', 'career.stat.matches_count'],
+            ['goals', 'career.stat.goals_count'],
+            ['assists', 'career.stat.assists_count'],
         ] as const
     ).filter(([k]) => e[k] != null);
 
@@ -226,7 +226,7 @@ function EntryRow({ entry: e, onEdit, editing }: { entry: Entry; onEdit: () => v
                 {stats.length > 0 && (
                     <p className="text-mute mt-1 flex flex-wrap gap-x-3 text-sm">
                         {stats.map(([k, label]) => (
-                            <span key={k}>{`${number(e[k] ?? 0)} ${t(label, { count: e[k] ?? 0 })}`}</span>
+                            <span key={k}>{t(label, { count: e[k] ?? 0 })}</span>
                         ))}
                     </p>
                 )}

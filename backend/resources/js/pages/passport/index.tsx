@@ -212,7 +212,7 @@ function IdentityCard({
         ? new Intl.NumberFormat(intl, { style: 'unit', unit: 'meter', minimumFractionDigits: 2 }).format(player.height_cm / 100)
         : null;
     const origin = [label.country(p?.origin_country), label.country(player?.second_nationality)].filter(Boolean).join(' / ');
-    const line2 = [origin, p?.age != null ? `${number(p.age)} ${t('opportunities.card.yrs')}` : null, height].filter(Boolean);
+    const line2 = [origin, p?.age != null ? t('talent.card.age', { count: p.age }) : null, height].filter(Boolean);
 
     return (
         <section className="border-sun relative overflow-hidden rounded-[18px] border-4 bg-[linear-gradient(160deg,#0f7349,#0b5d3b_55%,#073d27)] p-5 text-white">

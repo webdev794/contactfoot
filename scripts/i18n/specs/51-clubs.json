@@ -86,10 +86,10 @@
             "en": { "one": "{count} yr", "other": "{count} yrs" },
             "es": { "one": "{count} año", "other": "{count} años" },
             "pt": { "one": "{count} ano", "other": "{count} anos" },
-            "de": { "other": "{count} J." },
+            "de": { "one": "{count} J.", "other": "{count} J." },
             "ru": { "one": "{count} год", "few": "{count} года", "many": "{count} лет", "other": "{count} года" },
             "zh": { "other": "{count} 岁" },
-            "ar": { "one": "سنة واحدة", "two": "سنتان", "few": "{count} سنوات", "many": "{count} سنة", "other": "{count} سنة" }
+            "ar": { "zero": "{count} سنة", "one": "سنة واحدة", "two": "سنتان", "few": "{count} سنوات", "many": "{count} سنة", "other": "{count} سنة" }
         }
     },
     "talent.card.foot": {
@@ -185,9 +185,6 @@
     "talent.offers.empty": "No offers posted yet. Your offer will appear in Opportunities, with the continent and country filters.",
     "talent.offers.manage": {
         "manual": { "fr": "Gérer mes offres", "en": "Manage my offers", "es": "Gestionar mis ofertas", "pt": "Gerir as minhas ofertas", "de": "Meine Angebote verwalten", "ru": "Управлять предложениями", "zh": "管理我的职位", "ar": "إدارة عروضي" }
-    },
-    "talent.offers.applications": {
-        "manual": { "fr": "{count} candidature(s)", "en": "{count} application(s)", "es": "{count} candidatura(s)", "pt": "{count} candidatura(s)", "de": "{count} Bewerbung(en)", "ru": "Заявок: {count}", "zh": "{count} 份申请", "ar": "الطلبات: {count}" }
     },
     "talent.notes.empty": "No notes yet.",
     "talent.notes.unavailable": {

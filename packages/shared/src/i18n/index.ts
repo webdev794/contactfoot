@@ -94,16 +94,18 @@ export function pluralCategory(locale: Locale, count: number): string {
  * locale's table first, then the fallbacks. {count} is then written with the locale's number format.
  *   "talent.count.profiles.one": "{count} профиль", ".few": "{count} профиля", ".many": "{count} профилей", ".other": …
  *   t('talent.count.profiles', { count: 22 }) → "22 профиля"
+ * A number count is written with the locale's number format in plain texts too ("Accounts found: 1 234"), so call
+ * sites always pass the number itself, never a formatted string (packages/shared/src/i18n/plurals.test.ts).
  */
 export function translate(catalog: readonly Messages[], key: string, params?: TranslateParams, locale: Locale = 'en'): string {
+    const count = params?.count;
+    const shown = typeof count === 'number' ? { ...params, count: new Intl.NumberFormat(INTL_LOCALES[locale]).format(count) } : params;
     for (const messages of catalog) {
         const text = messages[key];
-        if (text !== undefined && text !== '') return format(text, params);
+        if (text !== undefined && text !== '') return format(text, shown);
     }
-    const count = params?.count;
     if (typeof count === 'number') {
         const forms = [`${key}.${pluralCategory(locale, count)}`, `${key}.other`];
-        const shown = { ...params, count: new Intl.NumberFormat(INTL_LOCALES[locale]).format(count) };
         for (const messages of catalog) {
             for (const form of forms) {
                 const text = messages[form];

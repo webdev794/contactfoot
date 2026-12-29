@@ -324,9 +324,6 @@
     "home.counters.new_applications": {
         "manual": { "fr": "nouvelles candidatures", "en": "new applications", "es": "candidaturas nuevas", "pt": "candidaturas novas", "de": "neue Bewerbungen", "ru": "новых откликов", "zh": "新申请", "ar": "طلبات جديدة" }
     },
-    "home.steps.review_applications": {
-        "manual": { "fr": "Examiner {count} nouvelle(s) candidature(s)", "en": "Review {count} new application(s)", "es": "Revisar {count} candidatura(s) nueva(s)", "pt": "Analisar {count} candidatura(s) nova(s)", "de": "{count} neue Bewerbung(en) prüfen", "ru": "Просмотреть новые отклики: {count}", "zh": "查看 {count} 份新申请", "ar": "مراجعة {count} طلب/طلبات جديدة" }
-    },
     "home.steps.club_verification": {
         "manual": { "fr": "Terminer la vérification de votre club", "en": "Finish your club's verification", "es": "Completar la verificación de tu club", "pt": "Concluir a verificação do seu clube", "de": "Verifizierung Ihres Vereins abschließen", "ru": "Завершить проверку клуба", "zh": "完成俱乐部认证", "ar": "أكمل توثيق ناديك" }
     },
@@ -370,9 +367,6 @@
     "home.your_offers_empty": {
         "manual": { "fr": "Vous n'avez pas encore d'offre en ligne.", "en": "You have no open offers on the board yet.", "es": "Aún no tienes ofertas publicadas.", "pt": "Ainda não tem ofertas publicadas.", "de": "Sie haben noch keine offenen Angebote.", "ru": "У вас пока нет открытых предложений.", "zh": "您还没有发布中的机会。", "ar": "ليس لديك عروض مفتوحة بعد." }
     },
-    "home.offer_applications": {
-        "manual": { "fr": "{count} candidature(s)", "en": "{count} application(s)", "es": "{count} candidatura(s)", "pt": "{count} candidatura(s)", "de": "{count} Bewerbung(en)", "ru": "Откликов: {count}", "zh": "{count} 份申请", "ar": "{count} طلب/طلبات" }
-    },
     "home.counters.new_today": {
         "manual": { "fr": "nouvelles offres aujourd'hui", "en": "new offers today", "es": "ofertas nuevas hoy", "pt": "ofertas novas hoje", "de": "neue Angebote heute", "ru": "новых предложений сегодня", "zh": "今日新机会", "ar": "عروض جديدة اليوم" }
     },
@@ -381,12 +375,6 @@
     },
     "home.counters.open_reports": {
         "manual": { "fr": "signalements ouverts", "en": "open reports", "es": "denuncias abiertas", "pt": "denúncias abertas", "de": "offene Meldungen", "ru": "открытых жалоб", "zh": "待处理举报", "ar": "بلاغات مفتوحة" }
-    },
-    "home.steps.verify_clubs": {
-        "manual": { "fr": "Vérifier {count} club(s)", "en": "Verify {count} club(s)", "es": "Verificar {count} club(es)", "pt": "Verificar {count} clube(s)", "de": "{count} Verein(e) prüfen", "ru": "Проверить клубы: {count}", "zh": "认证 {count} 个俱乐部", "ar": "توثيق {count} نادٍ/أندية" }
-    },
-    "home.steps.check_reports": {
-        "manual": { "fr": "Traiter {count} signalement(s)", "en": "Check {count} report(s)", "es": "Revisar {count} denuncia(s)", "pt": "Analisar {count} denúncia(s)", "de": "{count} Meldung(en) prüfen", "ru": "Рассмотреть жалобы: {count}", "zh": "处理 {count} 条举报", "ar": "مراجعة {count} بلاغ/بلاغات" }
     },
     "home.steps.browse_offers": {
         "manual": { "fr": "Parcourir les dernières offres", "en": "Browse the latest offers", "es": "Ver las últimas ofertas", "pt": "Ver as últimas ofertas", "de": "Die neuesten Angebote ansehen", "ru": "Посмотреть последние предложения", "zh": "浏览最新机会", "ar": "تصفّح أحدث العروض" }

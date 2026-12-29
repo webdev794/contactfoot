@@ -538,7 +538,7 @@ function Projection({ rows }: { rows: { years: number; eur: number }[] }) {
                 {rows.map((r) => (
                     <li key={r.years} className="border-line border-t py-2 first:border-t-0">
                         <div className="flex items-baseline justify-between gap-3">
-                            <span>{r.years === 0 ? t('value.projection.today') : t('value.projection.years', { years: f.num(r.years) })}</span>
+                            <span>{r.years === 0 ? t('value.projection.today') : t('value.projection.years', { count: r.years })}</span>
                             <b className="tabular-nums">{f.eur(r.eur)}</b>
                         </div>
                         <span className={barTrack} aria-hidden>

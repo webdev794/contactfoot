@@ -553,7 +553,8 @@ it('gives the coach counters of My career plural labels in the 8 languages (B248
     $en = $read('en');
     $ru = $read('ru');
     $ar = $read('ar');
-    // "1 country", "3 countries"; Russian 1 страна / 3 страны / 5 стран; Arabic 1 دولة / 2 دولتان / 3 دول.
+    // "1 country", "3 countries"; Russian 1 страна / 3 страны / 5 стран; Arabic 1 دولة / 2 and 3 دول (a label under the
+    // number: no dual next to "2", decisions.md 2026-12-29 "Plural forms").
     expect($en['coach_career.kpi.countries_count.one'])->toBe('country')
         ->and($en['coach_career.kpi.countries_count.other'])->toBe('countries')
         ->and($en['coach_career.kpi.entries_count.one'])->toBe('career entry')
@@ -564,7 +565,7 @@ it('gives the coach counters of My career plural labels in the 8 languages (B248
         ->and($ru['coach_career.kpi.entries_count.few'])->toBe('этапа карьеры')
         ->and($ru['coach_career.kpi.clubs_count.few'])->toBe('клуба и команды')
         ->and($ar['coach_career.kpi.countries_count.one'])->toBe('دولة')
-        ->and($ar['coach_career.kpi.countries_count.two'])->toBe('دولتان')
+        ->and($ar['coach_career.kpi.countries_count.two'])->toBe('دول')
         ->and($ar['coach_career.kpi.countries_count.few'])->toBe('دول');
     foreach (['fr', 'en', 'es', 'pt', 'de', 'ru', 'zh', 'ar'] as $lang) {
         $messages = $read($lang);

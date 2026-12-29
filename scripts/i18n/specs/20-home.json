@@ -48,7 +48,6 @@
         }
     },
     "home.steps.first_trial": "Take your first virtual trial",
-    "home.steps.unread": { "en": "{0} unread conversation(s)", "params": { "{0}": "{count}" } },
     "home.steps.create_account": "Create your account",
     "home.steps.all_done": "You're all caught up. Well done!",
 

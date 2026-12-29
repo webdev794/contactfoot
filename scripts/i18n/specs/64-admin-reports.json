@@ -302,18 +302,6 @@
     "admin.reports.no_messages": {
         "manual": { "fr": "Aucun message avant le signalement.", "en": "No message before the report.", "es": "Ningún mensaje antes de la denuncia.", "pt": "Nenhuma mensagem antes da denúncia.", "de": "Keine Nachricht vor der Meldung.", "ru": "До жалобы сообщений не было.", "zh": "举报前没有消息。", "ar": "لا رسائل قبل البلاغ." }
     },
-    "admin.reports.last_messages": {
-        "manual": {
-            "fr": "Les {shown} derniers des {total} messages avant le signalement :",
-            "en": "Last {shown} of {total} messages before the report:",
-            "es": "Los {shown} últimos de {total} mensajes antes de la denuncia:",
-            "pt": "As {shown} últimas de {total} mensagens antes da denúncia:",
-            "de": "Die letzten {shown} von {total} Nachrichten vor der Meldung:",
-            "ru": "Последние {shown} из {total} сообщений до жалобы:",
-            "zh": "举报前 {total} 条消息中的最后 {shown} 条：",
-            "ar": "آخر {shown} من أصل {total} رسالة قبل البلاغ:"
-        }
-    },
     "admin.reports.accounts": {
         "manual": { "fr": "Comptes qui y ont écrit", "en": "Accounts that wrote in it", "es": "Cuentas que escribieron en ella", "pt": "Contas que escreveram nela", "de": "Konten, die darin geschrieben haben", "ru": "Кто писал в переписке", "zh": "在其中发过消息的账号", "ar": "الحسابات التي كتبت فيها" }
     },
