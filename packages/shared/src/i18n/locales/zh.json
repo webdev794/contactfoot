@@ -2243,7 +2243,7 @@
     "scholarships.club.title": "我们的奖学金",
     "scholarships.club.tracked.other": "{count} 名球员正在跟踪",
     "scholarships.club_note": "Contactfoot 审核的是俱乐部，而不是奖学金本身。切勿为获得奖学金向任何人付款；如有人向您要钱，请举报：",
-    "scholarships.days_left": "还剩 {count} 天",
+    "scholarships.days_left.other": "还剩 {count} 天",
     "scholarships.deadline_passed": "已过截止日期",
     "scholarships.deadline_soon.other": "{count} 天后截止",
     "scholarships.deadline_today": "今天截止",

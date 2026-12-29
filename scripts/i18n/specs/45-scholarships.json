@@ -31,7 +31,19 @@
     "scholarships.demo_note": "Demo universities. Always check the conditions on the university's official website.",
     "scholarships.my_title": "My applications",
     "scholarships.none": "No applications tracked.",
-    "scholarships.days_left": { "en": "{0} days left", "params": { "{0}": "{count}" } },
+    "scholarships.days_left": {
+        "// note": "'15 days left' on a tracked application (plural forms, decisions.md 2026-12-29 'Plural forms'; shown from 15 days on, nearer deadlines use deadline_soon).",
+        "plural": {
+            "fr": { "one": "{count} jour restant", "many": "{count} jours restants", "other": "{count} jours restants" },
+            "en": { "one": "{count} day left", "other": "{count} days left" },
+            "es": { "one": "Queda {count} día", "many": "Quedan {count} días", "other": "Quedan {count} días" },
+            "pt": { "one": "Falta {count} dia", "many": "Faltam {count} dias", "other": "Faltam {count} dias" },
+            "de": { "one": "Noch {count} Tag", "other": "Noch {count} Tage" },
+            "ru": { "one": "Остался {count} день", "few": "Осталось {count} дня", "many": "Осталось {count} дней", "other": "Осталось {count} дня" },
+            "zh": { "other": "还剩 {count} 天" },
+            "ar": { "zero": "متبقٍ {count} يوم", "one": "متبقٍ يوم واحد", "two": "متبقٍ يومان", "few": "متبقية {count} أيام", "many": "متبقٍ {count} يومًا", "other": "متبقٍ {count} يوم" }
+        }
+    },
     "scholarships.deadline_passed": "Deadline passed",
     "scholarships.status": "Status",
     "scholarships.form.institution": "University",

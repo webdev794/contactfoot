@@ -80,18 +80,6 @@ const AR_TWO_KEEPS_NUMBER = new Set([
   "notifications.unread",
 ]);
 
-/**
- * Stream A's files, not changed in this pass (open point in the report): the "Women's football" counters (spec 59, the
- * Arabic dual still repeats the number) and Scholarships' "{count} days left" (pages/scholarships passes number(days)).
- */
-const STREAM_A_PENDING = new Set([
-  "womens.kpi.coaches",
-  "womens.kpi.offers",
-  "womens.kpi.players",
-  "scholarships.days_left",
-]);
-const STREAM_A_FILES = ["pages/scholarships/index.tsx"];
-
 /** Integers 0..1000 per plural category of a language. */
 const spread = (l: string) => {
   const rules = new Intl.PluralRules(INTL[l]);
@@ -146,7 +134,6 @@ test("forms that stand for several numbers show the number, and every form keeps
 test("Arabic dual: the two form doesn't repeat the number, and labels next to a number use the plural word", () => {
   const ar = catalogs.ar;
   for (const key of pluralKeys) {
-    if (STREAM_A_PENDING.has(key)) continue;
     const two = ar[`${key}.two`];
     if (ar[`${key}.other`].includes("{count}")) {
       if (!AR_TWO_KEEPS_NUMBER.has(key))
@@ -210,12 +197,7 @@ test("every text used with a count has plural forms, or shows the count as a val
       );
       if (!pluralKeys.some((k) => re.test(k)))
         problems.push(`${key} (${p}): no plural key matches`);
-    } else if (
-      pluralKeys.includes(key) ||
-      COUNT_AS_VALUE.has(key) ||
-      STREAM_A_PENDING.has(key)
-    )
-      continue;
+    } else if (pluralKeys.includes(key) || COUNT_AS_VALUE.has(key)) continue;
     // a text without {count} (the count is passed but not shown) needs no form
     else if (
       catalogs.en[key] !== undefined &&
@@ -239,11 +221,7 @@ test("texts that show the count as a value keep it apart from any noun in every 
 test("no call site passes a formatted string as count (B267)", () => {
   const found: string[] = [];
   for (const { p, src } of code) {
-    if (
-      p.endsWith(".php") ||
-      STREAM_A_FILES.some((f) => p.replace(/\\/g, "/").endsWith(f))
-    )
-      continue;
+    if (p.endsWith(".php")) continue;
     for (const m of src.matchAll(
       /\bcount:\s*(?:(?:number|num|fmt|format\w*|String|f\.\w+)\(|`|[\w.]+\.toLocaleString\(|[\w.]+\.toString\()/g,
     ))

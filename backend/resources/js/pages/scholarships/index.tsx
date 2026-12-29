@@ -668,7 +668,7 @@ function TrackedRow({
               ? t('scholarships.deadline_today')
               : days <= remindDays
                 ? t('scholarships.deadline_soon', { count: days })
-                : t('scholarships.days_left', { count: number(days) });
+                : t('scholarships.days_left', { count: days });
     // Near the deadline and still to prepare: the reminder tag.
     const soon = isSoon(app, remindDays);
     const meta = [level(app.level), date(app.deadline), soon ? null : deadlineText].filter(Boolean);
