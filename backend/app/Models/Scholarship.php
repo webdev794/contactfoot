@@ -341,6 +341,7 @@ class Scholarship extends Model
     public function hide(User $admin, ?string $reason = null): void
     {
         self::requireAdmin($admin);
+        $this->requireRoomBack();
         $this->forceFill(['status' => 'hidden'])->save();
         AuditLog::record($admin, 'scholarship.hidden', $this, array_filter(['reason' => $reason]));
     }
@@ -368,7 +369,7 @@ class Scholarship extends Model
      * the listing rules (verified club, no money declared, deadline ahead, texts; ScholarshipRefused otherwise). A row the
      * club closed stays closed.
      *
-     * @throws ScholarshipRefused not_hidden, or listBlockReason()'s codes
+     * @throws ScholarshipRefused not_hidden, too_many_open (B273), or listBlockReason()'s codes
      */
     public function putBack(User $admin): void
     {
@@ -376,6 +377,7 @@ class Scholarship extends Model
         if (! in_array($this->status, ['hidden', 'removed'], true)) {
             throw new ScholarshipRefused('not_hidden');
         }
+        $this->requireRoomBack();
         $from = $this->status;
         $this->forceFill(['status' => 'published'])->save(); // the saving hook checks the listing rules
         AuditLog::record($admin, 'scholarship.put_back', $this, ['from' => $from]);
@@ -433,6 +435,19 @@ class Scholarship extends Model
             'how_to_apply' => $data['how_to_apply'] ?? null,
             'is_womens' => (bool) ($data['is_womens'] ?? false),
         ]);
+    }
+
+    /**
+     * B273: a removed club row freed its place; coming back (put back, or hidden again by an Undo) while not closed, it
+     * needs one of the MAX_OPEN_PER_CLUB places again. A closed row (or one past its deadline) takes no place.
+     *
+     * @throws ScholarshipRefused too_many_open
+     */
+    private function requireRoomBack(): void
+    {
+        if ($this->status === 'removed' && $this->club_id !== null && $this->closed_at === null && $this->deadline?->gte(today())) {
+            self::requireRoomFor($this->club_id, $this->id);
+        }
     }
 
     /** @throws ScholarshipRefused when the club already lists MAX_OPEN_PER_CLUB scholarships */
