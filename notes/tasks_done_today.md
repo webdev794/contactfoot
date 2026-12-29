@@ -6,9 +6,11 @@ Only what was added to the website or app, in words for the client. Newest day o
 
 1. "My passport" › "Share my player card": players 18+ share a public card link (WhatsApp, email…).
 2. Player card page: public facts, career with check levels, public videos and photo; 8 languages.
+3. "Administration" › "Accounts": correct a wrong date of birth (reason required; the member gets a bell).
 
 **To test today's pages** (password for all: `password`; full login list under 2026-12-14):
 - test@example.com: "My passport" › "Share my player card" › open the link signed out.
+- admin@example.com: "Administration" › "Accounts" › "Correct the date of birth".
 
 ## 2026-12-28 (Monday)
 
