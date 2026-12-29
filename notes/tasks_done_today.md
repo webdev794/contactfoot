@@ -8,11 +8,18 @@ Only what was added to the website or app, in words for the client. Newest day o
 2. Player card page: public facts, career with check levels, public videos and photo; 8 languages.
 3. "Administration" › "Accounts": correct a wrong date of birth (reason required; the member gets a bell).
 4. "My posted offers": a "Message" button on each applicant (under 18: parent copied).
+5. Scam check now reads all 8 languages ("Contactfoot Protect", Messages, posts).
+6. "My posted offers": offers asking for money, promising a contract or visa, or giving outside contacts are refused.
+7. "Scholarships": a "Message the club" button on clubs' scholarships.
+8. "Contactfoot Protect" › "My reports": each report shows what was reported.
+9. The football icon in the browser tab.
 
 **To test today's pages** (password for all: `password`; full login list under 2026-12-14):
 - test@example.com: "My passport" › "Share my player card" › open the link signed out.
 - admin@example.com: "Administration" › "Accounts" › "Correct the date of birth".
 - club@example.com: "My posted offers" › an offer's applicants › "Message".
+- club@example.com: "My posted offers" › new offer with "Pay 20 000 F trial fee": refused.
+- test@example.com: "Scholarships" › "Maple Crest University" › "Message the club".
 
 ## 2026-12-28 (Monday)
 
