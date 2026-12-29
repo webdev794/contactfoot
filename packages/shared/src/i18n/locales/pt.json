@@ -1527,6 +1527,7 @@
     "notifications.empty": "Ainda não há notificações.",
     "notifications.guardian_accepted": "{name} aceitou ser o seu pai, mãe ou tutor",
     "notifications.guardian_declined": "O seu pedido a um pai, mãe ou tutor foi recusado",
+    "notifications.guardian_dob_corrected": "A sua ligação de pai, mãe ou tutor com {name} já não está ativa: o Contactfoot corrigiu a data de nascimento.",
     "notifications.guardian_ended": "{name} terminou a ligação de pai, mãe ou tutor",
     "notifications.guardian_held_again": "O Contactfoot está a verificar de novo a sua ligação de pai, mãe ou tutor com {name}: não conta até a verificação terminar.",
     "notifications.guardian_invited": "{name} pede-lhe para ser o seu pai, mãe ou tutor",

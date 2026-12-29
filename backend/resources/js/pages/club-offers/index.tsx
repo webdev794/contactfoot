@@ -69,7 +69,15 @@ interface Applicant {
     sent_at: string | null;
     changed_at: string | null;
     message: string | null;
-    applicant: { name: string | null; role: string | null; age: number | null; minor: boolean; position: string | null; country: string | null };
+    applicant: {
+        name: string | null;
+        role: string | null;
+        age: number | null;
+        minor: boolean;
+        guardian_copied: boolean;
+        position: string | null;
+        country: string | null;
+    };
     match: number | null;
     video: { title: string | null; url: string | null } | null;
     video_hidden: boolean;
@@ -478,7 +486,7 @@ function ApplicantItem({ row }: { row: Applicant }) {
                     )}
                     <div>
                         <b dir="auto">{p.name}</b>
-                        {p.minor && <span className={cn(tag, 'bg-alert ms-2 text-white')}>{t('club_offers.applicants.minor')}</span>}
+                        {p.guardian_copied && <span className={cn(tag, 'bg-alert ms-2 text-white')}>{t('club_offers.applicants.minor')}</span>}
                         <p className="text-mute text-sm">
                             {[
                                 p.role ? t(`roles.${p.role}`) : null,

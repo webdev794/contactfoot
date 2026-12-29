@@ -1508,6 +1508,7 @@
     "notifications.empty": "暂无通知。",
     "notifications.guardian_accepted": "{name} 已接受成为您的父母或监护人",
     "notifications.guardian_declined": "您发给父母或监护人的请求被拒绝",
+    "notifications.guardian_dob_corrected": "您与 {name} 的父母或监护人关联已失效：Contactfoot 更正了其出生日期。",
     "notifications.guardian_ended": "{name} 已解除父母或监护人关联",
     "notifications.guardian_held_again": "Contactfoot 正在重新核查您与 {name} 的父母或监护人关联：核查完成前该关联不生效。",
     "notifications.guardian_invited": "{name} 请求您成为其父母或监护人",

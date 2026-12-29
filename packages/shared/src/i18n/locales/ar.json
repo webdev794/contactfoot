@@ -1578,6 +1578,7 @@
     "notifications.empty": "لا توجد إشعارات بعد.",
     "notifications.guardian_accepted": "وافق {name} على أن يكون وليّ أمرك",
     "notifications.guardian_declined": "تم رفض طلبك المرسل إلى وليّ أمر",
+    "notifications.guardian_dob_corrected": "لم يعد ربط وليّ الأمر مع {name} نشطاً: صحّحت Contactfoot تاريخ الميلاد.",
     "notifications.guardian_ended": "أنهى {name} ربط وليّ الأمر",
     "notifications.guardian_held_again": "تعيد Contactfoot التحقق من ربط وليّ الأمر مع {name}: لا يُحتسب حتى انتهاء المراجعة.",
     "notifications.guardian_invited": "يطلب منك {name} أن تكون وليّ أمره",

@@ -386,6 +386,9 @@ class ClubOffersController extends Controller
                         'role' => $u?->role,
                         'age' => $u?->age(),
                         'minor' => (bool) $u?->isMinor(),
+                        // Tag "Under 18: parent copied" only while a parent or guardian link counts (2026-12-29);
+                        // otherwise the row's "No message possible" reason explains it.
+                        'guardian_copied' => (bool) $u?->isMinor() && $u->hasLinkedGuardian(),
                         'position' => $u?->isCoach() ? $u->coachProfile?->speciality : $u?->playerProfile?->position,
                         'country' => $profile?->residence_country ?? $profile?->origin_country,
                     ],

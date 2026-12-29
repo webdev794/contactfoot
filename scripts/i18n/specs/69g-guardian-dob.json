@@ -1,0 +1,15 @@
+{
+  "// note": "Administration › Accounts, date of birth correction: the bell to a parent or guardian whose link stopped counting because the team corrected the child's date of birth to 18 or over (decisions.md 2026-12-29). No date and no reason in it. Manual texts: native review needed.",
+  "notifications.guardian_dob_corrected": {
+    "manual": {
+      "fr": "Votre lien parent ou tuteur avec {name} n'est plus actif : Contactfoot a corrigé sa date de naissance.",
+      "en": "Your parent or guardian link with {name} is no longer active: Contactfoot corrected their date of birth.",
+      "es": "Tu vínculo de padre, madre o tutor con {name} ya no está activo: Contactfoot corrigió su fecha de nacimiento.",
+      "pt": "A sua ligação de pai, mãe ou tutor com {name} já não está ativa: o Contactfoot corrigiu a data de nascimento.",
+      "de": "Ihre Eltern- oder Vormundverknüpfung mit {name} ist nicht mehr aktiv: Contactfoot hat das Geburtsdatum korrigiert.",
+      "ru": "Ваша связь родителя или опекуна с {name} больше не действует: Contactfoot исправил дату рождения.",
+      "zh": "您与 {name} 的父母或监护人关联已失效：Contactfoot 更正了其出生日期。",
+      "ar": "لم يعد ربط وليّ الأمر مع {name} نشطاً: صحّحت Contactfoot تاريخ الميلاد."
+    }
+  }
+}

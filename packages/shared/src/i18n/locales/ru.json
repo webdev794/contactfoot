@@ -1550,6 +1550,7 @@
     "notifications.empty": "Пока нет уведомлений.",
     "notifications.guardian_accepted": "{name} подтвердил(а), что является вашим родителем или опекуном",
     "notifications.guardian_declined": "Ваш запрос родителю или опекуну отклонён",
+    "notifications.guardian_dob_corrected": "Ваша связь родителя или опекуна с {name} больше не действует: Contactfoot исправил дату рождения.",
     "notifications.guardian_ended": "{name} разорвал(а) связь родителя или опекуна",
     "notifications.guardian_held_again": "Contactfoot снова проверяет вашу связь родителя или опекуна с {name}: она не действует до окончания проверки.",
     "notifications.guardian_invited": "{name} просит вас стать его родителем или опекуном",

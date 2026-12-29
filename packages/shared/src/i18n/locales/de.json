@@ -1522,6 +1522,7 @@
     "notifications.empty": "Noch keine Benachrichtigungen.",
     "notifications.guardian_accepted": "{name} ist jetzt als Ihr Elternteil oder Vormund verknüpft",
     "notifications.guardian_declined": "Ihre Anfrage an einen Elternteil oder Vormund wurde abgelehnt",
+    "notifications.guardian_dob_corrected": "Ihre Eltern- oder Vormundverknüpfung mit {name} ist nicht mehr aktiv: Contactfoot hat das Geburtsdatum korrigiert.",
     "notifications.guardian_ended": "{name} hat die Verknüpfung Elternteil/Vormund beendet",
     "notifications.guardian_held_again": "Contactfoot prüft Ihre Eltern- oder Vormundverknüpfung mit {name} erneut: Sie zählt erst wieder, wenn die Prüfung abgeschlossen ist.",
     "notifications.guardian_invited": "{name} bittet Sie, sein Elternteil oder Vormund zu sein",

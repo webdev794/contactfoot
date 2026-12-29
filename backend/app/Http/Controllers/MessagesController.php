@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Application;
+use App\Models\Club;
 use App\Models\Conversation;
 use App\Models\ConversationParticipant;
 use App\Models\Message;
@@ -15,6 +16,7 @@ use App\Models\VirtualTrialSubmission;
 use App\Services\Codes;
 use App\Services\OfferBoard;
 use App\Services\TypedText;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -155,15 +157,23 @@ class MessagesController extends Controller
     }
 
     /**
-     * Why $me may not open (or start) the conversation about $application now, null when allowed: the Messages rules
-     * (Conversation::clubBlockReason: suspended, unavailable, B50 minors), then for the club side a verified club
-     * (My posted offers shows applicants only while verified, 2026-12-29) and B117 (offer held for a money report).
+     * Why $me may not open (or start) the conversation about $application now, null when allowed (contextBlockReason).
      * Also used by My posted offers to explain, per applicant, why "Message" is not offered.
      */
     public static function applicationBlockReason(Application $application, User $me): ?string
     {
-        $club = $application->offer?->club;
-        $person = $application->user;
+        return self::contextBlockReason($application->offer?->club, $application->user, $me, $application);
+    }
+
+    /**
+     * Why $me may not open (or start) the conversation between $club and $person about $context (an application, a
+     * sent virtual trial or a trial day registration), null when allowed: the Messages rules (Conversation::clubBlockReason:
+     * suspended, unavailable, B50 minors), then for the club side a verified club (the pages show applicants, sent
+     * trials and registrations only while verified, 2026-12-29) and B117 (offer / trial day held for a money report).
+     * The player side keeps only the Messages rules.
+     */
+    public static function contextBlockReason(?Club $club, ?User $person, User $me, Model $context): ?string
+    {
         if (! $club || ! $person) {
             return 'unavailable';
         }
@@ -174,7 +184,7 @@ class MessagesController extends Controller
             return null;
         }
 
-        return ! $club->isVerified() ? 'club_not_verified' : (Conversation::contextHeldForMoney($application) ? 'under_review' : null);
+        return ! $club->isVerified() ? 'club_not_verified' : (Conversation::contextHeldForMoney($context) ? 'under_review' : null);
     }
 
     /** From a sent virtual trial: the player writes to the club, or a member of the club to the player. */
@@ -185,14 +195,14 @@ class MessagesController extends Controller
         abort_unless($club && $submission->status !== 'draft' && ($submission->user_id === $me->id || $me->isMemberOf($club)), 404);
         $body = $this->validatedBody($request, false);
         $person = $submission->user;
-        if ($reason = Conversation::clubBlockReason($club, $person, $me)) {
+        if ($reason = self::contextBlockReason($club, $person, $me, $submission)) {
             return $this->refuse($reason);
         }
 
         return $this->opened(Conversation::openWithClub($club, $person, $me, $submission), $me, $body);
     }
 
-    /** Football › Trial days: the club and a registered player (Messages rules: Conversation::clubBlockReason). */
+    /** Football › Trial days: the club and a registered player (contextBlockReason). */
     public function trialDay(Request $request, TrialDayRegistration $registration): RedirectResponse
     {
         $me = $request->user();
@@ -201,7 +211,7 @@ class MessagesController extends Controller
         abort_unless($club && ($registration->user_id === $me->id || ($me->isMemberOf($club) && $registration->status === 'registered')), 404);
         $body = $this->validatedBody($request, false);
         $person = $registration->user;
-        if ($reason = Conversation::clubBlockReason($club, $person, $me) ?? $this->heldReason($me, $person, $registration)) {
+        if ($reason = self::contextBlockReason($club, $person, $me, $registration)) {
             return $this->refuse($reason);
         }
 
@@ -294,12 +304,6 @@ class MessagesController extends Controller
         }
 
         return to_route('messages', ['c' => $conversation->id]);
-    }
-
-    /** B117: the club side doesn't start a conversation through an offer / trial day hidden for an "asks for money" report. */
-    private function heldReason(User $me, ?User $person, Application|TrialDayRegistration $context): ?string
-    {
-        return ! $me->is($person) && Conversation::contextHeldForMoney($context) ? 'under_review' : null;
     }
 
     private function refuse(string $reason): RedirectResponse

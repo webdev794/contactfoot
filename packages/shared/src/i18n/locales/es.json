@@ -1527,6 +1527,7 @@
     "notifications.empty": "Aún no hay notificaciones.",
     "notifications.guardian_accepted": "{name} aceptó ser tu padre, madre o tutor",
     "notifications.guardian_declined": "Tu solicitud a un padre, madre o tutor fue rechazada",
+    "notifications.guardian_dob_corrected": "Tu vínculo de padre, madre o tutor con {name} ya no está activo: Contactfoot corrigió su fecha de nacimiento.",
     "notifications.guardian_ended": "{name} terminó el vínculo de padre, madre o tutor",
     "notifications.guardian_held_again": "Contactfoot vuelve a revisar tu vínculo de padre, madre o tutor con {name}: no cuenta hasta que termine la revisión.",
     "notifications.guardian_invited": "{name} te pide que seas su padre, madre o tutor",

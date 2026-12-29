@@ -1527,6 +1527,7 @@
     "notifications.empty": "Aucune notification pour l'instant.",
     "notifications.guardian_accepted": "{name} a accepté d'être votre parent ou tuteur",
     "notifications.guardian_declined": "Votre demande de parent ou tuteur a été refusée",
+    "notifications.guardian_dob_corrected": "Votre lien parent ou tuteur avec {name} n'est plus actif : Contactfoot a corrigé sa date de naissance.",
     "notifications.guardian_ended": "{name} a mis fin au lien parent ou tuteur",
     "notifications.guardian_held_again": "Contactfoot vérifie de nouveau votre lien parent ou tuteur avec {name} : il ne compte pas jusqu'à la fin de la vérification.",
     "notifications.guardian_invited": "{name} vous demande d'être son parent ou tuteur",

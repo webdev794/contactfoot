@@ -1522,6 +1522,7 @@
     "notifications.empty": "No notifications yet.",
     "notifications.guardian_accepted": "{name} accepted to be your parent or guardian",
     "notifications.guardian_declined": "Your request to a parent or guardian was declined",
+    "notifications.guardian_dob_corrected": "Your parent or guardian link with {name} is no longer active: Contactfoot corrected their date of birth.",
     "notifications.guardian_ended": "{name} ended the parent or guardian link",
     "notifications.guardian_held_again": "Contactfoot is checking your parent or guardian link with {name} again: it does not count until the check is done.",
     "notifications.guardian_invited": "{name} asks you to be their parent or guardian",

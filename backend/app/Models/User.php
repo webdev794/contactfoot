@@ -467,6 +467,10 @@ class User extends Authenticatable
      * search, Free agents, Plans). Never an admin account or one's own; the date must be one a member could type
      * (PassportController::MIN_AGE / MAX_AGE). Audit user.dob_corrected with the decision's id and whether the account
      * was / is under 18: no date in it (audit rows outlive the account; the dates stay in the decision, which goes with it).
+     * A correction that makes the member 18 or over works like an 18th birthday (2026-12-29): each parent or guardian
+     * whose link counted and no longer does gets one neutral bell (guardian_dob_corrected: no date, never the team's
+     * reason); the member's guardian requests still waiting stay as they are (nobody can accept them any more:
+     * GuardianInvitation::acceptBlockReason child_unavailable; the member may cancel them).
      */
     public function correctDateOfBirthBy(User $admin, CarbonInterface $date, AdminDecision $decision): void
     {
@@ -476,9 +480,14 @@ class User extends Authenticatable
             throw new \InvalidArgumentException('Only an existing date of birth, to a date a member could type.');
         }
         $wasMinor = $profile->isMinor();
+        $counted = Guardian::counting()->where('minor_user_id', $this->id)->pluck('guardian_user_id');
         $profile->date_of_birth = $date->toDateString();
         $profile->save();
         $this->setRelation($profile instanceof PlayerProfile ? 'playerProfile' : 'coachProfile', $profile);
+        $stopped = $counted->diff(Guardian::counting()->where('minor_user_id', $this->id)->pluck('guardian_user_id'));
+        foreach (User::whereKey($stopped->all())->get() as $guardian) {
+            $guardian->notify(new GuardianNotice('guardian_dob_corrected', ['name' => $this->name], $this->id, $guardian->id));
+        }
         AuditLog::record($admin, 'user.dob_corrected', $this, [
             'decision' => $decision->id,
             'was_minor' => $wasMinor,

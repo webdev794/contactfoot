@@ -199,3 +199,27 @@ it('never sends the applicants\' email or phone with the Message data', function
             expect($json)->not->toContain($player->email)->not->toContain('771234567');
         });
 });
+
+it('tags an under-18 applicant "Under 18: parent copied" only while the parent link counts (2026-12-29)', function () {
+    [, $staff, , $offer] = amSetup();
+    [$minor, , $link] = amMinor();
+    $application = Application::submit($minor, $offer);
+    $adultApplication = Application::submit(amAdult(), $offer);
+    $applicants = function () use ($staff, $offer) {
+        $rows = null;
+        $this->actingAs($staff)->get(route('club_offers', ['offer' => $offer->id]))->assertOk()
+            ->assertInertia(function (Assert $p) use (&$rows) {
+                $rows = $p->toArray()['props']['applicants']['rows'];
+            });
+
+        return collect($rows)->mapWithKeys(fn ($r) => [$r['id'] => [$r['applicant']['minor'], $r['applicant']['guardian_copied'], $r['messaging']['block']]])->all();
+    };
+
+    expect($applicants())->toEqual([$application->id => [true, true, null], $adultApplication->id => [false, false, null]]);
+
+    // On hold, then ended: no tag; the row's "No message possible" reason explains it.
+    $link->forceFill(['on_hold_at' => now()])->save();
+    expect($applicants()[$application->id])->toBe([true, false, 'guardian_required']);
+    $link->delete();
+    expect($applicants()[$application->id])->toBe([true, false, 'guardian_required']);
+});

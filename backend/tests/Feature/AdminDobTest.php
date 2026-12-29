@@ -4,6 +4,7 @@ use App\Models\AdminDecision;
 use App\Models\AuditLog;
 use App\Models\CoachProfile;
 use App\Models\Guardian;
+use App\Models\GuardianInvitation;
 use App\Models\Media;
 use App\Models\PlayerProfile;
 use App\Models\User;
@@ -213,4 +214,70 @@ it('shows the date of birth and the latest correction on the Accounts tab, and i
     $player->user->delete();
     expect(AdminDecision::where('kind', 'date_of_birth')->count())->toBe(0)
         ->and(AuditLog::where('action', 'user.dob_corrected')->count())->toBe(1);
+});
+
+it('rings a neutral bell to each parent whose link stops counting when a correction makes the child 18 or over (2026-12-29)', function () {
+    $player = PlayerProfile::factory()->minor(16)->create(['name' => 'Kofi Mensah']);
+    $member = $player->user;
+    $member->forceFill(['name' => 'Kofi Mensah'])->save();
+    $parent = User::factory()->create(['role' => 'player']);
+    $counting = Guardian::create(['guardian_user_id' => $parent->id, 'minor_user_id' => $member->id, 'relationship' => 'parent', 'consent_at' => now()]);
+    // A link already on hold did not count: no bell for it.
+    $heldParent = User::factory()->create(['role' => 'player']);
+    Guardian::create(['guardian_user_id' => $heldParent->id, 'minor_user_id' => $member->id, 'relationship' => 'parent', 'consent_at' => now()])
+        ->forceFill(['on_hold_at' => now()])->save();
+    expect($counting->counts())->toBeTrue();
+
+    dobPost($this, dobAdmin(), $member, dobYearsAgo(19), reason: 'Birth certificate 2007')->assertSessionHasNoErrors();
+
+    expect($counting->fresh()->counts())->toBeFalse()
+        ->and($counting->fresh()->stateReason())->toBe('adult')
+        ->and($heldParent->notifications()->count())->toBe(0);
+    $bell = $parent->notifications()->sole();
+    expect($bell->type)->toBe('notifications.guardian_dob_corrected')
+        ->and($bell->data)->toBe([
+            'key' => 'notifications.guardian_dob_corrected',
+            'params' => ['name' => 'Kofi Mensah'],
+            'guardian' => true,
+            'guardian_child_id' => $member->id,
+            'guardian_user_id' => $parent->id,
+        ]);
+    // Neither the dates nor the team's reason.
+    expect(json_encode($bell->data))->not->toContain('2007')->not->toContain(dobYearsAgo(19))->not->toContain('Birth certificate');
+
+    // The bell opens My passport's parent panel; it goes with the child's account.
+    $this->actingAs($parent)->get(route('notifications.index'))->assertOk()
+        ->assertJsonPath('items.0.key', 'notifications.guardian_dob_corrected');
+    $member->fresh()->delete();
+    expect($parent->notifications()->where('type', 'notifications.guardian_dob_corrected')->count())->toBe(0);
+});
+
+it('rings no parent when the child stays under 18 or becomes under 18', function () {
+    $player = PlayerProfile::factory()->minor(15)->create();
+    $member = $player->user;
+    $parent = User::factory()->create(['role' => 'player']);
+    $link = Guardian::create(['guardian_user_id' => $parent->id, 'minor_user_id' => $member->id, 'relationship' => 'parent', 'consent_at' => now()]);
+
+    dobPost($this, dobAdmin(), $member, dobYearsAgo(16))->assertSessionHasNoErrors();
+    expect($link->counts())->toBeTrue()
+        ->and($parent->notifications()->count())->toBe(0);
+});
+
+it('keeps waiting guardian requests as an 18th birthday does: nobody can accept them, the member can cancel them', function () {
+    $player = PlayerProfile::factory()->minor(16)->create();
+    $member = $player->user;
+    $invitee = User::factory()->create(['role' => 'player', 'email' => 'parent@example.org']);
+    $invitation = GuardianInvitation::invite($member, 'parent@example.org');
+    expect($invitation->acceptBlockReason($invitee, true))->toBeNull();
+
+    dobPost($this, dobAdmin(), $member, dobYearsAgo(18, 0))->assertSessionHasNoErrors();
+
+    expect($member->fresh()->isMinor())->toBeFalse()
+        ->and($invitation->fresh())->not->toBeNull()
+        ->and($invitation->fresh()->acceptBlockReason($invitee, true))->toBe('child_unavailable');
+    $this->actingAs($invitee)->post(route('guardian.accept', $invitation), ['confirm' => true])
+        ->assertSessionHasErrors();
+    expect(Guardian::count())->toBe(0);
+    $this->actingAs($member->fresh())->delete(route('guardian.cancel', $invitation))->assertSessionHasNoErrors();
+    expect(GuardianInvitation::count())->toBe(0);
 });
