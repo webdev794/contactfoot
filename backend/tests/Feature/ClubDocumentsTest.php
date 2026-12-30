@@ -261,6 +261,20 @@ it('gives the demo clubs\' documents an example PDF once, never over an existing
     expect($disk->get($kribi->file_path))->toBe('kept')->and(ClubDocument::count())->toBe(2);
 });
 
+it('never writes the demo PDFs into the real storage when tests seed the demo (B278)', function () {
+    // Every test runs on fake disks (tests/TestCase.php), not on storage/app/private.
+    $real = storage_path('app/private/club-documents/demo-etoile-kribi-fecafoot.pdf');
+    $before = is_file($real) ? filemtime($real) : null;
+    expect(Storage::disk('local')->path('x'))->not->toStartWith(storage_path('app/private'))
+        ->and(Storage::disk('public')->path('x'))->not->toStartWith(storage_path('app/public'));
+
+    $this->seed(DemoSeeder::class);
+
+    clearstatcache();
+    expect(Storage::disk('local')->exists('club-documents/demo-etoile-kribi-fecafoot.pdf'))->toBeTrue()
+        ->and(is_file($real) ? filemtime($real) : null)->toBe($before);
+});
+
 it('filters Opportunities by women\'s football, publicly visible offers only, and keeps the filter in the page links', function () {
     $club = Club::factory()->verified()->create();
     $womens = Offer::factory()->published()->create(['club_id' => $club->id, 'is_womens' => true]);
