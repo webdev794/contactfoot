@@ -196,6 +196,12 @@
         letter-spacing: -0.01em;
     }
 
+    /* B291: Arabic falls back to taller fonts (Noto Sans Arabic, the iPhone's own), so 1.05 makes a title's lines overlap. */
+    :lang(ar) :is(h1, h2, h3) {
+        line-height: 1.3;
+        letter-spacing: 0;
+    }
+
     :focus-visible {
         outline: 3px solid var(--color-sun);
         outline-offset: 2px;

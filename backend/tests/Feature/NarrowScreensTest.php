@@ -29,11 +29,29 @@ it('B257: the steps of "My applications" are two a row below 400 px and never ru
 it('B258: the Opportunities board is one shrinkable column below 980 px and its filters fit 288 px', function () {
     $page = jsSource('pages/opportunities/index.tsx');
     expect($page)->toContain('grid grid-cols-[minmax(0,1fr)] items-start gap-[22px] min-[980px]:grid-cols-[minmax(0,1.9fr)_minmax(300px,1fr)]');
-    // The type and continent selects share a row: their minimum widths + the 10 px gap stay within 320 − 2 × 16 px.
-    preg_match("/cn\\(control, 'min-w-\\[(\\d+)px\\] flex-1'\\)}\\s*>\\s*<option value=\"\">\\{t\\('opportunities.filter.all_types'\\)/", $page, $type);
-    preg_match("/cn\\(control, 'min-w-\\[(\\d+)px\\] flex-1'\\)}\\s*>\\s*<option value=\"\">\\{t\\('opportunities.filter.all_continents'\\)/", $page, $continent);
+    // From 640 px the type and continent selects share a row: their minimum widths + the 10 px gap stay within 320 − 2 × 16 px.
+    preg_match("/cn\\(control, 'min-w-\\[(\\d+)px\\] flex-1(?: max-sm:basis-full)?'\\)}\\s*>\\s*<option value=\"\">\\{t\\('opportunities.filter.all_types'\\)/", $page, $type);
+    preg_match("/cn\\(control, 'min-w-\\[(\\d+)px\\] flex-1(?: max-sm:basis-full)?'\\)}\\s*>\\s*<option value=\"\">\\{t\\('opportunities.filter.all_continents'\\)/", $page, $continent);
     expect($type)->toHaveCount(2)->and($continent)->toHaveCount(2)
         ->and((int) $type[1] + 10 + (int) $continent[1])->toBeLessThanOrEqual(288);
+});
+
+it('B290: on a phone the Opportunities search box has its own row and the selects take the full width', function () {
+    $page = jsSource('pages/opportunities/index.tsx');
+    // Each select is full width below 640 px, so "Todas las posiciones" / "Todas as posições" are never cut.
+    foreach (['all_positions', 'all_types', 'all_continents', 'all_countries'] as $key) {
+        expect($page)->toMatch("/cn\\(control, '[^']*\\bmax-sm:basis-full\\b[^']*'\\)}\\s*>\\s*<option value=\"\">\\{t\\('opportunities.filter.$key'\\)/");
+    }
+    // The search box fills its row; Search, Saved and Women's football wrap under it inside the same form.
+    expect($page)->toContain('<form onSubmit={submitSearch} role="search" className="flex min-w-[220px] flex-1 flex-wrap gap-2.5">')
+        ->toMatch("/placeholder=\\{t\\('opportunities.filter.search'\\)\\}[^>]*className=\\{cn\\(control, 'min-w-\\[180px\\] flex-1 max-sm:basis-full'\\)\\}/s")
+        ->toMatch('/role="search"(?:(?!<\\/form>).)*opportunities\\.filter\\.saved(?:(?!<\\/form>).)*opportunities\\.tag\\.womens(?:(?!<\\/form>).)*<\\/form>/s');
+});
+
+it('B291: titles in Arabic get a taller line height than the Latin 1.05, so their lines never overlap', function () {
+    $css = file_get_contents(resource_path('css/app.css'));
+    expect($css)->toMatch('/h3 \\{\\s*font-family: var\\(--font-display\\);\\s*font-weight: 800;\\s*line-height: 1\\.05;/')
+        ->toMatch('/:lang\\(ar\\) :is\\(h1, h2, h3\\) \\{\\s*line-height: 1\\.3;/');
 });
 
 it('B260: the Light / Dark / System buttons break labels only between words and wrap to a new row', function () {
