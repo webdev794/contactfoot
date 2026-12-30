@@ -201,3 +201,12 @@ it('uses the small copy on Network › Coaches and on My posted offers (applican
         expect($p->toArray()['props']['photo']['current']['url'])->not->toContain('size=');
     });
 });
+
+it('shows the list photos through the shared avatar: decorative, the initials when a link fails (B296, B298)', function () {
+    foreach (['pages/coaches/index.tsx', 'pages/club-offers/index.tsx'] as $page) {
+        $src = (string) file_get_contents(resource_path('js/'.$page));
+        expect($src)->toContain("from '@/components/network/player-avatar'")
+            ->and(preg_match('/<PlayerAvatar url=\{\w+\.photo\} name=\{[^}]+\} decorative /', $src))->toBe(1, $page)
+            ->and($src)->not->toMatch('/<img src=\{\w+\.photo\}/'); // no plain <img> without a fallback
+    }
+});

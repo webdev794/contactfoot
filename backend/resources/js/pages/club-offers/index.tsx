@@ -1,4 +1,5 @@
 import { SaverVideo } from '@/components/media/saver-video';
+import { PlayerAvatar } from '@/components/network/player-avatar';
 import { btnGhost, btnPitch, btnSun } from '@/components/opportunities/offer-card';
 import { CountryOptions, FieldError, inputClass } from '@/components/passport/fields';
 import { openAuthDialog } from '@/components/site/account-menu';
@@ -506,7 +507,8 @@ function ApplicantItem({ row }: { row: Applicant }) {
                             <span className="text-mute text-[12px]">{t('opportunities.match')}</span>
                         </span>
                     )}
-                    {p.photo && <img src={p.photo} alt={p.name ?? ''} loading="lazy" className="size-12 shrink-0 rounded-full object-cover" />}
+                    {/* B296 / B298: decorative (the name follows); the initials when the link fails (expired, removed). */}
+                    {p.photo && <PlayerAvatar url={p.photo} name={p.name ?? ''} decorative className="size-12 text-[19px]" />}
                     <div>
                         <b dir="auto">{p.name}</b>
                         {p.guardian_copied && <span className={cn(tag, 'bg-alert ms-2 text-white')}>{t('club_offers.applicants.minor')}</span>}

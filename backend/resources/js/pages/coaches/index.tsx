@@ -1,5 +1,6 @@
 import { CoachCareerSection, CoachEntry } from '@/components/career/coach-entry';
 import { DirectoryDialog, fieldLabel, fold, LicenceBadge, licenceStateKey, linkBtn, panel } from '@/components/network/directory';
+import { PlayerAvatar } from '@/components/network/player-avatar';
 import { btnGhost, btnPitch, btnSun } from '@/components/opportunities/offer-card';
 import { FieldError, inputClass, useLanguageName } from '@/components/passport/fields';
 import { openAuthDialog } from '@/components/site/account-menu';
@@ -7,7 +8,7 @@ import { HeroStat, SiteHero } from '@/components/site/site-hero';
 import SiteLayout from '@/layouts/site-layout';
 import { useLocale, useT } from '@/lib/i18n';
 import { useLabels } from '@/lib/labels';
-import { initials, pagePath } from '@/lib/site';
+import { pagePath } from '@/lib/site';
 import { cn } from '@/lib/utils';
 import { Head, Link, router } from '@inertiajs/react';
 import * as Dialog from '@radix-ui/react-dialog';
@@ -222,16 +223,8 @@ function CoachCard({ coach: c, own, onMessage }: { coach: Coach; own: boolean; o
     return (
         <article className={cn(panel, 'flex h-full flex-col')}>
             <div className="flex items-center gap-3">
-                {c.photo ? (
-                    <img src={c.photo} alt={c.name} loading="lazy" className="size-14 shrink-0 rounded-full object-cover" />
-                ) : (
-                    <span
-                        aria-hidden
-                        className="bg-sun font-display flex size-14 shrink-0 items-center justify-center rounded-full text-[22px] font-extrabold text-[#2b2000]"
-                    >
-                        {initials(c.name)}
-                    </span>
-                )}
+                {/* B296 / B298: decorative (the name is the heading next to it); the initials when the link fails. */}
+                <PlayerAvatar url={c.photo} name={c.name} decorative className="size-14 text-[22px]" />
                 <div className="min-w-0">
                     <h3 className="text-[22px] leading-tight [overflow-wrap:anywhere]" dir="auto">
                         {c.name}
