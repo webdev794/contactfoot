@@ -327,14 +327,14 @@
     "player_card.levels_note": {
         "// note": "B265: {declared} / {trial_day} / {club_confirmed} are filled with the tag texts verification_levels.* so the note always quotes the tags exactly.",
         "manual": {
-            "fr": "« {declared} » : saisi par le joueur. « {trial_day} » : vérifié par l'équipe Contactfoot. « {club_confirmed} » : confirmé par le club nommé.",
-            "en": "\"{declared}\": entered by the player. \"{trial_day}\": checked by the Contactfoot team. \"{club_confirmed}\": confirmed by the club named.",
-            "es": "«{declared}»: introducido por el jugador. «{trial_day}»: verificado por el equipo de Contactfoot. «{club_confirmed}»: confirmado por el club indicado.",
-            "pt": "«{declared}»: introduzido pelo jogador. «{trial_day}»: verificado pela equipa Contactfoot. «{club_confirmed}»: confirmado pelo clube indicado.",
-            "de": "„{declared}“: vom Spieler eingetragen. „{trial_day}“: vom Contactfoot-Team geprüft. „{club_confirmed}“: vom genannten Verein bestätigt.",
-            "ru": "«{declared}» — внесено игроком. «{trial_day}» — проверено командой Contactfoot. «{club_confirmed}» — подтверждено указанным клубом.",
-            "zh": "“{declared}”：由球员填写。“{trial_day}”：由 Contactfoot 团队核实。“{club_confirmed}”：由所列俱乐部确认。",
-            "ar": "«{declared}»: أدخله اللاعب. «{trial_day}»: تحقق منه فريق Contactfoot. «{club_confirmed}»: أكده النادي المذكور."
+            "fr": "« {declared} » : saisi par le joueur. « {trial_day} » : vérifié lors d'une journée de détection par l'équipe Contactfoot ou par le club vérifié qui l'organisait. « {club_confirmed} » : confirmé par le club nommé.",
+            "en": "\"{declared}\": entered by the player. \"{trial_day}\": checked at a trial day by the Contactfoot team or by the verified club that organised it. \"{club_confirmed}\": confirmed by the club named.",
+            "es": "«{declared}»: introducido por el jugador. «{trial_day}»: verificado en una jornada de pruebas por el equipo de Contactfoot o por el club verificado que la organizó. «{club_confirmed}»: confirmado por el club indicado.",
+            "pt": "«{declared}»: introduzido pelo jogador. «{trial_day}»: verificado num dia de testes pela equipa Contactfoot ou pelo clube verificado que o organizou. «{club_confirmed}»: confirmado pelo clube indicado.",
+            "de": "„{declared}“: vom Spieler eingetragen. „{trial_day}“: bei einem Sichtungstag vom Contactfoot-Team oder vom verifizierten Verein, der ihn veranstaltet hat, geprüft. „{club_confirmed}“: vom genannten Verein bestätigt.",
+            "ru": "«{declared}» — внесено игроком. «{trial_day}» — проверено на дне просмотра командой Contactfoot или проверенным клубом, который его проводил. «{club_confirmed}» — подтверждено указанным клубом.",
+            "zh": "“{declared}”：由球员填写。“{trial_day}”：在选拔日由 Contactfoot 团队或主办该选拔日的已认证俱乐部核实。“{club_confirmed}”：由所列俱乐部确认。",
+            "ar": "«{declared}»: أدخله اللاعب. «{trial_day}»: تحقق منه في يوم اختبار فريق Contactfoot أو النادي المُوثَّق الذي نظّمه. «{club_confirmed}»: أكده النادي المذكور."
         }
     },
     "player_card.videos": {

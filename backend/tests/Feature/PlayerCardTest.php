@@ -322,3 +322,15 @@ it('turns the demo player card on once', function () {
     expect($yaya->fresh()->card_token)->toBeNull()
         ->and(AuditLog::where('action', DemoSeeder::PLAYER_CARD_SEEDED_ACTION)->count())->toBe(1);
 });
+
+it('explains in every language that a club organising a trial day can give "Checked at a trial day" too (B303)', function () {
+    $club = [
+        'fr' => 'club vérifié', 'en' => 'verified club', 'es' => 'club verificado', 'pt' => 'clube verificado',
+        'de' => 'verifizierten Verein', 'ru' => 'проверенным клубом', 'zh' => '已认证俱乐部', 'ar' => 'النادي المُوثَّق',
+    ];
+    foreach ($club as $locale => $words) {
+        $texts = json_decode(file_get_contents(base_path("../packages/shared/src/i18n/locales/$locale.json")), true);
+        expect($texts['player_card.levels_note'])->toContain('{trial_day}')->toContain($words)->toContain('Contactfoot')
+            ->and($texts['career.check.team_only'])->toContain($words)->toContain('Contactfoot');
+    }
+});
