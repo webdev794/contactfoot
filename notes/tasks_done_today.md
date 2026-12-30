@@ -4,20 +4,20 @@ Only what was added to the website or app, in words for the client. Newest day o
 
 ## 2026-12-30 (Wednesday)
 
-1. "My posted offers": clubs see each applicant's profile photo (as the player chose: public or verified clubs only).
-2. "Coaches": coaches' profile photos on their cards (public photos for everyone; "verified clubs only" photos for verified clubs).
-3. "My passport": the "A video" step now opens "Video studio".
-4. "For clubs", "Compare players" and "Free agents": verified clubs see players' profile photos (as each player chose).
-5. "Opportunities" on phones: the search box and filters fit the screen in all 8 languages.
-6. Arabic: page titles have more room between their lines.
-7. "My passport" › "Data saver" (also in "Settings" › "Appearance"): Automatic, Always on or Off; when on, videos load only when you tap them and pages use lighter images (Automatic turns it on with mobile data or a slow connection). Also for the applicant videos on "For clubs".
-8. "Messages": a parent or guardian can reply in their child's conversations with clubs (marked "Parent or guardian of …" for everyone).
-9. "Administration" › "Two-factor sign-in": admins can add a 6-digit code from an authenticator app at sign-in (with 8 recovery codes); the team can make it required for all admins.
-10. Email check: once email is set up in "Administration" › "Settings", new accounts and changed addresses get a link to confirm their email; a parent or guardian request can only be accepted from a confirmed address. The links also work when opened in the phone app.
-11. "Settings" › "Emails": once email is set up, important notifications and new messages are also sent by email (never the message text; at most one email per conversation every 3 hours; one-click unsubscribe). For under-18s, club news goes to the parent or guardian.
-12. "My passport" › "Share my player card": a QR code of the card link (download it as PNG or SVG to print); link previews in chat apps use the player's language.
-13. Safety: when someone changes their email address, the old address gets a notice (once email is set up).
-14. Photos in lists now load as small copies, so pages open faster on phones.
+1. "My posted offers": applicants' profile photos.
+2. "Coaches": profile photos on coach cards.
+3. "My passport": "A video" step opens "Video studio".
+4. "For clubs", "Compare players", "Free agents": players' photos for verified clubs.
+5. "Opportunities": filters fit phone screens.
+6. Arabic: more space between title lines.
+7. "Data saver": videos load on tap, lighter images.
+8. "Messages": parents can reply in their child's chats.
+9. "Administration" › "Two-factor sign-in" for admins.
+10. Email check: confirm the email address by link.
+11. "Settings" › "Emails": notifications also by email.
+12. Player card: QR code and chat link previews.
+13. Old email address told of an email change.
+14. Small photos in lists: faster pages.
 
 **To test today's pages** (password for all: `password`; full login list under 2026-12-14):
 - awa.diallo@example.com: "My passport" › "Profile photo" › add a photo; then club@example.com: "My posted offers" › the offer's applicants.
