@@ -115,6 +115,13 @@ class AdminDecision extends Model
 
     public const DECLARED = 'declared';
 
+    // Coaches (decisions.md 2026-12-30), Career checks tab, coaches' section (user_id the coach: the reason is in their bell):
+    // a coaching career entry checked by the team (CHECKED) or back to "Declared" (DECLARED), subject the
+    // CoachCareerEntry; a diploma verified (VERIFIED) or refused (REFUSED), subject the CoachDiploma.
+    public const COACH_CAREER_CHECK = 'coach_career_check';
+
+    public const COACH_DIPLOMA = 'coach_diploma';
+
     // B33 follow-up (decisions.md 2026-12-29), Accounts tab (kind DATE_OF_BIRTH; user_id the member: the reason is in
     // their bell): the date of birth of their passport corrected by the team; `details` = {from, to} (the two dates).
     public const DATE_OF_BIRTH = 'date_of_birth';

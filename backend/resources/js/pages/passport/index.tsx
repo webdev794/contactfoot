@@ -32,6 +32,8 @@ interface Props {
     formItems: string[];
     /** Shareable player card (players only): the public link, or why it can't be shared. */
     card: CardShareData | null;
+    /** Coach CV (coaches only, decisions.md 2026-12-30): the public link, or why it can't be shared. */
+    cv: CardShareData | null;
     media: MediaItem[];
     /** Profile photo (players and coaches): the own short-lived link and the upload rules. */
     photo: PhotoData | null;
@@ -120,6 +122,7 @@ function OwnPassport({
     completeness,
     formItems,
     card,
+    cv,
     media,
     photo,
     guardian,
@@ -176,7 +179,7 @@ function OwnPassport({
                     formItems={formItems}
                     onEdit={edit}
                     countries={isPlayer ? <CountryPickers profile={player} options={options} /> : null}
-                    card={isPlayer && card ? <CardShare data={card} /> : null}
+                    card={isPlayer && card ? <CardShare data={card} /> : !isPlayer && cv ? <CardShare data={cv} kind="coach" /> : null}
                 />
             </div>
 

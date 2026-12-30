@@ -108,6 +108,8 @@ class User extends Authenticatable
             $user->notifications()->delete();
             // One by one through the model, so uploaded files are removed from the disk too.
             $user->media()->get()->each->delete();
+            // Coaches' diplomas (decisions.md 2026-12-30): one by one too, so their documents leave the private disk.
+            CoachDiploma::whereHas('coachProfile', fn ($q) => $q->where('user_id', $user->id))->get()->each->delete();
             // Messages: the user's own texts stay for the other side as "Deleted user" (messages.user_id is
             // set to null by the database); their participant rows go. Remember their conversations so that
             // the ones nobody else takes part in any more are removed after the delete.

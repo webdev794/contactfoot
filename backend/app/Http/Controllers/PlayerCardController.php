@@ -228,14 +228,20 @@ class PlayerCardController extends Controller
      */
     public static function previewLocale(Request $request, PlayerProfile $p): string
     {
+        return self::previewLocaleFor($request, $p->user);
+    }
+
+    /** The same rule for any shared page of a member (the player card, the Coach CV): $owner = the page's owner. */
+    public static function previewLocaleFor(Request $request, ?User $owner): string
+    {
         $account = $request->user()?->language;
         $chosen = SetLocale::fromCookie($request) ?? (SetLocale::isSupported($account) ? $account : null);
         if ($chosen !== null) {
             return $chosen;
         }
-        $owner = $p->user?->language;
+        $language = $owner?->language;
 
-        return SetLocale::isSupported($owner) ? $owner : app()->getLocale();
+        return SetLocale::isSupported($language) ? $language : app()->getLocale();
     }
 
     /**

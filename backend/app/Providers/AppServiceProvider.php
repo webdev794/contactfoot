@@ -141,6 +141,11 @@ class AppServiceProvider extends ServiceProvider
             // from their servers), and a player turning sharing on or off or making a new link.
             'player-card' => [60, 600],
             'player-card-edit' => [10, 60],
+            // Coach CV (decisions.md 2026-12-30): as the player card; diplomas: the coach's edits and document openings.
+            'coach-cv' => [60, 600],
+            'coach-cv-edit' => [10, 60],
+            'coach-diplomas' => [20, 120],
+            'coach-diploma-open' => [60, 600],
             // Data saver (My passport, Settings › Appearance): an account changing its choice.
             'data-saver' => [20, 120],
             // Settings › Emails (bell emails): an account saving its choices; the emails' unsubscribe link (guests by IP:

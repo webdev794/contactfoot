@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Middleware\HandleInertiaRequests;
+use App\Models\CoachProfile;
 use App\Models\PlayerProfile;
 use App\Models\User;
 
@@ -353,8 +355,11 @@ it('shares only pages a guest can open, opens Contactfoot links in the app and s
     // B266: "/card" is only a prefix (the page is /card/{token}): checked with a real card of an adult player.
     $player = PlayerProfile::factory()->aged(24)->create(['name' => 'Yaya Card', 'position' => 'striker', 'origin_country' => 'CI', 'residence_country' => 'SN']);
     $player->shareCard();
-    $pages = ['/card' => '/card/'.$player->fresh()->card_token];
-    expect($paths[1])->toContain('/card');
+    // The Coach CV (/cv/{token}, decisions.md 2026-12-30): a real shared CV of an adult coach.
+    $coach = CoachProfile::factory()->create(['name' => 'Coach CV', 'date_of_birth' => now()->subYears(40)->toDateString()]);
+    $coach->shareCv();
+    $pages = ['/card' => '/card/'.$player->fresh()->card_token, '/cv' => '/cv/'.$coach->fresh()->cv_token];
+    expect($paths[1])->toContain('/card', '/cv');
     foreach ($paths[1] as $path) {
         $response = $this->withHeader('User-Agent', 'Mozilla/5.0 ContactfootApp/1')->get($pages[$path] ?? $path);
         expect($response->status())->toBe(200, $path.' '.$response->exception?->getMessage())
@@ -418,7 +423,7 @@ it('answers the app\'s Inertia requests marked to skip the cache as usual (B269)
         ->and($view)->toContain('INERTIA_NO_CACHE_HEADER[0]')->toContain("String(name).toLowerCase() === 'x-inertia'")
         ->toContain("document.addEventListener('inertia:success'")->toContain('memberReload(')->toContain('sameChoiceStep(');
 
-    $version = app(\App\Http\Middleware\HandleInertiaRequests::class)->version(request());
+    $version = app(HandleInertiaRequests::class)->version(request());
     $headers = ['User-Agent' => 'Mozilla/5.0 ContactfootApp/1', 'X-Inertia' => 'true', 'X-Inertia-Version' => (string) $version,
         'X-Requested-With' => 'XMLHttpRequest', $h[1] => $h[2]];
     foreach (['/coaches?lang=en', '/agents?lang=en', '/passport?lang=en', '/career?lang=en'] as $path) {

@@ -1,3 +1,4 @@
+import { CoachDiplomas, type CoachOwnDiploma } from '@/components/career/coach-diplomas';
 import { CoachEntry, useEntryFacts } from '@/components/career/coach-entry';
 import { fold } from '@/components/network/directory';
 import { btnGhost, btnPitch } from '@/components/opportunities/offer-card';
@@ -9,15 +10,19 @@ import { cn } from '@/lib/utils';
 import { Link, router, useForm } from '@inertiajs/react';
 import { FormEvent, useEffect, useRef, useState } from 'react';
 
-/** The coach's own entry: the public data, its id (edit / delete) and its check level (always "declared" for now). */
+/** The coach's own entry: the public data, its id (edit / delete), its check level and whether a check was asked. */
 export interface CoachOwnEntry extends CoachEntry {
     id: number;
+    /** declared | team_checked (Administration › Career checks, decisions.md 2026-12-30) */
     verification: string;
+    check_requested: boolean;
 }
 
 /** CareerController::coachPage */
 export interface CoachCareerData {
     entries: CoachOwnEntry[];
+    /** Diplomas and licences beyond the main licence (CoachDiploma::ownerData). */
+    diplomas: CoachOwnDiploma[];
     hasProfile: boolean;
     /** The coach passport is shown on Network › Coaches, and the career with it (never for an under-18). */
     inDirectory: boolean;
@@ -38,6 +43,9 @@ export interface CoachCareerData {
         maxEntries: number;
         maxClub: number;
         maxAchievements: number;
+        maxDiplomas: number;
+        maxDiplomaText: number;
+        maxDocumentKb: number;
     };
 }
 
@@ -101,9 +109,10 @@ export function CoachCareer({ data }: { data: CoachCareerData }) {
                         full={!editing && entries.length >= options.maxEntries}
                         onDone={() => setEditing(null)}
                     />
-                    <p className="text-mute mt-3 text-[13px]">{t('coach_career.note')}</p>
+                    <p className="text-mute mt-3 text-[13px]">{t('coach_career.note_checks')}</p>
                 </aside>
             </div>
+            <CoachDiplomas data={data} />
         </>
     );
 }
@@ -143,6 +152,10 @@ function EntryRow({ entry: e, onEdit, editing }: { entry: CoachOwnEntry; onEdit:
         setBusy(true);
         router.delete(route('career.coach.destroy', e.id), { preserveScroll: true, preserveState: true, onFinish: () => setBusy(false) });
     };
+    const requestCheck = () => {
+        setBusy(true);
+        router.post(route('career.coach.check', e.id), {}, { preserveScroll: true, preserveState: true, onFinish: () => setBusy(false) });
+    };
 
     return (
         <li
@@ -167,8 +180,8 @@ function EntryRow({ entry: e, onEdit, editing }: { entry: CoachOwnEntry; onEdit:
                         {e.club_name}
                     </b>
                     <span className={tag}>{label.position(e.role)}</span>
-                    <span className={tag}>
-                        {e.verification === 'declared' ? t('coach_career.declared') : t(`verification_levels.${e.verification}`)}
+                    <span className={cn(tag, e.verification === 'team_checked' && 'bg-sun text-[#2b2000]')}>
+                        {e.verification === 'team_checked' ? t('coach_career.level.team_checked') : t('coach_career.declared')}
                     </span>
                 </p>
                 <p className="text-mute mt-1 text-sm">{facts(e)}</p>
@@ -177,10 +190,16 @@ function EntryRow({ entry: e, onEdit, editing }: { entry: CoachOwnEntry; onEdit:
                         {e.achievements}
                     </p>
                 )}
-                <p className="mt-1 flex gap-3">
+                {e.check_requested && <p className="text-mute mt-1 text-sm">{t('coach_career.check_requested')}</p>}
+                <p className="mt-1 flex flex-wrap gap-x-3">
                     <button type="button" onClick={onEdit} disabled={busy} className={link}>
                         {t('career.edit')}
                     </button>
+                    {e.verification === 'declared' && !e.check_requested && (
+                        <button type="button" onClick={requestCheck} disabled={busy} className={link}>
+                            {t('career.request_check')}
+                        </button>
+                    )}
                     <button type="button" onClick={remove} disabled={busy} className={link}>
                         {t('career.delete')}
                     </button>

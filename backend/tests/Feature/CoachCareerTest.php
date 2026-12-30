@@ -466,7 +466,7 @@ it('seeds the demo coaches\' careers once, and never brings back what a coach ch
         ->and($moussa->careerEntries->first()->only(['club_name', 'is_current', 'role']))->toBe(['club_name' => 'Stade Malien', 'is_current' => true, 'role' => 'assistant_coach'])
         ->and($salma->careerEntries->first()->only(['club_name', 'is_current', 'team_category', 'age_group']))
         ->toBe(['club_name' => 'Académie Atlas Féminine', 'is_current' => true, 'team_category' => 'youth', 'age_group' => 'U19'])
-        ->and(CoachCareerEntry::where('verification_level', '!=', 'declared')->count())->toBe(0)
+        ->and(CoachCareerEntry::where('verification_level', '!=', 'declared')->pluck('club_name')->all())->toBe(['Académie Sahel Espoir']) // checked by the team (demo.coach_cv, 2026-12-30)
         ->and($marker())->toBe(1);
 
     // Both are listed adults: their careers are on Network › Coaches.

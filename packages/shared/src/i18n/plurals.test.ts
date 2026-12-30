@@ -50,6 +50,7 @@ const COUNT_AS_VALUE = new Set([
   "admin.accounts.found",
   "admin.accounts.suspended_only",
   "admin.career.requested_only",
+  "admin.career.coach_requested_only",
   "admin.reason.count",
   "admin.reports.reports_count",
   "admin.two_factor.recovery_left",

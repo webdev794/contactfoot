@@ -72,6 +72,8 @@ class PassportController extends Controller
             'formItems' => self::FORM_ITEMS,
             // Shareable player card (players 18 and over): the public link, or why it can't be shared.
             'card' => $mode === 'player' ? PlayerCardController::ownerData($user, $profile instanceof PlayerProfile ? $profile : null) : null,
+            // Coach CV (coaches 18 and over, decisions.md 2026-12-30): the public link, or why it can't be shared.
+            'cv' => $mode === 'coach' ? CoachCvController::ownerData($user, $profile instanceof CoachProfile ? $profile : null) : null,
             'media' => $profile ? $this->media($user) : [],
             // Profile photo (decisions.md 2026-12-29): the owner's own short-lived link, its visibility and the upload rules.
             'photo' => in_array($mode, ['player', 'coach'], true) ? self::photoData($user) : null,

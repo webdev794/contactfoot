@@ -391,6 +391,8 @@ export const SHARE_PAGE_PATHS: readonly string[] = [
   "/account-deletion",
   // B266: the public player card (/card/{token}), made to be sent to clubs and friends.
   "/card",
+  // The public Coach CV (/cv/{token}, decisions.md 2026-12-30), shared like the player card.
+  "/cv",
 ];
 
 /**

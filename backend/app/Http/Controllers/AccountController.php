@@ -30,7 +30,9 @@ class AccountController extends Controller
     private const RELATIONS = [
         'playerProfile' => ['careerEntries'],
         // My career for coaches (2026-12-24): the coaching career goes with the passport (erased with it: foreign key).
-        'coachProfile' => ['careerEntries'],
+        // Diplomas (2026-12-30): title, issuer, year, the document's name, the team's decision and reason (never the stored
+        // path or who decided); erased with the passport, their documents by the User deleting hook.
+        'coachProfile' => ['careerEntries', 'diplomas'],
         'agentProfile' => [],
         'photographerProfile' => [],
         'photoBookingsMade' => [],
@@ -258,6 +260,13 @@ class AccountController extends Controller
             $card = $user->playerProfile()->first();
             $shared = $card?->card_token !== null;
             $data['player_card'] = ['shared' => $shared, 'shared_since' => $shared ? $card->card_shared_at?->toIso8601String() : null];
+        }
+
+        // Coach CV (decisions.md 2026-12-30): whether sharing is on and since when, never the link's token.
+        if ($user->isCoach()) {
+            $cv = $user->coachProfile()->first();
+            $shared = $cv?->cv_token !== null;
+            $data['coach_cv'] = ['shared' => $shared, 'shared_since' => $shared ? $cv->cv_shared_at?->toIso8601String() : null];
         }
 
         // Profile photo (decisions.md 2026-12-29): a short-lived link to the saved copy, for this account only (it expires

@@ -19,6 +19,8 @@ use App\Http\Controllers\CareerController;
 use App\Http\Controllers\ClubDocumentsController;
 use App\Http\Controllers\ClubOffersController;
 use App\Http\Controllers\ClubsController;
+use App\Http\Controllers\CoachCvController;
+use App\Http\Controllers\CoachDiplomasController;
 use App\Http\Controllers\CoachesController;
 use App\Http\Controllers\ComingSoonController;
 use App\Http\Controllers\CommunityController;
@@ -85,6 +87,18 @@ Route::middleware(['auth', 'throttle:player-card-edit'])->prefix('passport/card'
     Route::post('new', [PlayerCardController::class, 'renew'])->name('renew');
     Route::delete('/', [PlayerCardController::class, 'stop'])->name('stop');
 });
+// Coach CV (decisions.md 2026-12-30): built like the player card: on My passport a coach 18 or over turns sharing on,
+// makes a new link or turns it off; /cv/{token} is the public CV (guests too), 404 for a link that is off, replaced, of a
+// suspended or deleted account or of someone now under 18.
+Route::middleware(['auth', 'throttle:coach-cv-edit'])->prefix('passport/cv')->name('passport.cv.')->group(function () {
+    Route::post('/', [CoachCvController::class, 'share'])->name('share');
+    Route::post('new', [CoachCvController::class, 'renew'])->name('renew');
+    Route::delete('/', [CoachCvController::class, 'stop'])->name('stop');
+});
+Route::middleware('throttle:coach-cv')->prefix('cv/{token}')->name('cv.')->group(function () {
+    Route::get('/', [CoachCvController::class, 'show'])->name('show');
+    Route::get('photo', [CoachCvController::class, 'photo'])->name('photo');
+});
 Route::middleware('throttle:player-card')->prefix('card/{token}')->name('card.')->group(function () {
     Route::get('/', [PlayerCardController::class, 'show'])->name('show');
     Route::get('photo', [PlayerCardController::class, 'photo'])->name('photo');
@@ -126,7 +140,18 @@ Route::middleware(['auth', 'throttle:career'])->prefix('career')->name('career.'
     Route::post('coach', [CareerController::class, 'storeCoach'])->name('coach.store');
     Route::put('coach/{coachEntry}', [CareerController::class, 'updateCoach'])->whereNumber('coachEntry')->name('coach.update');
     Route::delete('coach/{coachEntry}', [CareerController::class, 'destroyCoach'])->whereNumber('coachEntry')->name('coach.destroy');
+    Route::post('coach/{coachEntry}/check', [CareerController::class, 'requestCoachCheck'])->whereNumber('coachEntry')->name('coach.check');
 });
+// Coaches' diplomas and licences (decisions.md 2026-12-30): the coach adds, edits (POST: a file can't come with PUT),
+// deletes and asks for a check; the document opens only for the coach and active admins (404 for everyone else).
+Route::middleware(['auth', 'throttle:coach-diplomas'])->prefix('career/diplomas')->name('career.diplomas.')->group(function () {
+    Route::post('/', [CoachDiplomasController::class, 'store'])->name('store');
+    Route::post('{diploma}', [CoachDiplomasController::class, 'update'])->whereNumber('diploma')->name('update');
+    Route::delete('{diploma}', [CoachDiplomasController::class, 'destroy'])->whereNumber('diploma')->name('destroy');
+    Route::post('{diploma}/check', [CoachDiplomasController::class, 'requestCheck'])->whereNumber('diploma')->name('check');
+});
+Route::get('career/diplomas/{diploma}/document', [CoachDiplomasController::class, 'open'])->whereNumber('diploma')
+    ->middleware(['auth', 'throttle:coach-diploma-open'])->name('career.diplomas.document');
 
 // My space › Video studio: everyone may open the page (guests and other roles get a message); players
 // and coaches upload, rename, change the visibility of and delete their own media (also from My passport).
@@ -416,6 +441,10 @@ Route::middleware(['auth', 'admin'])->group(function () {
     Route::get('admin/career-checks', [AdminCareerChecksController::class, 'show'])->middleware('throttle:admin-search')->name('admin.career_checks');
     Route::post('admin/career-checks/{entry}', [AdminCareerChecksController::class, 'decide'])->whereNumber('entry')
         ->middleware('throttle:admin-actions')->name('admin.career_checks.decide');
+    Route::post('admin/career-checks/coach-entries/{entry}', [AdminCareerChecksController::class, 'decideCoachEntry'])->whereNumber('entry')
+        ->middleware('throttle:admin-actions')->name('admin.career_checks.coach_entry');
+    Route::post('admin/career-checks/diplomas/{diploma}', [AdminCareerChecksController::class, 'decideDiploma'])->whereNumber('diploma')
+        ->middleware('throttle:admin-actions')->name('admin.career_checks.diploma');
     // B33 follow-up (decisions.md 2026-12-29): Accounts › correct a player's or coach's date of birth with a reason
     // (AdminAccounts::correctDateOfBirth); its own limiter (admin-dob).
     Route::post('admin/accounts/{user}/date-of-birth', [AdminAccountsController::class, 'correctDateOfBirth'])->whereNumber('user')

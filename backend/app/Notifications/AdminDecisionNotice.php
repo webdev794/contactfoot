@@ -39,6 +39,9 @@ use Illuminate\Notifications\Notification;
  * scholarship_put_back_closed (B274: put back but closed by the club, so not listed), scholarship_hidden_again,
  * scholarship_undone (an Undo) — to the posting club's staff, params institution and club, link
  * My space › Scholarships ('Our scholarships').
+ * Coaches (decisions.md 2026-12-30, Career checks tab, coaches' section): coach_career_checked (an entry checked by the
+ * team), coach_career_declared (back to "Declared", or a request answered "not checked") — params club, year and reason;
+ * diploma_verified (param title), diploma_refused (params title and reason) — to the coach, link My career.
  * `extra` holds the ids the bell links with (and nothing about other people).
  */
 class AdminDecisionNotice extends Notification
@@ -59,6 +62,7 @@ class AdminDecisionNotice extends Notification
         'dob_corrected', 'dob_corrected_minor',
         'scholarship_put_back', 'scholarship_removed', 'scholarship_hidden_again', 'scholarship_undone',
         'scholarship_put_back_closed',
+        'coach_career_checked', 'coach_career_declared', 'diploma_verified', 'diploma_refused',
     ];
 
     /**

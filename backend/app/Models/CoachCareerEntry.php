@@ -6,6 +6,7 @@ use App\Models\Concerns\ValidatesCodes;
 use App\Services\Codes;
 use App\Services\ScamSignals;
 use App\Services\TypedText;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -15,8 +16,10 @@ use Illuminate\Validation\ValidationException;
  * One entry of a coach's coaching career (My space › My career for coach accounts, decisions.md 2026-12-24): the club or
  * team, the coach's role there (a coach speciality: head coach, assistant coach…), the team (men's, women's or a youth
  * team with its age group), its country and level, the years (from, to, or still held: is_current) and optional short
- * achievements. Declared by the coach: verification_level stays "declared" (nobody can mark a coach entry checked yet:
- * Administration part 3), and any change to what the coach declared makes it "declared" again.
+ * achievements. Declared by the coach; the coach may ask for a check ("Request a check": verification_requested_at) and
+ * the Contactfoot team marks the entry "Checked by Contactfoot" (verification_level "team_checked", team_checked_at) or
+ * back to "Declared" on Administration › Career checks (markCheckedByTeam / backToDeclared: audit_log; decisions.md
+ * 2026-12-30). Any change to what the coach declared makes it "declared" again and drops the request and the check.
  *
  * Shown to others only on Network › Coaches, with the coach's passport when the coach chose to show it there (never an
  * under-18: CoachProfile::inDirectory), with "declared" wording only (publicData()).
@@ -56,8 +59,10 @@ class CoachCareerEntry extends Model
         'age_group' => 'youth_age_groups',
         'country' => 'countries',
         'level' => 'offer_levels',
-        'verification_level' => 'verification_levels',
     ];
+
+    /** The levels of a coach entry: declared by the coach, or checked by the Contactfoot team. */
+    public const LEVELS = ['declared', 'team_checked'];
 
     protected function casts(): array
     {
@@ -65,6 +70,8 @@ class CoachCareerEntry extends Model
             'start_year' => 'integer',
             'end_year' => 'integer',
             'is_current' => 'boolean',
+            'verification_requested_at' => 'datetime',
+            'team_checked_at' => 'datetime',
         ];
     }
 
@@ -105,8 +112,9 @@ class CoachCareerEntry extends Model
             }
 
             // What was checked is no longer what is shown: "declared" again.
+            // The coach's check request and the team's check were about the old version: they go too.
             if ($entry->exists && $entry->isDirty(self::DECLARED_FIELDS)) {
-                $entry->verification_level = 'declared';
+                $entry->forceFill(['verification_level' => 'declared', 'verification_requested_at' => null, 'team_checked_at' => null]);
             }
         });
     }
@@ -114,6 +122,49 @@ class CoachCareerEntry extends Model
     public function coachProfile(): BelongsTo
     {
         return $this->belongsTo(CoachProfile::class);
+    }
+
+    /** The coach asks the team to check the entry (once; not for an entry already checked). */
+    public function requestCheck(): void
+    {
+        if ($this->verification_requested_at === null && $this->team_checked_at === null) {
+            $this->forceFill(['verification_requested_at' => now()])->save();
+        }
+    }
+
+    /** The Contactfoot team checked the entry (Administration › Career checks). Active admins only; audit_log. */
+    public function markCheckedByTeam(User $admin): void
+    {
+        $this->teamDecision($admin, true);
+    }
+
+    /** The team's check taken away, or a request answered "not checked": "Declared". Active admins only; audit_log. */
+    public function backToDeclared(User $admin): void
+    {
+        $this->teamDecision($admin, false);
+    }
+
+    private function teamDecision(User $admin, bool $checked): void
+    {
+        if (! $admin->isActiveAdmin()) {
+            throw new AuthorizationException('Only an active admin checks coaching career entries.');
+        }
+        $this->forceFill([
+            'team_checked_at' => $checked ? now() : null,
+            'verification_level' => $checked ? 'team_checked' : 'declared',
+            // A request answered either way is no longer waiting.
+            'verification_requested_at' => null,
+        ])->save();
+        AuditLog::record($admin, $checked ? 'coach_career.checked' : 'coach_career.declared', $this);
+    }
+
+    /** Short hash of what the team decides on (the declared facts and the check): a decision applies only to that version. */
+    public function checkVersion(): string
+    {
+        return substr(sha1(json_encode([
+            $this->id, ...array_map(fn (string $f) => $this->getAttribute($f), self::DECLARED_FIELDS),
+            $this->team_checked_at?->getTimestamp(),
+        ]) ?: ''), 0, 16);
     }
 
     /** Roles still held first (the latest started first), then the latest years, then the newest entry. */
@@ -218,6 +269,9 @@ class CoachCareerEntry extends Model
      */
     public function ownerData(): array
     {
-        return ['id' => $this->id, ...$this->publicData(), 'verification' => $this->verification_level ?? 'declared'];
+        return [
+            'id' => $this->id, ...$this->publicData(), 'verification' => $this->verification_level ?? 'declared',
+            'check_requested' => $this->verification_requested_at !== null,
+        ];
     }
 }

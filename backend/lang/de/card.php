@@ -1,11 +1,12 @@
 <?php
 
-// Link previews of the public player card (/card/{token}, Open Graph tags, PlayerCardController::meta): the release ships
+// Link previews of the public player card (/card/{token}, PlayerCardController::meta) and the Coach CV (/cv/{token}, CoachCvController::meta: cv_description, coach positions): the release ships
 // backend/ only, so these texts live here. The position names are the shared locale files' (positions.*), kept equal by
 // PlayerCardTest. Written by hand (not checked by native speakers yet).
 return [
     'title' => ':name – :position',
     'description' => 'Spielerkarte auf Contactfoot',
+    'cv_description' => 'Trainer-Lebenslauf auf Contactfoot',
     'positions' => [
         'goalkeeper' => 'Torwart',
         'centre_back' => 'Innenverteidiger',
@@ -17,5 +18,11 @@ return [
         'attacking_midfielder' => 'Offensiver Mittelfeldspieler',
         'winger' => 'Flügelspieler',
         'striker' => 'Stürmer',
+        'head_coach' => 'Cheftrainer',
+        'assistant_coach' => 'Co-Trainer',
+        'youth_coach' => 'Jugendtrainer',
+        'goalkeeping_coach' => 'Torwarttrainer',
+        'fitness_coach' => 'Athletiktrainer',
+        'video_analyst' => 'Videoanalyst',
     ],
 ];

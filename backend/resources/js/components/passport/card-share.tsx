@@ -8,12 +8,32 @@ import { router, usePage } from '@inertiajs/react';
 import { shortDate } from '@shared/i18n';
 import { useState } from 'react';
 
-/** PlayerCardController::ownerData: the public link, or why the card can't be shared (no switch then). */
+/** PlayerCardController::ownerData / CoachCvController::ownerData: the public link, or why it can't be shared (no switch then). */
 export interface CardShareData {
     block: 'minor' | 'no_dob' | 'no_profile' | 'suspended' | null;
     url: string | null;
     since: string | null;
 }
+
+/** The player card (/card/{token}) or the Coach CV (/cv/{token}, decisions.md 2026-12-30): same tools, own texts and routes. */
+const KINDS = {
+    player: {
+        id: 'card-share-title',
+        title: 'passport.share.title',
+        text: 'player_card',
+        routes: 'passport.card',
+        field: 'card',
+        qr: { title: 'player_card.qr.title', alt: 'player_card.qr.alt', hint: 'player_card.qr.hint', file: 'contactfoot-player-card-qr' },
+    },
+    coach: {
+        id: 'cv-share-title',
+        title: 'coach_cv.share_title',
+        text: 'coach_cv',
+        routes: 'passport.cv',
+        field: 'cv',
+        qr: { title: 'coach_cv.qr.title', alt: 'coach_cv.qr.alt', hint: 'coach_cv.qr.hint', file: 'contactfoot-coach-cv-qr' },
+    },
+} as const;
 
 const link = 'text-pitch-2 dark:text-sun min-h-10 px-1 text-sm font-semibold underline underline-offset-2';
 
@@ -22,7 +42,10 @@ const link = 'text-pitch-2 dark:text-sun min-h-10 px-1 text-sm font-semibold und
  * copy it, share it (the browser's share sheet where it has one, else copy), make a new link (the old one stops at once)
  * or turn sharing off. Under 18, without a date of birth or a passport: only the reason, no switch.
  */
-export function CardShare({ data }: { data: CardShareData }) {
+export function CardShare({ data, kind = 'player' }: { data: CardShareData; kind?: keyof typeof KINDS }) {
+    const k = KINDS[kind];
+    // Texts of this kind: the Coach CV has its own; the buttons that say nothing of a card are shared.
+    const own = (key: string) => `${k.text}.${key}`;
     const t = useT();
     const { intl } = useLocale();
     const { errors } = usePage<SharedData & { errors: Record<string, string> }>().props;
@@ -49,7 +72,7 @@ export function CardShare({ data }: { data: CardShareData }) {
         if (!data.url) return;
         if (typeof navigator.share === 'function') {
             try {
-                await navigator.share({ title: t('player_card.share_text'), url: data.url });
+                await navigator.share({ title: t(own('share_text')), url: data.url });
             } catch {
                 // closed by the player: nothing to do
             }
@@ -59,17 +82,17 @@ export function CardShare({ data }: { data: CardShareData }) {
     };
 
     return (
-        <section aria-labelledby="card-share-title">
-            <h3 id="card-share-title" className="mt-4 text-[22px]">
-                {t('passport.share.title')}
+        <section aria-labelledby={k.id}>
+            <h3 id={k.id} className="mt-4 text-[22px]">
+                {t(k.title)}
             </h3>
             {data.block ? (
                 <p className="text-mute mt-1 text-sm" role="note">
-                    {t(`player_card.errors.${data.block}`)}
+                    {t(own(`errors.${data.block}`))}
                 </p>
             ) : (
                 <>
-                    <p className="mt-1 text-sm">{t('player_card.intro')}</p>
+                    <p className="mt-1 text-sm">{t(own('intro'))}</p>
                     {data.url ? (
                         <>
                             <div className="mt-2 flex flex-wrap items-start gap-2">
@@ -77,7 +100,7 @@ export function CardShare({ data }: { data: CardShareData }) {
                                     readOnly
                                     dir="ltr"
                                     value={data.url}
-                                    aria-label={t('player_card.link_label')}
+                                    aria-label={t(own('link_label'))}
                                     onFocus={(e) => e.currentTarget.select()}
                                     className={cn(inputClass, 'min-w-0 flex-[1_1_220px] text-start')}
                                 />
@@ -91,15 +114,15 @@ export function CardShare({ data }: { data: CardShareData }) {
                             <p className="mt-1 text-sm" role="status">
                                 {copied === 'failed' ? t('player_card.copy_failed') : copied === 'ok' ? t('player_card.copied') : ''}
                             </p>
-                            {data.since && <p className="text-mute text-sm">{t('player_card.since', { date: shortDate(data.since, intl) })}</p>}
+                            {data.since && <p className="text-mute text-sm">{t(own('since'), { date: shortDate(data.since, intl) })}</p>}
                             <p className="mt-1 flex flex-wrap gap-x-3">
                                 <a href={data.url} className={cn(link, 'inline-flex items-center')}>
-                                    {t('player_card.open')}
+                                    {t(own('open'))}
                                 </a>
                                 <button
                                     type="button"
                                     disabled={busy}
-                                    onClick={() => send('post', 'passport.card.renew', t('player_card.new_link_confirm'))}
+                                    onClick={() => send('post', `${k.routes}.renew`, t('player_card.new_link_confirm'))}
                                     className={link}
                                 >
                                     {t('player_card.new_link')}
@@ -107,31 +130,26 @@ export function CardShare({ data }: { data: CardShareData }) {
                                 <button
                                     type="button"
                                     disabled={busy}
-                                    onClick={() => send('delete', 'passport.card.stop', t('player_card.turn_off_confirm'))}
+                                    onClick={() => send('delete', `${k.routes}.stop`, t('player_card.turn_off_confirm'))}
                                     className={link}
                                 >
                                     {t('player_card.turn_off')}
                                 </button>
                             </p>
-                            <CardQr url={data.url} />
+                            <CardQr url={data.url} texts={k.qr} />
                         </>
                     ) : (
                         <>
-                            <p className="text-mute mt-1 text-sm">{t('player_card.off')}</p>
-                            <button
-                                type="button"
-                                disabled={busy}
-                                onClick={() => send('post', 'passport.card.share')}
-                                className={cn(btnPitch, 'mt-2')}
-                            >
-                                {t('player_card.turn_on')}
+                            <p className="text-mute mt-1 text-sm">{t(own('off'))}</p>
+                            <button type="button" disabled={busy} onClick={() => send('post', `${k.routes}.share`)} className={cn(btnPitch, 'mt-2')}>
+                                {t(own('turn_on'))}
                             </button>
                         </>
                     )}
-                    <p className="text-mute mt-2 text-[13px]">{t('player_card.what')}</p>
+                    <p className="text-mute mt-2 text-[13px]">{t(own('what'))}</p>
                 </>
             )}
-            <FieldError message={errors?.card} />
+            <FieldError message={errors?.[k.field]} />
         </section>
     );
 }

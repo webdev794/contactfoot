@@ -41,6 +41,8 @@ it('uses a named limiter with its own counter on every throttled site route', fu
     $named = [...$named, 'email-choices', 'email-unsubscribe'];
     // "Send the email now" of a guardian request made before email was set up (decisions.md 2026-12-30).
     $named = [...$named, 'guardian-email-now'];
+    // Coaches (decisions.md 2026-12-30): the public Coach CV and its photo, the coach's switch, diplomas and their documents.
+    $named = [...$named, 'coach-cv', 'coach-cv-edit', 'coach-diplomas', 'coach-diploma-open'];
     foreach ($named as $name) {
         expect(RateLimiter::limiter($name))->not->toBeNull();
     }

@@ -7,12 +7,14 @@ use App\Models\Concerns\ValidatesCodes;
 use App\Services\Codes;
 use App\Services\TypedText;
 use Database\Factories\CoachProfileFactory;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -55,6 +57,12 @@ class CoachProfile extends Model
 
     protected $appends = ['age', 'licence_checked', 'licence_not_confirmed'];
 
+    /** The public Coach CV link is never serialised ("Copy my data" says only whether sharing is on, decisions.md 2026-12-30). */
+    protected $hidden = ['cv_token'];
+
+    /** Length of a Coach CV token (letters and digits, unguessable; as the player card). */
+    public const CV_TOKEN_LENGTH = 32;
+
     protected array $codeFields = [
         'speciality' => 'positions',
         'languages' => 'languages',
@@ -71,6 +79,7 @@ class CoachProfile extends Model
             'date_of_birth' => 'date',
             'licence_checked_at' => 'datetime',
             'licence_not_confirmed_at' => 'datetime',
+            'cv_shared_at' => 'datetime',
             'listed' => 'boolean',
             'womens_football' => 'boolean',
         ];
@@ -85,6 +94,12 @@ class CoachProfile extends Model
             // Under-18 coaches are never shown in the public directory.
             if ($profile->listed && $profile->isMinor()) {
                 $profile->listed = false;
+            }
+            // Coach CV: only for coaches 18 and over by date of birth. A passport saved under 18 or without a date of
+            // birth turns sharing off, so the link never comes back by itself (read-time rule too: findCv).
+            if ($profile->cv_token !== null && ! $profile->canShareCv()) {
+                $profile->cv_token = null;
+                $profile->cv_shared_at = null;
             }
             // An admin checked one licence: a changed licence or name must be checked again ("not confirmed" stays).
             $profile->clearCheckWhenChanged();
@@ -120,6 +135,60 @@ class CoachProfile extends Model
     public function careerEntries(): HasMany
     {
         return $this->hasMany(CoachCareerEntry::class)->inCareerOrder();
+    }
+
+    /** Diplomas and licences beyond the main licence (decisions.md 2026-12-30), the latest year first. */
+    public function diplomas(): HasMany
+    {
+        return $this->hasMany(CoachDiploma::class)->orderByDesc('year')->orderByDesc('id');
+    }
+
+    /** The public Coach CV may be shared: a known date of birth, 18 or over. */
+    public function canShareCv(): bool
+    {
+        return $this->date_of_birth !== null && ! $this->isMinor();
+    }
+
+    /** Turns sharing on (keeps the link when it is already on). The caller checks the account (coach, not suspended). */
+    public function shareCv(): void
+    {
+        if ($this->cv_token === null) {
+            $this->newCvLink();
+        }
+    }
+
+    /** A new link: the old one stops working at once. */
+    public function newCvLink(): void
+    {
+        if (! $this->canShareCv()) {
+            throw new AuthorizationException('Only coaches 18 and over share a public CV.');
+        }
+        do {
+            $token = Str::random(self::CV_TOKEN_LENGTH);
+        } while (self::where('cv_token', $token)->exists());
+        $this->forceFill(['cv_token' => $token, 'cv_shared_at' => $this->cv_shared_at ?? now()])->save();
+    }
+
+    /** Sharing off: the link stops working at once. */
+    public function stopSharingCv(): void
+    {
+        $this->forceFill(['cv_token' => null, 'cv_shared_at' => null])->save();
+    }
+
+    /**
+     * The passport behind a public Coach CV link, or null (404): read-time rules whatever the columns say — sharing on, an
+     * active coach account (suspended: 404 until reactivated), 18 or over by date of birth today; exact token match.
+     */
+    public static function findCv(string $token): ?self
+    {
+        if (strlen($token) !== self::CV_TOKEN_LENGTH || ! ctype_alnum($token)) {
+            return null;
+        }
+        $profile = self::where('cv_token', $token)
+            ->whereHas('user', fn (Builder $q) => $q->where('role', 'coach')->where('status', 'active'))
+            ->with('user')->first();
+
+        return $profile !== null && hash_equals((string) $profile->cv_token, $token) && $profile->canShareCv() ? $profile : null;
     }
 
     protected function age(): Attribute

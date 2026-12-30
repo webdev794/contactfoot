@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\CareerEntry;
 use App\Models\Club;
 use App\Models\CoachCareerEntry;
+use App\Models\CoachDiploma;
 use App\Models\CoachProfile;
 use App\Models\PlayerProfile;
 use App\Models\User;
@@ -186,6 +187,16 @@ class CareerController extends Controller
         return back();
     }
 
+    /** "Request a check" on a coaching career entry: the team sees it on Administration › Career checks (coaches). */
+    public function requestCoachCheck(Request $request, CoachCareerEntry $coachEntry): RedirectResponse
+    {
+        $user = $this->coach($request);
+        $this->ownCoachEntry($user, $coachEntry);
+        $coachEntry->requestCheck();
+
+        return back();
+    }
+
     private function player(Request $request): User
     {
         /** @var User $user */
@@ -264,7 +275,7 @@ class CareerController extends Controller
     }
 
     /**
-     * The coach's page: their entries (with the check level, always "declared" for now), whether the career is shown on
+     * The coach's page: their entries (with the check level: declared or checked by the team, and their check request), whether the career is shown on
      * Network › Coaches (the passport listed there: CoachProfile::inDirectory, never an under-18), the under-18 notice
      * and the form's options.
      *
@@ -276,6 +287,8 @@ class CareerController extends Controller
 
         return [
             'entries' => $profile ? $profile->careerEntries()->get()->map(fn (CoachCareerEntry $e) => $e->ownerData())->all() : [],
+            // Diplomas and licences beyond the main licence (decisions.md 2026-12-30), with the team's decision.
+            'diplomas' => $profile ? $profile->diplomas()->get()->map(fn (CoachDiploma $d) => $d->ownerData())->all() : [],
             'hasProfile' => $profile !== null,
             'inDirectory' => $profile !== null && CoachProfile::inDirectory()->whereKey($profile->id)->exists(),
             'minor' => $user->isMinor(),
@@ -295,6 +308,9 @@ class CareerController extends Controller
                 'maxEntries' => self::MAX_ENTRIES,
                 'maxClub' => CoachCareerEntry::MAX_CLUB,
                 'maxAchievements' => CoachCareerEntry::MAX_ACHIEVEMENTS,
+                'maxDiplomas' => CoachDiploma::MAX,
+                'maxDiplomaText' => CoachDiploma::MAX_TEXT,
+                'maxDocumentKb' => CoachDiploma::MAX_KB,
             ],
         ];
     }

@@ -12,6 +12,7 @@ use App\Models\CareerEntry;
 use App\Models\Club;
 use App\Models\ClubDocument;
 use App\Models\ClubShortlist;
+use App\Models\CoachDiploma;
 use App\Models\CoachProfile;
 use App\Models\CommunityPost;
 use App\Models\ContractConfirmation;
@@ -219,6 +220,7 @@ class DemoSeeder extends Seeder
             $this->adminRequests();     // idempotent: Administration › Requests: demo plan, gift and Photographer Pro requests, once
             $this->careerChecks();      // idempotent: career entries confirmed by demo clubs, checks waiting for club@ and academy@, once
             $this->playerCard();        // idempotent: Yaya's (test@) shareable player card turned on, once
+            $this->coachCv();           // idempotent: Moussa (coach@): a verified diploma, a checked entry, a check waiting, CV shared, once
             $this->trialDayAttendance(); // idempotent: a past trial day of FC Rivière-Nord for club@ to mark attendance, once
             $this->scholarshipReports(); // idempotent: Administration › Reports: a report on Académie Horizon's scholarship, once
             $this->contractBells();    // idempotent: club@'s bell for Jean Mukendi's contract status waiting, once
@@ -420,6 +422,7 @@ class DemoSeeder extends Seeder
         $this->adminRequests();
         $this->careerChecks();
         $this->playerCard();
+        $this->coachCv();
         $this->trialDayAttendance();
         $this->scholarshipReports();
         $this->womensScholarship();
@@ -1693,6 +1696,45 @@ class DemoSeeder extends Seeder
      * public page /card/{token} can be shown (the link is on his My passport). Done once (the audit-log marker): a later
      * db:seed never turns it on again after he turned it off or made a new link.
      */
+    /** Marker row of coachCv(): done once. */
+    public const COACH_CV_SEEDED_ACTION = 'demo.coach_cv';
+
+    /**
+     * Coaches: checks, diplomas and the Coach CV (decisions.md 2026-12-30). Moussa Traoré (coach@example.com): a "CAF B
+     * licence" diploma (no document: the demo never writes files) verified by admin@, his 2019–2022 entry with Académie
+     * Sahel Espoir checked by admin@ (reason in admin_decisions, no bell), a check asked on his AS Bamako Centre entry
+     * (waiting on Administration › Career checks, coaches), and his Coach CV shared. Done once (marker row): what the coach
+     * or the team changed later never comes back.
+     */
+    private function coachCv(): void
+    {
+        if (AuditLog::where('action', self::COACH_CV_SEEDED_ACTION)->exists()) {
+            return;
+        }
+        $admin = User::where('email', 'admin@example.com')->first();
+        $profile = User::where('email', 'coach@example.com')->where('role', 'coach')->first()?->coachProfile()->first();
+        if ($admin === null || ! $admin->isActiveAdmin() || $profile === null) {
+            return;
+        }
+        if (! $profile->diplomas()->exists()) {
+            $diploma = new CoachDiploma(['title' => 'CAF B licence', 'issuer' => 'Confédération africaine de football (CAF)', 'year' => 2014]);
+            $diploma->coach_profile_id = $profile->id;
+            $diploma->save();
+            $diploma->decide($admin, 'verified');
+            AdminDecision::record($admin, AdminDecision::COACH_DIPLOMA, AdminDecision::VERIFIED, null, $profile->user, null, $diploma);
+        }
+        $entry = $profile->careerEntries()->where('club_name', 'Académie Sahel Espoir')->first();
+        if ($entry !== null && $entry->team_checked_at === null) {
+            $entry->markCheckedByTeam($admin);
+            AdminDecision::record($admin, AdminDecision::COACH_CAREER_CHECK, AdminDecision::CHECKED, null, $profile->user, 'Confirmed with the academy (example).', $entry);
+        }
+        $profile->careerEntries()->where('club_name', 'AS Bamako Centre')->first()?->requestCheck();
+        if ($profile->canShareCv()) {
+            $profile->shareCv();
+        }
+        AuditLog::record(null, self::COACH_CV_SEEDED_ACTION, $profile);
+    }
+
     private function playerCard(): void
     {
         if (AuditLog::where('action', self::PLAYER_CARD_SEEDED_ACTION)->exists()) {
