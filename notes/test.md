@@ -226,7 +226,7 @@ Add bugs to **Open bugs**. When fixed, move them to **Fixed bugs** with the comm
 - Fix idea: as for B299, `$request->hasValidSignatureWhileIgnoring(['lang'], false)` (one helper for both controllers), and a test with `&lang=fr` added.
 - Severity: major (the emailed request fails in the app for its main case; browsers work)
 - Fix in: stream B (already fixed in 9b3166f on branch stream-b with B299: `GuardianController` and `VerifyEmailController` check the signature with `hasValidSignatureWhileIgnoring(['lang'])`; stream A: do not edit `GuardianController.php` for this)
-- Status: fixed on stream-b (9b3166f, main session note 2026-12-30 12:35), waits for the merge into main and a re-test
+- Status: fixed on stream-b (9b3166f, main session note 2026-12-30 12:21), waits for the merge into main and a re-test
 
 ### B302. Arabic: in Messages the mark "Parent or guardian of {child}" is laid out left to right, so the child's name reads as if it were the parent's
 - Found: 2026-12-30 by Claude tester agent (job 33) · Task: Messages: guardians reply (worker A 292217b; merged main 40f000d) · Where: web, `pages/messages/index.tsx` (the author line `<b>` inside the bubble with `dir="auto"`, `messages.guardian_of` in a `<span>` without isolation)
