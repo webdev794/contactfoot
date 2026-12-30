@@ -231,8 +231,14 @@ class Guardian extends Model
     public static function holdLinksInConversation(Conversation $conversation, Report $report): void
     {
         self::holdWithinLimit($report, function () use ($conversation, $report) {
-            // A parent or guardian who replied in the child's conversation (decisions.md 2026-12-30) wrote there too.
-            $people = $conversation->participants()->whereIn('role', [ConversationParticipant::PERSON, ConversationParticipant::GUARDIAN])
+            // A parent or guardian who replied in the child's conversation (decisions.md 2026-12-30) wrote there too, on the
+            // child's side: only a report from the club's side counts them (B300: the child, or another parent, reporting
+            // the club never holds the child's own parent).
+            $reporterRole = $conversation->participants()->where('user_id', $report->reporter_id)->value('role');
+            $roles = $reporterRole === ConversationParticipant::CLUB
+                ? [ConversationParticipant::PERSON, ConversationParticipant::GUARDIAN]
+                : [ConversationParticipant::PERSON];
+            $people = $conversation->participants()->whereIn('role', $roles)
                 ->where('user_id', '!=', $report->reporter_id)->pluck('user_id');
             $writers = $conversation->messages()->whereIn('user_id', $people)
                 ->where('created_at', '<=', $report->created_at)->distinct()->pluck('user_id');

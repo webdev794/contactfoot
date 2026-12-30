@@ -153,6 +153,20 @@ it('keeps the other writers\' safety: block, an unverified club, B117 holding th
     grSend($this, $guardian, $c)->assertNotFound();
 });
 
+it('never holds the child\'s own parent when the child (or another parent) reports the club conversation the parent wrote in (B300)', function () {
+    [, , $minor, $guardian, $link, $c] = grSetup();
+    $second = User::factory()->create(['role' => 'player']);
+    $secondLink = Guardian::factory()->create(['guardian_user_id' => $second->id, 'minor_user_id' => $minor->id]);
+    grSend($this, $guardian, $c)->assertSessionHasNoErrors();
+    grSend($this, $second, $c, 'The other parent here.')->assertSessionHasNoErrors();
+
+    $this->actingAs($minor)->post(route('messages.report', $c), ['type' => 'minor_safety', 'description' => 'The club asked me for my home address.'])->assertSessionHasNoErrors();
+    $this->actingAs($second)->post(route('messages.report', $c), ['type' => 'harassment'])->assertSessionHasNoErrors();
+    expect($link->fresh()->on_hold_at)->toBeNull()->and($secondLink->fresh()->on_hold_at)->toBeNull()
+        ->and(Report::where('reportable_id', $c->id)->count())->toBe(2);
+    grSend($this, $guardian, $c, 'Following this up.')->assertSessionHasNoErrors();
+});
+
 it('shares the Messages limiter with every writer', function () {
     $route = collect(app('router')->getRoutes())->first(fn ($r) => $r->getName() === 'messages.send');
     expect($route->gatherMiddleware())->toContain('throttle:messages');
