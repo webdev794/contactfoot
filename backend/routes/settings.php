@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Settings\DataSaverController;
 use App\Http\Controllers\Settings\PasswordController;
 use App\Http\Controllers\Settings\ProfileController;
 use Illuminate\Support\Facades\Route;
@@ -18,4 +19,8 @@ Route::middleware('auth')->group(function () {
     Route::get('settings/appearance', function () {
         return Inertia::render('settings/appearance');
     })->name('appearance');
+
+    // Data saver (decisions.md 2026-12-30): the account's own choice, also set on My passport.
+    Route::patch('settings/data-saver', [DataSaverController::class, 'update'])
+        ->middleware('throttle:data-saver')->name('data-saver.update');
 });

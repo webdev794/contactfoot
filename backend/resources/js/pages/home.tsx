@@ -1,6 +1,7 @@
 import { openAuthDialog } from '@/components/site/account-menu';
 import { HeroStat, SiteHero } from '@/components/site/site-hero';
 import SiteLayout from '@/layouts/site-layout';
+import { useDataSaver } from '@/lib/data-saver';
 import { useLocale, useT } from '@/lib/i18n';
 import { useLabels } from '@/lib/labels';
 import { appUrl, firstName, initials, pagePath, type PageId } from '@/lib/site';
@@ -93,6 +94,7 @@ const offerHref = (id: number) => route('opportunities', { offer: id });
 export default function Home({ stats, profile, mode, counters, recommended, recommendedEmpty, clubOffers, clubHasPosted, nextSteps }: Props) {
     const isRecruiter = mode === 'club';
     const t = useT();
+    const saver = useDataSaver();
     const { intl, number, percent } = useLocale();
     const label = useLabels();
     // The unread messages counter follows the bell's poll (lib/unread.ts).
@@ -119,8 +121,9 @@ export default function Home({ stats, profile, mode, counters, recommended, reco
             <Head title={t('nav.home')} />
 
             <div className="grid items-start gap-4 min-[900px]:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
+                {/* Data saver (decisions.md 2026-12-30): the smaller copy of the poster (720 px, ~50 KB instead of ~165 KB). */}
                 <img
-                    src={appUrl('/images/home-poster.webp')}
+                    src={appUrl(saver ? '/images/home-poster-small.webp' : '/images/home-poster.webp')}
                     alt={t('home.poster_alt')}
                     width={1536}
                     height={1024}

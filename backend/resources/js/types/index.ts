@@ -37,6 +37,8 @@ export interface SharedData {
     notifications: { unread: number; messages: number };
     /** Website app mode: the page is shown inside the phone app (header, footer and floating buttons hidden). */
     appMode: boolean;
+    /** Data saver: the signed-in account's own choice (auto / on / off), null for guests (automatic). */
+    dataSaver: 'auto' | 'on' | 'off' | null;
     [key: string]: unknown;
 }
 

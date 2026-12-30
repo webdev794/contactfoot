@@ -33,4 +33,13 @@ interface VideoDriver
     public function stream(Media $media): Response;
 
     public function delete(Media $media): void;
+
+    /** Size of the file played, in bytes, when known (shown on the data saver's Play button). */
+    public function sizeBytes(Media $media): ?int;
+
+    /**
+     * Data saver (decisions.md 2026-12-30): a link to the video's lowest quality, or null when the driver keeps one
+     * quality only (the local driver). The page plays it instead of the normal link while the data saver is on.
+     */
+    public function lowQualityUrl(Media $media, ?User $viewer): ?string;
 }

@@ -1,3 +1,4 @@
+import { SaverVideo } from '@/components/media/saver-video';
 import { btnGhost, btnPitch, btnSun } from '@/components/opportunities/offer-card';
 import { CountryOptions, FieldError, inputClass } from '@/components/passport/fields';
 import { openAuthDialog } from '@/components/site/account-menu';
@@ -98,7 +99,8 @@ interface Applicant {
         country: string | null;
     };
     match: number | null;
-    video: { title: string | null; url: string | null } | null;
+    /** url, low_url (data saver) and size: VideoStorage::playback. */
+    video: { title: string | null; url: string | null; low_url: string | null; size: number | null } | null;
     video_hidden: boolean;
     /** "Message": the conversation about this application the viewer can open (reused), and why the Messages rules refuse it now (messages.errors.*). */
     messaging: { conversation: number | null; block: string | null };
@@ -553,13 +555,10 @@ function ApplicantItem({ row }: { row: Applicant }) {
                 <ApplicantMessage row={row} />
             </div>
             {watching && row.video?.url && (
-                <video
-                    src={row.video.url}
-                    controls
-                    playsInline
-                    preload="metadata"
-                    controlsList="nodownload"
-                    className="mt-2 aspect-video w-full max-w-xl rounded-[10px] bg-black"
+                <SaverVideo
+                    video={row.video}
+                    label={row.video.title || t('virtual_trials.untitled')}
+                    className="mt-2 aspect-video w-full max-w-xl rounded-[10px]"
                 />
             )}
             <FieldError message={error} />

@@ -154,7 +154,8 @@ class VideoStudioController extends Controller
                 'public' => $m->isPublic(),
                 'seconds' => $m->duration_seconds,
                 'date' => $m->created_at?->toDateString(),
-                'url' => $this->videos->watchUrl($m, $user),
+                // url, low_url (data saver) and size (decisions.md 2026-12-30)
+                ...$this->videos->playback($m, $user),
             ])->all();
     }
 

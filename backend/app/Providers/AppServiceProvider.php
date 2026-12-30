@@ -135,6 +135,8 @@ class AppServiceProvider extends ServiceProvider
             // from their servers), and a player turning sharing on or off or making a new link.
             'player-card' => [60, 600],
             'player-card-edit' => [10, 60],
+            // Data saver (My passport, Settings › Appearance): an account changing its choice.
+            'data-saver' => [20, 120],
             // My passport › Profile photo: uploads (each one is decoded and saved again by the server) and the photo's
             // short-lived links (a page may show many photos; the browser caches each link).
             'passport-photo' => [10, 60],

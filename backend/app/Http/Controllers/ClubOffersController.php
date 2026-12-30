@@ -417,7 +417,7 @@ class ClubOffersController extends Controller
                         'country' => $profile?->residence_country ?? $profile?->origin_country,
                     ],
                     'match' => $u && $u->role === $offer->role ? MatchScore::forUserAndOffer($u, $offer) : null,
-                    'video' => $visible ? ['title' => $media->title, 'url' => $this->videos->watchUrl($media, $user)] : null,
+                    'video' => $visible ? ['title' => $media->title, ...$this->videos->playback($media, $user)] : null,
                     'video_hidden' => $a->media_id !== null && ! $visible,
                     // "Message" (messages.application): the conversation already open to the viewer (reused, never a
                     // second one) and why the Messages rules refuse it now (messages.errors.*; under 18: a parent or

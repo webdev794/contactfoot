@@ -1,3 +1,4 @@
+import { DataSaverSetting } from '@/components/media/data-saver-setting';
 import { DeleteMediaButton, duration, PublicBlockNote, VisibilitySelect, type PublicBlock } from '@/components/media/media-controls';
 import { btnGhost, btnPitch } from '@/components/opportunities/offer-card';
 import { CardShare, type CardShareData } from '@/components/passport/card-share';
@@ -105,6 +106,8 @@ function NoPassport({ mode, role }: { mode: Mode; role: string | null }) {
                             {t('coming_soon.back')}
                         </Link>
                     )}
+                    {/* Data saver: every account type has it (clubs watch applicants' videos). */}
+                    <DataSaverSetting className="border-line mt-6 border-t pt-4 text-start" />
                 </>
             )}
         </section>
@@ -339,12 +342,8 @@ function CompletenessPanel({
             {!completeness && <p className="text-mute mt-2 text-sm">{t('passport.create_intro')}</p>}
             {countries}
             {card}
-            <label className="text-mute mt-3 flex items-center gap-2 text-sm">
-                <input type="checkbox" disabled className="size-5" />
-                <span>
-                    {t('passport.data_saver')} <span className={soon}>{t('coming_soon.badge')}</span>
-                </span>
-            </label>
+            {/* Data saver (decisions.md 2026-12-30): where the prototype has it; also in Settings › Appearance. */}
+            <DataSaverSetting className="border-line mt-4 border-t pt-3" />
         </section>
     );
 }

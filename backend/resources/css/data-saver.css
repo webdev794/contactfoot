@@ -1,0 +1,13 @@
+/*
+ * Data saver (decisions.md 2026-12-30; spec: "animations are off"): while <html> has the class "data-saver"
+ * (lib/data-saver.ts), animations and transitions stop. Spinners still show, frozen, so a busy button stays visible.
+ */
+html.data-saver *,
+html.data-saver *::before,
+html.data-saver *::after {
+    animation-duration: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0s !important;
+    transition-delay: 0s !important;
+    scroll-behavior: auto !important;
+}

@@ -53,6 +53,8 @@ class User extends Authenticatable
     protected $hidden = [
         'password',
         'remember_token',
+        // Data saver (decisions.md 2026-12-30): shown to its owner only, through the shared `dataSaver` prop and "Copy my data".
+        'data_saver',
     ];
 
     /** Same defaults as the database, so a fresh model has them before it is reloaded. */
@@ -60,7 +62,11 @@ class User extends Authenticatable
         'role' => 'player',
         'language' => 'fr',
         'status' => 'active',
+        'data_saver' => 'auto',
     ];
+
+    /** Data saver choices (decisions.md 2026-12-30): auto = on with mobile data or a slow connection (spec default). */
+    public const DATA_SAVER_CHOICES = ['auto', 'on', 'off'];
 
     /** @var array<string, string> */
     protected array $codeFields = [

@@ -178,7 +178,8 @@ class PlayerCardController extends Controller
                     'title' => TypedText::clean($m->title) ?: null,
                     'category' => $m->category,
                     'seconds' => $m->duration_seconds,
-                    'url' => $this->videos->watchUrl($m, $viewer),
+                    // url, low_url (data saver) and size (decisions.md 2026-12-30)
+                    ...$this->videos->playback($m, $viewer),
                 ])->values()->all(),
         ];
     }

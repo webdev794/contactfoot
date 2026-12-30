@@ -1,0 +1,58 @@
+{
+    "// note": "Data saver (decisions.md 2026-12-30): the account's choice on My passport and Settings › Appearance, and the shared video player's Play frame. The description reuses passport.data_saver (prototype). Manual texts: review by native speakers.",
+
+    "data_saver.title": {"manual": {"fr": "Économie de données", "en": "Data saver", "es": "Ahorro de datos", "pt": "Poupança de dados", "de": "Datensparmodus", "ru": "Экономия трафика", "zh": "省流量模式", "ar": "توفير البيانات"}},
+    "data_saver.choice.auto": {"manual": {
+        "fr": "Automatique : activée avec les données mobiles ou une connexion lente (3G ou moins)",
+        "en": "Automatic: on with mobile data or a slow connection (3G or slower)",
+        "es": "Automático: activado con datos móviles o una conexión lenta (3G o menos)",
+        "pt": "Automático: ativado com dados móveis ou uma ligação lenta (3G ou menos)",
+        "de": "Automatisch: an bei mobilen Daten oder langsamer Verbindung (3G oder langsamer)",
+        "ru": "Автоматически: включена при мобильном интернете или медленном соединении (3G и медленнее)",
+        "zh": "自动：使用移动数据或网络较慢（3G 及以下）时开启",
+        "ar": "تلقائي: يعمل مع بيانات الجوال أو الاتصال البطيء (3G أو أبطأ)"
+    }},
+    "data_saver.choice.on": {"manual": {"fr": "Toujours activée", "en": "Always on", "es": "Siempre activado", "pt": "Sempre ativada", "de": "Immer an", "ru": "Всегда включена", "zh": "始终开启", "ar": "مفعّل دائمًا"}},
+    "data_saver.choice.off": {"manual": {"fr": "Désactivée", "en": "Off", "es": "Desactivado", "pt": "Desativada", "de": "Aus", "ru": "Выключена", "zh": "关闭", "ar": "متوقف"}},
+    "data_saver.state_on": {"manual": {
+        "fr": "L'économie de données est activée en ce moment sur cet appareil.",
+        "en": "Data saver is on now on this device.",
+        "es": "El ahorro de datos está activado ahora en este dispositivo.",
+        "pt": "A poupança de dados está ativada agora neste dispositivo.",
+        "de": "Der Datensparmodus ist auf diesem Gerät gerade an.",
+        "ru": "Сейчас на этом устройстве экономия трафика включена.",
+        "zh": "此设备当前已开启省流量模式。",
+        "ar": "توفير البيانات مفعّل الآن على هذا الجهاز."
+    }},
+    "data_saver.state_off": {"manual": {
+        "fr": "L'économie de données est désactivée en ce moment sur cet appareil.",
+        "en": "Data saver is off now on this device.",
+        "es": "El ahorro de datos está desactivado ahora en este dispositivo.",
+        "pt": "A poupança de dados está desativada agora neste dispositivo.",
+        "de": "Der Datensparmodus ist auf diesem Gerät gerade aus.",
+        "ru": "Сейчас на этом устройстве экономия трафика выключена.",
+        "zh": "此设备当前未开启省流量模式。",
+        "ar": "توفير البيانات متوقف الآن على هذا الجهاز."
+    }},
+    "data_saver.guest": {"manual": {
+        "fr": "Connectez-vous pour choisir. En attendant, elle s'active d'elle-même avec les données mobiles ou une connexion lente.",
+        "en": "Sign in to choose. Until then it turns on by itself with mobile data or a slow connection.",
+        "es": "Inicia sesión para elegir. Mientras tanto, se activa solo con datos móviles o una conexión lenta.",
+        "pt": "Inicie sessão para escolher. Até lá, ativa-se sozinha com dados móveis ou uma ligação lenta.",
+        "de": "Melden Sie sich an, um zu wählen. Bis dahin schaltet er sich bei mobilen Daten oder langsamer Verbindung selbst ein.",
+        "ru": "Войдите, чтобы выбрать. До этого она включается сама при мобильном интернете или медленном соединении.",
+        "zh": "登录后即可选择。在此之前，使用移动数据或网络较慢时会自动开启。",
+        "ar": "سجّل الدخول للاختيار. حتى ذلك الحين يعمل تلقائيًا مع بيانات الجوال أو الاتصال البطيء."
+    }},
+    "data_saver.play": {"manual": {"fr": "Lire la vidéo", "en": "Play the video", "es": "Reproducir el vídeo", "pt": "Reproduzir o vídeo", "de": "Video abspielen", "ru": "Воспроизвести видео", "zh": "播放视频", "ar": "تشغيل الفيديو"}},
+    "data_saver.frame_note": {"manual": {
+        "fr": "Économie de données : la vidéo ne se charge que lorsque vous appuyez sur le bouton.",
+        "en": "Data saver: the video loads only when you tap the button.",
+        "es": "Ahorro de datos: el vídeo solo se carga cuando pulsas el botón.",
+        "pt": "Poupança de dados: o vídeo só carrega quando toca no botão.",
+        "de": "Datensparmodus: Das Video lädt erst, wenn Sie auf die Schaltfläche tippen.",
+        "ru": "Экономия трафика: видео загрузится, только когда вы нажмёте на кнопку.",
+        "zh": "省流量模式：点按按钮后才会加载视频。",
+        "ar": "توفير البيانات: لا يُحمَّل الفيديو إلا عند الضغط على الزر."
+    }}
+}

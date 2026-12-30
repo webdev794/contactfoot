@@ -57,7 +57,8 @@ class AccountController extends Controller
 
         $data = [
             'exported_at' => now()->toIso8601String(),
-            'user' => $user->attributesToArray(),
+            // data_saver is hidden from every other serialization (shown to its owner only), so it is added here.
+            'user' => [...$user->attributesToArray(), 'data_saver' => $user->data_saver],
         ];
 
         // Loaded one by one and defensively: the data model is still growing.

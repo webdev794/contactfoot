@@ -1,10 +1,12 @@
 import '../css/app.css';
+import '../css/data-saver.css';
 
 import { createInertiaApp } from '@inertiajs/react';
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
 import { createRoot } from 'react-dom/client';
 import { route as routeFn } from 'ziggy-js';
 import { initializeTheme } from './hooks/use-appearance';
+import { watchDataSaver } from './lib/data-saver';
 import { activateLocale, initialLocale } from './lib/i18n';
 import { setBasePath } from './lib/site';
 
@@ -16,8 +18,10 @@ const appName = import.meta.env.VITE_APP_NAME || 'ContactFoot';
 
 // Site folder on the host ("" at the domain root, "/ContactFoot" in a subfolder), used by appUrl() / pagePath().
 // Set first, before any page or layout module is loaded: some build their link lists when imported.
-const initialPage = JSON.parse(document.getElementById('app')?.dataset.page ?? '{}') as { props?: { basePath?: string } };
+const initialPage = JSON.parse(document.getElementById('app')?.dataset.page ?? '{}') as { props?: { basePath?: string; dataSaver?: unknown } };
 setBasePath(initialPage.props?.basePath);
+// Data saver (decisions.md 2026-12-30): animations off on <html> while it is on, from the first page.
+watchDataSaver(initialPage.props?.dataSaver);
 
 // Load the page language (only its file + fallbacks) before the first render, so no raw keys flash.
 await activateLocale(initialLocale());

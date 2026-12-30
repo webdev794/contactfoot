@@ -1,4 +1,5 @@
 import { duration } from '@/components/media/media-controls';
+import { SaverVideo } from '@/components/media/saver-video';
 import { btnGhost, btnPitch, btnSun } from '@/components/opportunities/offer-card';
 import { FieldError, inputClass } from '@/components/passport/fields';
 import { openAuthDialog } from '@/components/site/account-menu';
@@ -21,6 +22,9 @@ interface DrillVideo {
     id: number;
     title: string | null;
     url: string | null;
+    /** Data saver: the lowest quality and the file size (VideoStorage::playback). */
+    low_url: string | null;
+    size: number | null;
 }
 
 interface Trial {
@@ -49,7 +53,7 @@ interface ReviewRow {
     status: SubmissionStatus;
     sent_at: string | null;
     player: { name: string | null; age: number | null; position: string | null; country: string | null };
-    videos: { drill: string; title: string | null; url: string | null; missing: boolean }[];
+    videos: { drill: string; title: string | null; url: string | null; low_url: string | null; size: number | null; missing: boolean }[];
 }
 
 interface Props {
@@ -405,14 +409,7 @@ function DrillRow({
                 </div>
             </div>
             {watching && video?.url && (
-                <video
-                    src={video.url}
-                    controls
-                    playsInline
-                    preload="metadata"
-                    controlsList="nodownload"
-                    className="mt-2 aspect-video w-full max-w-xl rounded-[10px] bg-black"
-                />
+                <SaverVideo video={video} label={video.title ?? undefined} className="mt-2 aspect-video w-full max-w-xl rounded-[10px]" />
             )}
             {editable && choosing && (
                 <ChooseVideo trialId={trialId} drill={drill} myVideos={myVideos} upload={upload} onDone={() => setChoosing(false)} />
@@ -628,14 +625,11 @@ function ReviewItem({ row }: { row: ReviewRow }) {
                 ))}
             </div>
             {playing?.url && (
-                <video
+                <SaverVideo
                     key={playing.drill}
-                    src={playing.url}
-                    controls
-                    playsInline
-                    preload="metadata"
-                    controlsList="nodownload"
-                    className="mt-2 aspect-video w-full max-w-xl rounded-[10px] bg-black"
+                    video={playing}
+                    label={t(`drills.${playing.drill}.name`)}
+                    className="mt-2 aspect-video w-full max-w-xl rounded-[10px]"
                 />
             )}
         </li>

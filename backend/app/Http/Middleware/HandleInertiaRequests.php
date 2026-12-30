@@ -52,6 +52,9 @@ class HandleInertiaRequests extends Middleware
             ],
             // Website app mode (AppMode): the page is shown inside the phone app, so the layouts hide the site's header and footer.
             'appMode' => AppMode::on($request),
+            // Data saver (decisions.md 2026-12-30): the signed-in account's own choice (auto / on / off), null for guests
+            // (automatic). The browser decides "auto" from the connection (packages/shared/src/dataSaver.ts).
+            'dataSaver' => $user?->data_saver ?? null,
             'locale' => $locale,
             'dir' => SetLocale::dir($locale),
             'locales' => collect(SetLocale::LOCALES)

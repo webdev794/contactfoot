@@ -1,4 +1,5 @@
 import { yearLabel } from '@/components/career/club-confirmations';
+import { SaverVideo } from '@/components/media/saver-video';
 import { btnGhost, btnPitch } from '@/components/opportunities/offer-card';
 import { openAuthDialog } from '@/components/site/account-menu';
 import { SiteHero } from '@/components/site/site-hero';
@@ -36,7 +37,15 @@ interface Card {
         level: 'declared' | 'trial_day' | 'club_confirmed';
     }[];
     career_total: number;
-    videos: { title: string | null; category: string | null; seconds: number | null; url: string | null }[];
+    /** url, low_url (data saver) and size: VideoStorage::playback. */
+    videos: {
+        title: string | null;
+        category: string | null;
+        seconds: number | null;
+        url: string | null;
+        low_url: string | null;
+        size: number | null;
+    }[];
 }
 
 type Viewer = { kind: 'guest' } | { kind: 'owner' } | { kind: 'member' } | { kind: 'club'; compare: string | null };
@@ -286,15 +295,7 @@ function VideoItem({ video: v }: { video: Card['videos'][number] }) {
                 </button>
             )}
             {v.url && watching && (
-                <video
-                    src={v.url}
-                    controls
-                    autoPlay
-                    playsInline
-                    preload="metadata"
-                    controlsList="nodownload"
-                    className="mt-2 aspect-video w-full rounded-[10px] bg-black"
-                />
+                <SaverVideo video={v} autoPlay label={v.title || t('player_card.video')} className="mt-2 aspect-video w-full rounded-[10px]" />
             )}
         </li>
     );

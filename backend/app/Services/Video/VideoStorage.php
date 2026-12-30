@@ -105,6 +105,27 @@ class VideoStorage
         return route('media.stream', ['media' => $media->id, 'expires' => $expires, 'token' => $this->watchToken($media, $viewer, $expires)]);
     }
 
+    /**
+     * What a page sends for one video it may show (the caller checked access; null media = nothing to play): the normal
+     * watch link, the lowest-quality link for the data saver (null while the driver keeps one quality) and the file size
+     * in bytes when known (decisions.md 2026-12-30). The pages' shared player picks the link.
+     *
+     * @return array{url: string|null, low_url: string|null, size: int|null}
+     */
+    public function playback(?Media $media, ?User $viewer): array
+    {
+        $driver = $media && $media->kind === 'video' ? $this->driverFor($media) : null;
+        if (! $media || ! $driver) {
+            return ['url' => null, 'low_url' => null, 'size' => null];
+        }
+
+        return [
+            'url' => $this->watchUrl($media, $viewer),
+            'low_url' => $driver->lowQualityUrl($media, $viewer),
+            'size' => $driver->sizeBytes($media),
+        ];
+    }
+
     public function validWatchToken(Media $media, ?User $viewer, mixed $expires, mixed $token): bool
     {
         if (! is_string($token) || ! is_numeric($expires) || (int) $expires < now()->getTimestamp()) {

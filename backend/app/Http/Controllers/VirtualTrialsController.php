@@ -260,7 +260,7 @@ class VirtualTrialsController extends Controller
                 'videos' => $submission->videos->mapWithKeys(fn (VirtualTrialVideo $v) => [$v->drill => $v->media ? [
                     'id' => $v->media->id,
                     'title' => $v->media->title,
-                    'url' => $this->videos->watchUrl($v->media, $user),
+                    ...$this->videos->playback($v->media, $user),
                 ] : null])->all(),
             ] : null;
         }
@@ -303,7 +303,8 @@ class VirtualTrialsController extends Controller
                         return [
                             'drill' => $drill,
                             'title' => $visible ? $media->title : null,
-                            'url' => $visible ? $this->videos->watchUrl($media, $user) : null,
+                            // url, low_url (data saver) and size: all null when the club may not see it
+                            ...$this->videos->playback($visible ? $media : null, $user),
                             'missing' => $media === null,
                         ];
                     })->values()->all(),

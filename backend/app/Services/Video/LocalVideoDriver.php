@@ -74,6 +74,22 @@ class LocalVideoDriver implements VideoDriver
         }
     }
 
+    public function sizeBytes(Media $media): ?int
+    {
+        $disk = Storage::disk($this->disk());
+        if (! $media->file_path || ! $disk->exists($media->file_path)) {
+            return null;
+        }
+
+        return (int) $disk->size($media->file_path);
+    }
+
+    /** One file per video on our server: the data saver's saving is "load on tap" only. */
+    public function lowQualityUrl(Media $media, ?User $viewer): ?string
+    {
+        return null;
+    }
+
     private function disk(): string
     {
         return (string) config('video.local.disk', 'local');

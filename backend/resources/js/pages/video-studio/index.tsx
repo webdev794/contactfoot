@@ -1,4 +1,5 @@
 import { DeleteMediaButton, duration, linkBtn, PublicBlockNote, VisibilitySelect, type PublicBlock } from '@/components/media/media-controls';
+import { SaverVideo } from '@/components/media/saver-video';
 import { btnGhost, btnPitch, btnSun } from '@/components/opportunities/offer-card';
 import { FieldError, inputClass } from '@/components/passport/fields';
 import { openAuthDialog } from '@/components/site/account-menu';
@@ -24,6 +25,9 @@ interface StudioVideo {
     date: string | null;
     /** Short-lived watch link (null when the video is not on this server). */
     url: string | null;
+    /** Data saver: the lowest quality (null while videos have one quality) and the file size (VideoStorage::playback). */
+    low_url: string | null;
+    size: number | null;
 }
 
 interface UploadInfo {
@@ -194,16 +198,12 @@ function Player({ video }: { video: StudioVideo | null }) {
 
     return (
         <div className="mt-4">
-            <video
+            <SaverVideo
                 key={video.id}
-                src={video.url}
-                controls
-                playsInline
-                preload="metadata"
-                controlsList="nodownload"
+                video={video}
                 onError={() => setFailed(true)}
-                className="aspect-video w-full rounded-[14px] bg-black"
-                aria-label={video.title ?? t('video_studio.watch')}
+                className="aspect-video w-full rounded-[14px]"
+                label={video.title ?? t('video_studio.watch')}
             />
             {failed && (
                 <p role="alert" className="text-alert mt-2 text-sm">
