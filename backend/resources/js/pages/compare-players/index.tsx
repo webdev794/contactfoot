@@ -1,4 +1,5 @@
 import { panel } from '@/components/network/directory';
+import { PlayerAvatar } from '@/components/network/player-avatar';
 import { btnGhost, btnPitch } from '@/components/opportunities/offer-card';
 import { openAuthDialog } from '@/components/site/account-menu';
 import { HeroStat, SiteHero } from '@/components/site/site-hero';
@@ -22,6 +23,8 @@ type ContractState = 'months' | 'free_agent' | 'unconfirmed' | 'not_given' | 'no
 interface Column {
     key: number;
     name: string;
+    /** Profile photo: the viewer's short-lived link (ProfilePhoto::urlFor), null = initials. */
+    photo: string | null;
     position: string | null;
     age: number | null;
     minor: boolean;
@@ -517,6 +520,8 @@ function CompareTable({ players, colours }: { players: Column[]; colours: number
                         <td className="w-[7.5rem] sm:w-36" />
                         {players.map((p, i) => (
                             <th key={p.key} scope="col" className={cn('px-2 pb-3 text-start align-bottom font-bold', colour(i).text)}>
+                                {/* alt="": the name follows in the same column header, which would else read it twice. */}
+                                <PlayerAvatar url={p.photo} name={p.name} decorative className="mb-1.5 size-12 text-[19px]" />
                                 <span className="block text-[17px] leading-tight break-words" dir="auto">
                                     <Typed text={p.name} />
                                 </span>

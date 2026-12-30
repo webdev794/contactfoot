@@ -197,7 +197,7 @@ it('shows real data only: no email, phone, date of birth, user ids or estimated 
 
     $props = cpProps($this, $staff, ['players' => (string) $p->id]);
     $col = $props['players'][0];
-    expect(array_keys($col))->toBe(['key', 'name', 'position', 'age', 'minor', 'country', 'height_cm', 'strong_foot', 'sex',
+    expect(array_keys($col))->toBe(['key', 'name', 'photo', 'position', 'age', 'minor', 'country', 'height_cm', 'strong_foot', 'sex',
         'contract', 'season', 'completeness', 'reliability', 'has_video'])
         ->and($col)->toMatchArray(['key' => $p->id, 'name' => 'Real Data', 'age' => 23, 'country' => 'SN', 'height_cm' => 183,
             'strong_foot' => 'both', 'sex' => 'female', 'minor' => false, 'has_video' => false, 'reliability' => 'none', 'season' => null])

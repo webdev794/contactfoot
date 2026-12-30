@@ -1,4 +1,5 @@
 import { DirectoryDialog, fieldLabel, linkBtn, panel } from '@/components/network/directory';
+import { PlayerAvatar } from '@/components/network/player-avatar';
 import { btnGhost, btnPitch, btnSun } from '@/components/opportunities/offer-card';
 import { FieldError, inputClass } from '@/components/passport/fields';
 import { openAuthDialog } from '@/components/site/account-menu';
@@ -6,7 +7,7 @@ import { HeroStat, SiteHero } from '@/components/site/site-hero';
 import SiteLayout from '@/layouts/site-layout';
 import { useLocale, useT } from '@/lib/i18n';
 import { useLabels } from '@/lib/labels';
-import { initials, pagePath } from '@/lib/site';
+import { pagePath } from '@/lib/site';
 import { cn } from '@/lib/utils';
 import { Head, Link, router, useForm } from '@inertiajs/react';
 import * as Dialog from '@radix-ui/react-dialog';
@@ -19,6 +20,8 @@ interface Player {
     /** Passport id, for the Compare button (Compare players picks passports, never user ids). */
     profile: number;
     name: string;
+    /** Profile photo: the viewer's short-lived link (ProfilePhoto::urlFor), null = initials. */
+    photo: string | null;
     position: string | null;
     age: number | null;
     minor: boolean;
@@ -464,12 +467,7 @@ function PlayerCard({ player: p, onInvite }: { player: Player; onInvite: () => v
     return (
         <article className={cn(panel, 'flex h-full flex-col')}>
             <div className="flex items-center gap-3">
-                <span
-                    aria-hidden
-                    className="bg-sun font-display flex size-14 shrink-0 items-center justify-center rounded-full text-[22px] font-extrabold text-[#2b2000]"
-                >
-                    {initials(p.name)}
-                </span>
+                <PlayerAvatar url={p.photo} name={p.name} className="size-14 text-[22px]" />
                 <div className="min-w-0">
                     <h3 className="text-[22px] leading-tight break-words" dir="auto">
                         {p.name}

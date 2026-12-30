@@ -1,4 +1,5 @@
 import { linkBtn, panel } from '@/components/network/directory';
+import { PlayerAvatar } from '@/components/network/player-avatar';
 import { btnGhost, btnPitch } from '@/components/opportunities/offer-card';
 import { FieldError, inputClass } from '@/components/passport/fields';
 import { openAuthDialog } from '@/components/site/account-menu';
@@ -7,7 +8,7 @@ import { HeroStat, SiteHero } from '@/components/site/site-hero';
 import SiteLayout from '@/layouts/site-layout';
 import { useLocale, useT } from '@/lib/i18n';
 import { useLabels } from '@/lib/labels';
-import { initials, pagePath } from '@/lib/site';
+import { pagePath } from '@/lib/site';
 import { cn } from '@/lib/utils';
 import { Head, Link, router } from '@inertiajs/react';
 import { shortDate } from '@shared/i18n';
@@ -41,6 +42,8 @@ type SelfState =
 interface Card {
     id: number;
     name: string;
+    /** Profile photo: the viewer's short-lived link (ProfilePhoto::urlFor), null = initials. */
+    photo: string | null;
     position: string | null;
     age: number | null;
     /** Country of origin, and its African region (region filter). */
@@ -352,12 +355,7 @@ function PlayerCard({ player: p, preview = false }: { player: Card; preview?: bo
     return (
         <article className={cn(panel, 'flex h-full flex-col')}>
             <div className="flex items-center gap-3">
-                <span
-                    aria-hidden
-                    className="bg-sun font-display flex size-14 shrink-0 items-center justify-center rounded-full text-[22px] font-extrabold text-[#2b2000]"
-                >
-                    {initials(p.name)}
-                </span>
+                <PlayerAvatar url={p.photo} name={p.name} className="size-14 text-[22px]" />
                 <div className="min-w-0">
                     <h3 className="text-[22px] leading-tight break-words" dir="auto">
                         {p.name}
