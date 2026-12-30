@@ -5,6 +5,12 @@ Newest entry on top. Each entry says: where we stopped, what is half-done, what 
 
 How to resume: open the project and tell Claude "read notes/resume_notes.md and continue".
 
+## 2026-12-30 (Wed) 18:00: stopped (owner's daily limit)
+- **Live:** tar 89f7f03 applied on the test server (/_deploy all OK, checked). Client list 2026-12-30 = items 1-14 (frozen). No agent running; emulator, adb and the memory watcher stopped.
+- **Tested today after the tar:** job 36 (load speed + accessibility part 1): 5 minor bugs B305-B308 (stream B), B309 (stream A): so these two features are NOT in the client list yet (after their fixes, under 2026-12-31). iPhone (WebKit) check of 74 signed-in pages on the test server (6 accounts, en/ar, app mode): all fine.
+- **Android check of APK preview 6:** B266 verified; **B269 re-opened** (offline: only the last page shown in each tab has a saved copy); new **B310** (QR PNG download in the app shares raw bytes as text). APK preview 6 NOT linked in the client list.
+- **First tomorrow:** (1) tester job 37: A's coach CV (af25bfe) + re-tests B303, B304 (job text ready in scratchpad `main-setup/job37.txt`; fill in the main commit); if it passes, list coach CV + trial day attendance under 2026-12-31. (2) Worker B: B269, B310, B305-B308; then APK preview 7 and a phone check (PC: free RAM falls to ~0 with the emulator: keep the check short). (3) Worker A: B309; A's open points (Plans "Coming soon" on Coach CV and Coaches card levels are stream B files). About 1 day.
+
 ---
 
 
