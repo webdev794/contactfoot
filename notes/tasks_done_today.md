@@ -11,6 +11,9 @@ Only what was added to the website or app, in words for the client. Newest day o
 5. "Opportunities" on phones: the search box and filters fit the screen in all 8 languages.
 6. Arabic: page titles have more room between their lines.
 7. "My passport" › "Data saver" (also in "Settings" › "Appearance"): Automatic, Always on or Off; when on, videos load only when you tap them and pages use lighter images (Automatic turns it on with mobile data or a slow connection). Also for the applicant videos on "For clubs".
+8. "Messages": a parent or guardian can reply in their child's conversations with clubs (marked "Parent or guardian of …" for everyone).
+9. "Administration" › "Two-factor sign-in": admins can add a 6-digit code from an authenticator app at sign-in (with 8 recovery codes); the team can make it required for all admins.
+10. Email check: once email is set up in "Administration" › "Settings", new accounts and changed addresses get a link to confirm their email; a parent or guardian request can only be accepted from a confirmed address. The links also work when opened in the phone app.
 
 **To test today's pages** (password for all: `password`; full login list under 2026-12-14):
 - awa.diallo@example.com: "My passport" › "Profile photo" › add a photo; then club@example.com: "My posted offers" › the offer's applicants.
@@ -18,6 +21,8 @@ Only what was added to the website or app, in words for the client. Newest day o
 - After awa.diallo@example.com adds a photo: club@example.com: "For clubs", "Compare players", "Free agents".
 - Any visitor on a phone: "Opportunities" filters.
 - test@example.com: "My passport" › "Data saver" › "Always on"; then "Video studio" or the player card: "Play the video". club@example.com: "Settings" › "Appearance" › "Data saver" › "Always on"; then "For clubs" › "Watch the video".
+- guardian@example.com: "Messages" › Kofi's conversation with a club › write a reply; then club@example.com or ward@example.com: "Messages".
+- admin@example.com: "Administration" › "Two-factor sign-in" (needs an authenticator app on a phone, e.g. Google Authenticator), then sign out and sign in again.
 
 ## 2026-12-29 (Tuesday)
 
