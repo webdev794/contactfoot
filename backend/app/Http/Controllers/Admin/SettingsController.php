@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Services\AdminConsole;
+use App\Services\AdminTwoFactors;
 use App\Services\MailSettings;
 use App\Services\TypedText;
 use Illuminate\Http\RedirectResponse;
@@ -26,6 +27,8 @@ class SettingsController extends Controller
             ...AdminConsole::frame(),
             'mail' => MailSettings::forPage(),
             'ownEmail' => $request->user()->email,
+            // Admin two-factor sign-in (decisions.md 2026-12-30): the site switch, and whether this admin uses it (needed to turn it on).
+            'twoFactorSwitch' => ['required' => AdminTwoFactors::required(), 'own' => AdminTwoFactors::confirmedFor($request->user()) !== null],
             'options' => [
                 'encryptions' => MailSettings::ENCRYPTIONS,
                 'maxText' => MailSettings::MAX_TEXT,
@@ -77,6 +80,15 @@ class SettingsController extends Controller
     public function test(Request $request): RedirectResponse
     {
         MailSettings::sendTest($request->user());
+
+        return back();
+    }
+
+    /** "Require two-factor sign-in for admin accounts" on or off (on only for an admin who uses it: AdminTwoFactors). */
+    public function twoFactor(Request $request): RedirectResponse
+    {
+        $data = $request->validate(['required' => ['required', 'boolean']], ['required.*' => 'admin.two_factor.errors.switch']);
+        AdminTwoFactors::setRequired($request->user(), (bool) $data['required']);
 
         return back();
     }

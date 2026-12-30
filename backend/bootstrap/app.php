@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\AdminTwoFactorGate;
 use App\Http\Middleware\EmailCheckNotice;
 use App\Http\Middleware\EnsureUserIsAdmin;
 use App\Http\Middleware\HandleInertiaRequests;
@@ -31,6 +32,9 @@ return Application::configure(basePath: dirname(__DIR__))
             AddLinkHeadersForPreloadedAssets::class,
             // Email check (Q21): after a sign-up or an email change that needs confirming, show where the link went.
             EmailCheckNotice::class,
+            // Admin two-factor sign-in (decisions.md 2026-12-30): the code for a session opened without it; with the switch on,
+            // an admin account without it reaches only the set-up page.
+            AdminTwoFactorGate::class,
         ]);
 
         $middleware->alias(['admin' => EnsureUserIsAdmin::class]);

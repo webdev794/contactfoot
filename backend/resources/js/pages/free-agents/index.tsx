@@ -355,7 +355,7 @@ function PlayerCard({ player: p, preview = false }: { player: Card; preview?: bo
     return (
         <article className={cn(panel, 'flex h-full flex-col')}>
             <div className="flex items-center gap-3">
-                <PlayerAvatar url={p.photo} name={p.name} className="size-14 text-[22px]" />
+                <PlayerAvatar url={p.photo} name={p.name} decorative className="size-14 text-[22px]" />
                 <div className="min-w-0">
                     <h3 className="text-[22px] leading-tight break-words" dir="auto">
                         {p.name}

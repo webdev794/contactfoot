@@ -52,6 +52,7 @@ const COUNT_AS_VALUE = new Set([
   "admin.career.requested_only",
   "admin.reason.count",
   "admin.reports.reports_count",
+  "admin.two_factor.recovery_left",
   "admin.verify.decided",
   "admin.verify.waiting",
   "club_offers.applicants.title",

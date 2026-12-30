@@ -41,6 +41,9 @@ final class AdminConsole
             'counters' => self::counters(),
             'waiting' => ['reports' => AdminReports::caseCount(), 'guardians' => AdminGuardians::heldCount(), 'sponsor_texts' => AdminSponsorTexts::waitingCount(),
                 'contracts' => AdminContracts::waitingCount(), 'requests' => AdminRequests::waitingCount()],
+            // Admin two-factor sign-in (decisions.md 2026-12-30): whether it is required, and whether the admin viewing has none
+            // (the notice above the tabs).
+            'twoFactor' => AdminTwoFactors::frameNotice(auth()->user()),
         ];
     }
 }

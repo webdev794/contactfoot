@@ -4,6 +4,7 @@ namespace App\Http\Requests\Auth;
 
 use App\Services\AuthMessages;
 use Illuminate\Auth\Events\Lockout;
+use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Auth;
@@ -47,17 +48,33 @@ class LoginRequest extends FormRequest
      */
     public function authenticate(): void
     {
+        Auth::login($this->validatedUser(), $this->boolean('remember'));
+    }
+
+    /**
+     * Checks the email and password (same limits and errors as before) without opening a session, so an admin account
+     * with two-factor sign-in can be asked for its code first (decisions.md 2026-12-30).
+     */
+    public function validatedUser(): Authenticatable
+    {
         $this->ensureIsNotRateLimited();
 
-        if (! Auth::attempt($this->only('email', 'password'), $this->boolean('remember'))) {
+        $credentials = $this->only('email', 'password');
+        $provider = Auth::guard('web')->getProvider();
+        $user = $provider->retrieveByCredentials($credentials);
+        if (! $user || ! $provider->validateCredentials($user, $credentials)) {
             RateLimiter::hit($this->throttleKey());
 
             throw ValidationException::withMessages([
                 'email' => AuthMessages::FAILED,
             ]);
         }
+        // As Auth::attempt does: a password hashed with older settings is hashed again.
+        $provider->rehashPasswordIfRequired($user, $credentials);
 
         RateLimiter::clear($this->throttleKey());
+
+        return $user;
     }
 
     /**

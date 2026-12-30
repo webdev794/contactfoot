@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\AdminDecision;
+use App\Models\AdminTwoFactor;
 use App\Models\CareerConfirmation;
 use App\Models\CareerEntry;
 use App\Models\ContractConfirmation;
@@ -143,6 +144,16 @@ class AccountController extends Controller
         $data['admin_decisions_made'] = AdminDecision::where('decided_by', $user->id)->orderBy('id')->get()
             ->map(fn (AdminDecision $d) => ['about' => $d->kind, 'decision' => $d->decision, 'decided_at' => $d->created_at?->toIso8601String()])
             ->all();
+
+        // Admin two-factor sign-in (decisions.md 2026-12-30): whether it is set up and when, the recovery codes left; never the
+        // key or the codes' hashes. The row goes with the account.
+        $twoFactor = AdminTwoFactor::where('user_id', $user->id)->first();
+        $data['admin_two_factor'] = $twoFactor ? [
+            'set_up' => $twoFactor->isConfirmed(),
+            'confirmed_at' => $twoFactor->confirmed_at?->toIso8601String(),
+            'last_used_at' => $twoFactor->last_used_at?->toIso8601String(),
+            'recovery_codes_left' => $twoFactor->recoveryCodesLeft(),
+        ] : null;
 
         // My space › Scholarships (2026-12-23): the scholarships this account's clubs posted. They belong to the club and
         // stay when the account is erased; no tracker data (players' own exports have their lines).

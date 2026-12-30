@@ -15,6 +15,7 @@ use App\Models\TrialInvitation;
 use App\Models\User;
 use App\Notifications\NewMessage;
 use Database\Seeders\DemoSeeder;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia as Assert;
 
 // Network › For clubs: talent search, shortlist, scouting notes, academy tracker and trial invitations, for verified
@@ -575,4 +576,20 @@ it('seeds the demo talent search once and keeps the club\'s later changes', func
     $this->seed(DemoSeeder::class);
     expect(ScoutingNote::count())->toBe(0)->and(AcademyPlayer::count())->toBe(2)->and(TrialInvitation::count())->toBe(1)
         ->and(AuditLog::where('action', DemoSeeder::TALENT_SEEDED_ACTION)->count())->toBe(1);
+});
+
+it('gives the card video the data saver playback: link, low-quality link and size (decisions.md 2026-12-30)', function () {
+    Storage::fake('local');
+    config(['video.driver' => 'local', 'video.local.disk' => 'local']);
+    $staff = tsStaff();
+    $adult = tsPlayer();
+    Storage::disk('local')->put('videos/'.$adult->id.'/clip.mp4', str_repeat("\x00", 2048));
+    $media = Media::create(['user_id' => $adult->id, 'kind' => 'video', 'file_path' => 'videos/'.$adult->id.'/clip.mp4',
+        'title' => 'Highlights', 'category' => 'highlights', 'visibility' => 'verified_clubs']);
+
+    $card = collect(tsProps($this, $staff)['search']['players'])->firstWhere('id', $adult->id);
+    expect(array_keys($card['video']))->toBe(['title', 'url', 'low_url', 'size'])
+        ->and($card['video']['url'])->toContain('/media/'.$media->id.'/stream?')
+        ->and($card['video']['low_url'])->toBeNull()
+        ->and($card['video']['size'])->toBe(2048);
 });
