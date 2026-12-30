@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defineConfig, searchForWorkspaceRoot } from 'vite';
+import { catalogTables, fallbackChain } from '../packages/shared/src/i18n/catalog.ts';
 import { PAGES } from '../packages/shared/src/nav.ts';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -26,9 +27,33 @@ function syncPagesForLaravel() {
     };
 }
 
+/**
+ * Website translations (decisions.md 2026-12-30 "Offers board under 3 s on 3G"): packages/shared/src/i18n/locales/<lang>.json
+ * stay the source files (scripts/i18n/build-locales.mjs; the phone app reads them whole), but the website gets each
+ * language as ONE chunk holding [its own texts, English for the keys it lacks, French for the keys both lack]
+ * (catalogTables), instead of the language + English + French in full. Runs in dev and build, before Vite's JSON
+ * plugin; resources/js/lib/i18n.ts reads these arrays, so no other website code may import a locale file.
+ */
+function localeCatalogs() {
+    const dir = path.resolve(sharedDir, 'i18n/locales').replace(/\\/g, '/') + '/';
+    const read = (locale) => JSON.parse(fs.readFileSync(dir + locale + '.json', 'utf8'));
+    return {
+        name: 'contactfoot-locale-catalogs',
+        enforce: 'pre',
+        transform(code, id) {
+            const file = id.split('?')[0].replace(/\\/g, '/');
+            if (!file.startsWith(dir) || !/^[a-z]{2}\.json$/.test(file.slice(dir.length))) return null;
+            const chain = fallbackChain(file.slice(dir.length, -5));
+            chain.slice(1).forEach((other) => this.addWatchFile(dir + other + '.json'));
+            return { code: JSON.stringify(catalogTables([JSON.parse(code), ...chain.slice(1).map(read)])), map: null };
+        },
+    };
+}
+
 export default defineConfig({
     plugins: [
         syncPagesForLaravel(),
+        localeCatalogs(),
         laravel({
             input: ['resources/css/app.css', 'resources/js/app.tsx'],
             ssr: 'resources/js/ssr.jsx',

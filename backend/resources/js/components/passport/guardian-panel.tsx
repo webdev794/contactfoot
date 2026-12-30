@@ -2,7 +2,7 @@ import { btnGhost, btnPitch } from '@/components/opportunities/offer-card';
 import { FieldError, inputClass } from '@/components/passport/fields';
 import { useLocale, useT } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
-import { router, useForm, usePage } from '@inertiajs/react';
+import { Link, router, useForm, usePage } from '@inertiajs/react';
 import { FormEvent, useEffect, useRef, useState } from 'react';
 
 /** GuardianController::panel (Q20). */
@@ -187,7 +187,18 @@ function ReceivedInvitation({ invitation }: { invitation: GuardianPanelData['rec
                 <bdi className="text-mute text-sm">{date(invitation.sent_at)}</bdi>
             </p>
             {invitation.block ? (
-                <p className="bg-sun/40 mt-2 rounded-[10px] p-3 text-sm">{t(`guardian.errors.${invitation.block}`)}</p>
+                <p className="bg-sun/40 mt-2 rounded-[10px] p-3 text-sm">
+                    {t(`guardian.errors.${invitation.block}`)}
+                    {/* The page that sends a new link (stream B's email check), right where the reason is shown. */}
+                    {invitation.block === 'email_unconfirmed' && (
+                        <>
+                            {' '}
+                            <Link href={route('verification.notice')} className="font-semibold underline underline-offset-2">
+                                {t('email_check.title')}
+                            </Link>
+                        </>
+                    )}
+                </p>
             ) : (
                 <label className="mt-2 flex items-start gap-2 text-sm">
                     <input type="checkbox" checked={confirm} onChange={(e) => setConfirm(e.target.checked)} className="mt-1 size-4" />

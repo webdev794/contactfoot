@@ -6,8 +6,8 @@ import { initials, pagePath } from '@/lib/site';
 import { cn } from '@/lib/utils';
 import { Link } from '@inertiajs/react';
 import { relativeTime } from '@shared/i18n';
-import { checkMessage, checkOffer, type MessageCheckResult } from '@shared/offerChecker';
-import { FormEvent, useState } from 'react';
+import type { MessageCheckResult } from '@shared/offerChecker';
+import { FormEvent, useRef, useState } from 'react';
 import { btnGhost, btnPitch } from './offer-card';
 import type { Activity, MyApplication, Passport } from './types';
 
@@ -125,10 +125,20 @@ export function CheckerPanel({ texts = OFFER_CHECKER_TEXTS, withContact = false 
     const t = useT();
     const [text, setText] = useState('');
     const [result, setResult] = useState<MessageCheckResult | null>(null);
+    const latest = useRef(text);
+    latest.current = text;
 
-    const check = (e: FormEvent) => {
+    // The rules (about 26 KB compressed) load on first use, not with the page (Opportunities on 3G, decisions.md
+    // 2026-12-30): fetched when the box gets the focus, so the check is still instant in practice.
+    const loadRules = () => import('@shared/offerChecker');
+    const check = async (e: FormEvent) => {
         e.preventDefault();
-        setResult(text.trim() ? (withContact ? checkMessage(text) : { ...checkOffer(text), outsideContact: false }) : null);
+        const value = text;
+        if (!value.trim()) return setResult(null);
+        const { checkMessage, checkOffer } = await loadRules();
+        // The text changed while the rules loaded: its result would not match the box.
+        if (latest.current !== value) return;
+        setResult(withContact ? checkMessage(value) : { ...checkOffer(value), outsideContact: false });
     };
     const flagKeys = result
         ? [...result.flags.map((f) => `opportunities.checker.flags.${f}`), ...(result.outsideContact ? ['messages.warn.outside_contact'] : [])]
@@ -154,6 +164,7 @@ export function CheckerPanel({ texts = OFFER_CHECKER_TEXTS, withContact = false 
                     {t(texts.label)}
                     <textarea
                         value={text}
+                        onFocus={() => void loadRules()}
                         onChange={(e) => {
                             setText(e.target.value);
                             setResult(null);

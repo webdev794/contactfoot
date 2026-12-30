@@ -2,6 +2,8 @@
 // Locale files: ./locales/<lang>.json, flat readable dot keys ("nav.home", "home.hello"...).
 // They are generated from the prototype by scripts/i18n/build-locales.mjs (hand-written keys are kept).
 
+import { catalogTables, fallbackChain } from './catalog';
+
 export const LOCALES = ['fr', 'en', 'es', 'pt', 'de', 'ru', 'zh', 'ar'] as const;
 export type Locale = (typeof LOCALES)[number];
 
@@ -37,8 +39,7 @@ export const isLocale = (value: unknown): value is Locale => typeof value === 's
 
 export const localeDir = (locale: Locale): 'rtl' | 'ltr' => (RTL_LOCALES.includes(locale) ? 'rtl' : 'ltr');
 
-/** Fallback order for a missing key: the locale itself, then English, then French. */
-export const fallbackChain = (locale: Locale): Locale[] => [...new Set<Locale>([locale, 'en', 'fr'])];
+export { catalogTables, fallbackChain };
 
 export type Messages = Record<string, string>;
 export type TranslateParams = Record<string, string | number>;

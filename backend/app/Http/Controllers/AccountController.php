@@ -8,6 +8,7 @@ use App\Models\CareerConfirmation;
 use App\Models\CareerEntry;
 use App\Models\ContractConfirmation;
 use App\Models\ConversationParticipant;
+use App\Models\EmailCheck;
 use App\Models\Guardian;
 use App\Models\GuardianInvitation;
 use App\Models\Scholarship;
@@ -100,6 +101,14 @@ class AccountController extends Controller
         // As on the panel (B97): never to an account under 18, the child's name only if it passes the contact checker.
         $data['guardian_invitations_received'] = GuardianInvitation::shownTo($user)->with('minor.playerProfile', 'minor.coachProfile')->orderBy('id')->get()
             ->map(fn (GuardianInvitation $i) => ['from' => GuardianInvitation::shownName($i->minor), 'sent_at' => $i->updated_at?->toIso8601String()])->all();
+        // Email check (Q21): the address this account must still confirm and when its link was last sent (null: nothing
+        // to confirm). Its own address only; the row goes once the address is confirmed.
+        $check = EmailCheck::where('user_id', $user->id)->first();
+        $data['email_check'] = $check ? [
+            'email' => $check->email,
+            'link_sent_at' => $check->sent_at?->toIso8601String(),
+            'started_at' => $check->created_at?->toIso8601String(),
+        ] : null;
 
         // Data › Free agents: the club's decision on the contract status this player declared (the club's name, never who
         // decided), and the decisions this account took for its club (no player data: the players' own exports have it).

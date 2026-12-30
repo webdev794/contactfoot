@@ -21,13 +21,15 @@
             <meta name="twitter:card" content="summary">
         @endisset
 
-        <link rel="preconnect" href="https://fonts.googleapis.com">
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;500;600&family=Noto+Sans:wght@400;600;800&family=Noto+Sans+Arabic:wght@400;600;800&family=Noto+Sans+SC:wght@400;600;800&display=swap" rel="stylesheet">
-
+        {{-- Fonts are self-hosted in app.css (resources/css/fonts.css): no blocking stylesheet from another site (decisions.md 2026-12-30 "Offers board under 3 s on 3G"). --}}
         @routes
         @viteReactRefresh
         @vite(['resources/js/app.tsx', "resources/js/pages/{$page['component']}.tsx"])
+        {{-- The page language's texts (one chunk, see localeCatalogs() in vite.config.js) load next to app.js, not after it. --}}
+        @php($localeCatalog = \App\Services\LocaleCatalog::url($locale))
+        @if ($localeCatalog)
+            <link rel="modulepreload" href="{{ $localeCatalog }}">
+        @endif
         @inertiaHead
     </head>
     <body class="font-sans antialiased">

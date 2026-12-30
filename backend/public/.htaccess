@@ -4,6 +4,16 @@
     DirectorySlash Off
 </IfModule>
 
+# Built files (public/build/assets/<name>-<8-character hash>.js|css|woff2) get a new name whenever they change, so phones
+# keep them for a year and never ask again (3G, decisions.md 2026-12-30 "Offers board under 3 s on 3G"). FilesMatch
+# reads only the file name: no other file of the site has such a name (Http/CacheHeadersTest); build/manifest.json
+# and the pages are not matched.
+<IfModule mod_headers.c>
+    <FilesMatch "-[A-Za-z0-9_-]{8}\.(js|css|woff2)$">
+        Header set Cache-Control "public, max-age=31536000, immutable"
+    </FilesMatch>
+</IfModule>
+
 <IfModule mod_rewrite.c>
     <IfModule mod_negotiation.c>
         Options -MultiViews -Indexes

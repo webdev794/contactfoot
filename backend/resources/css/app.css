@@ -1,4 +1,6 @@
 @import 'tailwindcss';
+/* Self-hosted Barlow / Noto fonts (decisions.md 2026-12-30 'Offers board under 3 s on 3G'); Chinese loads Noto Sans SC from Google only on zh pages (lib/i18n.ts). */
+@import './fonts.css';
 
 @plugin 'tailwindcss-animate';
 

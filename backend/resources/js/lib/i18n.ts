@@ -1,19 +1,36 @@
 import type { SharedData } from '@/types';
 import { usePage } from '@inertiajs/react';
-import {
-    DEFAULT_LOCALE,
-    INTL_LOCALES,
-    isLocale,
-    loadCatalog,
-    localeDir,
-    translate,
-    type Locale,
-    type Messages,
-    type TranslateParams,
-} from '@shared/i18n';
+import { DEFAULT_LOCALE, INTL_LOCALES, isLocale, localeDir, translate, type Locale, type Messages, type TranslateParams } from '@shared/i18n';
 import { useCallback, useEffect, useMemo, useSyncExternalStore } from 'react';
 
-// Messages of the active locale (+ English and French fallbacks), loaded lazily per locale.
+// Messages of the active locale (+ English and French fallbacks), loaded lazily per locale: ONE chunk per language,
+// [its own texts, English for the keys it lacks, French for the keys both lack], built from the shared locale files by
+// the localeCatalogs() plugin in vite.config.js (decisions.md 2026-12-30 "Offers board under 3 s on 3G"). The page's
+// own language is also preloaded by app.blade.php, next to app.js.
+const catalogFiles = import.meta.glob<Messages[]>('../../../../packages/shared/src/i18n/locales/*.json', { import: 'default' });
+const catalogs = new Map<Locale, Promise<Messages[]>>();
+
+function loadCatalog(locale: Locale): Promise<Messages[]> {
+    let p = catalogs.get(locale);
+    if (!p) {
+        const file = Object.keys(catalogFiles).find((f) => f.endsWith(`/${locale}.json`));
+        p = file ? catalogFiles[file]() : Promise.resolve([]);
+        p.catch(() => catalogs.delete(locale));
+        catalogs.set(locale, p);
+    }
+    return p;
+}
+
+// Chinese texts use Noto Sans SC from Google Fonts (about 100 slices, too many to keep on our host): its stylesheet
+// is added only once a page is shown in Chinese, and never blocks the first paint (font-display: swap). The other
+// languages' fonts are self-hosted (resources/css/fonts.css).
+const ZH_FONT_CSS = 'https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;600;800&display=swap';
+function loadLocaleFont(locale: Locale): void {
+    if (locale !== 'zh' || typeof document === 'undefined' || document.getElementById('font-zh')) return;
+    const link = Object.assign(document.createElement('link'), { id: 'font-zh', rel: 'stylesheet', href: ZH_FONT_CSS });
+    document.head.appendChild(link);
+}
+
 type State = { locale: Locale; catalog: Messages[] };
 
 let state: State = { locale: DEFAULT_LOCALE, catalog: [] };
@@ -33,6 +50,7 @@ export async function activateLocale(locale: Locale): Promise<void> {
     if (typeof document !== 'undefined') {
         document.documentElement.lang = locale;
         document.documentElement.dir = localeDir(locale);
+        loadLocaleFont(locale);
     }
     listeners.forEach((l) => l());
 }
