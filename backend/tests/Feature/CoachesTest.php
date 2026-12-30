@@ -261,3 +261,22 @@ it('has every coaches text in all 8 languages, read from the page', function () 
             ->and($messages['protect.agent.not_checked'])->toContain($messages['agents.card.checked']);
     }
 });
+
+it('tags the coaches with at least one diploma verified by the team, never a declared or refused one', function () {
+    $verified = chCoach('Verified Coach');
+    $verified->coachProfile->diplomas()->create(['title' => 'UEFA B', 'issuer' => 'FSF', 'year' => 2020])
+        ->forceFill(['status' => 'verified'])->save();
+    $verified->coachProfile->diplomas()->create(['title' => 'Futsal', 'issuer' => 'FSF', 'year' => 2021]);
+    $other = chCoach('Declared Coach');
+    $other->coachProfile->diplomas()->create(['title' => 'CAF C', 'issuer' => 'FSF', 'year' => 2019]);
+    $other->coachProfile->diplomas()->create(['title' => 'CAF B', 'issuer' => 'FSF', 'year' => 2022])
+        ->forceFill(['status' => 'refused'])->save();
+    chCoach('No Diploma');
+
+    $cards = collect(chProps($this, null)['coaches'])->keyBy('name');
+    expect($cards['Verified Coach']['verified_diplomas'])->toBeTrue()
+        ->and($cards['Declared Coach']['verified_diplomas'])->toBeFalse()
+        ->and($cards['No Diploma']['verified_diplomas'])->toBeFalse()
+        // A yes / no only: never the diplomas, their count or documents.
+        ->and($cards['Verified Coach'])->not->toHaveKeys(['diplomas', 'verified_diplomas_count']);
+});

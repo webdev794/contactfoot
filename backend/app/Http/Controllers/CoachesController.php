@@ -40,6 +40,8 @@ class CoachesController extends Controller
         $user = $request->user();
 
         $coaches = CoachProfile::inDirectory()->with('user:id,name', 'careerEntries')
+            // Coach CV: diplomas checked by the Contactfoot team (a count only, never the diplomas or their documents).
+            ->withCount(['diplomas as verified_diplomas_count' => fn ($q) => $q->where('status', 'verified')])
             ->get()
             ->sortBy([
                 // Licences checked by Contactfoot first, licences the team could not confirm last (Administration).
@@ -122,6 +124,8 @@ class CoachesController extends Controller
             'womens_football' => (bool) $c->womens_football,
             'current_role' => $now ? ['role' => $now->role, 'club' => $now->club_name] : null,
             'career_count' => $c->careerEntries->count(),
+            // At least one diploma verified by the Contactfoot team: the card's "Verified diplomas" tag.
+            'verified_diplomas' => (int) ($c->verified_diplomas_count ?? 0) > 0,
             'career' => $c->careerEntries->take(self::MAX_CAREER_SHOWN)->map(fn (CoachCareerEntry $e) => $e->publicData())->values()->all(),
         ];
     }

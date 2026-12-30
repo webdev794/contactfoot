@@ -37,6 +37,8 @@ interface Coach {
     current_role: { role: string; club: string } | null;
     /** Number of coaching career entries, and the latest of them (at most 10). */
     career_count: number;
+    /** At least one diploma verified by the Contactfoot team (Coach CV). */
+    verified_diplomas: boolean;
     /** The viewer's short-lived link to the profile photo, or null (initials). */
     photo: string | null;
     career: CoachEntry[];
@@ -251,6 +253,11 @@ function CoachCard({ coach: c, own, onMessage }: { coach: Coach; own: boolean; o
                 {c.womens_football && (
                     <li>
                         <span className={tag}>{t('opportunities.tag.womens')}</span>
+                    </li>
+                )}
+                {c.verified_diplomas && (
+                    <li>
+                        <span className={tag}>{t('coach_cv.diplomas')}</span>
                     </li>
                 )}
                 {c.availability_status && (
