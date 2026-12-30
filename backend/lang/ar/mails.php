@@ -39,4 +39,14 @@ return [
         'stop_messages' => 'إيقاف رسائل البريد عن الرسائل الجديدة',
         'settings' => 'تغيير اختيارات البريد',
     ],
+    // Email change (decisions.md 2026-12-30): told to the OLD address (App\Services\OldAddressNotice, EmailChangedMail).
+    'email_changed' => [
+        'subject' => 'تم تغيير عنوان البريد الإلكتروني لحسابك على Contactfoot',
+        'intro' => 'تم تغيير عنوان البريد الإلكتروني لحسابك على Contactfoot إلى :address بتاريخ :date.',
+        'if_you' => 'إذا كنت أنت من غيّره، فلا داعي لفعل أي شيء: سيراسلك Contactfoot من الآن على العنوان الجديد فقط.',
+        'not_you' => 'إذا لم تكن أنت، فقد يكون شخص آخر يستخدم حسابك. تواصل فورًا مع فريق Contactfoot: رابط إعادة تعيين كلمة المرور سيُرسل الآن إلى العنوان الجديد.',
+        'contact' => 'التواصل مع فريق Contactfoot',
+        'still_in' => 'إذا كان لا يزال بإمكانك تسجيل الدخول: غيّر كلمة المرور وأعد عنوانك في الإعدادات.',
+        'password' => 'تغيير كلمة المرور',
+    ],
 ];

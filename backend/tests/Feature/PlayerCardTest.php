@@ -201,8 +201,9 @@ it('shows a public photo only when it is public by the Media rules', function ()
     $this->get($photo)->assertNotFound();
 });
 
-it('has Open Graph tags in the request language and noindex', function () {
+it('has Open Graph tags in the preview language and noindex', function () {
     $p = pcPlayer();
+    $p->user->forceFill(['language' => 'en'])->save();
     $token = pcShare($this, $p);
     $url = route('card.show', ['token' => $token]);
 
@@ -214,16 +215,44 @@ it('has Open Graph tags in the request language and noindex', function () {
         ->assertSee('<meta property="og:url" content="'.e($url).'">', false)
         ->assertSee('<title inertia>Yaya Card – Striker</title>', false);
 
-    $this->withHeader('Accept-Language', 'fr')->get($url)
-        ->assertSee('<meta property="og:title" content="Yaya Card – Attaquant">', false);
+    $this->get($url.'?lang=fr')->assertSee('<meta property="og:title" content="Yaya Card – Attaquant">', false);
 
     // No club and no country: the default description. Other pages have no Open Graph tags.
     $bare = pcPlayer(30, ['current_club' => null, 'origin_country' => null, 'residence_country' => null, 'position' => null]);
+    $bare->user->forceFill(['language' => 'en'])->save();
     $this->withHeader('Accept-Language', 'en')->get(route('card.show', ['token' => pcShare($this, $bare)]))
         ->assertSee('<meta property="og:title" content="Yaya Card">', false)
         ->assertSee('<meta property="og:description" content="Player card on Contactfoot">', false)
         ->assertInertia(fn (Assert $page) => $page->where('card.age_group', ['from' => 30, 'to' => null]));
     $this->get(route('home'))->assertDontSee('og:title', false)->assertDontSee('noindex', false);
+});
+
+it('gives chat apps the preview in the card owner\'s language, and a visitor\'s own choice first (B266: the link has no ?lang=)', function () {
+    $p = pcPlayer();
+    $p->user->forceFill(['language' => 'ar'])->save();
+    $token = pcShare($this, $p);
+    $url = route('card.show', ['token' => $token]);
+    $arabic = '<meta property="og:title" content="Yaya Card – '.__('card.positions.striker', [], 'ar').'">';
+
+    // A chat app's server: no cookie, its own Accept-Language (or none): the owner's language.
+    $this->get($url)->assertSee($arabic, false)->assertSee('<meta property="og:locale" content="ar">', false)
+        ->assertSee('<meta property="og:description" content="AS Lagune · '.Locale::getDisplayRegion('und_CI', 'ar').'">', false);
+    $this->withHeader('Accept-Language', 'en-US,en;q=0.9')->get($url)->assertSee($arabic, false);
+    $this->flushHeaders();
+
+    // The visitor's own choice: ?lang= on the address, the signed-in account's language, the language picked in this browser.
+    $this->get($url.'?lang=pt')->assertSee('<meta property="og:title" content="Yaya Card – '.__('card.positions.striker', [], 'pt').'">', false);
+    $club = User::factory()->create(['role' => 'club', 'language' => 'zh']);
+    $this->actingAs($club)->get($url)->assertSee('<meta property="og:locale" content="zh">', false);
+    auth()->forgetGuards();
+
+    $this->withCookie('locale', 'de')->get($url)->assertSee('<meta property="og:locale" content="de">', false);
+
+    // The link on My passport (and so the QR code) is exactly the shared link, whatever language the player browses in.
+    $p->user->forceFill(['language' => 'en'])->save();
+    $this->actingAs($p->user->fresh())->get(route('passport', ['lang' => 'ru']))->assertOk()
+        ->assertInertia(fn (Assert $page) => $page->where('card.url', $url));
+    expect(parse_url($url, PHP_URL_QUERY))->toBeNull();
 });
 
 it('keeps the link preview position names equal to the shared translations', function () {

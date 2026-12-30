@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Middleware\SetLocale;
 use App\Models\CareerEntry;
 use App\Models\Club;
 use App\Models\Media;
@@ -77,7 +78,7 @@ class PlayerCardController extends Controller
         return Inertia::render('card/show', [
             'card' => $card,
             'viewer' => $this->viewer($profile, $viewer),
-        ])->withViewData(['shareMeta' => $this->meta($card, $token)])
+        ])->withViewData(['shareMeta' => $this->meta($card, $token, self::previewLocale($request, $profile))])
             ->toResponse($request)
             ->header('X-Robots-Tag', 'noindex, nofollow');
     }
@@ -219,24 +220,41 @@ class PlayerCardController extends Controller
     }
 
     /**
-     * Link previews (WhatsApp, Facebook, X…): Open Graph tags in the page's HTML, in the request's language (chat apps'
-     * servers send no cookie: SetLocale falls back to the browser language, else French). Title = name + position;
-     * description = current club and country; image = the public photo, else the site's logo.
+     * The link preview's language (decisions.md 2026-12-30 "Player card: link previews per language"). The shared link has
+     * no ?lang= (B266), and chat apps' servers (WhatsApp, Telegram, Facebook…) fetch it with no cookie and their own
+     * server's Accept-Language, not the reader's: so the visitor's own choice counts first (?lang= on the address, the
+     * language picked in this browser, the signed-in account's language), else the card owner's account language (the
+     * people a player sends the card to mostly read the player's language), else the page's language.
+     */
+    public static function previewLocale(Request $request, PlayerProfile $p): string
+    {
+        $account = $request->user()?->language;
+        $chosen = SetLocale::fromCookie($request) ?? (SetLocale::isSupported($account) ? $account : null);
+        if ($chosen !== null) {
+            return $chosen;
+        }
+        $owner = $p->user?->language;
+
+        return SetLocale::isSupported($owner) ? $owner : app()->getLocale();
+    }
+
+    /**
+     * Link previews (WhatsApp, Facebook, X…): Open Graph tags in the page's HTML, in $locale (previewLocale). Title = name
+     * + position; description = current club and country; image = the public photo, else the site's logo.
      *
      * @param  array<string, mixed>  $card
      * @return array<string, string>
      */
-    private function meta(array $card, string $token): array
+    private function meta(array $card, string $token, string $locale): array
     {
-        $locale = app()->getLocale();
-        $position = $card['position'] ? __("card.positions.{$card['position']}") : null;
+        $position = $card['position'] ? __("card.positions.{$card['position']}", [], $locale) : null;
         $position = $position === "card.positions.{$card['position']}" ? null : $position;
         $country = self::countryName($card['origin_country'] ?? $card['residence_country'], $locale);
         $description = implode(' · ', array_filter([$card['current_club'], $country]));
 
         return [
-            'title' => $position ? __('card.title', ['name' => $card['name'], 'position' => $position]) : $card['name'],
-            'description' => $description !== '' ? $description : __('card.description'),
+            'title' => $position ? __('card.title', ['name' => $card['name'], 'position' => $position], $locale) : $card['name'],
+            'description' => $description !== '' ? $description : __('card.description', [], $locale),
             'image' => $card['photo'] ?? url('images/contactfoot-card.png'),
             'url' => route('card.show', ['token' => $token]),
             'locale' => str_replace('-', '_', $locale),

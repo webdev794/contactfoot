@@ -39,4 +39,14 @@ return [
         'stop_messages' => 'Stop emails about new messages',
         'settings' => 'Change my email choices',
     ],
+    // Email change (decisions.md 2026-12-30): told to the OLD address (App\Services\OldAddressNotice, EmailChangedMail).
+    'email_changed' => [
+        'subject' => 'Your Contactfoot email address was changed',
+        'intro' => 'The email address of your Contactfoot account was changed to :address on :date.',
+        'if_you' => 'If you made this change, you have nothing to do: Contactfoot now writes to the new address only.',
+        'not_you' => 'If this was not you, someone else may be using your account. Contact the Contactfoot team at once: a password reset would now go to the new address.',
+        'contact' => 'Contact the Contactfoot team',
+        'still_in' => 'If you can still sign in: change your password and put your address back in Settings.',
+        'password' => 'Change my password',
+    ],
 ];

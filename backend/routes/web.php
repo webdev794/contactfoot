@@ -95,6 +95,9 @@ Route::middleware('throttle:player-card')->prefix('card/{token}')->name('card.')
 // child reports it (on hold until an admin checks). Rules in GuardianInvitation / Guardian.
 Route::middleware('auth')->prefix('guardian')->name('guardian.')->group(function () {
     Route::post('invitations', [GuardianController::class, 'invite'])->middleware('throttle:guardian-invites')->name('invite');
+    // A request made before email was set up (or whose email failed): the child sends its email now (decisions.md 2026-12-30).
+    Route::post('invitations/{invitation}/send-email', [GuardianController::class, 'sendEmailNow'])
+        ->whereNumber('invitation')->middleware('throttle:guardian-email-now')->name('send_email');
     Route::middleware('throttle:guardian')->group(function () {
         Route::delete('invitations/{invitation}', [GuardianController::class, 'cancel'])->name('cancel');
         Route::post('invitations/{invitation}/accept', [GuardianController::class, 'accept'])->name('accept');

@@ -1,4 +1,5 @@
 import { btnGhost, btnPitch } from '@/components/opportunities/offer-card';
+import { CardQr } from '@/components/passport/card-qr';
 import { FieldError, inputClass } from '@/components/passport/fields';
 import { useLocale, useT } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
@@ -112,6 +113,7 @@ export function CardShare({ data }: { data: CardShareData }) {
                                     {t('player_card.turn_off')}
                                 </button>
                             </p>
+                            <CardQr url={data.url} />
                         </>
                     ) : (
                         <>

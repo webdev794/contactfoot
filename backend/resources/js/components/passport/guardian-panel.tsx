@@ -3,6 +3,7 @@ import { FieldError, inputClass } from '@/components/passport/fields';
 import { useLocale, useT } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import { Link, router, useForm, usePage } from '@inertiajs/react';
+import { shortDate } from '@shared/i18n';
 import { FormEvent, useEffect, useRef, useState } from 'react';
 
 /** GuardianController::panel (Q20). */
@@ -12,7 +13,19 @@ export interface GuardianPanelData {
     /** Why the child can't ask anyone now (guardian.errors.*), null when the form is open. */
     inviteBlock: string | null;
     links: { id: number; side: 'child' | 'guardian'; name: string | null; since: string | null; state: string | null }[];
-    sent: { id: number; email: string; declined: boolean; sent_at: string | null }[];
+    /** Email is set up (Administration › Settings): requests are emailed with a link. */
+    emailOn: boolean;
+    sent: {
+        id: number;
+        email: string;
+        declined: boolean;
+        sent_at: string | null;
+        /** The day the email went to the invited address, null when never sent or failed (decisions.md 2026-12-30). */
+        emailed_at: string | null;
+        email_failed: boolean;
+        /** "Send the email now" (made before email was set up, or the email failed). */
+        can_email: boolean;
+    }[];
     /** child: null when the account name failed the contact checker (B97): sentences without the name. */
     received: { id: number; child: string | null; sent_at: string | null; block: string | null }[];
     reportTypes: string[];
@@ -85,7 +98,7 @@ export function GuardianPanel({ data }: { data: GuardianPanelData }) {
                         (data.inviteBlock ? (
                             <p className="bg-sun/40 mt-3 rounded-[10px] p-3 text-sm">{t(`guardian.errors.${data.inviteBlock}`)}</p>
                         ) : (
-                            <InviteForm />
+                            <InviteForm emailOn={data.emailOn} />
                         ))}
                 </div>
             )}
@@ -93,7 +106,7 @@ export function GuardianPanel({ data }: { data: GuardianPanelData }) {
     );
 }
 
-function InviteForm() {
+function InviteForm({ emailOn }: { emailOn: boolean }) {
     const t = useT();
     const form = useForm({ email: '' });
     const [sent, setSent] = useState(false);
@@ -130,10 +143,10 @@ function InviteForm() {
             <FieldError message={form.errors.email} />
             {sent && (
                 <p role="status" className="mt-2 text-sm">
-                    {t('guardian.child.sent')}
+                    {t(emailOn ? 'guardian.child.sent_email' : 'guardian.child.sent')}
                 </p>
             )}
-            <p className="text-mute mt-2 text-[13px]">{t('guardian.child.how')}</p>
+            <p className="text-mute mt-2 text-[13px]">{t(emailOn ? 'guardian.child.how_email' : 'guardian.child.how')}</p>
         </form>
     );
 }
@@ -147,23 +160,47 @@ function SentInvitation({ invitation }: { invitation: GuardianPanelData['sent'][
     const t = useT();
     const date = useDate();
     const [busy, setBusy] = useState(false);
+    const { intl } = useLocale();
     const cancel = () => {
         setBusy(true);
         router.delete(route('guardian.cancel', invitation.id), { preserveScroll: true, onFinish: () => setBusy(false) });
     };
+    const sendEmail = () => {
+        setBusy(true);
+        router.post(route('guardian.send_email', invitation.id), {}, { preserveScroll: true, onFinish: () => setBusy(false) });
+    };
+    // The email to the invited address (decisions.md 2026-12-30): sent on that day, failed, or not sent yet (asked
+    // before Contactfoot sent emails); nothing while email is not set up and the request was never emailed.
+    const emailLine = invitation.declined
+        ? null
+        : invitation.emailed_at
+          ? t('guardian.child.emailed', { date: shortDate(invitation.emailed_at, intl) })
+          : invitation.email_failed
+            ? t('guardian.child.email_failed')
+            : invitation.can_email
+              ? t('guardian.child.not_emailed')
+              : null;
     return (
         <li className={row}>
-            <span>
-                <span className="font-semibold" dir="ltr">
+            <span className="min-w-0">
+                <span className="font-semibold break-all" dir="ltr">
                     {invitation.email}
                 </span>
                 <span className="text-mute block text-sm">
                     {invitation.declined ? t('guardian.child.declined') : t('guardian.child.waiting', { date: date(invitation.sent_at) })}
                 </span>
+                {emailLine && <span className="text-mute block text-sm">{emailLine}</span>}
             </span>
-            <button type="button" onClick={cancel} disabled={busy} className={btnGhost}>
-                {invitation.declined ? t('guardian.child.remove') : t('guardian.child.cancel')}
-            </button>
+            <span className="flex flex-wrap gap-2">
+                {invitation.can_email && (
+                    <button type="button" onClick={sendEmail} disabled={busy} className={btnPitch}>
+                        {t('guardian.child.send_email')}
+                    </button>
+                )}
+                <button type="button" onClick={cancel} disabled={busy} className={btnGhost}>
+                    {invitation.declined ? t('guardian.child.remove') : t('guardian.child.cancel')}
+                </button>
+            </span>
         </li>
     );
 }
