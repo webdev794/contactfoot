@@ -7,10 +7,15 @@ Only what was added to the website or app, in words for the client. Newest day o
 1. "My posted offers": clubs see each applicant's profile photo (as the player chose: public or verified clubs only).
 2. "Coaches": coaches' profile photos on their cards (public photos for everyone; "verified clubs only" photos for verified clubs).
 3. "My passport": the "A video" step now opens "Video studio".
+4. "For clubs", "Compare players" and "Free agents": verified clubs see players' profile photos (as each player chose).
+5. "Opportunities" on phones: the search box and filters fit the screen in all 8 languages.
+6. Arabic: page titles have more room between their lines.
 
 **To test today's pages** (password for all: `password`; full login list under 2026-12-14):
 - awa.diallo@example.com: "My passport" › "Profile photo" › add a photo; then club@example.com: "My posted offers" › the offer's applicants.
 - coach@example.com: "My passport" › "Profile photo" › add a photo, "Who can see it": public; then any visitor: "Coaches".
+- After awa.diallo@example.com adds a photo: club@example.com: "For clubs", "Compare players", "Free agents".
+- Any visitor on a phone: "Opportunities" filters.
 
 ## 2026-12-29 (Tuesday)
 
