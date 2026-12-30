@@ -27,6 +27,18 @@ it('gives every page the visitor\'s language and direction on <html>, in all 8 l
     ['fr', 'ltr'], ['en', 'ltr'], ['es', 'ltr'], ['pt', 'ltr'], ['de', 'ltr'], ['ru', 'ltr'], ['zh', 'ltr'], ['ar', 'rtl'],
 ]);
 
+it('gives error pages (403, 404) the page\'s language and direction on <html>', function (string $locale, string $dir) {
+    // B307: the error layout (errors/minimal.blade.php) said lang="en" with no dir in every language.
+    $this->withCookie('locale', $locale)->get('/no-such-page-b307')
+        ->assertNotFound()
+        ->assertSee("<html lang=\"$locale\" dir=\"$dir\">", false);
+
+    $user = User::factory()->create(['language' => $locale]);
+    $this->actingAs($user)->withCookie('locale', $locale)->get('/admin')
+        ->assertForbidden()
+        ->assertSee("<html lang=\"$locale\" dir=\"$dir\">", false);
+})->with([['ar', 'rtl'], ['fr', 'ltr'], ['zh', 'ltr']]);
+
 it('keeps "Skip to content" first and the page title band inside <main>', function () {
     $layout = a11ySource('js/layouts/site-layout.tsx');
     expect($layout)->toContain('href="#main"')
