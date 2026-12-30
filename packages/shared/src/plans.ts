@@ -130,7 +130,7 @@ export const PLAN_CARDS: readonly PlanCard[] = [
     popular: false,
     features: [
       now("coach_roles"),
-      later("coach_cv"), // licences are declared, not checked yet
+      now("coach_cv"), // Coach CV and verified diplomas: built 2026-12-30 (free for now, like everything)
       now("club_contact"),
       later("alerts"),
     ],
