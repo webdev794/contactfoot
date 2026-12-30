@@ -85,6 +85,8 @@ it('links each field error to its field and never uses a positive tabindex', fun
     $error = a11ySource('js/components/input-error.tsx');
     expect($error)->toContain("setAttribute('aria-invalid', 'true')")
         ->toContain("setAttribute('aria-describedby'");
+    // B305: FieldError (offer form, passport, admin…) is drawn by InputError, so it links its field the same way.
+    expect(a11ySource('js/components/passport/fields.tsx'))->toContain('return <InputError message={message} role="alert" className="font-normal" />;');
 
     $files = new RecursiveIteratorIterator(new RecursiveDirectoryIterator(resource_path('js'), FilesystemIterator::SKIP_DOTS));
     $positive = [];

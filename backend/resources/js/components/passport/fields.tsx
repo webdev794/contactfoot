@@ -1,4 +1,5 @@
-import { useLocale, useT } from '@/lib/i18n';
+import InputError from '@/components/input-error';
+import { useLocale } from '@/lib/i18n';
 import { useLabels } from '@/lib/labels';
 import { useMemo } from 'react';
 import type { PassportOptions } from './types';
@@ -75,13 +76,7 @@ export function CountryOptions({ options }: { options: Pick<PassportOptions, 'co
     );
 }
 
-/** Server errors are translation keys (passport.errors.*). */
+/** Server errors are translation keys (passport.errors.*). B305: drawn by InputError, so the field before it gets aria-invalid and aria-describedby like every other form. */
 export function FieldError({ message }: { message?: string }) {
-    const t = useT();
-    if (!message) return null;
-    return (
-        <p role="alert" className="text-alert text-sm font-normal">
-            {t(message)}
-        </p>
-    );
+    return <InputError message={message} role="alert" className="font-normal" />;
 }
