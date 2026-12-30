@@ -57,6 +57,18 @@ it('has a focus ring that shows on light and dark backgrounds and field borders 
         ->toContain('--input: var(--cf-field);');
 });
 
+it('draws the focus ring inside the buttons of a clipped (overflow-hidden) button group', function () {
+    // B306: the ring outside the button is cut off by the group's overflow-hidden.
+    expect(a11ySource('css/app.css'))->toContain(".focus-inset :focus-visible {\n        outline-offset: -3px;\n        box-shadow: inset 0 0 0 5px #10201a;");
+    foreach (['js/pages/opportunities/index.tsx', 'js/pages/clubs/index.tsx', 'js/pages/free-agents/index.tsx', 'js/components/admin/admin-shell.tsx'] as $file) {
+        foreach (explode("\n", a11ySource($file)) as $line) {
+            if (str_contains($line, 'overflow-hidden rounded-[10px] border')) {
+                expect($line)->toContain('focus-inset');
+            }
+        }
+    }
+});
+
 it('links each field error to its field and never uses a positive tabindex', function () {
     $error = a11ySource('js/components/input-error.tsx');
     expect($error)->toContain("setAttribute('aria-invalid', 'true')")

@@ -256,7 +256,7 @@ function Recruiter({
                 <div
                     role="group"
                     aria-label={t('free_agents.filters.label')}
-                    className="border-line bg-surface grid w-full grid-cols-2 overflow-hidden rounded-[10px] border sm:flex sm:w-auto"
+                    className="border-line bg-surface focus-inset grid w-full grid-cols-2 overflow-hidden rounded-[10px] border sm:flex sm:w-auto"
                 >
                     {FILTERS.map((f) => (
                         <button
