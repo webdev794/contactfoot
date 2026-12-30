@@ -369,10 +369,12 @@ class ClubsController extends Controller
         $ids = $profiles->pluck('user_id')->all();
         $videos = Media::whereIn('user_id', $ids)->where('kind', 'video')->with('user.playerProfile')
             ->orderByDesc('id')->get()->groupBy('user_id');
+        // Profile photos of the whole list in a fixed number of queries (ProfilePhoto::urlsFor, same answers as urlFor).
+        $photos = ProfilePhoto::urlsFor($ids, $viewer);
         $invited = TrialInvitation::where('club_id', $club->id)->whereIn('player_user_id', $ids)
             ->orderByDesc('id')->get()->groupBy('player_user_id');
 
-        return $profiles->map(function (PlayerProfile $p) use ($videos, $invited, $club, $viewer, $shortlisted) {
+        return $profiles->map(function (PlayerProfile $p) use ($videos, $invited, $club, $viewer, $shortlisted, $photos) {
             $player = $p->user;
             $player->setRelation('playerProfile', $p);
             $video = $videos->get($p->user_id)?->first(fn (Media $m) => Gate::forUser($viewer)->allows('view', $m));
@@ -385,7 +387,7 @@ class ClubsController extends Controller
                 'profile' => $p->id,
                 'name' => $p->name ?: $player->name,
                 // Profile photo (decisions.md 2026-12-30): the viewer's short-lived link when ProfilePhoto allows it, else null (initials).
-                'photo' => ProfilePhoto::urlFor($player, $viewer),
+                'photo' => $photos[$p->user_id] ?? null,
                 'position' => $p->position,
                 'age' => $p->age,
                 'minor' => $p->isMinor(),

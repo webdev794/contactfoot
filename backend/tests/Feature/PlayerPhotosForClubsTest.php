@@ -9,6 +9,7 @@ use App\Models\PlayerProfile;
 use App\Models\User;
 use App\Models\ValueSetting;
 use App\Services\ProfilePhoto;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -181,4 +182,50 @@ it('falls back to the initials when the photo row has no file', function () {
     Media::create(['user_id' => $awa->user_id, 'kind' => 'photo', 'category' => 'portrait', 'file_path' => null]);
 
     expect(pfcPhotoOf(pfcProps($this, $staff, 'clubs')['search']['players'], 'Awa Diallo'))->toBeNull();
+});
+
+/** Queries run by a request. */
+function pfcQueries(callable $request): int
+{
+    DB::flushQueryLog();
+    DB::enableQueryLog();
+    $request();
+    $count = count(DB::getQueryLog());
+    DB::disableQueryLog();
+
+    return $count;
+}
+
+it('loads the photos of For clubs, Compare players and Free agents in a fixed number of queries (ProfilePhoto::urlsFor)', function () {
+    $staff = pfcStaff();
+    $lysa = Club::factory()->verified()->create(['name' => 'FC Lysa']);
+    $lysa->members()->attach(User::factory()->create(['role' => 'club'])->id, ['member_role' => 'owner']);
+    $first = pfcPlayer('Awa Diallo');
+    pfcPhoto($first);
+    pfcFreeAgent($first, $lysa);
+    $others = collect(['Grace Wanjiru', 'Tendai Moyo', 'Samuel Owusu', 'Chinedu Okafor'])->map(function (string $name) use ($lysa) {
+        $p = pfcPlayer($name);
+        pfcFreeAgent($p, $lysa);
+
+        return $p;
+    });
+    $picks = $first->id.','.$others[0]->id.','.$others[1]->id;
+    $pages = [
+        'clubs' => fn () => pfcProps($this, $staff, 'clubs')['search']['players'],
+        'compare_players' => fn () => pfcProps($this, $staff, 'compare_players', ['players' => $picks])['players'],
+        'free_agents' => fn () => pfcProps($this, $staff, 'free_agents')['players'],
+    ];
+    $before = collect($pages)->map(fn ($load) => pfcQueries($load));
+
+    // Every other player gets a photo: the same number of queries, and each list shows every photo urlFor allows.
+    $others->each(fn (PlayerProfile $p, int $i) => pfcPhoto($p, $i % 2 ? 'public' : 'verified_clubs'));
+    foreach ($pages as $route => $load) {
+        expect(pfcQueries($load))->toBe($before[$route], $route);
+        $list = $load();
+        expect(collect($list)->pluck('photo')->filter()->count())->toBe(count($list), $route);
+        foreach ($list as $item) {
+            $owner = PlayerProfile::where('name', $item['name'])->value('user_id');
+            expect($item['photo'])->toBe(ProfilePhoto::urlFor($owner, $staff), $route.' '.$item['name']);
+        }
+    }
 });
