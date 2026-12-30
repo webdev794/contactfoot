@@ -18,7 +18,8 @@
 //   a released one opens again at the same address when it comes back on screen (a reload, without its history);
 // - opens other websites in the phone's browser and phone / email / WhatsApp links in their app;
 // - lets file inputs pick photos, videos and documents (camera permission in app.json);
-// - hands "Copy my data" (a JSON file the page makes in the browser) to the phone's share sheet, and other downloads to
+// - hands "Copy my data" (a JSON file the page makes in the browser) to the phone's share sheet as text, a picture it
+//   makes (the QR code PNG, B310) as a file, and other downloads to
 //   Android's download manager or, on iPhone, to the browser;
 // - Share (phone app part 5, lib/share.ts): while on screen, tells the header's Share button its page; a tap asks the
 //   page for its address and title (else the last address known) and opens the share sheet;
@@ -51,7 +52,9 @@ import {
   type OfflineView,
 } from '@shared/appWeb';
 import { isServerError, LOAD_PROBLEM_TEXT, SAVED_COPY_TEXT, type LoadProblem } from '@shared/appUi';
+import { File, Paths } from 'expo-file-system';
 import { useFocusEffect } from 'expo-router';
+import * as Sharing from 'expo-sharing';
 import { useCallback, useEffect, useId, useRef, useState, type ComponentType, type Ref } from 'react';
 import { ActivityIndicator, BackHandler, Linking, Platform, Share, StyleSheet, View } from 'react-native';
 import { WebView, type WebViewMessageEvent, type WebViewNavigation, type WebViewProps } from 'react-native-webview';
@@ -111,11 +114,17 @@ const DOWNLOAD_BRIDGE = `(function () {
   function send(a) {
     var b = blobs[a.href];
     if (!b || b.size > ${MAX_SHARE_CHARS} || !window.ReactNativeWebView) return false;
+    var name = String(a.download || 'contactfoot.txt');
+    var type = String(b.type || '');
+    // B310: a picture (the QR code PNG) is sent as data, not read as text.
+    var asText = /^(text\/|application\/(json|xml)|image\/svg)/i.test(type) || (!type && !/\.(png|jpe?g|gif|webp|pdf)$/i.test(name));
     var r = new FileReader();
     r.onload = function () {
-      window.ReactNativeWebView.postMessage(JSON.stringify({ type: 'download', name: String(a.download || 'contactfoot.txt'), text: String(r.result) }));
+      window.ReactNativeWebView.postMessage(JSON.stringify(asText
+        ? { type: 'download', name: name, text: String(r.result) }
+        : { type: 'download', name: name, data: String(r.result), mime: type }));
     };
-    r.readAsText(b);
+    if (asText) r.readAsText(b); else r.readAsDataURL(b);
     return true;
   }
   // The website changes pages without reloading (Inertia: history.pushState): tell the app each new address, and the
@@ -195,6 +204,28 @@ true;`;
 
 const STOP_SAVE_SCRIPT = `(function () { if (window.__cfSaveStop) window.__cfSaveStop(); })();
 true;`;
+
+/**
+ * B310: a file the page made (a picture such as the QR code PNG, as a data: address) is saved in the app's cache and
+ * offered in the share sheet as that file (save it, or send it in a chat app).
+ */
+async function shareFile(dataUrl: string, name: string, mime: string) {
+  try {
+    const m = /^data:([^;,]*)(;base64)?,(.*)$/s.exec(dataUrl);
+    if (!m || !m[2] || !(await Sharing.isAvailableAsync())) return;
+    const bin = atob(m[3]);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    const safe = name.replace(/[^\w.-]+/g, '-').replace(/^[.-]+/, '').slice(0, 80) || 'contactfoot-file';
+    const file = new File(Paths.cache, safe);
+    if (file.exists) file.delete();
+    file.create();
+    file.write(bytes);
+    await Sharing.shareAsync(file.uri, { mimeType: mime || m[1] || undefined, dialogTitle: name });
+  } catch {
+    // Nothing to share (no share sheet, or the file could not be written).
+  }
+}
 
 /** Opens an address outside the app: other websites in the browser, other links (tel:, mailto:…) in their app. */
 function openOutside(url: string) {
@@ -486,6 +517,8 @@ export function SiteView({ path, nonce = 0, onPathChange, onSiteHome, injectOnLo
       type?: unknown;
       name?: unknown;
       text?: unknown;
+      data?: unknown;
+      mime?: unknown;
       url?: unknown;
       doc?: unknown;
       title?: unknown;
@@ -505,8 +538,13 @@ export function SiteView({ path, nonce = 0, onPathChange, onSiteHome, injectOnLo
       sharePage(url, d.title);
       return;
     }
-    if (d.type !== 'download' || typeof d.text !== 'string' || d.text.length > MAX_SHARE_CHARS) return;
+    if (d.type !== 'download') return;
     const title = typeof d.name === 'string' ? d.name.slice(0, 100) : 'contactfoot.txt';
+    if (typeof d.data === 'string' && d.data.length <= MAX_SHARE_CHARS) {
+      void shareFile(d.data, title, typeof d.mime === 'string' ? d.mime : '');
+      return;
+    }
+    if (typeof d.text !== 'string' || d.text.length > MAX_SHARE_CHARS) return;
     void Share.share({ message: d.text, title }).catch(() => undefined);
   };
 
