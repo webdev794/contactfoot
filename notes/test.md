@@ -210,7 +210,7 @@ Add bugs to **Open bugs**. When fixed, move them to **Fixed bugs** with the comm
 - Fix idea: give `FieldError` the same effect as `InputError` (or render `InputError` inside it); the passport / career / trial-day users of it are stream A pages (part 2), so a shared change, done by one stream.
 - Severity: minor (screen reader only; the error text is visible and announced)
 - Fix in: stream B
-- Status: open
+- Status: fixed-awaiting-retest: fixed in 0690e25 (worker B, 2026-12-30; merged to main in 66f367f; test in `AccessibilityTest`). Not checked in a browser yet.
 
 ### B306. Accessibility: the focus ring is cut off on the segmented filter buttons ("All / Players / Coaches" on Opportunities): only a thin line shows on the sides
 - Found: 2026-12-30 by Claude tester agent (job 36) · Task: Accessibility pass part 1, focus ring (3fab4ec; main adbe59b) · Where: web, Opportunities filter group (`div.border-line bg-surface flex flex-wrap overflow-hidden rounded-[10px] border` around the buttons); any other button group drawn inside an `overflow-hidden` rounded box
@@ -220,7 +220,7 @@ Add bugs to **Open bugs**. When fixed, move them to **Fixed bugs** with the comm
 - Fix idea: inside such groups draw the ring inside the button (`outline-offset: -3px` or an inset box-shadow), or drop `overflow-hidden` and round the first / last buttons instead.
 - Severity: minor (visual, keyboard users)
 - Fix in: stream B
-- Status: open
+- Status: fixed-awaiting-retest: fixed in 150a983 (worker B, 2026-12-30; merged to main in 66f367f; test in `AccessibilityTest`). Not checked in a browser yet.
 
 ### B307. Error pages (403, 404, 500…) keep `<html lang="en">` and no `dir`, also when their text is in Arabic or another language
 - Found: 2026-12-30 by Claude tester agent (job 36) · Task: Accessibility pass part 1, "html lang and dir in all 8 languages" (`AccessibilityTest` checks the Inertia pages only) · Where: web, `resources/views/errors/minimal.blade.php` (copy of Laravel's layout, line 3 `<html lang="en">`), with `SetLocale::forErrorPage`
@@ -230,7 +230,7 @@ Add bugs to **Open bugs**. When fixed, move them to **Fixed bugs** with the comm
 - Fix idea: `<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="{{ \App\Http\Middleware\SetLocale::dir(app()->getLocale()) }}">` in the error layout, plus a line in `AccessibilityTest` for a 403 in ar.
 - Severity: minor
 - Fix in: stream B
-- Status: open
+- Status: fixed-awaiting-retest: fixed in ed22164 (worker B, 2026-12-30; merged to main in 66f367f; test in `AccessibilityTest`). Not checked in a browser yet.
 
 ### B308. The language picker does nothing on an address with `?lang=` (the page reloads in the old language, and the choice is undone)
 - Found: 2026-12-30 by Claude tester agent (job 36) · Task: language switching re-checked for "Offers board under 3 s on 3G" (f204502); cause older (`language-picker.tsx` reloads the same address; `SetLocale::handle` applies `?lang=` to the cookie on every GET) · Where: web (browser, not app mode), header language picker
@@ -240,7 +240,7 @@ Add bugs to **Open bugs**. When fixed, move them to **Fixed bugs** with the comm
 - Fix idea: in the picker, reload the address without `lang` (`url.searchParams.delete('lang'); location.replace(url)`).
 - Severity: minor
 - Fix in: stream B
-- Status: open
+- Status: fixed-awaiting-retest: fixed in 70e1cfe (worker B, 2026-12-30; merged to main in 66f367f; test in `AccessibilityTest`). Not checked in a browser yet.
 
 ### B310. Phone app: "Download the QR code (PNG)" on My passport opens the share sheet with the image's raw bytes as text ("�PNG…"); no picture is saved
 - Found: 2026-12-30 by the main session on the Android emulator (APK preview 6, test site after the 89f7f03 tar) · Task: QR code of the player card (worker A ce2807c) in the phone app (stream B's download bridge) · Where: app, `mobile/src/components/site-view.tsx` `DOWNLOAD_BRIDGE` (reads every blob: download with `FileReader.readAsText` and sends it to the share sheet as text: made for "Copy my data" JSON)

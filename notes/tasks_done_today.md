@@ -2,6 +2,15 @@
 
 Only what was added to the website or app, in words for the client. Newest day on top. No tests, notes, tools or agent tracking here (those are in work_done.md, test.md, resume_notes.md).
 
+## 2026-12-31 (Thursday)
+
+1. "Trial days": clubs mark players present or absent after the event.
+2. "Trial days": present players' career entries checked by the club.
+3. Faster pages on slow connections.
+
+**To test today's pages** (password for all: `password`; full login list under 2026-12-14):
+- club@example.com: "Trial days" › "Abidjan · Trial day (over): mark attendance".
+
 ## 2026-12-30 (Wednesday)
 
 1. "My posted offers": applicants' profile photos.
