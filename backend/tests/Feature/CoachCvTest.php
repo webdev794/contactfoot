@@ -208,6 +208,22 @@ it('opens a diploma document only for its coach and active admins', function () 
     $this->actingAs($coach->fresh())->get($url)->assertNotFound();
 });
 
+it('sends the coach back to My career with diplomas.errors.missing when the document is gone, and the page gets it', function () {
+    $coach = cvCoach();
+    cvAddDiploma($this, $coach, [], cvPdf())->assertSessionHasNoErrors();
+    $diploma = CoachDiploma::sole();
+    Storage::disk('local')->delete($diploma->file_path);
+    $url = route('career.diplomas.document', $diploma->id);
+
+    $this->actingAs($coach)->get($url)->assertRedirect(route('career'))->assertSessionHasErrors(['document' => 'diplomas.errors.missing']);
+    $this->actingAs($coach)->followingRedirects()->get($url)->assertOk()
+        ->assertInertia(fn (Assert $p) => $p->component('career/index')->where('errors.document', 'diplomas.errors.missing'));
+
+    $admin = User::factory()->admin()->create();
+    $this->actingAs($admin)->get($url)->assertRedirect(route('admin.career_checks', ['who' => 'coaches']))
+        ->assertSessionHasErrors(['document' => 'diplomas.errors.missing']);
+});
+
 it('lets the team verify or refuse a diploma, and a change makes it "declared" again', function () {
     $admin = User::factory()->admin()->create();
     $coach = cvCoach();

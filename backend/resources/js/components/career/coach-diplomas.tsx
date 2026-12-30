@@ -4,8 +4,8 @@ import { FieldError, inputClass } from '@/components/passport/fields';
 import { NewTabLink } from '@/components/site/new-tab-link';
 import { useLocale, useT } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
-import { router, useForm } from '@inertiajs/react';
-import { FormEvent, useRef, useState } from 'react';
+import { router, useForm, usePage } from '@inertiajs/react';
+import { FormEvent, useEffect, useRef, useState } from 'react';
 
 /** CoachDiploma::ownerData: the coach's own diploma (never the stored path). */
 export interface CoachOwnDiploma {
@@ -35,6 +35,14 @@ export function CoachDiplomas({ data }: { data: CoachCareerData }) {
     const t = useT();
     const [editing, setEditing] = useState<CoachOwnDiploma | null>(null);
     const full = data.diplomas.length >= data.options.maxDiplomas;
+    // A document gone from the server when opened (CoachDiplomasController::open sends the coach back here). Only that
+    // key: the form's own "document" errors already show under its file field.
+    const docError = (usePage().props.errors as Record<string, string> | undefined)?.document;
+    const missing = docError === 'diplomas.errors.missing';
+    const alertRef = useRef<HTMLParagraphElement>(null);
+    useEffect(() => {
+        if (missing) alertRef.current?.scrollIntoView({ block: 'center' });
+    }, [missing]);
 
     return (
         <section className={cn(panel, 'mt-4')} aria-labelledby="coach-diplomas-title">
@@ -42,6 +50,11 @@ export function CoachDiplomas({ data }: { data: CoachCareerData }) {
                 {t('diplomas.title')}
             </h2>
             <p className="text-mute mt-1 max-w-[80ch] text-sm">{t('diplomas.intro')}</p>
+            {missing && (
+                <p ref={alertRef} role="alert" className="bg-alert/10 text-alert mt-2 rounded-[10px] px-3 py-2.5 text-[15px] font-semibold">
+                    {t('diplomas.errors.missing')}
+                </p>
+            )}
             <div className="mt-3 grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,390px)]">
                 <div className="min-w-0">
                     {data.diplomas.length === 0 ? (
