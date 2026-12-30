@@ -3,7 +3,7 @@ import { FieldError, inputClass } from '@/components/passport/fields';
 import { openAuthDialog } from '@/components/site/account-menu';
 import { HeroStat, SiteHero } from '@/components/site/site-hero';
 import SiteLayout from '@/layouts/site-layout';
-import { useLocale, useT } from '@/lib/i18n';
+import { useDir, useLocale, useT } from '@/lib/i18n';
 import { useLabels } from '@/lib/labels';
 import { pagePath } from '@/lib/site';
 import { cn } from '@/lib/utils';
@@ -274,6 +274,8 @@ function ConversationList({ conversations, selected }: { conversations: ListItem
 
 function Conversation({ thread, options }: { thread: Thread; options?: Props['options'] }) {
     const t = useT();
+    // B302: the author line follows the page's direction (the bubble's text keeps its own), names isolated.
+    const pageDir = useDir();
     const { locale } = useLocale();
     const subtitle = useSubtitle();
     const invitation = useInvitationText();
@@ -342,12 +344,12 @@ function Conversation({ thread, options }: { thread: Thread; options?: Props['op
                                 dir="auto"
                             >
                                 {(thread.show_authors || !m.author) && !(m.mine && thread.role !== 'guardian') && (
-                                    <b className="block text-[13px]">
-                                        {m.author ?? t('messages.deleted_user')}
+                                    <b className="block text-[13px]" dir={pageDir}>
+                                        <bdi>{m.author ?? t('messages.deleted_user')}</bdi>
                                         {m.guardian_of !== null && (
                                             <span className="font-semibold opacity-80">
                                                 {' · '}
-                                                {t('messages.guardian_of', { name: m.guardian_of || t('messages.deleted_user') })}
+                                                {t('messages.guardian_of', { name: `\u2068${m.guardian_of || t('messages.deleted_user')}\u2069` })}
                                             </span>
                                         )}
                                     </b>
