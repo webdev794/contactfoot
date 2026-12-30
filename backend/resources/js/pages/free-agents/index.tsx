@@ -238,7 +238,7 @@ function Recruiter({
         <>
             {waiting > 0 && (
                 <p role="status" className="bg-sun/30 mb-4 rounded-[10px] p-3 text-sm font-semibold">
-                    <a href="#contract-confirmations" className={link}>
+                    <a href="#contract-confirmations" className={cn(link, 'inline-flex min-h-11 items-center md:min-h-6')}>
                         {t('free_agents.confirm.waiting', { count: waiting })}
                     </a>
                 </p>

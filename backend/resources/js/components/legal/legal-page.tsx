@@ -3,11 +3,14 @@ import { SiteHero } from '@/components/site/site-hero';
 import SiteLayout from '@/layouts/site-layout';
 import { useLocale, useT } from '@/lib/i18n';
 import { CONTACT, CONTACT_IS_DEMO } from '@/lib/site';
+import { cn } from '@/lib/utils';
 import { Head } from '@inertiajs/react';
 import { longDate } from '@shared/i18n';
 import type { ReactNode } from 'react';
 
 export const legalLink = 'text-pitch-2 dark:text-sun font-semibold underline underline-offset-2 [overflow-wrap:anywhere]';
+/** Standalone contact links: 44 px tall on phones, 24 px from 768 px (accessibility pass). */
+const contactLink = 'inline-flex min-h-11 items-center md:min-h-6';
 
 /**
  * Frame of the privacy policy and account deletion pages (decisions.md 2026-12-28): public, in the 8 languages, inside the
@@ -57,10 +60,10 @@ export function LegalContact() {
     return (
         <>
             <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1">
-                <a href={`mailto:${CONTACT.email}`} className={legalLink} dir="ltr">
+                <a href={`mailto:${CONTACT.email}`} className={cn(legalLink, contactLink)} dir="ltr">
                     {CONTACT.email}
                 </a>
-                <a href={`tel:${CONTACT.phone.replace(/\s/g, '')}`} className={legalLink} dir="ltr">
+                <a href={`tel:${CONTACT.phone.replace(/\s/g, '')}`} className={cn(legalLink, contactLink)} dir="ltr">
                     {CONTACT.phone}
                 </a>
             </p>

@@ -44,7 +44,7 @@ export default function DeleteUser() {
                 </div>
                 {/* What erasing removes and keeps, and how to ask without signing in (Google Play's account deletion page). */}
                 <p className="text-sm">
-                    <Link href={route('account_deletion')} className="underline underline-offset-4">
+                    <Link href={route('account_deletion')} className="inline-flex min-h-11 items-center underline underline-offset-4 md:min-h-6">
                         {t('deletion.settings_link')}
                     </Link>
                 </p>

@@ -1009,7 +1009,7 @@ function ClubDocuments({ clubs }: { clubs: ClubInfo[] }) {
                                             <NewTabLink
                                                 href={route('club_documents.open', d.id)}
                                                 newTabLabel={t('compare_offers.new_tab')}
-                                                className="hit-area text-pitch-2 dark:text-sun inline-flex min-h-11 items-center font-semibold underline underline-offset-2"
+                                                className="hit-area text-pitch-2 dark:text-sun inline-flex min-h-11 min-w-11 items-center justify-center font-semibold underline underline-offset-2"
                                                 aria-describedby={`club-doc-${d.id}`}
                                             >
                                                 {t('club_documents.open')}
