@@ -2,6 +2,16 @@
 
 Only what was added to the website or app, in words for the client. Newest day on top. No tests, notes, tools or agent tracking here (those are in work_done.md, test.md, resume_notes.md).
 
+## 2026-12-30 (Wednesday)
+
+1. "My posted offers": clubs see each applicant's profile photo (as the player chose: public or verified clubs only).
+2. "Coaches": coaches' profile photos on their cards (public photos for everyone; "verified clubs only" photos for verified clubs).
+3. "My passport": the "A video" step now opens "Video studio".
+
+**To test today's pages** (password for all: `password`; full login list under 2026-12-14):
+- awa.diallo@example.com: "My passport" › "Profile photo" › add a photo; then club@example.com: "My posted offers" › the offer's applicants.
+- coach@example.com: "My passport" › "Profile photo" › add a photo, "Who can see it": public; then any visitor: "Coaches".
+
 ## 2026-12-29 (Tuesday)
 
 1. "My passport" › "Share my player card": players 18+ share a public card link (WhatsApp, email…).
