@@ -5,15 +5,27 @@ Newest entry on top. Each entry says: where we stopped, what is half-done, what 
 
 How to resume: open the project and tell Claude "read notes/resume_notes.md and continue".
 
-## 2026-12-30 (Wed) 18:00: stopped (owner's daily limit)
-- **Live:** tar 89f7f03 applied on the test server (/_deploy all OK, checked). Client list 2026-12-30 = items 1-14 (frozen). No agent running; emulator, adb and the memory watcher stopped.
-- **Tested today after the tar:** job 36 (load speed + accessibility part 1): 5 minor bugs B305-B308 (stream B), B309 (stream A): so these two features are NOT in the client list yet (after their fixes, under 2026-12-31). iPhone (WebKit) check of 74 signed-in pages on the test server (6 accounts, en/ar, app mode): all fine.
-- **Android check of APK preview 6:** B266 verified; **B269 re-opened** (offline: only the last page shown in each tab has a saved copy); new **B310** (QR PNG download in the app shares raw bytes as text). APK preview 6 NOT linked in the client list.
-- **18:30 (owner gave extra time):** B310 fixed by the main session on stream-b (d926a03: picture downloads shared as a file; adds expo-sharing, so APK preview 7 is needed); B309 given to a worker A (see work_done / git log). B269 not started: idea to check first on the emulator: the website's own X-Inertia requests carry `If-Unmodified-Since` (0973340); Chromium may drop the saved copy of that address when such a request does not match, so a page that made a partial reload loses its copy (pattern seen: only the last page per tab keeps one). Look at the cache: compare `adb shell run-as com.contactfoot.app ls app_webview/Default/HTTP\ Cache` sizes before and after each page.
-- **18:50:** B305-B308 fixed by worker B (merged 66f367f, awaiting re-test); B309 fixed (54b61b7) and verified. **Tester job 37 done** (f0c5c72): coach CV passed except new **B311** (minor, stream A: the CV shows "team checked" / "declared" in place of the entry's level; `CoachCvController.php:154`, `AdminCoachChecks.php:98`); B303, B304, B309 verified; full suite 3236 passed. Client list **2026-12-31** started: trial day attendance + faster pages. Coach CV goes on the list after B311 is fixed and re-tested. Late small tasks started at 18:46: worker B = Plans "Coming soon" off Coach CV (+ "Verified diplomas" tag on Coaches cards if time); worker A = My career shows the "document missing" error (see git log for what got committed).
-- **18:55:** worker A: ab1b573 (My career shows the "document missing" error) and **B311 fixed** (b9b2bde); worker B: 947b9bd (Plans: Coach CV no longer "Coming soon"), ce5b3c5 ("Verified diplomas" tag on Coaches cards; not in the phone app's own cards yet); merged fffd51a; 186 related tests pass, build OK. Worker A noted `AdminCareerChecks.php:104` (players list) also overwrites `level`: check it.
-- **First tomorrow (updated):** (1) tester: re-test B305-B308, B311, the four 18:46-18:55 changes, `AdminCareerChecks.php:104`; then list Coach CV (+ Plans, Coaches tag) under 2026-12-31. (2) Worker B: B269 (idea above), then APK preview 7 (has B310 fix) and a phone check. Job 37 below is done.
-- **First tomorrow (old):** (1) tester job 37: A's coach CV (af25bfe) + re-tests B303, B304 (job text ready in scratchpad `main-setup/job37.txt`; fill in the main commit); if it passes, list coach CV + trial day attendance under 2026-12-31. (2) Worker B: B269, B310, B305-B308; then APK preview 7 and a phone check (PC: free RAM falls to ~0 with the emulator: keep the check short). (3) Worker A: B309; A's open points (Plans "Coming soon" on Coach CV and Coaches card levels are stream B files). About 1 day.
+## 2026-12-30 (Wed) 19:00: stopped (owner's daily limit)
+**Where we stopped**
+- No agent running; emulator, adb and the memory watcher stopped. Everything committed and pushed to GitHub (main 79eefa5).
+- Test server: tar 89f7f03 applied (/_deploy all OK, checked). Client list 2026-12-30 = items 1-14 (frozen, sent with the tar).
+- Client list **2026-12-31** started: trial day attendance (2 lines) + faster pages (their bugs B303, B309 fixed after the tar and verified).
+
+**Done after the tar (in main, not on the test server yet: they go in tomorrow's tar)**
+- Fixed: B303, B304, B309 (verified in job 37); B305-B308 (66f367f), B310 (d926a03, app), B311 (b9b2bde): awaiting re-test.
+- Small additions: Plans: Coach CV no longer "Coming soon" (947b9bd); "Verified diplomas" tag on Coaches cards (ce5b3c5; not in the phone app's own cards yet); My career shows the "document missing" error (ab1b573).
+- Tested: job 36 (load speed, accessibility part 1), job 37 (coach diplomas, career checks, Coach CV: passed except B311; full suite 3236 passed). iPhone (WebKit) check: 74 signed-in pages fine.
+- Phone (Android emulator, APK preview 6): B266 verified; **B269 re-opened** (offline: only the last page shown in each tab has a saved copy); B310 found and fixed. APK preview 6 not in the client list.
+
+**Half-done / open**
+- B269 (stream B, major): not started. Idea to check first on the emulator: the website's own X-Inertia requests carry `If-Unmodified-Since` (0973340); Chromium may drop the saved copy of that address when such a request does not match, so a page that made a partial reload loses its copy. Look at the cache folder size (`adb shell run-as com.contactfoot.app ls app_webview/Default/HTTP\ Cache`) before and after each page.
+- `AdminCareerChecks.php:104` (players list) also overwrites `level` (noted by worker A): check it.
+- APK preview 7 needed (B310 fix adds expo-sharing; then B269's fix too).
+
+**First tomorrow**
+1. Tester: re-test B305-B308, B310 (code only), B311, the three small additions and `AdminCareerChecks.php:104`. If they pass: add Coach CV, Plans and the Coaches tag under 2026-12-31. (About 30 min.)
+2. Worker B: B269, then APK preview 7 and a short phone check (PC: free RAM falls to ~0 with the emulator; close Chrome first, keep the check short). (About 2 h.)
+3. Worker A: next website task from work_done.md. End of day: tar + push.
 
 ---
 
