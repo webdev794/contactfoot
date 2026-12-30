@@ -1,3 +1,4 @@
+import { SaverVideo, type Playback } from '@/components/media/saver-video';
 import { DirectoryDialog, fieldLabel, linkBtn, panel } from '@/components/network/directory';
 import { PlayerAvatar } from '@/components/network/player-avatar';
 import { btnGhost, btnPitch, btnSun } from '@/components/opportunities/offer-card';
@@ -35,8 +36,8 @@ interface Player {
     current_club: string | null;
     completeness: number;
     has_video: boolean;
-    /** Latest video the club may watch (short-lived link), null when none. */
-    video: { title: string | null; url: string | null } | null;
+    /** Latest video the club may watch (short-lived link, data saver playback), null when none. */
+    video: ({ title: string | null } & Playback) | null;
     shortlisted: boolean;
     /** Latest trial date this club invited the player for (Y-m-d). */
     invited_for: string | null;
@@ -563,14 +564,7 @@ function PlayerCard({ player: p, onInvite }: { player: Player; onInvite: () => v
                     </button>
                 )}
                 {watching && p.video?.url && (
-                    <video
-                        src={p.video.url}
-                        controls
-                        playsInline
-                        preload="metadata"
-                        controlsList="nodownload"
-                        className="mt-2 aspect-video w-full rounded-[10px] bg-black"
-                    />
+                    <SaverVideo video={p.video} label={p.video.title || p.name} className="mt-2 aspect-video w-full rounded-[10px]" />
                 )}
             </div>
         </article>

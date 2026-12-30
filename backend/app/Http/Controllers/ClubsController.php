@@ -399,7 +399,8 @@ class ClubsController extends Controller
                 'current_club' => $p->current_club,
                 'completeness' => (int) $p->completeness,
                 'has_video' => $videos->has($p->user_id),
-                'video' => $video ? ['title' => $video->title, 'url' => $this->videos->watchUrl($video, $viewer)] : null,
+                // The data saver player's playback (url, low_url, size: VideoStorage::playback, decisions.md 2026-12-30).
+                'video' => $video ? ['title' => $video->title, ...$this->videos->playback($video, $viewer)] : null,
                 'shortlisted' => in_array($p->user_id, $shortlisted, true),
                 'invited_for' => $lastInvite?->trial_date?->toDateString(),
                 // Why the club can't invite this player now (translation key), null when it can.
