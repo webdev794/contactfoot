@@ -212,6 +212,8 @@ class AccountController extends Controller
                             default => $m->user->name,
                         },
                         'body' => $m->body,
+                        // Written by a parent or guardian in the child's conversation (decisions.md 2026-12-30).
+                        'by_parent_or_guardian' => (bool) $m->by_guardian,
                         'sent_at' => $m->created_at?->toIso8601String(),
                     ])->all(),
                 ];

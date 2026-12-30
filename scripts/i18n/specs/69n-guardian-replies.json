@@ -1,0 +1,52 @@
+{
+  "// note": "Messages: a parent or guardian whose link counts replies in their child's conversations with clubs (decisions.md 2026-12-30). Manual texts: native review needed.",
+  "messages.guardian_of": {
+    "// note": "After the author's name on each message a parent or guardian wrote: 'Awa Diallo · Parent or guardian of Kofi'.",
+    "manual": {
+      "fr": "Parent ou tuteur de {name}",
+      "en": "Parent or guardian of {name}",
+      "es": "Padre, madre o tutor de {name}",
+      "pt": "Pai, mãe ou tutor de {name}",
+      "de": "Elternteil oder Vormund von {name}",
+      "ru": "Родитель или опекун: {name}",
+      "zh": "{name} 的家长或监护人",
+      "ar": "وليّ أمر {name}"
+    }
+  },
+  "messages.guardian_note_reply": {
+    "manual": {
+      "fr": "Vous voyez cette conversation car vous êtes le parent ou tuteur de {name}. Vous pouvez y répondre en votre nom (vos messages sont marqués « Parent ou tuteur de {name} » pour tous), la bloquer ou la signaler.",
+      "en": "You see this conversation because you are {name}'s parent or guardian. You can reply in your own name (your messages are marked \"Parent or guardian of {name}\" for everyone), block it or report it.",
+      "es": "Ves esta conversación porque eres el padre, la madre o el tutor de {name}. Puedes responder en tu propio nombre (tus mensajes aparecen como «Padre, madre o tutor de {name}» para todos), bloquearla o denunciarla.",
+      "pt": "Vê esta conversa porque é o pai, a mãe ou o tutor de {name}. Pode responder em seu próprio nome (as suas mensagens aparecem como «Pai, mãe ou tutor de {name}» para todos), bloqueá-la ou denunciá-la.",
+      "de": "Sie sehen dieses Gespräch, weil Sie Elternteil oder Vormund von {name} sind. Sie können in Ihrem eigenen Namen antworten (Ihre Nachrichten sind für alle als „Elternteil oder Vormund von {name}“ gekennzeichnet), es blockieren oder melden.",
+      "ru": "Вы видите эту переписку, потому что вы родитель или опекун {name}. Вы можете отвечать от своего имени (ваши сообщения у всех помечены «Родитель или опекун: {name}»), заблокировать её или пожаловаться.",
+      "zh": "您能看到此对话，因为您是 {name} 的家长或监护人。您可以以自己的名义回复（您的消息对所有人都标注为“{name} 的家长或监护人”），也可以屏蔽或举报它。",
+      "ar": "ترى هذه المحادثة لأنك وليّ أمر {name}. يمكنك الرد باسمك (تظهر رسائلك للجميع بعلامة «وليّ أمر {name}»)، أو حظرها أو الإبلاغ عنها."
+    }
+  },
+  "messages.guardian_placeholder": {
+    "manual": {
+      "fr": "Répondre en tant que parent ou tuteur de {name}…",
+      "en": "Reply as {name}'s parent or guardian…",
+      "es": "Responder como padre, madre o tutor de {name}…",
+      "pt": "Responder como pai, mãe ou tutor de {name}…",
+      "de": "Als Elternteil oder Vormund von {name} antworten…",
+      "ru": "Ответить как родитель или опекун {name}…",
+      "zh": "以 {name} 的家长或监护人身份回复…",
+      "ar": "الرد بصفتك وليّ أمر {name}…"
+    }
+  },
+  "notifications.guardian_message": {
+    "manual": {
+      "fr": "Nouveau message de {name}, parent ou tuteur de {ward}",
+      "en": "New message from {name}, parent or guardian of {ward}",
+      "es": "Nuevo mensaje de {name}, padre, madre o tutor de {ward}",
+      "pt": "Nova mensagem de {name}, pai, mãe ou tutor de {ward}",
+      "de": "Neue Nachricht von {name}, Elternteil oder Vormund von {ward}",
+      "ru": "Новое сообщение от {name}, родителя или опекуна {ward}",
+      "zh": "来自 {name}（{ward} 的家长或监护人）的新消息",
+      "ar": "رسالة جديدة من {name}، وليّ أمر {ward}"
+    }
+  }
+}

@@ -167,7 +167,7 @@ it('follows the under-18 rules: a counting parent or guardian link, who gets the
     smMessage($this, $minor, $s, ['body' => 'Hello, I am 16.'])->assertSessionHasNoErrors();
     $c = Conversation::sole();
     expect($c->participants()->where('user_id', $parent->id)->value('role'))->toBe(ConversationParticipant::GUARDIAN);
-    $this->actingAs($parent)->post(route('messages.send', $c), ['body' => 'Hi'])->assertSessionHasErrors(['message' => 'messages.errors.read_only']);
+    $this->actingAs($parent)->post(route('messages.send', $c), ['body' => 'Hi'])->assertSessionHasNoErrors(); // replies (decisions.md 2026-12-30)
 });
 
 it('stops the club writing about a scholarship held for a money report; the player still writes', function () {

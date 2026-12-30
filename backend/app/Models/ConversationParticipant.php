@@ -8,7 +8,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * A user taking part in a conversation. role: person (one side), club (staff of the conversation's club),
- * guardian (consented guardian of an under-18 person: reads, blocks and reports, does not write).
+ * guardian (consented guardian of an under-18 person: reads, blocks and reports; replies in a conversation with a club
+ * while the link counts, Conversation::sendBlockReason).
  * A guardian's copy counts only while their link to the child counts (Guardian::scopeCounting, Q20): on hold, the child
  * turned 18 or an account suspended -> the conversation is hidden from them and rings no bell (scopeCurrent /
  * isCurrent); an ended link removes the guardian's rows (Guardian::end).
@@ -72,6 +73,7 @@ class ConversationParticipant extends Model
             ->exists();
     }
 
+    /** One of the conversation's two sides (person or club); a guardian's own replies follow Conversation::sendBlockReason. */
     public function canWrite(): bool
     {
         return $this->role !== self::GUARDIAN;

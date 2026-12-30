@@ -458,8 +458,12 @@ class MessagesController extends Controller
         $bookings = PhotoBooking::where('conversation_id', $c->id)->whereIn('message_id', $messages->pluck('id'))
             ->get(['message_id', 'service', 'match_date', 'venue'])
             ->mapWithKeys(fn (PhotoBooking $b) => [$b->message_id => ['service' => $b->service, 'date' => $b->match_date?->toDateString(), 'venue' => $b->venue]]);
-        // Messages come from several people when the viewer is a guardian or the other side is a club with staff.
-        $showAuthors = $isGuardian || $c->participants->where('role', ConversationParticipant::CLUB)->count() > 1;
+        // Messages come from several people when the viewer is a guardian, the other side is a club with staff, or a
+        // parent or guardian replied for the child (decisions.md 2026-12-30: marked for every reader).
+        $showAuthors = $isGuardian || $c->participants->where('role', ConversationParticipant::CLUB)->count() > 1
+            || $messages->contains('by_guardian', true);
+        // The child of a guardian's message: the conversation's person (one per conversation with a club).
+        $child = $c->participants->first(fn ($p) => $p->role === ConversationParticipant::PERSON)?->user;
 
         return [
             ...$this->header($c, $me, $wardIds),
@@ -468,7 +472,7 @@ class MessagesController extends Controller
             // Why the viewer can't write now (messages.errors.*), null when they can.
             'block' => $c->sendBlockReason($user),
             'show_authors' => $showAuthors,
-            'messages' => $messages->map(function (Message $m) use ($user, $byUser, $isGuardian, $wardIds, $c, $me, $invitations, $bookings) {
+            'messages' => $messages->map(function (Message $m) use ($user, $byUser, $isGuardian, $wardIds, $c, $me, $invitations, $bookings, $child) {
                 $role = $m->user_id ? $byUser->get($m->user_id)?->role : null;
                 $author = match (true) {
                     $m->user === null => null,
@@ -481,6 +485,8 @@ class MessagesController extends Controller
                     // A guardian sees their child's messages on the "own" side.
                     'mine' => $m->user_id === $user->id || ($isGuardian && in_array($m->user_id, $wardIds, true)),
                     'author' => $author,
+                    // Written by a parent or guardian for the child: the child's name ('' once the child erased the account).
+                    'guardian_of' => $m->by_guardian ? ($child?->name ?? '') : null,
                     'body' => $m->body,
                     'invitation_date' => $invitations[$m->id] ?? null,
                     'booking' => $bookings[$m->id] ?? null,

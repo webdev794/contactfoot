@@ -145,7 +145,7 @@ class Guardian extends Model
             ->whereIn('conversation_id', $conversationIds)->delete();
         foreach ($conversationIds as $id) {
             DatabaseNotification::where('notifiable_type', (new User)->getMorphClass())->where('notifiable_id', $this->guardian_user_id)
-                ->whereIn('type', [NewMessage::TYPE, NewMessage::WARD_TYPE])->where('data->conversation_id', $id)->delete();
+                ->whereIn('type', NewMessage::TYPES)->where('data->conversation_id', $id)->delete();
         }
         // B116: the Football › Trial days bells about the child ("{name} registered for…") go too, and (part 2b) the bells
         // "Contactfoot removed the offer {name} applied to".
@@ -222,7 +222,7 @@ class Guardian extends Model
      * B96 / B102: a report of a conversation (Messages) is about the people writing on the other side. A guardian's
      * links are held only when the guardian wrote at least one message in it before the report (e.g. an agent or a
      * photographer the guardian contacted): not the reporter, not club staff (a club is not a guardian there), not
-     * guardians who only read a child's conversation (read-only copy), and not a guardian someone else opened an empty
+     * guardians who only read a child's conversation (wrote nothing in it), and not a guardian someone else opened an empty
      * or one-sided conversation with (user ids are sequential: any account could otherwise cut children's links).
      * Also only for HOLDING_REPORT_TYPES and at most HOLDS_PER_REPORTER_PER_DAY reports per reporter; every report
      * is still saved for the admin queue.
@@ -230,7 +230,8 @@ class Guardian extends Model
     public static function holdLinksInConversation(Conversation $conversation, Report $report): void
     {
         self::holdWithinLimit($report, function () use ($conversation, $report) {
-            $people = $conversation->participants()->where('role', ConversationParticipant::PERSON)
+            // A parent or guardian who replied in the child's conversation (decisions.md 2026-12-30) wrote there too.
+            $people = $conversation->participants()->whereIn('role', [ConversationParticipant::PERSON, ConversationParticipant::GUARDIAN])
                 ->where('user_id', '!=', $report->reporter_id)->pluck('user_id');
             $writers = $conversation->messages()->whereIn('user_id', $people)
                 ->where('created_at', '<=', $report->created_at)->distinct()->pluck('user_id');

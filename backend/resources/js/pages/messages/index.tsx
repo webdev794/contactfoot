@@ -51,6 +51,8 @@ interface ThreadMessage {
     id: number;
     mine: boolean;
     author: string | null;
+    /** Written by a parent or guardian for this child (name; '' = the child's account was erased), null otherwise. */
+    guardian_of: string | null;
     body: string;
     /** Y-m-d: this message carried a trial invitation (Network › For clubs) for that date. */
     invitation_date: string | null;
@@ -320,7 +322,11 @@ function Conversation({ thread, options }: { thread: Thread; options?: Props['op
                 </div>
             </div>
             <p className="bg-sun/25 px-3.5 py-2 text-sm">{t('messages.safety')}</p>
-            {thread.ward && <p className="bg-mint text-pitch px-3.5 py-2 text-sm">{t('messages.guardian_note', { name: thread.ward })}</p>}
+            {thread.ward && (
+                <p className="bg-mint text-pitch px-3.5 py-2 text-sm">
+                    {t(thread.block === 'read_only' ? 'messages.guardian_note' : 'messages.guardian_note_reply', { name: thread.ward })}
+                </p>
+            )}
 
             <div ref={bubbles} className="flex max-h-[420px] min-h-[240px] flex-1 flex-col gap-2 overflow-auto p-3.5" aria-live="polite">
                 {thread.messages.length === 0 && <p className="text-mute text-sm">{t('messages.no_messages')}</p>}
@@ -336,7 +342,15 @@ function Conversation({ thread, options }: { thread: Thread; options?: Props['op
                                 dir="auto"
                             >
                                 {(thread.show_authors || !m.author) && !(m.mine && thread.role !== 'guardian') && (
-                                    <b className="block text-[13px]">{m.author ?? t('messages.deleted_user')}</b>
+                                    <b className="block text-[13px]">
+                                        {m.author ?? t('messages.deleted_user')}
+                                        {m.guardian_of !== null && (
+                                            <span className="font-semibold opacity-80">
+                                                {' · '}
+                                                {t('messages.guardian_of', { name: m.guardian_of || t('messages.deleted_user') })}
+                                            </span>
+                                        )}
+                                    </b>
                                 )}
                                 {m.invitation_date && <span className="mb-0.5 block text-[13px] font-semibold">{invitation(m.invitation_date)}</span>}
                                 {m.booking && (
@@ -389,7 +403,11 @@ function Conversation({ thread, options }: { thread: Thread; options?: Props['op
                             }}
                             rows={1}
                             maxLength={options?.maxLength}
-                            placeholder={t('messages.placeholder')}
+                            placeholder={
+                                thread.role === 'guardian' && thread.ward
+                                    ? t('messages.guardian_placeholder', { name: thread.ward })
+                                    : t('messages.placeholder')
+                            }
                             aria-label={t('messages.your_message')}
                             dir="auto"
                             className={cn(inputClass, 'min-h-11 flex-1 resize-y')}

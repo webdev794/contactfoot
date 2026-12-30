@@ -118,7 +118,7 @@ it('refuses other clubs, other players and guests, and shows them no applicant',
     expect(Conversation::count())->toBe(0);
 });
 
-it('lets the club write to an under-18 applicant only while a parent link counts; the parent gets a read-only copy (B50)', function () {
+it('lets the club write to an under-18 applicant only while a parent link counts; the parent gets a copy and replies (B50)', function () {
     [, $staff, , $offer] = amSetup();
     [$minor, $guardian, $link] = amMinor();
     $application = Application::submit($minor, $offer);
@@ -127,8 +127,9 @@ it('lets the club write to an under-18 applicant only while a parent link counts
     $this->actingAs($staff)->post(route('messages.application', $application), ['body' => 'Thanks for applying.'])->assertSessionHasNoErrors();
     $conversation = Conversation::sole();
     expect($conversation->participants()->where('user_id', $guardian->id)->value('role'))->toBe(ConversationParticipant::GUARDIAN);
-    $this->actingAs($guardian)->post(route('messages.send', $conversation), ['body' => 'Hi'])
-        ->assertSessionHasErrors(['message' => 'messages.errors.read_only']);
+    // The parent replies as themselves (decisions.md 2026-12-30 "Messages: guardians reply").
+    $this->actingAs($guardian)->post(route('messages.send', $conversation), ['body' => 'Hi'])->assertSessionHasNoErrors();
+    expect($conversation->messages()->latest('id')->first()->by_guardian)->toBeTrue();
 
     // The link is put on hold: no more writing, the old messages stay readable from the list.
     $link->forceFill(['on_hold_at' => now()])->save();
@@ -137,7 +138,7 @@ it('lets the club write to an under-18 applicant only while a parent link counts
         ->assertSessionHasErrors(['message' => 'messages.errors.guardian_required']);
     $this->actingAs($staff)->get(route('messages', ['c' => $conversation->id]))->assertOk()
         ->assertInertia(fn (Assert $p) => $p->where('thread.id', $conversation->id)->where('thread.block', 'guardian_required'));
-    expect($conversation->messages()->count())->toBe(1);
+    expect($conversation->messages()->count())->toBe(2); // the club's and the parent's
 });
 
 it('explains why an under-18 applicant without a counting parent link cannot be messaged, and starts nothing', function () {

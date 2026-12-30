@@ -17,7 +17,13 @@ class NewMessage extends Notification
 
     public const WARD_TYPE = 'notifications.ward_message';
 
-    public function __construct(public Conversation $conversation, public string $from, public ?string $ward = null) {}
+    /** A parent or guardian wrote in their child's conversation: "New message from {name}, parent or guardian of {ward}". */
+    public const GUARDIAN_TYPE = 'notifications.guardian_message';
+
+    /** Every bell type of a new message (read with the conversation, removed with a guardian's copy). */
+    public const TYPES = [self::TYPE, self::WARD_TYPE, self::GUARDIAN_TYPE];
+
+    public function __construct(public Conversation $conversation, public string $from, public ?string $ward = null, public bool $byGuardian = false) {}
 
     /** @return list<string> */
     public function via(object $notifiable): array
@@ -27,6 +33,10 @@ class NewMessage extends Notification
 
     public function databaseType(object $notifiable): string
     {
+        if ($this->byGuardian && $this->ward !== null) {
+            return self::GUARDIAN_TYPE;
+        }
+
         return $this->ward !== null ? self::WARD_TYPE : self::TYPE;
     }
 

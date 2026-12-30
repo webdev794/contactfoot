@@ -22,8 +22,10 @@ use Illuminate\Support\Facades\DB;
  * - The verified club writes only while the person has a date of birth and a consented guardian; the minor
  *   writes only with a consented guardian. If consent is withdrawn or the club loses its verification, writing
  *   stops (checked on every message); what was written stays readable.
- * - Consented guardians of an under-18 person get a read-only copy of the conversation (participant role
- *   "guardian"), can block and report it.
+ * - Consented guardians of an under-18 person get a copy of the conversation (participant role "guardian"), can block
+ *   and report it. In a conversation with a club they also reply, as themselves, while their link counts (decisions.md
+ *   2026-12-30 "Messages: guardians reply"; their messages are marked by_guardian for every reader); they never start
+ *   one for the child, and only read a direct conversation.
  * - Any participant can block the conversation (nobody writes until they unblock) or report it (Report model,
  *   admin queue).
  * Open conversations only through openWithClub()/openDirect() and write only through send().
@@ -283,8 +285,15 @@ class Conversation extends Model
         if (! $me) {
             return 'unavailable';
         }
-        if (! $me->canWrite()) {
-            return 'read_only';
+        if ($me->role === ConversationParticipant::GUARDIAN) {
+            // A parent or guardian replies in the child's conversations with a club, only while the link counts
+            // (Guardian::scopeCounting: child under 18 and active, guardian active, not on hold); a direct one is read only.
+            if (! $this->club_id) {
+                return 'read_only';
+            }
+            if (! $me->isCurrent()) {
+                return 'unavailable';
+            }
         }
         if ($by->isSuspended()) {
             return 'suspended';
@@ -308,6 +317,11 @@ class Conversation extends Model
         if ($me->role === ConversationParticipant::CLUB) {
             return $writers->where('role', ConversationParticipant::PERSON)->isEmpty() ? 'closed' : null;
         }
+        if ($me->role === ConversationParticipant::GUARDIAN) {
+            // The other side of a guardian is the club: closed once it has no members left here.
+            return $writers->contains(fn (ConversationParticipant $p) => $p->role === ConversationParticipant::CLUB
+                && $p->user?->isMemberOf($this->club)) ? null : 'closed';
+        }
         // The other side: another person, or a club that still has members.
         $others = $writers->filter(fn (ConversationParticipant $p) => $p->user_id !== $by->id
             && ($p->role === ConversationParticipant::PERSON || ($this->club && $p->user?->isMemberOf($this->club))));
@@ -315,16 +329,21 @@ class Conversation extends Model
         return $others->isEmpty() ? 'closed' : null;
     }
 
-    /** B50: with a protected person, only a verified club and that person write, checked again on every message. */
+    /**
+     * B50: with a protected person, only a verified club, that person and their counting parent or guardian write,
+     * checked again on every message.
+     */
     private function protectedSendReason(ConversationParticipant $me, User $by, User $person): ?string
     {
         if (! $this->club || ! $this->club->isVerified()) {
             return self::isProtected($by) ? 'clubs_only' : 'protected';
         }
 
-        return $me->role === ConversationParticipant::CLUB
-            ? self::protectedBlockReason($person, true)
-            : self::ownBlockReason($by);
+        return match ($me->role) {
+            ConversationParticipant::CLUB => self::protectedBlockReason($person, true),
+            ConversationParticipant::GUARDIAN => null, // their link counts (checked above), so the child has one
+            default => self::ownBlockReason($by),
+        };
     }
 
     /**
@@ -333,9 +352,10 @@ class Conversation extends Model
      */
     public function send(User $by, string $body): Message
     {
-        $message = DB::transaction(function () use ($by, $body) {
+        $asGuardian = $this->participants()->where('user_id', $by->id)->value('role') === ConversationParticipant::GUARDIAN;
+        $message = DB::transaction(function () use ($by, $body, $asGuardian) {
             $this->syncParticipants();
-            $message = $this->messages()->create(['user_id' => $by->id, 'body' => $body]);
+            $message = $this->messages()->create(['user_id' => $by->id, 'body' => $body, 'by_guardian' => $asGuardian]);
             $this->forceFill(['last_message_at' => $message->created_at])->save();
 
             return $message;
@@ -363,9 +383,15 @@ class Conversation extends Model
                 ->where('id', '>', (int) $p->last_read_message_id)
                 ->where(fn ($q) => $q->whereNull('user_id')->orWhere('user_id', '!=', $p->user_id))
                 ->exists()
-                && $p->user->unreadNotifications()->whereIn('type', [NewMessage::TYPE, NewMessage::WARD_TYPE])
+                && $p->user->unreadNotifications()->whereIn('type', NewMessage::TYPES)
                     ->where('data->conversation_id', $this->id)->exists();
             if (! $alreadyRang) {
+                if ($asGuardian && $minor?->user) {
+                    // A parent or guardian wrote: "New message from Awa, parent or guardian of Kofi", for everyone here.
+                    $p->user->notify(new NewMessage($this, $by->name, $minor->user->name, byGuardian: true));
+
+                    continue;
+                }
                 if ($p->role === ConversationParticipant::GUARDIAN && $minor?->user_id === $by->id) {
                     // The child wrote: "Kofi wrote to FC Rivière-Nord" (not "Kofi wrote to Kofi").
                     $to = $this->club?->name ?? $participants->first(fn ($o) => $o->role === ConversationParticipant::PERSON && $o->user_id !== $by->id)?->user?->name;
@@ -393,7 +419,7 @@ class Conversation extends Model
             $this->participants()->where('user_id', $user->id)->update($values);
         }
         $user->unreadNotifications()
-            ->whereIn('type', [NewMessage::TYPE, NewMessage::WARD_TYPE])
+            ->whereIn('type', NewMessage::TYPES)
             ->where('data->conversation_id', $this->id)
             ->update(['read_at' => now()]);
     }

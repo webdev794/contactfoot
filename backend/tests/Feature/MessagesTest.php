@@ -129,7 +129,7 @@ it('hides other people\'s conversations', function () {
     expect(msgProps($this, $stranger, ['c' => $c->id])['thread'])->toBeNull();
 });
 
-it('lets only verified clubs write first to an under-18, with the guardian copied read-only', function () {
+it('lets only verified clubs write first to an under-18, with the guardian copied (they reply, never start one)', function () {
     [$minor, $guardian] = msgMinorWithGuardian();
     $adult = User::factory()->role('agent')->create();
     $coach = User::factory()->coach()->create();
@@ -148,13 +148,13 @@ it('lets only verified clubs write first to an under-18, with the guardian copie
         ->and($c->participants()->where('user_id', $guardian->id)->value('role'))->toBe(ConversationParticipant::GUARDIAN);
     expect($guardian->notifications()->first()->data)->toMatchArray(['key' => 'notifications.ward_message', 'params' => ['name' => 'FC Test', 'ward' => $minor->name]]);
 
-    // The minor sees the club; the guardian reads, cannot write, can block.
+    // The minor sees the club; the guardian reads, replies (decisions.md 2026-12-30), can block.
     expect(msgProps($this, $minor)['thread'])->toMatchArray(['title' => 'FC Test', 'kind' => 'club', 'block' => null]);
     $g = msgProps($this, $guardian)['thread'];
-    expect($g)->toMatchArray(['title' => 'FC Test', 'ward' => $minor->name, 'role' => 'guardian', 'block' => 'read_only']);
+    expect($g)->toMatchArray(['title' => 'FC Test', 'ward' => $minor->name, 'role' => 'guardian', 'block' => null]);
     $this->actingAs($minor)->post(route('messages.send', $c), ['body' => 'Thank you']);
     expect(msgProps($this, $guardian)['thread']['messages'][1]['mine'])->toBeTrue(); // the child's side
-    $this->actingAs($guardian)->post(route('messages.send', $c), ['body' => 'hello'])->assertSessionHasErrors(['message' => 'messages.errors.read_only']);
+    $this->actingAs($guardian)->post(route('messages.send', $c), ['body' => 'hello'])->assertSessionHasNoErrors();
     $this->actingAs($guardian)->post(route('messages.block', $c));
     $this->actingAs($staff)->post(route('messages.send', $c), ['body' => 'still there?'])->assertSessionHasErrors(['message' => 'messages.errors.blocked']);
 
