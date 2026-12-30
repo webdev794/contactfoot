@@ -1,6 +1,6 @@
-{{-- Laravel's own error layout (404, 403, 500, 503…; vendor/laravel/framework/…/Exceptions/views/minimal.blade.php), copied only to add the site's tab icon (decisions.md 2026-12-29). --}}
+{{-- Laravel's own error layout (404, 403, 500, 503…; vendor/laravel/framework/…/Exceptions/views/minimal.blade.php), copied to add the site's tab icon (decisions.md 2026-12-29) and the page's language and direction on <html> (B307). --}}
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="{{ \App\Http\Middleware\SetLocale::dir(app()->getLocale()) }}">
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">

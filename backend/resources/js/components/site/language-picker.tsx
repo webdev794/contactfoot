@@ -6,7 +6,7 @@ import type { SharedData } from '@/types';
 import { usePage } from '@inertiajs/react';
 import { useState } from 'react';
 
-/** Language <select>: saves the choice (cookie, and the user's language when signed in), then reloads. */
+/** Language <select>: saves the choice (cookie, and the user's language when signed in), then reloads (with ?lang= updated, B308). */
 export function LanguagePicker({ className }: { className?: string }) {
     const t = useT();
     const { locale, locales } = usePage<SharedData>().props;
@@ -17,7 +17,14 @@ export function LanguagePicker({ className }: { className?: string }) {
         try {
             await postJson(appUrl('/locale'), { locale: value });
         } finally {
-            window.location.reload();
+            // B308: an address with ?lang= would set the old language again on reload, so it gets the new one.
+            const url = new URL(window.location.href);
+            if (url.searchParams.has('lang')) {
+                url.searchParams.set('lang', value);
+                window.location.replace(url.toString());
+            } else {
+                window.location.reload();
+            }
         }
     };
 

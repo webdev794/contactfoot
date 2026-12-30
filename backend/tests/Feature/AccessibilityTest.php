@@ -27,6 +27,26 @@ it('gives every page the visitor\'s language and direction on <html>, in all 8 l
     ['fr', 'ltr'], ['en', 'ltr'], ['es', 'ltr'], ['pt', 'ltr'], ['de', 'ltr'], ['ru', 'ltr'], ['zh', 'ltr'], ['ar', 'rtl'],
 ]);
 
+it('gives error pages (403, 404) the page\'s language and direction on <html>', function (string $locale, string $dir) {
+    // B307: the error layout (errors/minimal.blade.php) said lang="en" with no dir in every language.
+    $this->withCookie('locale', $locale)->get('/no-such-page-b307')
+        ->assertNotFound()
+        ->assertSee("<html lang=\"$locale\" dir=\"$dir\">", false);
+
+    $user = User::factory()->create(['language' => $locale]);
+    $this->actingAs($user)->withCookie('locale', $locale)->get('/admin')
+        ->assertForbidden()
+        ->assertSee("<html lang=\"$locale\" dir=\"$dir\">", false);
+})->with([['ar', 'rtl'], ['fr', 'ltr'], ['zh', 'ltr']]);
+
+it('reloads with the chosen language when the address has ?lang= (language picker)', function () {
+    // B308: a plain reload of /opportunities?lang=en set the cookie back to en.
+    expect(a11ySource('js/components/site/language-picker.tsx'))->toContain("url.searchParams.set('lang', value);")
+        ->toContain('window.location.replace(url.toString());');
+    // The server applies ?lang= on a GET, so the new value wins.
+    $this->get('/opportunities?lang=ar')->assertOk()->assertSee('<html lang="ar" dir="rtl">', false);
+});
+
 it('keeps "Skip to content" first and the page title band inside <main>', function () {
     $layout = a11ySource('js/layouts/site-layout.tsx');
     expect($layout)->toContain('href="#main"')
@@ -57,10 +77,24 @@ it('has a focus ring that shows on light and dark backgrounds and field borders 
         ->toContain('--input: var(--cf-field);');
 });
 
+it('draws the focus ring inside the buttons of a clipped (overflow-hidden) button group', function () {
+    // B306: the ring outside the button is cut off by the group's overflow-hidden.
+    expect(a11ySource('css/app.css'))->toContain(".focus-inset :focus-visible {\n        outline-offset: -3px;\n        box-shadow: inset 0 0 0 5px #10201a;");
+    foreach (['js/pages/opportunities/index.tsx', 'js/pages/clubs/index.tsx', 'js/pages/free-agents/index.tsx', 'js/components/admin/admin-shell.tsx'] as $file) {
+        foreach (explode("\n", a11ySource($file)) as $line) {
+            if (str_contains($line, 'overflow-hidden rounded-[10px] border')) {
+                expect($line)->toContain('focus-inset');
+            }
+        }
+    }
+});
+
 it('links each field error to its field and never uses a positive tabindex', function () {
     $error = a11ySource('js/components/input-error.tsx');
     expect($error)->toContain("setAttribute('aria-invalid', 'true')")
         ->toContain("setAttribute('aria-describedby'");
+    // B305: FieldError (offer form, passport, admin…) is drawn by InputError, so it links its field the same way.
+    expect(a11ySource('js/components/passport/fields.tsx'))->toContain('return <InputError message={message} role="alert" className="font-normal" />;');
 
     $files = new RecursiveIteratorIterator(new RecursiveDirectoryIterator(resource_path('js'), FilesystemIterator::SKIP_DOTS));
     $positive = [];

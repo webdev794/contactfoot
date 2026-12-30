@@ -357,7 +357,7 @@ function Recruiter({ filters, search, options, notes = [], notePlayers = [], aca
                 <div
                     role="group"
                     aria-label={t('talent.filters.sex')}
-                    className="border-line bg-surface flex flex-wrap overflow-hidden rounded-[10px] border"
+                    className="border-line bg-surface focus-inset flex flex-wrap overflow-hidden rounded-[10px] border"
                 >
                     {[
                         [null, t('talent.filters.all')],
@@ -738,7 +738,10 @@ function Tools({
             <h2 id="tools-title" className="text-[26px] leading-tight">
                 {t('talent.tools.title')}
             </h2>
-            <div role="tablist" className="border-line bg-surface mt-3 inline-flex max-w-full flex-wrap overflow-hidden rounded-[10px] border">
+            <div
+                role="tablist"
+                className="border-line bg-surface focus-inset mt-3 inline-flex max-w-full flex-wrap overflow-hidden rounded-[10px] border"
+            >
                 {tabs.map(([id, text]) => (
                     <button
                         key={id}

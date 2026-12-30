@@ -129,7 +129,7 @@ export function AdminShell({ tab, frame, children }: { tab: AdminTab; frame: Adm
             </ul>
 
             <nav aria-label={t('admin.tabs.label')} className="mt-5">
-                <ul className="border-line bg-surface flex flex-wrap overflow-hidden rounded-[10px] border sm:inline-flex">
+                <ul className="border-line bg-surface focus-inset flex flex-wrap overflow-hidden rounded-[10px] border sm:inline-flex">
                     {TABS.map((x) => {
                         const on = x.id === tab;
                         const badge = badges[x.id] ?? 0;
