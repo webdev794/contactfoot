@@ -64,6 +64,9 @@ class User extends Authenticatable
         'language' => 'fr',
         'status' => 'active',
         'data_saver' => 'auto',
+        // Bell emails (decisions.md 2026-12-30): Settings › Emails, both on by default.
+        'email_updates' => true,
+        'email_messages' => true,
     ];
 
     /** Data saver choices (decisions.md 2026-12-30): auto = on with mobile data or a slow connection (spec default). */
@@ -89,6 +92,8 @@ class User extends Authenticatable
             'role' => 'string',
             'language' => 'string',
             'status' => 'string',
+            'email_updates' => 'boolean',
+            'email_messages' => 'boolean',
         ];
     }
 

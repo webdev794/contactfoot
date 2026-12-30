@@ -207,7 +207,7 @@ class ComparePlayersController extends Controller
         $withVideo = Media::whereIn('user_id', $userIds)->where('kind', 'video')->distinct()->pluck('user_id')->all();
         $contracts = ContractStatus::forProfiles($profiles);
         // Profile photos of every column in a fixed number of queries (ProfilePhoto::urlsFor, same answers as urlFor).
-        $photos = ProfilePhoto::urlsFor($userIds, $viewer);
+        $photos = ProfilePhoto::urlsFor($userIds, $viewer, ProfilePhoto::SMALL);
 
         return $profiles->map(function (PlayerProfile $p) use ($withVideo, $contracts, $photos) {
             $season = self::latestSeason($p);

@@ -26,4 +26,17 @@ return [
         'expires' => '链接有效期至 :date。',
         'not_you' => '如果您没有创建 Contactfoot 账号，也没有更改电子邮件地址，请忽略此邮件：没有您的操作，什么都不会发生。',
     ],
+    // Bell emails (decisions.md 2026-12-30): the important bells also sent by email (App\Services\BellEmails, BellMail).
+    'bells' => [
+        'generic_update' => '您在 Contactfoot 上有一条新通知。',
+        'generic_message' => '您在 Contactfoot 上有一条新消息。',
+        'open' => '在 Contactfoot 上打开',
+        'open_message' => '在 Contactfoot 上阅读并回复',
+        'message_safety' => '为了您的安全，本邮件不包含消息内容：请在 Contactfoot 上阅读。',
+        'why_updates' => '您收到此邮件，是因为“设置 › 电子邮件”中开启了“重要动态”。',
+        'why_messages' => '您收到此邮件，是因为“设置 › 电子邮件”中开启了“新消息”（每个对话每 :hours 小时最多一封邮件）。',
+        'stop_updates' => '停止接收重要动态邮件',
+        'stop_messages' => '停止接收新消息邮件',
+        'settings' => '更改我的邮件设置',
+    ],
 ];

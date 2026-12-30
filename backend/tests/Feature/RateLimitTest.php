@@ -37,6 +37,8 @@ it('uses a named limiter with its own counter on every throttled site route', fu
     $named = [...$named, 'two-factor', 'admin-two-factor'];
     // Trial days: attendance (decisions.md 2026-12-30): the organising club's marks and entry checks.
     $named = [...$named, 'trial-day-attendance'];
+    // Bell emails (decisions.md 2026-12-30): Settings › Emails and the emails' unsubscribe link.
+    $named = [...$named, 'email-choices', 'email-unsubscribe'];
     foreach ($named as $name) {
         expect(RateLimiter::limiter($name))->not->toBeNull();
     }

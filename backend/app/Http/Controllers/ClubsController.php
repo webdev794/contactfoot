@@ -370,7 +370,7 @@ class ClubsController extends Controller
         $videos = Media::whereIn('user_id', $ids)->where('kind', 'video')->with('user.playerProfile')
             ->orderByDesc('id')->get()->groupBy('user_id');
         // Profile photos of the whole list in a fixed number of queries (ProfilePhoto::urlsFor, same answers as urlFor).
-        $photos = ProfilePhoto::urlsFor($ids, $viewer);
+        $photos = ProfilePhoto::urlsFor($ids, $viewer, ProfilePhoto::SMALL);
         $invited = TrialInvitation::where('club_id', $club->id)->whereIn('player_user_id', $ids)
             ->orderByDesc('id')->get()->groupBy('player_user_id');
 

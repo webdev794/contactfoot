@@ -62,7 +62,8 @@ class GuardianController extends Controller
     public function emailLink(Request $request, int $invitation, string $token): RedirectResponse
     {
         $found = GuardianInvitation::find($invitation);
-        if (! $request->hasValidSignature(false) || $found === null || ! $found->confirmEmail($request->user(), $token)) {
+        // B299: the phone app adds ?lang= to the links it opens; nothing else may change.
+        if (! $request->hasValidSignatureWhileIgnoring(['lang'], false) || $found === null || ! $found->confirmEmail($request->user(), $token)) {
             return to_route('passport', ['guardian' => 1])->withErrors(['guardian' => 'guardian.errors.email_link_invalid']);
         }
 
