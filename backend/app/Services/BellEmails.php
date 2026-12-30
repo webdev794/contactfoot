@@ -12,6 +12,7 @@ use App\Notifications\GuardianNotice;
 use App\Notifications\NewMessage;
 use App\Notifications\OfferRemovedNotice;
 use App\Notifications\ScholarshipDeadlineNotice;
+use App\Notifications\TrialDayAttendanceNotice;
 use App\Notifications\TrialDayNotice;
 use Illuminate\Notifications\DatabaseNotification;
 use Illuminate\Notifications\Events\NotificationSent;
@@ -29,7 +30,7 @@ use Throwable;
  * person, in their language: the same text as the bell (lang/<locale>/bells.php, copied from the website's texts by
  * scripts/i18n/build-mail-bells.mjs) and a link to the same page. Nothing changes until email is set up.
  *
- * Which bells: "updates" (UPDATE_TYPES and every admin_* decision about the member) and "messages" (NewMessage::TYPES),
+ * Which bells: "updates" (updateTypes(), trial day attendance included, and every admin_* decision about the member) and "messages" (NewMessage::TYPES),
  * each with its own choice on Settings › Emails (both on by default). Never: activity bells for clubs and sponsors (a
  * new application, virtual trial or trial day registration, a sponsor application), a Community post hidden for checking
  * (the team's decision is emailed), the guardian request bell (that request has its own email).
@@ -73,6 +74,9 @@ final class BellEmails
             'notifications.application_trial_offered', 'notifications.application_contract', 'notifications.application_declined',
             'notifications.trial_shortlisted', 'notifications.trial_declined',
             ...array_map(TrialDayNotice::typeFor(...), array_values(array_diff(TrialDayNotice::KINDS, ['registered']))),
+            // Trial day attendance (decisions.md 2026-12-30): present / absent and the entry the club checked for the player
+            // (an under-18's own address never: forMinors), the child's mark for a parent or guardian whose link counts.
+            ...array_map(TrialDayAttendanceNotice::typeFor(...), TrialDayAttendanceNotice::KINDS),
             ...array_map(OfferRemovedNotice::typeFor(...), OfferRemovedNotice::KINDS),
             ...array_map(fn ($k) => GuardianNotice::TYPE_PREFIX.$k, array_values(array_diff(GuardianNotice::KEYS, ['guardian_invited']))),
             ...ContractStatusNotice::types(),

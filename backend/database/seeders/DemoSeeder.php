@@ -219,6 +219,7 @@ class DemoSeeder extends Seeder
             $this->adminRequests();     // idempotent: Administration › Requests: demo plan, gift and Photographer Pro requests, once
             $this->careerChecks();      // idempotent: career entries confirmed by demo clubs, checks waiting for club@ and academy@, once
             $this->playerCard();        // idempotent: Yaya's (test@) shareable player card turned on, once
+            $this->trialDayAttendance(); // idempotent: a past trial day of FC Rivière-Nord for club@ to mark attendance, once
             $this->scholarshipReports(); // idempotent: Administration › Reports: a report on Académie Horizon's scholarship, once
             $this->contractBells();    // idempotent: club@'s bell for Jean Mukendi's contract status waiting, once
             $this->womensScholarship(); // idempotent: FC Rivière-Nord's example scholarship marked women's football, once
@@ -419,6 +420,7 @@ class DemoSeeder extends Seeder
         $this->adminRequests();
         $this->careerChecks();
         $this->playerCard();
+        $this->trialDayAttendance();
         $this->scholarshipReports();
         $this->womensScholarship();
         $this->contractBells();
@@ -1567,6 +1569,12 @@ class DemoSeeder extends Seeder
     /** Marker row of playerCard(): done once. */
     public const PLAYER_CARD_SEEDED_ACTION = 'demo.player_card';
 
+    /** Marker row of trialDayAttendance(): done once. */
+    public const ATTENDANCE_SEEDED_ACTION = 'demo.trial_day_attendance';
+
+    /** Title of the past example trial day of trialDayAttendance() (not in DemoDates: demo:refresh-dates leaves it). */
+    public const ATTENDANCE_TRIAL_DAY = 'Trial day (over): mark attendance';
+
     // ---- Scholarships: Report button and moderation (decisions.md 2026-12-29) ----------------------------------------
 
     /** Marker row of womensScholarship(): the demo mark is set once. */
@@ -1747,5 +1755,41 @@ class DemoSeeder extends Seeder
         }
 
         AuditLog::record(null, self::CAREER_CHECKS_SEEDED_ACTION, $done);
+    }
+
+    /**
+     * Trial days: attendance (decisions.md 2026-12-30): an example trial day of FC Rivière-Nord (club@example.com) in
+     * Abidjan that took place 2 days before the seed, with Jean Mukendi (his 2025 season with FC Rivière-Nord asked for a
+     * check) and Yaya Kouamé (test@, his 2025 season with ASC Bouaké asked for a check) registered and not marked yet:
+     * club@ marks them present / absent on Trial days for 14 days and checks their entries. Registered while the event was
+     * ahead (the rules run), then moved to its past date in the table (the publishing rules refuse a past date). Done once
+     * (marker row): later marks are never undone; not moved by demo:refresh-dates (the window then closes).
+     */
+    private function trialDayAttendance(): void
+    {
+        if (AuditLog::where('action', self::ATTENDANCE_SEEDED_ACTION)->exists()) {
+            return;
+        }
+        $club = Club::where('name', 'FC Rivière-Nord')->where('verification_status', 'verified')->first();
+        $day = null;
+        if ($club) {
+            $day = new TrialDay([
+                'club_id' => $club->id, 'title' => self::ATTENDANCE_TRIAL_DAY, 'city' => 'Abidjan', 'country' => 'CI', 'venue' => 'Stade Félix-Houphouët-Boigny',
+                'event_date' => today()->addDay()->toDateString(), 'start_time' => '09:00', 'capacity' => 30,
+                'description' => "Training session and an 11-a-side match in front of the club's recruitment team.", 'free_trial_declared' => true,
+            ]);
+            $day->created_by = $club->members()->first()?->id;
+            $day->is_example = true;
+            $day->save();
+            foreach (['jean.mukendi@example.com', 'test@example.com'] as $email) {
+                $player = User::where('email', $email)->first();
+                if ($player && $player->trialDayBlockReason($day) === null) {
+                    TrialDayRegistration::register($player, $day);
+                }
+            }
+            DB::table('trial_days')->where('id', $day->id)->update(['event_date' => $day->fromDateTime(today()->subDays(2))]);
+        }
+
+        AuditLog::record(null, self::ATTENDANCE_SEEDED_ACTION, $day);
     }
 }

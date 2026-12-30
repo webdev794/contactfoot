@@ -39,4 +39,14 @@ return [
         'stop_messages' => 'Deixar de receber e-mails sobre novas mensagens',
         'settings' => 'Alterar as minhas escolhas de e-mail',
     ],
+    // Email change (decisions.md 2026-12-30): told to the OLD address (App\Services\OldAddressNotice, EmailChangedMail).
+    'email_changed' => [
+        'subject' => 'O endereço de e-mail da sua conta Contactfoot foi alterado',
+        'intro' => 'O endereço de e-mail da sua conta Contactfoot foi alterado para :address em :date.',
+        'if_you' => 'Se foi você que fez a alteração, não precisa de fazer nada: a Contactfoot passa a escrever apenas para o novo endereço.',
+        'not_you' => 'Se não foi você, outra pessoa pode estar a usar a sua conta. Contacte já a equipa Contactfoot: uma reposição da palavra-passe iria agora para o novo endereço.',
+        'contact' => 'Contactar a equipa Contactfoot',
+        'still_in' => 'Se ainda consegue iniciar sessão: altere a sua palavra-passe e volte a pôr o seu endereço nas Definições.',
+        'password' => 'Alterar a minha palavra-passe',
+    ],
 ];

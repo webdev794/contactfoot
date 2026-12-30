@@ -185,10 +185,11 @@ class GuardianInvitation extends Model
 
     /**
      * Emails the request with a new link (the token is stored hashed). The link is required from now on, even when
-     * sending fails (the failure is logged without the address or the server's answer; the child can cancel and ask
-     * again). In the invitee's language when an account has the address, else the child's.
+     * sending fails (the failure is logged without the address or the server's answer; email_sent_at stays empty, so
+     * the child sees it and can "Send the email now" again, emailNowBlockReason). In the invitee's language when an
+     * account has the address, else the child's. True when the email was handed to the mail server.
      */
-    public function sendEmail(User $child): void
+    public function sendEmail(User $child): bool
     {
         $token = Str::random(48);
         $this->forceFill(['email_link_token' => hash('sha256', $token), 'email_sent_at' => now(), 'email_confirmed_by' => null, 'email_confirmed_at' => null])->save();
@@ -206,10 +207,34 @@ class GuardianInvitation extends Model
                 $until->locale($locale)->isoFormat('LL'),
             ));
             AuditLog::record($child, 'guardian.invitation_emailed', $this);
+
+            return true;
         } catch (Throwable $e) {
             Log::warning('Guardian invitation email failed', ['invitation' => $this->id, 'class' => $e::class]);
             AuditLog::record($child, 'guardian.invitation_email_failed', $this);
+            $this->forceFill(['email_sent_at' => null])->save();
+
+            return false;
         }
+    }
+
+    /**
+     * Why the child can't "Send the email now" for this request, or null (decisions.md 2026-12-30). Requests made before
+     * email was set up were never emailed, and one whose email failed was not received: once email is set up the child
+     * sends it from the request on the guardian panel (rate-limited). Codes (guardian.errors.*): email_off (email is
+     * not set up), already_emailed (it was sent: a new email would only replace the link), declined (the invitee
+     * answered), suspended, adult (the child is 18 by now: no guardian needed).
+     */
+    public function emailNowBlockReason(User $child): ?string
+    {
+        return match (true) {
+            ! MailSettings::isSetUp() => 'email_off',
+            $this->declined_at !== null => 'declined',
+            $this->email_sent_at !== null => 'already_emailed',
+            $child->isSuspended() => 'suspended',
+            ! $child->isMinor() => 'adult',
+            default => null,
+        };
     }
 
     /** An emailed request: it can be accepted only after the link was opened by the account holding the address. */

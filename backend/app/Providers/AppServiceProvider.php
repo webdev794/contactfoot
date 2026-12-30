@@ -113,12 +113,18 @@ class AppServiceProvider extends ServiceProvider
             // child), and accepting, declining, cancelling or ending links.
             'guardian-invites' => [3, 10],
             'guardian' => [30, 300],
+            // A child's "Send the email now" on a request made before email was set up (or whose email failed): each one
+            // sends an email to an outside address (decisions.md 2026-12-30).
+            'guardian-email-now' => [3, 10],
             // Football › Trial days: a club posting or cancelling events (each one is public and rings registered
             // players' bells), and players registering or withdrawing (each registration rings the club's bell).
             'trial-days' => [10, 60],
             'trial-day-registrations' => [20, 120],
             // Trial days part 2: a club editing its event (a new date, time or place rings the registered players' bells).
             'trial-day-edits' => [20, 120],
+            // Trial days: attendance: the organising club marking players present / absent and checking their career entries
+            // (a club goes through its list quickly; each mark rings the player's bell).
+            'trial-day-attendance' => [60, 600],
             // Data › My estimated value: a player saving a setting (each change of the league, slider or months saves).
             'value' => [60, 600],
             // Data › Free agents: page visits (loads, and the reloads after a star, a decision or Contact; the filters work in

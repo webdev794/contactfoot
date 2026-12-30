@@ -5,6 +5,7 @@ import { CountryOptions, FieldError, inputClass } from '@/components/passport/fi
 import { openAuthDialog } from '@/components/site/account-menu';
 import { MessageButton } from '@/components/site/message-button';
 import { HeroStat, SiteHero } from '@/components/site/site-hero';
+import { AttendanceControls, AttendanceWindow, ClubAttendanceRow, PastTrialDay, PastTrialDays } from '@/components/trial-days/attendance';
 import SiteLayout from '@/layouts/site-layout';
 import { ageRangeVariant } from '@/lib/age-range';
 import { useLocale, useT } from '@/lib/i18n';
@@ -52,11 +53,14 @@ interface ClubTrialDay extends TrialDay {
     messaging_blocked: boolean;
     /** Part 2: the organising club may edit it (published, not past, club verified). */
     editable: boolean;
-    registered: {
-        id: number;
+    /** Attendance (decisions.md 2026-12-30): the club marks attendance now (from the day after, 14 days). */
+    attendance_open: boolean;
+    attendance_reason: string | null;
+    attendance_until: string | null;
+    registered: (ClubAttendanceRow & {
         registered_at: string | null;
         player: { name: string | null; age: number | null; position: string | null; country: string | null };
-    }[];
+    })[];
 }
 
 interface Options {
@@ -76,9 +80,11 @@ interface Props {
     selectedId: number | null;
     events: TrialDay[];
     registrations: TrialDay[];
+    /** Attendance: the player's trial days that are over, with what the club marked. */
+    pastRegistrations?: PastTrialDay[];
     clubEvents: ClubTrialDay[];
-    /** Part 2: a parent or guardian's children (links that count) with their upcoming registrations, read only. */
-    wardRegistrations: { ward: { id: number; name: string }; events: TrialDay[] }[];
+    /** Part 2: a parent or guardian's children (links that count) with their upcoming registrations, read only (and past ones). */
+    wardRegistrations: { ward: { id: number; name: string }; events: TrialDay[]; past?: PastTrialDay[] }[];
     clubs: { id: number; name: string; country: string; verified: boolean }[];
     options: Options;
 }
@@ -198,7 +204,13 @@ export default function TrialDays(props: Props) {
                 </section>
             )}
 
-            {wardRegistrations.map(({ ward, events: wardEvents }) => (
+            {mode === 'player' && (props.pastRegistrations ?? []).length > 0 && (
+                <div className="mb-6">
+                    <PastTrialDays events={props.pastRegistrations ?? []} headingId="td-past" anchors />
+                </div>
+            )}
+
+            {wardRegistrations.map(({ ward, events: wardEvents, past }) => (
                 <section key={ward.id} className="mb-6" aria-labelledby={`td-ward-${ward.id}`}>
                     <h2 id={`td-ward-${ward.id}`} className="text-[26px] break-words">
                         {t('trial_days.ward.title', { name: ward.name })}
@@ -218,6 +230,7 @@ export default function TrialDays(props: Props) {
                             />
                         ))}
                     </ul>
+                    <PastTrialDays events={past ?? []} headingId={`td-ward-past-${ward.id}`} />
                 </section>
             ))}
 
@@ -682,6 +695,9 @@ function ClubEvent({ event: d, selected, clubs, options }: { event: ClubTrialDay
                         <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} className={linkBtn}>
                             {open ? t('trial_days.club.hide_list') : t('trial_days.club.show_list')}
                         </button>
+                        {open && d.past && d.registered.length > 0 && (
+                            <AttendanceWindow open={d.attendance_open} reason={d.attendance_reason} until={d.attendance_until} />
+                        )}
                         {open &&
                             (d.registered.length === 0 ? (
                                 <p className="text-mute mt-1 text-sm">{t('trial_days.club.no_registrations')}</p>
@@ -708,6 +724,7 @@ function ClubEvent({ event: d, selected, clubs, options }: { event: ClubTrialDay
                                                     label={t('messages.start.player', { name: r.player.name ?? '' })}
                                                 />
                                             )}
+                                            {d.past && d.status === 'published' && <AttendanceControls row={r} open={d.attendance_open} />}
                                         </li>
                                     ))}
                                 </ul>

@@ -95,6 +95,9 @@ Route::middleware('throttle:player-card')->prefix('card/{token}')->name('card.')
 // child reports it (on hold until an admin checks). Rules in GuardianInvitation / Guardian.
 Route::middleware('auth')->prefix('guardian')->name('guardian.')->group(function () {
     Route::post('invitations', [GuardianController::class, 'invite'])->middleware('throttle:guardian-invites')->name('invite');
+    // A request made before email was set up (or whose email failed): the child sends its email now (decisions.md 2026-12-30).
+    Route::post('invitations/{invitation}/send-email', [GuardianController::class, 'sendEmailNow'])
+        ->whereNumber('invitation')->middleware('throttle:guardian-email-now')->name('send_email');
     Route::middleware('throttle:guardian')->group(function () {
         Route::delete('invitations/{invitation}', [GuardianController::class, 'cancel'])->name('cancel');
         Route::post('invitations/{invitation}/accept', [GuardianController::class, 'accept'])->name('accept');
@@ -259,6 +262,11 @@ Route::middleware('auth')->prefix('trial-days')->name('trial_days.')->group(func
     Route::post('{trialDay}/register', [TrialDaysController::class, 'register'])->middleware('throttle:trial-day-registrations')->name('register');
     Route::delete('{trialDay}/register', [TrialDaysController::class, 'withdraw'])->middleware('throttle:trial-day-registrations')->name('withdraw');
     Route::post('{trialDay}/report', [TrialDaysController::class, 'report'])->middleware('throttle:reports')->name('report');
+    // Trial days: attendance (decisions.md 2026-12-30): the organising club marks a registered player present / absent after
+    // the event, and checks the career entries of a player marked present.
+    Route::patch('attendance/{registration}', [TrialDaysController::class, 'attendance'])->middleware('throttle:trial-day-attendance')->name('attendance');
+    Route::post('attendance/{registration}/entries/{entry}', [TrialDaysController::class, 'checkEntry'])->whereNumber('entry')->middleware('throttle:trial-day-attendance')->name('entry_check');
+    Route::delete('attendance/{registration}/entries/{entry}', [TrialDaysController::class, 'uncheckEntry'])->whereNumber('entry')->middleware('throttle:trial-day-attendance')->name('entry_uncheck');
 });
 
 // Football › Women's football: public, read only. Offers, players (names for verified clubs only), coaches, trial days and

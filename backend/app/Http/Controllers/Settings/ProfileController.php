@@ -4,7 +4,9 @@ namespace App\Http\Controllers\Settings;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Settings\ProfileUpdateRequest;
+use App\Models\EmailCheck;
 use App\Services\AuthMessages;
+use App\Services\OldAddressNotice;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -30,13 +32,22 @@ class ProfileController extends Controller
      */
     public function update(ProfileUpdateRequest $request): RedirectResponse
     {
-        $request->user()->fill($request->validated());
+        $user = $request->user();
+        $oldEmail = (string) $user->email;
+        // Read before the change: an old address still to confirm (the email check) is not told (it may be someone else's).
+        $oldWasUnconfirmed = EmailCheck::pendingFor($user) !== null;
+        $user->fill($request->validated());
 
-        if ($request->user()->isDirty('email')) {
-            $request->user()->email_verified_at = null;
+        if ($user->isDirty('email')) {
+            $user->email_verified_at = null;
         }
 
-        $request->user()->save();
+        $user->save();
+
+        if ($user->wasChanged('email')) {
+            // The old address is told, after the response (decisions.md 2026-12-30).
+            OldAddressNotice::afterChange($user, $oldEmail, $oldWasUnconfirmed);
+        }
 
         return to_route('profile.edit');
     }

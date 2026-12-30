@@ -8,9 +8,12 @@ use App\Models\Report;
 use App\Models\TrialDay;
 use App\Models\TrialDayRegistration;
 use App\Models\User;
+use App\Services\CareerChecks;
 use App\Services\Codes;
 use App\Services\OfferBoard;
+use App\Services\TrialDayAttendance;
 use App\Services\TypedText;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -30,6 +33,8 @@ use Inertia\Response;
  * contact), cancel them and see who registered (name, age, position, country, as for applications); they write through
  * Messages (messages.trial_day). Any signed-in user reports an event; "asks for money" hides it pending review.
  * Errors are translation keys (trial_days.errors.*; scripts/i18n/specs/58-trial-days.json).
+ * Attendance (decisions.md 2026-12-30): after the event the organising club marks its registered players present or
+ * absent and checks the career entries of the players present (TrialDayAttendance); players and their guardians see it.
  */
 class TrialDaysController extends Controller
 {
@@ -68,11 +73,14 @@ class TrialDaysController extends Controller
             'selectedId' => (int) $request->query('event') ?: null,
             'events' => $events->map(fn (TrialDay $d) => $this->eventData($d, $user, $mode, $mine->get($d->id)))->values(),
             'registrations' => $myEvents->map(fn (TrialDay $d) => $this->eventData($d, $user, $mode, $mine->get($d->id)))->values(),
+            // Attendance: the player's events that are over (or marked), with what the club marked.
+            'pastRegistrations' => $mode === 'player' ? TrialDayAttendance::pastFor($user) : [],
             'clubEvents' => $clubEvents->map(fn (TrialDay $d) => $this->clubEventData($d, $user))->values(),
             'wardRegistrations' => $wards->map(fn (User $ward) => [
                 'ward' => ['id' => $ward->id, 'name' => $ward->playerProfile?->name ?: $ward->name],
                 'events' => $this->myRegisteredEvents($ward)->map(fn (TrialDay $d) => $this->baseData($d))->values(),
-            ])->filter(fn (array $w) => $w['events']->isNotEmpty())->values(),
+                'past' => TrialDayAttendance::pastFor($ward),
+            ])->filter(fn (array $w) => $w['events']->isNotEmpty() || $w['past'] !== [])->values(),
             'clubs' => $mode === 'club' ? $user->clubs()->orderBy('name')->get()
                 ->map(fn (Club $c) => ['id' => $c->id, 'name' => $c->name, 'country' => $c->country, 'verified' => $c->isVerified()])->values() : [],
             'options' => [
@@ -249,6 +257,54 @@ class TrialDaysController extends Controller
         return back();
     }
 
+    // ---- Attendance (decisions.md 2026-12-30) -----------------------------
+
+    /** A member of the organising club marks a registered player present or absent (from the day after the event). */
+    public function attendance(Request $request, TrialDayRegistration $registration): RedirectResponse
+    {
+        $user = $this->clubUser($request);
+        abort_unless($user->isMemberOf((int) $registration->trialDay?->club_id), 403);
+        $data = $request->validate(['attendance' => ['required', 'string', Rule::in(TrialDayRegistration::ATTENDANCE)]], ['*' => 'trial_days.errors.invalid']);
+        try {
+            $registration->markAttendance($user, $data['attendance']);
+        } catch (TrialDayRefused $e) {
+            return back()->withErrors(['attendance' => 'trial_days.errors.'.$e->reason]);
+        } catch (AuthorizationException) {
+            abort(403);
+        }
+
+        return back();
+    }
+
+    /** The club checked one of the career entries of a player marked present, on the version the page showed. */
+    public function checkEntry(Request $request, TrialDayRegistration $registration, int $entry): RedirectResponse
+    {
+        return $this->entryDecision($request, $registration, $entry, true);
+    }
+
+    /** The club takes its check back (inside the window). */
+    public function uncheckEntry(Request $request, TrialDayRegistration $registration, int $entry): RedirectResponse
+    {
+        return $this->entryDecision($request, $registration, $entry, false);
+    }
+
+    private function entryDecision(Request $request, TrialDayRegistration $registration, int $entry, bool $check): RedirectResponse
+    {
+        $user = $this->clubUser($request);
+        abort_unless($user->isMemberOf((int) $registration->trialDay?->club_id), 403);
+        $data = $request->validate(['version' => ['required', 'string', 'max:40']], ['*' => 'trial_days.errors.check_changed']);
+        try {
+            $check ? TrialDayAttendance::check($user, $registration, $entry, $data['version'])
+                : TrialDayAttendance::uncheck($user, $registration, $entry, $data['version']);
+        } catch (TrialDayRefused $e) {
+            return back()->withErrors(['entry_check' => 'trial_days.errors.'.$e->reason]);
+        } catch (AuthorizationException) {
+            abort(403);
+        }
+
+        return back();
+    }
+
     // ---- Reports ---------------------------------------------------------
 
     /** Same rules as reporting an offer: one report per person, event and reason; hourly limit; money → hidden. */
@@ -355,6 +411,12 @@ class TrialDaysController extends Controller
     private function clubEventData(TrialDay $d, User $user): array
     {
         $verified = (bool) $d->club?->isVerified();
+        // Attendance: open from the day after the event for ATTENDANCE_DAYS days (published event, verified club).
+        $probe = (new TrialDayRegistration)->forceFill(['status' => 'registered'])->setRelation('trialDay', $d);
+        $attendanceReason = $probe->attendanceBlockReason();
+        $visible = $verified && $d->registrations->contains(fn (TrialDayRegistration $r) => $r->attendance === TrialDayRegistration::PRESENT)
+            ? CareerChecks::visibleProfiles()->whereIn('user_id', $d->registrations->pluck('user_id'))->pluck('user_id')->flip()
+            : collect();
 
         return [
             ...$this->baseData($d),
@@ -364,10 +426,14 @@ class TrialDaysController extends Controller
             'editable' => $d->editBlockReason() === null,
             // B117: hidden after an "asks for money" report: no messages to the registered players through it.
             'messaging_blocked' => $d->isHeldForMoneyReport(),
-            'registered' => $verified ? $d->registrations->map(function (TrialDayRegistration $r) {
+            'attendance_open' => $attendanceReason === null,
+            'attendance_reason' => $attendanceReason,
+            'attendance_until' => $probe->attendanceUntil(),
+            'registered' => $verified ? $d->registrations->map(function (TrialDayRegistration $r) use ($visible) {
                 $profile = $r->user?->playerProfile;
 
                 return [
+                    ...TrialDayAttendance::forClub($r, $visible->has($r->user_id)),
                     'id' => $r->id,
                     'registered_at' => $r->registered_at?->toDateString(),
                     'player' => [

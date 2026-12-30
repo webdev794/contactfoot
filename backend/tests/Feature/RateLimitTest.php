@@ -35,8 +35,12 @@ it('uses a named limiter with its own counter on every throttled site route', fu
     $named = [...$named, 'data-saver'];
     // Admin two-factor sign-in (decisions.md 2026-12-30): the code after the password, and the set-up page's actions.
     $named = [...$named, 'two-factor', 'admin-two-factor'];
+    // Trial days: attendance (decisions.md 2026-12-30): the organising club's marks and entry checks.
+    $named = [...$named, 'trial-day-attendance'];
     // Bell emails (decisions.md 2026-12-30): Settings › Emails and the emails' unsubscribe link.
     $named = [...$named, 'email-choices', 'email-unsubscribe'];
+    // "Send the email now" of a guardian request made before email was set up (decisions.md 2026-12-30).
+    $named = [...$named, 'guardian-email-now'];
     foreach ($named as $name) {
         expect(RateLimiter::limiter($name))->not->toBeNull();
     }

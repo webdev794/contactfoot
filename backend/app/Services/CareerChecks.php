@@ -177,6 +177,11 @@ final class CareerChecks
                     : ($state === 'waiting' || $state === 'minor' ? TypedText::clean($named?->name) : null),
                 'decided_on' => in_array($state, ['club_confirmed', 'club_rejected'], true) ? $c->decided_at?->toIso8601String() : null,
                 'team_checked_on' => $e->team_checked_at?->toIso8601String(),
+                // Trial days: attendance (decisions.md 2026-12-30): the club that checked it at its trial day, and the event day.
+                'trial_day' => ($trial = $e->verification_level === 'trial_day' ? $e->countingTrialDayCheck() : null) ? [
+                    'club' => TypedText::clean($trial->registration?->trialDay?->club?->name),
+                    'date' => $trial->registration?->trialDay?->event_date?->toDateString(),
+                ] : null,
             ];
         }
 

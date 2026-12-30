@@ -8,10 +8,12 @@ use App\Models\CareerConfirmation;
 use App\Models\CareerEntry;
 use App\Models\ContractConfirmation;
 use App\Models\ConversationParticipant;
+use App\Models\EmailCheck;
 use App\Models\Guardian;
 use App\Models\GuardianInvitation;
 use App\Models\Scholarship;
 use App\Models\SponsorText;
+use App\Models\TrialDayCareerCheck;
 use App\Services\ProfilePhoto;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Http\JsonResponse;
@@ -100,6 +102,14 @@ class AccountController extends Controller
         // As on the panel (B97): never to an account under 18, the child's name only if it passes the contact checker.
         $data['guardian_invitations_received'] = GuardianInvitation::shownTo($user)->with('minor.playerProfile', 'minor.coachProfile')->orderBy('id')->get()
             ->map(fn (GuardianInvitation $i) => ['from' => GuardianInvitation::shownName($i->minor), 'sent_at' => $i->updated_at?->toIso8601String()])->all();
+        // Email check (Q21): the address this account must still confirm and when its link was last sent (null: nothing
+        // to confirm). Its own address only; the row goes once the address is confirmed.
+        $check = EmailCheck::where('user_id', $user->id)->first();
+        $data['email_check'] = $check ? [
+            'email' => $check->email,
+            'link_sent_at' => $check->sent_at?->toIso8601String(),
+            'started_at' => $check->created_at?->toIso8601String(),
+        ] : null;
 
         // Data › Free agents: the club's decision on the contract status this player declared (the club's name, never who
         // decided), and the decisions this account took for its club (no player data: the players' own exports have it).
@@ -125,6 +135,18 @@ class AccountController extends Controller
             ->map(fn (CareerConfirmation $c) => ['career_entry_id' => $c->career_entry_id, 'club' => $c->club?->name, 'status' => $c->status, 'decided_at' => $c->decided_at?->toIso8601String()])->all();
         $data['career_decisions_made'] = CareerConfirmation::where('decided_by', $user->id)->with('club:id,name')->orderBy('id')->get()
             ->map(fn (CareerConfirmation $c) => ['club' => $c->club?->name, 'status' => $c->status, 'decided_at' => $c->decided_at?->toIso8601String()])->all();
+
+        // Trial days: attendance (decisions.md 2026-12-30): the organising clubs' checks of this player's entries at their
+        // trial days (the club and the event, never who checked; undone = the team undid it), and the checks this account
+        // made for its club (no player data). The attendance itself is on trialDayRegistrations above.
+        $data['trial_day_career_checks'] = TrialDayCareerCheck::whereIn('career_entry_id', CareerEntry::whereIn('player_profile_id', $user->playerProfile()->select('id'))->select('id'))
+            ->with('registration.trialDay.club:id,name')->orderBy('id')->get()
+            ->map(fn (TrialDayCareerCheck $c) => [
+                'career_entry_id' => $c->career_entry_id, 'club' => $c->registration?->trialDay?->club?->name, 'trial_day' => $c->registration?->trialDay?->title,
+                'event_date' => $c->registration?->trialDay?->event_date?->toDateString(), 'checked_at' => $c->checked_at?->toIso8601String(), 'undone_at' => $c->undone_at?->toIso8601String(),
+            ])->all();
+        $data['trial_day_checks_made'] = TrialDayCareerCheck::where('checked_by', $user->id)->with('registration.trialDay.club:id,name')->orderBy('id')->get()
+            ->map(fn (TrialDayCareerCheck $c) => ['club' => $c->registration?->trialDay?->club?->name, 'trial_day' => $c->registration?->trialDay?->title, 'checked_at' => $c->checked_at?->toIso8601String()])->all();
 
         // Administration (decisions.md 2026-12-23): the Contactfoot team's decisions about this account, its profile and
         // its clubs, with the reason shown to the member (never who decided); and, for the team, the decisions this

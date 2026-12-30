@@ -39,4 +39,14 @@ return [
         'stop_messages' => '停止接收新消息邮件',
         'settings' => '更改我的邮件设置',
     ],
+    // Email change (decisions.md 2026-12-30): told to the OLD address (App\Services\OldAddressNotice, EmailChangedMail).
+    'email_changed' => [
+        'subject' => '您的 Contactfoot 账号电子邮件地址已更改',
+        'intro' => '您的 Contactfoot 账号电子邮件地址已于 :date 更改为 :address。',
+        'if_you' => '如果是您本人更改的，无需任何操作：Contactfoot 今后只会发送邮件到新地址。',
+        'not_you' => '如果不是您本人操作，可能有其他人在使用您的账号。请立即联系 Contactfoot 团队：现在重置密码的链接会发送到新地址。',
+        'contact' => '联系 Contactfoot 团队',
+        'still_in' => '如果您仍能登录：请更改密码，并在设置中改回您的地址。',
+        'password' => '更改我的密码',
+    ],
 ];

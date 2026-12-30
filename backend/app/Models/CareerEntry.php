@@ -10,6 +10,7 @@ use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /**
@@ -20,8 +21,10 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * estimated value, Compare players), worked out by refreshVerificationLevel(): "club_confirmed" while a confirmation of
  * the club named on the entry counts (CareerConfirmation::counts: unchanged entry, club verified and the only verified
  * club with that name), else "trial_day" while the Contactfoot team's check stands (team_checked_at, Administration ›
- * Career checks: markCheckedAtTrialDay / clearTrialDayCheck), else "declared". Any change of what was checked (FACTS)
- * makes the entry "declared" again: the check request, the team's check and the club's decision go.
+ * Career checks: markCheckedAtTrialDay / clearTrialDayCheck) or a check by the club that organised a trial day the
+ * player was marked present at counts (TrialDayCareerCheck::counts, decisions.md 2026-12-30), else "declared". Any
+ * change of what was checked (FACTS) makes the entry "declared" again: the check request, the team's check, the club's
+ * decision and the trial day checks go.
  */
 class CareerEntry extends Model
 {
@@ -75,6 +78,7 @@ class CareerEntry extends Model
         static::updated(function (CareerEntry $entry) {
             if ($entry->wasChanged(self::FACTS)) {
                 CareerConfirmation::where('career_entry_id', $entry->id)->delete();
+                TrialDayCareerCheck::where('career_entry_id', $entry->id)->delete();
             }
         });
     }
@@ -88,6 +92,19 @@ class CareerEntry extends Model
     public function confirmation(): HasOne
     {
         return $this->hasOne(CareerConfirmation::class);
+    }
+
+    /** Checks made at trial days by the organising clubs (TrialDayCareerCheck). */
+    public function trialDayChecks(): HasMany
+    {
+        return $this->hasMany(TrialDayCareerCheck::class);
+    }
+
+    /** The latest club check made at a trial day that counts now, with its event and club, or null. */
+    public function countingTrialDayCheck(): ?TrialDayCareerCheck
+    {
+        return $this->trialDayChecks()->whereNull('undone_at')->with('registration.trialDay.club')->orderByDesc('checked_at')->orderByDesc('id')->get()
+            ->first(fn (TrialDayCareerCheck $c) => $c->counts($this));
     }
 
     public function requestVerification(): void
@@ -121,7 +138,7 @@ class CareerEntry extends Model
         $confirmation = $this->confirmation()->first();
         $level = match (true) {
             $confirmation !== null && $confirmation->counts($this, $clubs) => 'club_confirmed',
-            $this->team_checked_at !== null => 'trial_day',
+            $this->team_checked_at !== null, $this->countingTrialDayCheck() !== null => 'trial_day',
             default => 'declared',
         };
         if ($this->verification_level !== $level) {

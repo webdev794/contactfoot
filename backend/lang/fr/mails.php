@@ -39,4 +39,14 @@ return [
         'stop_messages' => 'Arrêter les e-mails sur les nouveaux messages',
         'settings' => 'Modifier mes choix d\'e-mails',
     ],
+    // Email change (decisions.md 2026-12-30): told to the OLD address (App\Services\OldAddressNotice, EmailChangedMail).
+    'email_changed' => [
+        'subject' => 'L\'adresse e-mail de votre compte Contactfoot a été modifiée',
+        'intro' => 'L\'adresse e-mail de votre compte Contactfoot a été remplacée par :address le :date.',
+        'if_you' => 'Si c\'est vous qui l\'avez changée, vous n\'avez rien à faire : Contactfoot écrit désormais uniquement à la nouvelle adresse.',
+        'not_you' => 'Si ce n\'est pas vous, quelqu\'un d\'autre utilise peut-être votre compte. Contactez tout de suite l\'équipe Contactfoot : une réinitialisation du mot de passe partirait maintenant vers la nouvelle adresse.',
+        'contact' => 'Contacter l\'équipe Contactfoot',
+        'still_in' => 'Si vous pouvez encore vous connecter : changez votre mot de passe et remettez votre adresse dans les Paramètres.',
+        'password' => 'Changer mon mot de passe',
+    ],
 ];

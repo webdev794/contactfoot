@@ -4,8 +4,10 @@ namespace App\Services;
 
 use App\Http\Controllers\CareerController;
 use App\Models\AdminDecision;
+use App\Models\AuditLog;
 use App\Models\CareerEntry;
 use App\Models\PlayerProfile;
+use App\Models\TrialDayCareerCheck;
 use App\Models\User;
 use App\Notifications\AdminDecisionNotice;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -21,6 +23,9 @@ use Illuminate\Validation\ValidationException;
  * admin_decisions kind career_check, user = the player, subject = the entry). A decision applies only to the entry as the
  * page showed it (version), else admin.errors.changed. The email is shown to find the right person (admin only); never
  * a phone number or the date of birth.
+ * Trial days: attendance (decisions.md 2026-12-30): an entry checked by the club that organised a trial day the player
+ * attended shows that check (club, event, day, staff member); "Back to Declared" removes the team's check and undoes the
+ * club's check (TrialDayCareerCheck::undone_at: the club can't check that version again at that event).
  */
 final class AdminCareerChecks
 {
@@ -83,6 +88,7 @@ final class AdminCareerChecks
                 ->map(function (CareerEntry $e) use ($clubs, $last) {
                     $c = $e->confirmation;
                     $d = $last->get($e->id);
+                    $trial = self::clubTrialCheck($e);
 
                     return [
                         'id' => $e->id,
@@ -98,6 +104,15 @@ final class AdminCareerChecks
                         'level' => $e->verification_level ?? 'declared',
                         'requested_on' => $e->verification_requested_at?->toIso8601String(),
                         'team_checked_on' => $e->team_checked_at?->toIso8601String(),
+                        // Trial days: attendance: the organising club's check at its event (not undone), and whether it counts.
+                        'trial_check' => $trial ? [
+                            'club' => TypedText::clean($trial->registration?->trialDay?->club?->name),
+                            'event' => TypedText::clean($trial->registration?->trialDay?->title),
+                            'event_date' => $trial->registration?->trialDay?->event_date?->toDateString(),
+                            'on' => $trial->checked_at?->toIso8601String(),
+                            'by' => TypedText::clean($trial->checker?->name) ?: null,
+                            'counts' => $trial->counts($e),
+                        ] : null,
                         // The club's decision on this version: the team sees a rejection too, and whether a confirmation counts.
                         'club' => $c !== null && $c->isAbout($e) ? [
                             'name' => TypedText::clean($c->club?->name),
@@ -116,10 +131,19 @@ final class AdminCareerChecks
         ];
     }
 
-    /** Short hash of what the row shows (the entry and the team's check): a decision only applies to that. */
+    /** The latest club check at a trial day the team has not undone (counting or not), or null. */
+    private static function clubTrialCheck(CareerEntry $e): ?TrialDayCareerCheck
+    {
+        return $e->trialDayChecks()->whereNull('undone_at')->with(['registration.trialDay.club', 'checker:id,name'])
+            ->orderByDesc('checked_at')->orderByDesc('id')->first();
+    }
+
+    /** Short hash of what the row shows (the entry, the team's check, the club's trial day checks): a decision applies only to that. */
     private static function version(CareerEntry $e): string
     {
-        return substr(sha1($e->factsVersion().'|'.($e->team_checked_at?->getTimestamp() ?? '-')), 0, 16);
+        $trial = $e->trialDayChecks()->whereNull('undone_at')->orderBy('id')->pluck('id')->implode(',');
+
+        return substr(sha1($e->factsVersion().'|'.($e->team_checked_at?->getTimestamp() ?? '-').'|'.$trial), 0, 16);
     }
 
     /** "Checked at a trial day" (from no team check) or back to "Declared" (from a team check), with a reason. */
@@ -132,12 +156,22 @@ final class AdminCareerChecks
             $entry = CareerEntry::whereKey($entryId)->lockForUpdate()->with('playerProfile.user')->first();
             $player = $entry?->playerProfile?->user;
             $check = $decision === 'trial_day';
-            if ($entry === null || $player === null || ! hash_equals(self::version($entry), $shownVersion)
-                || ($entry->team_checked_at !== null) === $check) {
+            $clubChecks = $entry?->trialDayChecks()->whereNull('undone_at')->get() ?? collect();
+            $allowed = $check ? $entry?->team_checked_at === null : ($entry?->team_checked_at !== null || $clubChecks->isNotEmpty());
+            if ($entry === null || $player === null || ! hash_equals(self::version($entry), $shownVersion) || ! $allowed) {
                 throw ValidationException::withMessages(['decision' => 'admin.errors.changed']);
             }
             AdminDecision::record($admin, AdminDecision::CAREER_CHECK, $check ? AdminDecision::CHECKED : AdminDecision::DECLARED, null, $player, $reason, $entry);
-            $check ? $entry->markCheckedAtTrialDay($admin) : $entry->clearTrialDayCheck($admin);
+            if ($check) {
+                $entry->markCheckedAtTrialDay($admin);
+            } else {
+                // Trial days: attendance: the organising clubs' checks are undone too (they stay, so they can't come back).
+                foreach ($clubChecks as $clubCheck) {
+                    $clubCheck->forceFill(['undone_at' => now(), 'undone_by' => $admin->id])->save();
+                    AuditLog::record($admin, 'career.trial_day_club_check_undone', $entry, ['check_id' => $clubCheck->id, 'registration_id' => $clubCheck->trial_day_registration_id]);
+                }
+                $entry->team_checked_at !== null ? $entry->clearTrialDayCheck($admin) : $entry->refreshVerificationLevel();
+            }
 
             $player->notify(new AdminDecisionNotice($check ? 'career_checked' : 'career_declared', [
                 'club' => TypedText::clean($entry->club_name),

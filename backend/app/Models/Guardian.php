@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Notifications\GuardianNotice;
 use App\Notifications\NewMessage;
 use App\Notifications\OfferRemovedNotice;
+use App\Notifications\TrialDayAttendanceNotice;
 use App\Notifications\TrialDayNotice;
 use Database\Factories\GuardianFactory;
 use Illuminate\Contracts\Cache\LockTimeoutException;
@@ -150,7 +151,7 @@ class Guardian extends Model
         // B116: the Football › Trial days bells about the child ("{name} registered for…") go too, and (part 2b) the bells
         // "Contactfoot removed the offer {name} applied to".
         DatabaseNotification::where('notifiable_type', (new User)->getMorphClass())->where('notifiable_id', $this->guardian_user_id)
-            ->whereIn('type', [...TrialDayNotice::wardTypes(), ...OfferRemovedNotice::wardTypes()])->where('data->ward_id', $this->minor_user_id)->delete();
+            ->whereIn('type', [...TrialDayNotice::wardTypes(), ...TrialDayAttendanceNotice::wardTypes(), ...OfferRemovedNotice::wardTypes()])->where('data->ward_id', $this->minor_user_id)->delete();
     }
 
     /**
@@ -230,8 +231,14 @@ class Guardian extends Model
     public static function holdLinksInConversation(Conversation $conversation, Report $report): void
     {
         self::holdWithinLimit($report, function () use ($conversation, $report) {
-            // A parent or guardian who replied in the child's conversation (decisions.md 2026-12-30) wrote there too.
-            $people = $conversation->participants()->whereIn('role', [ConversationParticipant::PERSON, ConversationParticipant::GUARDIAN])
+            // A parent or guardian who replied in the child's conversation (decisions.md 2026-12-30) wrote there too, on the
+            // child's side: only a report from the club's side counts them (B300: the child, or another parent, reporting
+            // the club never holds the child's own parent).
+            $reporterRole = $conversation->participants()->where('user_id', $report->reporter_id)->value('role');
+            $roles = $reporterRole === ConversationParticipant::CLUB
+                ? [ConversationParticipant::PERSON, ConversationParticipant::GUARDIAN]
+                : [ConversationParticipant::PERSON];
+            $people = $conversation->participants()->whereIn('role', $roles)
                 ->where('user_id', '!=', $report->reporter_id)->pluck('user_id');
             $writers = $conversation->messages()->whereIn('user_id', $people)
                 ->where('created_at', '<=', $report->created_at)->distinct()->pluck('user_id');
