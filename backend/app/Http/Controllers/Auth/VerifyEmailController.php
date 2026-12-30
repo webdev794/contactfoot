@@ -17,7 +17,8 @@ class VerifyEmailController extends Controller
      */
     public function __invoke(Request $request, int $id, string $hash): Response
     {
-        $state = $request->hasValidSignature(false) ? EmailCheck::openLink($id, $hash) : 'invalid';
+        // B299: the phone app adds ?lang= to the links it opens; nothing else may change.
+        $state = $request->hasValidSignatureWhileIgnoring(['lang'], false) ? EmailCheck::openLink($id, $hash) : 'invalid';
         $user = $request->user();
         $pending = $user !== null && EmailCheck::required($user);
         if ($user === null && $state === 'invalid') {

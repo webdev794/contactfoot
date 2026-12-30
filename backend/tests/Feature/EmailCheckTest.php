@@ -258,3 +258,33 @@ it('sends the email in the account\'s language', function () {
     $this->actingAs($member)->patch(route('profile.update'), ['name' => $member->name, 'email' => 'second@example.org']);
     Mail::assertSent(EmailCheckMail::class, fn (EmailCheckMail $m) => $m->hasTo('second@example.org') && $m->locale === 'ar');
 });
+
+it('confirms the address with the link the phone app opens, ?lang= added (B299); other changes still break it', function () {
+    Mail::fake();
+    ecMailOn();
+    ecRegister($this);
+    $parent = User::firstWhere('email', 'new.parent@example.org');
+    $link = ecLink('new.parent@example.org');
+    auth()->logout();
+    expect(ecPage($this, $link.'&lang=xx&x=1')['state'])->toBe('invalid'); // another parameter still breaks it
+    expect(ecPage($this, $link.'&lang=fr')['state'])->toBe('confirmed')
+        ->and(EmailCheck::required($parent->fresh()))->toBeFalse();
+});
+
+it('accepts the guardian request\'s emailed link opened in the phone app, ?lang= added (B299)', function () {
+    Mail::fake();
+    ecMailOn();
+    ecRegister($this, 'mum@example.org');
+    $mum = User::firstWhere('email', 'mum@example.org');
+    auth()->logout();
+    $child = ecChild();
+    $this->actingAs($child)->post(route('guardian.invite'), ['email' => 'mum@example.org'])->assertSessionHasNoErrors();
+    $link = null;
+    Mail::assertSent(GuardianInvitationMail::class, function (GuardianInvitationMail $m) use (&$link) {
+        $link = $m->link;
+
+        return true;
+    });
+    $this->actingAs($mum)->get($link.'&lang=fr')->assertRedirect(route('passport', ['guardian' => 1]))->assertSessionHasNoErrors();
+    expect(EmailCheck::required($mum->fresh()))->toBeFalse();
+});
