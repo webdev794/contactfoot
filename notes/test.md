@@ -262,7 +262,7 @@ Add bugs to **Open bugs**. When fixed, move them to **Fixed bugs** with the comm
 - Severity: minor (missing information and raw words on a public page)
 - Screenshot: `C:\Users\Caresort\AppData\Local\Temp\claude\s\808420611574\scratchpad\t-job37\shots\cv-ar-390.png`
 - Fix in: stream A
-- Status: open
+- Status: fixed-awaiting-retest: fixed in b9b2bde (worker A, 2026-12-30: entries keep `level`; the check level is sent as `verification` on the CV and the admin Coaches card; test in `CoachCvTest`). Note from the worker: `AdminCareerChecks.php:104` (players list) also overwrites `level`: tester to check whether the players list shows a wrong level.
 
 ## Fixed bugs
 ### B309. Opportunities / Protect "Check the offer" does nothing when the checker rules cannot load (offline, e.g. a saved page in the phone app): no result and no message
