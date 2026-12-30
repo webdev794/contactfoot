@@ -270,7 +270,7 @@ Add bugs to **Open bugs**. When fixed, move them to **Fixed bugs** with the comm
 - Fix idea: catch the failed import and show a short "The check could not load: try again when you are online" (one key, 8 languages), or keep the rules in the page on the app's offline-saved pages.
 - Severity: minor (a safety tool silently doing nothing offline)
 - Fix in: stream A
-- Status: open
+- Status: fixed-awaiting-retest: fixed in 54b61b7 (worker A, 2026-12-30: a failed load shows "The check could not load. Try again when you are online."; each press tries again; same component on Protect; key `opportunities.checker.load_failed` in 8 languages, spec 81). Checked by the worker: tsc, eslint, build, LocaleTest. Not checked offline in a browser yet.
 
 ### B310. Phone app: "Download the QR code (PNG)" on My passport opens the share sheet with the image's raw bytes as text ("�PNG…"); no picture is saved
 - Found: 2026-12-30 by the main session on the Android emulator (APK preview 6, test site after the 89f7f03 tar) · Task: QR code of the player card (worker A ce2807c) in the phone app (stream B's download bridge) · Where: app, `mobile/src/components/site-view.tsx` `DOWNLOAD_BRIDGE` (reads every blob: download with `FileReader.readAsText` and sends it to the share sheet as text: made for "Copy my data" JSON)
