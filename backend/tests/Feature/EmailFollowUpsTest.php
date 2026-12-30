@@ -224,6 +224,33 @@ it('offers "Send the email now" again when the email failed, and never for a dec
     expect($invitation->fresh()->emailNowBlockReason($child->fresh()))->toBe('adult');
 });
 
+it('B304: "Send the email now", a failed email and the opened link keep the day the request was sent', function () {
+    $child = efPlayer('Kofi Mensah', 15);
+    $this->travelTo(now()->subDays(13));
+    $this->actingAs($child)->post(route('guardian.invite'), ['email' => 'akosua@example.org'])->assertSessionHasNoErrors();
+    $this->travelBack();
+    $asked = today()->subDays(13)->toDateString();
+    $invitation = GuardianInvitation::sole();
+
+    // A failed email (no mail server answers): the day stays.
+    efMailOn();
+    MailSetting::query()->update(['host' => '127.0.0.1', 'port' => 1, 'encryption' => 'none']);
+    $this->actingAs($child)->post(route('guardian.send_email', $invitation))->assertSessionHasErrors(['guardian' => 'guardian.errors.email_failed']);
+    expect($invitation->fresh()->updated_at->toDateString())->toBe($asked);
+
+    Mail::fake();
+    $this->actingAs($child)->post(route('guardian.send_email', $invitation))->assertSessionHasNoErrors();
+    expect(efSent($this, $child)[0])->toMatchArray(['sent_at' => $asked, 'emailed_at' => today()->toDateString()])
+        ->and($invitation->fresh()->updated_at->toDateString())->toBe($asked);
+
+    // The invited account opens the emailed link: still the day it was asked.
+    $parent = User::factory()->create(['role' => 'player', 'email' => 'akosua@example.org']);
+    $link = Mail::sent(GuardianInvitationMail::class)->sole()->link;
+    $this->actingAs($parent)->get($link);
+    expect($invitation->fresh()->email_confirmed_by)->toBe($parent->id)
+        ->and($invitation->fresh()->updated_at->toDateString())->toBe($asked);
+});
+
 it('limits "Send the email now" to 3 a minute per account', function () {
     $child = efPlayer('Kofi Mensah', 15);
     $this->actingAs($child)->post(route('guardian.invite'), ['email' => 'akosua@example.org']);

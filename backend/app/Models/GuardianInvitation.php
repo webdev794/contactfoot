@@ -192,7 +192,8 @@ class GuardianInvitation extends Model
     public function sendEmail(User $child): bool
     {
         $token = Str::random(48);
-        $this->forceFill(['email_link_token' => hash('sha256', $token), 'email_sent_at' => now(), 'email_confirmed_by' => null, 'email_confirmed_at' => null])->save();
+        // B304: updated_at is the day the child asked ("sent on"); emailing the request later must not move it.
+        $this->saveKeepingDate(['email_link_token' => hash('sha256', $token), 'email_sent_at' => now(), 'email_confirmed_by' => null, 'email_confirmed_at' => null]);
         $until = now()->addDays(self::EMAIL_LINK_DAYS);
         $link = url(URL::temporarySignedRoute('guardian.email', $until, ['invitation' => $this->id, 'token' => $token], false));
         $invitee = User::whereRaw('lower(email) = ?', [$this->email])->first();
@@ -212,7 +213,7 @@ class GuardianInvitation extends Model
         } catch (Throwable $e) {
             Log::warning('Guardian invitation email failed', ['invitation' => $this->id, 'class' => $e::class]);
             AuditLog::record($child, 'guardian.invitation_email_failed', $this);
-            $this->forceFill(['email_sent_at' => null])->save();
+            $this->saveKeepingDate(['email_sent_at' => null]);
 
             return false;
         }
@@ -237,6 +238,15 @@ class GuardianInvitation extends Model
         };
     }
 
+    /**
+     * Saves the email link's bookkeeping without touching updated_at (B304): updated_at is shown as the day the request
+     * was sent (to the child, the invited account and in Copy my data), so only a new request moves it.
+     */
+    private function saveKeepingDate(array $values): void
+    {
+        self::withoutTimestamps(fn () => $this->forceFill($values)->save());
+    }
+
     /** An emailed request: it can be accepted only after the link was opened by the account holding the address. */
     public function needsEmailLink(): bool
     {
@@ -253,7 +263,7 @@ class GuardianInvitation extends Model
             return false;
         }
         if ($this->email_confirmed_by !== $user->id) {
-            $this->forceFill(['email_confirmed_by' => $user->id, 'email_confirmed_at' => now()])->save();
+            $this->saveKeepingDate(['email_confirmed_by' => $user->id, 'email_confirmed_at' => now()]);
             AuditLog::record($user, 'guardian.email_confirmed', $this);
         }
 
