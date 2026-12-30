@@ -151,7 +151,7 @@ class CoachCvController extends Controller
             // Verified diplomas only, never the document.
             'diplomas' => $p->diplomas()->where('status', 'verified')->get()
                 ->map(fn (CoachDiploma $d) => ['title' => $d->title, 'issuer' => $d->issuer, 'year' => $d->year])->values()->all(),
-            'career' => $entries->map(fn (CoachCareerEntry $e) => [...$e->publicData(), 'level' => $e->verification_level ?? 'declared'])->values()->all(),
+            'career' => $entries->map(fn (CoachCareerEntry $e) => [...$e->publicData(), 'verification' => $e->verification_level ?? 'declared'])->values()->all(),
             'career_total' => $p->careerEntries()->reorder()->count(),
         ];
     }

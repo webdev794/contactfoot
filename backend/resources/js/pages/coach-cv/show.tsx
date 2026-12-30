@@ -25,7 +25,7 @@ interface Cv {
     availability: string | null;
     licence: { name: string; state: 'checked' | 'not_confirmed' | 'declared' } | null;
     diplomas: { title: string; issuer: string; year: number }[];
-    career: (CoachEntry & { level: 'declared' | 'team_checked' })[];
+    career: (CoachEntry & { verification: 'declared' | 'team_checked' })[];
     career_total: number;
 }
 
@@ -218,8 +218,8 @@ function Career({ cv }: { cv: Cv }) {
                                         <CoachPeriod entry={e} />
                                     </span>
                                     <span className={tag}>{label.position(e.role)}</span>
-                                    <span className={e.level === 'team_checked' ? cn(tag, 'bg-sun text-[#3a2a00]') : tag}>
-                                        {e.level === 'team_checked' ? t('coach_career.level.team_checked') : t('coach_career.declared')}
+                                    <span className={e.verification === 'team_checked' ? cn(tag, 'bg-sun text-[#3a2a00]') : tag}>
+                                        {e.verification === 'team_checked' ? t('coach_career.level.team_checked') : t('coach_career.declared')}
                                     </span>
                                 </p>
                                 <p className={cn('mt-1 font-semibold', wrap)} dir="auto">

@@ -52,7 +52,7 @@ interface Player {
 interface CoachCheckEntry extends CoachEntry {
     id: number;
     version: string;
-    level: 'declared' | 'team_checked';
+    verification: 'declared' | 'team_checked';
     requested_on: string | null;
     team_checked_on: string | null;
     last: { decision: 'checked' | 'declared'; on: string | null; by: string | null; reason: string | null } | null;
@@ -522,8 +522,8 @@ function CoachCard({ coach: c, errors, onAct }: { coach: Coach; errors: Record<s
                                             {e.club_name}
                                         </span>
                                         <span className={tag}>{label.position(e.role)}</span>
-                                        <span className={cn(tag, e.level === 'team_checked' && 'bg-sun text-[#2b2000]')}>
-                                            {e.level === 'team_checked' ? t('coach_career.level.team_checked') : t('coach_career.declared')}
+                                        <span className={cn(tag, e.verification === 'team_checked' && 'bg-sun text-[#2b2000]')}>
+                                            {e.verification === 'team_checked' ? t('coach_career.level.team_checked') : t('coach_career.declared')}
                                         </span>
                                     </p>
                                     <p className="text-mute text-sm">{facts(e)}</p>
@@ -544,7 +544,7 @@ function CoachCard({ coach: c, errors, onAct }: { coach: Coach; errors: Record<s
                                     <FieldError message={errors[`e${e.id}`] || undefined} />
                                 </div>
                                 <div className="flex flex-wrap gap-2">
-                                    {e.level !== 'team_checked' && (
+                                    {e.verification !== 'team_checked' && (
                                         <button
                                             type="button"
                                             className={btnPitch}
@@ -554,7 +554,7 @@ function CoachCard({ coach: c, errors, onAct }: { coach: Coach; errors: Record<s
                                             {t('admin.career.coach_mark')}
                                         </button>
                                     )}
-                                    {(e.level === 'team_checked' || e.requested_on) && (
+                                    {(e.verification === 'team_checked' || e.requested_on) && (
                                         <button
                                             type="button"
                                             className={btnGhost}

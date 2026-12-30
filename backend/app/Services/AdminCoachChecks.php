@@ -95,7 +95,7 @@ final class AdminCoachChecks
                 ...$e->publicData(),
                 'id' => $e->id,
                 'version' => $e->checkVersion(),
-                'level' => $e->verification_level ?? 'declared',
+                'verification' => $e->verification_level ?? 'declared',
                 'requested_on' => $e->verification_requested_at?->toIso8601String(),
                 'team_checked_on' => $e->team_checked_at?->toIso8601String(),
                 'last' => $line($entryDecisions->get($e->id)),

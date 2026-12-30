@@ -100,7 +100,7 @@ it('lets an active admin mark a coach entry checked and back to declared, with a
     $card = $props['coachResults']['coaches'][0];
     expect($card)->toMatchArray(['name' => 'Moussa Traoré', 'email' => $coach->email, 'licence' => ['name' => 'CAF A', 'state' => 'declared']])
         ->and($card)->not->toHaveKey('date_of_birth')
-        ->and($card['entries'][0])->toMatchArray(['level' => 'declared', 'club_name' => 'Académie Sahel Espoir'])
+        ->and($card['entries'][0])->toMatchArray(['verification' => 'declared', 'level' => 'academy', 'club_name' => 'Académie Sahel Espoir'])
         ->and($card['entries'][0]['requested_on'])->not->toBeNull();
     $version = $card['entries'][0]['version'];
     $decide = fn (string $decision, ?string $reason = 'Confirmed with the academy.', ?string $v = null) => $this->actingAs($admin)
@@ -335,8 +335,8 @@ it('shares a public Coach CV with only the public facts, verified diplomas and t
         ->where('cv.current_role', ['role' => 'assistant_coach', 'club' => 'Stade Malien'])
         ->where('cv.licence', ['name' => 'CAF A', 'state' => 'declared'])
         ->where('cv.diplomas', [['title' => 'CAF A licence', 'issuer' => 'CAF', 'year' => 2020]])
-        ->where('cv.career.0.level', 'declared')
-        ->where('cv.career.1.level', 'team_checked')
+        ->where('cv.career.0.verification', 'declared')->where('cv.career.0.level', 'academy')
+        ->where('cv.career.1.verification', 'team_checked')->where('cv.career.1.level', 'academy')
         ->where('cv.languages', ['fr', 'en'])
         ->where('cv.photo', null));
     $html = $response->getContent();
