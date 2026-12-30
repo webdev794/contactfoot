@@ -35,7 +35,7 @@ export function MessageButton({ url, label, className }: { url: string; label: s
                 onClick={open}
                 disabled={busy}
                 className={cn(
-                    'text-pitch-2 dark:text-sun inline-flex min-h-10 items-center gap-1.5 text-sm font-semibold underline underline-offset-2 disabled:opacity-60',
+                    'text-pitch-2 dark:text-sun inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold underline underline-offset-2 disabled:opacity-60',
                     className,
                 )}
             >

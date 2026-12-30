@@ -24,9 +24,9 @@ export default function AppLayout({ children }: AppLayoutProps) {
     if (appMode) {
         return (
             <div className="bg-page text-ink min-h-screen overflow-x-clip" data-app-mode="">
-                {hero}
-                <main id="main" className="mx-auto w-full max-w-[1320px] px-[max(4vw,16px)] pt-6 pb-6">
-                    {children}
+                <main id="main" tabIndex={-1} className="[box-shadow:none] outline-none">
+                    {hero}
+                    <div className="mx-auto w-full max-w-[1320px] px-[max(4vw,16px)] pt-6 pb-6">{children}</div>
                 </main>
             </div>
         );

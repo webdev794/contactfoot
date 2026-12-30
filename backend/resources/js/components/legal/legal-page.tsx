@@ -7,7 +7,7 @@ import { Head } from '@inertiajs/react';
 import { longDate } from '@shared/i18n';
 import type { ReactNode } from 'react';
 
-export const legalLink = 'text-pitch-2 dark:text-sun font-semibold underline underline-offset-2';
+export const legalLink = 'text-pitch-2 dark:text-sun font-semibold underline underline-offset-2 [overflow-wrap:anywhere]';
 
 /**
  * Frame of the privacy policy and account deletion pages (decisions.md 2026-12-28): public, in the 8 languages, inside the

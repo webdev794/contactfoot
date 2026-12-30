@@ -62,7 +62,8 @@ export function OfferCardItem({ offer: o, highlighted, readOnly, onSave, onApply
         >
             <Crest colors={o.club.crest} />
             <div className="min-w-0">
-                <h3 className="text-[22px] leading-tight">{title}</h3>
+                {/* h2: each offer is a main part of the list page (headings in order after the page's h1, accessibility pass). */}
+                <h2 className="text-[22px] leading-tight">{title}</h2>
                 <p className="text-mute mt-0.5 flex flex-wrap gap-x-3 text-sm">
                     {meta.map((m, i) => (
                         <span key={i}>{m}</span>
@@ -84,14 +85,14 @@ export function OfferCardItem({ offer: o, highlighted, readOnly, onSave, onApply
                         <button
                             type="button"
                             onClick={() => onReport(o)}
-                            className="text-mute hover:text-alert ms-1 min-h-8 text-[13px] underline-offset-2 hover:underline"
+                            className="text-mute hover:text-alert ms-1 min-h-11 text-[13px] underline-offset-2 hover:underline"
                         >
                             {t('opportunities.report.button')}
                         </button>
                     )}
                 </div>
             </div>
-            <div className="col-span-2 flex items-center justify-between gap-3 sm:col-span-1 sm:flex-col sm:items-end sm:justify-between">
+            <div className="col-span-2 flex flex-wrap items-center justify-between gap-3 sm:col-span-1 sm:flex-col sm:items-end sm:justify-between">
                 {o.match !== null ? (
                     <div className="text-end leading-none">
                         <b className="font-display text-pitch-2 dark:text-sun text-[32px] font-extrabold">{percent(o.match)}</b>
@@ -100,7 +101,7 @@ export function OfferCardItem({ offer: o, highlighted, readOnly, onSave, onApply
                 ) : (
                     <span />
                 )}
-                <div className="flex gap-2">
+                <div className="flex flex-wrap justify-end gap-2">
                     {!readOnly && (
                         <button
                             type="button"
