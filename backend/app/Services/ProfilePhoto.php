@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\Guardian;
 use App\Models\Media;
 use App\Models\User;
 use App\Services\Video\VideoStorage;
@@ -693,6 +694,13 @@ class ProfilePhoto
         if ($media === null || $media->kind !== 'photo' || ! $media->file_path || ! Gate::forUser($viewer)->allows('view', $media)) {
             return null;
         }
+
+        return self::link($media, $viewer);
+    }
+
+    /** The signed link itself (the caller has checked MediaPolicy::view). */
+    private static function link(Media $media, ?User $viewer): string
+    {
         // Rounded to the minute: the same link for a minute, so the browser's cache can serve repeated page loads.
         $expires = now()->addMinutes(max(1, (int) config('photos.link_minutes', 60)))->startOfMinute()->getTimestamp();
 
@@ -703,6 +711,41 @@ class ProfilePhoto
     public static function urlFor(User|int $owner, ?User $viewer): ?string
     {
         return self::url(self::of($owner), $viewer);
+    }
+
+    /**
+     * urlFor() for a whole list (applicants, directory cards) in a fixed number of queries: the link per owner id, null
+     * when there is no photo or the viewer may not see it. The same rules as MediaPolicy::view, checked once per viewer
+     * (team, verified club) or for all owners at once (counting guardian links); a test keeps both equal.
+     *
+     * @param  iterable<User|int>  $owners
+     * @return array<int, string|null>
+     */
+    public static function urlsFor(iterable $owners, ?User $viewer): array
+    {
+        $ids = [];
+        foreach ($owners as $owner) {
+            $ids[$owner instanceof User ? $owner->id : (int) $owner] = null;
+        }
+        if ($ids === []) {
+            return [];
+        }
+        // The latest photo of each owner (as of()); the owner's profiles give the age for the "public" rule.
+        $photos = Media::whereIn('user_id', array_keys($ids))->where('kind', 'photo')->whereNotNull('file_path')
+            ->with(['user.playerProfile', 'user.coachProfile'])
+            ->latest()->latest('id')->get()->unique('user_id');
+        if ($photos->isEmpty()) {
+            return $ids;
+        }
+        $everyone = $viewer !== null && ($viewer->isActiveAdmin() || $viewer->isMemberOfVerifiedClub() || $viewer->isVerifiedScoutOrAgent());
+        $wards = $viewer === null || $everyone ? [] : array_flip(Guardian::counting()->where('guardian_user_id', $viewer->id)
+            ->whereIn('minor_user_id', $photos->pluck('user_id'))->pluck('minor_user_id')->all());
+        foreach ($photos as $photo) {
+            $sees = $photo->isPublic() || ($viewer !== null && ($everyone || $photo->user_id === $viewer->id || isset($wards[$photo->user_id])));
+            $ids[$photo->user_id] = $sees ? self::link($photo, $viewer) : null;
+        }
+
+        return $ids;
     }
 
     public static function validToken(Media $media, ?User $viewer, mixed $expires, mixed $token): bool

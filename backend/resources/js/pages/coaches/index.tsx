@@ -36,6 +36,8 @@ interface Coach {
     current_role: { role: string; club: string } | null;
     /** Number of coaching career entries, and the latest of them (at most 10). */
     career_count: number;
+    /** The viewer's short-lived link to the profile photo, or null (initials). */
+    photo: string | null;
     career: CoachEntry[];
 }
 
@@ -220,12 +222,16 @@ function CoachCard({ coach: c, own, onMessage }: { coach: Coach; own: boolean; o
     return (
         <article className={cn(panel, 'flex h-full flex-col')}>
             <div className="flex items-center gap-3">
-                <span
-                    aria-hidden
-                    className="bg-sun font-display flex size-14 shrink-0 items-center justify-center rounded-full text-[22px] font-extrabold text-[#2b2000]"
-                >
-                    {initials(c.name)}
-                </span>
+                {c.photo ? (
+                    <img src={c.photo} alt={c.name} loading="lazy" className="size-14 shrink-0 rounded-full object-cover" />
+                ) : (
+                    <span
+                        aria-hidden
+                        className="bg-sun font-display flex size-14 shrink-0 items-center justify-center rounded-full text-[22px] font-extrabold text-[#2b2000]"
+                    >
+                        {initials(c.name)}
+                    </span>
+                )}
                 <div className="min-w-0">
                     <h3 className="text-[22px] leading-tight [overflow-wrap:anywhere]" dir="auto">
                         {c.name}

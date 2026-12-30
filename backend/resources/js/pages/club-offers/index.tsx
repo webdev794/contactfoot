@@ -89,6 +89,8 @@ interface Applicant {
     applicant: {
         name: string | null;
         role: string | null;
+        /** The viewer's short-lived link to the profile photo, or null (no picture shown). */
+        photo: string | null;
         age: number | null;
         minor: boolean;
         guardian_copied: boolean;
@@ -502,6 +504,7 @@ function ApplicantItem({ row }: { row: Applicant }) {
                             <span className="text-mute text-[12px]">{t('opportunities.match')}</span>
                         </span>
                     )}
+                    {p.photo && <img src={p.photo} alt={p.name ?? ''} loading="lazy" className="size-12 shrink-0 rounded-full object-cover" />}
                     <div>
                         <b dir="auto">{p.name}</b>
                         {p.guardian_copied && <span className={cn(tag, 'bg-alert ms-2 text-white')}>{t('club_offers.applicants.minor')}</span>}

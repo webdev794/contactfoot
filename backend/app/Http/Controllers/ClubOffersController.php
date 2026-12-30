@@ -14,6 +14,7 @@ use App\Models\User;
 use App\Services\Codes;
 use App\Services\MatchScore;
 use App\Services\OfferBoard;
+use App\Services\ProfilePhoto;
 use App\Services\TypedText;
 use App\Services\Video\VideoStorage;
 use Illuminate\Database\Eloquent\Collection;
@@ -383,9 +384,11 @@ class ClubOffersController extends Controller
             ->whereIn('context_id', $applications->modelKeys())
             ->whereHas('participants', fn ($q) => $q->where('user_id', $user->id)->current())
             ->pluck('id', 'context_id');
+        // Profile photos as the viewer may see them (ProfilePhoto::urlFor's rules, one batch for the list).
+        $photos = ProfilePhoto::urlsFor($applications->pluck('user_id')->filter(), $user);
 
         $rows = $applications
-            ->map(function (Application $a) use ($offer, $user, $conversations) {
+            ->map(function (Application $a) use ($offer, $user, $conversations, $photos) {
                 $u = $a->user;
                 $profile = $u?->isCoach() ? $u->coachProfile : $u?->playerProfile;
                 $media = $a->media;
@@ -403,6 +406,8 @@ class ClubOffersController extends Controller
                         // A coach: the name the cards show (CoachProfile::displayName, re-opened B148).
                         'name' => $profile instanceof CoachProfile ? $profile->setRelation('user', $u)->displayName() : ($profile?->name ?: $u?->name),
                         'role' => $u?->role,
+                        // The viewer's short-lived link to the profile photo, or null (no photo, or not for this viewer).
+                        'photo' => $photos[$a->user_id] ?? null,
                         'age' => $u?->age(),
                         'minor' => (bool) $u?->isMinor(),
                         // Tag "Under 18: parent copied" only while a parent or guardian link counts (2026-12-29);

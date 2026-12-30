@@ -9,6 +9,7 @@ use App\Models\Message;
 use App\Models\User;
 use App\Services\Codes;
 use App\Services\OfferBoard;
+use App\Services\ProfilePhoto;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
@@ -46,9 +47,10 @@ class CoachesController extends Controller
                 fn (CoachProfile $a, CoachProfile $b) => ($b->availability_status === 'available') <=> ($a->availability_status === 'available'),
                 fn (CoachProfile $a, CoachProfile $b) => strcasecmp($a->displayName(), $b->displayName()),
             ])
-            ->take(self::MAX_COACHES)
-            ->map(fn (CoachProfile $c) => $this->cardData($c))
-            ->values();
+            ->take(self::MAX_COACHES);
+        // Profile photos as this viewer may see them (guests: only public ones of adults), one batch for the page.
+        $photos = ProfilePhoto::urlsFor($coaches->pluck('user_id'), $user);
+        $coaches = $coaches->map(fn (CoachProfile $c) => $this->cardData($c) + ['photo' => $photos[$c->user_id] ?? null])->values();
 
         $own = $user?->isCoach() ? $user->coachProfile()->first() : null;
 

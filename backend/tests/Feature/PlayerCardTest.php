@@ -243,8 +243,12 @@ it('lets verified clubs open the full passport through Compare players, guests s
     $staff = User::factory()->club()->create();
     $club->members()->attach($staff->id, ['member_role' => 'owner']);
 
+    // The same link as the For clubs cards' Compare button (?player=, decisions.md 2026-12-29): the player in picker 1.
+    $link = route('compare_players', ['player' => (string) $p->id]);
     $this->actingAs($staff)->get(route('card.show', ['token' => $token]))
-        ->assertInertia(fn (Assert $page) => $page->where('viewer', ['kind' => 'club', 'compare' => route('compare_players', ['players' => (string) $p->id])]));
+        ->assertInertia(fn (Assert $page) => $page->where('viewer', ['kind' => 'club', 'compare' => $link]));
+    $this->actingAs($staff)->get($link)->assertOk()
+        ->assertInertia(fn (Assert $page) => $page->where('selected.0', $p->id)->where('notice', null));
     $p->forceFill(['in_talent_search' => false])->save();
     $this->actingAs($staff)->get(route('card.show', ['token' => $token]))
         ->assertInertia(fn (Assert $page) => $page->where('viewer', ['kind' => 'club', 'compare' => null]));

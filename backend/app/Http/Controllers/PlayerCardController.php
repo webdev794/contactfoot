@@ -202,7 +202,7 @@ class PlayerCardController extends Controller
 
             return [
                 'kind' => 'club',
-                'compare' => $listed ? route('compare_players', ['players' => (string) $p->id]) : null,
+                'compare' => $listed ? route('compare_players', ['player' => (string) $p->id]) : null, // as the For clubs cards' Compare button
             ];
         }
 

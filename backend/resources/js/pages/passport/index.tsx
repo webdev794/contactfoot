@@ -349,7 +349,7 @@ function CompletenessPanel({
     );
 }
 
-/** Link for a missing item: passport fields open the popup, career goes to My career, the photo to its panel; videos later. */
+/** Link for a missing item: passport fields open the popup, career goes to My career, a video to Video studio, the photo to its panel. */
 function MissingAction({ item, formItems, onEdit }: { item: string; formItems: string[]; onEdit: () => void }) {
     const t = useT();
     const link = 'text-pitch-2 min-h-10 px-1 text-sm font-semibold underline underline-offset-2';
@@ -360,9 +360,9 @@ function MissingAction({ item, formItems, onEdit }: { item: string; formItems: s
             </button>
         );
     }
-    if (item === 'career_entry') {
+    if (item === 'career_entry' || item === 'video') {
         return (
-            <Link href={pagePath('career')} className={cn(link, 'inline-flex items-center')}>
+            <Link href={pagePath(item === 'video' ? 'video_studio' : 'career')} className={cn(link, 'inline-flex items-center')}>
                 {t('passport.add')}
             </Link>
         );
