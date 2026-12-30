@@ -18,4 +18,12 @@ return [
         'expires' => 'A ligação funciona até :date.',
         'not_you' => 'Se não é o pai, a mãe ou o tutor deste jogador, ignore este e-mail: nada acontece sem si.',
     ],
+    // Email check (Q21, decisions.md 2026-12-30): the link that confirms a new account's or a changed address.
+    'email_check' => [
+        'subject' => 'Confirme o seu endereço de e-mail na Contactfoot',
+        'intro' => 'Abra a ligação abaixo para confirmar que este endereço de e-mail é o da sua conta Contactfoot.',
+        'button' => 'Confirmar o meu endereço de e-mail',
+        'expires' => 'A ligação funciona até :date.',
+        'not_you' => 'Se não criou uma conta Contactfoot nem mudou o seu endereço de e-mail, ignore este e-mail: nada acontece sem si.',
+    ],
 ];

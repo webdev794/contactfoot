@@ -183,6 +183,8 @@ class FreeAgentsController extends Controller
     {
         $userIds = $listed->map(fn (array $l) => $l['profile']->user_id)->all();
         $withVideo = Media::whereIn('user_id', $userIds)->where('kind', 'video')->distinct()->pluck('user_id')->all();
+        // Profile photos of the whole list in a fixed number of queries (ProfilePhoto::urlsFor, same answers as urlFor).
+        $photos = ProfilePhoto::urlsFor($userIds, $viewer);
         $regions = [];
         foreach (Codes::entries('african_regions') as $region) {
             foreach ($region['countries'] as $country) {
@@ -190,7 +192,7 @@ class FreeAgentsController extends Controller
             }
         }
 
-        return $listed->map(function (array $l) use ($withVideo, $shortlisted, $regions, $viewer) {
+        return $listed->map(function (array $l) use ($withVideo, $shortlisted, $regions, $photos) {
             /** @var PlayerProfile $p */
             $p = $l['profile'];
 
@@ -198,7 +200,7 @@ class FreeAgentsController extends Controller
                 'id' => $p->user_id,
                 'name' => $p->displayName(),
                 // Profile photo (decisions.md 2026-12-30): the viewer's short-lived link when ProfilePhoto allows it, else null (initials).
-                'photo' => ProfilePhoto::urlFor($p->user_id, $viewer),
+                'photo' => $photos[$p->user_id] ?? null,
                 'position' => $p->position,
                 'age' => $p->age,
                 'country' => $p->origin_country,

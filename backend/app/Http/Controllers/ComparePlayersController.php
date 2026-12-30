@@ -206,8 +206,10 @@ class ComparePlayersController extends Controller
         $userIds = $profiles->pluck('user_id')->all();
         $withVideo = Media::whereIn('user_id', $userIds)->where('kind', 'video')->distinct()->pluck('user_id')->all();
         $contracts = ContractStatus::forProfiles($profiles);
+        // Profile photos of every column in a fixed number of queries (ProfilePhoto::urlsFor, same answers as urlFor).
+        $photos = ProfilePhoto::urlsFor($userIds, $viewer);
 
-        return $profiles->map(function (PlayerProfile $p) use ($withVideo, $contracts, $viewer) {
+        return $profiles->map(function (PlayerProfile $p) use ($withVideo, $contracts, $photos) {
             $season = self::latestSeason($p);
             [$reliability, , $entries] = EstimatedValue::reliability($p);
 
@@ -215,7 +217,7 @@ class ComparePlayersController extends Controller
                 'key' => $p->id,
                 'name' => $p->displayName(),
                 // Profile photo (decisions.md 2026-12-30): the viewer's short-lived link when ProfilePhoto allows it, else null (initials).
-                'photo' => ProfilePhoto::urlFor($p->user_id, $viewer),
+                'photo' => $photos[$p->user_id] ?? null,
                 'position' => $p->position,
                 'age' => $p->age,
                 'minor' => $p->isMinor(),

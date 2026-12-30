@@ -249,7 +249,8 @@ class GuardianInvitation extends Model
      * Why $user may not accept, or null. Codes (guardian.errors.*): suspended, wrong_role, guardian_minor (under 18
      * by their date of birth), own_child (the child's own account), child_unavailable (the child is suspended,
      * erased or 18 by now), already_linked, email_link_required (an emailed request whose link this account has not
-     * opened, part 3a), confirm_required (the box is not ticked).
+     * opened, part 3a), email_unconfirmed (the account's address is not confirmed yet, Q21), confirm_required (the box is
+     * not ticked).
      */
     public function acceptBlockReason(User $user, bool $confirmed): ?string
     {
@@ -274,6 +275,11 @@ class GuardianInvitation extends Model
         }
         if ($this->needsEmailLink() && $this->email_confirmed_by !== $user->id) {
             return 'email_link_required';
+        }
+        // Q21: once email is set up, an account that must confirm its address (new, or a changed address) confirms it
+        // first (App\Models\EmailCheck; opening an emailed request's link above confirms it too).
+        if (EmailCheck::required($user)) {
+            return 'email_unconfirmed';
         }
 
         return $confirmed ? null : 'confirm_required';

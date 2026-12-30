@@ -34,16 +34,20 @@ Route::middleware('guest')->group(function () {
         ->name('password.store');
 });
 
+// Email check (Q21, App\Models\EmailCheck): the emailed link works without signing in (it is opened from a mail app, often
+// outside the phone app's session); its signature (relative, for the /ContactFoot subfolder) is checked by the controller so an
+// expired or altered link gets the page's "This link does not work" answer, not an error page.
+Route::get('verify-email/{id}/{hash}', VerifyEmailController::class)
+    ->whereNumber('id')
+    ->middleware('throttle:email-check-link')
+    ->name('verification.verify');
+
 Route::middleware('auth')->group(function () {
     Route::get('verify-email', EmailVerificationPromptController::class)
         ->name('verification.notice');
 
-    Route::get('verify-email/{id}/{hash}', VerifyEmailController::class)
-        ->middleware(['signed', 'throttle:6,1'])
-        ->name('verification.verify');
-
     Route::post('email/verification-notification', [EmailVerificationNotificationController::class, 'store'])
-        ->middleware('throttle:6,1')
+        ->middleware('throttle:email-check-send')
         ->name('verification.send');
 
     Route::get('confirm-password', [ConfirmablePasswordController::class, 'show'])
