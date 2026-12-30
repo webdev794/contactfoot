@@ -26,4 +26,17 @@ return [
         'expires' => 'Le lien fonctionne jusqu\'au :date.',
         'not_you' => 'Si vous n\'avez pas créé de compte Contactfoot ni changé votre adresse e-mail, ignorez cet e-mail : rien ne se passe sans vous.',
     ],
+    // Bell emails (decisions.md 2026-12-30): the important bells also sent by email (App\Services\BellEmails, BellMail).
+    'bells' => [
+        'generic_update' => 'Vous avez une nouvelle notification sur Contactfoot.',
+        'generic_message' => 'Vous avez un nouveau message sur Contactfoot.',
+        'open' => 'Ouvrir sur Contactfoot',
+        'open_message' => 'Lire et répondre sur Contactfoot',
+        'message_safety' => 'Pour votre sécurité, le message lui-même n\'est pas dans cet e-mail : lisez-le sur Contactfoot.',
+        'why_updates' => 'Vous recevez cet e-mail car « Mises à jour importantes » est activé dans Paramètres › E-mails.',
+        'why_messages' => 'Vous recevez cet e-mail car « Nouveaux messages » est activé dans Paramètres › E-mails (au plus un e-mail par conversation toutes les :hours heures).',
+        'stop_updates' => 'Arrêter les e-mails sur les mises à jour importantes',
+        'stop_messages' => 'Arrêter les e-mails sur les nouveaux messages',
+        'settings' => 'Modifier mes choix d\'e-mails',
+    ],
 ];

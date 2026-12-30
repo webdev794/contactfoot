@@ -14,6 +14,7 @@ export default function SettingsLayout({ children }: { children: React.ReactNode
         { title: t('settings.nav.profile'), url: appUrl('/settings/profile'), icon: null },
         { title: t('account.password'), url: appUrl('/settings/password'), icon: null },
         { title: t('settings.nav.appearance'), url: appUrl('/settings/appearance'), icon: null },
+        { title: t('settings.nav.emails'), url: appUrl('/settings/emails'), icon: null },
     ];
 
     return (

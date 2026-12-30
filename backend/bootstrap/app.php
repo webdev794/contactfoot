@@ -38,6 +38,9 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
 
         $middleware->alias(['admin' => EnsureUserIsAdmin::class]);
+
+        // Bell emails: mail apps' one-click unsubscribe (RFC 8058) posts without a CSRF token; the link's signature is the proof.
+        $middleware->validateCsrfTokens(except: ['emails/unsubscribe/*']);
     })
     ->withExceptions(function (Exceptions $exceptions) {
         // Laravel's error pages are translated (lang/*.json): a request refused before SetLocale ran (an unknown

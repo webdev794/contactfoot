@@ -137,6 +137,10 @@ class AppServiceProvider extends ServiceProvider
             'player-card-edit' => [10, 60],
             // Data saver (My passport, Settings › Appearance): an account changing its choice.
             'data-saver' => [20, 120],
+            // Settings › Emails (bell emails): an account saving its choices; the emails' unsubscribe link (guests by IP:
+            // opening the page and the one-click answer of mail apps).
+            'email-choices' => [20, 120],
+            'email-unsubscribe' => [10, 60],
             // My passport › Profile photo: uploads (each one is decoded and saved again by the server) and the photo's
             // short-lived links (a page may show many photos; the browser caches each link).
             'passport-photo' => [10, 60],

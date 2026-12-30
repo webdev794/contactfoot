@@ -26,4 +26,17 @@ return [
         'expires' => 'يعمل الرابط حتى :date.',
         'not_you' => 'إذا لم تنشئ حسابًا على Contactfoot ولم تغيّر عنوان بريدك الإلكتروني، فتجاهل هذه الرسالة: لن يحدث شيء دون موافقتك.',
     ],
+    // Bell emails (decisions.md 2026-12-30): the important bells also sent by email (App\Services\BellEmails, BellMail).
+    'bells' => [
+        'generic_update' => 'لديك إشعار جديد على Contactfoot.',
+        'generic_message' => 'لديك رسالة جديدة على Contactfoot.',
+        'open' => 'افتح على Contactfoot',
+        'open_message' => 'اقرأ وردّ على Contactfoot',
+        'message_safety' => 'حفاظًا على سلامتك، الرسالة نفسها ليست في هذا البريد: اقرأها على Contactfoot.',
+        'why_updates' => 'تصلك هذه الرسالة لأن «التحديثات المهمة» مفعّلة في الإعدادات › رسائل البريد.',
+        'why_messages' => 'تصلك هذه الرسالة لأن «الرسائل الجديدة» مفعّلة في الإعدادات › رسائل البريد (بحد أقصى رسالة واحدة لكل محادثة كل :hours ساعات).',
+        'stop_updates' => 'إيقاف رسائل البريد عن التحديثات المهمة',
+        'stop_messages' => 'إيقاف رسائل البريد عن الرسائل الجديدة',
+        'settings' => 'تغيير اختيارات البريد',
+    ],
 ];

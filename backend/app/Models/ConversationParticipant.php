@@ -31,7 +31,7 @@ class ConversationParticipant extends Model
 
     protected function casts(): array
     {
-        return ['blocked_at' => 'datetime', 'seen_at' => 'datetime', 'last_read_message_id' => 'integer'];
+        return ['blocked_at' => 'datetime', 'seen_at' => 'datetime', 'emailed_at' => 'datetime', 'last_read_message_id' => 'integer'];
     }
 
     public function conversation(): BelongsTo
