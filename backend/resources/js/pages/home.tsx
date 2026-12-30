@@ -120,7 +120,7 @@ export default function Home({ stats, profile, mode, counters, recommended, reco
         <SiteLayout hero={hero}>
             <Head title={t('nav.home')} />
 
-            <div className="grid items-start gap-4 min-[900px]:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
+            <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-4 min-[900px]:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
                 {/* Data saver (decisions.md 2026-12-30): the smaller copy of the poster (720 px, ~50 KB instead of ~165 KB). */}
                 <img
                     src={appUrl(saver ? '/images/home-poster-small.webp' : '/images/home-poster.webp')}
@@ -192,7 +192,7 @@ export default function Home({ stats, profile, mode, counters, recommended, reco
                 </div>
             </div>
 
-            <div className="mt-[22px] grid items-start gap-[22px] min-[860px]:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+            <div className="mt-[22px] grid grid-cols-[minmax(0,1fr)] items-start gap-[22px] min-[860px]:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
                 {/* Recommended offers (players, coaches, guests) · latest offers (admins, agents, scouts...) · a club's own offers */}
                 <section className={panel}>
                     <div className="flex flex-wrap items-center justify-between gap-x-3">
@@ -224,7 +224,7 @@ export default function Home({ stats, profile, mode, counters, recommended, reco
                                             href={route('club_offers', { offer: o.id })}
                                             className="group flex items-center justify-between gap-3 py-2.5"
                                         >
-                                            <span>
+                                            <span className="min-w-0 break-words">
                                                 <b className="group-hover:text-pitch-2">
                                                     {o.position ? label.position(o.position) : label.offerType(o.type)}
                                                 </b>
@@ -235,7 +235,7 @@ export default function Home({ stats, profile, mode, counters, recommended, reco
                                                         .join(' · ')}
                                                 </span>
                                             </span>
-                                            <span className="text-pitch-2 dark:text-sun text-sm font-semibold whitespace-nowrap">
+                                            <span className="text-pitch-2 dark:text-sun text-end text-sm font-semibold">
                                                 {t('home.offer_applications', { count: o.applications })}
                                             </span>
                                         </Link>

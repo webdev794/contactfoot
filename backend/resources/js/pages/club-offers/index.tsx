@@ -138,7 +138,7 @@ interface Props {
 const panel = 'rounded-[14px] border border-line bg-surface p-[18px]';
 const tag = 'inline-flex items-center rounded-full bg-mint px-2.5 py-0.5 text-[13px] font-semibold text-pitch';
 const fieldLabel = 'flex flex-col gap-1 text-sm font-semibold';
-const linkBtn = 'text-pitch-2 dark:text-sun min-h-10 text-sm font-semibold underline underline-offset-2';
+const linkBtn = 'hit-area text-pitch-2 dark:text-sun min-h-11 text-sm font-semibold underline underline-offset-2';
 
 const STATE_TAG: Record<OfferState, string> = {
     draft: 'bg-line text-ink',
@@ -595,7 +595,7 @@ function ApplicantMessage({ row }: { row: Applicant }) {
                 </Link>
             )}
             {block !== 'under_review' && (
-                <span className="text-mute flex min-h-10 basis-full items-center gap-1.5 text-sm">
+                <span className="text-mute flex min-h-11 basis-full items-center gap-1.5 text-sm">
                     <MessageCircleOff className="size-4 shrink-0" aria-hidden />
                     <span>
                         {t('club_offers.applicants.message_blocked')} {t(`messages.errors.${block}`)}
@@ -1009,7 +1009,7 @@ function ClubDocuments({ clubs }: { clubs: ClubInfo[] }) {
                                             <NewTabLink
                                                 href={route('club_documents.open', d.id)}
                                                 newTabLabel={t('compare_offers.new_tab')}
-                                                className="text-pitch-2 dark:text-sun inline-flex min-h-11 items-center font-semibold underline underline-offset-2"
+                                                className="hit-area text-pitch-2 dark:text-sun inline-flex min-h-11 items-center font-semibold underline underline-offset-2"
                                                 aria-describedby={`club-doc-${d.id}`}
                                             >
                                                 {t('club_documents.open')}

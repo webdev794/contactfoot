@@ -289,7 +289,7 @@ function CoachCard({ coach: c, own, onMessage }: { coach: Coach; own: boolean; o
                     <button type="button" onClick={onMessage} className={btnPitch}>
                         {t('coaches.card.message')}
                     </button>
-                    <Link href={report} className={cn(linkBtn, 'inline-flex min-h-10 items-center')}>
+                    <Link href={report} className={cn(linkBtn, 'inline-flex min-h-11 items-center')}>
                         {t('agents.card.report')}
                     </Link>
                 </div>

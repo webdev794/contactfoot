@@ -354,7 +354,11 @@ function Recruiter({ filters, search, options, notes = [], notePlayers = [], aca
                         </option>
                     ))}
                 </select>
-                <div role="group" aria-label={t('talent.filters.sex')} className="border-line bg-surface flex overflow-hidden rounded-[10px] border">
+                <div
+                    role="group"
+                    aria-label={t('talent.filters.sex')}
+                    className="border-line bg-surface flex flex-wrap overflow-hidden rounded-[10px] border"
+                >
                     {[
                         [null, t('talent.filters.all')],
                         ['male', t('talent.filters.men')],
@@ -470,9 +474,9 @@ function PlayerCard({ player: p, onInvite }: { player: Player; onInvite: () => v
             <div className="flex items-center gap-3">
                 <PlayerAvatar url={p.photo} name={p.name} decorative className="size-14 text-[22px]" />
                 <div className="min-w-0">
-                    <h3 className="text-[22px] leading-tight break-words" dir="auto">
+                    <h2 className="text-[22px] leading-tight break-words" dir="auto">
                         {p.name}
-                    </h3>
+                    </h2>
                     <p className="text-mute text-sm break-words">{metaLine(p)}</p>
                 </div>
             </div>

@@ -132,7 +132,7 @@ interface Props {
 }
 
 const panel = 'rounded-[14px] border border-line bg-surface p-[18px]';
-const linkBtn = 'text-pitch-2 dark:text-sun min-h-10 text-sm font-semibold underline underline-offset-2';
+const linkBtn = 'hit-area text-pitch-2 dark:text-sun min-h-11 text-sm font-semibold underline underline-offset-2';
 const fieldLabel = 'flex flex-col gap-1 text-sm font-semibold';
 const tag = 'inline-flex items-center rounded-full bg-mint px-2.5 py-0.5 text-[13px] font-semibold text-pitch';
 const neutralTag = 'inline-flex items-center rounded-full bg-line px-2.5 py-0.5 text-[13px] font-semibold text-ink';
@@ -302,7 +302,7 @@ export default function Scholarships(props: Props) {
                                     aria-pressed={womens === on}
                                     onClick={() => setWomens(on)}
                                     className={cn(
-                                        'min-h-10 rounded-full border px-3.5 text-sm font-semibold',
+                                        'min-h-11 rounded-full border px-3.5 text-sm font-semibold',
                                         womens === on ? 'border-pitch bg-pitch text-white' : 'border-line bg-surface text-ink',
                                     )}
                                 >
@@ -462,7 +462,7 @@ function ScholarshipRow({
                         <button
                             type="button"
                             onClick={() => openAuthDialog('signin')}
-                            className="text-pitch-2 dark:text-sun inline-flex min-h-10 items-center gap-1.5 text-sm font-semibold underline underline-offset-2"
+                            className="text-pitch-2 dark:text-sun inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold underline underline-offset-2"
                         >
                             <MessageCircle className="size-4" aria-hidden />
                             {t('messages.start.club')}
@@ -479,7 +479,7 @@ function ScholarshipRow({
                     onClick={onReport}
                     disabled={s.reported}
                     aria-label={`${s.reported ? t('scholarships.report.reported') : t('opportunities.report.button')}: ${s.institution}`}
-                    className="text-mute min-h-10 text-sm underline underline-offset-2 disabled:no-underline"
+                    className="text-mute min-h-11 text-sm underline underline-offset-2 disabled:no-underline"
                 >
                     {s.reported ? t('scholarships.report.reported') : t('opportunities.report.button')}
                 </button>
@@ -704,7 +704,7 @@ function TrackedRow({
                         disabled={busy}
                         onChange={(e) => send('patch', { status: e.target.value })}
                         aria-label={`${t('scholarships.status')}: ${app.institution}`}
-                        className="border-line bg-surface text-ink min-h-10 max-w-full rounded-[8px] border px-2 py-1.5 text-sm"
+                        className="border-line bg-surface text-ink min-h-11 max-w-full rounded-[8px] border px-2 py-1.5 text-sm"
                     >
                         {statuses.map((s) => (
                             <option key={s} value={s}>

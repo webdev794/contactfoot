@@ -130,7 +130,7 @@ function Studio({ videos, publicBlock, upload, options }: Props) {
                 <p className="text-mute mt-4 text-sm">{t('video_studio.tag.label')}</p>
                 <div className="mt-2 flex flex-wrap gap-2">
                     {TAGS.map((k) => (
-                        <button key={k} type="button" disabled aria-disabled className={cn(btnGhost, 'min-h-10 rounded-full px-4 opacity-60')}>
+                        <button key={k} type="button" disabled aria-disabled className={cn(btnGhost, 'min-h-11 rounded-full px-4 opacity-60')}>
                             {t(`video_studio.tags.${k}`)}
                         </button>
                     ))}
@@ -242,7 +242,7 @@ function VideoRow({
                 <button
                     type="button"
                     onClick={onPlay}
-                    className="text-pitch-2 min-h-10 text-start font-semibold underline underline-offset-2"
+                    className="text-pitch-2 dark:text-sun min-h-11 text-start font-semibold underline underline-offset-2"
                     aria-current={playing}
                 >
                     {title}

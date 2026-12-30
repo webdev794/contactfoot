@@ -512,7 +512,8 @@ function CompareTable({ players, colours }: { players: Column[]; colours: number
 
     return (
         // relative: the hidden "(highest)" texts (sr-only, absolute) scroll with the table instead of widening the page (B124).
-        <div className="relative overflow-x-auto">
+        // A named, focusable box so keyboard users can scroll it sideways (accessibility pass).
+        <div className="relative overflow-x-auto" tabIndex={0} role="region" aria-label={t('compare.table_label')}>
             <table className="w-full border-collapse text-start text-[15px]">
                 <caption className="sr-only">{t('compare.table_label')}</caption>
                 <thead>

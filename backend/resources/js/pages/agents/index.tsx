@@ -259,7 +259,7 @@ function AgentCard({ agent: a, own, onContact }: { agent: Agent; own: boolean; o
                     <button type="button" onClick={onContact} className={btnPitch}>
                         {t('agents.card.contact')}
                     </button>
-                    <Link href={report} className={cn(linkBtn, 'inline-flex min-h-10 items-center')}>
+                    <Link href={report} className={cn(linkBtn, 'inline-flex min-h-11 items-center')}>
                         {t('agents.card.report')}
                     </Link>
                 </div>
@@ -527,7 +527,7 @@ function EditDialog({ open, profile, options, onClose }: { open: boolean; profil
                     <legend className="mb-1 text-sm font-semibold">{t('agents.edit.languages')}</legend>
                     <div className="grid grid-cols-2 gap-x-3">
                         {options.languages.map((code) => (
-                            <label key={code} className="flex min-h-10 items-center gap-2 text-[15px]">
+                            <label key={code} className="flex min-h-11 items-center gap-2 text-[15px]">
                                 <input
                                     type="checkbox"
                                     className="accent-pitch size-5"

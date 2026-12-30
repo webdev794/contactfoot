@@ -252,7 +252,7 @@ function PhotographerCard({ photographer: p, own, onBook }: { photographer: Phot
                             {t('photographers.card.book')}
                         </button>
                     </div>
-                    <Link href={report} className={cn(linkBtn, 'mt-1 inline-flex min-h-10 items-center self-start')}>
+                    <Link href={report} className={cn(linkBtn, 'mt-1 inline-flex min-h-11 items-center self-start')}>
                         {t('agents.card.report')}
                     </Link>
                 </>

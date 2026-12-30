@@ -48,7 +48,7 @@ interface Props {
 
 const panel = 'rounded-[14px] border border-line bg-surface p-[18px]';
 const panelTitle = 'text-[24px] leading-tight';
-const linkBtn = 'text-pitch-2 dark:text-sun text-sm font-semibold underline underline-offset-2';
+const linkBtn = 'hit-area text-pitch-2 dark:text-sun text-sm font-semibold underline underline-offset-2';
 const RULES = ['no_fee', 'agent_licence', 'no_guarantee', 'minors'] as const;
 // A guest's report draft survives signing in (same tab only).
 const DRAFT_KEY = 'cf-protect-report-draft';
@@ -350,7 +350,7 @@ function AgentCheck({ minLength, onReport }: { minLength: number; onReport: (nam
                                         {a.licence_declared && <LicenceBadge checked={a.licence_checked} notConfirmed={a.licence_not_confirmed} />}
                                     </span>
                                     {/* ms-auto: stays at the end side when the badge wraps it to its own line (B72). */}
-                                    <button type="button" onClick={() => onReport(a.name)} className={cn(linkBtn, 'ms-auto min-h-10')}>
+                                    <button type="button" onClick={() => onReport(a.name)} className={cn(linkBtn, 'ms-auto min-h-11')}>
                                         {t('protect.agent.report')}
                                     </button>
                                 </li>
@@ -362,7 +362,7 @@ function AgentCheck({ minLength, onReport }: { minLength: number; onReport: (nam
                 {result?.kind === 'none' && (
                     <div className="bg-sun/30 mt-3 rounded-[10px] p-3 text-sm">
                         <p>{t('protect.agent.not_found')}</p>
-                        <button type="button" onClick={() => onReport(result.name)} className={cn(linkBtn, 'min-h-10')}>
+                        <button type="button" onClick={() => onReport(result.name)} className={cn(linkBtn, 'min-h-11')}>
                             {t('protect.agent.report')}
                         </button>
                     </div>
@@ -372,7 +372,7 @@ function AgentCheck({ minLength, onReport }: { minLength: number; onReport: (nam
                 href="https://legal.fifa.com/transfer-system/agents"
                 target="_blank"
                 rel="noopener noreferrer"
-                className={cn(linkBtn, 'mt-3 inline-flex min-h-10 items-center')}
+                className={cn(linkBtn, 'mt-3 inline-flex min-h-11 items-center')}
             >
                 {t('protect.agent.fifa')}
             </a>
@@ -475,18 +475,18 @@ function HelpPanel() {
             <p className="mt-3 text-sm">{t('protect.help.team')}</p>
             <ul className="mt-1 text-sm">
                 <li>
-                    <a href={`mailto:${CONTACT.email}`} className={cn(linkBtn, 'inline-flex min-h-10 items-center')}>
+                    <a href={`mailto:${CONTACT.email}`} className={cn(linkBtn, 'inline-flex min-h-11 items-center')}>
                         {CONTACT.email}
                     </a>
                 </li>
                 <li>
-                    <a href={`tel:${CONTACT.phone.replace(/\s/g, '')}`} dir="ltr" className={cn(linkBtn, 'inline-flex min-h-10 items-center')}>
+                    <a href={`tel:${CONTACT.phone.replace(/\s/g, '')}`} dir="ltr" className={cn(linkBtn, 'inline-flex min-h-11 items-center')}>
                         {CONTACT.phone}
                     </a>
                 </li>
             </ul>
             {CONTACT_IS_DEMO && <p className="text-mute text-[13px]">{t('protect.help.demo_contact')}</p>}
-            <Link href={pagePath('training')} className={cn(linkBtn, 'mt-3 inline-flex min-h-10 items-center')}>
+            <Link href={pagePath('training')} className={cn(linkBtn, 'mt-3 inline-flex min-h-11 items-center')}>
                 {t('protect.help.lesson', { title: t('training.lessons.spot_a_scam.title') })}
             </Link>
         </section>

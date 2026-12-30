@@ -196,7 +196,7 @@ function EstimatePage({ mode, role, name, estimate, settings, children, options 
                         <span className={cn(tagBase, 'bg-mint text-pitch')}>{t('value.not_ai')}</span>
                     </div>
 
-                    <h3 className="mt-5 text-[19px]">{t('value.how')}</h3>
+                    <h2 className="mt-5 text-[19px]">{t('value.how')}</h2>
                     <ul className="mt-1">
                         {e.factors.map((factor) => (
                             <FactorLine key={factor.key} factor={factor} estimate={e} />
@@ -555,7 +555,7 @@ function Projection({ rows }: { rows: { years: number; eur: number }[] }) {
 /** A parent or guardian switches between their children's estimates (and their own, when they are a player). */
 function ChildrenSwitch({ mode, ownTab, items }: { mode: Mode; ownTab: boolean; items: Props['children'] }) {
     const t = useT();
-    const chip = 'inline-flex min-h-10 items-center rounded-full border px-3.5 text-sm font-semibold';
+    const chip = 'inline-flex min-h-11 items-center rounded-full border px-3.5 text-sm font-semibold';
     const on = 'border-pitch-2 bg-pitch-2 text-white';
     const off = 'border-line hover:border-pitch-2';
     return (

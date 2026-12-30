@@ -97,15 +97,19 @@ export default function Profile({ mustVerifyEmail, status }: { mustVerifyEmail: 
                         <div className="flex items-center gap-4">
                             <Button disabled={processing}>{t('settings.save')}</Button>
 
-                            <Transition
-                                show={recentlySuccessful}
-                                enter="transition ease-in-out"
-                                enterFrom="opacity-0"
-                                leave="transition ease-in-out"
-                                leaveTo="opacity-0"
-                            >
-                                <p className="text-sm text-neutral-600">{t('settings.saved')}</p>
-                            </Transition>
+                            {/* Always in the page, so "Saved." is read out when it appears (accessibility pass). */}
+
+                            <div role="status">
+                                <Transition
+                                    show={recentlySuccessful}
+                                    enter="transition ease-in-out"
+                                    enterFrom="opacity-0"
+                                    leave="transition ease-in-out"
+                                    leaveTo="opacity-0"
+                                >
+                                    <p className="text-sm text-neutral-600">{t('settings.saved')}</p>
+                                </Transition>
+                            </div>
                         </div>
                     </form>
                 </div>
