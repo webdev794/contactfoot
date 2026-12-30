@@ -1918,6 +1918,7 @@
     "opportunities.checker.level.high": "Risque élevé",
     "opportunities.checker.level.low": "Risque faible",
     "opportunities.checker.level.medium": "Risque moyen",
+    "opportunities.checker.load_failed": "La vérification n'a pas pu se charger. Réessayez une fois en ligne.",
     "opportunities.checker.none": "Aucun signal d'alerte détecté. Vérifiez quand même le club auprès de sa fédération.",
     "opportunities.checker.sample": "Bonjour, le club européen FC Atlantique vous invite à un essai. Contrat garanti et visa garanti. Envoyez 150 000 FCFA de frais de dossier par Western Union avant vendredi, places limitées. Contact WhatsApp uniquement.",
     "opportunities.checker.subtitle": "Collez une offre reçue par message ou sur les réseaux sociaux : nous cherchons les signes d'arnaque connus.",

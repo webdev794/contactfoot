@@ -2025,6 +2025,7 @@
     "opportunities.checker.level.high": "خطر مرتفع",
     "opportunities.checker.level.low": "خطر منخفض",
     "opportunities.checker.level.medium": "خطر متوسط",
+    "opportunities.checker.load_failed": "تعذّر تحميل الفحص. حاول مرة أخرى عندما تكون متصلاً بالإنترنت.",
     "opportunities.checker.none": "لم تُرصد علامات تحذير. ومع ذلك تحقّق من النادي لدى اتحاده.",
     "opportunities.checker.sample": "مرحبًا، يدعوك النادي الأوروبي FC Atlantique إلى اختبار. عقد مضمون وتأشيرة مضمونة. أرسل 150000 فرنك أفريقي رسوم ملف عبر ويسترن يونيون قبل الجمعة، الأماكن محدودة. التواصل عبر واتساب فقط.",
     "opportunities.checker.subtitle": "الصق عرضًا وصلك برسالة أو على وسائل التواصل: نبحث عن علامات الاحتيال المعروفة.",

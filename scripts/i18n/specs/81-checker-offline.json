@@ -1,0 +1,16 @@
+{
+  "// note": "B309: the offer checker's rules load on first use; offline the load fails, so the checker says so (Opportunities and Contactfoot Protect). Not in the prototype: 'manual' texts written by Claude, review by native speakers.",
+
+  "opportunities.checker.load_failed": {
+    "manual": {
+      "fr": "La vérification n'a pas pu se charger. Réessayez une fois en ligne.",
+      "en": "The check could not load. Try again when you are online.",
+      "es": "No se pudo cargar la comprobación. Inténtalo de nuevo cuando tengas conexión.",
+      "pt": "Não foi possível carregar a verificação. Tente novamente quando estiver online.",
+      "de": "Die Prüfung konnte nicht geladen werden. Versuchen Sie es erneut, wenn Sie online sind.",
+      "ru": "Не удалось загрузить проверку. Повторите попытку, когда будете в сети.",
+      "zh": "无法加载检查功能。请在联网后重试。",
+      "ar": "تعذّر تحميل الفحص. حاول مرة أخرى عندما تكون متصلاً بالإنترنت."
+    }
+  }
+}

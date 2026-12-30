@@ -1969,6 +1969,7 @@
     "opportunities.checker.level.high": "Высокий риск",
     "opportunities.checker.level.low": "Низкий риск",
     "opportunities.checker.level.medium": "Средний риск",
+    "opportunities.checker.load_failed": "Не удалось загрузить проверку. Повторите попытку, когда будете в сети.",
     "opportunities.checker.none": "Тревожных признаков не найдено. Всё равно проверьте клуб через его федерацию.",
     "opportunities.checker.sample": "Здравствуйте, европейский клуб FC Atlantique приглашает вас на просмотр. Гарантированный контракт и гарантированная виза. Отправьте 150 000 франков КФА регистрационного сбора через Western Union до пятницы, мест мало. Связь только через WhatsApp.",
     "opportunities.checker.subtitle": "Вставьте предложение из сообщения или соцсетей: мы ищем известные признаки мошенничества.",

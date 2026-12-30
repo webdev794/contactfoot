@@ -1918,6 +1918,7 @@
     "opportunities.checker.level.high": "Risco elevado",
     "opportunities.checker.level.low": "Risco baixo",
     "opportunities.checker.level.medium": "Risco médio",
+    "opportunities.checker.load_failed": "Não foi possível carregar a verificação. Tente novamente quando estiver online.",
     "opportunities.checker.none": "Nenhum sinal de alerta encontrado. Mesmo assim, verifique o clube junto da sua federação.",
     "opportunities.checker.sample": "Olá, o clube europeu FC Atlantique convida-o para um teste. Contrato garantido e visto garantido. Envie 150 000 FCFA de taxa de inscrição por Western Union até sexta-feira, vagas limitadas. Contacto apenas por WhatsApp.",
     "opportunities.checker.subtitle": "Cole uma oferta recebida por mensagem ou nas redes sociais: procuramos sinais de burla conhecidos.",

@@ -1913,6 +1913,7 @@
     "opportunities.checker.level.high": "Hohes Risiko",
     "opportunities.checker.level.low": "Geringes Risiko",
     "opportunities.checker.level.medium": "Mittleres Risiko",
+    "opportunities.checker.load_failed": "Die Prüfung konnte nicht geladen werden. Versuchen Sie es erneut, wenn Sie online sind.",
     "opportunities.checker.none": "Keine Warnzeichen gefunden. Prüfen Sie den Verein trotzdem beim Verband.",
     "opportunities.checker.sample": "Hallo, der europäische Verein FC Atlantique lädt Sie zu einem Probetraining ein. Vertrag garantiert und Visum garantiert. Senden Sie bis Freitag 150.000 CFA Bearbeitungsgebühr per Western Union, begrenzte Plätze. Kontakt nur über WhatsApp.",
     "opportunities.checker.subtitle": "Fügen Sie ein Angebot ein, das Sie per Nachricht oder in sozialen Medien erhalten haben: Wir suchen nach bekannten Betrugsmerkmalen.",

@@ -1885,6 +1885,7 @@
     "opportunities.checker.level.high": "高风险",
     "opportunities.checker.level.low": "低风险",
     "opportunities.checker.level.medium": "中风险",
+    "opportunities.checker.load_failed": "无法加载检查功能。请在联网后重试。",
     "opportunities.checker.none": "未发现警示信号。仍请向该俱乐部所属足协核实。",
     "opportunities.checker.sample": "您好，欧洲俱乐部 FC Atlantique 邀请您参加试训。保证合同，保证签证。请于周五前通过西联汇款支付 150,000 非洲法郎报名费，名额有限。仅限 WhatsApp 联系。",
     "opportunities.checker.subtitle": "粘贴您通过消息或社交媒体收到的机会：我们会查找已知的诈骗迹象。",

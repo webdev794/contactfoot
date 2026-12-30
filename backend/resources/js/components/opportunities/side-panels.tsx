@@ -125,6 +125,8 @@ export function CheckerPanel({ texts = OFFER_CHECKER_TEXTS, withContact = false 
     const t = useT();
     const [text, setText] = useState('');
     const [result, setResult] = useState<MessageCheckResult | null>(null);
+    // The rules could not load (offline, B309): a short message instead of nothing; the next press tries again.
+    const [loadFailed, setLoadFailed] = useState(false);
     const latest = useRef(text);
     latest.current = text;
 
@@ -134,8 +136,16 @@ export function CheckerPanel({ texts = OFFER_CHECKER_TEXTS, withContact = false 
     const check = async (e: FormEvent) => {
         e.preventDefault();
         const value = text;
+        setLoadFailed(false);
         if (!value.trim()) return setResult(null);
-        const { checkMessage, checkOffer } = await loadRules();
+        let rules: Awaited<ReturnType<typeof loadRules>>;
+        try {
+            rules = await loadRules();
+        } catch {
+            if (latest.current === value) setLoadFailed(true);
+            return;
+        }
+        const { checkMessage, checkOffer } = rules;
         // The text changed while the rules loaded: its result would not match the box.
         if (latest.current !== value) return;
         setResult(withContact ? checkMessage(value) : { ...checkOffer(value), outsideContact: false });
@@ -147,6 +157,7 @@ export function CheckerPanel({ texts = OFFER_CHECKER_TEXTS, withContact = false 
     const example = () => {
         setText(t('opportunities.checker.sample'));
         setResult(null);
+        setLoadFailed(false);
     };
 
     const levelClass = {
@@ -164,10 +175,11 @@ export function CheckerPanel({ texts = OFFER_CHECKER_TEXTS, withContact = false 
                     {t(texts.label)}
                     <textarea
                         value={text}
-                        onFocus={() => void loadRules()}
+                        onFocus={() => void loadRules().catch(() => undefined)}
                         onChange={(e) => {
                             setText(e.target.value);
                             setResult(null);
+                            setLoadFailed(false);
                         }}
                         rows={5}
                         maxLength={5000}
@@ -183,6 +195,11 @@ export function CheckerPanel({ texts = OFFER_CHECKER_TEXTS, withContact = false 
                     </button>
                 </div>
             </form>
+            {loadFailed && (
+                <p role="alert" className="bg-alert/15 text-alert mt-3 rounded-[10px] p-3 text-sm">
+                    {t('opportunities.checker.load_failed')}
+                </p>
+            )}
             {result && (
                 <div role="status" className={cn('mt-3 rounded-[10px] p-3', levelClass[result.level])}>
                     <h3 className="text-[22px]">

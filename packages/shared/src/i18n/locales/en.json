@@ -1913,6 +1913,7 @@
     "opportunities.checker.level.high": "High risk",
     "opportunities.checker.level.low": "Low risk",
     "opportunities.checker.level.medium": "Medium risk",
+    "opportunities.checker.load_failed": "The check could not load. Try again when you are online.",
     "opportunities.checker.none": "No warning signs found. Still check the club with its federation.",
     "opportunities.checker.sample": "Hello, European club FC Atlantique invites you to a trial. Guaranteed contract and guaranteed visa. Send a 150,000 CFA application fee by Western Union by Friday, limited places. WhatsApp contact only.",
     "opportunities.checker.subtitle": "Paste an offer you received by message or on social media: we look for known signs of a scam.",
