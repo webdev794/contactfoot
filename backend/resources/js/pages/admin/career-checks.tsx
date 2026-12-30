@@ -30,6 +30,8 @@ interface CheckEntry {
     level: 'declared' | 'trial_day' | 'club_confirmed';
     requested_on: string | null;
     team_checked_on: string | null;
+    /** Trial days: attendance: the organising club's check at its trial day (not undone by the team). */
+    trial_check: { club: string; event: string; event_date: string | null; on: string | null; by: string | null; counts: boolean } | null;
     club: { name: string; status: 'confirmed' | 'rejected'; on: string | null; counts: boolean } | null;
     last: { decision: 'checked' | 'declared'; on: string | null; by: string | null; reason: string | null } | null;
 }
@@ -158,7 +160,18 @@ export default function AdminCareerChecks(props: Props) {
                 title={
                     pending ? t(pending.decision === 'trial_day' ? 'admin.career.mark_title' : 'admin.career.unmark_title', { entry: entryName }) : ''
                 }
-                text={pending ? t(pending.decision === 'trial_day' ? 'admin.career.mark_text' : 'admin.career.unmark_text') : ''}
+                text={
+                    pending
+                        ? pending.decision === 'trial_day'
+                            ? t('admin.career.mark_text')
+                            : [
+                                  pending.entry.team_checked_on ? t('admin.career.unmark_text') : '',
+                                  pending.entry.trial_check ? t('admin.career.unmark_club_text') : '',
+                              ]
+                                  .filter(Boolean)
+                                  .join(' ')
+                        : ''
+                }
                 reasonHint={t('admin.reason.hint_member')}
                 confirmLabel={pending ? t(pending.decision === 'trial_day' ? 'admin.career.mark' : 'admin.career.unmark') : ''}
                 danger={pending?.decision === 'declared'}
@@ -237,6 +250,17 @@ function PlayerCard({
                                             .filter(Boolean)
                                             .join(' · ')}
                                     </p>
+                                    {e.trial_check && (
+                                        <p className={cn('text-sm [overflow-wrap:anywhere]', e.trial_check.counts ? 'text-mute' : 'text-alert')}>
+                                            {t('admin.career.club_trial_check', {
+                                                club: isolate(e.trial_check.club),
+                                                event: isolate(e.trial_check.event),
+                                                date: date(e.trial_check.event_date),
+                                                by: isolate(e.trial_check.by ?? '—'),
+                                            })}
+                                            {!e.trial_check.counts && ` ${t('admin.career.club_trial_not_counting')}`}
+                                        </p>
+                                    )}
                                     {e.club && (
                                         <p
                                             className={cn(
@@ -260,7 +284,7 @@ function PlayerCard({
                                     <FieldError message={errors[e.id] || undefined} />
                                 </div>
                                 <div className="flex flex-wrap gap-2">
-                                    {e.team_checked_on ? (
+                                    {e.team_checked_on || e.trial_check ? (
                                         <button type="button" className={btnGhost} aria-describedby={entryId} onClick={() => onAct(e, 'declared')}>
                                             {t('admin.career.unmark')}
                                         </button>

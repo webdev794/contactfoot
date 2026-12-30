@@ -8,6 +8,7 @@ use App\Models\Concerns\ValidatesCodes;
 use App\Notifications\ContractStatusNotice;
 use App\Notifications\GuardianNotice;
 use App\Notifications\OfferRemovedNotice;
+use App\Notifications\TrialDayAttendanceNotice;
 use App\Notifications\TrialDayNotice;
 use App\Services\Codes;
 use Carbon\CarbonInterface;
@@ -123,7 +124,7 @@ class User extends Authenticatable
                 ->where(fn ($q) => $q->where('data->guardian_child_id', $user->id)->orWhere('data->guardian_user_id', $user->id))
                 ->delete();
             // Football › Trial days: the guardians' bells naming this child go with the account.
-            DatabaseNotification::whereIn('type', TrialDayNotice::wardTypes())->where('data->ward_id', $user->id)->delete();
+            DatabaseNotification::whereIn('type', [...TrialDayNotice::wardTypes(), ...TrialDayAttendanceNotice::wardTypes()])->where('data->ward_id', $user->id)->delete();
             // Administration part 2b: so do the bells "Contactfoot removed the offer {name} applied to".
             DatabaseNotification::whereIn('type', OfferRemovedNotice::wardTypes())->where('data->ward_id', $user->id)->delete();
             // Free agents: the club staff's bells naming this player (a contract status waiting for them) go too.

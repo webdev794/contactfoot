@@ -13,6 +13,7 @@ use App\Models\Guardian;
 use App\Models\GuardianInvitation;
 use App\Models\Scholarship;
 use App\Models\SponsorText;
+use App\Models\TrialDayCareerCheck;
 use App\Services\ProfilePhoto;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Http\JsonResponse;
@@ -134,6 +135,18 @@ class AccountController extends Controller
             ->map(fn (CareerConfirmation $c) => ['career_entry_id' => $c->career_entry_id, 'club' => $c->club?->name, 'status' => $c->status, 'decided_at' => $c->decided_at?->toIso8601String()])->all();
         $data['career_decisions_made'] = CareerConfirmation::where('decided_by', $user->id)->with('club:id,name')->orderBy('id')->get()
             ->map(fn (CareerConfirmation $c) => ['club' => $c->club?->name, 'status' => $c->status, 'decided_at' => $c->decided_at?->toIso8601String()])->all();
+
+        // Trial days: attendance (decisions.md 2026-12-30): the organising clubs' checks of this player's entries at their
+        // trial days (the club and the event, never who checked; undone = the team undid it), and the checks this account
+        // made for its club (no player data). The attendance itself is on trialDayRegistrations above.
+        $data['trial_day_career_checks'] = TrialDayCareerCheck::whereIn('career_entry_id', CareerEntry::whereIn('player_profile_id', $user->playerProfile()->select('id'))->select('id'))
+            ->with('registration.trialDay.club:id,name')->orderBy('id')->get()
+            ->map(fn (TrialDayCareerCheck $c) => [
+                'career_entry_id' => $c->career_entry_id, 'club' => $c->registration?->trialDay?->club?->name, 'trial_day' => $c->registration?->trialDay?->title,
+                'event_date' => $c->registration?->trialDay?->event_date?->toDateString(), 'checked_at' => $c->checked_at?->toIso8601String(), 'undone_at' => $c->undone_at?->toIso8601String(),
+            ])->all();
+        $data['trial_day_checks_made'] = TrialDayCareerCheck::where('checked_by', $user->id)->with('registration.trialDay.club:id,name')->orderBy('id')->get()
+            ->map(fn (TrialDayCareerCheck $c) => ['club' => $c->registration?->trialDay?->club?->name, 'trial_day' => $c->registration?->trialDay?->title, 'checked_at' => $c->checked_at?->toIso8601String()])->all();
 
         // Administration (decisions.md 2026-12-23): the Contactfoot team's decisions about this account, its profile and
         // its clubs, with the reason shown to the member (never who decided); and, for the team, the decisions this

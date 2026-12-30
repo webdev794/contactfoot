@@ -406,11 +406,13 @@ it('exports the player\'s registrations with their data', function () {
 
 it('seeds the example trial days once (test site), keeps them in the future and leaves the clubs\' changes', function () {
     $this->seed(DemoSeeder::class);
-    $days = TrialDay::where('is_example', true)->orderBy('event_date')->get();
+    // Not the past example of Trial days: attendance (DemoSeeder::trialDayAttendance(), TrialDayAttendanceTest).
+    $days = TrialDay::where('is_example', true)->where('title', '!=', DemoSeeder::ATTENDANCE_TRIAL_DAY)->orderBy('event_date')->get();
+    $attendanceDemo = TrialDay::where('title', DemoSeeder::ATTENDANCE_TRIAL_DAY)->value('id');
     // Accra: the women's football example (DemoSeeder::womensFootball()).
     expect($days->pluck('city')->all())->toBe(['Dakar', 'Abidjan', 'Accra', 'Lagos'])
         ->and($days->pluck('is_womens')->all())->toBe([false, false, true, false])
-        ->and(TrialDayRegistration::count())->toBe(3)
+        ->and(TrialDayRegistration::where('trial_day_id', '!=', $attendanceDemo)->count())->toBe(3)
         ->and(User::firstWhere('email', 'guardian@example.com')->notifications()->where('type', 'notifications.trial_day_ward_registered')->count())->toBe(1);
     // test@ (21) is outside the Dakar range (15–20) and free to register elsewhere.
     $yaya = User::firstWhere('email', 'test@example.com');
@@ -420,7 +422,7 @@ it('seeds the example trial days once (test site), keeps them in the future and 
     $abidjan = $days[1];
     $abidjan->cancelByClub(User::firstWhere('email', 'club@example.com'));
     $this->seed(DemoSeeder::class);
-    expect(TrialDay::count())->toBe(4)->and($abidjan->fresh()->status)->toBe('cancelled');
+    expect(TrialDay::count())->toBe(5)->and($abidjan->fresh()->status)->toBe('cancelled');
 
     Artisan::call('demo:refresh-dates');
     expect(Artisan::output())->toContain('Example trial days: 0 moved, 3 already fine, 1 left as they are');

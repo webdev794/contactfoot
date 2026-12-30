@@ -34,6 +34,8 @@ interface Entry {
         club: string | null;
         decided_on: string | null;
         team_checked_on: string | null;
+        /** Trial days: attendance: the club that checked the entry at its trial day, and the event day. */
+        trial_day?: { club: string; date: string | null } | null;
     } | null;
 }
 
@@ -257,6 +259,7 @@ function CheckLine({ entry: e, intl }: { entry: Entry; intl: string }) {
     const lines: string[] = [];
     if (c.state && c.state !== 'hidden') lines.push(t(`career.check.${c.state}`, { club, date: date(c.decided_on) }));
     if (c.team_checked_on) lines.push(t('career.check.team_checked', { date: date(c.team_checked_on) }));
+    if (c.trial_day) lines.push(t('career.check.trial_day_club', { club: isolate(c.trial_day.club), date: date(c.trial_day.date) }));
     if (lines.length === 0) return null;
     return <p className={cn('mt-1.5 text-[13px]', c.state === 'club_rejected' ? 'text-alert' : 'text-mute')}>{lines.join(' ')}</p>;
 }

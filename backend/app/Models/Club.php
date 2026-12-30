@@ -68,9 +68,17 @@ class Club extends Model
             if ($club->wasChanged(['verification_status', 'name']) || ($club->wasRecentlyCreated && $club->isVerified())) {
                 CareerConfirmation::refreshForClub($club->id, [ContractStatus::clubKey($club->name), ContractStatus::clubKey($club->getOriginal('name'))]);
             }
+            // Trial days: attendance (decisions.md 2026-12-30): checks made at its trial days count only while it is verified.
+            if ($club->wasChanged('verification_status')) {
+                TrialDayCareerCheck::refreshForTrialDays(TrialDay::where('club_id', $club->id)->pluck('id')->all());
+            }
         });
         static::deleting(function (Club $club) {
-            $club->confirmedEntryIds = CareerConfirmation::where('club_id', $club->id)->pluck('career_entry_id')->all();
+            $club->confirmedEntryIds = [
+                ...CareerConfirmation::where('club_id', $club->id)->pluck('career_entry_id')->all(),
+                ...TrialDayCareerCheck::whereIn('trial_day_registration_id', TrialDayRegistration::whereIn('trial_day_id', TrialDay::where('club_id', $club->id)->select('id'))->select('id'))
+                    ->pluck('career_entry_id')->all(),
+            ];
         });
         static::deleted(function (Club $club) {
             foreach (CareerEntry::whereIn('id', $club->confirmedEntryIds)->get() as $entry) {

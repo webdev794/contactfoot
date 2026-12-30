@@ -107,6 +107,12 @@ class TrialDay extends Model
                 $day->published_at ??= now();
             }
         });
+        // Trial days: attendance (decisions.md 2026-12-30): checks made at the event count only while it is published.
+        static::saved(function (TrialDay $day) {
+            if ($day->wasChanged('status')) {
+                TrialDayCareerCheck::refreshForTrialDays([$day->id]);
+            }
+        });
     }
 
     // ---- Relations -------------------------------------------------------

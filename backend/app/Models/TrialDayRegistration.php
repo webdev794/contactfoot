@@ -4,9 +4,12 @@ namespace App\Models;
 
 use App\Exceptions\TrialDayRefused;
 use App\Models\Concerns\ValidatesCodes;
+use App\Notifications\TrialDayAttendanceNotice;
 use App\Notifications\TrialDayNotice;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 
@@ -18,12 +21,28 @@ use Illuminate\Support\Facades\Notification;
  * event, a date of birth, inside the event's age range (Q16), a consented guardian for under-18s (Guardian::scopeCounting),
  * and a free place. The club's members get a bell (no player data in it) and see the registration on the page (name,
  * age, position, country, as for applications); the player's consented guardians get a copy (bell).
+ *
+ * Attendance (decisions.md 2026-12-30): after the event, the organising club marks the player present or absent
+ * (markAttendance; attendance null = not marked). Marked present, the club may check the career entries the player asked
+ * to be checked (TrialDayCareerCheck, TrialDayAttendance::check).
  */
 class TrialDayRegistration extends Model
 {
     use ValidatesCodes;
 
+    public const PRESENT = 'present';
+
+    public const ABSENT = 'absent';
+
+    public const ATTENDANCE = [self::PRESENT, self::ABSENT];
+
+    /** Days after the event day during which the club marks (and changes) attendance and checks entries. */
+    public const ATTENDANCE_DAYS = 14;
+
     protected $fillable = ['trial_day_id', 'user_id'];
+
+    /** Who marked it stays internal (the player and "Copy my data" see the club). */
+    protected $hidden = ['attendance_marked_by'];
 
     protected array $codeFields = ['status' => 'trial_day_registration_statuses'];
 
@@ -31,7 +50,7 @@ class TrialDayRegistration extends Model
 
     protected function casts(): array
     {
-        return ['registered_at' => 'datetime', 'withdrawn_at' => 'datetime'];
+        return ['registered_at' => 'datetime', 'withdrawn_at' => 'datetime', 'attendance_marked_at' => 'datetime'];
     }
 
     protected static function booted(): void
@@ -58,6 +77,17 @@ class TrialDayRegistration extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    /** The organising club's checks of this player's career entries at the event. */
+    public function careerChecks(): HasMany
+    {
+        return $this->hasMany(TrialDayCareerCheck::class);
+    }
+
+    public function marker(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'attendance_marked_by');
     }
 
     /**
@@ -92,12 +122,92 @@ class TrialDayRegistration extends Model
         return $registration;
     }
 
-    /** The player withdraws (the place is free again). */
+    /** The player withdraws (the place is free again). Not once the event day is over (attendance is then the club's). */
     public function withdraw(): void
     {
         if ($this->status !== 'registered') {
             throw new TrialDayRefused('not_registered');
         }
+        $date = $this->trialDay?->event_date;
+        if ($this->attendance !== null || ($date !== null && $date->lt(today()))) {
+            throw new TrialDayRefused('trial_day_closed');
+        }
         $this->forceFill(['status' => 'withdrawn', 'withdrawn_at' => now()])->save();
+    }
+
+    /**
+     * Why the organising club can't mark attendance (or check entries) for this registration now, or null. Codes:
+     * attendance_cancelled (cancelled event), edit_review (hidden or removed by the team), club_not_verified,
+     * attendance_not_yet (from the day after the event), attendance_closed (ATTENDANCE_DAYS after the event day),
+     * not_registered (withdrawn).
+     */
+    public function attendanceBlockReason(): ?string
+    {
+        $day = $this->trialDay;
+        $date = $day?->event_date;
+
+        return match (true) {
+            $day === null || $day->status === 'cancelled' => 'attendance_cancelled',
+            $day->status !== 'published' => 'edit_review',
+            ! Club::find($day->club_id)?->isVerified() => 'club_not_verified',
+            $date === null || $date->gte(today()) => 'attendance_not_yet',
+            $date->copy()->addDays(self::ATTENDANCE_DAYS)->lt(today()) => 'attendance_closed',
+            $this->status !== 'registered' => 'not_registered',
+            default => null,
+        };
+    }
+
+    /** The last day the club can mark attendance (Y-m-d), or null. */
+    public function attendanceUntil(): ?string
+    {
+        return $this->trialDay?->event_date?->copy()->addDays(self::ATTENDANCE_DAYS)->toDateString();
+    }
+
+    /**
+     * A non-suspended member of the organising club marks the player present or absent (changeable inside the window).
+     * Absent drops the club's checks of the player's entries made at this event (not the ones the team undid: they stay
+     * as the team left them). audit_log "trial_day.attendance"; bell to the player and their counting guardians. Returns
+     * false when nothing changed.
+     *
+     * @throws AuthorizationException not a (non-suspended) member of the organising club
+     * @throws TrialDayRefused attendanceBlockReason()'s codes
+     */
+    public function markAttendance(User $member, string $attendance): bool
+    {
+        $day = $this->trialDay;
+        if (! $day || $member->isSuspended() || ! $member->isClub() || ! $member->isMemberOf($day->club_id)) {
+            throw new AuthorizationException('Only the organising club\'s members mark attendance.');
+        }
+        if (! in_array($attendance, self::ATTENDANCE, true)) {
+            throw new TrialDayRefused('invalid');
+        }
+        $changed = DB::transaction(function () use ($member, $attendance) {
+            $this->refresh();
+            if ($reason = $this->attendanceBlockReason()) {
+                throw new TrialDayRefused($reason);
+            }
+            if ($this->attendance === $attendance) {
+                return false;
+            }
+            $from = $this->attendance;
+            $this->forceFill(['attendance' => $attendance, 'attendance_marked_at' => now(), 'attendance_marked_by' => $member->id])->save();
+            AuditLog::record($member, 'trial_day.attendance', $this, ['attendance' => $attendance, 'from' => $from, 'trial_day_id' => $this->trial_day_id]);
+            $entryIds = $this->careerChecks()->pluck('career_entry_id')->all();
+            if ($attendance === self::ABSENT) {
+                $this->careerChecks()->whereNull('undone_at')->delete();
+            }
+            foreach (CareerEntry::whereIn('id', $entryIds)->get() as $entry) {
+                $entry->refreshVerificationLevel();
+            }
+
+            return true;
+        });
+        if ($changed && $this->user) {
+            $day = $this->trialDay;
+            $this->user->notify(new TrialDayAttendanceNotice($attendance, $day));
+            Notification::send($this->user->countingGuardians()->get(), new TrialDayAttendanceNotice('ward_'.$attendance, $day, $this->user));
+        }
+
+        return $changed;
     }
 }

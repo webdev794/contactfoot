@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Notifications\GuardianNotice;
 use App\Notifications\NewMessage;
 use App\Notifications\OfferRemovedNotice;
+use App\Notifications\TrialDayAttendanceNotice;
 use App\Notifications\TrialDayNotice;
 use Database\Factories\GuardianFactory;
 use Illuminate\Contracts\Cache\LockTimeoutException;
@@ -150,7 +151,7 @@ class Guardian extends Model
         // B116: the Football › Trial days bells about the child ("{name} registered for…") go too, and (part 2b) the bells
         // "Contactfoot removed the offer {name} applied to".
         DatabaseNotification::where('notifiable_type', (new User)->getMorphClass())->where('notifiable_id', $this->guardian_user_id)
-            ->whereIn('type', [...TrialDayNotice::wardTypes(), ...OfferRemovedNotice::wardTypes()])->where('data->ward_id', $this->minor_user_id)->delete();
+            ->whereIn('type', [...TrialDayNotice::wardTypes(), ...TrialDayAttendanceNotice::wardTypes(), ...OfferRemovedNotice::wardTypes()])->where('data->ward_id', $this->minor_user_id)->delete();
     }
 
     /**

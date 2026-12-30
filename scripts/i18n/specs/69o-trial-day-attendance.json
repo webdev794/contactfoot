@@ -1,0 +1,423 @@
+{
+    "// note": "Trial days: attendance (decisions.md 2026-12-30). The organising club marks registered players present / absent after its trial day and checks the career entries of the players present; the player's past trial days; My career line; Administration › Career checks lines; bells (TrialDayAttendanceNotice). Words follow the existing trial day and level texts of each language. Manual texts: native review needed.",
+    "trial_days.attendance.title": {
+        "manual": {
+            "fr": "Présences",
+            "en": "Attendance",
+            "es": "Asistencia",
+            "pt": "Presenças",
+            "de": "Anwesenheit",
+            "ru": "Посещаемость",
+            "zh": "出勤",
+            "ar": "الحضور"
+        }
+    },
+    "trial_days.attendance.open": {
+        "manual": {
+            "fr": "La journée est passée : indiquez qui est venu, jusqu'au {date}. Vous pouvez changer jusqu'à cette date.",
+            "en": "The trial day is over: mark who came, until {date}. You can change it until then.",
+            "es": "La jornada ya pasó: indica quién vino, hasta el {date}. Puedes cambiarlo hasta esa fecha.",
+            "pt": "O dia de testes já passou: indique quem veio, até {date}. Pode alterar até essa data.",
+            "de": "Der Sichtungstag ist vorbei: Geben Sie bis zum {date} an, wer gekommen ist. Bis dahin können Sie es ändern.",
+            "ru": "День просмотров прошёл: отметьте, кто пришёл, до {date}. До этой даты отметку можно изменить.",
+            "zh": "选拔日已结束：请在 {date} 前标记到场的球员，在此之前可以修改。",
+            "ar": "انتهى يوم الاختبارات: حدِّد من حضر حتى {date}. يمكنك التعديل حتى هذا التاريخ."
+        }
+    },
+    "trial_days.attendance.closed": {
+        "manual": {
+            "fr": "Les présences ne peuvent plus être modifiées (14 jours après la journée).",
+            "en": "Attendance can no longer be changed (14 days after the trial day).",
+            "es": "La asistencia ya no se puede cambiar (14 días después de la jornada).",
+            "pt": "As presenças já não podem ser alteradas (14 dias após o dia de testes).",
+            "de": "Die Anwesenheit kann nicht mehr geändert werden (14 Tage nach dem Sichtungstag).",
+            "ru": "Посещаемость больше нельзя изменить (прошло 14 дней после дня просмотров).",
+            "zh": "出勤情况已无法修改（选拔日后 14 天）。",
+            "ar": "لم يعد بالإمكان تعديل الحضور (بعد 14 يومًا من يوم الاختبارات)."
+        }
+    },
+    "trial_days.attendance.present": {
+        "manual": {
+            "fr": "Présent",
+            "en": "Present",
+            "es": "Presente",
+            "pt": "Presente",
+            "de": "Anwesend",
+            "ru": "Присутствовал",
+            "zh": "到场",
+            "ar": "حاضر"
+        }
+    },
+    "trial_days.attendance.absent": {
+        "manual": {
+            "fr": "Absent",
+            "en": "Absent",
+            "es": "Ausente",
+            "pt": "Ausente",
+            "de": "Abwesend",
+            "ru": "Отсутствовал",
+            "zh": "缺席",
+            "ar": "غائب"
+        }
+    },
+    "trial_days.attendance.not_marked": {
+        "manual": {
+            "fr": "Non indiqué",
+            "en": "Not marked",
+            "es": "Sin marcar",
+            "pt": "Não marcado",
+            "de": "Nicht angegeben",
+            "ru": "Не отмечено",
+            "zh": "未标记",
+            "ar": "غير محدَّد"
+        }
+    },
+    "trial_days.attendance.label": {
+        "manual": {
+            "fr": "Présence de {name}",
+            "en": "{name}'s attendance",
+            "es": "Asistencia de {name}",
+            "pt": "Presença de {name}",
+            "de": "Anwesenheit von {name}",
+            "ru": "Посещаемость: {name}",
+            "zh": "{name} 的出勤",
+            "ar": "حضور {name}"
+        }
+    },
+    "trial_days.attendance.entries_title": {
+        "manual": {
+            "fr": "Étapes de carrière que {name} a demandé de vérifier",
+            "en": "Career entries {name} asked to be checked",
+            "es": "Etapas de carrera que {name} pidió verificar",
+            "pt": "Etapas da carreira que {name} pediu para verificar",
+            "de": "Karriereeinträge, deren Prüfung {name} angefragt hat",
+            "ru": "Записи карьеры, которые {name} попросил проверить",
+            "zh": "{name} 申请核实的职业经历",
+            "ar": "مراحل المسيرة التي طلب {name} التحقق منها"
+        }
+    },
+    "trial_days.attendance.entries_note": {
+        "manual": {
+            "fr": "Cochez seulement ce que votre staff a vérifié pendant cette journée. L'étape affiche alors « {level} » sur le profil du joueur.",
+            "en": "Tick only what your staff checked at this trial day. The entry then reads \"{level}\" on the player's profile.",
+            "es": "Marca solo lo que tu equipo verificó en esta jornada. La etapa mostrará entonces «{level}» en el perfil del jugador.",
+            "pt": "Marque apenas o que a sua equipa verificou neste dia de testes. A etapa passa a mostrar «{level}» no perfil do jogador.",
+            "de": "Markieren Sie nur, was Ihr Team an diesem Sichtungstag geprüft hat. Der Eintrag zeigt dann „{level}“ im Profil des Spielers.",
+            "ru": "Отмечайте только то, что ваш штаб проверил на этом дне просмотров. Тогда запись будет показана как «{level}» в профиле игрока.",
+            "zh": "只勾选您的工作人员在本次选拔日核实过的内容。该经历随后会在球员资料中显示为“{level}”。",
+            "ar": "حدِّد فقط ما تحقّق منه طاقمك في يوم الاختبارات هذا. ستظهر المرحلة حينها بعبارة «{level}» في ملف اللاعب."
+        }
+    },
+    "trial_days.attendance.no_entries": {
+        "manual": {
+            "fr": "Aucune étape en attente de vérification.",
+            "en": "No career entry waiting for a check.",
+            "es": "Ninguna etapa pendiente de verificación.",
+            "pt": "Nenhuma etapa à espera de verificação.",
+            "de": "Kein Eintrag wartet auf eine Prüfung.",
+            "ru": "Нет записей, ожидающих проверки.",
+            "zh": "没有等待核实的经历。",
+            "ar": "لا توجد مرحلة بانتظار التحقق."
+        }
+    },
+    "trial_days.attendance.check": {
+        "manual": {
+            "fr": "Vérifié pendant cette journée",
+            "en": "Checked at this trial day",
+            "es": "Verificado en esta jornada",
+            "pt": "Verificado neste dia de testes",
+            "de": "An diesem Sichtungstag geprüft",
+            "ru": "Проверено на этом дне просмотров",
+            "zh": "已在本次选拔日核实",
+            "ar": "تم التحقق منه في هذا اليوم"
+        }
+    },
+    "trial_days.attendance.uncheck": {
+        "manual": {
+            "fr": "Retirer la vérification",
+            "en": "Take the check back",
+            "es": "Retirar la verificación",
+            "pt": "Retirar a verificação",
+            "de": "Prüfung zurücknehmen",
+            "ru": "Отменить проверку",
+            "zh": "撤回核实",
+            "ar": "سحب التحقق"
+        }
+    },
+    "trial_days.attendance.checked": {
+        "manual": {
+            "fr": "Vérifié par votre club",
+            "en": "Checked by your club",
+            "es": "Verificado por tu club",
+            "pt": "Verificado pelo seu clube",
+            "de": "Von Ihrem Verein geprüft",
+            "ru": "Проверено вашим клубом",
+            "zh": "已由您的俱乐部核实",
+            "ar": "تحقّق منه ناديك"
+        }
+    },
+    "trial_days.attendance.undone": {
+        "manual": {
+            "fr": "Vérification annulée par Contactfoot",
+            "en": "Check undone by Contactfoot",
+            "es": "Verificación anulada por Contactfoot",
+            "pt": "Verificação anulada pela Contactfoot",
+            "de": "Prüfung von Contactfoot zurückgenommen",
+            "ru": "Проверка отменена Contactfoot",
+            "zh": "核实已被 Contactfoot 撤销",
+            "ar": "ألغت Contactfoot هذا التحقق"
+        }
+    },
+    "trial_days.attendance.minor_note": {
+        "manual": {
+            "fr": "Les étapes d'un joueur de moins de 18 ans ne s'affichent que si le lien avec son parent ou tuteur compte.",
+            "en": "An under-18 player's entries show only while the link with their parent or guardian counts.",
+            "es": "Las etapas de un jugador menor de 18 años solo se muestran mientras cuente el vínculo con su padre, madre o tutor.",
+            "pt": "As etapas de um jogador com menos de 18 anos só aparecem enquanto a ligação com o pai, a mãe ou o tutor contar.",
+            "de": "Einträge von Spielern unter 18 erscheinen nur, solange die Verbindung zu einem Elternteil oder Vormund zählt.",
+            "ru": "Записи игрока младше 18 лет видны, только пока действует связь с родителем или опекуном.",
+            "zh": "未满 18 岁球员的经历仅在其与父母或监护人的关联有效时显示。",
+            "ar": "لا تظهر مراحل اللاعب دون 18 عامًا إلا ما دام ارتباطه بوليّ أمره محتسبًا."
+        }
+    },
+    "trial_days.past.title": {
+        "manual": {
+            "fr": "Journées passées",
+            "en": "Past trial days",
+            "es": "Jornadas pasadas",
+            "pt": "Dias de testes passados",
+            "de": "Vergangene Sichtungstage",
+            "ru": "Прошедшие дни просмотров",
+            "zh": "已结束的选拔日",
+            "ar": "أيام الاختبارات السابقة"
+        }
+    },
+    "trial_days.past.present": {
+        "manual": {
+            "fr": "Présent : indiqué par {club} le {date}.",
+            "en": "Present: marked by {club} on {date}.",
+            "es": "Presente: marcado por {club} el {date}.",
+            "pt": "Presente: marcado por {club} em {date}.",
+            "de": "Anwesend: angegeben von {club} am {date}.",
+            "ru": "Присутствовал: отметил {club} {date}.",
+            "zh": "到场：由 {club} 于 {date} 标记。",
+            "ar": "حاضر: حدَّده {club} في {date}."
+        }
+    },
+    "trial_days.past.absent": {
+        "manual": {
+            "fr": "Absent : indiqué par {club} le {date}. Si c'est une erreur, écrivez au club dans Messages.",
+            "en": "Absent: marked by {club} on {date}. If this is wrong, write to the club in Messages.",
+            "es": "Ausente: marcado por {club} el {date}. Si es un error, escribe al club en Mensajes.",
+            "pt": "Ausente: marcado por {club} em {date}. Se for um erro, escreva ao clube em Mensagens.",
+            "de": "Abwesend: angegeben von {club} am {date}. Falls das falsch ist, schreiben Sie dem Verein unter Nachrichten.",
+            "ru": "Отсутствовал: отметил {club} {date}. Если это ошибка, напишите клубу в «Сообщениях».",
+            "zh": "缺席：由 {club} 于 {date} 标记。如有错误，请在“消息”中联系俱乐部。",
+            "ar": "غائب: حدَّده {club} في {date}. إن كان ذلك خطأ، راسل النادي في الرسائل."
+        }
+    },
+    "trial_days.past.waiting": {
+        "manual": {
+            "fr": "{club} n'a pas encore indiqué les présences (jusqu'au {date}).",
+            "en": "{club} has not marked attendance yet (until {date}).",
+            "es": "{club} aún no ha marcado la asistencia (hasta el {date}).",
+            "pt": "{club} ainda não marcou as presenças (até {date}).",
+            "de": "{club} hat die Anwesenheit noch nicht angegeben (bis {date}).",
+            "ru": "{club} ещё не отметил посещаемость (до {date}).",
+            "zh": "{club} 尚未标记出勤（截至 {date}）。",
+            "ar": "لم يحدِّد {club} الحضور بعد (حتى {date})."
+        }
+    },
+    "trial_days.past.not_marked": {
+        "manual": {
+            "fr": "Présence non indiquée par le club.",
+            "en": "Attendance not marked by the club.",
+            "es": "El club no marcó la asistencia.",
+            "pt": "O clube não marcou a presença.",
+            "de": "Der Verein hat die Anwesenheit nicht angegeben.",
+            "ru": "Клуб не отметил посещаемость.",
+            "zh": "俱乐部未标记出勤。",
+            "ar": "لم يحدِّد النادي الحضور."
+        }
+    },
+    "trial_days.errors.attendance_not_yet": {
+        "manual": {
+            "fr": "Les présences s'indiquent à partir du lendemain de la journée.",
+            "en": "Attendance is marked from the day after the trial day.",
+            "es": "La asistencia se marca a partir del día siguiente a la jornada.",
+            "pt": "As presenças marcam-se a partir do dia seguinte ao dia de testes.",
+            "de": "Die Anwesenheit wird ab dem Tag nach dem Sichtungstag angegeben.",
+            "ru": "Посещаемость отмечается со следующего дня после дня просмотров.",
+            "zh": "出勤需在选拔日次日起标记。",
+            "ar": "يُحدَّد الحضور ابتداءً من اليوم التالي ليوم الاختبارات."
+        }
+    },
+    "trial_days.errors.attendance_closed": {
+        "manual": {
+            "fr": "Les présences s'indiquent ou se modifient jusqu'à 14 jours après la journée seulement.",
+            "en": "Attendance can only be marked or changed up to 14 days after the trial day.",
+            "es": "La asistencia solo se puede marcar o cambiar hasta 14 días después de la jornada.",
+            "pt": "As presenças só podem ser marcadas ou alteradas até 14 dias após o dia de testes.",
+            "de": "Die Anwesenheit kann nur bis 14 Tage nach dem Sichtungstag angegeben oder geändert werden.",
+            "ru": "Посещаемость можно отметить или изменить только в течение 14 дней после дня просмотров.",
+            "zh": "出勤只能在选拔日后 14 天内标记或修改。",
+            "ar": "لا يمكن تحديد الحضور أو تعديله إلا خلال 14 يومًا بعد يوم الاختبارات."
+        }
+    },
+    "trial_days.errors.attendance_cancelled": {
+        "manual": {
+            "fr": "Cette journée a été annulée : il n'y a pas de présences à indiquer.",
+            "en": "This trial day was cancelled: there is no attendance to mark.",
+            "es": "Esta jornada se canceló: no hay asistencia que marcar.",
+            "pt": "Este dia de testes foi cancelado: não há presenças a marcar.",
+            "de": "Dieser Sichtungstag wurde abgesagt: Es gibt keine Anwesenheit anzugeben.",
+            "ru": "Этот день просмотров отменён: отмечать посещаемость не нужно.",
+            "zh": "此选拔日已取消，无需标记出勤。",
+            "ar": "أُلغي يوم الاختبارات هذا: لا يوجد حضور لتحديده."
+        }
+    },
+    "trial_days.errors.attendance_not_present": {
+        "manual": {
+            "fr": "Indiquez d'abord que le joueur était présent.",
+            "en": "Mark the player present first.",
+            "es": "Marca primero al jugador como presente.",
+            "pt": "Marque primeiro o jogador como presente.",
+            "de": "Geben Sie zuerst an, dass der Spieler anwesend war.",
+            "ru": "Сначала отметьте, что игрок присутствовал.",
+            "zh": "请先将该球员标记为到场。",
+            "ar": "حدِّد أولًا أن اللاعب كان حاضرًا."
+        }
+    },
+    "trial_days.errors.check_changed": {
+        "manual": {
+            "fr": "Cette étape a changé ou ne peut plus être vérifiée par votre club. La liste a été mise à jour.",
+            "en": "This entry has changed or can no longer be checked by your club. The list has been updated.",
+            "es": "Esta etapa cambió o tu club ya no puede verificarla. La lista se ha actualizado.",
+            "pt": "Esta etapa mudou ou já não pode ser verificada pelo seu clube. A lista foi atualizada.",
+            "de": "Dieser Eintrag hat sich geändert oder kann von Ihrem Verein nicht mehr geprüft werden. Die Liste wurde aktualisiert.",
+            "ru": "Эта запись изменилась или ваш клуб больше не может её проверить. Список обновлён.",
+            "zh": "此经历已更改或您的俱乐部已无法核实。列表已更新。",
+            "ar": "تغيّرت هذه المرحلة أو لم يعد بإمكان ناديك التحقق منها. تم تحديث القائمة."
+        }
+    },
+    "trial_days.errors.check_undone": {
+        "manual": {
+            "fr": "Contactfoot a annulé votre vérification de cette étape : elle ne peut plus être vérifiée pendant cette journée.",
+            "en": "Contactfoot undid your check of this entry: it can't be checked again at this trial day.",
+            "es": "Contactfoot anuló tu verificación de esta etapa: ya no se puede verificar en esta jornada.",
+            "pt": "A Contactfoot anulou a sua verificação desta etapa: já não pode ser verificada neste dia de testes.",
+            "de": "Contactfoot hat Ihre Prüfung dieses Eintrags zurückgenommen: Er kann an diesem Sichtungstag nicht erneut geprüft werden.",
+            "ru": "Contactfoot отменил вашу проверку этой записи: проверить её снова на этом дне просмотров нельзя.",
+            "zh": "Contactfoot 已撤销您对此经历的核实，无法在本次选拔日再次核实。",
+            "ar": "ألغت Contactfoot تحققك من هذه المرحلة: لا يمكن التحقق منها مجددًا في هذا اليوم."
+        }
+    },
+    "career.check.trial_day_club": {
+        "manual": {
+            "fr": "Vérifié par {club} lors de sa journée de détection du {date}.",
+            "en": "Checked by {club} at its trial day on {date}.",
+            "es": "Verificado por {club} en su jornada de prueba del {date}.",
+            "pt": "Verificado por {club} no seu dia de testes de {date}.",
+            "de": "Von {club} bei seinem Sichtungstag am {date} geprüft.",
+            "ru": "Проверено клубом {club} на его дне просмотров {date}.",
+            "zh": "已由 {club} 在其 {date} 的选拔日核实。",
+            "ar": "تحقّق منه {club} في يوم اختباراته بتاريخ {date}."
+        }
+    },
+    "admin.career.club_trial_check": {
+        "manual": {
+            "fr": "Vérifié par {club} lors de sa journée « {event} » ({date}), indiqué par {by}",
+            "en": "Checked by {club} at its trial day \"{event}\" ({date}), marked by {by}",
+            "es": "Verificado por {club} en su jornada «{event}» ({date}), marcado por {by}",
+            "pt": "Verificado por {club} no seu dia de testes «{event}» ({date}), marcado por {by}",
+            "de": "Von {club} beim Sichtungstag „{event}“ ({date}) geprüft, angegeben von {by}",
+            "ru": "Проверено клубом {club} на дне просмотров «{event}» ({date}), отметил(а) {by}",
+            "zh": "已由 {club} 在其选拔日“{event}”（{date}）核实，标记人：{by}",
+            "ar": "تحقّق منه {club} في يوم اختباراته «{event}» ({date})، حدَّده {by}"
+        }
+    },
+    "admin.career.club_trial_not_counting": {
+        "manual": {
+            "fr": "Ne compte pas actuellement (journée masquée ou annulée, club non vérifié ou joueur plus indiqué présent).",
+            "en": "Does not count now (event hidden or cancelled, club not verified, or player no longer marked present).",
+            "es": "No cuenta ahora (jornada oculta o cancelada, club no verificado o jugador ya no marcado como presente).",
+            "pt": "Não conta agora (dia oculto ou cancelado, clube não verificado ou jogador já não marcado como presente).",
+            "de": "Zählt derzeit nicht (Sichtungstag ausgeblendet oder abgesagt, Verein nicht verifiziert oder Spieler nicht mehr als anwesend angegeben).",
+            "ru": "Сейчас не учитывается (день скрыт или отменён, клуб не проверен или игрок больше не отмечен присутствующим).",
+            "zh": "目前不计入（选拔日被隐藏或取消、俱乐部未认证，或球员不再标记为到场）。",
+            "ar": "لا يُحتسب حاليًا (اليوم مخفي أو ملغى، أو النادي غير موثّق، أو لم يعد اللاعب محدَّدًا كحاضر)."
+        }
+    },
+    "admin.career.unmark_club_text": {
+        "manual": {
+            "fr": "La vérification du club lors de sa journée de détection est aussi annulée : le club ne pourra plus vérifier cette étape pendant cette journée.",
+            "en": "The club's check at its trial day is undone too: the club can't check this entry again at that trial day.",
+            "es": "También se anula la verificación del club en su jornada: el club ya no podrá verificar esta etapa en esa jornada.",
+            "pt": "A verificação do clube no seu dia de testes também é anulada: o clube já não poderá verificar esta etapa nesse dia.",
+            "de": "Auch die Prüfung des Vereins bei seinem Sichtungstag wird zurückgenommen: Der Verein kann diesen Eintrag an diesem Sichtungstag nicht erneut prüfen.",
+            "ru": "Проверка клуба на его дне просмотров тоже отменяется: клуб не сможет снова проверить эту запись на том дне.",
+            "zh": "俱乐部在其选拔日的核实也将被撤销：该俱乐部无法在该选拔日再次核实此经历。",
+            "ar": "يُلغى أيضًا تحقق النادي في يوم اختباراته: لن يتمكن النادي من التحقق من هذه المرحلة مجددًا في ذلك اليوم."
+        }
+    },
+    "notifications.trial_day_attendance_present": {
+        "manual": {
+            "fr": "{club} vous a indiqué présent à sa journée « {title} » ({date}).",
+            "en": "{club} marked you present at its trial day \"{title}\" ({date}).",
+            "es": "{club} te marcó como presente en su jornada «{title}» ({date}).",
+            "pt": "{club} marcou-o como presente no dia de testes «{title}» ({date}).",
+            "de": "{club} hat Sie beim Sichtungstag „{title}“ ({date}) als anwesend angegeben.",
+            "ru": "{club} отметил вас присутствующим на дне просмотров «{title}» ({date}).",
+            "zh": "{club} 已将您标记为在选拔日“{title}”（{date}）到场。",
+            "ar": "حدَّدك {club} حاضرًا في يوم الاختبارات «{title}» ({date})."
+        }
+    },
+    "notifications.trial_day_attendance_absent": {
+        "manual": {
+            "fr": "{club} vous a indiqué absent à sa journée « {title} » ({date}). Si c'est une erreur, écrivez au club dans Messages.",
+            "en": "{club} marked you absent at its trial day \"{title}\" ({date}). If this is wrong, write to the club in Messages.",
+            "es": "{club} te marcó como ausente en su jornada «{title}» ({date}). Si es un error, escribe al club en Mensajes.",
+            "pt": "{club} marcou-o como ausente no dia de testes «{title}» ({date}). Se for um erro, escreva ao clube em Mensagens.",
+            "de": "{club} hat Sie beim Sichtungstag „{title}“ ({date}) als abwesend angegeben. Falls das falsch ist, schreiben Sie dem Verein unter Nachrichten.",
+            "ru": "{club} отметил вас отсутствующим на дне просмотров «{title}» ({date}). Если это ошибка, напишите клубу в «Сообщениях».",
+            "zh": "{club} 已将您标记为在选拔日“{title}”（{date}）缺席。如有错误，请在“消息”中联系俱乐部。",
+            "ar": "حدَّدك {club} غائبًا في يوم الاختبارات «{title}» ({date}). إن كان ذلك خطأ، راسل النادي في الرسائل."
+        }
+    },
+    "notifications.trial_day_attendance_ward_present": {
+        "manual": {
+            "fr": "{club} a indiqué {name} présent à sa journée « {title} » ({date}).",
+            "en": "{club} marked {name} present at its trial day \"{title}\" ({date}).",
+            "es": "{club} marcó a {name} como presente en su jornada «{title}» ({date}).",
+            "pt": "{club} marcou {name} como presente no dia de testes «{title}» ({date}).",
+            "de": "{club} hat {name} beim Sichtungstag „{title}“ ({date}) als anwesend angegeben.",
+            "ru": "{club} отметил, что {name} присутствовал на дне просмотров «{title}» ({date}).",
+            "zh": "{club} 已将 {name} 标记为在选拔日“{title}”（{date}）到场。",
+            "ar": "حدَّد {club} أن {name} كان حاضرًا في يوم الاختبارات «{title}» ({date})."
+        }
+    },
+    "notifications.trial_day_attendance_ward_absent": {
+        "manual": {
+            "fr": "{club} a indiqué {name} absent à sa journée « {title} » ({date}).",
+            "en": "{club} marked {name} absent at its trial day \"{title}\" ({date}).",
+            "es": "{club} marcó a {name} como ausente en su jornada «{title}» ({date}).",
+            "pt": "{club} marcou {name} como ausente no dia de testes «{title}» ({date}).",
+            "de": "{club} hat {name} beim Sichtungstag „{title}“ ({date}) als abwesend angegeben.",
+            "ru": "{club} отметил, что {name} отсутствовал на дне просмотров «{title}» ({date}).",
+            "zh": "{club} 已将 {name} 标记为在选拔日“{title}”（{date}）缺席。",
+            "ar": "حدَّد {club} أن {name} كان غائبًا في يوم الاختبارات «{title}» ({date})."
+        }
+    },
+    "notifications.trial_day_attendance_entry_checked": {
+        "manual": {
+            "fr": "{club} a vérifié votre étape de carrière {entry_club} ({year}) lors de sa journée de détection : elle affiche « Vérifié en détection ».",
+            "en": "{club} checked your career entry {entry_club} ({year}) at its trial day: it now reads \"Checked at a trial day\".",
+            "es": "{club} verificó tu etapa de carrera {entry_club} ({year}) en su jornada de prueba: ahora muestra «Verificado en una jornada de prueba».",
+            "pt": "{club} verificou a sua etapa da carreira {entry_club} ({year}) no seu dia de testes: agora mostra «Verificado num dia de testes».",
+            "de": "{club} hat Ihren Karriereeintrag {entry_club} ({year}) bei seinem Sichtungstag geprüft: Er zeigt jetzt „Bei einem Sichtungstag geprüft“.",
+            "ru": "{club} проверил вашу запись карьеры {entry_club} ({year}) на своём дне просмотров: теперь она показана как «Проверено на дне просмотра».",
+            "zh": "{club} 已在其选拔日核实您的职业经历 {entry_club}（{year}）：现显示为“已在选拔日核验”。",
+            "ar": "تحقّق {club} من مرحلة مسيرتك {entry_club} ({year}) في يوم اختباراته: تظهر الآن بعبارة «موثّق في يوم اختبار»."
+        }
+    }
+}
