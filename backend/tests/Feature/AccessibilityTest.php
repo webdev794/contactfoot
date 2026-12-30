@@ -39,6 +39,14 @@ it('gives error pages (403, 404) the page\'s language and direction on <html>', 
         ->assertSee("<html lang=\"$locale\" dir=\"$dir\">", false);
 })->with([['ar', 'rtl'], ['fr', 'ltr'], ['zh', 'ltr']]);
 
+it('reloads with the chosen language when the address has ?lang= (language picker)', function () {
+    // B308: a plain reload of /opportunities?lang=en set the cookie back to en.
+    expect(a11ySource('js/components/site/language-picker.tsx'))->toContain("url.searchParams.set('lang', value);")
+        ->toContain('window.location.replace(url.toString());');
+    // The server applies ?lang= on a GET, so the new value wins.
+    $this->get('/opportunities?lang=ar')->assertOk()->assertSee('<html lang="ar" dir="rtl">', false);
+});
+
 it('keeps "Skip to content" first and the page title band inside <main>', function () {
     $layout = a11ySource('js/layouts/site-layout.tsx');
     expect($layout)->toContain('href="#main"')
