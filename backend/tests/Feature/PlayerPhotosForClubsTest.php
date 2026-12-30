@@ -83,7 +83,7 @@ it('shows the photo on the For clubs cards to verified clubs through their own s
 
     $players = pfcProps($this, $staff, 'clubs')['search']['players'];
     $url = pfcPhotoOf($players, 'Awa Diallo');
-    expect($url)->toStartWith(route('media.photo', ['media' => $photo->id]).'?expires=')->not->toContain($photo->file_path)
+    expect($url)->toStartWith(route('media.photo', ['media' => $photo->id]).'?expires=')->toEndWith('&size=small')->not->toContain($photo->file_path)
         ->and(pfcPhotoOf($players, 'Grace Wanjiru'))->toBeNull()
         ->and(collect($players)->firstWhere('name', 'Grace Wanjiru'))->toHaveKey('photo');
     $this->get($url)->assertOk()->assertHeader('Content-Type', 'image/jpeg');
@@ -121,7 +121,7 @@ it('shows the photo in the Compare players columns, and the player\'s own column
 
     $players = pfcProps($this, $staff, 'compare_players', ['players' => $awa->id.','.$grace->id])['players'];
     $url = pfcPhotoOf($players, 'Awa Diallo');
-    expect($url)->toStartWith(route('media.photo', ['media' => $photo->id]).'?expires=')
+    expect($url)->toStartWith(route('media.photo', ['media' => $photo->id]).'?expires=')->toEndWith('&size=small')
         ->and(pfcPhotoOf($players, 'Grace Wanjiru'))->toBeNull();
     $this->actingAs($staff)->get($url)->assertOk();
     // Only the passport ids are picked; the pool (pickers) carries no photo.
@@ -146,7 +146,7 @@ it('shows the photo on the Free agents cards to verified clubs and on the player
     $staff = pfcStaff();
     $players = pfcProps($this, $staff, 'free_agents')['players'];
     $url = pfcPhotoOf($players, 'Awa Diallo');
-    expect($url)->toStartWith(route('media.photo', ['media' => $photo->id]).'?expires=')
+    expect($url)->toStartWith(route('media.photo', ['media' => $photo->id]).'?expires=')->toEndWith('&size=small')
         ->and(pfcPhotoOf($players, 'Tendai Moyo'))->toBeNull();
     $this->actingAs($staff)->get($url)->assertOk();
     $this->actingAs($tendai->user)->get($url)->assertForbidden();
@@ -166,9 +166,9 @@ it('treats minors exactly as ProfilePhoto::urlFor does: verified clubs see a con
     $expected = ProfilePhoto::urlFor($minor->user_id, $staff);
     expect($expected)->not->toBeNull();
     $card = collect(pfcProps($this, $staff, 'clubs')['search']['players'])->firstWhere('name', 'Junior Kone');
-    expect($card['minor'])->toBeTrue()->and($card['photo'])->toStartWith(route('media.photo', ['media' => $photo->id]).'?expires=');
+    expect($card['minor'])->toBeTrue()->and($card['photo'])->toBe(ProfilePhoto::urlFor($minor->user_id, $staff, ProfilePhoto::SMALL));
     $column = collect(pfcProps($this, $staff, 'compare_players', ['players' => (string) $minor->id])['players'])->firstWhere('name', 'Junior Kone');
-    expect($column['photo'])->toStartWith(route('media.photo', ['media' => $photo->id]).'?expires=');
+    expect($column['photo'])->toBe(ProfilePhoto::urlFor($minor->user_id, $staff, ProfilePhoto::SMALL));
     $this->actingAs($staff)->get($card['photo'])->assertOk();
 
     // Never on Free agents (adults only).
@@ -225,7 +225,7 @@ it('loads the photos of For clubs, Compare players and Free agents in a fixed nu
         expect(collect($list)->pluck('photo')->filter()->count())->toBe(count($list), $route);
         foreach ($list as $item) {
             $owner = PlayerProfile::where('name', $item['name'])->value('user_id');
-            expect($item['photo'])->toBe(ProfilePhoto::urlFor($owner, $staff), $route.' '.$item['name']);
+            expect($item['photo'])->toBe(ProfilePhoto::urlFor($owner, $staff, ProfilePhoto::SMALL), $route.' '.$item['name']);
         }
     }
 });

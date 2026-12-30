@@ -184,7 +184,7 @@ class FreeAgentsController extends Controller
         $userIds = $listed->map(fn (array $l) => $l['profile']->user_id)->all();
         $withVideo = Media::whereIn('user_id', $userIds)->where('kind', 'video')->distinct()->pluck('user_id')->all();
         // Profile photos of the whole list in a fixed number of queries (ProfilePhoto::urlsFor, same answers as urlFor).
-        $photos = ProfilePhoto::urlsFor($userIds, $viewer);
+        $photos = ProfilePhoto::urlsFor($userIds, $viewer, ProfilePhoto::SMALL);
         $regions = [];
         foreach (Codes::entries('african_regions') as $region) {
             foreach ($region['countries'] as $country) {
