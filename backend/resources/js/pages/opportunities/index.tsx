@@ -173,7 +173,7 @@ export default function Opportunities(props: Props) {
                             aria-label={t('opportunities.filter.all_positions')}
                             value={filters.position ?? ''}
                             onChange={(e) => setFilter('position', e.target.value)}
-                            className={cn(control, 'min-w-[170px] flex-1')}
+                            className={cn(control, 'min-w-[170px] flex-1 max-sm:basis-full')}
                         >
                             <option value="">{t('opportunities.filter.all_positions')}</option>
                             {positions.map((p) => (
@@ -186,7 +186,7 @@ export default function Opportunities(props: Props) {
                             aria-label={t('opportunities.filter.all_types')}
                             value={filters.type ?? ''}
                             onChange={(e) => setFilter('type', e.target.value)}
-                            className={cn(control, 'min-w-[120px] flex-1')}
+                            className={cn(control, 'min-w-[120px] flex-1 max-sm:basis-full')}
                         >
                             <option value="">{t('opportunities.filter.all_types')}</option>
                             {options.types.map((type) => (
@@ -199,7 +199,7 @@ export default function Opportunities(props: Props) {
                             aria-label={t('opportunities.filter.all_continents')}
                             value={filters.continent ?? ''}
                             onChange={(e) => setFilter('continent', e.target.value)}
-                            className={cn(control, 'min-w-[140px] flex-1')}
+                            className={cn(control, 'min-w-[140px] flex-1 max-sm:basis-full')}
                         >
                             <option value="">{t('opportunities.filter.all_continents')}</option>
                             {options.continents.map((c) => (
@@ -214,7 +214,7 @@ export default function Opportunities(props: Props) {
                             aria-label={t('opportunities.filter.all_countries')}
                             value={filters.country ?? ''}
                             onChange={(e) => setFilter('country', e.target.value)}
-                            className={cn(control, 'min-w-[150px]')}
+                            className={cn(control, 'min-w-[150px] max-sm:basis-full')}
                         >
                             <option value="">{t('opportunities.filter.all_countries')}</option>
                             {countries.map((c) => (
@@ -223,7 +223,8 @@ export default function Opportunities(props: Props) {
                                 </option>
                             ))}
                         </select>
-                        <form onSubmit={submitSearch} role="search" className="flex min-w-[220px] flex-1 gap-2">
+                        {/* B290: on a phone the search box has its own full-width row, with Search, Saved and Women's football under it. */}
+                        <form onSubmit={submitSearch} role="search" className="flex min-w-[220px] flex-1 flex-wrap gap-2.5">
                             <input
                                 type="search"
                                 value={q}
@@ -231,30 +232,30 @@ export default function Opportunities(props: Props) {
                                 maxLength={80}
                                 placeholder={t('opportunities.filter.search')}
                                 aria-label={t('opportunities.filter.search')}
-                                className={cn(control, 'min-w-0 flex-1')}
+                                className={cn(control, 'min-w-[180px] flex-1 max-sm:basis-full')}
                             />
                             <button type="submit" className={btnGhost}>
                                 {t('opportunities.filter.search_button')}
                             </button>
-                        </form>
-                        <button
-                            type="button"
-                            aria-pressed={!!filters.saved}
-                            onClick={() => (user ? setFilter('saved', !filters.saved) : openAuthDialog('signin'))}
-                            className={cn(btnGhost, filters.saved && 'bg-sun border-sun text-[#2b2000]')}
-                        >
-                            ★ {t('opportunities.filter.saved')} ({number(savedCount)})
-                        </button>
-                        {(options.womens > 0 || filters.womens) && (
                             <button
                                 type="button"
-                                aria-pressed={!!filters.womens}
-                                onClick={() => setFilter('womens', !filters.womens)}
-                                className={cn(btnGhost, filters.womens && 'border-pitch bg-pitch text-white')}
+                                aria-pressed={!!filters.saved}
+                                onClick={() => (user ? setFilter('saved', !filters.saved) : openAuthDialog('signin'))}
+                                className={cn(btnGhost, filters.saved && 'bg-sun border-sun text-[#2b2000]')}
                             >
-                                {t('opportunities.tag.womens')} ({number(options.womens)})
+                                ★ {t('opportunities.filter.saved')} ({number(savedCount)})
                             </button>
-                        )}
+                            {(options.womens > 0 || filters.womens) && (
+                                <button
+                                    type="button"
+                                    aria-pressed={!!filters.womens}
+                                    onClick={() => setFilter('womens', !filters.womens)}
+                                    className={cn(btnGhost, filters.womens && 'border-pitch bg-pitch text-white')}
+                                >
+                                    {t('opportunities.tag.womens')} ({number(options.womens)})
+                                </button>
+                            )}
+                        </form>
                     </div>
 
                     {/* Offer opened by a link (?offer=) that is not in the list below */}

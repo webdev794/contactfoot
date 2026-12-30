@@ -11,6 +11,7 @@ use App\Models\User;
 use App\Services\ContractStatus;
 use App\Services\EstimatedValue;
 use App\Services\OfferBoard;
+use App\Services\ProfilePhoto;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Inertia\Inertia;
@@ -71,7 +72,7 @@ class ComparePlayersController extends Controller
 
             return Inertia::render('compare-players/index', [
                 ...$props,
-                'me' => $profile ? $this->columns(collect([$profile]))[0] : null,
+                'me' => $profile ? $this->columns(collect([$profile]), $user)[0] : null,
                 'myStatus' => [
                     'hasProfile' => $profile !== null,
                     'listed' => $profile !== null && PlayerProfile::inTalentSearch()->whereKey($profile->id)->exists(),
@@ -103,7 +104,7 @@ class ComparePlayersController extends Controller
             // Passport id per picker, null for an empty picker (B128: players keep their picker and colour).
             'selected' => array_map(fn (?PlayerProfile $p) => $p?->id, $slots),
             // The columns, in picker order (empty pickers left out).
-            'players' => $this->columns($selected),
+            'players' => $this->columns($selected, $user),
             'maxSelected' => self::MAX_SELECTED,
             // A player in the link who can't be compared here (translation key), null otherwise.
             'notice' => $refused ? 'compare.not_comparable' : null,
@@ -200,19 +201,21 @@ class ComparePlayersController extends Controller
      * @param  Collection<int, PlayerProfile>  $profiles
      * @return list<array<string, mixed>>
      */
-    private function columns(Collection $profiles): array
+    private function columns(Collection $profiles, User $viewer): array
     {
         $userIds = $profiles->pluck('user_id')->all();
         $withVideo = Media::whereIn('user_id', $userIds)->where('kind', 'video')->distinct()->pluck('user_id')->all();
         $contracts = ContractStatus::forProfiles($profiles);
 
-        return $profiles->map(function (PlayerProfile $p) use ($withVideo, $contracts) {
+        return $profiles->map(function (PlayerProfile $p) use ($withVideo, $contracts, $viewer) {
             $season = self::latestSeason($p);
             [$reliability, , $entries] = EstimatedValue::reliability($p);
 
             return [
                 'key' => $p->id,
                 'name' => $p->displayName(),
+                // Profile photo (decisions.md 2026-12-30): the viewer's short-lived link when ProfilePhoto allows it, else null (initials).
+                'photo' => ProfilePhoto::urlFor($p->user_id, $viewer),
                 'position' => $p->position,
                 'age' => $p->age,
                 'minor' => $p->isMinor(),

@@ -13,6 +13,7 @@ use App\Models\ValueSetting;
 use App\Services\Codes;
 use App\Services\ContractStatus;
 use App\Services\OfferBoard;
+use App\Services\ProfilePhoto;
 use App\Services\TypedText;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
@@ -80,7 +81,7 @@ class FreeAgentsController extends Controller
 
         $shortlisted = ClubShortlist::where('club_id', $club->id)->pluck('player_user_id')->all();
         $listed = $this->listed();
-        $cards = $this->cards($listed->take(self::MAX_LISTED), $shortlisted);
+        $cards = $this->cards($listed->take(self::MAX_LISTED), $shortlisted, $user);
         $confirmations = $this->confirmations($club);
 
         return Inertia::render('free-agents/index', [
@@ -178,7 +179,7 @@ class FreeAgentsController extends Controller
      * @param  list<int>  $shortlisted  user ids on the club's shortlist
      * @return list<array<string, mixed>>
      */
-    private function cards(Collection $listed, array $shortlisted): array
+    private function cards(Collection $listed, array $shortlisted, User $viewer): array
     {
         $userIds = $listed->map(fn (array $l) => $l['profile']->user_id)->all();
         $withVideo = Media::whereIn('user_id', $userIds)->where('kind', 'video')->distinct()->pluck('user_id')->all();
@@ -189,13 +190,15 @@ class FreeAgentsController extends Controller
             }
         }
 
-        return $listed->map(function (array $l) use ($withVideo, $shortlisted, $regions) {
+        return $listed->map(function (array $l) use ($withVideo, $shortlisted, $regions, $viewer) {
             /** @var PlayerProfile $p */
             $p = $l['profile'];
 
             return [
                 'id' => $p->user_id,
                 'name' => $p->displayName(),
+                // Profile photo (decisions.md 2026-12-30): the viewer's short-lived link when ProfilePhoto allows it, else null (initials).
+                'photo' => ProfilePhoto::urlFor($p->user_id, $viewer),
                 'position' => $p->position,
                 'age' => $p->age,
                 'country' => $p->origin_country,
@@ -291,7 +294,7 @@ class FreeAgentsController extends Controller
                 'decided_on' => $status['decided_on'],
                 'team_reason' => $teamReason,
             ],
-            'card' => in_array($state, ['confirmed', 'team_confirmed'], true) ? $this->cards(collect([['profile' => $profile, 'status' => $status]]), [])[0] : null,
+            'card' => in_array($state, ['confirmed', 'team_confirmed'], true) ? $this->cards(collect([['profile' => $profile, 'status' => $status]]), [], $user)[0] : null,
         ];
     }
 }

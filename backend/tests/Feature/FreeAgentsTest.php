@@ -150,7 +150,7 @@ it('lists only adults of the talent search whose status their current club confi
         ->and($props['confirmations'])->toBe([])
         ->and($props['options']['regions'])->toContain('west_africa');
     $cards = collect($props['players'])->keyBy('name');
-    expect(array_keys($cards['Bob Soon']))->toBe(['id', 'name', 'position', 'age', 'country', 'region', 'sex', 'has_video', 'shortlisted',
+    expect(array_keys($cards['Bob Soon']))->toBe(['id', 'name', 'photo', 'position', 'age', 'country', 'region', 'sex', 'has_video', 'shortlisted',
         'contract', 'club_level'])
         ->and($cards['Bob Soon'])->toMatchArray(['id' => $soon->user_id, 'position' => 'striker', 'age' => 22, 'country' => 'MA',
             'region' => 'north_africa', 'sex' => 'male', 'has_video' => true, 'shortlisted' => false, 'club_level' => 'second_tier'])

@@ -13,6 +13,7 @@ use App\Models\TrialInvitation;
 use App\Models\User;
 use App\Services\Codes;
 use App\Services\OfferBoard;
+use App\Services\ProfilePhoto;
 use App\Services\TypedText;
 use App\Services\Video\VideoStorage;
 use Illuminate\Database\Eloquent\Builder;
@@ -383,6 +384,8 @@ class ClubsController extends Controller
                 // Passport id for the Compare button (Compare players picks passports, decisions.md 2026-12-29).
                 'profile' => $p->id,
                 'name' => $p->name ?: $player->name,
+                // Profile photo (decisions.md 2026-12-30): the viewer's short-lived link when ProfilePhoto allows it, else null (initials).
+                'photo' => ProfilePhoto::urlFor($player, $viewer),
                 'position' => $p->position,
                 'age' => $p->age,
                 'minor' => $p->isMinor(),
