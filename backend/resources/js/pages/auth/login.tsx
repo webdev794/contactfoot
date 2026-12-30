@@ -53,7 +53,6 @@ export default function Login({ status, canResetPassword }: LoginProps) {
                             type="email"
                             required
                             autoFocus
-                            tabIndex={1}
                             autoComplete="email"
                             value={data.email}
                             onChange={(e) => setData('email', e.target.value)}
@@ -66,7 +65,7 @@ export default function Login({ status, canResetPassword }: LoginProps) {
                         <div className="flex items-center">
                             <Label htmlFor="password">{t('account.password')}</Label>
                             {canResetPassword && (
-                                <TextLink href={route('password.request')} className="ms-auto text-sm" tabIndex={5}>
+                                <TextLink href={route('password.request')} className="ms-auto text-sm">
                                     {t('account.forgot_password')}
                                 </TextLink>
                             )}
@@ -75,7 +74,6 @@ export default function Login({ status, canResetPassword }: LoginProps) {
                             id="password"
                             type="password"
                             required
-                            tabIndex={2}
                             autoComplete="current-password"
                             value={data.password}
                             onChange={(e) => setData('password', e.target.value)}
@@ -88,23 +86,20 @@ export default function Login({ status, canResetPassword }: LoginProps) {
                         <Checkbox
                             id="remember"
                             name="remember"
-                            tabIndex={3}
                             checked={data.remember}
                             onCheckedChange={(checked) => setData('remember', checked === true)}
                         />
                         <Label htmlFor="remember">{t('account.remember')}</Label>
                     </div>
 
-                    <Button type="submit" className="mt-4 w-full" tabIndex={4} disabled={processing}>
+                    <Button type="submit" className="mt-4 w-full" disabled={processing}>
                         {processing && <LoaderCircle className="h-4 w-4 animate-spin" />}
                         {t('account.sign_in_submit')}
                     </Button>
                 </div>
 
                 <div className="text-muted-foreground text-center text-sm">
-                    <TextLink href={route('register')} tabIndex={5}>
-                        {t('account.no_account')}
-                    </TextLink>
+                    <TextLink href={route('register')}>{t('account.no_account')}</TextLink>
                 </div>
             </form>
 

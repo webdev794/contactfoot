@@ -4,7 +4,7 @@ import { cn } from '@/lib/utils';
 import type { SharedData } from '@/types';
 import { Link, usePage } from '@inertiajs/react';
 import { Menu, X } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { AccountMenu } from './account-menu';
 import { LanguagePicker } from './language-picker';
 import { MenuGroup } from './menu-group';
@@ -21,11 +21,16 @@ export function SiteHeader() {
     const menu = visibleMenu(auth.isAdmin, auth.user?.role);
     const [openGroup, setOpenGroup] = useState<string | null>(null);
     const [mobileOpen, setMobileOpen] = useState(false);
+    const menuButton = useRef<HTMLButtonElement>(null);
 
-    // Close the mobile menu with Escape.
+    // Close the mobile menu with Escape; the focus goes back to the menu button.
     useEffect(() => {
         if (!mobileOpen) return;
-        const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setMobileOpen(false);
+        const onKey = (e: KeyboardEvent) => {
+            if (e.key !== 'Escape') return;
+            setMobileOpen(false);
+            menuButton.current?.focus();
+        };
         document.addEventListener('keydown', onKey);
         return () => document.removeEventListener('keydown', onKey);
     }, [mobileOpen]);
@@ -34,7 +39,7 @@ export function SiteHeader() {
         <header className="bg-pitch top-0 z-30 text-white sm:sticky">
             <div className="mx-auto flex max-w-[1320px] items-center gap-2 px-[max(4vw,16px)] py-2.5 sm:gap-3">
                 {/* On narrow phones the logo shrinks so the header buttons (menu, bell) stay on screen. */}
-                <Link href={appUrl('/')} className="me-auto min-w-0 shrink rounded-lg sm:shrink-0 xl:me-0">
+                <Link href={appUrl('/')} className="me-auto flex min-h-11 min-w-0 shrink items-center rounded-lg sm:shrink-0 xl:me-0">
                     <img
                         src={appUrl('/images/contactfoot-logo.webp')}
                         alt={t('header.logo_alt')}
@@ -78,6 +83,7 @@ export function SiteHeader() {
                     <NotificationBell />
                     <LanguagePicker className="hidden sm:block" />
                     <button
+                        ref={menuButton}
                         type="button"
                         onClick={() => setMobileOpen(!mobileOpen)}
                         aria-expanded={mobileOpen}

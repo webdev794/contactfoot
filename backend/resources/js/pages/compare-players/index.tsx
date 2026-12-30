@@ -296,11 +296,7 @@ function Recruiter({
             </div>
 
             <div className={layoutGrid}>
-                <section
-                    className={cn(panel, 'p-3 transition-opacity sm:p-5', busy && 'opacity-60')}
-                    aria-label={t('compare.table_label')}
-                    aria-busy={busy}
-                >
+                <section className={cn(panel, 'p-3 transition-opacity sm:p-5', busy && 'opacity-60')} aria-busy={busy}>
                     {players.length > 0 ? (
                         <CompareTable players={players} colours={players.map((p) => Math.max(0, selected.indexOf(p.key)))} />
                     ) : (
@@ -381,7 +377,8 @@ function SelfView({ me, status }: { me: Column | null; status: NonNullable<Props
             </section>
             {me && (
                 <div className={layoutGrid}>
-                    <section className={cn(panel, 'p-3 sm:p-5')} aria-label={t('compare.table_label')}>
+                    {/* No name of its own: the table's scrolling box inside is the named region (one landmark per table). */}
+                    <section className={cn(panel, 'p-3 sm:p-5')}>
                         <CompareTable players={[me]} colours={[0]} />
                     </section>
                     <aside className="grid gap-5">
@@ -512,7 +509,8 @@ function CompareTable({ players, colours }: { players: Column[]; colours: number
 
     return (
         // relative: the hidden "(highest)" texts (sr-only, absolute) scroll with the table instead of widening the page (B124).
-        <div className="relative overflow-x-auto">
+        // A named, focusable box so keyboard users can scroll it sideways (accessibility pass).
+        <div className="relative overflow-x-auto" tabIndex={0} role="region" aria-label={t('compare.table_label')}>
             <table className="w-full border-collapse text-start text-[15px]">
                 <caption className="sr-only">{t('compare.table_label')}</caption>
                 <thead>

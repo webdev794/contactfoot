@@ -84,7 +84,7 @@ const POLL_MS = 30_000;
 const headerName = (h: Pick<Header, 'title' | 'studio'>, deleted: string) =>
     h.title === null ? deleted : h.studio ? `${h.studio} · ${h.title}` : h.title;
 const RELOAD = ['conversations', 'thread', 'notifications'];
-const linkBtn = 'text-pitch-2 dark:text-sun min-h-10 px-1 text-sm font-semibold underline underline-offset-2';
+const linkBtn = 'hit-area text-pitch-2 dark:text-sun min-h-11 px-1 text-sm font-semibold underline underline-offset-2';
 
 // Warnings of each message text already checked: the thread re-renders on every keystroke and every 30 s poll, and a
 // message is checked once, not on every render (B92). Cleared when it grows large.

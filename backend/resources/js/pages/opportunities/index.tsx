@@ -152,7 +152,7 @@ export default function Opportunities(props: Props) {
                         <div
                             role="group"
                             aria-label={t('opportunities.filter.all')}
-                            className="border-line bg-surface flex overflow-hidden rounded-[10px] border"
+                            className="border-line bg-surface flex flex-wrap overflow-hidden rounded-[10px] border"
                         >
                             {roleTabs.map((tab) => {
                                 const active = filters.role === tab.value;

@@ -466,7 +466,7 @@ function OfferColumn({
                 </label>
                 <div>
                     {FLAGS.map(([field, key]) => (
-                        <label key={field} className="flex min-h-10 items-center gap-2.5 text-[15px]">
+                        <label key={field} className="flex min-h-11 items-center gap-2.5 text-[15px]">
                             <input
                                 type="checkbox"
                                 className="accent-pitch size-5 shrink-0"

@@ -51,7 +51,7 @@ export function RequestNotice() {
                     type="button"
                     onClick={() => setKey(null)}
                     aria-label={t('errors.close')}
-                    className="-m-1 flex size-8 shrink-0 items-center justify-center rounded-lg hover:bg-black/10"
+                    className="-m-2 flex size-11 shrink-0 items-center justify-center rounded-lg hover:bg-black/10"
                 >
                     <X className="size-4" aria-hidden />
                 </button>

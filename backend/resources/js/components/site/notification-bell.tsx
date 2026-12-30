@@ -144,7 +144,7 @@ export function NotificationFeed({ active, onNavigate }: { active: boolean; onNa
             <p className="text-mute mt-2 text-sm">
                 <button
                     type="button"
-                    className="text-pitch-2 min-h-11 text-start font-semibold underline"
+                    className="text-pitch-2 dark:text-sun min-h-11 text-start font-semibold underline"
                     onClick={() => {
                         onNavigate?.();
                         openAuthDialog('signin');

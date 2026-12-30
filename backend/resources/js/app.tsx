@@ -8,6 +8,7 @@ import { route as routeFn } from 'ziggy-js';
 import { initializeTheme } from './hooks/use-appearance';
 import { watchDataSaver } from './lib/data-saver';
 import { activateLocale, initialLocale } from './lib/i18n';
+import { watchPageFocus } from './lib/page-focus';
 import { setBasePath } from './lib/site';
 
 declare global {
@@ -38,6 +39,9 @@ createInertiaApp({
         color: '#ffc531',
     },
 });
+
+// Keyboard focus to the new page's main part after an Inertia page change (accessibility pass, lib/page-focus.ts).
+watchPageFocus();
 
 // This will set light / dark mode on load...
 initializeTheme();

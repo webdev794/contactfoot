@@ -65,14 +65,18 @@ export function AccountMenu({ trigger = true }: { trigger?: boolean }) {
             {trigger && (
                 <Dialog.Trigger asChild>
                     {user ? (
-                        <button type="button" className={cn(headerButton, 'text-chalk')} aria-label={`${t('header.account')}: ${user.name}`}>
+                        // The name read out is in the sr-only text (no aria-label that differs from the visible first name, WCAG 2.5.3).
+                        <button type="button" className={cn(headerButton, 'text-chalk')}>
+                            <span className="sr-only">{`${t('header.account')}: ${user.name}`}</span>
                             <span
                                 aria-hidden
                                 className="bg-sun grid size-7 place-items-center rounded-full text-[13px] font-extrabold text-[#2b2000]"
                             >
                                 {initials(user.name)}
                             </span>
-                            <span className="hidden max-w-32 truncate text-white sm:inline xl:hidden 2xl:inline">{firstName(user.name)}</span>
+                            <span aria-hidden className="hidden max-w-32 truncate text-white sm:inline xl:hidden 2xl:inline">
+                                {firstName(user.name)}
+                            </span>
                         </button>
                     ) : (
                         // Phones (below 640 px): person icon only, so the header stays on one line (B15).

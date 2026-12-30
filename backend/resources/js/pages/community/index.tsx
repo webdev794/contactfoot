@@ -214,22 +214,23 @@ function PostCard({ post: p, signedIn, onReport }: { post: Post; signedIn: boole
                         type="button"
                         onClick={toggleLike}
                         aria-pressed={p.liked}
-                        aria-label={`${t('community.card.like')} (${number(p.likes)})`}
                         className={cn(
                             'border-line inline-flex min-h-11 items-center gap-1.5 rounded-full border px-4 font-semibold',
                             p.liked ? 'border-pitch-2 bg-mint text-pitch dark:text-sun dark:bg-transparent' : 'hover:border-pitch-2',
                         )}
                     >
                         <Heart className={cn('size-4', p.liked && 'fill-current')} aria-hidden />
-                        <span aria-hidden>{number(p.likes)}</span>
+                        {/* Name "Like 3": the visible number is part of it (WCAG 2.5.3, accessibility pass). */}
+                        <span className="sr-only">{t('community.card.like')} </span>
+                        <span>{number(p.likes)}</span>
                     </button>
                 )}
                 {p.mine ? (
-                    <button type="button" onClick={remove} className={cn(linkBtn, 'min-h-10 px-1')}>
+                    <button type="button" onClick={remove} className={cn(linkBtn, 'min-h-11 px-1')}>
                         {t('community.card.delete')}
                     </button>
                 ) : (
-                    <button type="button" onClick={() => (signedIn ? onReport() : openAuthDialog('signin'))} className={cn(linkBtn, 'min-h-10 px-1')}>
+                    <button type="button" onClick={() => (signedIn ? onReport() : openAuthDialog('signin'))} className={cn(linkBtn, 'min-h-11 px-1')}>
                         {t('community.card.report')}
                     </button>
                 )}

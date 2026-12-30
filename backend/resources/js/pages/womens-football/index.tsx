@@ -450,12 +450,12 @@ function MorePanel({ scholarships }: { scholarships: WomensScholarship[] }) {
                     ))}
                 </ul>
             )}
-            <Link href={`${pagePath('scholarships')}?womens=1`} className={cn(linkBtn, 'inline-flex min-h-10 items-center')}>
+            <Link href={`${pagePath('scholarships')}?womens=1`} className={cn(linkBtn, 'inline-flex min-h-11 items-center')}>
                 {t('womens.more.scholarships_all')}
             </Link>
             <h3 className="border-line mt-3 border-t pt-3 font-sans text-base font-bold">{t('nav.sponsors')}</h3>
             <p className="text-mute mt-1 text-sm">{t('womens.more.sponsors')}</p>
-            <Link href={pagePath('sponsors')} className={cn(linkBtn, 'inline-flex min-h-10 items-center')}>
+            <Link href={pagePath('sponsors')} className={cn(linkBtn, 'inline-flex min-h-11 items-center')}>
                 {t('nav.sponsors')}
             </Link>
         </aside>

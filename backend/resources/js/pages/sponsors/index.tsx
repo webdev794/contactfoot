@@ -277,7 +277,7 @@ function SponsorCard({ sponsor: s, viewer, own, onApply }: { sponsor: Sponsor; v
                                         type="button"
                                         onClick={() => withdraw(a.id)}
                                         disabled={busy}
-                                        className={cn(linkBtn, 'min-h-10 disabled:opacity-60')}
+                                        className={cn(linkBtn, 'min-h-11 disabled:opacity-60')}
                                     >
                                         {t('sponsors.card.withdraw')}
                                     </button>
@@ -290,7 +290,7 @@ function SponsorCard({ sponsor: s, viewer, own, onApply }: { sponsor: Sponsor; v
                             {t('sponsors.card.apply')}
                         </button>
                     )}
-                    <Link href={report} className={cn(linkBtn, 'mt-1 inline-flex min-h-10 items-center self-start')}>
+                    <Link href={report} className={cn(linkBtn, 'mt-1 inline-flex min-h-11 items-center self-start')}>
                         {t('agents.card.report')}
                     </Link>
                 </>

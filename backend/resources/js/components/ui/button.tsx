@@ -19,7 +19,8 @@ const buttonVariants = cva(
             },
             size: {
                 default: 'min-h-11 px-4 py-2.5',
-                sm: 'min-h-9 px-3 py-1.5',
+                // 44 px on phones, 36 px from 768 px (accessibility pass, decisions.md 2026-12-30)
+                sm: 'min-h-11 px-3 py-1.5 md:min-h-9',
                 lg: 'min-h-12 px-8',
                 icon: 'h-11 w-11',
             },

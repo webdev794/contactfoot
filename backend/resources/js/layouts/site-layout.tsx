@@ -15,6 +15,9 @@ import { ReactNode } from 'react';
  * its own tabs, menu, language picker and bell. The account dialog stays (the pages' "Sign in" buttons open it) and a
  * short account bar at the end of the page keeps "My account" and "Sign out" (or "Sign in") reachable.
  */
+/** Footer links: 44 px tall on phones, 24 px from 768 px (accessibility pass, decisions.md 2026-12-30). */
+const footerLink = 'inline-flex min-h-11 items-center hover:text-white hover:underline md:min-h-6';
+
 export default function SiteLayout({ hero, children }: { hero?: ReactNode; children: ReactNode }) {
     const t = useT();
     const appMode = useAppMode();
@@ -23,9 +26,9 @@ export default function SiteLayout({ hero, children }: { hero?: ReactNode; child
         return (
             <div className="bg-page text-ink flex min-h-screen flex-col overflow-x-clip" data-app-mode="">
                 <AccountMenu trigger={false} />
-                {hero}
-                <main id="main" className="mx-auto w-full max-w-[1320px] flex-1 px-[max(4vw,16px)] pt-6 pb-6">
-                    {children}
+                <main id="main" tabIndex={-1} className="flex flex-1 flex-col [box-shadow:none] outline-none">
+                    {hero}
+                    <div className="mx-auto w-full max-w-[1320px] flex-1 px-[max(4vw,16px)] pt-6 pb-6">{children}</div>
                 </main>
                 <AppAccountBar />
                 <RequestNotice />
@@ -42,26 +45,28 @@ export default function SiteLayout({ hero, children }: { hero?: ReactNode; child
                 {t('header.skip')}
             </a>
             <SiteHeader />
-            {hero}
-            <main id="main" className="mx-auto w-full max-w-[1320px] flex-1 px-[max(4vw,16px)] pt-6 pb-12">
-                {children}
+            {/* The green title band is inside <main> (accessibility pass, decisions.md 2026-12-30): its h1 is the page's
+                title, so "Skip to content" lands on it and no page text is left outside a landmark. */}
+            <main id="main" tabIndex={-1} className="flex flex-1 flex-col [box-shadow:none] outline-none">
+                {hero}
+                <div className="mx-auto w-full max-w-[1320px] flex-1 px-[max(4vw,16px)] pt-6 pb-12">{children}</div>
             </main>
             <footer className="bg-pitch text-chalk text-sm">
                 <div className="mx-auto flex max-w-[1320px] flex-wrap justify-between gap-5 px-[max(4vw,16px)] pt-[22px] pb-[84px]">
                     <span>{t('footer.copyright', { year: new Date().getFullYear() })}</span>
                     <span className="flex flex-wrap gap-x-3">
-                        <Link href={route('privacy')} className="hover:text-white hover:underline">
+                        <Link href={route('privacy')} className={footerLink}>
                             {t('privacy.title')}
                         </Link>
-                        <Link href={route('account_deletion')} className="hover:text-white hover:underline">
+                        <Link href={route('account_deletion')} className={footerLink}>
                             {t('deletion.link')}
                         </Link>
                     </span>
                     <span className="flex flex-wrap gap-x-3">
-                        <a href={`mailto:${CONTACT.email}`} className="hover:text-white hover:underline">
+                        <a href={`mailto:${CONTACT.email}`} className={footerLink}>
                             {CONTACT.email}
                         </a>
-                        <a href={`tel:${CONTACT.phone.replace(/\s/g, '')}`} dir="ltr" className="hover:text-white hover:underline">
+                        <a href={`tel:${CONTACT.phone.replace(/\s/g, '')}`} dir="ltr" className={footerLink}>
                             {CONTACT.phone}
                         </a>
                     </span>
@@ -110,10 +115,10 @@ function AppAccountBar() {
                 )}
                 {/* The footer with these links is hidden in the app; Google Play asks that both pages stay reachable. */}
                 <span className="text-mute flex basis-full flex-wrap gap-x-3 text-sm">
-                    <Link href={route('privacy')} className="underline underline-offset-2">
+                    <Link href={route('privacy')} className="inline-flex min-h-11 items-center underline underline-offset-2">
                         {t('privacy.title')}
                     </Link>
-                    <Link href={route('account_deletion')} className="underline underline-offset-2">
+                    <Link href={route('account_deletion')} className="inline-flex min-h-11 items-center underline underline-offset-2">
                         {t('deletion.link')}
                     </Link>
                 </span>

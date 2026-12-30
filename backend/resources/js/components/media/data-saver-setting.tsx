@@ -40,7 +40,7 @@ export function DataSaverSetting({ className }: { className?: string }) {
             {signedIn ? (
                 <div className="mt-2 grid gap-1">
                     {DATA_SAVER_CHOICES.map((value) => (
-                        <label key={value} className="flex min-h-10 items-center gap-2.5 text-sm">
+                        <label key={value} className="flex min-h-11 items-center gap-2.5 text-sm">
                             <input
                                 type="radio"
                                 name="data_saver"

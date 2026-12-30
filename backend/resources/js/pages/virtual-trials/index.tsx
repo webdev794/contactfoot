@@ -73,7 +73,7 @@ const panel = 'rounded-[14px] border border-line bg-surface p-[18px]';
 const tag = 'inline-flex items-center rounded-full bg-mint px-2.5 py-0.5 text-[13px] font-semibold text-pitch';
 const soon = 'rounded-full bg-sun px-2 py-0.5 text-[12px] font-semibold text-[#3a2a00]';
 const fieldLabel = 'flex flex-col gap-1 text-sm font-semibold';
-const linkBtn = 'text-pitch-2 min-h-10 text-sm font-semibold underline underline-offset-2';
+const linkBtn = 'hit-area text-pitch-2 dark:text-sun min-h-11 text-sm font-semibold underline underline-offset-2';
 
 function useDate() {
     const { intl } = useLocale();
@@ -616,7 +616,7 @@ function ReviewItem({ row }: { row: ReviewRow }) {
                         disabled={!v.url}
                         onClick={() => setWatching(watching === v.drill ? null : v.drill)}
                         aria-pressed={watching === v.drill}
-                        className={cn(btnGhost, 'min-h-10 gap-1.5 rounded-full px-3 text-sm', watching === v.drill && 'border-pitch bg-mint')}
+                        className={cn(btnGhost, 'min-h-11 gap-1.5 rounded-full px-3 text-sm', watching === v.drill && 'border-pitch bg-mint')}
                     >
                         <Play className="size-3.5" aria-hidden />
                         {t(`drills.${v.drill}.name`)}

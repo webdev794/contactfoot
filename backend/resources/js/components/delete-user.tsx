@@ -38,13 +38,13 @@ export default function DeleteUser() {
         <div id="delete-account" className="scroll-mt-4 space-y-6">
             <HeadingSmall title={t('settings.delete.heading')} description={t('settings.delete.text')} />
             <div className="space-y-4 rounded-lg border border-red-100 bg-red-50 p-4 dark:border-red-200/10 dark:bg-red-700/10">
-                <div className="relative space-y-0.5 text-red-600 dark:text-red-100">
+                <div className="relative space-y-0.5 text-red-700 dark:text-red-100">
                     <p className="font-medium">{t('settings.delete.warning')}</p>
                     <p className="text-sm">{t('settings.delete.caution')}</p>
                 </div>
                 {/* What erasing removes and keeps, and how to ask without signing in (Google Play's account deletion page). */}
                 <p className="text-sm">
-                    <Link href={route('account_deletion')} className="underline underline-offset-4">
+                    <Link href={route('account_deletion')} className="inline-flex min-h-11 items-center underline underline-offset-4 md:min-h-6">
                         {t('deletion.settings_link')}
                     </Link>
                 </p>
