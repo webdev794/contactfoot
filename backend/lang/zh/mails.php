@@ -18,4 +18,12 @@ return [
         'expires' => '该链接在 :date 之前有效。',
         'not_you' => '如果您不是这名球员的父母或监护人，请忽略这封邮件：没有您的操作，什么都不会发生。',
     ],
+    // Email check (Q21, decisions.md 2026-12-30): the link that confirms a new account's or a changed address.
+    'email_check' => [
+        'subject' => '在 Contactfoot 确认您的电子邮件地址',
+        'intro' => '请打开下面的链接，确认此电子邮件地址属于您的 Contactfoot 账号。',
+        'button' => '确认我的电子邮件地址',
+        'expires' => '链接有效期至 :date。',
+        'not_you' => '如果您没有创建 Contactfoot 账号，也没有更改电子邮件地址，请忽略此邮件：没有您的操作，什么都不会发生。',
+    ],
 ];

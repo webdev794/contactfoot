@@ -18,4 +18,12 @@ return [
         'expires' => 'The link works until :date.',
         'not_you' => 'If you are not this player\'s parent or guardian, ignore this email: nothing happens without you.',
     ],
+    // Email check (Q21, decisions.md 2026-12-30): the link that confirms a new account's or a changed address.
+    'email_check' => [
+        'subject' => 'Confirm your email address on Contactfoot',
+        'intro' => 'Open the link below to confirm that this email address belongs to your Contactfoot account.',
+        'button' => 'Confirm my email address',
+        'expires' => 'The link works until :date.',
+        'not_you' => 'If you did not create a Contactfoot account or change your email address, ignore this email: nothing happens without you.',
+    ],
 ];

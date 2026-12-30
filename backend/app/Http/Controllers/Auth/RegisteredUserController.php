@@ -3,9 +3,11 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Models\EmailCheck;
 use App\Models\User;
 use App\Services\AppMode;
 use App\Services\AuthMessages;
+use App\Services\MailSettings;
 use App\Services\TypedText;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
@@ -77,6 +79,12 @@ class RegisteredUserController extends Controller
 
         // Website app mode: a member who signs up in the phone app stays signed in there, as with "Remember me" ticked.
         Auth::login($user, AppMode::on($request));
+
+        // Email check (Q21): once email is set up, a new account confirms its address with an emailed link (needed to accept a
+        // parent or guardian request). EmailCheckNotice then shows "Confirm your email address" (Continue = the page below).
+        if (MailSettings::isSetUp()) {
+            EmailCheck::start($user);
+        }
 
         // The header sign-up dialog asks to stay on the current page.
         if ($request->boolean('stay')) {

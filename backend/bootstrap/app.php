@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\EmailCheckNotice;
 use App\Http\Middleware\EnsureUserIsAdmin;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\SetLocale;
@@ -28,6 +29,8 @@ return Application::configure(basePath: dirname(__DIR__))
             SetLocale::class,
             HandleInertiaRequests::class,
             AddLinkHeadersForPreloadedAssets::class,
+            // Email check (Q21): after a sign-up or an email change that needs confirming, show where the link went.
+            EmailCheckNotice::class,
         ]);
 
         $middleware->alias(['admin' => EnsureUserIsAdmin::class]);

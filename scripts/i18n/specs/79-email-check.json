@@ -1,0 +1,196 @@
+{
+  "// note": "Email check at sign-up and email change once email is set up (Q21, decisions.md 2026-12-30): the 'Confirm your email address' page (/verify-email) and the answer of the emailed link; the guardian panel's reason. Not in the prototype: 'manual' texts written by Claude, review by native speakers.",
+
+  "email_check.title": {
+    "manual": {
+      "fr": "Confirmez votre adresse e-mail",
+      "en": "Confirm your email address",
+      "es": "Confirma tu dirección de correo",
+      "pt": "Confirme o seu endereço de e-mail",
+      "de": "Bestätigen Sie Ihre E-Mail-Adresse",
+      "ru": "Подтвердите адрес электронной почты",
+      "zh": "确认您的电子邮件地址",
+      "ar": "أكّد عنوان بريدك الإلكتروني"
+    }
+  },
+  "email_check.why": {
+    "manual": {
+      "fr": "Une adresse confirmée est nécessaire pour accepter une demande de parent ou tuteur. Vous pouvez utiliser Contactfoot en attendant.",
+      "en": "You need a confirmed address to accept a parent or guardian request. You can use Contactfoot in the meantime.",
+      "es": "Necesitas una dirección confirmada para aceptar una solicitud de padre, madre o tutor. Mientras tanto, puedes usar Contactfoot.",
+      "pt": "Precisa de um endereço confirmado para aceitar um pedido de pai, mãe ou tutor. Entretanto, pode usar a Contactfoot.",
+      "de": "Eine bestätigte Adresse brauchen Sie, um eine Anfrage als Elternteil oder Vormund anzunehmen. Bis dahin können Sie Contactfoot normal nutzen.",
+      "ru": "Подтверждённый адрес нужен, чтобы принять запрос родителя или опекуна. Пока что вы можете пользоваться Contactfoot.",
+      "zh": "接受家长或监护人请求需要已确认的地址。在此期间，您可以正常使用 Contactfoot。",
+      "ar": "تحتاج إلى عنوان مؤكَّد لقبول طلب وليّ الأمر أو الوصي. يمكنك استخدام Contactfoot في هذه الأثناء."
+    }
+  },
+  "email_check.sent_to": {
+    "manual": {
+      "fr": "Nous avons envoyé un lien à {email}. Ouvrez-le pour confirmer que cette adresse est la vôtre.",
+      "en": "We sent a link to {email}. Open it to confirm that this address is yours.",
+      "es": "Enviamos un enlace a {email}. Ábrelo para confirmar que esta dirección es tuya.",
+      "pt": "Enviámos uma ligação para {email}. Abra-a para confirmar que este endereço é seu.",
+      "de": "Wir haben einen Link an {email} gesendet. Öffnen Sie ihn, um zu bestätigen, dass diese Adresse Ihnen gehört.",
+      "ru": "Мы отправили ссылку на {email}. Откройте её, чтобы подтвердить, что это ваш адрес.",
+      "zh": "我们已向 {email} 发送了一个链接。请打开它，确认此地址属于您。",
+      "ar": "أرسلنا رابطًا إلى {email}. افتحه لتأكيد أن هذا العنوان يخصك."
+    }
+  },
+  "email_check.not_sent": {
+    "manual": {
+      "fr": "L'e-mail pour {email} n'a pas pu être envoyé. Envoyez un nouveau lien dans un moment.",
+      "en": "The email to {email} could not be sent. Send a new link in a moment.",
+      "es": "No se pudo enviar el correo a {email}. Envía un nuevo enlace dentro de un momento.",
+      "pt": "Não foi possível enviar o e-mail para {email}. Envie uma nova ligação daqui a pouco.",
+      "de": "Die E-Mail an {email} konnte nicht gesendet werden. Senden Sie gleich einen neuen Link.",
+      "ru": "Не удалось отправить письмо на {email}. Отправьте новую ссылку чуть позже.",
+      "zh": "无法向 {email} 发送邮件。请稍后发送新链接。",
+      "ar": "تعذّر إرسال الرسالة إلى {email}. أرسل رابطًا جديدًا بعد قليل."
+    }
+  },
+  "email_check.link_sent": {
+    "manual": {
+      "fr": "Un nouveau lien a été envoyé à {email}.",
+      "en": "A new link has been sent to {email}.",
+      "es": "Se ha enviado un nuevo enlace a {email}.",
+      "pt": "Foi enviada uma nova ligação para {email}.",
+      "de": "Ein neuer Link wurde an {email} gesendet.",
+      "ru": "Новая ссылка отправлена на {email}.",
+      "zh": "新链接已发送至 {email}。",
+      "ar": "تم إرسال رابط جديد إلى {email}."
+    }
+  },
+  "email_check.link_failed": {
+    "manual": {
+      "fr": "L'e-mail n'a pas pu être envoyé. Réessayez dans un moment.",
+      "en": "The email could not be sent. Try again in a moment.",
+      "es": "No se pudo enviar el correo. Inténtalo de nuevo dentro de un momento.",
+      "pt": "Não foi possível enviar o e-mail. Tente novamente daqui a pouco.",
+      "de": "Die E-Mail konnte nicht gesendet werden. Versuchen Sie es gleich noch einmal.",
+      "ru": "Не удалось отправить письмо. Попробуйте ещё раз чуть позже.",
+      "zh": "邮件无法发送。请稍后再试。",
+      "ar": "تعذّر إرسال الرسالة. حاول مرة أخرى بعد قليل."
+    }
+  },
+  "email_check.resend": {
+    "manual": {
+      "fr": "Envoyer un nouveau lien",
+      "en": "Send a new link",
+      "es": "Enviar un nuevo enlace",
+      "pt": "Enviar uma nova ligação",
+      "de": "Neuen Link senden",
+      "ru": "Отправить новую ссылку",
+      "zh": "发送新链接",
+      "ar": "أرسل رابطًا جديدًا"
+    }
+  },
+  "email_check.change": {
+    "manual": {
+      "fr": "Mauvaise adresse ? La changer dans les réglages",
+      "en": "Wrong address? Change it in Settings",
+      "es": "¿Dirección equivocada? Cámbiala en Ajustes",
+      "pt": "Endereço errado? Altere-o nas Definições",
+      "de": "Falsche Adresse? In den Einstellungen ändern",
+      "ru": "Неверный адрес? Измените его в настройках",
+      "zh": "地址有误？在设置中更改",
+      "ar": "العنوان خاطئ؟ غيّره من الإعدادات"
+    }
+  },
+  "email_check.continue": {
+    "manual": {
+      "fr": "Continuer sur Contactfoot",
+      "en": "Continue to Contactfoot",
+      "es": "Continuar en Contactfoot",
+      "pt": "Continuar na Contactfoot",
+      "de": "Weiter zu Contactfoot",
+      "ru": "Перейти в Contactfoot",
+      "zh": "继续使用 Contactfoot",
+      "ar": "المتابعة إلى Contactfoot"
+    }
+  },
+  "email_check.sign_in": {
+    "manual": {
+      "fr": "Se connecter",
+      "en": "Sign in",
+      "es": "Iniciar sesión",
+      "pt": "Iniciar sessão",
+      "de": "Anmelden",
+      "ru": "Войти",
+      "zh": "登录",
+      "ar": "تسجيل الدخول"
+    }
+  },
+  "email_check.confirmed_title": {
+    "manual": {
+      "fr": "Adresse e-mail confirmée",
+      "en": "Email address confirmed",
+      "es": "Dirección de correo confirmada",
+      "pt": "Endereço de e-mail confirmado",
+      "de": "E-Mail-Adresse bestätigt",
+      "ru": "Адрес электронной почты подтверждён",
+      "zh": "电子邮件地址已确认",
+      "ar": "تم تأكيد عنوان البريد الإلكتروني"
+    }
+  },
+  "email_check.confirmed_text": {
+    "manual": {
+      "fr": "Merci : cette adresse e-mail est confirmée.",
+      "en": "Thank you: this email address is confirmed.",
+      "es": "Gracias: esta dirección de correo está confirmada.",
+      "pt": "Obrigado: este endereço de e-mail está confirmado.",
+      "de": "Danke: Diese E-Mail-Adresse ist bestätigt.",
+      "ru": "Спасибо: этот адрес электронной почты подтверждён.",
+      "zh": "谢谢：此电子邮件地址已确认。",
+      "ar": "شكرًا: تم تأكيد عنوان البريد الإلكتروني هذا."
+    }
+  },
+  "email_check.invalid_title": {
+    "manual": {
+      "fr": "Ce lien ne fonctionne pas",
+      "en": "This link does not work",
+      "es": "Este enlace no funciona",
+      "pt": "Esta ligação não funciona",
+      "de": "Dieser Link funktioniert nicht",
+      "ru": "Эта ссылка не работает",
+      "zh": "此链接无效",
+      "ar": "هذا الرابط لا يعمل"
+    }
+  },
+  "email_check.invalid_text": {
+    "manual": {
+      "fr": "Il a expiré, il n'est pas complet ou l'adresse du compte a changé depuis. Connectez-vous pour recevoir un nouveau lien.",
+      "en": "It has expired, it is not complete, or the account's address has changed since. Sign in to get a new link.",
+      "es": "Ha caducado, no está completo o la dirección de la cuenta ha cambiado desde entonces. Inicia sesión para recibir un nuevo enlace.",
+      "pt": "Expirou, não está completa ou o endereço da conta mudou entretanto. Inicie sessão para receber uma nova ligação.",
+      "de": "Er ist abgelaufen, unvollständig, oder die Adresse des Kontos hat sich seitdem geändert. Melden Sie sich an, um einen neuen Link zu erhalten.",
+      "ru": "Срок её действия истёк, она неполная или адрес аккаунта с тех пор изменился. Войдите, чтобы получить новую ссылку.",
+      "zh": "链接已过期、不完整，或账号地址此后已更改。请登录以获取新链接。",
+      "ar": "انتهت صلاحيته، أو أنه غير مكتمل، أو تغيّر عنوان الحساب منذ ذلك الحين. سجّل الدخول للحصول على رابط جديد."
+    }
+  },
+  "email_check.invalid_resend": {
+    "manual": {
+      "fr": "Votre adresse {email} n'est pas encore confirmée : envoyez-vous un nouveau lien.",
+      "en": "Your address {email} is not confirmed yet: send yourself a new link.",
+      "es": "Tu dirección {email} aún no está confirmada: envíate un nuevo enlace.",
+      "pt": "O seu endereço {email} ainda não está confirmado: envie a si próprio uma nova ligação.",
+      "de": "Ihre Adresse {email} ist noch nicht bestätigt: Senden Sie sich einen neuen Link.",
+      "ru": "Ваш адрес {email} ещё не подтверждён: отправьте себе новую ссылку.",
+      "zh": "您的地址 {email} 尚未确认：请给自己发送新链接。",
+      "ar": "عنوانك {email} غير مؤكَّد بعد: أرسل إلى نفسك رابطًا جديدًا."
+    }
+  },
+  "guardian.errors.email_unconfirmed": {
+    "manual": {
+      "fr": "Confirmez d'abord votre adresse e-mail : ouvrez le lien que Contactfoot vous a envoyé par e-mail. S'il ne fonctionne plus, ouvrez-le quand même : la page permet d'en envoyer un nouveau.",
+      "en": "First confirm your email address: open the link Contactfoot emailed to you. If it no longer works, open it anyway: the page lets you send a new one.",
+      "es": "Primero confirma tu dirección de correo: abre el enlace que Contactfoot te envió por correo. Si ya no funciona, ábrelo igualmente: la página te permite enviar uno nuevo.",
+      "pt": "Primeiro confirme o seu endereço de e-mail: abra a ligação que a Contactfoot lhe enviou por e-mail. Se já não funcionar, abra-a na mesma: a página permite enviar uma nova.",
+      "de": "Bestätigen Sie zuerst Ihre E-Mail-Adresse: Öffnen Sie den Link, den Contactfoot Ihnen per E-Mail gesendet hat. Funktioniert er nicht mehr, öffnen Sie ihn trotzdem: Auf der Seite können Sie einen neuen anfordern.",
+      "ru": "Сначала подтвердите адрес электронной почты: откройте ссылку из письма Contactfoot. Если она больше не работает, всё равно откройте её: на странице можно отправить новую.",
+      "zh": "请先确认您的电子邮件地址：打开 Contactfoot 通过邮件发给您的链接。如果链接已失效，仍请打开它：该页面可让您发送新链接。",
+      "ar": "أكّد أولًا عنوان بريدك الإلكتروني: افتح الرابط الذي أرسلته إليك Contactfoot بالبريد الإلكتروني. إذا لم يعد يعمل، فافتحه على أي حال: تتيح لك الصفحة إرسال رابط جديد."
+    }
+  }
+}

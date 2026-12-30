@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\EmailCheck;
 use App\Models\Guardian;
 use App\Models\GuardianInvitation;
 use App\Models\Report;
@@ -64,6 +65,9 @@ class GuardianController extends Controller
         if (! $request->hasValidSignature(false) || $found === null || ! $found->confirmEmail($request->user(), $token)) {
             return to_route('passport', ['guardian' => 1])->withErrors(['guardian' => 'guardian.errors.email_link_invalid']);
         }
+
+        // The account holds the invited address and opened the link sent to it: its own email check is done too (Q21).
+        EmailCheck::confirmedByGuardianLink($request->user());
 
         return to_route('passport', ['guardian' => 1]);
     }
