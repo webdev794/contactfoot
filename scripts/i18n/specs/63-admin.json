@@ -63,14 +63,14 @@
     },
     "admin.note": {
         "manual": {
-            "fr": "Seuls les comptes administrateurs de l'équipe Contactfoot ouvrent cette page, et chaque décision est inscrite au journal d'audit. La double authentification de ces comptes arrivera plus tard.",
-            "en": "Only the Contactfoot team's administrator accounts can open this page, and every decision is written to the audit log. Two-factor sign-in for these accounts will come later.",
-            "es": "Solo las cuentas de administrador del equipo de Contactfoot pueden abrir esta página, y cada decisión queda registrada en el registro de auditoría. La verificación en dos pasos de estas cuentas llegará más adelante.",
-            "pt": "Só as contas de administrador da equipa Contactfoot podem abrir esta página, e cada decisão fica registada no registo de auditoria. A autenticação de dois fatores destas contas chegará mais tarde.",
-            "de": "Nur die Administratorkonten des Contactfoot-Teams können diese Seite öffnen, und jede Entscheidung wird im Prüfprotokoll festgehalten. Die Zwei-Faktor-Anmeldung für diese Konten kommt später.",
-            "ru": "Эту страницу открывают только учётные записи администраторов команды Contactfoot, и каждое решение записывается в журнал аудита. Двухфакторный вход для этих учётных записей появится позже.",
-            "zh": "只有 Contactfoot 团队的管理员账号可以打开本页，每项决定都会记入审计日志。这些账号的双重验证登录稍后推出。",
-            "ar": "لا تفتح هذه الصفحة إلا حسابات المشرفين في فريق Contactfoot، وكل قرار يُسجَّل في سجل التدقيق. سيأتي تسجيل الدخول بخطوتين لهذه الحسابات لاحقًا."
+            "fr": "Seuls les comptes administrateurs de l'équipe Contactfoot ouvrent cette page, et chaque décision est inscrite au journal d'audit. Chaque compte administrateur protège sa connexion avec un code d'application d'authentification (onglet « Connexion en deux étapes »).",
+            "en": "Only the Contactfoot team's administrator accounts can open this page, and every decision is written to the audit log. Each admin account protects its sign-in with a code from an authenticator app (\"Two-factor sign-in\" tab).",
+            "es": "Solo las cuentas de administrador del equipo de Contactfoot pueden abrir esta página, y cada decisión queda registrada en el registro de auditoría. Cada cuenta de administrador protege su inicio de sesión con un código de una app de autenticación (pestaña «Inicio de sesión en dos pasos»).",
+            "pt": "Só as contas de administrador da equipa Contactfoot podem abrir esta página, e cada decisão fica registada no registo de auditoria. Cada conta de administrador protege o seu início de sessão com um código de uma app de autenticação (separador «Início de sessão em dois passos»).",
+            "de": "Nur die Administratorkonten des Contactfoot-Teams können diese Seite öffnen, und jede Entscheidung wird im Prüfprotokoll festgehalten. Jedes Administratorkonto schützt seine Anmeldung mit einem Code aus einer Authenticator-App (Reiter „Zwei-Faktor-Anmeldung“).",
+            "ru": "Эту страницу открывают только учётные записи администраторов команды Contactfoot, и каждое решение записывается в журнал аудита. Каждая учётная запись администратора защищает вход кодом из приложения-аутентификатора (вкладка «Двухфакторный вход»).",
+            "zh": "只有 Contactfoot 团队的管理员账号可以打开本页，每项决定都会记入审计日志。每个管理员账号都可用身份验证器应用中的验证码保护登录（“两步登录”标签页）。",
+            "ar": "لا تفتح هذه الصفحة إلا حسابات المشرفين في فريق Contactfoot، وكل قرار يُسجَّل في سجل التدقيق. يحمي كل حساب مشرف تسجيل دخوله برمز من تطبيق المصادقة (تبويب «تسجيل الدخول بخطوتين»)."
         }
     },
     "admin.cancel": {

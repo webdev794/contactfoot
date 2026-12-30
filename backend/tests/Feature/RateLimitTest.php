@@ -33,6 +33,8 @@ it('uses a named limiter with its own counter on every throttled site route', fu
     $named = [...$named, 'passport-photo', 'passport-photo-view'];
     // Data saver (decisions.md 2026-12-30): an account changing its choice.
     $named = [...$named, 'data-saver'];
+    // Admin two-factor sign-in (decisions.md 2026-12-30): the code after the password, and the set-up page's actions.
+    $named = [...$named, 'two-factor', 'admin-two-factor'];
     foreach ($named as $name) {
         expect(RateLimiter::limiter($name))->not->toBeNull();
     }

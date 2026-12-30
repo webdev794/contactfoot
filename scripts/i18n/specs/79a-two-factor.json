@@ -1,0 +1,291 @@
+{
+  "// note": "Admin two-factor sign-in (decisions.md 2026-12-30): the second step of the sign-in (/two-factor-challenge), Administration › Two-factor sign-in (set-up, recovery codes, the team's admin accounts, reset), the site switch on Administration › Settings and the console's notice. Prototype: only 'Real access will be limited to the Contactfoot team, with two-factor sign-in'. 'manual' texts written by Claude, review by native speakers.",
+
+  "two_factor.challenge.title": { "manual": {
+    "fr": "Connexion en deux étapes", "en": "Two-factor sign-in", "es": "Inicio de sesión en dos pasos", "pt": "Início de sessão em dois passos",
+    "de": "Zwei-Faktor-Anmeldung", "ru": "Двухфакторный вход", "zh": "两步登录", "ar": "تسجيل الدخول بخطوتين" } },
+  "two_factor.challenge.text": { "manual": {
+    "fr": "Saisissez le code à 6 chiffres de votre application d'authentification, ou l'un de vos codes de secours.",
+    "en": "Enter the 6-digit code from your authenticator app, or one of your recovery codes.",
+    "es": "Introduce el código de 6 cifras de tu app de autenticación, o uno de tus códigos de recuperación.",
+    "pt": "Introduza o código de 6 dígitos da sua app de autenticação, ou um dos seus códigos de recuperação.",
+    "de": "Geben Sie den 6-stelligen Code aus Ihrer Authenticator-App oder einen Ihrer Wiederherstellungscodes ein.",
+    "ru": "Введите 6-значный код из приложения-аутентификатора или один из резервных кодов.",
+    "zh": "请输入身份验证器应用中的 6 位验证码，或一个恢复码。",
+    "ar": "أدخل الرمز المكوّن من 6 أرقام من تطبيق المصادقة، أو أحد رموز الاسترداد." } },
+  "two_factor.challenge.label": { "manual": {
+    "fr": "Code", "en": "Code", "es": "Código", "pt": "Código", "de": "Code", "ru": "Код", "zh": "验证码", "ar": "الرمز" } },
+  "two_factor.challenge.submit": { "manual": {
+    "fr": "Se connecter", "en": "Sign in", "es": "Iniciar sesión", "pt": "Iniciar sessão", "de": "Anmelden", "ru": "Войти", "zh": "登录", "ar": "تسجيل الدخول" } },
+  "two_factor.challenge.back": { "manual": {
+    "fr": "Retour à la connexion", "en": "Back to sign in", "es": "Volver al inicio de sesión", "pt": "Voltar ao início de sessão",
+    "de": "Zurück zur Anmeldung", "ru": "Вернуться ко входу", "zh": "返回登录", "ar": "العودة إلى تسجيل الدخول" } },
+  "two_factor.expired": { "manual": {
+    "fr": "Le délai pour saisir le code est dépassé : connectez-vous à nouveau.",
+    "en": "The time to enter the code has run out: sign in again.",
+    "es": "Se acabó el tiempo para introducir el código: vuelve a iniciar sesión.",
+    "pt": "O tempo para introduzir o código terminou: inicie sessão novamente.",
+    "de": "Die Zeit für die Code-Eingabe ist abgelaufen: Melden Sie sich erneut an.",
+    "ru": "Время на ввод кода истекло: войдите снова.",
+    "zh": "输入验证码的时间已过，请重新登录。",
+    "ar": "انتهت مهلة إدخال الرمز: سجّل الدخول مرة أخرى." } },
+  "two_factor.errors.code": { "manual": {
+    "fr": "Ce code n'est pas bon. Vérifiez le code dans votre application (il change toutes les 30 secondes) ou utilisez un code de secours.",
+    "en": "This code is not right. Check the code in your app (it changes every 30 seconds) or use a recovery code.",
+    "es": "Este código no es correcto. Comprueba el código en tu app (cambia cada 30 segundos) o usa un código de recuperación.",
+    "pt": "Este código não está correto. Verifique o código na sua app (muda a cada 30 segundos) ou use um código de recuperação.",
+    "de": "Dieser Code stimmt nicht. Prüfen Sie den Code in Ihrer App (er ändert sich alle 30 Sekunden) oder verwenden Sie einen Wiederherstellungscode.",
+    "ru": "Код неверный. Проверьте код в приложении (он меняется каждые 30 секунд) или используйте резервный код.",
+    "zh": "验证码不正确。请核对应用中的验证码（每 30 秒更新一次），或使用恢复码。",
+    "ar": "هذا الرمز غير صحيح. تحقّق من الرمز في التطبيق (يتغيّر كل 30 ثانية) أو استخدم رمز استرداد." } },
+  "two_factor.errors.used": { "manual": {
+    "fr": "Ce code a déjà été utilisé. Attendez le code suivant dans votre application.",
+    "en": "This code was already used. Wait for the next code in your app.",
+    "es": "Este código ya se usó. Espera al siguiente código en tu app.",
+    "pt": "Este código já foi usado. Aguarde o próximo código na sua app.",
+    "de": "Dieser Code wurde bereits verwendet. Warten Sie auf den nächsten Code in Ihrer App.",
+    "ru": "Этот код уже использован. Дождитесь следующего кода в приложении.",
+    "zh": "此验证码已使用过。请等待应用中的下一个验证码。",
+    "ar": "استُخدم هذا الرمز من قبل. انتظر الرمز التالي في التطبيق." } },
+  "two_factor.errors.too_many": { "manual": {
+    "fr": "Trop de codes erronés. Attendez 15 minutes, puis réessayez.",
+    "en": "Too many wrong codes. Wait 15 minutes, then try again.",
+    "es": "Demasiados códigos erróneos. Espera 15 minutos y vuelve a intentarlo.",
+    "pt": "Demasiados códigos errados. Aguarde 15 minutos e tente novamente.",
+    "de": "Zu viele falsche Codes. Warten Sie 15 Minuten und versuchen Sie es dann erneut.",
+    "ru": "Слишком много неверных кодов. Подождите 15 минут и попробуйте снова.",
+    "zh": "错误验证码过多。请等待 15 分钟后再试。",
+    "ar": "رموز خاطئة كثيرة. انتظر 15 دقيقة ثم حاول مرة أخرى." } },
+
+  "admin.tabs.two_factor": { "manual": {
+    "fr": "Connexion en deux étapes", "en": "Two-factor sign-in", "es": "Inicio de sesión en dos pasos", "pt": "Início de sessão em dois passos",
+    "de": "Zwei-Faktor-Anmeldung", "ru": "Двухфакторный вход", "zh": "两步登录", "ar": "تسجيل الدخول بخطوتين" } },
+  "admin.two_factor.title": { "manual": {
+    "fr": "Votre connexion en deux étapes", "en": "Your two-factor sign-in", "es": "Tu inicio de sesión en dos pasos", "pt": "O seu início de sessão em dois passos",
+    "de": "Ihre Zwei-Faktor-Anmeldung", "ru": "Ваш двухфакторный вход", "zh": "您的两步登录", "ar": "تسجيل دخولك بخطوتين" } },
+  "admin.two_factor.intro": { "manual": {
+    "fr": "Une fois activée, la connexion à ce compte administrateur demande, après le mot de passe, un code de l'application d'authentification de votre téléphone.",
+    "en": "Once it is on, signing in to this admin account asks, after the password, for a code from the authenticator app on your phone.",
+    "es": "Una vez activado, iniciar sesión en esta cuenta de administrador pide, después de la contraseña, un código de la app de autenticación de tu teléfono.",
+    "pt": "Depois de ativado, iniciar sessão nesta conta de administrador pede, após a palavra-passe, um código da app de autenticação do seu telemóvel.",
+    "de": "Ist sie eingeschaltet, verlangt die Anmeldung bei diesem Administratorkonto nach dem Passwort einen Code aus der Authenticator-App Ihres Telefons.",
+    "ru": "После включения вход в эту учётную запись администратора после пароля запрашивает код из приложения-аутентификатора на вашем телефоне.",
+    "zh": "开启后，登录此管理员账号时，在输入密码之后还需输入您手机上身份验证器应用中的验证码。",
+    "ar": "بعد تفعيله، يطلب تسجيل الدخول إلى حساب المشرف هذا، بعد كلمة المرور، رمزًا من تطبيق المصادقة على هاتفك." } },
+  "admin.two_factor.state_off": { "manual": {
+    "fr": "Pas encore activée.", "en": "Not set up yet.", "es": "Aún no está activado.", "pt": "Ainda não está ativado.",
+    "de": "Noch nicht eingerichtet.", "ru": "Ещё не настроен.", "zh": "尚未设置。", "ar": "لم يُفعَّل بعد." } },
+  "admin.two_factor.start": { "manual": {
+    "fr": "Activer la connexion en deux étapes", "en": "Set up two-factor sign-in", "es": "Activar el inicio de sesión en dos pasos", "pt": "Ativar o início de sessão em dois passos",
+    "de": "Zwei-Faktor-Anmeldung einrichten", "ru": "Настроить двухфакторный вход", "zh": "设置两步登录", "ar": "تفعيل تسجيل الدخول بخطوتين" } },
+  "admin.two_factor.step1": { "manual": {
+    "fr": "1. Dans votre application d'authentification (par exemple Google Authenticator, Microsoft Authenticator, Aegis ou 2FAS), ajoutez un compte avec cette clé, basée sur l'heure :",
+    "en": "1. In your authenticator app (for example Google Authenticator, Microsoft Authenticator, Aegis or 2FAS), add an account with this time-based key:",
+    "es": "1. En tu app de autenticación (por ejemplo Google Authenticator, Microsoft Authenticator, Aegis o 2FAS), añade una cuenta con esta clave basada en el tiempo:",
+    "pt": "1. Na sua app de autenticação (por exemplo Google Authenticator, Microsoft Authenticator, Aegis ou 2FAS), adicione uma conta com esta chave baseada no tempo:",
+    "de": "1. Fügen Sie in Ihrer Authenticator-App (zum Beispiel Google Authenticator, Microsoft Authenticator, Aegis oder 2FAS) ein Konto mit diesem zeitbasierten Schlüssel hinzu:",
+    "ru": "1. В приложении-аутентификаторе (например, Google Authenticator, Microsoft Authenticator, Aegis или 2FAS) добавьте учётную запись с этим ключом (по времени):",
+    "zh": "1. 在您的身份验证器应用（例如 Google Authenticator、Microsoft Authenticator、Aegis 或 2FAS）中，用此基于时间的密钥添加账号：",
+    "ar": "1. في تطبيق المصادقة (مثل Google Authenticator أو Microsoft Authenticator أو Aegis أو 2FAS)، أضف حسابًا بهذا المفتاح المعتمد على الوقت:" } },
+  "admin.two_factor.key_label": { "manual": {
+    "fr": "Clé", "en": "Key", "es": "Clave", "pt": "Chave", "de": "Schlüssel", "ru": "Ключ", "zh": "密钥", "ar": "المفتاح" } },
+  "admin.two_factor.copy_key": { "manual": {
+    "fr": "Copier la clé", "en": "Copy the key", "es": "Copiar la clave", "pt": "Copiar a chave", "de": "Schlüssel kopieren", "ru": "Скопировать ключ", "zh": "复制密钥", "ar": "نسخ المفتاح" } },
+  "admin.two_factor.copied": { "manual": {
+    "fr": "Copié", "en": "Copied", "es": "Copiado", "pt": "Copiado", "de": "Kopiert", "ru": "Скопировано", "zh": "已复制", "ar": "تم النسخ" } },
+  "admin.two_factor.link": { "manual": {
+    "fr": "Ouvrir la clé dans l'application de ce téléphone", "en": "Open the key in this phone's app", "es": "Abrir la clave en la app de este teléfono", "pt": "Abrir a chave na app deste telemóvel",
+    "de": "Schlüssel in der App dieses Telefons öffnen", "ru": "Открыть ключ в приложении на этом телефоне", "zh": "在本手机的应用中打开密钥", "ar": "افتح المفتاح في تطبيق هذا الهاتف" } },
+  "admin.two_factor.link_hint": { "manual": {
+    "fr": "Pas de QR code : saisissez la clé dans l'application, ou ouvrez ce lien sur le téléphone qui a l'application. La clé n'est montrée que pendant l'activation.",
+    "en": "No QR code: type the key in the app, or open this link on the phone that has the app. The key is shown only during the set-up.",
+    "es": "Sin código QR: escribe la clave en la app, o abre este enlace en el teléfono que tiene la app. La clave solo se muestra durante la activación.",
+    "pt": "Sem código QR: escreva a chave na app, ou abra esta ligação no telemóvel que tem a app. A chave só é mostrada durante a ativação.",
+    "de": "Kein QR-Code: Tippen Sie den Schlüssel in die App ein oder öffnen Sie diesen Link auf dem Telefon mit der App. Der Schlüssel wird nur während der Einrichtung angezeigt.",
+    "ru": "QR-кода нет: введите ключ в приложении или откройте эту ссылку на телефоне, где установлено приложение. Ключ показывается только во время настройки.",
+    "zh": "没有二维码：请在应用中输入密钥，或在装有该应用的手机上打开此链接。密钥仅在设置期间显示。",
+    "ar": "لا يوجد رمز QR: اكتب المفتاح في التطبيق، أو افتح هذا الرابط على الهاتف الذي عليه التطبيق. لا يظهر المفتاح إلا أثناء التفعيل." } },
+  "admin.two_factor.step2": { "manual": {
+    "fr": "2. Saisissez le code à 6 chiffres affiché par l'application :",
+    "en": "2. Enter the 6-digit code the app shows:",
+    "es": "2. Introduce el código de 6 cifras que muestra la app:",
+    "pt": "2. Introduza o código de 6 dígitos que a app mostra:",
+    "de": "2. Geben Sie den 6-stelligen Code ein, den die App anzeigt:",
+    "ru": "2. Введите 6-значный код, который показывает приложение:",
+    "zh": "2. 输入应用显示的 6 位验证码：",
+    "ar": "2. أدخل الرمز المكوّن من 6 أرقام الذي يعرضه التطبيق:" } },
+  "admin.two_factor.code_label": { "manual": {
+    "fr": "Code de l'application", "en": "Code from the app", "es": "Código de la app", "pt": "Código da app",
+    "de": "Code aus der App", "ru": "Код из приложения", "zh": "应用中的验证码", "ar": "الرمز من التطبيق" } },
+  "admin.two_factor.confirm": { "manual": {
+    "fr": "Activer", "en": "Turn on", "es": "Activar", "pt": "Ativar", "de": "Einschalten", "ru": "Включить", "zh": "开启", "ar": "تفعيل" } },
+  "admin.two_factor.restart": { "manual": {
+    "fr": "Recommencer avec une nouvelle clé", "en": "Start again with a new key", "es": "Empezar de nuevo con una clave nueva", "pt": "Recomeçar com uma nova chave",
+    "de": "Mit neuem Schlüssel neu beginnen", "ru": "Начать заново с новым ключом", "zh": "用新密钥重新开始", "ar": "البدء من جديد بمفتاح جديد" } },
+  "admin.two_factor.state_on": { "manual": {
+    "fr": "Activée depuis le {date}.", "en": "On since {date}.", "es": "Activado desde el {date}.", "pt": "Ativado desde {date}.",
+    "de": "Eingeschaltet seit {date}.", "ru": "Включён с {date}.", "zh": "自 {date} 起已开启。", "ar": "مفعّل منذ {date}." } },
+  "admin.two_factor.recovery_left": { "manual": {
+    "fr": "Codes de secours restants : {count}", "en": "Recovery codes left: {count}", "es": "Códigos de recuperación restantes: {count}", "pt": "Códigos de recuperação restantes: {count}",
+    "de": "Verbleibende Wiederherstellungscodes: {count}", "ru": "Осталось резервных кодов: {count}", "zh": "剩余恢复码：{count}", "ar": "رموز الاسترداد المتبقية: {count}" } },
+  "admin.two_factor.codes_title": { "manual": {
+    "fr": "Vos codes de secours", "en": "Your recovery codes", "es": "Tus códigos de recuperación", "pt": "Os seus códigos de recuperação",
+    "de": "Ihre Wiederherstellungscodes", "ru": "Ваши резервные коды", "zh": "您的恢复码", "ar": "رموز الاسترداد الخاصة بك" } },
+  "admin.two_factor.codes_text": { "manual": {
+    "fr": "Chaque code vous connecte une seule fois si vous perdez votre téléphone. Enregistrez-les maintenant en lieu sûr (gestionnaire de mots de passe ou papier) : ils ne seront plus affichés.",
+    "en": "Each code signs you in once if you lose your phone. Save them somewhere safe now (a password manager or on paper): they will not be shown again.",
+    "es": "Cada código te permite iniciar sesión una vez si pierdes el teléfono. Guárdalos ahora en un lugar seguro (un gestor de contraseñas o en papel): no se volverán a mostrar.",
+    "pt": "Cada código permite iniciar sessão uma vez se perder o telemóvel. Guarde-os agora num local seguro (um gestor de palavras-passe ou em papel): não voltarão a ser mostrados.",
+    "de": "Jeder Code meldet Sie einmal an, falls Sie Ihr Telefon verlieren. Bewahren Sie sie jetzt sicher auf (Passwort-Manager oder Papier): Sie werden nicht noch einmal angezeigt.",
+    "ru": "Каждый код позволяет войти один раз, если вы потеряете телефон. Сохраните их сейчас в надёжном месте (менеджер паролей или на бумаге): больше они не будут показаны.",
+    "zh": "如果手机丢失，每个恢复码可登录一次。请立即将其保存在安全的地方（密码管理器或纸上）：它们不会再次显示。",
+    "ar": "كل رمز يتيح لك تسجيل الدخول مرة واحدة إذا فقدت هاتفك. احفظها الآن في مكان آمن (مدير كلمات المرور أو على ورق): لن تظهر مرة أخرى." } },
+  "admin.two_factor.copy_codes": { "manual": {
+    "fr": "Copier les codes", "en": "Copy the codes", "es": "Copiar los códigos", "pt": "Copiar os códigos", "de": "Codes kopieren", "ru": "Скопировать коды", "zh": "复制恢复码", "ar": "نسخ الرموز" } },
+  "admin.two_factor.renew_title": { "manual": {
+    "fr": "Nouveaux codes de secours", "en": "New recovery codes", "es": "Nuevos códigos de recuperación", "pt": "Novos códigos de recuperação",
+    "de": "Neue Wiederherstellungscodes", "ru": "Новые резервные коды", "zh": "新的恢复码", "ar": "رموز استرداد جديدة" } },
+  "admin.two_factor.renew_text": { "manual": {
+    "fr": "Saisissez un code de l'application pour obtenir 8 nouveaux codes de secours. Les anciens ne fonctionneront plus.",
+    "en": "Enter a code from the app to get 8 new recovery codes. The old ones stop working.",
+    "es": "Introduce un código de la app para obtener 8 nuevos códigos de recuperación. Los antiguos dejarán de funcionar.",
+    "pt": "Introduza um código da app para obter 8 novos códigos de recuperação. Os antigos deixam de funcionar.",
+    "de": "Geben Sie einen Code aus der App ein, um 8 neue Wiederherstellungscodes zu erhalten. Die alten funktionieren dann nicht mehr.",
+    "ru": "Введите код из приложения, чтобы получить 8 новых резервных кодов. Старые перестанут работать.",
+    "zh": "输入应用中的验证码以获取 8 个新的恢复码。旧的恢复码将失效。",
+    "ar": "أدخل رمزًا من التطبيق للحصول على 8 رموز استرداد جديدة. تتوقف الرموز القديمة عن العمل." } },
+  "admin.two_factor.renew": { "manual": {
+    "fr": "Créer de nouveaux codes", "en": "Make new codes", "es": "Crear códigos nuevos", "pt": "Criar novos códigos", "de": "Neue Codes erstellen", "ru": "Создать новые коды", "zh": "生成新恢复码", "ar": "إنشاء رموز جديدة" } },
+  "admin.two_factor.lost": { "manual": {
+    "fr": "Téléphone perdu ? Un autre administrateur qui utilise la connexion en deux étapes peut réinitialiser la vôtre sur cette page.",
+    "en": "Lost your phone? Another admin who uses two-factor sign-in can reset yours on this page.",
+    "es": "¿Perdiste el teléfono? Otro administrador que use el inicio de sesión en dos pasos puede restablecer el tuyo en esta página.",
+    "pt": "Perdeu o telemóvel? Outro administrador que use o início de sessão em dois passos pode repor o seu nesta página.",
+    "de": "Telefon verloren? Ein anderer Administrator, der die Zwei-Faktor-Anmeldung nutzt, kann Ihre auf dieser Seite zurücksetzen.",
+    "ru": "Потеряли телефон? Другой администратор, использующий двухфакторный вход, может сбросить ваш на этой странице.",
+    "zh": "手机丢失？另一位已使用两步登录的管理员可在此页面为您重置。",
+    "ar": "فقدت هاتفك؟ يمكن لمشرف آخر يستخدم تسجيل الدخول بخطوتين إعادة ضبط تسجيلك من هذه الصفحة." } },
+  "admin.two_factor.team_title": { "manual": {
+    "fr": "Comptes administrateurs", "en": "Admin accounts", "es": "Cuentas de administrador", "pt": "Contas de administrador",
+    "de": "Administratorkonten", "ru": "Учётные записи администраторов", "zh": "管理员账号", "ar": "حسابات المشرفين" } },
+  "admin.two_factor.team_text": { "manual": {
+    "fr": "Qui utilise la connexion en deux étapes. Si un administrateur perd son téléphone, réinitialisez la sienne : il se connecte alors avec son seul mot de passe et l'active à nouveau.",
+    "en": "Who uses two-factor sign-in. If an admin loses their phone, reset theirs: they then sign in with their password only and set it up again.",
+    "es": "Quién usa el inicio de sesión en dos pasos. Si un administrador pierde el teléfono, restablece el suyo: entonces inicia sesión solo con su contraseña y lo vuelve a activar.",
+    "pt": "Quem usa o início de sessão em dois passos. Se um administrador perder o telemóvel, reponha o dele: passa a iniciar sessão só com a palavra-passe e ativa-o de novo.",
+    "de": "Wer die Zwei-Faktor-Anmeldung nutzt. Verliert ein Administrator sein Telefon, setzen Sie seine zurück: Er meldet sich dann nur mit dem Passwort an und richtet sie neu ein.",
+    "ru": "Кто использует двухфакторный вход. Если администратор потерял телефон, сбросьте его вход: он войдёт только по паролю и настроит его заново.",
+    "zh": "谁在使用两步登录。如果某位管理员丢失手机，请为其重置：之后他仅用密码登录并重新设置。",
+    "ar": "من يستخدم تسجيل الدخول بخطوتين. إذا فقد مشرف هاتفه، أعد ضبط تسجيله: سيسجّل الدخول بكلمة المرور فقط ثم يفعّله من جديد." } },
+  "admin.two_factor.team_state.on": { "manual": {
+    "fr": "Activée depuis le {date}", "en": "On since {date}", "es": "Activado desde el {date}", "pt": "Ativado desde {date}",
+    "de": "Eingeschaltet seit {date}", "ru": "Включён с {date}", "zh": "自 {date} 起已开启", "ar": "مفعّل منذ {date}" } },
+  "admin.two_factor.team_state.setup": { "manual": {
+    "fr": "Activation commencée", "en": "Set-up started", "es": "Activación iniciada", "pt": "Ativação iniciada",
+    "de": "Einrichtung begonnen", "ru": "Настройка начата", "zh": "已开始设置", "ar": "بدأ التفعيل" } },
+  "admin.two_factor.team_state.off": { "manual": {
+    "fr": "Pas activée", "en": "Not set up", "es": "No activado", "pt": "Não ativado", "de": "Nicht eingerichtet", "ru": "Не настроен", "zh": "未设置", "ar": "غير مفعّل" } },
+  "admin.two_factor.you": { "manual": {
+    "fr": "(vous)", "en": "(you)", "es": "(tú)", "pt": "(você)", "de": "(Sie)", "ru": "(вы)", "zh": "（您）", "ar": "(أنت)" } },
+  "admin.two_factor.suspended": { "manual": {
+    "fr": "Suspendu", "en": "Suspended", "es": "Suspendida", "pt": "Suspensa", "de": "Gesperrt", "ru": "Заблокирована", "zh": "已暂停", "ar": "موقوف" } },
+  "admin.two_factor.reset": { "manual": {
+    "fr": "Réinitialiser", "en": "Reset", "es": "Restablecer", "pt": "Repor", "de": "Zurücksetzen", "ru": "Сбросить", "zh": "重置", "ar": "إعادة ضبط" } },
+  "admin.two_factor.reset_title": { "manual": {
+    "fr": "Réinitialiser la connexion en deux étapes de {name} ?", "en": "Reset {name}'s two-factor sign-in?", "es": "¿Restablecer el inicio de sesión en dos pasos de {name}?", "pt": "Repor o início de sessão em dois passos de {name}?",
+    "de": "Zwei-Faktor-Anmeldung von {name} zurücksetzen?", "ru": "Сбросить двухфакторный вход: {name}?", "zh": "重置 {name} 的两步登录？", "ar": "إعادة ضبط تسجيل الدخول بخطوتين لـ {name}؟" } },
+  "admin.two_factor.reset_text": { "manual": {
+    "fr": "Ne le faites que si vous êtes sûr que c'est bien cette personne (par exemple au téléphone). Elle se connectera avec son seul mot de passe jusqu'à ce qu'elle l'active à nouveau. Inscrit au journal d'audit.",
+    "en": "Only do this when you are sure it is them (for example by phone). They will sign in with their password only until they set it up again. Written to the audit log.",
+    "es": "Hazlo solo si estás seguro de que es esa persona (por ejemplo, por teléfono). Iniciará sesión solo con su contraseña hasta que lo vuelva a activar. Queda en el registro de auditoría.",
+    "pt": "Faça-o só quando tiver a certeza de que é essa pessoa (por exemplo, por telefone). Ela iniciará sessão só com a palavra-passe até o ativar de novo. Fica no registo de auditoria.",
+    "de": "Tun Sie dies nur, wenn Sie sicher sind, dass es diese Person ist (zum Beispiel per Telefon). Sie meldet sich nur mit dem Passwort an, bis sie die Anmeldung neu einrichtet. Wird im Prüfprotokoll festgehalten.",
+    "ru": "Делайте это, только если уверены, что это именно этот человек (например, по телефону). До повторной настройки он будет входить только по паролю. Записывается в журнал аудита.",
+    "zh": "仅在确认是本人时（例如通过电话）才这样做。在重新设置之前，对方仅用密码登录。此操作记入审计日志。",
+    "ar": "لا تفعل ذلك إلا إذا تأكدت أنه الشخص نفسه (مثلًا عبر الهاتف). سيسجّل الدخول بكلمة المرور فقط حتى يفعّله من جديد. يُسجَّل في سجل التدقيق." } },
+  "admin.two_factor.notice_missing": { "manual": {
+    "fr": "Votre compte administrateur n'a pas encore de connexion en deux étapes. Activez-la : elle protège les données des membres si votre mot de passe est volé.",
+    "en": "Your admin account has no two-factor sign-in yet. Set it up: it protects the members' data if your password is stolen.",
+    "es": "Tu cuenta de administrador aún no tiene inicio de sesión en dos pasos. Actívalo: protege los datos de los miembros si te roban la contraseña.",
+    "pt": "A sua conta de administrador ainda não tem início de sessão em dois passos. Ative-o: protege os dados dos membros se a sua palavra-passe for roubada.",
+    "de": "Ihr Administratorkonto hat noch keine Zwei-Faktor-Anmeldung. Richten Sie sie ein: Sie schützt die Daten der Mitglieder, falls Ihr Passwort gestohlen wird.",
+    "ru": "У вашей учётной записи администратора ещё нет двухфакторного входа. Настройте его: он защищает данные участников, если ваш пароль украдут.",
+    "zh": "您的管理员账号尚未设置两步登录。请立即设置：即使密码被盗，它也能保护会员数据。",
+    "ar": "لا يملك حساب المشرف الخاص بك تسجيل دخول بخطوتين بعد. فعّله: فهو يحمي بيانات الأعضاء إذا سُرقت كلمة مرورك." } },
+  "admin.two_factor.notice_required": { "manual": {
+    "fr": "La connexion en deux étapes est obligatoire pour les comptes administrateurs. Activez-la pour ouvrir les autres pages.",
+    "en": "Two-factor sign-in is required for admin accounts. Set it up to open the other pages.",
+    "es": "El inicio de sesión en dos pasos es obligatorio para las cuentas de administrador. Actívalo para abrir las demás páginas.",
+    "pt": "O início de sessão em dois passos é obrigatório para as contas de administrador. Ative-o para abrir as outras páginas.",
+    "de": "Die Zwei-Faktor-Anmeldung ist für Administratorkonten Pflicht. Richten Sie sie ein, um die anderen Seiten zu öffnen.",
+    "ru": "Двухфакторный вход обязателен для учётных записей администраторов. Настройте его, чтобы открыть другие страницы.",
+    "zh": "管理员账号必须使用两步登录。请先设置，才能打开其他页面。",
+    "ar": "تسجيل الدخول بخطوتين إلزامي لحسابات المشرفين. فعّله لفتح الصفحات الأخرى." } },
+  "admin.two_factor.notice_link": { "manual": {
+    "fr": "L'activer", "en": "Set it up", "es": "Activarlo", "pt": "Ativá-lo", "de": "Einrichten", "ru": "Настроить", "zh": "立即设置", "ar": "تفعيله" } },
+  "admin.two_factor.switch_title": { "manual": {
+    "fr": "Connexion en deux étapes des comptes administrateurs", "en": "Two-factor sign-in for admin accounts", "es": "Inicio de sesión en dos pasos de las cuentas de administrador", "pt": "Início de sessão em dois passos das contas de administrador",
+    "de": "Zwei-Faktor-Anmeldung für Administratorkonten", "ru": "Двухфакторный вход для учётных записей администраторов", "zh": "管理员账号的两步登录", "ar": "تسجيل الدخول بخطوتين لحسابات المشرفين" } },
+  "admin.two_factor.switch_label": { "manual": {
+    "fr": "Exiger la connexion en deux étapes pour les comptes administrateurs", "en": "Require two-factor sign-in for admin accounts", "es": "Exigir el inicio de sesión en dos pasos para las cuentas de administrador", "pt": "Exigir o início de sessão em dois passos para as contas de administrador",
+    "de": "Zwei-Faktor-Anmeldung für Administratorkonten verlangen", "ru": "Требовать двухфакторный вход для учётных записей администраторов", "zh": "要求管理员账号使用两步登录", "ar": "اشتراط تسجيل الدخول بخطوتين لحسابات المشرفين" } },
+  "admin.two_factor.switch_hint": { "manual": {
+    "fr": "Activé, un compte administrateur sans connexion en deux étapes ne peut ouvrir que la page pour l'activer. Désactivé, il voit un rappel. À activer au lancement, quand chaque administrateur l'a activée.",
+    "en": "When on, an admin account without two-factor sign-in can only open the page to set it up. When off, it sees a reminder. Turn it on at launch, once every admin has set it up.",
+    "es": "Activado, una cuenta de administrador sin inicio de sesión en dos pasos solo puede abrir la página para activarlo. Desactivado, ve un aviso. Actívalo en el lanzamiento, cuando cada administrador lo tenga.",
+    "pt": "Ativado, uma conta de administrador sem início de sessão em dois passos só pode abrir a página para o ativar. Desativado, vê um aviso. Ative-o no lançamento, quando cada administrador o tiver ativado.",
+    "de": "Eingeschaltet kann ein Administratorkonto ohne Zwei-Faktor-Anmeldung nur die Seite zum Einrichten öffnen. Ausgeschaltet sieht es einen Hinweis. Beim Start einschalten, sobald jeder Administrator sie eingerichtet hat.",
+    "ru": "Если включено, учётная запись администратора без двухфакторного входа может открыть только страницу его настройки. Если выключено, она видит напоминание. Включите при запуске, когда все администраторы его настроят.",
+    "zh": "开启后，未设置两步登录的管理员账号只能打开设置页面；关闭时，只会看到提醒。请在上线时、所有管理员都设置好后开启。",
+    "ar": "عند التفعيل، لا يستطيع حساب المشرف الذي لا يملك تسجيل الدخول بخطوتين إلا فتح صفحة تفعيله. وعند الإيقاف، يرى تذكيرًا. فعّله عند الإطلاق بعد أن يفعّله كل المشرفين." } },
+  "admin.two_factor.switch_needs_own": { "manual": {
+    "fr": "Pour l'activer, activez d'abord votre propre connexion en deux étapes.",
+    "en": "To turn this on, first set up your own two-factor sign-in.",
+    "es": "Para activarlo, primero activa tu propio inicio de sesión en dos pasos.",
+    "pt": "Para o ativar, ative primeiro o seu próprio início de sessão em dois passos.",
+    "de": "Um dies einzuschalten, richten Sie zuerst Ihre eigene Zwei-Faktor-Anmeldung ein.",
+    "ru": "Чтобы включить это, сначала настройте собственный двухфакторный вход.",
+    "zh": "要开启此项，请先设置您自己的两步登录。",
+    "ar": "لتفعيل ذلك، فعّل أولًا تسجيل الدخول بخطوتين الخاص بك." } },
+  "admin.two_factor.switch_save": { "manual": {
+    "fr": "Enregistrer", "en": "Save", "es": "Guardar", "pt": "Guardar", "de": "Speichern", "ru": "Сохранить", "zh": "保存", "ar": "حفظ" } },
+  "admin.two_factor.errors.own_first": { "manual": {
+    "fr": "Activez d'abord votre propre connexion en deux étapes (onglet « Connexion en deux étapes »).",
+    "en": "First set up your own two-factor sign-in (\"Two-factor sign-in\" tab).",
+    "es": "Primero activa tu propio inicio de sesión en dos pasos (pestaña «Inicio de sesión en dos pasos»).",
+    "pt": "Ative primeiro o seu próprio início de sessão em dois passos (separador «Início de sessão em dois passos»).",
+    "de": "Richten Sie zuerst Ihre eigene Zwei-Faktor-Anmeldung ein (Reiter „Zwei-Faktor-Anmeldung“).",
+    "ru": "Сначала настройте собственный двухфакторный вход (вкладка «Двухфакторный вход»).",
+    "zh": "请先设置您自己的两步登录（“两步登录”标签页）。",
+    "ar": "فعّل أولًا تسجيل الدخول بخطوتين الخاص بك (تبويب «تسجيل الدخول بخطوتين»)." } },
+  "admin.two_factor.errors.already_on": { "manual": {
+    "fr": "La connexion en deux étapes est déjà activée pour ce compte.", "en": "Two-factor sign-in is already on for this account.", "es": "El inicio de sesión en dos pasos ya está activado en esta cuenta.", "pt": "O início de sessão em dois passos já está ativado nesta conta.",
+    "de": "Die Zwei-Faktor-Anmeldung ist für dieses Konto bereits eingeschaltet.", "ru": "Двухфакторный вход для этой учётной записи уже включён.", "zh": "此账号已开启两步登录。", "ar": "تسجيل الدخول بخطوتين مفعّل بالفعل لهذا الحساب." } },
+  "admin.two_factor.errors.no_setup": { "manual": {
+    "fr": "Commencez d'abord l'activation.", "en": "Start the set-up first.", "es": "Primero inicia la activación.", "pt": "Inicie primeiro a ativação.",
+    "de": "Beginnen Sie zuerst die Einrichtung.", "ru": "Сначала начните настройку.", "zh": "请先开始设置。", "ar": "ابدأ التفعيل أولًا." } },
+  "admin.two_factor.errors.own_reset": { "manual": {
+    "fr": "Vous ne pouvez pas réinitialiser votre propre connexion en deux étapes : demandez à un autre administrateur.",
+    "en": "You can't reset your own two-factor sign-in: ask another admin.",
+    "es": "No puedes restablecer tu propio inicio de sesión en dos pasos: pídeselo a otro administrador.",
+    "pt": "Não pode repor o seu próprio início de sessão em dois passos: peça a outro administrador.",
+    "de": "Ihre eigene Zwei-Faktor-Anmeldung können Sie nicht zurücksetzen: Bitten Sie einen anderen Administrator.",
+    "ru": "Нельзя сбросить собственный двухфакторный вход: попросите другого администратора.",
+    "zh": "您不能重置自己的两步登录：请联系另一位管理员。",
+    "ar": "لا يمكنك إعادة ضبط تسجيل الدخول بخطوتين الخاص بك: اطلب ذلك من مشرف آخر." } },
+  "admin.two_factor.errors.reset_needs_own": { "manual": {
+    "fr": "Activez votre propre connexion en deux étapes pour réinitialiser celle d'un autre administrateur.",
+    "en": "Set up your own two-factor sign-in to reset another admin's.",
+    "es": "Activa tu propio inicio de sesión en dos pasos para restablecer el de otro administrador.",
+    "pt": "Ative o seu próprio início de sessão em dois passos para repor o de outro administrador.",
+    "de": "Richten Sie Ihre eigene Zwei-Faktor-Anmeldung ein, um die eines anderen Administrators zurückzusetzen.",
+    "ru": "Настройте собственный двухфакторный вход, чтобы сбросить вход другого администратора.",
+    "zh": "请先设置您自己的两步登录，才能重置其他管理员的两步登录。",
+    "ar": "فعّل تسجيل الدخول بخطوتين الخاص بك لتتمكن من إعادة ضبط تسجيل مشرف آخر." } },
+  "admin.two_factor.errors.nothing_to_reset": { "manual": {
+    "fr": "Ce compte administrateur n'a pas de connexion en deux étapes à réinitialiser.", "en": "This admin account has no two-factor sign-in to reset.", "es": "Esta cuenta de administrador no tiene inicio de sesión en dos pasos que restablecer.", "pt": "Esta conta de administrador não tem início de sessão em dois passos para repor.",
+    "de": "Dieses Administratorkonto hat keine Zwei-Faktor-Anmeldung zum Zurücksetzen.", "ru": "У этой учётной записи администратора нет двухфакторного входа для сброса.", "zh": "此管理员账号没有可重置的两步登录。", "ar": "لا يملك حساب المشرف هذا تسجيل دخول بخطوتين لإعادة ضبطه." } },
+  "admin.two_factor.errors.switch": { "manual": {
+    "fr": "Choisissez activé ou désactivé.", "en": "Choose on or off.", "es": "Elige activado o desactivado.", "pt": "Escolha ativado ou desativado.",
+    "de": "Wählen Sie ein oder aus.", "ru": "Выберите: включено или выключено.", "zh": "请选择开启或关闭。", "ar": "اختر التفعيل أو الإيقاف." } }
+}

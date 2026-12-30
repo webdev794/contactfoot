@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Http\Middleware\SetLocale;
 use App\Http\Requests\Auth\LoginRequest;
+use App\Models\User;
+use App\Services\AdminTwoFactors;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -30,7 +32,21 @@ class AuthenticatedSessionController extends Controller
      */
     public function store(LoginRequest $request): RedirectResponse
     {
-        $request->authenticate();
+        $user = $request->validatedUser();
+
+        // Admin two-factor sign-in (decisions.md 2026-12-30): an admin account that set it up opens no session before its
+        // code (or a recovery code) is given on the next step.
+        if ($user instanceof User && AdminTwoFactors::confirmedFor($user) !== null) {
+            $request->session()->regenerate();
+            if ($request->boolean('stay')) {
+                $request->session()->put('url.intended', url()->previous());
+            }
+            TwoFactorChallengeController::begin($request, $user, $request->boolean('remember'));
+
+            return redirect()->route('two_factor.challenge');
+        }
+
+        Auth::login($user, $request->boolean('remember'));
 
         $request->session()->regenerate();
 

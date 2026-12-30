@@ -27,6 +27,8 @@ export interface AdminFrame {
      * statuses waiting for the team, requests nobody answered.
      */
     waiting: { reports: number; guardians: number; sponsor_texts: number; contracts: number; requests: number };
+    /** Admin two-factor sign-in (decisions.md 2026-12-30): whether the site requires it, whether this admin has none yet. */
+    twoFactor: { required: boolean; missing: boolean };
 }
 
 export type AdminTab =
@@ -40,7 +42,8 @@ export type AdminTab =
     | 'accounts'
     | 'news'
     | 'scores'
-    | 'settings';
+    | 'settings'
+    | 'two_factor';
 
 /** The console's tabs in order: route name (Ziggy) and label key. The moderation queues first, then the content editors. */
 const TABS: { id: AdminTab; route: string; label: string }[] = [
@@ -55,6 +58,7 @@ const TABS: { id: AdminTab; route: string; label: string }[] = [
     { id: 'news', route: 'admin.news', label: 'admin.tabs.news' },
     { id: 'scores', route: 'admin.scores', label: 'admin.tabs.scores' },
     { id: 'settings', route: 'admin.settings', label: 'admin.tabs.settings' },
+    { id: 'two_factor', route: 'admin.two_factor', label: 'admin.tabs.two_factor' },
 ];
 
 export const sub = 'font-display text-[24px] leading-tight';
@@ -65,7 +69,7 @@ export const isolate = (text: string) => `\u2068${text}\u2069`;
 export function AdminShell({ tab, frame, children }: { tab: AdminTab; frame: AdminFrame; children: ReactNode }) {
     const t = useT();
     const { number } = useLocale();
-    const { stats, counters, waiting } = frame;
+    const { stats, counters, waiting, twoFactor } = frame;
     const current = TABS.find((x) => x.id === tab) ?? TABS[0];
     // Each counter opens the tab where it is handled.
     const kpis: [string, number, string][] = [
@@ -99,6 +103,16 @@ export function AdminShell({ tab, frame, children }: { tab: AdminTab; frame: Adm
             }
         >
             <Head title={`${t(current.label)} · ${t('nav.admin')}`} />
+            {twoFactor?.missing && (
+                <div className="bg-sun/40 mb-4 rounded-[10px] p-3 text-sm" role="status">
+                    <p className="font-semibold">{t(twoFactor.required ? 'admin.two_factor.notice_required' : 'admin.two_factor.notice_missing')}</p>
+                    {tab !== 'two_factor' && (
+                        <Link href={route('admin.two_factor')} className="text-pitch-2 dark:text-sun mt-1 inline-block font-semibold underline">
+                            {t('admin.two_factor.notice_link')}
+                        </Link>
+                    )}
+                </div>
+            )}
             <ul className="grid grid-cols-3 gap-2 sm:gap-4">
                 {kpis.map(([key, value, href]) => (
                     <li key={key} className="min-w-0">

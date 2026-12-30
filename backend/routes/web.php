@@ -11,6 +11,7 @@ use App\Http\Controllers\Admin\RequestsController as AdminRequestsController;
 use App\Http\Controllers\Admin\ScoresController as AdminScoresController;
 use App\Http\Controllers\Admin\SettingsController as AdminSettingsController;
 use App\Http\Controllers\Admin\SponsorTextsController as AdminSponsorTextsController;
+use App\Http\Controllers\Admin\TwoFactorController as AdminTwoFactorController;
 use App\Http\Controllers\Admin\VerificationsController as AdminVerificationsController;
 use App\Http\Controllers\AgentsController;
 use App\Http\Controllers\AppController;
@@ -364,6 +365,17 @@ Route::middleware(['auth', 'admin'])->group(function () {
         Route::post('settings/mail', [AdminSettingsController::class, 'save'])->name('settings.save');
         Route::post('settings/mail/test', [AdminSettingsController::class, 'test'])->name('settings.test');
         Route::post('settings/mail/remove', [AdminSettingsController::class, 'remove'])->name('settings.remove');
+        // Admin two-factor sign-in (decisions.md 2026-12-30): the site switch "Require two-factor sign-in for admin accounts".
+        Route::post('settings/two-factor', [AdminSettingsController::class, 'twoFactor'])->name('settings.two_factor');
+    });
+    // Admin two-factor sign-in (decisions.md 2026-12-30): the admin's own set-up and the team's states (AdminTwoFactors); its
+    // own limiter (each code typed counts). With the switch on, the only page an admin without it reaches (AdminTwoFactorGate).
+    Route::get('admin/two-factor', [AdminTwoFactorController::class, 'show'])->name('admin.two_factor');
+    Route::middleware('throttle:admin-two-factor')->prefix('admin/two-factor')->name('admin.two_factor.')->group(function () {
+        Route::post('start', [AdminTwoFactorController::class, 'start'])->name('start');
+        Route::post('confirm', [AdminTwoFactorController::class, 'confirm'])->name('confirm');
+        Route::post('recovery-codes', [AdminTwoFactorController::class, 'recoveryCodes'])->name('recovery_codes');
+        Route::post('reset/{user}', [AdminTwoFactorController::class, 'reset'])->whereNumber('user')->name('reset');
     });
     Route::middleware('throttle:admin-actions')->prefix('admin')->name('admin.')->group(function () {
         Route::post('verifications/{kind}/{id}', [AdminVerificationsController::class, 'decide'])

@@ -4,7 +4,7 @@ import { btnGhost, btnPitch, btnSun } from '@/components/opportunities/offer-car
 import { FieldError, inputClass } from '@/components/passport/fields';
 import { useLocale, useT } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
-import { router } from '@inertiajs/react';
+import { Link, router } from '@inertiajs/react';
 import { shortDate } from '@shared/i18n';
 import { FormEvent, useState } from 'react';
 
@@ -34,6 +34,8 @@ interface Props extends AdminFrame {
     mail: MailInfo | null;
     ownEmail: string;
     options: { encryptions: Encryption[]; maxText: number; maxFromName: number };
+    /** Admin two-factor sign-in (decisions.md 2026-12-30): the site switch, and whether this admin uses it (needed to turn it on). */
+    twoFactorSwitch: { required: boolean; own: boolean };
 }
 
 const defaultPort: Record<Encryption, string> = { tls: '587', ssl: '465', none: '25' };
@@ -100,6 +102,7 @@ export default function AdminSettings(props: Props) {
 
     return (
         <AdminShell tab="settings" frame={props}>
+            <TwoFactorSwitch state={props.twoFactorSwitch} />
             <section className={panel} aria-labelledby="admin-settings-title">
                 <h2 id="admin-settings-title" className={sub}>
                     {t('admin.settings.mail.title')}
@@ -279,5 +282,72 @@ export default function AdminSettings(props: Props) {
                 </section>
             )}
         </AdminShell>
+    );
+}
+
+/**
+ * "Require two-factor sign-in for admin accounts" (decisions.md 2026-12-30): off by default (admins without it see a
+ * notice), on at launch (an admin without it reaches only its set-up page). Only an admin who uses it can turn it on.
+ */
+function TwoFactorSwitch({ state }: { state: { required: boolean; own: boolean } }) {
+    const t = useT();
+    const [on, setOn] = useState(state.required);
+    const [error, setError] = useState<string | undefined>(undefined);
+    const [busy, setBusy] = useState(false);
+    const [shown, setShown] = useState(state.required);
+    if (shown !== state.required) {
+        // Saved (or changed by another admin): follow the server.
+        setShown(state.required);
+        setOn(state.required);
+    }
+    const canTurnOn = state.own || state.required;
+    const save = (e: FormEvent) => {
+        e.preventDefault();
+        setBusy(true);
+        setError(undefined);
+        router.post(route('admin.settings.two_factor'), { required: on } as never, {
+            preserveScroll: true,
+            preserveState: true,
+            onError: (errors) => setError(Object.values(errors)[0]),
+            onFinish: () => setBusy(false),
+        });
+    };
+
+    return (
+        <section className={cn(panel, 'mb-4')} aria-labelledby="admin-settings-two-factor">
+            <h2 id="admin-settings-two-factor" className={sub}>
+                {t('admin.two_factor.switch_title')}
+            </h2>
+            <form onSubmit={save} className="mt-2 flex flex-col gap-2">
+                <label className="flex items-start gap-2.5 text-[15px] font-semibold">
+                    <input
+                        type="checkbox"
+                        className="mt-0.5 size-5 shrink-0"
+                        checked={on}
+                        disabled={!canTurnOn}
+                        onChange={(e) => setOn(e.target.checked)}
+                        aria-describedby="admin-two-factor-hint"
+                    />
+                    {t('admin.two_factor.switch_label')}
+                </label>
+                <p id="admin-two-factor-hint" className="text-mute max-w-[80ch] text-sm">
+                    {t('admin.two_factor.switch_hint')}
+                </p>
+                {!canTurnOn && (
+                    <p className="text-sm">
+                        {t('admin.two_factor.switch_needs_own')}{' '}
+                        <Link href={route('admin.two_factor')} className="text-pitch-2 dark:text-sun font-semibold underline">
+                            {t('admin.two_factor.notice_link')}
+                        </Link>
+                    </p>
+                )}
+                <FieldError message={error} />
+                <div>
+                    <button type="submit" className={btnPitch} disabled={busy || on === state.required}>
+                        {t('admin.two_factor.switch_save')}
+                    </button>
+                </div>
+            </form>
+        </section>
     );
 }
