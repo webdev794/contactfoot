@@ -26,6 +26,9 @@ use Illuminate\Validation\ValidationException;
  * one frame); the memory the decode needs is estimated and the limit raised only that far (photos.max_memory_mb at
  * most), else a clear refusal instead of a fatal error; one upload at a time per account and photos.parallel decodes at
  * a time on the site; a failed write keeps the old photo. Errors are passport.photo.errors.* keys (spec 69l).
+ * Second review (B292–B295): WebP only lossy (no VP8L or ALPH chunk), a PNG's data unpacked in small steps and refused
+ * when it gives more than its rows, libjpeg's coefficients counted for any multi-scan JPEG, a linear marker walk, and
+ * the locks released at shutdown also after a fatal error.
  */
 class ProfilePhoto
 {
@@ -59,6 +62,10 @@ class ProfilePhoto
     private static function canDecode(string $mime): bool
     {
         $gd = ['image/jpeg' => ['imagecreatefromjpeg', 'IMG_JPG'], 'image/png' => ['imagecreatefrompng', 'IMG_PNG'], 'image/webp' => ['imagecreatefromwebp', 'IMG_WEBP']][$mime] ?? null;
+
+        if ($mime === 'image/png' && ! function_exists('inflate_init')) {
+            return false; // R2-2: the PNG data is measured with zlib before decoding
+        }
 
         return $gd !== null && function_exists('imagetypes') && function_exists('imagejpeg') && function_exists($gd[0])
             && defined($gd[1]) && (imagetypes() & constant($gd[1])) !== 0;
@@ -98,10 +105,56 @@ class ProfilePhoto
         if (! $own->get()) {
             throw self::fail('busy');
         }
+        self::hold($own);
         try {
             return $this->save($this->reencode($file), $user);
         } finally {
-            $own->release();
+            self::let($own);
+        }
+    }
+
+    /** @var array<int, Lock> locks this request holds (account lock, decode slot) */
+    private static array $held = [];
+
+    private static bool $shutdownSet = false;
+
+    /**
+     * R2-1 / R2-2: a fatal error (memory, time limit) skips the finally blocks, so the locks would stay taken for
+     * lock_seconds. PHP still runs shutdown functions after such an error: they release whatever this request holds.
+     */
+    private static function hold(Lock $lock): void
+    {
+        if (! self::$shutdownSet) {
+            register_shutdown_function([self::class, 'releaseHeld']);
+            self::$shutdownSet = true;
+        }
+        self::$held[spl_object_id($lock)] = $lock;
+    }
+
+    private static function let(Lock $lock): void
+    {
+        unset(self::$held[spl_object_id($lock)]);
+        $lock->release();
+    }
+
+    /** Releases the locks a request still holds (called at shutdown, also after a fatal error). */
+    public static function releaseHeld(): void
+    {
+        if (self::$held === []) {
+            return;
+        }
+        // After "memory exhausted" the limit is still the one reached: leave a little room for the release queries.
+        $limit = VideoStorage::iniBytes((string) ini_get('memory_limit'));
+        if ($limit > 0) {
+            @ini_set('memory_limit', (string) ((int) ceil($limit / 1048576) + 16).'M');
+        }
+        foreach (self::$held as $id => $lock) {
+            unset(self::$held[$id]);
+            try {
+                $lock->release();
+            } catch (\Throwable) {
+                // the lock expires by itself after lock_seconds
+            }
         }
     }
 
@@ -189,6 +242,11 @@ class ProfilePhoto
             $header = (string) file_get_contents($path, false, null, 0, 33);
             $extra = $width * $height * 4 * (ord($header[24] ?? "\x08") === 16 ? 2 : 1);
         } else {
+            // R2-1: only a plain lossy WebP ("VP8 " picture, no alpha chunk). A lossless one (VP8L, also inside ALPH) can
+            // make libwebp take hundreds of MB that cannot be estimated from its size; "save it again as a JPEG".
+            if (! self::webpIsLossy((string) file_get_contents($path))) {
+                throw self::fail('unreadable');
+            }
             $extra = 2 * $size;                // libgd reads the whole file into memory
             $external = $width * $height * 4;  // libwebp decodes to its own ARGB buffer
         }
@@ -203,6 +261,11 @@ class ProfilePhoto
         if (min($nw, $nh) < self::MIN_SIDE) { // B288: the stored copy keeps both sides at 200 px or more
             throw self::fail('too_narrow');
         }
+        // R2-2: the PNG's compressed data may unpack to no more than its rows (one normal unpack at most), checked once
+        // the picture's size is known to be within limits.
+        if ($mime === 'image/png' && ! self::pngDataFits((string) file_get_contents($path), $width, $height)) {
+            throw self::fail('unreadable');
+        }
 
         // B281 + B282: room for the decode, the resized copy and its turned copy, or a clear refusal (never a fatal error).
         $counted = self::gdBytes($width, $height) + 2 * self::gdBytes(1024, 1024) + $extra + 8 * 1048576;
@@ -214,11 +277,113 @@ class ProfilePhoto
         if ($slot === null) {
             throw self::fail('busy');
         }
+        self::hold($slot);
         try {
             return self::convert($path, $mime, $width, $height, $orientation);
         } finally {
-            $slot->release();
+            self::let($slot);
         }
+    }
+
+    // ---- WebP and PNG structure (R2-1, R2-2) ------------------------------------------------------------------------
+
+    /**
+     * True for a WebP whose picture is lossy ("VP8 "), as libwebp finds it: the first chunk, or after a VP8X header and
+     * optional chunks (ICC profile, EXIF, XMP). False for lossless (VP8L), an alpha channel (ALPH, coded losslessly),
+     * animation, or a broken chunk list.
+     */
+    public static function webpIsLossy(string $b): bool
+    {
+        $n = strlen($b);
+        if ($n < 20 || ! str_starts_with($b, 'RIFF') || substr($b, 8, 4) !== 'WEBP') {
+            return false;
+        }
+        $p = 12;
+        for ($i = 0; $i < 64 && $p + 8 <= $n; $i++) {
+            $type = substr($b, $p, 4);
+            $length = unpack('V', substr($b, $p + 4, 4))[1];
+            if ($type === 'VP8 ') {
+                return true;
+            }
+            if (in_array($type, ['VP8L', 'ALPH', 'ANIM', 'ANMF'], true) || ($type === 'VP8X') !== ($i === 0)) {
+                return false; // VP8X only as the first chunk
+            }
+            $p += 8 + $length + ($length & 1); // chunks are padded to an even length
+        }
+
+        return false;
+    }
+
+    /**
+     * Walks a PNG's chunks and unpacks its picture data (all IDAT chunks, one zlib stream) in small steps, stopping as
+     * soon as it gives more than the rows need: a few MB of "surplus zeros" after the picture would otherwise keep
+     * libpng busy for many seconds (R2-2). At most 16 compressed text / colour-profile chunks (libpng unpacks each, up to
+     * 8 MB). False = refuse as unreadable.
+     */
+    public static function pngDataFits(string $b, int $width, int $height): bool
+    {
+        $n = strlen($b);
+        if ($n < 33 || ! str_starts_with($b, "\x89PNG\r\n\x1a\n") || substr($b, 12, 4) !== 'IHDR') {
+            return false;
+        }
+        $depth = ord($b[24]);
+        $channels = [0 => 1, 2 => 3, 3 => 1, 4 => 2, 6 => 4][ord($b[25])] ?? 0;
+        if ($channels === 0 || ! in_array($depth, [1, 2, 4, 8, 16], true)) {
+            return false;
+        }
+        $bits = $channels * $depth;
+        $rows = fn (int $w, int $h) => $w > 0 && $h > 0 ? $h * (1 + intdiv($w * $bits + 7, 8)) : 0;
+        if (ord($b[28]) === 1) { // Adam7: seven passes, each a smaller picture of its own
+            $raw = 0;
+            foreach ([[0, 0, 8, 8], [4, 0, 8, 8], [0, 4, 4, 8], [2, 0, 4, 4], [0, 2, 2, 4], [1, 0, 2, 2], [0, 1, 1, 2]] as [$x0, $y0, $dx, $dy]) {
+                $raw += $rows(intdiv($width - $x0 + $dx - 1, $dx), intdiv($height - $y0 + $dy - 1, $dy));
+            }
+        } else {
+            $raw = $rows($width, $height);
+        }
+        $allowed = $raw + 65536;
+
+        $inflate = @inflate_init(ZLIB_ENCODING_DEFLATE);
+        if ($inflate === false) {
+            return false;
+        }
+        $out = 0;
+        $ended = false;
+        $compressed = 0;
+        $p = 8;
+        for ($chunks = 0; $p + 12 <= $n; $chunks++) {
+            if ($chunks > 20000) {
+                return false;
+            }
+            $length = unpack('N', substr($b, $p, 4))[1];
+            $type = substr($b, $p + 4, 4);
+            if ($length > 0x7FFFFFFF || $p + 12 + $length > $n) {
+                return false;
+            }
+            if ($type === 'IEND') {
+                break;
+            }
+            if (in_array($type, ['zTXt', 'iTXt', 'iCCP'], true) && ++$compressed > 16) {
+                return false;
+            }
+            if ($type === 'IDAT' && ! $ended) {
+                // 8 KB at a time: one step gives at most about 8 MB (deflate packs about 1032 to 1).
+                for ($at = 0; $at < $length && ! $ended; $at += 8192) {
+                    $piece = @inflate_add($inflate, substr($b, $p + 8 + $at, min(8192, $length - $at)), ZLIB_SYNC_FLUSH);
+                    if ($piece === false) {
+                        return false;
+                    }
+                    $out += strlen($piece);
+                    if ($out > $allowed) {
+                        return false;
+                    }
+                    $ended = inflate_get_status($inflate) === ZLIB_STREAM_END;
+                }
+            }
+            $p += 12 + $length;
+        }
+
+        return $out > 0;
     }
 
     /** Decode, resize, turn upright, encode. */
@@ -347,21 +512,36 @@ class ProfilePhoto
             }
             $p += $length;
         }
-        if ($frame === null) {
+        if ($frame === null || $length < 3) {
             return null;
         }
+        // R2-3: libjpeg keeps every coefficient when the picture comes in several scans: a progressive frame, or a first
+        // scan with fewer components than the frame (one scan per component). One interleaved scan keeps none.
+        if (! $frame['progressive'] && ord($b[$p + 2]) >= $frame['components']) {
+            $frame['coefficients'] = 0;
+        }
+        unset($frame['components']);
 
         // Scans: count every SOS up to the end of the image (EOI); markers inside the coded data are found as libjpeg finds
         // them (0xFF followed by anything but 0x00, RST0–7 or another 0xFF). Data after EOI (e.g. a motion photo) is ignored.
+        // R2-4: a plain loop over the bytes (linear also on long runs of 0xFF, where a regular expression without PCRE's
+        // JIT goes back over the run at every byte).
         $max = max(1, (int) config('photos.max_scans', 64));
         $scans = 1;
         $p += $length; // past the first scan's header
-        while (preg_match('/\xFF+([^\x00\xD0-\xD7\xFF])/', $b, $m, PREG_OFFSET_CAPTURE, $p) === 1) {
+        while (($q = strpos($b, "\xFF", $p)) !== false) {
+            $q += strspn($b, "\xFF", $q); // the run of 0xFF: the marker is the byte after it
+            if ($q >= $n) {
+                break; // the file ends inside the run
+            }
+            $marker = ord($b[$q]);
+            $p = $q + 1;
+            if ($marker === 0x00 || ($marker >= 0xD0 && $marker <= 0xD7)) {
+                continue; // a stuffed 0xFF or a restart marker inside the coded data
+            }
             if (++$segments > 2000) {
                 return null;
             }
-            $marker = ord($m[1][0]);
-            $p = $m[1][1] + 1;
             if ($marker === 0xD9) {
                 break;
             }
@@ -404,18 +584,16 @@ class ProfilePhoto
             }
             $factors[] = [$h, $v];
         }
-        $progressive = $marker === 0xC2;
-        // A progressive picture keeps all its coefficients while it is read (2 bytes × 64 per 8 × 8 block and component).
+        // Every coefficient of the picture (2 bytes × 64 per 8 × 8 block and component): what libjpeg keeps while it reads
+        // a picture coded in several scans (jpegLayout decides whether it is).
         $coefficients = 0;
-        if ($progressive) {
-            $hmax = max(array_column($factors, 0));
-            $vmax = max(array_column($factors, 1));
-            foreach ($factors as [$h, $v]) {
-                $coefficients += (int) (ceil($width * $h / $hmax / 8) + 1) * (int) (ceil($height * $v / $vmax / 8) + 1) * 128;
-            }
+        $hmax = max(array_column($factors, 0));
+        $vmax = max(array_column($factors, 1));
+        foreach ($factors as [$h, $v]) {
+            $coefficients += (int) (ceil($width * $h / $hmax / 8) + 1) * (int) (ceil($height * $v / $vmax / 8) + 1) * 128;
         }
 
-        return ['width' => $width, 'height' => $height, 'progressive' => $progressive, 'coefficients' => $coefficients];
+        return ['width' => $width, 'height' => $height, 'progressive' => $marker === 0xC2, 'coefficients' => $coefficients, 'components' => $count];
     }
 
     /** The Orientation tag (0x0112) of IFD0 in an Exif TIFF block, 1 when missing or odd (no exif extension needed: B284). */

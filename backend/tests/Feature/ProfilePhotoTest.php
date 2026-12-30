@@ -670,3 +670,132 @@ it('offers only the types this server can read (B284)', function () {
     expect(ProfilePhoto::supportedMimes())->toBe(['image/jpeg', 'image/png', 'image/webp']); // the local PHP has GD with WebP
     $this->actingAs(ppfPlayer())->get(route('passport'))->assertInertia(fn (Assert $page) => $page->where('photo.accept', 'image/jpeg,image/png,image/webp'));
 });
+
+/** PNG bytes: IHDR, the given zlib stream cut into IDAT chunks, optional extra chunks before IEND. */
+function ppfPng(int $w, int $h, string $zlib, int $colour = 0, int $interlace = 0, string $extra = ''): string
+{
+    $chunk = fn (string $type, string $data) => pack('N', strlen($data)).$type.$data.pack('N', crc32($type.$data));
+    $png = "\x89PNG\r\n\x1a\n".$chunk('IHDR', pack('NNCCCCC', $w, $h, 8, $colour, 0, 0, $interlace));
+    foreach (str_split($zlib, 65536) as $part) {
+        $png .= $chunk('IDAT', $part);
+    }
+
+    return $png.$extra.$chunk('IEND', '');
+}
+
+it('refuses lossless and transparent WebP, which libwebp decodes with memory no estimate can bound, and keeps lossy WebP (R2-1)', function () {
+    $player = ppfPlayer();
+    $img = imagecreatetruecolor(300, 300);
+    imagefilledrectangle($img, 0, 0, 150, 300, (int) imagecolorallocate($img, 200, 30, 30));
+    ob_start();
+    imagewebp($img, null, 80);
+    $lossy = (string) ob_get_clean();
+    ob_start();
+    imagewebp($img, null, IMG_WEBP_LOSSLESS);
+    $lossless = (string) ob_get_clean();
+    expect(substr($lossy, 12, 4))->toBe('VP8 ')->and(substr($lossless, 12, 4))->toBe('VP8L')
+        ->and(ProfilePhoto::webpIsLossy($lossy))->toBeTrue()->and(ProfilePhoto::webpIsLossy($lossless))->toBeFalse();
+
+    ppfUpload($this, $player, ppfFile($lossless, 'me.webp'))->assertSessionHasErrors(['photo' => 'passport.photo.errors.unreadable']);
+    expect(ProfilePhoto::of($player))->toBeNull();
+    ppfUpload($this, $player, ppfFile($lossy, 'me.webp'))->assertSessionHasNoErrors();
+
+    // Extended header: ICC / EXIF before a lossy picture pass; an alpha channel (coded losslessly), a lossless picture
+    // or an animation after it are refused, and VP8X only counts as the first chunk.
+    $chunk = fn (string $type, string $data) => $type.pack('V', strlen($data)).$data.(strlen($data) % 2 ? "\0" : '');
+    $vp8 = substr($lossy, 12);
+    $riff = fn (string $body) => 'RIFF'.pack('V', 4 + strlen($body)).'WEBP'.$body;
+    $vp8x = $chunk('VP8X', "\x00\x00\x00\x00".substr(pack('V', 299), 0, 3).substr(pack('V', 299), 0, 3));
+    expect(ProfilePhoto::webpIsLossy($riff($vp8x.$chunk('ICCP', 'abc').$chunk('EXIF', 'x').$vp8)))->toBeTrue()
+        ->and(ProfilePhoto::webpIsLossy($riff($vp8x.$chunk('ALPH', "\x01lossless").$vp8)))->toBeFalse()
+        ->and(ProfilePhoto::webpIsLossy($riff($vp8x.substr($lossless, 12))))->toBeFalse()
+        ->and(ProfilePhoto::webpIsLossy($riff($vp8x.$chunk('ANIM', str_repeat("\0", 6)).$vp8)))->toBeFalse()
+        ->and(ProfilePhoto::webpIsLossy($riff($chunk('ICCP', 'abc').$vp8)))->toBeFalse()
+        ->and(ProfilePhoto::webpIsLossy('RIFF'.pack('V', 4).'WEBP'))->toBeFalse();
+});
+
+it('refuses a PNG whose data unpacks to more than its rows, before decoding, and keeps normal and interlaced PNGs (R2-2)', function () {
+    $player = ppfPlayer();
+    $rows = str_repeat("\x00".str_repeat("\x80", 300), 300);
+    // The review's bomb, smaller: the picture, then 40 MB of surplus zeros in the same zlib stream (about 40 KB packed).
+    $z = deflate_init(ZLIB_ENCODING_DEFLATE, ['level' => 9]);
+    $stream = deflate_add($z, $rows, ZLIB_SYNC_FLUSH);
+    $zeros = deflate_add($z, str_repeat("\0", 8 << 20), ZLIB_SYNC_FLUSH);
+    $bomb = ppfPng(300, 300, $stream.str_repeat($zeros, 5).deflate_add($z, '', ZLIB_FINISH));
+    expect(strlen($bomb))->toBeLessThan(200_000);
+    $started = microtime(true);
+    expect(ProfilePhoto::pngDataFits($bomb, 300, 300))->toBeFalse();
+    ppfUpload($this, $player, ppfFile($bomb, 'me.png'))->assertSessionHasErrors(['photo' => 'passport.photo.errors.unreadable']);
+    expect(microtime(true) - $started)->toBeLessThan(1.0)->and(ProfilePhoto::of($player))->toBeNull();
+
+    // The same picture without the surplus passes, also when its stream is cut into many IDAT chunks.
+    $plain = ppfPng(300, 300, zlib_encode($rows, ZLIB_ENCODING_DEFLATE));
+    expect(ProfilePhoto::pngDataFits($plain, 300, 300))->toBeTrue();
+    ppfUpload($this, $player, ppfFile($plain, 'me.png'))->assertSessionHasNoErrors();
+
+    // PNGs written by GD: true colour with transparency, interlaced (Adam7), palette.
+    foreach ([[true, false], [true, true], [false, true]] as [$truecolour, $interlaced]) {
+        $img = $truecolour ? imagecreatetruecolor(333, 257) : imagecreate(333, 257);
+        imagecolorallocate($img, 10, 200, 10);
+        if ($truecolour) {
+            imagesavealpha($img, true);
+            imagefilledrectangle($img, 0, 0, 100, 100, (int) imagecolorallocatealpha($img, 255, 0, 0, 60));
+        }
+        imageinterlace($img, $interlaced);
+        ob_start();
+        imagepng($img);
+        $png = (string) ob_get_clean();
+        expect(ProfilePhoto::pngDataFits($png, 333, 257))->toBeTrue();
+        ppfUpload($this, $player, ppfFile($png, 'me.png'))->assertSessionHasNoErrors();
+    }
+
+    // More than 16 compressed text or colour-profile chunks (libpng unpacks each one, up to 8 MB): refused.
+    $chunk = fn (string $type, string $data) => pack('N', strlen($data)).$type.$data.pack('N', crc32($type.$data));
+    $text = $chunk('zTXt', "Comment\0\0".zlib_encode('hello', ZLIB_ENCODING_DEFLATE));
+    $stream = zlib_encode($rows, ZLIB_ENCODING_DEFLATE);
+    expect(ProfilePhoto::pngDataFits(ppfPng(300, 300, $stream, extra: str_repeat($text, 16)), 300, 300))->toBeTrue()
+        ->and(ProfilePhoto::pngDataFits(ppfPng(300, 300, $stream, extra: str_repeat($text, 17)), 300, 300))->toBeFalse()
+        ->and(ProfilePhoto::pngDataFits(substr($plain, 0, 60), 300, 300))->toBeFalse();
+});
+
+it('counts libjpeg\'s coefficients for a JPEG coded one scan per component, as for a progressive one (R2-3)', function () {
+    // Baseline 3-component frame; one interleaved scan, or one scan per component (no coded data needed for the walk).
+    $seg = fn (int $marker, string $data) => "\xFF".chr($marker).pack('n', strlen($data) + 2).$data;
+    $head = "\xFF\xD8".$seg(0xC0, "\x08".pack('nn', 2000, 1600)."\x03\x01\x11\x00\x02\x11\x00\x03\x11\x00");
+    $single = $head.$seg(0xDA, "\x03\x01\x00\x02\x00\x03\x00\x00\x3F\x00")."\x12\x34\xFF\xD9";
+    $multi = $head.$seg(0xDA, "\x01\x01\x00\x00\x3F\x00")."\x12".$seg(0xDA, "\x01\x02\x00\x00\x3F\x00")."\x34"
+        .$seg(0xDA, "\x01\x03\x00\x00\x3F\x00")."\x56\xFF\xD9";
+    $all = 3 * (250 + 1) * (200 + 1) * 128;
+    expect(ProfilePhoto::jpegLayout($single))->toMatchArray(['progressive' => false, 'scans' => 1, 'coefficients' => 0])
+        ->and(ProfilePhoto::jpegLayout($multi))->toMatchArray(['progressive' => false, 'scans' => 3, 'coefficients' => $all])
+        ->and(ProfilePhoto::jpegLayout($multi))->not->toHaveKey('components');
+});
+
+it('walks the JPEG markers in linear time, also on long runs of 0xFF (R2-4)', function () {
+    $jpeg = ppfJpeg(400, 400);
+    $end = strrpos($jpeg, "\xFF\xD9");
+    $started = microtime(true);
+    foreach (["\x00", "\xD3", ''] as $after) { // a stuffed byte, a restart marker, the end of the file
+        $layout = ProfilePhoto::jpegLayout(substr($jpeg, 0, $end).str_repeat("\xFF", 3_000_000).$after);
+        expect($layout)->toMatchArray(['width' => 400, 'height' => 400, 'scans' => 1]);
+    }
+    expect(microtime(true) - $started)->toBeLessThan(1.0);
+    // Markers after a run are still read: a second frame after it is refused, the end of the image ends the walk.
+    expect(ProfilePhoto::jpegLayout(substr($jpeg, 0, $end).str_repeat("\xFF", 1000)."\xC0\x00\x0B"))->toBeNull()
+        ->and(ProfilePhoto::jpegLayout($jpeg.str_repeat("\xFF", 1000)."\xC0"))->not->toBeNull();
+});
+
+it('releases the account lock and the decode slot when a request ends with a fatal error (R2-1, R2-2)', function () {
+    $own = Cache::lock('profile-photo-user:7', 90);
+    $slot = Cache::lock('profile-photo-decode:0', 90);
+    expect($own->get())->toBeTrue()->and($slot->get())->toBeTrue();
+    // As store() and reencode() hold them while a photo is processed; a fatal error skips their finally blocks.
+    (fn () => [self::hold($own), self::hold($slot)])->call(new ProfilePhoto);
+    expect(Cache::lock('profile-photo-decode:0', 1)->get())->toBeFalse();
+    ProfilePhoto::releaseHeld(); // what PHP's shutdown runs after the fatal error
+    expect(Cache::lock('profile-photo-user:7', 1)->get())->toBeTrue()
+        ->and(Cache::lock('profile-photo-decode:0', 1)->get())->toBeTrue();
+    // After a normal upload nothing is left to release.
+    ppfUpload($this, ppfPlayer(), ppfFile(ppfJpeg(300, 300)))->assertSessionHasNoErrors();
+    expect((fn () => self::$held)->call(new ProfilePhoto))->toBe([]);
+});
