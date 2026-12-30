@@ -50,7 +50,7 @@ it('gives buttons, summaries and checkbox labels a 44 px tap area on phones and 
 
 it('has a focus ring that shows on light and dark backgrounds and field borders at 3:1', function () {
     $css = a11ySource('css/app.css');
-    expect($css)->toContain("outline: 3px solid var(--color-sun);")
+    expect($css)->toContain('outline: 3px solid var(--color-sun);')
         ->toContain('box-shadow: 0 0 0 2px #10201a;')
         ->toContain('--cf-field: #788a80;')
         ->toContain('--cf-field: #62806f;')

@@ -311,7 +311,8 @@ Target: https://testcaresortwork.co.in/ContactFoot/ (LiteSpeed shared hosting, s
 ### Weeks 13–16: beta and launch
 - [ ] Closed beta with real players and clubs
 - [ ] Performance: offers board < 3 s on 3G; app download < 30 MB; Android 8+, 2 GB RAM
-- [ ] Accessibility: 44 px targets, contrast, screen-reader labels, font scaling
+- [~] Accessibility: 44 px targets, contrast, screen-reader labels, font scaling — part 1 done 2026-12-30 (stream B, `notes/accessibility.md`, decisions.md 2026-12-30 "Accessibility pass"): every website page except stream A's (frame, Home, Opportunities, My space, Network, Football, Data, Plans, Settings, sign-in pages, Messages, Community, Notifications, Administration except Career checks) — invisible 44 px tap areas on phones (24 px on desktop), focus ring with a dark inner line, field borders and red text at 3:1 / 4.5:1, dark theme tints, field errors linked to their fields, "Saved." announced, title band inside <main> and focus to <main> after a page change, headings in order, 200 % text at 360 px without sideways scroll, prefers-reduced-motion; audit script `scripts/a11y/audit.mjs` (part 1: 1,104 findings → 0); `AccessibilityTest`
+- [ ] Accessibility part 2 (stream A pages: My passport, My career, Trial days, Administration › Career checks, player card): the findings listed in `notes/accessibility.md` "Part 2 (stream A pages)"; then a manual pass with TalkBack in the app and NVDA, and Android's font size setting in the app's WebView
 - [~] Privacy policy, terms (lawyer), store listings — drafts 2026-12-28: /privacy, /account-deletion, `notes/store-listing.md`; terms of use, the lawyer's check and the store upload still to do
 - [ ] Google Play and App Store review
 - [ ] Live deploy on shared hosting
