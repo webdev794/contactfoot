@@ -281,7 +281,7 @@ Add bugs to **Open bugs**. When fixed, move them to **Fixed bugs** with the comm
 - Severity: minor (the button does something wrong in the app only; the QR code can still be scanned on screen; the website works)
 - Screenshot: `E:\android-user\shots\p6b-05-qr-download.png`
 - Fix in: stream B
-- Status: open
+- Status: fixed-awaiting-phone: fixed in d926a03 (stream B, main session, 2026-12-30: the bridge reads pictures with `readAsDataURL`; the app writes them to its cache and opens the share sheet with the file (expo-sharing, new native module: needs APK preview 7); text files such as "Copy my data" unchanged). Checked: mobile tsc and eslint clean, `MobileAppTest` 19 passed. Phone check with the next APK.
 
 ## Fixed bugs
 ### B299. Email check: the confirmation link opened in the phone app always says "This link does not work" (the app adds `?lang=`, which breaks the signature)
