@@ -3,7 +3,9 @@
 namespace App\Models;
 
 use App\Models\Concerns\ValidatesCodes;
+use App\Services\ProfilePhoto;
 use App\Services\Video\VideoStorage;
+use Database\Factories\MediaFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -21,7 +23,7 @@ use Illuminate\Support\Facades\Storage;
  */
 class Media extends Model
 {
-    /** @use HasFactory<\Database\Factories\MediaFactory> */
+    /** @use HasFactory<MediaFactory> */
     use HasFactory, ValidatesCodes;
 
     protected $table = 'media';
@@ -58,7 +60,9 @@ class Media extends Model
             if ($media->kind === 'video') {
                 app(VideoStorage::class)->driverFor($media)?->delete($media);
             } elseif ($media->file_path) {
-                Storage::disk('local')->delete($media->file_path);
+                Storage::disk('local')->delete($media->kind === 'photo'
+                    ? [$media->file_path, ProfilePhoto::smallPath($media->file_path)] // with its small copy for lists
+                    : $media->file_path);
             }
         });
     }

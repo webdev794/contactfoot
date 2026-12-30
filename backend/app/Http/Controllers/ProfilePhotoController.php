@@ -45,9 +45,13 @@ class ProfilePhotoController extends Controller
         abort_unless(ProfilePhoto::validToken($media, $viewer, $request->query('expires'), $request->query('token')), 403);
         abort_unless(Gate::forUser($viewer)->allows('view', $media), 403);
         abort_unless(Storage::disk('local')->exists($media->file_path), 404);
+        // ?size=small: the small copy for lists (made now for older photos; the stored one when it can't be made).
+        $size = $request->query('size');
+        abort_unless($size === null || $size === ProfilePhoto::SMALL, 404);
+        $path = $size === ProfilePhoto::SMALL ? ProfilePhoto::smallPathFor($media) : $media->file_path;
         $seconds = max(0, (int) $request->query('expires') - now()->getTimestamp());
 
-        return Storage::disk('local')->response($media->file_path, null, [
+        return Storage::disk('local')->response($path, null, [
             'Content-Type' => 'image/jpeg',
             'Cache-Control' => 'private, max-age='.min($seconds, 3600),
             'X-Content-Type-Options' => 'nosniff',

@@ -600,7 +600,8 @@ it('keeps the old photo and says so when the new file cannot be written (B283)',
         ppfUpload($this, $player, ppfFile(ppfJpeg(320, 320)))->assertSessionHasErrors(['photo' => 'passport.photo.errors.not_saved']);
         expect(Media::where('user_id', $player->id)->where('kind', 'photo')->pluck('id')->all())->toBe([$old->id]);
         Storage::disk('local')->assertExists($old->file_path);
-        expect(Storage::disk('local')->files('photos/'.$player->id))->toBe([$old->file_path]);
+        // The old photo and its small copy for lists only (decisions.md 2026-12-30 "Small profile photo copies").
+        expect(Storage::disk('local')->files('photos/'.$player->id))->toBe([$old->file_path, ProfilePhoto::smallPath($old->file_path)]);
     }
     Storage::set('local', $fake);
     expect($player->playerProfile->fresh()->completenessItems()['photo'])->toBeTrue();

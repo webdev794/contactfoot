@@ -38,6 +38,9 @@ class ProfilePhoto
 
     public const FOLDER = 'photos';
 
+    /** Size option of the photo links for lists (urlFor / urlsFor / url): the small copy. */
+    public const SMALL = 'small';
+
     /** The member's profile photo (the latest, there is at most one). */
     public static function of(User|int $user): ?Media
     {
@@ -197,6 +200,10 @@ class ProfilePhoto
 
             throw $e;
         }
+        // The small copy for lists (decisions.md 2026-12-30 "Small profile photo copies"), made from the JPEG just saved
+        // (our own pixels, at most max_side); a failed write only means lists use the large one until the next request
+        // makes it (smallPathFor).
+        self::writeSmall($path, $jpeg);
         // One photo: every older photo row of the member goes, one by one through the model (Media::deleted removes the
         // files), also a stray one left by an upload that ran at the same time (B285).
         Media::where('user_id', $user->id)->where('kind', 'photo')->where('id', '<', $media->id)->get()->each->delete();
@@ -688,29 +695,132 @@ class ProfilePhoto
         return hash_hmac('sha256', 'media-photo|'.$media->id.'|'.($viewer?->id ?? 0).'|'.$expires, (string) config('app.key'));
     }
 
-    /** A link to the photo for this viewer, or null when they may not see it (or there is no file). */
-    public static function url(?Media $media, ?User $viewer): ?string
+    /**
+     * A link to the photo for this viewer, or null when they may not see it (or there is no file). $size: null = the
+     * stored copy (longest side 1024 px), 'small' = the copy for lists (an explicit opt-in: the default is unchanged).
+     */
+    public static function url(?Media $media, ?User $viewer, ?string $size = null): ?string
     {
         if ($media === null || $media->kind !== 'photo' || ! $media->file_path || ! Gate::forUser($viewer)->allows('view', $media)) {
             return null;
         }
 
-        return self::link($media, $viewer);
+        return self::link($media, $viewer, $size);
     }
 
     /** The signed link itself (the caller has checked MediaPolicy::view). */
-    private static function link(Media $media, ?User $viewer): string
+    private static function link(Media $media, ?User $viewer, ?string $size = null): string
     {
         // Rounded to the minute: the same link for a minute, so the browser's cache can serve repeated page loads.
         $expires = now()->addMinutes(max(1, (int) config('photos.link_minutes', 60)))->startOfMinute()->getTimestamp();
+        $params = ['media' => $media->id, 'expires' => $expires, 'token' => self::token($media, $viewer, $expires)];
+        if ($size === self::SMALL) {
+            $params['size'] = self::SMALL; // same token: both copies are the same picture with the same rules
+        }
 
-        return route('media.photo', ['media' => $media->id, 'expires' => $expires, 'token' => self::token($media, $viewer, $expires)]);
+        return route('media.photo', $params);
     }
 
     /** Link to a member's profile photo for this viewer (for pages that show the member's profile). */
-    public static function urlFor(User|int $owner, ?User $viewer): ?string
+    public static function urlFor(User|int $owner, ?User $viewer, ?string $size = null): ?string
     {
-        return self::url(self::of($owner), $viewer);
+        return self::url(self::of($owner), $viewer, $size);
+    }
+
+    // ---- Small copy for lists (decisions.md 2026-12-30 "Small profile photo copies") ------------------------------
+
+    /** Where the small copy of a stored photo lives: next to it, same private folder ("<name>.small.jpg"). */
+    public static function smallPath(string $path): string
+    {
+        return (str_ends_with($path, '.jpg') ? substr($path, 0, -4) : $path).'.small.jpg';
+    }
+
+    /**
+     * The small copy made from one of OUR stored JPEGs (never from an upload): its shorter side photos.small_side px
+     * (the list circles crop the centre), its longer side at most 3 times that, never enlarged. Null when the bytes are
+     * not such a JPEG (bigger than photos.max_side, another type) or GD can't, so the caller keeps the large copy.
+     */
+    public static function smallJpeg(string $jpeg): ?string
+    {
+        if (! function_exists('imagecreatefromstring') || ! function_exists('imagejpeg')) {
+            return null;
+        }
+        $info = @getimagesizefromstring($jpeg);
+        $max = (int) config('photos.max_side', 1024);
+        if ($info === false || ($info[2] ?? null) !== IMAGETYPE_JPEG || $info[0] < 1 || $info[1] < 1 || max($info[0], $info[1]) > $max) {
+            return null;
+        }
+        [$w, $h] = $info;
+        $side = max(1, (int) config('photos.small_side', 160));
+        $scale = min(1, $side / min($w, $h), 3 * $side / max($w, $h));
+        [$nw, $nh] = [max(1, (int) round($w * $scale)), max(1, (int) round($h * $scale))];
+        try {
+            $image = @imagecreatefromstring($jpeg);
+        } catch (\Throwable) {
+            $image = false;
+        }
+        if (! $image instanceof \GdImage) {
+            return null;
+        }
+        $out = imagecreatetruecolor($nw, $nh);
+        imagecopyresampled($out, $image, 0, 0, 0, 0, $nw, $nh, $w, $h);
+        unset($image);
+        ob_start();
+        imagejpeg($out, null, (int) config('photos.small_quality', 80));
+        $small = (string) ob_get_clean();
+        unset($out);
+
+        return $small === '' ? null : $small;
+    }
+
+    /** Writes the small copy of a stored photo; false when it could not be made or written (lists then get the large one). */
+    private static function writeSmall(string $path, string $jpeg): bool
+    {
+        $small = self::smallJpeg($jpeg);
+        if ($small === null) {
+            return false;
+        }
+        $disk = Storage::disk('local');
+        $target = self::smallPath($path);
+        try {
+            if ($disk->put($target, $small) === true && $disk->size($target) === strlen($small)) {
+                return true;
+            }
+        } catch (\Throwable $e) {
+            report($e);
+        }
+        try {
+            $disk->delete($target); // never a short file served as the photo
+        } catch (\Throwable) {
+            // nothing more to clean
+        }
+
+        return false;
+    }
+
+    /**
+     * The file to serve for the small size: the small copy, made now for a photo saved before small copies existed
+     * (or whose copy could not be written), else the stored photo itself.
+     */
+    public static function smallPathFor(Media $media): string
+    {
+        $disk = Storage::disk('local');
+        $target = self::smallPath((string) $media->file_path);
+        if ($disk->exists($target)) {
+            return $target;
+        }
+        $jpeg = $disk->get((string) $media->file_path);
+        if (! is_string($jpeg) || ! self::writeSmall((string) $media->file_path, $jpeg)) {
+            return (string) $media->file_path;
+        }
+        // Replaced or removed meanwhile: its files are gone, so the copy just made must go too (no orphan file).
+        if (! Media::whereKey($media->id)->exists()) {
+            $disk->delete($target);
+
+            return (string) $media->file_path;
+        }
+
+        return $target;
     }
 
     /**
@@ -721,7 +831,7 @@ class ProfilePhoto
      * @param  iterable<User|int>  $owners
      * @return array<int, string|null>
      */
-    public static function urlsFor(iterable $owners, ?User $viewer): array
+    public static function urlsFor(iterable $owners, ?User $viewer, ?string $size = null): array
     {
         $ids = [];
         foreach ($owners as $owner) {
@@ -742,7 +852,7 @@ class ProfilePhoto
             ->whereIn('minor_user_id', $photos->pluck('user_id'))->pluck('minor_user_id')->all());
         foreach ($photos as $photo) {
             $sees = $photo->isPublic() || ($viewer !== null && ($everyone || $photo->user_id === $viewer->id || isset($wards[$photo->user_id])));
-            $ids[$photo->user_id] = $sees ? self::link($photo, $viewer) : null;
+            $ids[$photo->user_id] = $sees ? self::link($photo, $viewer, $size) : null;
         }
 
         return $ids;

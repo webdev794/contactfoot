@@ -49,7 +49,7 @@ class CoachesController extends Controller
             ])
             ->take(self::MAX_COACHES);
         // Profile photos as this viewer may see them (guests: only public ones of adults), one batch for the page.
-        $photos = ProfilePhoto::urlsFor($coaches->pluck('user_id'), $user);
+        $photos = ProfilePhoto::urlsFor($coaches->pluck('user_id'), $user, ProfilePhoto::SMALL);
         $coaches = $coaches->map(fn (CoachProfile $c) => $this->cardData($c) + ['photo' => $photos[$c->user_id] ?? null])->values();
 
         $own = $user?->isCoach() ? $user->coachProfile()->first() : null;

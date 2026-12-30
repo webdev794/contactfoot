@@ -22,6 +22,11 @@ return [
     'max_side' => 1024,
     'quality' => 82,
 
+    // Small copy for lists (Coaches cards, applicants...; decisions.md 2026-12-30 "Small profile photo copies"): made
+    // from the stored JPEG, shorter side small_side px (never enlarged), served with ?size=small on the same link.
+    'small_side' => 160,
+    'small_quality' => 80,
+
     // Lifetime of a photo link, in minutes.
     'link_minutes' => (int) env('PHOTO_LINK_MINUTES', 60),
 

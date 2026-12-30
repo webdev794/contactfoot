@@ -385,7 +385,7 @@ class ClubOffersController extends Controller
             ->whereHas('participants', fn ($q) => $q->where('user_id', $user->id)->current())
             ->pluck('id', 'context_id');
         // Profile photos as the viewer may see them (ProfilePhoto::urlFor's rules, one batch for the list).
-        $photos = ProfilePhoto::urlsFor($applications->pluck('user_id')->filter(), $user);
+        $photos = ProfilePhoto::urlsFor($applications->pluck('user_id')->filter(), $user, ProfilePhoto::SMALL);
 
         $rows = $applications
             ->map(function (Application $a) use ($offer, $user, $conversations, $photos) {

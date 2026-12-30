@@ -124,7 +124,7 @@ it('shows each applicant\'s photo on "My posted offers" to the club, in a fixed 
     };
     $shown = $rows();
     $name = PlayerProfile::where('user_id', $withPhoto->id)->value('name');
-    expect($shown[$name])->toBe(ProfilePhoto::urlFor($withPhoto, $staff))->toContain('/media/'.$photo->id.'/photo')
+    expect($shown[$name])->toBe(ProfilePhoto::urlFor($withPhoto, $staff, ProfilePhoto::SMALL))->toContain('/media/'.$photo->id.'/photo')
         ->and($shown[PlayerProfile::where('user_id', $without->id)->value('name')])->toBeNull();
     // The link works for this club member only.
     $this->actingAs($staff)->get($shown[$name])->assertOk();
@@ -159,7 +159,7 @@ it('shows the coaches\' photos on Network › Coaches as urlFor says: guests onl
         return $out;
     };
     $guest = $cards(null);
-    expect($guest[$public->user_id])->toBe(ProfilePhoto::urlFor($public->user_id, null))->toContain('/media/'.$publicPhoto->id.'/photo')
+    expect($guest[$public->user_id])->toBe(ProfilePhoto::urlFor($public->user_id, null, ProfilePhoto::SMALL))->toContain('/media/'.$publicPhoto->id.'/photo')
         ->and($guest[$clubsOnly->user_id])->toBeNull()
         ->and($guest[$none->user_id])->toBeNull();
     $this->get($guest[$public->user_id])->assertOk(); // a guest's link opens for guests
@@ -167,7 +167,7 @@ it('shows the coaches\' photos on Network › Coaches as urlFor says: guests onl
     $staff = pplStaff();
     $club = $cards($staff);
     expect($club[$public->user_id])->not->toBeNull()
-        ->and($club[$clubsOnly->user_id])->toBe(ProfilePhoto::urlFor($clubsOnly->user_id, $staff))->not->toBeNull()
+        ->and($club[$clubsOnly->user_id])->toBe(ProfilePhoto::urlFor($clubsOnly->user_id, $staff, ProfilePhoto::SMALL))->not->toBeNull()
         ->and($club[$none->user_id])->toBeNull();
     $player = PlayerProfile::factory()->aged(25)->create()->user;
     expect($cards($player)[$clubsOnly->user_id])->toBeNull();
