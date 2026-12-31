@@ -240,7 +240,7 @@ Add bugs to **Open bugs**. When fixed, move them to **Fixed bugs** with the comm
 - Fix idea: `'text' => self::name($target->isWebOffer() ? $target->organisation : $target->club?->name)` (as `AdminReports::label` already does); a test line.
 - Severity: minor
 - Fix in: stream B
-- Status: open
+- Status: fixed in fc4b47f by worker A (main: `ProtectController::myReports` names a web offer by its organisation, as `AdminReports::label` does; `WebOfferFollowUpsTest`); in the tar 2026-12-31_165258 (live on the test site). To verify by the tester.
 
 ### B325. "Copy my data": a saved web offer shows the account id of the team member who typed it (`savedOffers[].created_by`)
 - Found: 2026-12-31 by Claude tester agent (job 45) · Task: Web offers, step "Copy my data unchanged" (stream B 9132d65; main 5f8e852) · Where: web, `AccountController::export` `savedOffers` (every column of the saved offer; a web offer's `created_by` is the admin who wrote it). B322's fix (4afb7ba, after 5f8e852) leaves out `checked_by`, `verified_by`… but not `created_by`.
@@ -250,7 +250,7 @@ Add bugs to **Open bugs**. When fixed, move them to **Fixed bugs** with the comm
 - Fix idea: leave `created_by` out of saved web offers (or of all saved offers) in the export, next to B322's `TEAM_COLUMNS`; a test line.
 - Severity: minor (an internal account number, not a name)
 - Fix in: stream B (same file as B322's fix: `AccountController`)
-- Status: open
+- Status: fixed in fc4b47f by worker A (main: `AccountController::export` leaves `created_by` out of saved offers; `WebOfferFollowUpsTest`); in the tar 2026-12-31_165258 (live on the test site). To verify by the tester.
 
 ### B326. Arabic: "https://" shows as "//:https" at the start of the Web offers form hint (the link of the announcement)
 - Found: 2026-12-31 by Claude tester agent (job 45) · Task: Web offers, Administration › Web offers in Arabic (stream B 9132d65; main 5f8e852) · Where: web, `ar.json` `admin.web_offers.link_hint` ("https:// فقط، 500 حرف كحد أقصى…") and the same "https://" inside `admin.web_offers.errors.link` ("الصق رابط https:// كاملًا…"): in a right-to-left line the "://" after "https" takes the Arabic direction
