@@ -24,8 +24,9 @@ class OfferActionsController extends Controller
 
     public function save(Request $request, Offer $offer): RedirectResponse
     {
-        // Only offers on the board can be starred (a hidden offer's id must not be confirmable).
-        abort_unless($offer->isPubliclyVisible(), 404);
+        // Only offers on the board can be starred (a hidden offer's id must not be confirmable); a web offer only by those
+        // who see it there (decisions.md 2026-12-31: not players under 18 or without a date of birth).
+        abort_unless($offer->isPubliclyVisible($request->user()), 404);
         $request->user()->savedOffers()->syncWithoutDetaching([$offer->id]);
 
         return back();
@@ -47,7 +48,8 @@ class OfferActionsController extends Controller
             'media_id' => ['nullable', 'integer'],
         ]);
 
-        if (! $offer->isPubliclyVisible()) {
+        // A web offer the viewer sees on the board goes on to Application::submit(), which refuses it (web_offer).
+        if (! $offer->isPubliclyVisible($user)) {
             return back()->withErrors(['apply' => 'offer_closed']);
         }
         $media = null;
@@ -77,7 +79,7 @@ class OfferActionsController extends Controller
             'description' => ['nullable', 'string', 'max:1000'],
         ], ['type.*' => 'messages.errors.report_type', 'description.*' => 'messages.errors.report_details']);
 
-        if (! $offer->isPubliclyVisible()) {
+        if (! $offer->isPubliclyVisible($user)) {
             return back()->withErrors(['report' => 'not_available']);
         }
 

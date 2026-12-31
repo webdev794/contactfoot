@@ -128,6 +128,13 @@ class AdminDecision extends Model
 
     public const CORRECTED = 'corrected';
 
+    // "Found on the web" offers (decisions.md 2026-12-31), Web offers tab (kind WEB_OFFER; subject the Offer; no club_id or
+    // user_id: the reason is for the team only, never in a member's "copy my data"): the team takes a web offer off the
+    // board (UNPUBLISHED: it can publish it again) or removes it (REMOVED).
+    public const WEB_OFFER = 'web_offer';
+
+    public const UNPUBLISHED = 'unpublished';
+
     /** Longest reason accepted (characters, after cleaning). */
     public const MAX_REASON = 300;
 

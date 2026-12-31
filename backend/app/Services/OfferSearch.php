@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Offer;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Str;
 
@@ -70,6 +71,8 @@ class OfferSearch
                     ->orWhere('city', 'like', $like)
                     ->orWhere('requirement', 'like', $like)
                     ->orWhereHas('club', fn (Builder $c) => $c->where('name', 'like', $like))
+                    // A web offer's organisation (decisions.md 2026-12-31), as a club's name.
+                    ->orWhere('organisation', 'like', $like)
                     ->orWhereIn('country', $countries ?: [''])
                     ->orWhereIn('position', $positions ?: ['']);
             });
@@ -167,10 +170,13 @@ class OfferSearch
         return trim($n) !== '' && str_contains(mb_strtolower(Str::ascii($haystack)), $n);
     }
 
-    /** Filter options that exist on the board right now (positions, types, continents, countries). */
-    public static function options(): array
+    /**
+     * Filter options that exist on the board right now (positions, types, continents, countries), for the viewer the board
+     * shows web offers to ($webOffersFor: Offer::scopePubliclyVisible()).
+     */
+    public static function options(User|false|null $webOffersFor = false): array
     {
-        $rows = Offer::publiclyVisible()->select(['role', 'position', 'type', 'country', 'is_womens'])->get();
+        $rows = Offer::publiclyVisible($webOffersFor)->select(['role', 'position', 'type', 'country', 'is_womens'])->get();
         $countries = $rows->pluck('country')->unique()->values();
 
         return [

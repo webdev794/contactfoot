@@ -19,11 +19,16 @@ export interface OfferCard {
     is_new: boolean;
     is_womens: boolean;
     club: { name: string | null; crest: [string, string]; verified: boolean };
+    /**
+     * "Found on the web" (decisions.md 2026-12-31): an offer the Contactfoot team copied from another site. No club: who
+     * posted it, the site (host) and the https link of the original (players apply there). Null for a club's offer.
+     */
+    web: { organisation: string; host: string | null; url: string | null; example: boolean } | null;
     /** Match score 0-100 for players and coaches; null when not scored. */
     match: number | null;
     saved: boolean;
     applied: boolean;
-    /** Why the viewer can't apply (CannotApply reason code), null when they can. */
+    /** Why the viewer can't apply (CannotApply reason code: web_offer for a web offer), null when they can. */
     apply_block: string | null;
 }
 

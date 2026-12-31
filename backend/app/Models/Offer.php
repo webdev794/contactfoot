@@ -7,6 +7,7 @@ use App\Models\Concerns\HeldForMoneyReport;
 use App\Models\Concerns\ValidatesCodes;
 use App\Notifications\OfferRemovedNotice;
 use App\Services\Codes;
+use App\Services\TypedText;
 use Database\Factories\OfferFactory;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Builder;
@@ -33,6 +34,15 @@ use Illuminate\Validation\ValidationException;
  * builder updates skip model events, so the rules above would not run. Change offers one by one
  * through the model (publish(), publishByClub(), closeByClub(), hide(), remove(), putBack()). As a second line of defence every public listing
  * must use scopePubliclyVisible(), which re-checks the rules at read time.
+ *
+ * "Found on the web" offers (client request 2026-12-17, decisions.md 2026-12-31): source = web. The Contactfoot team pastes
+ * the link of an announcement seen on another site (https, never fetched by the server) on Administration › Web offers
+ * and fills in the offer: no club (club_id null), the organisation as free text, the team's free-trial check, the checker
+ * on its texts (organisation included). Written only through createWebOffer() / editWebOffer() / publishWebOffer() /
+ * unpublishWebOffer() / removeWebOffer() (audit_log; the team's reasons in admin_decisions). Nobody applies to one through
+ * Contactfoot (User::applyBlockReason: web_offer): players apply on the original site. Shown only where the page shows the
+ * tag "Found on the web, not verified" and the note: scopePubliclyVisible($viewer) / isPubliclyVisible($viewer) with the
+ * viewer, never to players under 18 or without a date of birth (webOffersShownTo()).
  */
 class Offer extends Model
 {
@@ -43,6 +53,21 @@ class Offer extends Model
 
     /** The texts players read that the rule-based checker reads before an offer goes or stays online. */
     public const CHECKED_TEXTS = ['city', 'league', 'requirement', 'description'];
+
+    /** Offers written by a club's staff (My posted offers). */
+    public const SOURCE_CLUB = 'club';
+
+    /** "Found on the web" offers written by the Contactfoot team (Administration › Web offers). */
+    public const SOURCE_WEB = 'web';
+
+    /** Longest link of a web offer (https only). */
+    public const MAX_SOURCE_URL = 500;
+
+    /** Longest organisation name of a web offer. */
+    public const MAX_ORGANISATION = 120;
+
+    /** Web offers are for adults: an age range the team gives starts at 18 or later (players under 18 never see them). */
+    public const WEB_MIN_AGE = 18;
 
     protected $fillable = [
         'club_id', 'created_by', 'role', 'position', 'type', 'country', 'city', 'level', 'league',
@@ -60,7 +85,7 @@ class Offer extends Model
         'status' => 'offer_statuses',
     ];
 
-    protected $attributes = ['status' => 'draft', 'free_trial_declared' => false, 'is_womens' => false];
+    protected $attributes = ['status' => 'draft', 'free_trial_declared' => false, 'is_womens' => false, 'source' => self::SOURCE_CLUB, 'is_example' => false];
 
     protected function casts(): array
     {
@@ -69,6 +94,7 @@ class Offer extends Model
             'published_at' => 'datetime',
             'free_trial_declared' => 'boolean',
             'is_womens' => 'boolean',
+            'is_example' => 'boolean',
             'age_min' => 'integer',
             'age_max' => 'integer',
         ];
@@ -77,6 +103,7 @@ class Offer extends Model
     protected static function booted(): void
     {
         static::saving(function (Offer $offer) {
+            self::checkSource($offer);
             if (! in_array($offer->role, ['player', 'coach'], true)) {
                 throw ValidationException::withMessages(['role' => 'An offer is for a player or a coach.']);
             }
@@ -97,17 +124,210 @@ class Offer extends Model
             if ($offer->age_min !== null && $offer->age_max !== null && $offer->age_min > $offer->age_max) {
                 throw ValidationException::withMessages(['age_max' => 'age_max must be at least age_min.']);
             }
-            if ($offer->status === 'published' && $offer->isDirty(['status', 'free_trial_declared', 'deadline', 'club_id'])) {
+            if ($offer->status === 'published' && $offer->isDirty(['status', 'free_trial_declared', 'deadline', 'club_id', 'source', 'source_url', 'organisation'])) {
                 if ($reason = $offer->publishBlockReason()) {
                     throw new OfferNotPublishable($reason);
                 }
                 $offer->published_at ??= now();
-            } elseif ($offer->status === 'published' && $offer->isDirty(self::CHECKED_TEXTS)
-                && ($reason = self::textBlockReason($offer->only(self::CHECKED_TEXTS)))) {
+            } elseif ($offer->status === 'published' && $offer->isDirty($offer->checkedTexts())
+                && ($reason = self::textBlockReason($offer->only($offer->checkedTexts())))) {
                 // An edit of a published offer: its texts are read again (the other rules were checked when it went online).
                 throw new OfferNotPublishable($reason);
             }
         });
+    }
+
+    /**
+     * Where the offer comes from, checked on every save: a club offer has its club and no link; a web offer (decisions.md
+     * 2026-12-31) has no club, an https link, its organisation, and an age range of adults only (WEB_MIN_AGE).
+     */
+    private static function checkSource(Offer $offer): void
+    {
+        $fail = fn (string $field, string $message) => throw ValidationException::withMessages([$field => $message]);
+        if ($offer->source === self::SOURCE_CLUB) {
+            if ($offer->club_id === null) {
+                $fail('club_id', 'A club offer needs its club.');
+            }
+            if ($offer->source_url !== null || $offer->organisation !== null) {
+                $fail('source', 'Only web offers have a link and an organisation.');
+            }
+
+            return;
+        }
+        if ($offer->source !== self::SOURCE_WEB) {
+            $fail('source', 'An offer comes from a club or from the web.');
+        }
+        if ($offer->club_id !== null) {
+            $fail('club_id', 'A web offer is never a Contactfoot club\'s offer.');
+        }
+        if (! self::isValidSourceUrl($offer->source_url)) {
+            $fail('source_url', 'A web offer needs its https link.');
+        }
+        $organisation = (string) $offer->organisation;
+        if (trim($organisation) === '' || mb_strlen($organisation) > self::MAX_ORGANISATION) {
+            $fail('organisation', 'A web offer needs its organisation.');
+        }
+        foreach (['age_min', 'age_max'] as $bound) {
+            if ($offer->{$bound} !== null && $offer->{$bound} < self::WEB_MIN_AGE) {
+                $fail($bound, 'Web offers are for adults.');
+            }
+        }
+    }
+
+    /** The texts the rule-based checker reads for this offer: a web offer's organisation too. @return list<string> */
+    public function checkedTexts(): array
+    {
+        return $this->isWebOffer() ? [...self::CHECKED_TEXTS, 'organisation'] : self::CHECKED_TEXTS;
+    }
+
+    // ---- Web offers (decisions.md 2026-12-31) ------------------------------
+
+    public function isWebOffer(): bool
+    {
+        return $this->source === self::SOURCE_WEB;
+    }
+
+    /**
+     * A web offer's link: https only, at most MAX_SOURCE_URL characters, a host name with a dot, no user name or password
+     * in it, no spaces or invisible characters. The server never opens it.
+     */
+    public static function isValidSourceUrl(?string $url): bool
+    {
+        if ($url === null || $url === '' || mb_strlen($url) > self::MAX_SOURCE_URL || preg_match('/[\s\x{0000}-\x{001F}\x{007F}-\x{009F}]/u', $url)
+            || TypedText::clean($url) !== $url || filter_var($url, FILTER_VALIDATE_URL) === false) {
+            return false;
+        }
+        $parts = parse_url($url);
+
+        return is_array($parts) && strtolower($parts['scheme'] ?? '') === 'https' && ! isset($parts['user']) && ! isset($parts['pass'])
+            && is_string($parts['host'] ?? null) && str_contains(trim($parts['host'], '.'), '.');
+    }
+
+    /**
+     * The host the link goes to, as the tag shows it ("linkedin.com"): lower case, without "www." (a valid link is plain
+     * ASCII: an international name is refused, so a look-alike letter can't pass for another site's name). Null when there
+     * is no valid link.
+     */
+    public function sourceHost(): ?string
+    {
+        if (! self::isValidSourceUrl($this->source_url)) {
+            return null;
+        }
+        $host = strtolower(trim((string) parse_url((string) $this->source_url, PHP_URL_HOST), '.'));
+
+        return preg_replace('/^www\./', '', $host);
+    }
+
+    /**
+     * Who may see web offers (decisions.md 2026-12-31): guests (with the tag and the note) and every account except players
+     * under 18 or without a date of birth (any account under 18 too): their offers go through verified clubs and guardians.
+     */
+    public static function webOffersShownTo(?User $viewer): bool
+    {
+        if ($viewer === null) {
+            return true;
+        }
+
+        return ! $viewer->isMinor() && ! ($viewer->isPlayer() && $viewer->dateOfBirth() === null);
+    }
+
+    /**
+     * The team writes a web offer (a draft; publishWebOffer() puts it online). $fields: organisation, source_url and the
+     * fields a club fills (role, type, position, country, city, level, league, age_min, age_max, requirement, description,
+     * deadline, free_trial_declared, is_womens), checked by the caller (Admin\WebOffersController).
+     */
+    public static function createWebOffer(User $admin, array $fields): self
+    {
+        self::requireAdmin($admin);
+        $offer = new self;
+        $offer->forceFill([...self::webFields($fields), 'source' => self::SOURCE_WEB, 'club_id' => null, 'created_by' => $admin->id, 'status' => 'draft']);
+        $offer->save();
+        AuditLog::record($admin, 'web_offer.created', $offer);
+
+        return $offer;
+    }
+
+    /**
+     * The team changes a web offer's fields (not a removed one). A published one stays online only if the rules still hold
+     * (the saving hook: deadline, free-trial check, the checker on its texts): OfferNotPublishable otherwise.
+     *
+     * @throws OfferNotPublishable
+     */
+    public function editWebOffer(User $admin, array $fields): void
+    {
+        self::requireAdmin($admin);
+        $this->requireWeb(['draft', 'published', 'closed', 'hidden']);
+        $this->forceFill(self::webFields($fields));
+        $changed = array_keys($this->getDirty());
+        $this->save();
+        AuditLog::record($admin, 'web_offer.edited', $this, ['fields' => $changed]);
+    }
+
+    /**
+     * The team puts a draft or unpublished web offer on the board (publishBlockReason(), then the checker on its texts). A
+     * hidden one (after a report) goes back from Administration › Reports.
+     *
+     * @throws OfferNotPublishable
+     */
+    public function publishWebOffer(User $admin): void
+    {
+        self::requireAdmin($admin);
+        $this->requireWeb(['draft', 'closed']);
+        if ($reason = $this->webPublishBlockReason()) {
+            throw new OfferNotPublishable($reason);
+        }
+        $this->publish();
+        AuditLog::record($admin, 'web_offer.published', $this);
+    }
+
+    /**
+     * Why the team can't put this web offer on the board now, or null: publishBlockReason()'s codes, then the checker's
+     * (textBlockReason(), organisation included), then description_required (as a club's offer, B237).
+     */
+    public function webPublishBlockReason(): ?string
+    {
+        return $this->publishBlockReason() ?? self::textBlockReason($this->only($this->checkedTexts()))
+            ?? (TypedText::clean($this->description) === '' ? 'description_required' : null);
+    }
+
+    /** The team takes a web offer off the board (it can publish it again); the reason stays for the team (admin_decisions). */
+    public function unpublishWebOffer(User $admin, string $reason): void
+    {
+        self::requireAdmin($admin);
+        $this->requireWeb(['published']);
+        $this->forceFill(['status' => 'closed'])->save();
+        AdminDecision::record($admin, AdminDecision::WEB_OFFER, AdminDecision::UNPUBLISHED, null, null, $reason, $this);
+        AuditLog::record($admin, 'web_offer.unpublished', $this);
+    }
+
+    /** The team removes a web offer for good (saved copies and reports keep pointing to it); the reason stays for the team. */
+    public function removeWebOffer(User $admin, string $reason): void
+    {
+        self::requireAdmin($admin);
+        $this->requireWeb(['draft', 'published', 'closed', 'hidden']);
+        $this->forceFill(['status' => 'removed'])->save();
+        AdminDecision::record($admin, AdminDecision::WEB_OFFER, AdminDecision::REMOVED, null, null, $reason, $this);
+        AuditLog::record($admin, 'web_offer.removed', $this);
+    }
+
+    /** @param list<string> $statuses the statuses the team's action starts from */
+    private function requireWeb(array $statuses): void
+    {
+        if (! $this->isWebOffer()) {
+            throw new AuthorizationException('Only web offers are written on Administration › Web offers.');
+        }
+        if (! in_array($this->status, $statuses, true)) {
+            throw new OfferNotPublishable('changed');
+        }
+    }
+
+    /** @return array<string, mixed> the columns of a web offer the team fills */
+    private static function webFields(array $fields): array
+    {
+        return collect($fields)->only([
+            'organisation', 'source_url', 'role', 'type', 'position', 'country', 'city', 'level', 'league', 'age_min', 'age_max',
+            'requirement', 'description', 'deadline', 'free_trial_declared', 'is_womens',
+        ])->all();
     }
 
     // ---- Relations -------------------------------------------------------
@@ -151,11 +371,18 @@ class Offer extends Model
 
     // ---- Publishing ------------------------------------------------------
 
-    /** Reason code why this offer cannot be published, or null: club_not_verified, free_trial_not_declared, deadline_missing, deadline_passed. */
+    /**
+     * Reason code why this offer cannot be published, or null: club_not_verified, free_trial_not_declared, deadline_missing,
+     * deadline_passed. A web offer has no club: its link and organisation instead (source_invalid; checkSource() refuses
+     * saving one without them anyway).
+     */
     public function publishBlockReason(): ?string
     {
-        $club = Club::find($this->club_id); // fresh: verification may have just changed
-        if (! $club?->isVerified()) {
+        if ($this->isWebOffer()) {
+            if ($this->club_id !== null || ! self::isValidSourceUrl($this->source_url) || blank($this->organisation)) {
+                return 'source_invalid';
+            }
+        } elseif (! Club::find($this->club_id)?->isVerified()) { // fresh: verification may have just changed
             return 'club_not_verified';
         }
         if (! $this->free_trial_declared) {
@@ -323,7 +550,7 @@ class Offer extends Model
         if (! in_array($this->status, ['hidden', 'removed'], true)) {
             throw new OfferNotPublishable('not_hidden');
         }
-        if ($reason = self::textBlockReason($this->only(self::CHECKED_TEXTS))) {
+        if ($reason = self::textBlockReason($this->only($this->checkedTexts()))) {
             throw new OfferNotPublishable($reason);
         }
         $from = $this->status;
@@ -379,18 +606,29 @@ class Offer extends Model
         }
     }
 
-    /** Live: published, club verified, free trial declared, deadline today or later (re-checked, whatever the status column says). */
+    /**
+     * Live: published, free trial declared, deadline today or later, and its club verified (re-checked, whatever the status
+     * column says). A web offer: no club, its https link and organisation instead.
+     */
     public function isOpen(): bool
     {
-        return $this->status === 'published'
-            && $this->free_trial_declared
-            && $this->deadline !== null && $this->deadline->gte(today())
-            && (bool) Club::whereKey($this->club_id)->where('verification_status', 'verified')->exists();
+        if ($this->status !== 'published' || ! $this->free_trial_declared || $this->deadline === null || $this->deadline->lt(today())) {
+            return false;
+        }
+
+        return $this->isWebOffer()
+            ? $this->club_id === null && self::isValidSourceUrl($this->source_url) && filled($this->organisation)
+            : $this->source === self::SOURCE_CLUB && Club::whereKey($this->club_id)->where('verification_status', 'verified')->exists();
     }
 
-    public function isPubliclyVisible(): bool
+    /**
+     * Live and shown to this viewer. $webOffersFor: false (the default) for a page that does not show web offers (they are
+     * never visible there); the viewer (null: a guest) where the page shows their tag and note: a web offer is visible
+     * unless the viewer is a player under 18 or without a date of birth (webOffersShownTo()).
+     */
+    public function isPubliclyVisible(User|false|null $webOffersFor = false): bool
     {
-        return $this->isOpen();
+        return $this->isOpen() && (! $this->isWebOffer() || ($webOffersFor !== false && self::webOffersShownTo($webOffersFor)));
     }
 
     // ---- Scopes ----------------------------------------------------------
@@ -399,14 +637,27 @@ class Offer extends Model
      * Use for EVERY public listing (offers board, club pages, search, API). Re-checks the publishing
      * rules at read time, so an offer pushed to "published" by a builder update, or whose club lost
      * its verification, still never shows.
+     *
+     * Web offers (decisions.md 2026-12-31) have the same rules (published, the free-trial check, deadline today or later)
+     * with their link and organisation instead of a verified club. They are left out unless the caller passes the viewer
+     * (null: a guest) as $webOffersFor: only pages that show the "Found on the web, not verified" tag and the note do so
+     * (Opportunities). Even then they are left out for players under 18 or without a date of birth (webOffersShownTo()).
      */
-    public function scopePubliclyVisible(Builder $query): Builder
+    public function scopePubliclyVisible(Builder $query, User|false|null $webOffersFor = false): Builder
     {
-        return $query->where('status', 'published')
+        $query->where('status', 'published')
             ->where('free_trial_declared', true)
             ->whereNotNull('deadline')
-            ->whereDate('deadline', '>=', today()) // closes at the end of the deadline day
-            ->whereHas('club', fn (Builder $q) => $q->where('verification_status', 'verified'));
+            ->whereDate('deadline', '>=', today()); // closes at the end of the deadline day
+        $clubOffers = fn (Builder $q) => $q->where('source', self::SOURCE_CLUB)
+            ->whereHas('club', fn (Builder $c) => $c->where('verification_status', 'verified'));
+        if ($webOffersFor === false || ! self::webOffersShownTo($webOffersFor)) {
+            return $query->where($clubOffers);
+        }
+
+        return $query->where(fn (Builder $q) => $q->where($clubOffers)
+            ->orWhere(fn (Builder $w) => $w->where('source', self::SOURCE_WEB)->whereNull('club_id')
+                ->where('source_url', 'like', 'https://%')->whereNotNull('organisation')));
     }
 
     /** Alias of publiclyVisible(): live on the board. */
