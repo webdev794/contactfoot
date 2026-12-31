@@ -2477,6 +2477,7 @@
     "protect.errors.type": "Escolha o tipo de problema.",
     "protect.guardian.details": "Detalhes (opcional)",
     "protect.guardian.details_required": "Diga à equipa o que aconteceu",
+    "protect.guardian.gone": "Esta ligação já não pode ser denunciada daqui: nada foi enviado. A lista foi atualizada.",
     "protect.guardian.intro": "Alguém ligado a si, ou ao seu filho ou filha, como pai, mãe ou tutor não é quem diz ser, ou não se sente em segurança? Diga à equipa Contactfoot. Essa pessoa não saberá quem denunciou a ligação nem porquê.",
     "protect.guardian.my_link": "{name}, ligado a si como seu pai, mãe ou tutor",
     "protect.guardian.private": "{name} não saberá quem denunciou a ligação nem porquê.",

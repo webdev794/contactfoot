@@ -270,3 +270,37 @@ it('has every text of the section in all 8 languages', function () {
         }
     }
 });
+
+it('answers a report sent from a page opened before the link changed with a plain 404 the page turns into a translated line (B318)', function () {
+    $child = pgrChild();
+    $mother = pgrAdult('Mariama Diallo');
+    $father = pgrAdult('Ousmane Diallo');
+    $motherLink = pgrLink($child, $mother);
+    $fatherLink = pgrLink($child, $father);
+
+    // The mother's page lists the father's link; meanwhile the child reports the mother's own link (held at once).
+    expect(collect(pgrProps($this, $mother)['guardianLinks'])->pluck('id')->all())->toBe([$fatherLink->id]);
+    pgrSend($this, $child, $motherLink, 'minor_safety')->assertSessionHasNoErrors();
+    $before = Report::count();
+
+    // The open page sends its report: refused as for any id (nothing stored, the hold count unchanged), and the
+    // reloaded list no longer offers the link.
+    pgrSend($this, $mother, $fatherLink, 'minor_safety')->assertNotFound();
+    expect(Report::count())->toBe($before)->and($fatherLink->fresh()->on_hold_at)->toBeNull()
+        ->and(pgrProps($this, $mother)['guardianLinks'])->toBe([]);
+
+    // The page catches that answer (404, or 403 once suspended) instead of Inertia's raw error page, says it in the
+    // section (kept when the reloaded list is empty) and reloads the list.
+    $page = file_get_contents(resource_path('js/pages/protect/index.tsx'));
+    expect($page)->toContain("router.on('invalid'")->toContain('status !== 404 && status !== 403')->toContain('event.preventDefault()')
+        ->toContain("router.reload({ only: ['guardianLinks', 'myReports'] })")->toContain("t('protect.guardian.gone')")
+        ->toContain('guardianLinks.length > 0 || linkGone');
+    $dir = base_path('../packages/shared/src/i18n/locales');
+    $en = json_decode(file_get_contents("$dir/en.json"), true)['protect.guardian.gone'];
+    foreach (['fr', 'es', 'pt', 'de', 'ru', 'zh', 'ar'] as $lang) {
+        $text = json_decode(file_get_contents("$dir/$lang.json"), true)['protect.guardian.gone'] ?? '';
+        expect($text)->not->toBe('')->not->toBe($en);
+    }
+    // Never says how the link changed (another parent must not learn that the child reported someone).
+    expect(strtolower($en))->not->toContain('hold')->not->toContain('report sent');
+});

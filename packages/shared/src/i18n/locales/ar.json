@@ -2603,6 +2603,7 @@
     "protect.errors.type": "اختر نوع المشكلة.",
     "protect.guardian.details": "التفاصيل (اختياري)",
     "protect.guardian.details_required": "أخبر الفريق بما حدث",
+    "protect.guardian.gone": "لم يعد بالإمكان الإبلاغ عن هذا الرابط من هنا: لم يُرسَل أي شيء. تم تحديث القائمة.",
     "protect.guardian.intro": "هل شخص مرتبط بك، أو بطفلك، بصفته ولي أمر أو وصيًا ليس من يدّعي أنه هو، أو لا تشعر بالأمان؟ أخبر فريق Contactfoot. لن يعرف هذا الشخص من أبلغ عن الرابط ولا السبب.",
     "protect.guardian.my_link": "{name}، مرتبط بك بصفته ولي أمرك أو وصيك",
     "protect.guardian.private": "لن يعرف {name} من أبلغ عن الرابط ولا السبب.",

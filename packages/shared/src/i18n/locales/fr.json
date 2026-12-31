@@ -2477,6 +2477,7 @@
     "protect.errors.type": "Choisissez le type de problème.",
     "protect.guardian.details": "Détails (facultatif)",
     "protect.guardian.details_required": "Dites à l'équipe ce qui s'est passé",
+    "protect.guardian.gone": "Ce lien ne peut plus être signalé d'ici : rien n'a été envoyé. La liste a été mise à jour.",
     "protect.guardian.intro": "Une personne liée à vous, ou à votre enfant, comme parent ou tuteur n'est pas celle qu'elle dit être, ou vous ne vous sentez pas en sécurité ? Dites-le à l'équipe Contactfoot. Cette personne ne saura pas qui a signalé le lien ni pourquoi.",
     "protect.guardian.my_link": "{name}, lié(e) à vous comme parent ou tuteur",
     "protect.guardian.private": "{name} ne saura pas qui a signalé le lien ni pourquoi.",

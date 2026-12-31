@@ -2477,6 +2477,7 @@
     "protect.errors.type": "Elige el tipo de problema.",
     "protect.guardian.details": "Detalles (opcional)",
     "protect.guardian.details_required": "Cuéntale al equipo lo que pasó",
+    "protect.guardian.gone": "Este vínculo ya no se puede denunciar desde aquí: no se envió nada. La lista se ha actualizado.",
     "protect.guardian.intro": "¿Alguien vinculado a ti, o a tu hijo o hija, como padre, madre o tutor no es quien dice ser, o no te sientes seguro? Díselo al equipo de Contactfoot. Esa persona no sabrá quién denunció el vínculo ni por qué.",
     "protect.guardian.my_link": "{name}, vinculado contigo como tu padre, madre o tutor",
     "protect.guardian.private": "{name} no sabrá quién denunció el vínculo ni por qué.",

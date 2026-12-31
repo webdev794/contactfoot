@@ -2438,6 +2438,7 @@
     "protect.errors.type": "请选择问题类型。",
     "protect.guardian.details": "详情（选填）",
     "protect.guardian.details_required": "请告诉团队发生了什么",
+    "protect.guardian.gone": "此处已无法再举报该关联：未发送任何内容。列表已更新。",
     "protect.guardian.intro": "以家长或监护人身份与你或你的孩子关联的人并非其所称的身份，或你感到不安全？请告诉 Contactfoot 团队。对方不会得知是谁举报了该关联，也不会得知原因。",
     "protect.guardian.my_link": "{name}，以你的家长或监护人身份与你关联",
     "protect.guardian.private": "{name} 不会得知是谁举报了该关联，也不会得知原因。",

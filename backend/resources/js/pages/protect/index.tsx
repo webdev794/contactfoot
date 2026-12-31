@@ -10,7 +10,7 @@ import { useLocale, useT } from '@/lib/i18n';
 import { useLabels } from '@/lib/labels';
 import { CONTACT, CONTACT_IS_DEMO, pagePath } from '@/lib/site';
 import { cn } from '@/lib/utils';
-import { Head, Link, useForm } from '@inertiajs/react';
+import { Head, Link, router, useForm } from '@inertiajs/react';
 import { relativeTime, shortDate } from '@shared/i18n';
 import { FormEvent, RefObject, useEffect, useRef, useState } from 'react';
 
@@ -111,6 +111,8 @@ export default function Protect({
     const { number } = useLocale();
     const reportRef = useRef<HTMLElement>(null);
     const [prefill, setPrefill] = useState<Prefill | null>(prefillName ? { subject: prefillName, type: prefillType ?? null, n: 1 } : null);
+    // B318: kept here so the notice stays when the reloaded list is empty (the section would otherwise go with it).
+    const [linkGone, setLinkGone] = useState(false);
 
     // Opened from "Report" on Licensed agents or Coaches: bring the prefilled report form into view once.
     useEffect(() => {
@@ -160,8 +162,14 @@ export default function Protect({
 
             <div className="mt-4 grid items-start gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
                 <div className="flex min-w-0 flex-col gap-4">
-                    {guardianLinks.length > 0 && (
-                        <GuardianLinkReport links={guardianLinks} reasons={guardianReportTypes} maxDescription={options.maxDescription} />
+                    {(guardianLinks.length > 0 || linkGone) && (
+                        <GuardianLinkReport
+                            links={guardianLinks}
+                            reasons={guardianReportTypes}
+                            maxDescription={options.maxDescription}
+                            gone={linkGone}
+                            onGone={setLinkGone}
+                        />
                     )}
                     <ReportForm sectionRef={reportRef} signedIn={signedIn} reportTypes={reportTypes} options={options} prefill={prefill} />
                     <CheckerPanel texts={CHECKER_TEXTS} withContact />
@@ -324,7 +332,20 @@ type GuardianReportData = { type: string; description: string };
  * guardian of the child reports the child's other link. The reasons are worded for each side; none is preselected (B105);
  * "Something else" needs details. The reported person is never told who reported the link or why.
  */
-function GuardianLinkReport({ links, reasons, maxDescription }: { links: GuardianLink[]; reasons: string[]; maxDescription: number }) {
+function GuardianLinkReport({
+    links,
+    reasons,
+    maxDescription,
+    gone,
+    onGone,
+}: {
+    links: GuardianLink[];
+    reasons: string[];
+    maxDescription: number;
+    /** B318: the last report was refused because the link changed meanwhile. */
+    gone: boolean;
+    onGone: (gone: boolean) => void;
+}) {
     const t = useT();
     const [open, setOpen] = useState<number | null>(null);
     const [sent, setSent] = useState<GuardianLink | null>(null);
@@ -337,11 +358,24 @@ function GuardianLinkReport({ links, reasons, maxDescription }: { links: Guardia
         form.reset();
         form.clearErrors();
         setSent(null);
+        onGone(false);
         setOpen(id);
     };
 
     const submit = (e: FormEvent, link: GuardianLink) => {
         e.preventDefault();
+        // B318: a link held, ended or no longer reportable by this account since the page was opened is refused with a
+        // plain 404 (403 once suspended), which Inertia would show as a raw English error page over the form. Say it in
+        // the section instead and reload the list; the server's answer stays the same for crafted ids.
+        const stop = router.on('invalid', (event) => {
+            const status = event.detail.response.status;
+            if (status !== 404 && status !== 403) return;
+            event.preventDefault();
+            form.reset();
+            setOpen(null);
+            onGone(true);
+            router.reload({ only: ['guardianLinks', 'myReports'] });
+        });
         form.post(route('protect.guardian_report', { link: link.id }), {
             preserveScroll: true,
             onSuccess: () => {
@@ -349,6 +383,7 @@ function GuardianLinkReport({ links, reasons, maxDescription }: { links: Guardia
                 setOpen(null);
                 setSent(link);
             },
+            onFinish: () => stop(),
         });
     };
 
@@ -356,6 +391,11 @@ function GuardianLinkReport({ links, reasons, maxDescription }: { links: Guardia
         <section className={panel}>
             <h2 className={panelTitle}>{t('protect.guardian.title')}</h2>
             <p className="text-mute mt-2 text-sm">{t('protect.guardian.intro')}</p>
+            {gone && (
+                <p role="alert" className="bg-sun/60 text-pitch mt-3 rounded-[10px] px-3 py-2 text-sm font-semibold">
+                    {t('protect.guardian.gone')}
+                </p>
+            )}
             {sent && (
                 <p role="status" className="bg-mint text-pitch mt-3 rounded-[10px] px-3 py-2 text-sm font-semibold">
                     {t(sent.child ? 'protect.guardian.sent' : 'protect.guardian.sent_child', { name: iso(sent.name) })}

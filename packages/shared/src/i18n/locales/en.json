@@ -2471,6 +2471,7 @@
     "protect.errors.type": "Choose the type of problem.",
     "protect.guardian.details": "Details (optional)",
     "protect.guardian.details_required": "Tell the team what happened",
+    "protect.guardian.gone": "This link can no longer be reported from here: nothing was sent. The list has been updated.",
     "protect.guardian.intro": "Is someone linked to you, or to your child, as a parent or guardian not who they say they are, or do you feel unsafe? Tell the Contactfoot team. That person is not told who reported the link or why.",
     "protect.guardian.my_link": "{name}, linked to you as your parent or guardian",
     "protect.guardian.private": "{name} is not told who reported the link or why.",
