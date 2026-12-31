@@ -15,8 +15,8 @@ use Inertia\Inertia;
 use Inertia\Response;
 
 /**
- * Administration › Requests (/admin/requests; admin accounts only: routes/web.php): plan, gift and Photographer Pro
- * requests, newest first, filtered by type and status; the team marks one contacted or closed with a note for the team,
+ * Administration › Requests (/admin/requests; admin accounts only: routes/web.php): plan, gift, Photographer Pro and
+ * sponsor pack requests, newest first, filtered by type and status; the team marks one contacted or closed with a note for the team,
  * and can undo a request's latest decision. Everything goes through AdminRequests. Errors are translation keys
  * (admin.errors.*).
  */

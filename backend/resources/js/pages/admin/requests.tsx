@@ -10,13 +10,14 @@ import { shortDate } from '@shared/i18n';
 import { useState } from 'react';
 
 /**
- * Administration › Requests (part 3b, decisions.md 2026-12-24): plan requests, Player Pro gift requests and Photographer
- * Pro requests (AdminRequests), newest first, with type and status filters. The team marks a request contacted or closed
- * with a note kept for the team (no payment, the member's plan never changes); the member sees only the status on Plans.
+ * Administration › Requests (part 3b, decisions.md 2026-12-24): plan requests, Player Pro gift requests, Photographer Pro
+ * requests and sponsors' pack requests (AdminRequests, 2026-12-31), newest first, with type and status filters. The team
+ * marks a request contacted or closed with a note kept for the team (no payment, the member's plan never changes); the
+ * member sees only the status on Plans (a sponsor: on Sponsors).
  * The latest decisions are listed below with Undo. Never an email, phone or date of birth: "Find this account" opens the
  * Accounts tab's search by name.
  */
-type RequestType = 'plan' | 'gift' | 'photographer';
+type RequestType = 'plan' | 'gift' | 'photographer' | 'sponsor';
 type Status = 'waiting' | 'contacted' | 'closed';
 type Filter = 'open' | 'waiting' | 'contacted' | 'closed' | 'all';
 
@@ -35,6 +36,9 @@ interface Row {
     /** A gift: the giver's child (first name only while the link counts) or another player as typed. */
     recipient?: { kind: 'child' | 'other'; name: string | null; link_counts: boolean };
     studio?: { name: string | null; city: string | null; country: string | null; listed: boolean };
+    /** A sponsor pack (sponsor_packs code) and the sponsor's programme as typed. */
+    pack?: string;
+    brand?: { name: string | null; kind: string | null; country: string | null; listed: boolean };
     last: { decision: string; on: string | null; by: string | null; reason: string | null } | null;
 }
 
@@ -59,7 +63,7 @@ interface Props extends AdminFrame {
 
 type Pending = { kind: 'decide'; row: Row; decision: 'contacted' | 'closed' } | { kind: 'undo'; decision: Decided };
 
-const TYPES: RequestType[] = ['plan', 'gift', 'photographer'];
+const TYPES: RequestType[] = ['plan', 'gift', 'photographer', 'sponsor'];
 const FILTERS: Filter[] = ['open', 'waiting', 'contacted', 'closed', 'all'];
 
 const chip = (on: boolean) =>
@@ -114,7 +118,8 @@ export default function AdminRequests(props: Props) {
         }
         return {
             title: t(`admin.requests.${pending.decision}_title`, { name: memberName(pending.row.member?.name) }),
-            text: t(`admin.requests.${pending.decision}_text`),
+            // A sponsor sees the status on Sponsors, not on Plans.
+            text: t(`admin.requests.${pending.row.type === 'sponsor' ? 'sponsor_' : ''}${pending.decision}_text`),
             hint: t('admin.reason.hint_team'),
             confirm: t(`admin.requests.${pending.decision}`),
         };
@@ -256,6 +261,9 @@ function RequestCard({ row, error, onDecide }: { row: Row; error?: string; onDec
         if (row.type === 'gift') {
             return t('admin.requests.gift_line', { length: t('pricing.gift.length', { count: row.months ?? 0 }) });
         }
+        if (row.type === 'sponsor') {
+            return t('admin.requests.pack_line', { pack: t(`sponsor_packs.${row.pack}`), price: t(`sponsors.price.${row.pack}`) });
+        }
         return t('plans.photographer_pro');
     })();
 
@@ -291,6 +299,16 @@ function RequestCard({ row, error, onDecide }: { row: Row; error?: string; onDec
                         place: isolate([row.studio.city, label.country(row.studio.country)].filter(Boolean).join(', ')),
                     })}
                     {!row.studio.listed && <span className="text-mute block">{t('admin.requests.not_listed')}</span>}
+                </p>
+            )}
+            {row.brand && (
+                <p className="text-sm [overflow-wrap:anywhere]">
+                    {t('admin.requests.brand', {
+                        name: isolate(row.brand.name ?? ''),
+                        kind: row.brand.kind ? t(`sponsor_kinds.${row.brand.kind}`) : '',
+                        country: label.country(row.brand.country),
+                    })}
+                    {!row.brand.listed && <span className="text-mute block">{t('admin.requests.not_listed_sponsor')}</span>}
                 </p>
             )}
             <p className="text-mute text-sm">

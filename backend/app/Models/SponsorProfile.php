@@ -17,7 +17,8 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * Administration page: "Profile checked by Contactfoot" (checked_at) or "not confirmed" (not_confirmed_at), see
  * AdminChecked. Changing the name, type, country or text ("What players get") clears the check.
  * No email/phone is ever shown: players apply on the page and the sponsor answers in Messages (safety rules there).
- * pack / pack_requested_at: the sponsor asked for a sponsor pack (no payment system yet; Plans page later).
+ * pack / pack_requested_at: the sponsor asked for a sponsor pack (no payment system yet; Plans page later). The team marks
+ * the request contacted or closed on Administration › Requests (pack_review_status / pack_reviewed_at, AdminRequests).
  *
  * Administration part 2b (B84, decisions.md 2026-12-24): `name` and `offer` are what the sponsor typed last (their form
  * and their own card). Players see the latest approved version of these texts (SponsorText, approvedText): a new or
@@ -55,6 +56,7 @@ class SponsorProfile extends Model
         return [
             'listed' => 'boolean',
             'pack_requested_at' => 'datetime',
+            'pack_reviewed_at' => 'datetime',
             'checked_at' => 'datetime',
             'not_confirmed_at' => 'datetime',
         ];
@@ -63,7 +65,14 @@ class SponsorProfile extends Model
     protected static function booted(): void
     {
         // An admin checked one profile: a new name, type, country or text must be checked again ("not confirmed" stays).
-        static::saving(fn (SponsorProfile $profile) => $profile->clearCheckWhenChanged());
+        static::saving(function (SponsorProfile $profile) {
+            $profile->clearCheckWhenChanged();
+            // Administration › Requests (2026-12-31): another pack, or a pack removed or asked again, waits for the team again.
+            if ($profile->isDirty(['pack', 'pack_requested_at'])) {
+                $profile->pack_review_status = null;
+                $profile->pack_reviewed_at = null;
+            }
+        });
         // Part 2b: a new or changed name or text waits for the team before players see it.
         static::saved(function (SponsorProfile $profile) {
             if ($profile->wasRecentlyCreated || $profile->wasChanged(['name', 'offer'])) {
