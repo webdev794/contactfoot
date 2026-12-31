@@ -19,7 +19,7 @@
 // - opens other websites in the phone's browser and phone / email / WhatsApp links in their app;
 // - lets file inputs pick photos, videos and documents (camera permission in app.json);
 // - hands "Copy my data" (a JSON file the page makes in the browser) to the phone's share sheet as text, a picture it
-//   makes (the QR code PNG, B310) as a file, and other downloads to
+//   makes (the QR code PNG or SVG, B310) as a file, and other downloads to
 //   Android's download manager or, on iPhone, to the browser;
 // - Share (phone app part 5, lib/share.ts): while on screen, tells the header's Share button its page; a tap asks the
 //   page for its address and title (else the last address known) and opens the share sheet;
@@ -125,8 +125,8 @@ const DOWNLOAD_BRIDGE = `(function () {
     if (!b || b.size > ${MAX_SHARE_CHARS} || !window.ReactNativeWebView) return false;
     var name = String(a.download || 'contactfoot.txt');
     var type = String(b.type || '');
-    // B310: a picture (the QR code PNG) is sent as data, not read as text.
-    var asText = /^(text\/|application\/(json|xml)|image\/svg)/i.test(type) || (!type && !/\.(png|jpe?g|gif|webp|pdf)$/i.test(name));
+    // B310: a picture (the QR code PNG, and its SVG "for printing") is sent as data, not read as text.
+    var asText = /^(text\/|application\/(json|xml))/i.test(type) || (!type && !/\.(png|jpe?g|gif|webp|svg|pdf)$/i.test(name));
     var r = new FileReader();
     r.onload = function () {
       window.ReactNativeWebView.postMessage(JSON.stringify(asText
