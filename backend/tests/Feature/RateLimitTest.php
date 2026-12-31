@@ -46,6 +46,9 @@ it('uses a named limiter with its own counter on every throttled site route', fu
     // My posted offers › Verification documents (decisions.md 2026-12-31): a club's staff sending a new proof document.
     $named = [...$named, 'club-document-uploads'];
     expect(collect(Route::getRoutes()->getByName('club_documents.store')->gatherMiddleware()))->toContain('throttle:club-document-uploads');
+    // Network › Community: "Show older posts" pages (decisions.md 2026-12-31).
+    $named = [...$named, 'community-pages'];
+    expect(collect(Route::getRoutes()->getByName('community.older')->gatherMiddleware()))->toContain('throttle:community-pages');
     foreach ($named as $name) {
         expect(RateLimiter::limiter($name))->not->toBeNull();
     }

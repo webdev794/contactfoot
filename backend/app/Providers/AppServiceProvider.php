@@ -105,6 +105,8 @@ class AppServiceProvider extends ServiceProvider
             'community-posts' => [5, 30],
             'community-likes' => [60, 600],
             'community-reports' => [10, 30],
+            // Network › Community: "Show older posts" pages (guests by IP; a reader scrolls back through a few pages).
+            'community-pages' => [30, 300],
             // Network › Sponsors: a sponsor saving their profile (or asking for a pack), and players applying to or
             // withdrawing from a programme (each application rings the sponsor's bell).
             'sponsors' => [30, 300],
