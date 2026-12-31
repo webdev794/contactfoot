@@ -31,19 +31,28 @@
 //   replace a saved page with their JSON answer; a page changed by such a request (a sign-in, a form sent) is saved
 //   again in the background; no /app/badge answer (offline) reloads nothing; a page chosen again while a saved copy
 //   shows opens again from it (a reload would ask the network).
+// - B269 again (2026-12-31, phone check of 12-30): when the app knows Contactfoot can't be reached (the phone has no
+//   network, lib/network.ts, or the website did not answer the app's last call), a page chosen in the tab's list opens
+//   straight from its saved copy in the WebView on screen (cache mode set in the same update as the new address),
+//   never first from the network (appWeb.ts choosePage); a WebView made to show a saved copy whose first load fails
+//   asks once more (a reload). Diagnostics for phone checks: one "CF-OFFLINE" line per page chosen / load / failure /
+//   reopen / retry / background save, and a cache-only probe of the pages loaded before (adb logcat -s ReactNativeJS),
+//   with no personal data (appWeb.ts logAddress).
 // The browser version (Expo web, for testing) is site-view.web.tsx.
 
 import {
   APP_USER_AGENT_MARKER,
+  choosePage,
   INERTIA_NO_CACHE_HEADER,
   linkAction,
+  logAddress,
   memberReload,
   nextOfflineView,
   MAX_SAVED_IN_BACKGROUND,
   ONLINE_VIEW,
   pageToSave,
   resaveDue,
-  sameChoiceStep,
+  SAVED_RETRY_MS,
   showsSavedCopyBar,
   sitePath,
   webCacheMode,
@@ -66,7 +75,7 @@ import { useColors } from '@/hooks/use-colors';
 import { useAccount } from '@/lib/account';
 import { pageUrl, SITE_URL } from '@/lib/config';
 import { useI18n } from '@/lib/i18n';
-import { problemOf } from '@/lib/network';
+import { phoneOffline, problemOf } from '@/lib/network';
 import { openWebsite } from '@/lib/pages';
 import { clearShareTarget, setShareTarget, sharePage } from '@/lib/share';
 import { releaseHiddenWebViews, useWebViewSlot } from '@/lib/webview-pool';
@@ -206,6 +215,39 @@ const STOP_SAVE_SCRIPT = `(function () { if (window.__cfSaveStop) window.__cfSav
 true;`;
 
 /**
+ * B269 diagnostics for phone checks (`adb logcat -s ReactNativeJS`, lines starting "CF-OFFLINE"; release builds too):
+ * one short line per event, with the page's address reduced to its page name, `lang` and parameter names
+ * (appWeb.ts logAddress): no personal data. Android only (saved copies).
+ */
+function offlineLog(event: string, url: string | null, details: string) {
+  if (!SAVED_COPIES) return;
+  console.log(`CF-OFFLINE ${event} ${url === null ? '-' : logAddress(SITE_URL, url)} ${details}`);
+}
+
+/** Pages whose saved copy is checked after each page loaded from the network (diagnostics). */
+const MAX_PROBED = 6;
+
+/**
+ * B269 diagnostics: asks the WebView's cache (only the cache, never the network: `only-if-cached`) whether it holds a
+ * usable copy of each address, as an offline page load would; answers 200 (a copy) or 0 (none, or one that does not
+ * match). Run only while the WebView loads normally (in cache mode Android would ask the network for a missing copy).
+ */
+const probeScript = (urls: string[]) => `(function () {
+  try {
+    var urls = ${JSON.stringify(urls)};
+    if (!window.ReactNativeWebView || typeof fetch !== 'function') return;
+    Promise.all(urls.map(function (u) {
+      return fetch(u, { cache: 'only-if-cached', mode: 'same-origin', credentials: 'same-origin', headers: { Accept: 'text/html,application/xhtml+xml' } })
+        .then(function (r) { try { if (r.body) r.body.cancel(); } catch (e) {} return r.status; })
+        .catch(function () { return 0; });
+    })).then(function (status) {
+      window.ReactNativeWebView.postMessage(JSON.stringify({ type: 'probe', urls: urls, status: status }));
+    });
+  } catch (e) {}
+})();
+true;`;
+
+/**
  * B310: a file the page made (a picture such as the QR code PNG, as a data: address) is saved in the app's cache and
  * offered in the share sheet as that file (save it, or send it in a chat app).
  */
@@ -244,6 +286,7 @@ export function SiteView({ path, nonce = 0, onPathChange, onSiteHome, injectOnLo
   const viewRef = useRef<OfflineView>(ONLINE_VIEW);
   /** A new number opens the page in a new WebView (with the new cache mode, or without the old history). */
   const [mount, setMount] = useState(0);
+  const mountRef = useRef(0);
   /** A new number loads `uri` again (a page chosen in the tab's list), in the same WebView: its history is kept. */
   const [opened, setOpened] = useState(0);
   const failed = view.failed;
@@ -258,7 +301,8 @@ export function SiteView({ path, nonce = 0, onPathChange, onSiteHome, injectOnLo
   const current = useRef(uri);
   const loaded = useRef(false);
   const leftHome = useRef(false);
-  /** Share (part 5): this screen's id for the header's button, whether it is on screen, the Share waiting for the page. */
+  /** Share (part 5): this screen's id for the header's button (also in the diagnostics), whether it is on screen, the
+   * Share waiting for the page. */
   const owner = useId();
   const focused = useRef(false);
   const shareWait = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -268,16 +312,66 @@ export function SiteView({ path, nonce = 0, onPathChange, onSiteHome, injectOnLo
   /** When each address was last saved again after a request of the website (B269). */
   const resavedAt = useRef(new Map<string, number>());
   const clearingRef = useRef(clearing);
+  /** The website answered the app's last call (lib/account.tsx; null: not known yet). */
+  const lastOnline = useRef(online);
+  const lastEpoch = useRef(webEpoch);
+  /** B269: a WebView just made to show a saved copy: if its first load fails, it asks once more (a reload). */
+  const retrySaved = useRef(false);
+  const retryTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  /** B269 diagnostics: addresses this screen loaded in full (newest last), and the page whose copies were probed. */
+  const fullLoads = useRef<string[]>([]);
+  const probedDoc = useRef<string | null>(null);
+
+  /** For the diagnostics: this screen, its WebView, the cache mode in use. */
+  const logTag = () => `v=${owner} w=${lastEpoch.current}-${mountRef.current} mode=${webCacheMode(viewRef.current.source)}`;
 
   /** Opens an address in a new WebView (new cache mode, or a fresh start), without the old history. */
-  const reopen = (url: string) => {
+  const reopen = (url: string, why: string) => {
     clearServerError();
+    stopRetry();
     canGoBack.current = false;
     loaded.current = false;
     current.current = url;
+    mountRef.current += 1;
+    retrySaved.current = viewRef.current.source === 'saved';
+    offlineLog('reopen', url, `why=${why} ${logTag()}`);
     setUri(url);
-    setMount((m) => m + 1);
+    setMount(mountRef.current);
     setProgress(0.05);
+  };
+
+  function stopRetry() {
+    if (retryTimer.current) clearTimeout(retryTimer.current);
+    retryTimer.current = null;
+  }
+
+  /**
+   * B269: whether the app knows Contactfoot can't be reached now: the phone has no network ('phone'), or the website
+   * did not answer the app's last call ('site'); null: not known (pages load normally).
+   */
+  const offlineNow = (): 'phone' | 'site' | null =>
+    phoneOffline() ? 'phone' : lastOnline.current === false ? 'site' : null;
+
+  /** B269: offline known, a WebView about to load its page again takes it from the saved copies (Android). */
+  const savedIfOffline = () => {
+    if (!SAVED_COPIES || viewRef.current.source === 'saved' || offlineNow() === null) return;
+    viewRef.current = { source: 'saved', failed: false };
+    setView(viewRef.current);
+    void problemOf(false).then(setProblem);
+  };
+
+  /**
+   * B269: the first load of a WebView made to show a saved copy failed: asked once more in the same WebView, which
+   * has read saved copies since it was made (a reload in cache mode reads the copy).
+   */
+  const retryFromSaved = (url: string) => {
+    stopRetry();
+    retryTimer.current = setTimeout(() => {
+      retryTimer.current = null;
+      if (viewRef.current.source !== 'saved' || current.current !== url) return;
+      offlineLog('retry', url, logTag());
+      ref.current?.reload();
+    }, SAVED_RETRY_MS);
   };
 
   function clearServerError() {
@@ -290,7 +384,7 @@ export function SiteView({ path, nonce = 0, onPathChange, onSiteHome, injectOnLo
     const next = nextOfflineView(viewRef.current, event, SAVED_COPIES);
     viewRef.current = next.view;
     setView(next.view);
-    if (next.reopen) reopen(url);
+    if (next.reopen) reopen(url, event);
   };
 
   // A page of the tab's list was chosen (or chosen again): open it, keeping the history.
@@ -302,17 +396,30 @@ export function SiteView({ path, nonce = 0, onPathChange, onSiteHome, injectOnLo
     }
     const target = pageUrl(path, locale);
     clearServerError();
-    const failedBefore = viewRef.current.failed;
-    if (failedBefore) {
-      // The panel goes; the page loads from the same source (the network, or the saved copies while offline).
-      viewRef.current = { source: viewRef.current.source, failed: false };
-      setView(viewRef.current);
+    stopRetry();
+    retrySaved.current = false;
+    // The panel goes. B269: offline known, the page opens straight from its saved copy (cache mode set with the new
+    // address, in the WebView on screen), never first from the network (packages/shared/src/appWeb.ts choosePage).
+    const before = viewRef.current;
+    const offline = offlineNow();
+    const choice = choosePage(before, {
+      same: target === current.current && (before.failed || loaded.current),
+      offline: offline !== null,
+      savedCopies: SAVED_COPIES,
+    });
+    offlineLog(
+      'choose',
+      target,
+      `action=${choice.action} offline=${offline ?? 'no'} ${logTag()} next=${webCacheMode(choice.view.source)}`,
+    );
+    if (choice.view.source !== before.source || choice.view.failed !== before.failed) {
+      viewRef.current = choice.view;
+      setView(choice.view);
+      if (choice.view.source === 'saved' && before.source !== 'saved') void problemOf(false).then(setProblem);
     }
-    if (target === current.current && (failedBefore || loaded.current)) {
-      // B269: offline (a saved copy or the panel), a new WebView opens the saved copy; a reload asks the network.
-      if (sameChoiceStep(viewRef.current) === 'reopen') reopen(target);
-      else ref.current?.reload();
-    } else {
+    if (choice.action === 'reopen') reopen(target, 'choose');
+    else if (choice.action === 'reload') ref.current?.reload();
+    else {
       // B254: the app opens the page itself (the WebView's loadUrl, through a new source), never by the page's
       // script: Android's WebView skips on back a page that changed address by script without a tap in it, so the
       // page before was lost and back left the tab. A new number loads it even when the source's address is the same.
@@ -329,7 +436,11 @@ export function SiteView({ path, nonce = 0, onPathChange, onSiteHome, injectOnLo
   useEffect(() => {
     if (wasLive.current === live) return;
     wasLive.current = live;
-    if (live) reopen(withLang(current.current, locale));
+    if (live) {
+      // B269: offline known, it opens from the saved copy at once (not first from the network).
+      savedIfOffline();
+      reopen(withLang(current.current, locale), 'return');
+    }
     // Only the change from released to alive opens the page.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [live]);
@@ -343,7 +454,6 @@ export function SiteView({ path, nonce = 0, onPathChange, onSiteHome, injectOnLo
   }, [locale]);
 
   // The saved pages and cookies were cleared (a member signed out): a new WebView, without history, at the tab's page.
-  const lastEpoch = useRef(webEpoch);
   useEffect(() => {
     if (lastEpoch.current === webEpoch) return;
     lastEpoch.current = webEpoch;
@@ -351,7 +461,8 @@ export function SiteView({ path, nonce = 0, onPathChange, onSiteHome, injectOnLo
     setView(ONLINE_VIEW);
     savedInBackground.current = [];
     resavedAt.current.clear();
-    reopen(pageUrl(path, locale));
+    fullLoads.current = [];
+    reopen(pageUrl(path, locale), 'cleared');
     // Only a new clearing starts again.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [webEpoch]);
@@ -375,6 +486,7 @@ export function SiteView({ path, nonce = 0, onPathChange, onSiteHome, injectOnLo
     () => () => {
       if (saveTimer.current) clearTimeout(saveTimer.current);
       if (shareWait.current) clearTimeout(shareWait.current);
+      if (retryTimer.current) clearTimeout(retryTimer.current);
     },
     [],
   );
@@ -403,6 +515,7 @@ export function SiteView({ path, nonce = 0, onPathChange, onSiteHome, injectOnLo
       }
       if (!saved.has(target))
         savedInBackground.current = [...savedInBackground.current, target].slice(-MAX_SAVED_IN_BACKGROUND);
+      offlineLog('save', target, `visit=${afterVisit} ${logTag()}`);
       ref.current.injectJavaScript(saveScript(target));
     }, SAVE_DELAY_MS);
   };
@@ -442,7 +555,6 @@ export function SiteView({ path, nonce = 0, onPathChange, onSiteHome, injectOnLo
   );
 
   // The website answers the app again after failing to: pages load normally again (saved copy or panel replaced).
-  const lastOnline = useRef(online);
   useEffect(() => {
     const was = lastOnline.current;
     lastOnline.current = online;
@@ -505,6 +617,24 @@ export function SiteView({ path, nonce = 0, onPathChange, onSiteHome, injectOnLo
     if (nav.url && nav.url !== 'about:blank') onUrl(nav.url);
   };
 
+  /**
+   * A page's own script ran (its first address message): the page really loaded (no second try needed). B269
+   * diagnostics: while pages load normally, the cache is asked whether the pages this screen loaded before still have a
+   * usable saved copy (cache only, never the network).
+   */
+  const noteDocument = (documentUrl: string) => {
+    retrySaved.current = false;
+    if (probedDoc.current === documentUrl) return;
+    probedDoc.current = documentUrl;
+    if (!SAVED_COPIES || sitePath(SITE_URL, documentUrl) === null) return;
+    // The address exactly as loaded (the cache's key), without its #part.
+    const doc = documentUrl.replace(/#.*$/, '');
+    fullLoads.current = [...fullLoads.current.filter((u) => u !== doc), doc].slice(-MAX_PROBED);
+    if (viewRef.current.source !== 'network' || !ref.current) return;
+    const background = savedInBackground.current.slice(-2).filter((u) => !fullLoads.current.includes(u));
+    ref.current.injectJavaScript(probeScript([...fullLoads.current, ...background]));
+  };
+
   const onMessage = (event: WebViewMessageEvent) => {
     let data: unknown;
     try {
@@ -523,10 +653,22 @@ export function SiteView({ path, nonce = 0, onPathChange, onSiteHome, injectOnLo
       doc?: unknown;
       title?: unknown;
       visit?: unknown;
+      urls?: unknown;
+      status?: unknown;
     };
     if (d.type === 'path' && typeof d.url === 'string') {
       onUrl(d.url);
-      if (typeof d.doc === 'string') scheduleSave(d.doc, d.url, d.visit === true);
+      if (typeof d.doc === 'string') {
+        noteDocument(d.doc);
+        scheduleSave(d.doc, d.url, d.visit === true);
+      }
+      return;
+    }
+    if (d.type === 'probe' && Array.isArray(d.urls) && Array.isArray(d.status)) {
+      const status = d.status;
+      d.urls.slice(0, MAX_PROBED + 2).forEach((u, i) => {
+        if (typeof u === 'string') offlineLog('probe', u, `cached=${status[i] === 200 ? 'yes' : 'no'} status=${Number(status[i]) || 0} ${logTag()}`);
+      });
       return;
     }
     if (d.type === 'share') {
@@ -596,6 +738,7 @@ export function SiteView({ path, nonce = 0, onPathChange, onSiteHome, injectOnLo
           }}
           onNavigationStateChange={onNavigation}
           onLoadStart={({ nativeEvent }) => {
+            offlineLog('start', nativeEvent.url, logTag());
             // Another page loads: the server error panel of the page before goes.
             if (serverErrorUrl.current !== null && nativeEvent.url !== serverErrorUrl.current) clearServerError();
             setProgress((p) => (p >= 1 ? 0.05 : p));
@@ -612,15 +755,28 @@ export function SiteView({ path, nonce = 0, onPathChange, onSiteHome, injectOnLo
             loaded.current = true;
             refreshSoon();
           }}
-          onLoad={() => step('loaded')}
+          onLoad={({ nativeEvent }) => {
+            // Android also sends this just before a failure (then an "error" line follows).
+            offlineLog('finish', nativeEvent.url, logTag());
+            step('loaded');
+          }}
           onError={({ nativeEvent }) => {
             // The saved copy of the page that failed (a page of the website), else of the page on screen.
             const failedUrl =
               nativeEvent.url && sitePath(SITE_URL, nativeEvent.url) !== null ? nativeEvent.url : current.current;
+            offlineLog(
+              'error',
+              failedUrl,
+              `code=${nativeEvent.code} ${String(nativeEvent.description).replace(/\s+/g, '_').slice(0, 60)} ${logTag()}`,
+            );
+            // B269: the first load of a WebView made to show a saved copy failed: one more try in it (a reload).
+            const retry = viewRef.current.source === 'saved' && retrySaved.current;
+            retrySaved.current = false;
             // The text depends on the phone's network (read first, so the panel shows the right one at once).
             void problemOf(false).then((p) => {
               setProblem(p);
               step('load-error', failedUrl);
+              if (retry) retryFromSaved(failedUrl);
             });
             // Tells the app it is offline, so it notices when the network comes back.
             void refresh();
@@ -629,7 +785,8 @@ export function SiteView({ path, nonce = 0, onPathChange, onSiteHome, injectOnLo
             // Android: the page's process is gone, so this WebView can't be used again: a new one at the same address.
             // Killed by the system (not a crash) = low memory: the WebViews not on screen are released too.
             if (!nativeEvent.didCrash) releaseHiddenWebViews();
-            reopen(withLang(current.current, locale));
+            savedIfOffline();
+            reopen(withLang(current.current, locale), 'process-gone');
           }}
           onContentProcessDidTerminate={() => {
             // iPhone: the page's process ended (most often for memory): release the others, reload this one.

@@ -300,7 +300,8 @@ export function pageToSave(
 //    guest's sign-in panel): such a page is saved again in the background (pageToSave `afterVisit`);
 // 3. going offline makes /app/badge fail, which read as "signed out" and reloaded every WebView without network: the
 //    page on screen then failed even with a saved copy (memberReload: no answer is no change); and a page chosen again
-//    while a saved copy shows was reloaded (a reload asks the network): it now opens again from the saved copy.
+//    while a saved copy shows was reloaded (a reload asks the network): it now opens again from the saved copy
+//    (choosePage, below).
 
 /**
  * Added by the app to the website's own requests (X-Inertia): Chromium skips its cache for a request carrying
@@ -333,8 +334,66 @@ export function memberReload(
     return { known: now, reload: view.source === 'network' && !view.failed };
 }
 
+// ---------------------------------------------------------------------------------------------------------------------
+// B269 again (phone check 2026-12-30, APK preview 6): offline, the first page chosen in each tab showed the panel, the
+// next one its saved copy. Every page that failed had first been asked from the network (the WebView still in normal
+// cache mode: the app did not know yet it was offline), then opened again in a new WebView in cache mode; every page
+// that worked was loaded by a WebView already in cache mode. The app now knows it is offline before a page is chosen
+// (the phone's network, lib/network.ts; or no answer to the app's last call) and loads the page straight from its saved
+// copy in the WebView on screen; a page that still fails from its saved copy in a new WebView is asked once more there.
+
 /**
- * The page on screen chosen again in the tab's list: `reload` from the network; while a saved copy shows (offline),
- * `reopen` in a new WebView, which takes the saved copy (Android's reload asks the network, so it failed offline).
+ * What the app does with a page chosen in a tab's list (or chosen again):
+ * - load: another address: the WebView loads it (a new source; a new cache mode goes in the same update, before the
+ *   load);
+ * - reload: the address on screen (or the one that failed) again, in the cache mode the WebView already has (Android's
+ *   reload reads the saved copy in cache mode);
+ * - reopen: the address on screen again while the cache mode changes now: a new WebView, which has its cache mode
+ *   before its first load (a WebView does not load its own address again from a new source).
  */
-export const sameChoiceStep = (view: OfflineView): 'reload' | 'reopen' => (view.source === 'saved' ? 'reopen' : 'reload');
+export type ChoiceAction = 'load' | 'reload' | 'reopen';
+
+/**
+ * The offline state a chosen page opens with, and how. `same`: the address chosen is the one on screen (shown or
+ * failed); `offline`: the app knows Contactfoot can't be reached now; `savedCopies`: the phone has saved copies
+ * (Android). Offline known, the page opens from its saved copy at once, never first from the network; the panel goes.
+ * Not offline, the source stays (a saved copy shown stays until the website answers again: `back-online`).
+ */
+export function choosePage(
+    view: OfflineView,
+    opts: { same: boolean; offline: boolean; savedCopies: boolean },
+): { view: OfflineView; action: ChoiceAction } {
+    const source: PageSource = opts.savedCopies && opts.offline ? 'saved' : view.source;
+    const next: OfflineView = { source, failed: false };
+    if (!opts.same) return { view: next, action: 'load' };
+    return { view: next, action: source === view.source ? 'reload' : 'reopen' };
+}
+
+/** A WebView made to show a saved copy whose first load failed asks it once more after this long (a reload). */
+export const SAVED_RETRY_MS = 300;
+
+/**
+ * An address for the app's diagnostics log (CF-OFFLINE lines, read with adb logcat during phone checks), without
+ * personal data: the path inside the website with only its first part kept as is (a page name such as "coaches";
+ * ids, tokens and names after it become ":x"), `lang` and only the names of the other parameters. Another site:
+ * "(other)".
+ */
+export function logAddress(base: string, url: string): string {
+    const path = sitePath(base, url);
+    const parts = splitUrl(url);
+    if (path === null || !parts) return '(other)';
+    const segments = path
+        .split('/')
+        .filter((s) => s !== '')
+        .map((s, i) => (i === 0 && /^[a-z][a-z-]{0,30}$/.test(s) ? s : ':x'));
+    const params = parts.query
+        .replace(/^\?/, '')
+        .split('&')
+        .filter((p) => p !== '')
+        .map((p) => {
+            const [name, value = ''] = p.split('=');
+            if (/^lang$/i.test(name)) return `lang=${/^[a-z]{2}$/i.test(value) ? value : ':x'}`;
+            return /^[a-z_]{1,20}$/i.test(name) ? name : ':x';
+        });
+    return `/${segments.join('/')}${params.length ? `?${params.join('&')}` : ''}`;
+}
