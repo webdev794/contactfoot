@@ -5,6 +5,53 @@ Newest entry on top. Each entry says: where we stopped, what is half-done, what 
 
 How to resume: open the project and tell Claude "read notes/resume_notes.md and continue".
 
+## 2026-12-31 (Thu) 17:17: agents paused (owner); tar applied; phone check next
+
+**Where we stopped.** All agents are stopped and the heavy-job lock is free.
+- **Tar:** today's tar `contactfoot-2026-12-31_165258-update.tar.gz` (322b717 since 89f7f03) is live on the test site. /_deploy was all OK: 6 migrations, seeders, demo dates.
+- **Live check from the PC:** 25 pages answer 200 and the new build `app-CcjsF9q2.js` loads.
+- **The next tar** is an update since 322b717; `releases/last-release.json` has it.
+- **Pushes:** origin is at 48a19f6. Not pushed: 1f9bfe6 and the notes commits after it. The owner did not answer "push now?", so push only when asked, with the scan, giving the scanned hash.
+- **Owner's DB:** migrated through 300004. Backup `before-profile-reports-2026-12-31.sqlite`.
+- **Owner's rule (12-31): no extra work on C:.** Briefs and helper scripts now live in `E:\Projects\claude\work\main-setup`: worker-rules.txt, taskA/taskB/job briefs, prepush/scan.py, db/backup.php, eas.py, poll-build.sh, phone-setup.txt. The old C: scratchpad was emptied with the owner's OK.
+  - Before starting agents, change every C: scratchpad path in worker-rules.txt and the briefs to `E:\Projects\claude\work`.
+  - `E:\Projects\claude\work\tar-check-1231` may be deleted.
+
+**Done since 13:08:**
+- **Merges:** stream-b 010f623 and 66081ab were merged. Worker A did Messages attachments, B321/B322, 77b6380 and fc4b47f (B324, B325); these are in the tar.
+- **Worker A 1f9bfe6 "Report this profile"** (spec 92, migration `2026_12_31_300004`): NOT in the tar and NOT tested. Draft tester brief: `E:\Projects\claude\work\main-setup\job47-draft.txt`.
+
+**First next time:**
+1. **Merge stream-b** (worktree `E:\Projects\contactfoot-b`, at e642a92). These 4 commits are not merged and not tested:
+   - 04fe190 Compare offers "Fill from my offers";
+   - 436f436 B323, B326, B327;
+   - bd4326c web-offers count plural;
+   - e642a92 Compare players saved comparisons (migration `2026_12_31_500003`).
+
+   Expect conflicts in decisions.md (keep both sides) and in the locales (`--theirs`, then build-locales, `--check`, build-mail-bells `--check`). Then back up the owner's DB, `migrate --path` for 500003, build, and run the filtered tests under the lock.
+2. **Tester:**
+   - job 47 (draft): Report this profile, and verify B324/B325;
+   - then a job for the 4 stream-b commits, verifying B323/B326/B327.
+3. **Workers:**
+   - A: B328, and log and fix **B330**. B330: plurals.test.ts has 3 failures on main. In the photographers' portfolio.tsx, `count: number(...)` is passed. Arabic `admin.reports.trial_sent.two` repeats the number (spec 87). Run the test again first for the exact lines.
+   - B: B329 (accented names sort after Z; paging cursor), then task 3 in `taskB-1231d.txt` (admin paging for Sponsor texts, News, Scores).
+4. **Client list:** tested items go under the 2027-01-01 date:
+   - Report this profile;
+   - web offers, once B323–B327 are verified;
+   - directory paging, once B329 is fixed;
+   - Compare offers and players.
+
+**End of day today:**
+- Phone check of **APK preview 7**: B269 offline (`adb logcat -s ReactNativeJS`, `CF-OFFLINE`), B310 PNG/SVG shared as files, and message files in the app (file picker, PDF download).
+- Then the iPhone (WebKit) check.
+- The APK link goes in today's client list only if it passes.
+- The result is written below this entry.
+
+**Time estimate:**
+- merge: about 30 minutes;
+- job 47: about 1 hour;
+- stream-b tests: about 1 hour.
+
 ## 2026-12-31 (Thu) 13:08: paused (owner's session limit at 98%)
 
 **Where we stopped.** All agents are stopped and the heavy-job lock is free. Main is at e10f492 (not pushed; origin is at 72a199e). Today's client list in `tasks_done_today.md` has 14 tested items.
