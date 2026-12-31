@@ -31,6 +31,8 @@ interface LinkReport {
     details: string | null;
     about: 'link' | 'conversation' | 'account' | 'other';
     by_child: boolean;
+    /** Another parent or guardian of the child reported the link (Contactfoot Protect). */
+    by_parent: boolean;
 }
 
 interface Held {
@@ -266,11 +268,13 @@ function HeldCard({ link, error, onDecide }: { link: Held; error?: string; onDec
                             <p className="text-mute">
                                 {r.by_child
                                     ? t('admin.guardians.by_child')
-                                    : r.anonymous
-                                      ? t('admin.reports.anonymous')
-                                      : r.by?.name
-                                        ? t('admin.reports.by', { name: isolate(r.by.name), role: r.by.role ? t(`roles.${r.by.role}`) : '' })
-                                        : t('admin.reports.by_deleted')}
+                                    : r.by_parent && r.by?.name
+                                      ? t('admin.guardians.by_parent', { name: isolate(r.by.name) })
+                                      : r.anonymous
+                                        ? t('admin.reports.anonymous')
+                                        : r.by?.name
+                                          ? t('admin.reports.by', { name: isolate(r.by.name), role: r.by.role ? t(`roles.${r.by.role}`) : '' })
+                                          : t('admin.reports.by_deleted')}
                             </p>
                             {r.details && (
                                 <p className="mt-1 break-words whitespace-pre-line" dir="auto">

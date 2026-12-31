@@ -88,10 +88,11 @@ class Report extends Model
             if ($target instanceof CommunityPost) {
                 $target->reported($report);
             }
-            // Guardian link (Q20): any report about a guardian (the link itself, or the guardian's account) puts the
-            // link on hold until an admin checks it.
+            // Guardian link (Q20): a report about a guardian (the link itself, or the guardian's account) puts the link on
+            // hold until an admin checks it: the child's own report always, another parent's (Protect) within the B102
+            // rules (Guardian::reported).
             if ($target instanceof Guardian) {
-                $target->putOnHold($report);
+                $target->reported($report);
             }
             if ($target instanceof User) {
                 Guardian::holdLinksOf($target, $report);

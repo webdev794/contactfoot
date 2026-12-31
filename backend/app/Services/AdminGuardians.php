@@ -116,6 +116,9 @@ final class AdminGuardians
                     default => 'other',
                 },
                 'by_child' => $r->reporter_id !== null && $r->reporter_id === $link->minor_user_id,
+                // Another parent or guardian of the child reported the link (Contactfoot Protect, decisions.md 2026-12-31).
+                'by_parent' => $r->reporter_id !== null && $r->reportable_type === $link->getMorphClass() && ! $r->is_anonymous
+                    && Guardian::where('minor_user_id', $link->minor_user_id)->where('guardian_user_id', $r->reporter_id)->exists(),
             ])->values()->all(),
             'last' => $last ? [
                 'decision' => $last->decision,

@@ -24,13 +24,32 @@ interface MyReport {
      * gone = the item no longer exists; other = an item of another kind. text is the name (null when unknown or erased).
      */
     about: {
-        kind: 'text' | 'offer' | 'trial_day' | 'scholarship' | 'conversation' | 'community_post' | 'guardian_link' | 'gone' | 'other';
+        kind:
+            | 'text'
+            | 'offer'
+            | 'trial_day'
+            | 'scholarship'
+            | 'conversation'
+            | 'community_post'
+            | 'guardian_link'
+            | 'ward_guardian_link'
+            | 'gone'
+            | 'other';
         text: string | null;
+        /** ward_guardian_link: the child whose link another parent or guardian reported. */
+        child?: string | null;
         position?: string | null;
         club?: string | null;
         date?: string | null;
     };
     created_at: string | null;
+}
+
+/** A parent or guardian link this account may report: child is null for the child's own link, else the child's name. */
+interface GuardianLink {
+    id: number;
+    name: string | null;
+    child: string | null;
 }
 
 interface Props {
@@ -39,6 +58,10 @@ interface Props {
     /** Report types offered on the form (codes of report_types.json). */
     reportTypes: string[];
     myReports: MyReport[];
+    /** "Report a parent or guardian link": the links this account may report (empty: no section). */
+    guardianLinks: GuardianLink[];
+    /** The reasons of that form (codes of report_types.json, each worded per side). */
+    guardianReportTypes: string[];
     options: { maxSubject: number; maxDescription: number; agentQueryMin: number };
     /** "Report" from Network › Licensed agents (protect?report=<name>): the agent's name fills the report form. */
     prefill?: string | null;
@@ -73,7 +96,17 @@ function readDraft(): Partial<ReportData> {
     }
 }
 
-export default function Protect({ stats, signedIn, reportTypes, myReports, options, prefill: prefillName, prefillType }: Props) {
+export default function Protect({
+    stats,
+    signedIn,
+    reportTypes,
+    myReports,
+    guardianLinks,
+    guardianReportTypes,
+    options,
+    prefill: prefillName,
+    prefillType,
+}: Props) {
     const t = useT();
     const { number } = useLocale();
     const reportRef = useRef<HTMLElement>(null);
@@ -127,6 +160,9 @@ export default function Protect({ stats, signedIn, reportTypes, myReports, optio
 
             <div className="mt-4 grid items-start gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
                 <div className="flex min-w-0 flex-col gap-4">
+                    {guardianLinks.length > 0 && (
+                        <GuardianLinkReport links={guardianLinks} reasons={guardianReportTypes} maxDescription={options.maxDescription} />
+                    )}
                     <ReportForm sectionRef={reportRef} signedIn={signedIn} reportTypes={reportTypes} options={options} prefill={prefill} />
                     <CheckerPanel texts={CHECKER_TEXTS} withContact />
                 </div>
@@ -281,6 +317,118 @@ function ReportForm({
     );
 }
 
+type GuardianReportData = { type: string; description: string };
+
+/**
+ * "Report a parent or guardian link" (decisions.md 2026-12-31): the child reports one of their links, or another parent or
+ * guardian of the child reports the child's other link. The reasons are worded for each side; none is preselected (B105);
+ * "Something else" needs details. The reported person is never told who reported the link or why.
+ */
+function GuardianLinkReport({ links, reasons, maxDescription }: { links: GuardianLink[]; reasons: string[]; maxDescription: number }) {
+    const t = useT();
+    const [open, setOpen] = useState<number | null>(null);
+    const [sent, setSent] = useState<GuardianLink | null>(null);
+    const form = useForm<GuardianReportData>({ type: '', description: '' });
+    const errors = form.errors as Record<string, string | undefined>;
+    // Names isolated (U+2068 … U+2069): a Latin name keeps its place in an Arabic sentence.
+    const iso = (text: string | null) => `\u2068${text ?? ''}\u2069`;
+
+    const start = (id: number) => {
+        form.reset();
+        form.clearErrors();
+        setSent(null);
+        setOpen(id);
+    };
+
+    const submit = (e: FormEvent, link: GuardianLink) => {
+        e.preventDefault();
+        form.post(route('protect.guardian_report', { link: link.id }), {
+            preserveScroll: true,
+            onSuccess: () => {
+                form.reset();
+                setOpen(null);
+                setSent(link);
+            },
+        });
+    };
+
+    return (
+        <section className={panel}>
+            <h2 className={panelTitle}>{t('protect.guardian.title')}</h2>
+            <p className="text-mute mt-2 text-sm">{t('protect.guardian.intro')}</p>
+            {sent && (
+                <p role="status" className="bg-mint text-pitch mt-3 rounded-[10px] px-3 py-2 text-sm font-semibold">
+                    {t(sent.child ? 'protect.guardian.sent' : 'protect.guardian.sent_child', { name: iso(sent.name) })}
+                </p>
+            )}
+            <ul className="mt-2">
+                {links.map((link) => {
+                    const side = link.child ? 'parent' : 'child';
+                    return (
+                        <li key={link.id} className="border-line border-t py-2 first:border-t-0">
+                            <div className="flex flex-wrap items-center gap-x-3">
+                                <span className="min-w-0 flex-1 font-semibold break-words">
+                                    {link.child
+                                        ? t('protect.guardian.ward_link', { child: iso(link.child), name: iso(link.name) })
+                                        : t('protect.guardian.my_link', { name: iso(link.name) })}
+                                </span>
+                                {open !== link.id && (
+                                    <button type="button" onClick={() => start(link.id)} className={cn(linkBtn, 'ms-auto min-h-11')}>
+                                        {t('protect.guardian.report')}
+                                    </button>
+                                )}
+                            </div>
+                            {open === link.id && (
+                                <form onSubmit={(e) => submit(e, link)} className="mt-2 flex flex-col gap-3" noValidate>
+                                    <fieldset>
+                                        <legend className="text-sm font-semibold">{t('protect.guardian.why')}</legend>
+                                        {reasons.map((code) => (
+                                            <label key={code} className="flex min-h-11 items-center gap-3 text-[15px]">
+                                                <input
+                                                    type="radio"
+                                                    name={`guardian-reason-${link.id}`}
+                                                    value={code}
+                                                    className="accent-pitch size-5 flex-none"
+                                                    checked={form.data.type === code}
+                                                    onChange={() => form.setData('type', code)}
+                                                />
+                                                <span>{t(`protect.guardian.reasons.${side}.${code}`, { child: iso(link.child) })}</span>
+                                            </label>
+                                        ))}
+                                        <FieldError message={errors.type} />
+                                    </fieldset>
+                                    <label className="flex flex-col gap-1 text-sm font-semibold">
+                                        {t(form.data.type === 'other' ? 'protect.guardian.details_required' : 'protect.guardian.details')}
+                                        <textarea
+                                            className={cn(inputClass, 'min-h-24')}
+                                            value={form.data.description}
+                                            onChange={(e) => form.setData('description', e.target.value)}
+                                            maxLength={maxDescription}
+                                            rows={3}
+                                            dir="auto"
+                                        />
+                                        <FieldError message={errors.description} />
+                                    </label>
+                                    <p className="text-mute text-[13px]">{t('protect.guardian.private', { name: iso(link.name) })}</p>
+                                    <div className="flex flex-wrap gap-2">
+                                        <button type="submit" disabled={form.processing || !form.data.type} className={btnSun}>
+                                            {t('protect.guardian.send')}
+                                        </button>
+                                        <button type="button" onClick={() => setOpen(null)} className={btnGhost}>
+                                            {t('opportunities.apply_dialog.cancel')}
+                                        </button>
+                                    </div>
+                                </form>
+                            )}
+                        </li>
+                    );
+                })}
+            </ul>
+            <p className="text-mute mt-3 text-[13px]">{t('protect.report.emergency')}</p>
+        </section>
+    );
+}
+
 /** One agent account found by name; licence flags as on Network › Licensed agents (B70). */
 type AgentFound = { name: string; licence_checked: boolean; licence_not_confirmed: boolean; licence_declared: boolean };
 
@@ -418,6 +566,8 @@ function MyReports({ signedIn, reports }: { signedIn: boolean; reports: MyReport
                 return a.text ? t('protect.mine.community_post_by', { name: iso(a.text) }) : t('protect.mine.community_post');
             case 'guardian_link':
                 return a.text ? t('protect.mine.guardian_link', { name: iso(a.text) }) : t('protect.mine.guardian_link_ended');
+            case 'ward_guardian_link':
+                return t('protect.mine.ward_guardian_link', { child: iso(a.child ?? ''), name: iso(a.text ?? '') });
             case 'gone':
                 return t('protect.mine.gone');
             default:

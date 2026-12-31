@@ -355,6 +355,9 @@ Route::middleware('auth')->prefix('clubs')->name('clubs.')->group(function () {
 Route::get('protect', [ProtectController::class, 'show'])->name('protect');
 Route::get('protect/agents', [ProtectController::class, 'agents'])->middleware('throttle:protect-lookup')->name('protect.agents');
 Route::post('protect/reports', [ProtectController::class, 'report'])->middleware(['auth', 'throttle:protect-report'])->name('protect.report');
+// "Report a parent or guardian link" (decisions.md 2026-12-31): the child, or another parent or guardian of the child.
+Route::post('protect/guardian-links/{link}/report', [ProtectController::class, 'guardianReport'])->whereNumber('link')
+    ->middleware(['auth', 'throttle:reports'])->name('protect.guardian_report');
 
 // Data › Compare offers: public, rule-based comparison of up to three offers (not AI). Computed in the browser only:
 // nothing typed on the page is sent or stored, so there is no other route (CompareOffersController).
