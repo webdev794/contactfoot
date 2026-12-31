@@ -78,6 +78,8 @@ class ClubOffersController extends Controller
                     'refused_reason' => $c->verification_status === 'rejected' ? $this->refusalReason($c) : null,
                     // The club's proof documents with the team's decision on each (2026-12-29); a suspended member opens none.
                     'documents' => $this->documents($c, $user),
+                    // Sending a new proof document (decisions.md 2026-12-31): while the club is not verified, by active staff.
+                    'can_send' => ! $c->isVerified() && ClubDocument::canBeSentBy($user, $c),
                 ])->values() : [],
             'offers' => $offers->map(fn (Offer $o) => $this->offerData($o))->values(),
             'selectedId' => $selected?->id,
@@ -96,6 +98,10 @@ class ClubOffersController extends Controller
                 'maxShort' => self::MAX_SHORT,
                 'today' => today()->toDateString(),
                 'maxDeadline' => today()->addYear()->toDateString(),
+                // Verification documents (decisions.md 2026-12-31): the types a club sends, the file's size limit, the most per club.
+                'documentTypes' => Codes::list('club_document_types'),
+                'maxDocumentKb' => ClubDocument::MAX_KB,
+                'maxDocuments' => ClubDocument::MAX,
             ],
         ]);
     }

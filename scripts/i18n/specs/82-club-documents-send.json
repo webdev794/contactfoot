@@ -1,0 +1,176 @@
+{
+    "// note": "My posted offers › Verification documents: a club's staff send a new proof document (also a first one) while the club is not verified; a refused club is waiting again (2026-12-31, decisions.md 'Club proof documents sent from My posted offers'). Replaces the temporary club_documents.resend. Manual texts: review by native speakers.",
+
+    "club_documents.none": {
+        "manual": {
+            "fr": "Aucun document envoyé pour l'instant.",
+            "en": "No document sent yet.",
+            "es": "Todavía no se ha enviado ningún documento.",
+            "pt": "Ainda não foi enviado nenhum documento.",
+            "de": "Noch kein Dokument gesendet.",
+            "ru": "Документы ещё не отправлены.",
+            "zh": "尚未发送任何文件。",
+            "ar": "لم يُرسَل أي مستند بعد."
+        }
+    },
+    "club_documents.send.first_title": {
+        "manual": {
+            "fr": "Envoyer un justificatif",
+            "en": "Send a proof document",
+            "es": "Enviar un documento acreditativo",
+            "pt": "Enviar um documento comprovativo",
+            "de": "Einen Nachweis senden",
+            "ru": "Отправить подтверждающий документ",
+            "zh": "发送证明文件",
+            "ar": "إرسال مستند إثبات"
+        }
+    },
+    "club_documents.send.title": {
+        "manual": {
+            "fr": "Envoyer un nouveau document",
+            "en": "Send a new document",
+            "es": "Enviar un documento nuevo",
+            "pt": "Enviar um novo documento",
+            "de": "Ein neues Dokument senden",
+            "ru": "Отправить новый документ",
+            "zh": "发送新文件",
+            "ar": "إرسال مستند جديد"
+        }
+    },
+    "club_documents.send.intro": {
+        "// note": "{club} = the club's name. Under the form while the club waits for verification.",
+        "manual": {
+            "fr": "Envoyez un document qui prouve que {club} est enregistré (affiliation à la fédération, immatriculation de la société ou lettre officielle). L'équipe Contactfoot le vérifie ; seuls le staff de votre club et l'équipe peuvent l'ouvrir.",
+            "en": "Send a document proving that {club} is registered (federation registration, company registration or an official letter). The Contactfoot team checks it; only your club's staff and the team can open it.",
+            "es": "Envía un documento que demuestre que {club} está registrado (inscripción en la federación, registro mercantil o una carta oficial). El equipo de Contactfoot lo revisa; solo el personal de tu club y el equipo pueden abrirlo.",
+            "pt": "Envie um documento que prove que {club} está registado (inscrição na federação, registo comercial ou uma carta oficial). A equipa Contactfoot verifica-o; só a equipa do seu clube e a equipa Contactfoot o podem abrir.",
+            "de": "Senden Sie ein Dokument, das belegt, dass {club} registriert ist (Verbandsregistrierung, Handelsregistereintrag oder ein offizielles Schreiben). Das Contactfoot-Team prüft es; nur die Mitarbeiter Ihres Vereins und das Team können es öffnen.",
+            "ru": "Отправьте документ, подтверждающий регистрацию {club} (регистрация в федерации, регистрация компании или официальное письмо). Команда Contactfoot его проверит; открыть его могут только сотрудники вашего клуба и команда.",
+            "zh": "请发送证明 {club} 已注册的文件（足协注册、公司注册或官方信函）。Contactfoot 团队会进行审核；只有您俱乐部的工作人员和团队可以打开。",
+            "ar": "أرسل مستندًا يثبت أن {club} مسجَّل (التسجيل لدى الاتحاد، أو السجل التجاري، أو رسالة رسمية). يراجعه فريق Contactfoot؛ ولا يمكن فتحه إلا لطاقم ناديك والفريق."
+        }
+    },
+    "club_documents.send.intro_refused": {
+        "// note": "{club} = the club's name. The team refused to verify the club: sending a new document puts it back on the team's waiting list.",
+        "manual": {
+            "fr": "Envoyez un nouveau document qui prouve que {club} est enregistré : le club attendra alors à nouveau la vérification de l'équipe Contactfoot. Les documents et décisions précédents restent affichés.",
+            "en": "Send a new document proving that {club} is registered: the club then waits for the Contactfoot team's verification again. Earlier documents and decisions stay listed.",
+            "es": "Envía un documento nuevo que demuestre que {club} está registrado: el club volverá a esperar la verificación del equipo de Contactfoot. Los documentos y decisiones anteriores siguen en la lista.",
+            "pt": "Envie um novo documento que prove que {club} está registado: o clube volta a aguardar a verificação da equipa Contactfoot. Os documentos e decisões anteriores continuam na lista.",
+            "de": "Senden Sie ein neues Dokument, das belegt, dass {club} registriert ist: Der Verein wartet dann erneut auf die Verifizierung durch das Contactfoot-Team. Frühere Dokumente und Entscheidungen bleiben aufgeführt.",
+            "ru": "Отправьте новый документ, подтверждающий регистрацию {club}: после этого клуб снова будет ждать проверки командой Contactfoot. Прежние документы и решения останутся в списке.",
+            "zh": "请发送证明 {club} 已注册的新文件：之后俱乐部将再次等待 Contactfoot 团队的认证。之前的文件和决定仍会列出。",
+            "ar": "أرسل مستندًا جديدًا يثبت أن {club} مسجَّل: سينتظر النادي بعدها توثيق فريق Contactfoot من جديد. تبقى المستندات والقرارات السابقة ظاهرة في القائمة."
+        }
+    },
+    "club_documents.send.type": {
+        "manual": { "fr": "Type de document", "en": "Type of document", "es": "Tipo de documento", "pt": "Tipo de documento", "de": "Art des Dokuments", "ru": "Тип документа", "zh": "文件类型", "ar": "نوع المستند" }
+    },
+    "club_documents.send.choose_type": {
+        "manual": { "fr": "Choisissez un type", "en": "Choose a type", "es": "Elige un tipo", "pt": "Escolha um tipo", "de": "Art wählen", "ru": "Выберите тип", "zh": "请选择类型", "ar": "اختر النوع" }
+    },
+    "club_documents.send.file": {
+        "// note": "{mb} = the size limit in MB (5).",
+        "manual": {
+            "fr": "Fichier (PDF, JPG ou PNG, {mb} Mo max.)",
+            "en": "File (PDF, JPG or PNG, up to {mb} MB)",
+            "es": "Archivo (PDF, JPG o PNG, hasta {mb} MB)",
+            "pt": "Ficheiro (PDF, JPG ou PNG, até {mb} MB)",
+            "de": "Datei (PDF, JPG oder PNG, bis {mb} MB)",
+            "ru": "Файл (PDF, JPG или PNG, до {mb} МБ)",
+            "zh": "文件（PDF、JPG 或 PNG，最大 {mb} MB）",
+            "ar": "الملف (PDF أو JPG أو PNG، حتى {mb} ميغابايت)"
+        }
+    },
+    "club_documents.send.submit": {
+        "manual": { "fr": "Envoyer le document", "en": "Send the document", "es": "Enviar el documento", "pt": "Enviar o documento", "de": "Dokument senden", "ru": "Отправить документ", "zh": "发送文件", "ar": "إرسال المستند" }
+    },
+    "club_documents.send.sent": {
+        "manual": {
+            "fr": "Document envoyé. L'équipe Contactfoot va le vérifier.",
+            "en": "Document sent. The Contactfoot team will check it.",
+            "es": "Documento enviado. El equipo de Contactfoot lo revisará.",
+            "pt": "Documento enviado. A equipa Contactfoot vai verificá-lo.",
+            "de": "Dokument gesendet. Das Contactfoot-Team prüft es.",
+            "ru": "Документ отправлен. Команда Contactfoot его проверит.",
+            "zh": "文件已发送。Contactfoot 团队将进行审核。",
+            "ar": "تم إرسال المستند. سيراجعه فريق Contactfoot."
+        }
+    },
+    "club_documents.errors.type": {
+        "manual": {
+            "fr": "Choisissez le type de document.",
+            "en": "Choose the type of document.",
+            "es": "Elige el tipo de documento.",
+            "pt": "Escolha o tipo de documento.",
+            "de": "Wählen Sie die Art des Dokuments.",
+            "ru": "Выберите тип документа.",
+            "zh": "请选择文件类型。",
+            "ar": "اختر نوع المستند."
+        }
+    },
+    "club_documents.errors.file": {
+        "manual": {
+            "fr": "Choisissez le fichier à envoyer.",
+            "en": "Choose the file to send.",
+            "es": "Elige el archivo que quieres enviar.",
+            "pt": "Escolha o ficheiro a enviar.",
+            "de": "Wählen Sie die Datei, die Sie senden möchten.",
+            "ru": "Выберите файл для отправки.",
+            "zh": "请选择要发送的文件。",
+            "ar": "اختر الملف المراد إرساله."
+        }
+    },
+    "club_documents.errors.verified": {
+        "// note": "A page opened before the team verified the club.",
+        "manual": {
+            "fr": "Votre club est déjà vérifié : aucun nouveau document n'est nécessaire.",
+            "en": "Your club is already verified: no new document is needed.",
+            "es": "Tu club ya está verificado: no hace falta ningún documento nuevo.",
+            "pt": "O seu clube já está verificado: não é preciso nenhum documento novo.",
+            "de": "Ihr Verein ist bereits verifiziert: Es ist kein neues Dokument nötig.",
+            "ru": "Ваш клуб уже проверен: новый документ не нужен.",
+            "zh": "您的俱乐部已通过认证：无需再发送新文件。",
+            "ar": "ناديك موثَّق بالفعل: لا حاجة إلى مستند جديد."
+        }
+    },
+    "club_documents.errors.too_many": {
+        "// note": "The club holds the most documents allowed (20).",
+        "manual": {
+            "fr": "Votre club a atteint le nombre maximum de documents. Écrivez à l'équipe Contactfoot si vous devez en envoyer un autre.",
+            "en": "Your club has reached the most documents it can send. Write to the Contactfoot team if you need to send another one.",
+            "es": "Tu club ha alcanzado el máximo de documentos que puede enviar. Escribe al equipo de Contactfoot si necesitas enviar otro.",
+            "pt": "O seu clube atingiu o máximo de documentos que pode enviar. Escreva à equipa Contactfoot se precisar de enviar outro.",
+            "de": "Ihr Verein hat die Höchstzahl an Dokumenten erreicht. Schreiben Sie dem Contactfoot-Team, wenn Sie ein weiteres senden müssen.",
+            "ru": "Ваш клуб отправил максимальное число документов. Напишите команде Contactfoot, если нужно отправить ещё один.",
+            "zh": "您的俱乐部已达到可发送文件的上限。如需再发送，请联系 Contactfoot 团队。",
+            "ar": "بلغ ناديك الحد الأقصى من المستندات التي يمكنه إرسالها. راسل فريق Contactfoot إذا احتجت إلى إرسال مستند آخر."
+        }
+    },
+    "admin.verify.resent": {
+        "// note": "Administration › Verifications, under a waiting club: the team refused it on {date}, then its staff sent a new document.",
+        "manual": {
+            "fr": "Refusé le {date} ; le club a envoyé un nouveau document depuis : à vérifier à nouveau",
+            "en": "Refused on {date}; the club sent a new document since: check it again",
+            "es": "Rechazado el {date}; el club ha enviado un documento nuevo desde entonces: revísalo de nuevo",
+            "pt": "Recusado em {date}; o clube enviou um novo documento desde então: verifique-o de novo",
+            "de": "Am {date} abgelehnt; der Verein hat seitdem ein neues Dokument gesendet: erneut prüfen",
+            "ru": "Отклонён {date}; с тех пор клуб отправил новый документ: проверьте снова",
+            "zh": "已于 {date} 拒绝；此后俱乐部发送了新文件：请重新审核",
+            "ar": "رُفض في {date}؛ وأرسل النادي مستندًا جديدًا منذ ذلك الحين: راجعه من جديد"
+        }
+    },
+    "admin.verify.resent_by": {
+        "// note": "As admin.verify.resent, with the admin who refused ({name}).",
+        "manual": {
+            "fr": "Refusé le {date} par {name} ; le club a envoyé un nouveau document depuis : à vérifier à nouveau",
+            "en": "Refused on {date} by {name}; the club sent a new document since: check it again",
+            "es": "Rechazado el {date} por {name}; el club ha enviado un documento nuevo desde entonces: revísalo de nuevo",
+            "pt": "Recusado em {date} por {name}; o clube enviou um novo documento desde então: verifique-o de novo",
+            "de": "Am {date} von {name} abgelehnt; der Verein hat seitdem ein neues Dokument gesendet: erneut prüfen",
+            "ru": "Отклонён {date} ({name}); с тех пор клуб отправил новый документ: проверьте снова",
+            "zh": "{name} 已于 {date} 拒绝；此后俱乐部发送了新文件：请重新审核",
+            "ar": "رفضه {name} في {date}؛ وأرسل النادي مستندًا جديدًا منذ ذلك الحين: راجعه من جديد"
+        }
+    }
+}

@@ -16,7 +16,7 @@ import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
 import { shortDate } from '@shared/i18n';
 import { checkOffer } from '@shared/offerChecker';
 import { MessageCircle, MessageCircleOff, Play } from 'lucide-react';
-import { FormEvent, useEffect, useMemo, useState } from 'react';
+import { FormEvent, useEffect, useMemo, useRef, useState } from 'react';
 
 type Mode = 'guest' | 'club' | 'other';
 type OfferState = 'draft' | 'open' | 'expired' | 'club_not_verified' | 'closed' | 'hidden_club' | 'under_review' | 'removed';
@@ -36,6 +36,8 @@ interface ClubInfo {
     refused_reason: string | null;
     /** The club's proof documents with the team's decision on each (2026-12-29). */
     documents: ClubDoc[];
+    /** Its staff may send a new proof document (not verified, account not suspended; decisions.md 2026-12-31). */
+    can_send: boolean;
 }
 
 /** One proof document as the club's staff see it: opened by id (ClubDocumentsController), the decision and the reason. */
@@ -120,6 +122,10 @@ interface Options {
     maxShort: number;
     today: string;
     maxDeadline: string;
+    /** Verification documents a club sends (decisions.md 2026-12-31): types, file size limit (KB), most per club. */
+    documentTypes: string[];
+    maxDocumentKb: number;
+    maxDocuments: number;
 }
 
 interface Props {
@@ -237,7 +243,7 @@ export default function ClubOffers(props: Props) {
                             <p className="mt-1">{t('club_offers.refused_help')}</p>
                         </div>
                     ))}
-                    <ClubDocuments clubs={clubs} />
+                    <ClubDocuments clubs={clubs} options={props.options} />
                     <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
                         <h2 className="text-[26px]">{t('club_offers.title')}</h2>
                         {editing === null && (
@@ -958,14 +964,17 @@ const DOC_TAG: Record<ClubDoc['decision'], string> = {
  * The club's verification documents (decisions.md 2026-12-29): each opens in a new tab (only the club's own staff and
  * the Contactfoot team can), with the team's decision and, for a refused one, the reason. Open while the club is not
  * verified, folded once it is. A refused document does not by itself change the club's status: the page says so.
+ * While the club is not verified its active staff send a new document there (2026-12-31: SendDocument), also a first one.
  */
-function ClubDocuments({ clubs }: { clubs: ClubInfo[] }) {
+function ClubDocuments({ clubs, options }: { clubs: ClubInfo[]; options: Options }) {
     const t = useT();
     const { intl } = useLocale();
-    // A file missing on the server when opened (ClubDocumentsController::open sends the member back here).
-    const missingError = (usePage().props.errors as Record<string, string> | undefined)?.document;
+    // A file missing on the server when opened (ClubDocumentsController::open sends the member back here). Only that
+    // key: the send form's own errors show in the form.
+    const errorKey = (usePage().props.errors as Record<string, string> | undefined)?.document;
+    const missingError = errorKey === 'club_documents.errors.missing' ? errorKey : undefined;
     const date = (d: string | null) => (d ? shortDate(d, intl) : '');
-    const withDocs = clubs.filter((c) => c.documents.length > 0);
+    const withDocs = clubs.filter((c) => c.documents.length > 0 || c.can_send);
     if (withDocs.length === 0 && !missingError) return null;
 
     return (
@@ -981,7 +990,8 @@ function ClubDocuments({ clubs }: { clubs: ClubInfo[] }) {
                         {t('club_documents.title', { club: `\u2068${c.name}\u2069` })}
                     </summary>
                     <p className="text-mute">{t('club_documents.hint')}</p>
-                    <ul className="mt-2 flex flex-col gap-2">
+                    {c.documents.length === 0 && <p className="mt-2">{t('club_documents.none')}</p>}
+                    <ul className="mt-2 flex flex-col gap-2 empty:hidden">
                         {c.documents.map((d) => (
                             <li key={d.id} className="border-line rounded-[10px] border p-2.5">
                                 <p id={`club-doc-${d.id}`} className="[overflow-wrap:anywhere]">
@@ -1026,11 +1036,99 @@ function ClubDocuments({ clubs }: { clubs: ClubInfo[] }) {
                         ))}
                     </ul>
                     <p className="text-mute mt-2">{t('club_documents.final')}</p>
-                    {c.documents.some((d) => d.decision === 'rejected' || d.missing) && (
-                        <p className="text-mute mt-1">{t('club_documents.resend')}</p>
-                    )}
+                    {c.can_send && <SendDocument club={c} options={options} />}
                 </details>
             ))}
         </>
+    );
+}
+
+type SendFormData = { type: string; file: File | null };
+
+/**
+ * Send a new proof document (decisions.md 2026-12-31): type and a PDF / JPG / PNG file up to options.maxDocumentKb,
+ * kept privately and checked by the Contactfoot team. A refused club is waiting again once it is sent (the form says so).
+ */
+function SendDocument({ club, options }: { club: ClubInfo; options: Options }) {
+    const t = useT();
+    const { number } = useLocale();
+    const file = useRef<HTMLInputElement>(null);
+    const [sent, setSent] = useState(false);
+    const form = useForm<SendFormData>({ type: '', file: null });
+    const errors = form.errors as Record<string, string | undefined>;
+    const titleId = `club-doc-send-${club.id}`;
+    const full = club.documents.length >= options.maxDocuments;
+
+    const submit = (ev: FormEvent) => {
+        ev.preventDefault();
+        setSent(false);
+        form.post(route('club_documents.store', club.id), {
+            preserveScroll: true,
+            preserveState: true,
+            forceFormData: true,
+            onSuccess: () => {
+                form.reset();
+                if (file.current) file.current.value = '';
+                setSent(true);
+            },
+        });
+    };
+
+    return (
+        <form onSubmit={submit} noValidate aria-labelledby={titleId} className="border-line mt-3 flex flex-col gap-3 border-t pt-3">
+            <h3 id={titleId} className="text-[18px]">
+                {t(club.documents.length === 0 ? 'club_documents.send.first_title' : 'club_documents.send.title')}
+            </h3>
+            <p className="text-mute">
+                {t(club.verification === 'rejected' ? 'club_documents.send.intro_refused' : 'club_documents.send.intro', {
+                    club: `\u2068${club.name}\u2069`,
+                })}
+            </p>
+            {full ? (
+                <p className="font-semibold">{t('club_documents.errors.too_many')}</p>
+            ) : (
+                <>
+                    <label className={cn(fieldLabel, 'max-w-[420px]')}>
+                        {t('club_documents.send.type')}
+                        <select value={form.data.type} onChange={(e) => form.setData('type', e.target.value)} required className={inputClass}>
+                            <option value="">{t('club_documents.send.choose_type')}</option>
+                            {options.documentTypes.map((type) => (
+                                <option key={type} value={type}>
+                                    {t(`club_document_types.${type}`)}
+                                </option>
+                            ))}
+                        </select>
+                        <FieldError message={errors.type} />
+                    </label>
+                    <label className={fieldLabel}>
+                        {t('club_documents.send.file', { mb: number(Math.round(options.maxDocumentKb / 1024)) })}
+                        <input
+                            ref={file}
+                            type="file"
+                            required
+                            accept="application/pdf,image/jpeg,image/png,.pdf,.jpg,.jpeg,.png"
+                            onChange={(e) => form.setData('file', e.target.files?.[0] ?? null)}
+                            className="file:border-line min-w-0 text-sm font-normal file:me-3 file:min-h-10 file:rounded-[10px] file:border file:bg-transparent file:px-3"
+                        />
+                        <FieldError message={errors.file} />
+                    </label>
+                    {errors.send && (
+                        <p role="alert" className="text-alert font-semibold">
+                            {t(errors.send)}
+                        </p>
+                    )}
+                    <div>
+                        <button type="submit" disabled={form.processing} className={btnPitch}>
+                            {t('club_documents.send.submit')}
+                        </button>
+                    </div>
+                </>
+            )}
+            {sent && (
+                <p role="status" className="text-pitch-2 dark:text-sun font-semibold">
+                    {t('club_documents.send.sent')}
+                </p>
+            )}
+        </form>
     );
 }

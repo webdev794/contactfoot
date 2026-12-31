@@ -235,6 +235,10 @@ Route::middleware(['auth', 'throttle:club-offers'])->prefix('my-offers')->name('
 });
 Route::patch('my-offers/applications/{application}', [ClubOffersController::class, 'decide'])
     ->middleware(['auth', 'throttle:club-applications'])->name('club_offers.decide');
+// My posted offers › Verification documents (decisions.md 2026-12-31): a club's active staff send a new proof document
+// while the club is not verified (ClubDocumentsController::store; others 403). Own limiter: each one is a file kept.
+Route::post('my-offers/clubs/{club}/documents', [ClubDocumentsController::class, 'store'])->whereNumber('club')
+    ->middleware(['auth', 'throttle:club-document-uploads'])->name('club_documents.store');
 
 // Network › Licensed agents: public directory (licences declared, not checked); agent accounts edit their profile.
 // "Contact" uses messages.contact (Messages safety rules); "Report" opens Protect's report form prefilled.

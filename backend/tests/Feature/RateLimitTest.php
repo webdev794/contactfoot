@@ -43,6 +43,9 @@ it('uses a named limiter with its own counter on every throttled site route', fu
     $named = [...$named, 'guardian-email-now'];
     // Coaches (decisions.md 2026-12-30): the public Coach CV and its photo, the coach's switch, diplomas and their documents.
     $named = [...$named, 'coach-cv', 'coach-cv-edit', 'coach-diplomas', 'coach-diploma-open'];
+    // My posted offers › Verification documents (decisions.md 2026-12-31): a club's staff sending a new proof document.
+    $named = [...$named, 'club-document-uploads'];
+    expect(collect(Route::getRoutes()->getByName('club_documents.store')->gatherMiddleware()))->toContain('throttle:club-document-uploads');
     foreach ($named as $name) {
         expect(RateLimiter::limiter($name))->not->toBeNull();
     }

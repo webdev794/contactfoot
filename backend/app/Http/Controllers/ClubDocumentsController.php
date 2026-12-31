@@ -3,10 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Models\AuditLog;
+use App\Models\Club;
 use App\Models\ClubDocument;
 use App\Models\User;
+use App\Services\Codes;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -24,11 +27,36 @@ use Symfony\Component\HttpFoundation\ResponseHeaderBag;
  * - decide: an active admin accepts or refuses a document (reason shown to the club's staff) or takes the decision
  *   back, through ClubDocument::decide (audit_log). The page sends the state it showed: a document decided meanwhile
  *   by another admin is not changed (admin.errors.changed).
+ * - store (decisions.md 2026-12-31): a club's active staff member sends a new proof document from "My posted offers"
+ *   while the club is not verified (type + a PDF / JPG / PNG file up to 5 MB, its real type read from the bytes), through
+ *   ClubDocument::send (private disk, audit_log; a refused club waits again). Others 403. Own limiter (club-document-uploads).
  */
 class ClubDocumentsController extends Controller
 {
     /** The page's decisions => the stored decision. */
     public const DECISIONS = ['accept' => 'approved', 'refuse' => 'rejected', 'undo' => 'pending'];
+
+    public function store(Request $request, Club $club): RedirectResponse
+    {
+        /** @var User $user */
+        $user = $request->user();
+        abort_unless(ClubDocument::canBeSentBy($user, $club), 403);
+        $request->validate([
+            'type' => ['required', 'string', Rule::in(Codes::list('club_document_types'))],
+            'file' => ['required', 'file', 'max:'.ClubDocument::MAX_KB],
+        ], [
+            'type.*' => 'club_documents.errors.type',
+            'file.required' => 'club_documents.errors.file',
+            'file.file' => 'diplomas.errors.document_type',
+            'file.uploaded' => 'diplomas.errors.document_size',
+            'file.max' => 'diplomas.errors.document_size',
+        ]);
+        /** @var UploadedFile $file */
+        $file = $request->file('file');
+        ClubDocument::send($user, $club, (string) $request->input('type'), $file);
+
+        return back();
+    }
 
     public function open(Request $request, ClubDocument $document): BinaryFileResponse|RedirectResponse
     {

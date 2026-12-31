@@ -350,6 +350,16 @@ final class AdminChecks
             'verified' => AdminDecision::VERIFIED, 'refused' => AdminDecision::REFUSED,
             'checked' => AdminDecision::CHECKED, 'not_confirmed' => AdminDecision::NOT_CONFIRMED,
         ];
+        if ($state === 'waiting' && $s instanceof Club && $last?->decision === AdminDecision::REFUSED) {
+            // Refused, then its staff sent a new proof document (Club::waitAgain, decisions.md 2026-12-31): the refusal
+            // with its reason, so the team sees what was missing.
+            return [
+                'decision' => 'resent',
+                'on' => $last->created_at?->toDateString(),
+                'by' => TypedText::clean($last->decider?->name) ?: null,
+                'reason' => $last->reason,
+            ];
+        }
         if ($state === 'waiting') {
             return $last ? [
                 'decision' => $last->decision === AdminDecision::UNDONE ? 'undone' : 'changed',

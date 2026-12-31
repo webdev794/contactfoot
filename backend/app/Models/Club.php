@@ -145,6 +145,21 @@ class Club extends Model
     }
 
     /**
+     * A club the team refused is waiting again once its staff send a new proof document (ClubDocument::send,
+     * decisions.md 2026-12-31): back on Administration › Verifications, where the team decides again. Not a team
+     * decision: nothing in admin_decisions and no bell; audit club.pending_again by the member. Its offers stay as the
+     * refusal left them (hidden; the club republishes them once verified, Q11). Only a refused club changes.
+     */
+    public function waitAgain(User $member): void
+    {
+        if ($this->verification_status !== 'rejected') {
+            return;
+        }
+        $this->forceFill(['verification_status' => 'pending', 'verified_at' => null])->save();
+        AuditLog::record($member, 'club.pending_again', $this, ['after' => 'new_document']);
+    }
+
+    /**
      * The club a member recruits for on Network › For clubs (talent search, shortlist, notes, invitations): their
      * first verified club, only for active club/academy accounts. Null: not allowed (guest, other role, suspended,
      * no club, or no verified club yet).

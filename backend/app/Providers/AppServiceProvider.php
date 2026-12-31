@@ -161,6 +161,8 @@ class AppServiceProvider extends ServiceProvider
             'admin-actions' => [60, 600],
             // A club's verification documents: each opening streams a file from the private disk (admins and the club's staff).
             'club-documents' => [60, 300],
+            // My posted offers: a club's staff sending a new proof document (each one is a file kept on the server).
+            'club-document-uploads' => [5, 20],
             'admin-search' => [60, 600],
             // Administration part 2b: the News and Scores editors (writing, editing, publishing, hiding articles; entering and
             // updating matches, often during a live match), apart from the moderation decisions.

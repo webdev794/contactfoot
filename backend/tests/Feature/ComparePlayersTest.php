@@ -340,7 +340,7 @@ it('shows the contract status only when the player chose to and the current club
     $last = cpPlayer('Last Month');
     ValueSetting::create(['user_id' => $last->user_id, 'contract_months' => 12, 'contract_set_on' => today()->subMonths(11), 'contract_visible_to_clubs' => true]);
     $oldFree = cpPlayer('Old Free');
-    ValueSetting::create(['user_id' => $oldFree->user_id, 'contract_months' => 0, 'contract_set_on' => today()->subMonths(6), 'contract_visible_to_clubs' => true]);
+    ValueSetting::create(['user_id' => $oldFree->user_id, 'contract_months' => 0, 'contract_set_on' => today()->subMonthsNoOverflow(6), 'contract_visible_to_clubs' => true]);
     foreach ([$ran, $last, $oldFree] as $p) {
         cpConfirm($p, $club);
     }

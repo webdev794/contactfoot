@@ -52,7 +52,7 @@ interface Item {
     services?: string[];
     sponsor_kind?: string | null;
     offer?: string | null;
-    decision: { decision: State | 'undone' | 'changed'; on: string | null; by: string | null; reason: string | null } | null;
+    decision: { decision: State | 'undone' | 'changed' | 'resent'; on: string | null; by: string | null; reason: string | null } | null;
 }
 
 /** A club's proof document (AdminChecks::facts): opened by id (ClubDocumentsController), decided one by one. */
@@ -453,9 +453,25 @@ function WaitingNote({ item }: { item: Item }) {
                 : t('admin.verify.undone', { date: date(d.on) })
             : '',
         d?.decision === 'changed' ? t(`admin.verify.changed_${subjectOf(item.kind)}`, { date: date(d.on) }) : '',
+        // Refused, then the club's staff sent a new proof document (decisions.md 2026-12-31).
+        d?.decision === 'resent'
+            ? d.by
+                ? t('admin.verify.resent_by', { date: date(d.on), name: isolate(d.by) })
+                : t('admin.verify.resent', { date: date(d.on) })
+            : '',
     ].filter(Boolean);
+    if (parts.length === 0) return null;
 
-    return parts.length > 0 ? <p className="text-mute mt-1.5 text-[13px]">{parts.join(' · ')}</p> : null;
+    return (
+        <div className="text-mute mt-1.5 text-[13px]">
+            <p>{parts.join(' · ')}</p>
+            {d?.decision === 'resent' && d.reason && (
+                <p className="mt-0.5 [overflow-wrap:anywhere]">
+                    {t('admin.reason.shown')} <span dir="auto">{d.reason}</span>
+                </p>
+            )}
+        </div>
+    );
 }
 
 /** Under a decided item: the state, who decided and when, and the reason given. */

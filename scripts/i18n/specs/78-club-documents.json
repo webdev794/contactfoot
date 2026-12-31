@@ -184,18 +184,5 @@
             "zh": "Contactfoot 团队会先对每份文件作出决定，再对您的俱乐部作出决定。被拒绝的文件本身不会改变您俱乐部的状态。",
             "ar": "يقرّر فريق Contactfoot بشأن كل مستند، ثم بشأن ناديك. المستند المرفوض لا يغيّر وحده حالة ناديك."
         }
-    },
-    "club_documents.resend": {
-        "// note": "Temporary wording (work_done.md): clubs can't send a new document from the site yet.",
-        "manual": {
-            "fr": "L'envoi d'un nouveau document depuis cette page arrivera plus tard.",
-            "en": "Sending a new document from this page will come later.",
-            "es": "El envío de un documento nuevo desde esta página llegará más adelante.",
-            "pt": "O envio de um novo documento a partir desta página chegará mais tarde.",
-            "de": "Ein neues Dokument von dieser Seite aus zu senden, kommt später.",
-            "ru": "Отправить новый документ с этой страницы можно будет позже.",
-            "zh": "稍后才能从本页发送新文件。",
-            "ar": "سيأتي إرسال مستند جديد من هذه الصفحة لاحقًا."
-        }
     }
 }
