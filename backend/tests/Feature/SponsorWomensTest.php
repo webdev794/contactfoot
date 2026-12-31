@@ -147,3 +147,14 @@ it('has the new texts in all 8 languages', function () {
     // The page no longer says sponsor programmes can't be marked.
     expect(file_get_contents(resource_path('js/pages/womens-football/index.tsx')))->not->toContain('womens.more.sponsors\'');
 });
+
+it('sorts programmes by name as a reader expects it, without case or accents, on both pages (B321)', function () {
+    foreach (['Sahel Telecom', 'Étoile Sport', 'atlas Sportswear', 'Zebra Kits', 'Club des 100 Diaspora'] as $brand) {
+        wsSponsor($brand, ['is_womens' => true]);
+    }
+    $expected = ['atlas Sportswear', 'Club des 100 Diaspora', 'Étoile Sport', 'Sahel Telecom', 'Zebra Kits'];
+    $player = User::factory()->create(['role' => 'player']);
+
+    expect(collect(wsPage($this, 'womens_football', null)['sponsors'])->pluck('name')->all())->toBe($expected)
+        ->and(collect(wsPage($this, 'sponsors', $player)['sponsors'])->pluck('name')->all())->toBe($expected);
+});

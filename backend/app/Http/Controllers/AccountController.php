@@ -16,6 +16,8 @@ use App\Models\Scholarship;
 use App\Models\SponsorText;
 use App\Models\TrialDayCareerCheck;
 use App\Services\ProfilePhoto;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -60,6 +62,13 @@ class AccountController extends Controller
         'clubs' => [],
     ];
 
+    /**
+     * B322: columns naming the Contactfoot team member who checked, verified, reviewed or decided something (the licence
+     * and profile checks, a club's verification, a Community review…): left out of every exported row and of the rows
+     * loaded with it, as Administration's "never who decided" (the dates stay).
+     */
+    private const TEAM_COLUMNS = ['checked_by', 'licence_checked_by', 'verified_by', 'reviewed_by', 'handled_by', 'decided_by', 'hidden_by', 'undone_by'];
+
     public function export(Request $request): JsonResponse
     {
         $user = $request->user();
@@ -84,6 +93,7 @@ class AccountController extends Controller
                         }
                     });
                 }
+                $value->each(fn (Model $model) => self::withoutTeamColumns($model));
                 $data[$relation] = $user->{$relation}() instanceof HasOne
                     ? $value->first()?->toArray()
                     : $value->toArray();
@@ -298,6 +308,19 @@ class AccountController extends Controller
         return response()->json($data, 200, [
             'Content-Disposition' => 'attachment; filename="contactfoot-my-data.json"',
         ], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    }
+
+    /** B322: hides TEAM_COLUMNS on $model and on the rows loaded with it (careers, diplomas, videos…). */
+    private static function withoutTeamColumns(Model $model): void
+    {
+        $model->makeHidden(self::TEAM_COLUMNS);
+        foreach ($model->getRelations() as $related) {
+            foreach ($related instanceof EloquentCollection ? $related : [$related] as $row) {
+                if ($row instanceof Model) {
+                    self::withoutTeamColumns($row);
+                }
+            }
+        }
     }
 
     /** @return array{kind: string, name: string|null, size: int|null, deleted: bool} a message's file without its stored place */

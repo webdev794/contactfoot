@@ -130,7 +130,7 @@ class WomensFootballController extends Controller
             'sponsors' => SponsorProfile::inDirectory()->where('is_womens', true)->with('approvedText')->get()
                 ->sortBy([
                     fn (SponsorProfile $a, SponsorProfile $b) => SponsorsController::checkRank($a) <=> SponsorsController::checkRank($b),
-                    fn (SponsorProfile $a, SponsorProfile $b) => strcasecmp((string) $a->approvedText?->name, (string) $b->approvedText?->name),
+                    fn (SponsorProfile $a, SponsorProfile $b) => SponsorsController::byName($a->approvedText?->name, $b->approvedText?->name),
                 ])
                 ->take(self::LIST_LIMIT)
                 ->map(fn (SponsorProfile $p) => SponsorsController::card($p, $p->approvedText))

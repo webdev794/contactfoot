@@ -881,3 +881,31 @@ it('gives the member the decisions about them in their data export, and the admi
     expect(AdminDecision::where('kind', 'agent_licence')->count())->toBe(0)
         ->and(AuditLog::where('action', 'agent.licence_not_confirmed')->count())->toBe(1);
 });
+
+it('never names the admin who checked or verified something in "Copy my data", the dates stay (B322)', function () {
+    $admin = admAdmin();
+    $agent = admAgent();
+    $coach = admCoach();
+    $photographer = admPhotographer();
+    $sponsor = admSponsor();
+    [$club, $owner] = admClub();
+    foreach ([$agent, $coach] as $profile) {
+        $profile->markLicenceChecked($admin);
+    }
+    $photographer->markChecked($admin);
+    $sponsor->markChecked($admin);
+    $club->verify($admin);
+
+    foreach ([
+        [$agent->user, 'agentProfile', 'licence_checked_at'], [$coach->user, 'coachProfile', 'licence_checked_at'],
+        [$photographer->user, 'photographerProfile', 'checked_at'], [$sponsor->user, 'sponsorProfile', 'checked_at'],
+    ] as [$user, $key, $date]) {
+        $export = $this->actingAs($user)->getJson(route('account.export'))->assertOk();
+        expect($export->json($key.'.'.$date))->not->toBeNull()
+            ->and($export->json($key))->not->toHaveKey('checked_by')->not->toHaveKey('licence_checked_by');
+    }
+    $clubs = $this->actingAs($owner)->getJson(route('account.export'))->assertOk()->json('clubs');
+    expect($clubs[0]['verification_status'])->toBe('verified')->and($clubs[0])->not->toHaveKey('verified_by');
+    // The columns are still there for the team's pages.
+    expect($sponsor->fresh()->checked_by)->toBe($admin->id)->and($club->fresh()->verified_by)->toBe($admin->id);
+});

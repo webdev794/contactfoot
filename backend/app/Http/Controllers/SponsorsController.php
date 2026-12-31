@@ -7,6 +7,7 @@ use App\Models\SponsorProfile;
 use App\Models\SponsorText;
 use App\Models\User;
 use App\Services\Codes;
+use App\Services\ContractStatus;
 use App\Services\OfferBoard;
 use App\Services\ScamSignals;
 use App\Services\TypedText;
@@ -67,7 +68,7 @@ class SponsorsController extends Controller
             ->sortBy([
                 // Profiles checked by Contactfoot first, profiles the team could not confirm last (Administration).
                 fn (SponsorProfile $a, SponsorProfile $b) => self::checkRank($a) <=> self::checkRank($b),
-                fn (SponsorProfile $a, SponsorProfile $b) => strcasecmp($texts($a)->name ?? $a->name, $texts($b)->name ?? $b->name),
+                fn (SponsorProfile $a, SponsorProfile $b) => self::byName($texts($a)->name ?? $a->name, $texts($b)->name ?? $b->name),
             ])
             ->take(self::MAX_SPONSORS)
             ->map(fn (SponsorProfile $p) => [
@@ -348,5 +349,14 @@ class SponsorsController extends Controller
     public static function checkRank(SponsorProfile $p): int
     {
         return ['checked' => 0, 'declared' => 1, 'not_confirmed' => 2][$p->checkState()];
+    }
+
+    /**
+     * Page order by name (B321), also Football › Women's football: as a reader expects it, without case or accents
+     * ("Étoile Sport" with the E's, not after Z; the club-name key of Free agents, ContractStatus::clubKey), then as typed.
+     */
+    public static function byName(?string $a, ?string $b): int
+    {
+        return strcmp(ContractStatus::clubKey($a), ContractStatus::clubKey($b)) ?: strcmp((string) $a, (string) $b);
     }
 }
