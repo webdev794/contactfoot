@@ -219,3 +219,11 @@ it('has the new Requests texts in all 8 languages, and the sponsor\'s status reu
     $page = file_get_contents(resource_path('js/pages/admin/requests.tsx'));
     expect($page)->toContain("'sponsor'")->toContain('admin.requests.pack_line');
 });
+
+it('addresses the reader as "Sie" in every German text of the Plans and Sponsors pages, the shared status lines too', function () {
+    $de = json_decode(file_get_contents(base_path('../packages/shared/src/i18n/locales/de.json')), true);
+    $texts = array_filter($de, fn ($key) => str_starts_with($key, 'pricing.') || str_starts_with($key, 'sponsors.'), ARRAY_FILTER_USE_KEY);
+    expect(count($texts))->toBeGreaterThan(100)
+        ->and(array_keys(array_filter($texts, fn ($text) => preg_match('/\b(du|dich|dir|dein\w*)\b/iu', $text))))->toBe([])
+        ->and($de['pricing.review.contacted'])->toBe('Contactfoot hat Sie am {date} dazu kontaktiert.');
+});

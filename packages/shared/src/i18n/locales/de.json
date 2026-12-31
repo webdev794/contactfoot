@@ -2388,7 +2388,7 @@
     "pricing.request.text": "Es wird nichts bezahlt: Nur Ihre Anfrage für den Tarif {plan} wird gespeichert. Wir melden uns, wenn die Tarife starten. Die angezeigten Preise sind Richtpreise.",
     "pricing.requested": "Angefragt am {date} ({period}). Wir melden uns, wenn die Tarife starten: vorerst keine Zahlung.",
     "pricing.review.closed": "Contactfoot hat diese Anfrage am {date} geschlossen.",
-    "pricing.review.contacted": "Contactfoot hat dich am {date} dazu kontaktiert.",
+    "pricing.review.contacted": "Contactfoot hat Sie am {date} dazu kontaktiert.",
     "pricing.review.waiting": "Das Contactfoot-Team hat noch nicht geantwortet.",
     "pricing.safe.fee.text": "Ein echter Verein verlangt nie Geld für ein Probetraining. Jedes Angebot, das Geld fordert, wird entfernt und gemeldet.",
     "pricing.safe.fee.title": "Nie Gebühren fürs Probetraining",
