@@ -4,14 +4,15 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
+  choosePage,
   INERTIA_NO_CACHE_HEADER,
+  logAddress,
   memberReload,
   nextOfflineView,
   ONLINE_VIEW,
   pageToSave,
   RESAVE_GAP_MS,
   resaveDue,
-  sameChoiceStep,
   sitePageUrl,
   type AppBadge,
   type OfflineView,
@@ -137,11 +138,82 @@ test("no /app/badge answer (offline) is no sign-out: no page reloads without net
   });
 });
 
-test("offline, the page chosen again opens from its saved copy instead of a reload", () => {
-  assert.equal(sameChoiceStep(ONLINE_VIEW), "reload");
-  assert.equal(sameChoiceStep({ source: "network", failed: true }), "reload");
-  assert.equal(sameChoiceStep(SAVED), "reopen");
-  assert.equal(sameChoiceStep(PANEL), "reopen");
+const android = { savedCopies: true };
+
+test("online, a page chosen loads from the network; the page on screen chosen again reloads", () => {
+  assert.deepEqual(choosePage(ONLINE_VIEW, { ...android, same: false, offline: false }), {
+    view: ONLINE_VIEW,
+    action: "load",
+  });
+  assert.deepEqual(choosePage(ONLINE_VIEW, { ...android, same: true, offline: false }), {
+    view: ONLINE_VIEW,
+    action: "reload",
+  });
+  // The website's 5xx / no answer while the phone is online: the panel goes, the page is asked again.
+  assert.deepEqual(choosePage({ source: "network", failed: true }, { ...android, same: true, offline: false }), {
+    view: ONLINE_VIEW,
+    action: "reload",
+  });
+});
+
+test("offline known, a page chosen opens straight from its saved copy, never first from the network (B269, 12-30)", () => {
+  // The phone check of 2026-12-30: My space on My passport, Network on Licensed agents, airplane mode, then My career,
+  // My passport, Coaches, Licensed agents chosen. Each one is loaded by the WebView on screen in cache mode at once.
+  let mySpace: OfflineView = ONLINE_VIEW;
+  let step = choosePage(mySpace, { ...android, same: false, offline: true }); // My career
+  assert.deepEqual(step, { view: SAVED, action: "load" });
+  mySpace = step.view;
+  step = choosePage(mySpace, { ...android, same: true, offline: true }); // My career again
+  assert.deepEqual(step, { view: SAVED, action: "reload" });
+  step = choosePage(mySpace, { ...android, same: false, offline: true }); // My passport
+  assert.deepEqual(step, { view: SAVED, action: "load" });
+
+  const network = choosePage(ONLINE_VIEW, { ...android, same: false, offline: true }); // Coaches
+  assert.deepEqual(network, { view: SAVED, action: "load" });
+  assert.deepEqual(choosePage(network.view, { ...android, same: false, offline: true }), {
+    view: SAVED,
+    action: "load",
+  }); // Licensed agents
+});
+
+test("offline known, the page on screen chosen again opens in a new WebView in cache mode", () => {
+  // The WebView is still in normal cache mode: a reload or a new source with the same address would ask the network
+  // (or load nothing), so a new WebView with the cache mode before its first load.
+  assert.deepEqual(choosePage(ONLINE_VIEW, { ...android, same: true, offline: true }), {
+    view: SAVED,
+    action: "reopen",
+  });
+});
+
+test("a saved copy or the panel chosen again reloads in the WebView already in cache mode", () => {
+  assert.deepEqual(choosePage(SAVED, { ...android, same: true, offline: true }), { view: SAVED, action: "reload" });
+  assert.deepEqual(choosePage(PANEL, { ...android, same: true, offline: true }), { view: SAVED, action: "reload" });
+  // The app does not know yet that the website answers again: the saved copies stay until back-online.
+  assert.deepEqual(choosePage(PANEL, { ...android, same: false, offline: false }), { view: SAVED, action: "load" });
+});
+
+test("no saved copies (iPhone): offline changes nothing, the page is asked from the network", () => {
+  const iphone = { savedCopies: false };
+  assert.deepEqual(choosePage(ONLINE_VIEW, { ...iphone, same: false, offline: true }), {
+    view: ONLINE_VIEW,
+    action: "load",
+  });
+  assert.deepEqual(choosePage({ source: "network", failed: true }, { ...iphone, same: true, offline: true }), {
+    view: ONLINE_VIEW,
+    action: "reload",
+  });
+});
+
+test("the diagnostics log shows no personal data: page name, lang and parameter names only", () => {
+  assert.equal(logAddress(BASE, `${BASE}/career?lang=en`), "/career?lang=en");
+  assert.equal(logAddress(BASE, `${BASE}/coaches?country=ML&q=Moussa%20Diarra&lang=fr#top`), "/coaches?country&q&lang=fr");
+  assert.equal(logAddress(BASE, `${BASE}/messages/42?lang=ar`), "/messages/:x?lang=ar");
+  assert.equal(logAddress(BASE, `${BASE}/cv/Ab12Cd34Ef56Gh78?lang=en`), "/cv/:x?lang=en");
+  assert.equal(logAddress(BASE, `${BASE}/admin/accounts/7`), "/admin/:x/:x");
+  assert.equal(logAddress(BASE, `${BASE}/Moussa`), "/:x");
+  assert.equal(logAddress(BASE, `${BASE}?lang=<script>`), "/?lang=:x");
+  assert.equal(logAddress(BASE, `${BASE}/passport?email=a@b.c&lang=en`), "/passport?email&lang=en");
+  assert.equal(logAddress(BASE, "https://example.com/coaches?lang=en"), "(other)");
 });
 
 test("the tester's steps: Coaches, then My passport, offline after the badge fails", () => {

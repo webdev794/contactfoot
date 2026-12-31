@@ -14,6 +14,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { AppState, Platform } from 'react-native';
 
 import { siteUrl } from '@/lib/config';
+import { onPhoneNetworkChange } from '@/lib/network';
 import { getSetting, setSetting } from '@/lib/storage';
 
 /** Every few minutes while the app is in front. */
@@ -109,6 +110,8 @@ export function AccountProvider({ children }: { children: ReactNode }) {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     void refresh();
     let timer: ReturnType<typeof setInterval> | null = setInterval(() => void refresh(), POLL_MS);
+    // B269: the phone's network went or came back: ask the website now (pages leave or take their saved copies).
+    const offNetwork = onPhoneNetworkChange(() => void refresh());
     const sub = AppState.addEventListener('change', (state) => {
       if (state === 'active') {
         void refresh();
@@ -120,6 +123,7 @@ export function AccountProvider({ children }: { children: ReactNode }) {
     });
     return () => {
       sub.remove();
+      offNetwork();
       if (timer) clearInterval(timer);
       if (soon.current) clearTimeout(soon.current);
     };

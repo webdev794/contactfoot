@@ -104,7 +104,7 @@ export default function Community({ stats, posts, viewer, options }: Props) {
                     <div
                         role="group"
                         aria-label={t('community.form.category')}
-                        className="border-line bg-surface inline-flex max-w-full flex-wrap overflow-hidden rounded-[12px] border"
+                        className="border-line bg-surface focus-inset inline-flex max-w-full flex-wrap overflow-hidden rounded-[12px] border"
                     >
                         {['', ...options.categories].map((c) => (
                             <button

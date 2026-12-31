@@ -319,7 +319,7 @@ it('says "not available right now" when the phone is online, and keeps at most t
     $view = file_get_contents(base_path('../mobile/src/components/site-view.tsx'));
     expect($view)->toContain('const live = useWebViewSlot();')
         ->toContain('{live ? (')
-        ->toContain('if (live) reopen(withLang(current.current, locale));')
+        ->toContain("reopen(withLang(current.current, locale), 'return');")
         ->toContain('if (!isServerError(nativeEvent.statusCode)) return;')
         ->toContain("t(LOAD_PROBLEM_TEXT[failed ? problem : 'unavailable'])")
         ->toContain('if (!nativeEvent.didCrash) releaseHiddenWebViews();')
@@ -421,7 +421,7 @@ it('answers the app\'s Inertia requests marked to skip the cache as usual (B269)
     preg_match("/INERTIA_NO_CACHE_HEADER: readonly \\[string, string\\] = \\['([^']+)', '([^']+)'\\]/", $shared, $h);
     expect($h[1] ?? null)->toBe('If-Unmodified-Since')
         ->and($view)->toContain('INERTIA_NO_CACHE_HEADER[0]')->toContain("String(name).toLowerCase() === 'x-inertia'")
-        ->toContain("document.addEventListener('inertia:success'")->toContain('memberReload(')->toContain('sameChoiceStep(');
+        ->toContain("document.addEventListener('inertia:success'")->toContain('memberReload(')->toContain('choosePage(');
 
     $version = app(HandleInertiaRequests::class)->version(request());
     $headers = ['User-Agent' => 'Mozilla/5.0 ContactfootApp/1', 'X-Inertia' => 'true', 'X-Inertia-Version' => (string) $version,
@@ -433,4 +433,22 @@ it('answers the app\'s Inertia requests marked to skip the cache as usual (B269)
     $this->withHeaders($headers)->post('/login', ['email' => $user->email, 'password' => 'secret-pass-1'])->assertRedirect();
     $this->assertAuthenticatedAs($user);
     $this->withHeaders($headers)->get('/passport?lang=en')->assertOk()->assertHeader('X-Inertia', 'true');
+});
+
+// B269 again (phone check 2026-12-30): offline known (the phone's network, or no answer to the app's last call), a page
+// chosen opens straight from its saved copy in the WebView on screen, never first from the network; one more try for a
+// new WebView's failed first load from a saved copy; CF-OFFLINE diagnostics without personal data.
+it('opens pages from their saved copy at once when the app knows it is offline (B269)', function () {
+    $view = file_get_contents(base_path('../mobile/src/components/site-view.tsx'));
+    expect($view)->toContain('const choice = choosePage(before, {')
+        ->toContain("phoneOffline() ? 'phone' : lastOnline.current === false ? 'site' : null")
+        ->toContain('if (retry) retryFromSaved(failedUrl);')
+        ->toContain("cache: 'only-if-cached'")
+        ->toContain('logAddress(SITE_URL, url)')
+        ->toContain('CF-OFFLINE');
+    $network = file_get_contents(base_path('../mobile/src/lib/network.ts'));
+    expect($network)->toContain('addNetworkStateListener(')->toContain("state?.isConnected === false");
+    expect(file_get_contents(base_path('../mobile/src/lib/account.tsx')))->toContain('onPhoneNetworkChange(() => void refresh())');
+    $shared = file_get_contents(base_path('../packages/shared/src/appWeb.ts'));
+    expect($shared)->toContain('export function choosePage(')->toContain('export function logAddress(');
 });

@@ -128,7 +128,7 @@ export default function Plans({ stats, viewer, options }: Props) {
             <div
                 role="group"
                 aria-label={t('pricing.period_label')}
-                className="border-line bg-surface inline-flex max-w-full flex-wrap overflow-hidden rounded-[12px] border"
+                className="border-line bg-surface focus-inset inline-flex max-w-full flex-wrap overflow-hidden rounded-[12px] border"
             >
                 {(['monthly', 'yearly'] as const).map((p) => (
                     <button key={p} type="button" aria-pressed={period === p} onClick={() => setPeriod(p)} className={segBtn(period === p)}>
