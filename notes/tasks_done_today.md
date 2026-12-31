@@ -7,9 +7,16 @@ Only what was added to the website or app, in words for the client. Newest day o
 1. "Trial days": clubs mark players present or absent after the event.
 2. "Trial days": present players' career entries checked by the club.
 3. Faster pages on slow connections.
+4. "My career" (coaches): diplomas and licences, checked by the Contactfoot team.
+5. "My career" (coaches): ask the team to check a career entry.
+6. "My passport" (coaches): share a public Coach CV link (QR code, chat previews).
+7. "Coaches": "Verified diplomas" tag on coach cards.
+8. Accessibility: bigger tap areas, visible focus, screen-reader labels on forms.
 
 **To test today's pages** (password for all: `password`; full login list under 2026-12-14):
 - club@example.com: "Trial days" › "Abidjan · Trial day (over): mark attendance".
+- coach@example.com: "My career" › diplomas; "My passport" › Coach CV link.
+- admin@example.com: "Administration" › "Career checks" › "Coaches".
 
 ## 2026-12-30 (Wednesday)
 
