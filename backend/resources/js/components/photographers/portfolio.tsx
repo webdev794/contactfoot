@@ -73,7 +73,10 @@ export function PortfolioStrip({ photos, onOpen }: { photos: PortfolioPhoto[]; o
     );
 }
 
-/** The portfolio popup: one photo large, its caption, previous / next, Report; the team hides or shows it. */
+/**
+ * The portfolio popup: one photo large, its caption, previous / next, Report; the team hides or shows it (onTeamChange:
+ * the photo was hidden, with the reason, or shown again; for cards that the page's reload does not bring again).
+ */
 export function PortfolioDialog({
     name,
     photos,
@@ -83,6 +86,7 @@ export function PortfolioDialog({
     canReport,
     isTeam,
     maxReason,
+    onTeamChange,
 }: {
     name: string;
     photos: PortfolioPhoto[];
@@ -92,6 +96,7 @@ export function PortfolioDialog({
     canReport: boolean;
     isTeam: boolean;
     maxReason: number;
+    onTeamChange?: (photoId: number, hidden: boolean, reason: string | null) => void;
 }) {
     const t = useT();
     const { number } = useLocale();
@@ -140,7 +145,14 @@ export function PortfolioDialog({
                             {t('photographers.portfolio.report')}
                         </Link>
                     )}
-                    {isTeam && <TeamControls key={photo.id} photo={photo} maxReason={maxReason} />}
+                    {isTeam && (
+                        <TeamControls
+                            key={photo.id}
+                            photo={photo}
+                            maxReason={maxReason}
+                            onDone={(hidden, reason) => onTeamChange?.(photo.id, hidden, reason)}
+                        />
+                    )}
                 </div>
             )}
         </DirectoryDialog>
@@ -148,7 +160,15 @@ export function PortfolioDialog({
 }
 
 /** The Contactfoot team: hide the photo with a reason (shown to the photographer), or show it again. */
-function TeamControls({ photo, maxReason }: { photo: PortfolioPhoto; maxReason: number }) {
+function TeamControls({
+    photo,
+    maxReason,
+    onDone,
+}: {
+    photo: PortfolioPhoto;
+    maxReason: number;
+    onDone: (hidden: boolean, reason: string | null) => void;
+}) {
     const t = useT();
     const [reason, setReason] = useState('');
     const [error, setError] = useState<string | undefined>();
@@ -159,6 +179,9 @@ function TeamControls({ photo, maxReason }: { photo: PortfolioPhoto; maxReason: 
         router.post(route(name, photo.id), data, {
             preserveScroll: true,
             preserveState: true,
+            // The reason as the server keeps it (spaces collapsed).
+            onSuccess: () =>
+                onDone(name === 'photographers.portfolio.hide', name === 'photographers.portfolio.hide' ? reason.replace(/\s+/g, ' ').trim() : null),
             onError: (errors) => setError(errors.reason ?? Object.values(errors)[0]),
             onFinish: () => setBusy(false),
         });

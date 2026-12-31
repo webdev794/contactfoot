@@ -116,6 +116,12 @@ class AppServiceProvider extends ServiceProvider
             'community-reports' => [10, 30],
             // Network › Community: "Show older posts" pages (guests by IP; a reader scrolls back through a few pages).
             'community-pages' => [30, 300],
+            // Network › Coaches, Licensed agents, Photographers and Football › News: "Show more" pages (guests by IP; each
+            // change of a filter may ask for its own page; decisions.md 2026-12-31 "Directories: paging past 300 profiles").
+            'coaches-pages' => [30, 300],
+            'agents-pages' => [30, 300],
+            'photographers-pages' => [30, 300],
+            'news-pages' => [30, 300],
             // Network › Sponsors: a sponsor saving their profile (or asking for a pack), and players applying to or
             // withdrawing from a programme (each application rings the sponsor's bell).
             'sponsors' => [30, 300],

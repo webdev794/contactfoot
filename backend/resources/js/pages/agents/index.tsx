@@ -1,4 +1,5 @@
 import { fieldLabel, fold, LicenceBadge, licenceStateKey, linkBtn, panel, DirectoryDialog as Shell } from '@/components/network/directory';
+import { directoryOrder, ShowMore, useMorePages, withParams, wordParams } from '@/components/network/show-more';
 import { btnGhost, btnPitch, btnSun } from '@/components/opportunities/offer-card';
 import { CountryOptions, FieldError, inputClass, useLanguageName } from '@/components/passport/fields';
 import { openAuthDialog } from '@/components/site/account-menu';
@@ -31,7 +32,12 @@ interface ProfileData {
 interface Agent extends ProfileData {
     id: number;
     name: string | null;
+    /** The agent's place in the directory's order (App\Services\DirectoryPages). */
+    pos: string;
 }
+
+/** [value, number of agents] over the whole directory. */
+type Counts = [string, number][];
 
 interface Options {
     countries: { code: string; continent: string }[];
@@ -47,7 +53,12 @@ interface Options {
 
 interface Props {
     stats: { open_offers: number; countries_covered: number; new_today: number };
+    /** The first page (the first 300 agents). */
     agents: Agent[];
+    /** Where "Show more" goes on, null when every agent is on the page. */
+    more: string | null;
+    /** The filters' option lists with their counts over the whole directory (minors: agents who represent under-18s). */
+    facets: { countries: Counts; languages: Counts; minors: number };
     viewer: { id: number | null; isAgent: boolean; contactBlock: string | null };
     myProfile: (ProfileData & { listed: boolean }) | null;
     options: Options;
@@ -60,7 +71,7 @@ const SUBJECTS = ['representation', 'offer_advice', 'general'] as const;
 /** The agent's country, then the other countries they place players in. */
 const countriesOf = (a: ProfileData) => [a.country, ...a.work_countries];
 
-export default function Agents({ stats, agents, viewer, myProfile, options, openEdit }: Props) {
+export default function Agents({ stats, agents, more, facets, viewer, myProfile, options, openEdit }: Props) {
     const t = useT();
     const { number, intl } = useLocale();
     const label = useLabels();
@@ -71,47 +82,57 @@ export default function Agents({ stats, agents, viewer, myProfile, options, open
     const [minors, setMinors] = useState(false);
     const [contact, setContact] = useState<Agent | null>(null);
     const [editing, setEditing] = useState(openEdit && viewer.isAgent);
+    const pages = useMorePages(agents, more, directoryOrder);
 
-    // Filter lists with real counts (agents in the directory per country / language).
+    // Filter lists with real counts (agents in the whole directory per country / language, from the server).
     const { countryList, languageList } = useMemo(() => {
         const collator = new Intl.Collator(intl);
-        const count = (codes: string[][]) => {
-            const n = new Map<string, number>();
-            codes.forEach((list) => new Set(list).forEach((c) => n.set(c, (n.get(c) ?? 0) + 1)));
-            return n;
-        };
-        const byCountry = count(agents.map(countriesOf));
-        const byLanguage = count(agents.map((a) => a.languages));
+        const sorted = (counts: Counts, name: (code: string) => string) =>
+            counts.map(([code, n]) => ({ code, n, name: name(code) })).sort((a, b) => collator.compare(a.name, b.name));
         return {
-            countryList: [...byCountry].map(([code, n]) => ({ code, n, name: label.country(code) })).sort((a, b) => collator.compare(a.name, b.name)),
-            languageList: [...byLanguage]
-                .map(([code, n]) => ({ code, n, name: languageName(code) }))
-                .sort((a, b) => collator.compare(a.name, b.name)),
+            countryList: sorted(facets.countries, (c) => label.country(c)),
+            languageList: sorted(facets.languages, (l) => languageName(l)),
         };
-    }, [agents, label, languageName, intl]);
+    }, [facets, label, languageName, intl]);
 
-    const shown = useMemo(() => {
-        const words = fold(q).split(/\s+/).filter(Boolean);
-        return agents.filter((a) => {
-            if (country && !countriesOf(a).includes(country)) return false;
-            if (language && !a.languages.includes(language)) return false;
-            if (minors && !a.represents_minors) return false;
-            if (words.length === 0) return true;
-            const text = fold(
-                [
-                    a.name,
-                    ...countriesOf(a).map((c) => label.country(c)),
-                    ...a.languages.map((l) => languageName(l)),
-                    a.other_languages,
-                    a.specialities,
-                    a.licence_body,
-                ]
-                    .filter(Boolean)
-                    .join(' '),
-            );
-            return words.every((w) => text.includes(w));
-        });
-    }, [agents, q, country, language, minors, label, languageName]);
+    const words = useMemo(() => fold(q).split(/\s+/).filter(Boolean), [q]);
+    const matches = (a: Agent) => {
+        if (country && !countriesOf(a).includes(country)) return false;
+        if (language && !a.languages.includes(language)) return false;
+        if (minors && !a.represents_minors) return false;
+        if (words.length === 0) return true;
+        const text = fold(
+            [
+                a.name,
+                ...countriesOf(a).map((c) => label.country(c)),
+                ...a.languages.map((l) => languageName(l)),
+                a.other_languages,
+                a.specialities,
+                a.licence_body,
+            ]
+                .filter(Boolean)
+                .join(' '),
+        );
+        return words.every((w) => text.includes(w));
+    };
+    // Each set of filters loads its own "Show more" pages ('' = no filter: the first page's own pages).
+    const filtered = words.length > 0 || country || language || minors;
+    const key = filtered ? JSON.stringify([words, country, language, minors]) : '';
+    const view = pages.view(key, matches);
+    const shown = view.items;
+    const loadMore = () =>
+        pages.load(key, (after) =>
+            withParams(route('agents.more'), {
+                after,
+                country,
+                language,
+                minors: minors ? '1' : '',
+                ...wordParams(words, {
+                    countries: facets.countries.map(([code]) => ({ code, folded: fold(label.country(code)) })),
+                    languages: facets.languages.map(([code]) => ({ code, folded: fold(languageName(code)) })),
+                }),
+            }),
+        );
 
     return (
         <SiteLayout
@@ -186,13 +207,15 @@ export default function Agents({ stats, agents, viewer, myProfile, options, open
                     aria-label={t('agents.filters.minors_label')}
                 >
                     <option value="">{t('agents.filters.all_agents')}</option>
-                    <option value="1">{`${t('agents.filters.minors')} (${number(agents.filter((a) => a.represents_minors).length)})`}</option>
+                    <option value="1">{`${t('agents.filters.minors')} (${number(facets.minors)})`}</option>
                 </select>
             </div>
 
             <div aria-live="polite" className="mt-4">
                 {shown.length === 0 ? (
-                    <p className={cn(panel, 'text-mute text-center')}>{agents.length === 0 ? t('agents.empty.none') : t('agents.empty.filtered')}</p>
+                    <p className={cn(panel, 'text-mute text-center')}>
+                        {agents.length === 0 ? t('agents.empty.none') : view.end !== null ? t('directory.more.none_yet') : t('agents.empty.filtered')}
+                    </p>
                 ) : (
                     <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                         {shown.map((a) => (
@@ -202,6 +225,14 @@ export default function Agents({ stats, agents, viewer, myProfile, options, open
                         ))}
                     </ul>
                 )}
+                <ShowMore
+                    end={view.end}
+                    shown={shown.length}
+                    pages={pages}
+                    onLoad={loadMore}
+                    label={t('agents.more.show')}
+                    none={t('agents.more.none')}
+                />
             </div>
             <p className="text-mute mt-4 text-[13px]">{t('protect.agent.not_checked')}</p>
 

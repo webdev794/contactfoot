@@ -8,10 +8,14 @@ use App\Models\Conversation;
 use App\Models\Message;
 use App\Models\User;
 use App\Services\Codes;
+use App\Services\DirectoryPages;
 use App\Services\OfferBoard;
 use App\Services\ProfilePhoto;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -25,12 +29,11 @@ use Inertia\Response;
  * Each card also shows the coach's coaching career from My career (decisions.md 2026-12-24): the role still held and its
  * club, the number of entries and the latest entries in the card's "Career" section, declared by the coach (no check
  * level is sent: the page only ever says "declared"). Only listed coaches are on the page, so never an under-18's career.
+ * Paging (decisions.md 2026-12-31 "Directories: paging past 300 profiles"): the first 300 coaches come with the page as
+ * before; "Show more" loads the next ones (more(): JSON, the page's filters done here, App\Services\DirectoryPages).
  */
 class CoachesController extends Controller
 {
-    /** Most profiles sent to the page (filtered in the browser). */
-    public const MAX_COACHES = 300;
-
     /** Most career entries sent per coach (the latest first; the card says how many there are in all). */
     public const MAX_CAREER_SHOWN = 10;
 
@@ -39,26 +42,24 @@ class CoachesController extends Controller
         /** @var User|null $user */
         $user = $request->user();
 
-        $coaches = CoachProfile::inDirectory()->with('user:id,name', 'careerEntries')
-            // Coach CV: diplomas checked by the Contactfoot team (a count only, never the diplomas or their documents).
-            ->withCount(['diplomas as verified_diplomas_count' => fn ($q) => $q->where('status', 'verified')])
-            ->get()
-            ->sortBy([
-                // Licences checked by Contactfoot first, licences the team could not confirm last (Administration).
-                fn (CoachProfile $a, CoachProfile $b) => self::checkRank($a) <=> self::checkRank($b),
-                fn (CoachProfile $a, CoachProfile $b) => ($b->availability_status === 'available') <=> ($a->availability_status === 'available'),
-                fn (CoachProfile $a, CoachProfile $b) => strcasecmp($a->displayName(), $b->displayName()),
-            ])
-            ->take(self::MAX_COACHES);
-        // Profile photos as this viewer may see them (guests: only public ones of adults), one batch for the page.
-        $photos = ProfilePhoto::urlsFor($coaches->pluck('user_id'), $user, ProfilePhoto::SMALL);
-        $coaches = $coaches->map(fn (CoachProfile $c) => $this->cardData($c) + ['photo' => $photos[$c->user_id] ?? null])->values();
+        $all = $this->directory();
+        ['rows' => $first, 'more' => $more] = DirectoryPages::slice($all, null, DirectoryPages::FIRST_PAGE, fn () => true);
 
         $own = $user?->isCoach() ? $user->coachProfile()->first() : null;
 
         return Inertia::render('coaches/index', [
             'stats' => OfferBoard::heroStats(),
-            'coaches' => $coaches,
+            'coaches' => $this->cards($first, $user),
+            // Where "Show more" goes on (the position of the last coach sent), null when every coach is on the page.
+            'more' => $more,
+            // The filters' option lists with their counts over the whole directory, not only this page.
+            'facets' => [
+                'countries' => DirectoryPages::counts($all, fn (CoachProfile $c) => [self::country($c)]),
+                'specialities' => DirectoryPages::counts($all, fn (CoachProfile $c) => [$c->speciality]),
+                'licences' => DirectoryPages::counts($all, fn (CoachProfile $c) => [self::licenceLevel($c->declared_licence)]),
+                'availability' => DirectoryPages::counts($all, fn (CoachProfile $c) => [$c->availability_status]),
+                'languages' => DirectoryPages::counts($all, fn (CoachProfile $c) => $c->languages ?? []),
+            ],
             'viewer' => [
                 'id' => $user?->id,
                 'isCoach' => (bool) $user?->isCoach(),
@@ -77,6 +78,60 @@ class CoachesController extends Controller
                 'maxMessage' => Message::MAX_LENGTH,
             ],
         ]);
+    }
+
+    /**
+     * "Show more" (JSON): the next coaches after the cursor `after` that pass the page's filters (country, speciality,
+     * licence level, availability, language and the search words), in the directory's order. Same rules as the first
+     * page for every viewer (listed, coach account not suspended, not under 18; photos as this viewer may see them).
+     */
+    public function more(Request $request): JsonResponse
+    {
+        /** @var User|null $user */
+        $user = $request->user();
+        $after = DirectoryPages::after($request, 2);
+        $filters = $request->validate([
+            'country' => ['nullable', 'string', Codes::rule('countries')],
+            'speciality' => ['nullable', 'string', Rule::in(Codes::positionsFor('coach'))],
+            'licence' => ['nullable', 'string', 'max:200'],
+            'availability' => ['nullable', 'string', Codes::rule('coach_availability')],
+            'language' => ['nullable', 'string', Codes::rule('languages')],
+        ]);
+        $words = DirectoryPages::words($request, ['countries' => 'countries', 'positions' => 'positions', 'languages' => 'languages']);
+
+        $all = $this->directory();
+        // The search reads the clubs of the career entries on the cards (the latest MAX_CAREER_SHOWN), as the page does.
+        $clubs = $words === [] ? [] : $this->careerClubs(array_map(fn (CoachProfile $c) => $c->id, array_values($all)));
+        $keep = function (CoachProfile $c) use ($filters, $words, $clubs): bool {
+            if (($filters['country'] ?? null) && self::country($c) !== $filters['country']) {
+                return false;
+            }
+            if (($filters['speciality'] ?? null) && $c->speciality !== $filters['speciality']) {
+                return false;
+            }
+            if (($filters['licence'] ?? null) !== null && $filters['licence'] !== '' && self::licenceLevel($c->declared_licence) !== $filters['licence']) {
+                return false;
+            }
+            if (($filters['availability'] ?? null) && $c->availability_status !== $filters['availability']) {
+                return false;
+            }
+            if (($filters['language'] ?? null) && ! in_array($filters['language'], $c->languages ?? [], true)) {
+                return false;
+            }
+            if ($words === []) {
+                return true;
+            }
+            $text = DirectoryPages::fold(implode(' ', array_filter([$c->displayName(), $c->declared_licence, $c->current_club, ...($clubs[$c->id] ?? [])])));
+
+            return DirectoryPages::matchesWords($words, $text, [
+                'countries' => array_filter([self::country($c)]),
+                'positions' => array_filter([$c->speciality]),
+                'languages' => $c->languages ?? [],
+            ]);
+        };
+        ['rows' => $rows, 'more' => $more] = DirectoryPages::slice($all, $after, DirectoryPages::PAGE, $keep);
+
+        return response()->json(['items' => $this->cards($rows, $user), 'more' => $more]);
     }
 
     /** A coach shows or hides their own coach passport in the directory (also possible in My passport). */
@@ -99,6 +154,83 @@ class CoachesController extends Controller
         $profile->save();
 
         return to_route('coaches');
+    }
+
+    /**
+     * Every coach in the directory by position (App\Services\DirectoryPages), without their career yet: licences
+     * checked by Contactfoot first and licences the team could not confirm last (Administration), available coaches
+     * first, then the name (the order the page always had).
+     *
+     * @return array<string, CoachProfile>
+     */
+    private function directory(): array
+    {
+        $rows = [];
+        foreach (CoachProfile::inDirectory()->with('user:id,name')->get() as $c) {
+            $rows[self::position($c)] = $c;
+        }
+
+        return $rows;
+    }
+
+    private static function position(CoachProfile $c): string
+    {
+        return DirectoryPages::position(self::checkRank($c).($c->availability_status === 'available' ? '0' : '1'), $c->displayName(), $c->user_id);
+    }
+
+    /**
+     * The cards of one page, with their career, diplomas count and photos loaded for these coaches only.
+     *
+     * @param  list<CoachProfile>  $rows
+     * @return list<array<string, mixed>>
+     */
+    private function cards(array $rows, ?User $user): array
+    {
+        $coaches = (new Collection($rows))->load('careerEntries')
+            // Coach CV: diplomas checked by the Contactfoot team (a count only, never the diplomas or their documents).
+            ->loadCount(['diplomas as verified_diplomas_count' => fn ($q) => $q->where('status', 'verified')]);
+        // Profile photos as this viewer may see them (guests: only public ones of adults), one batch for the page.
+        $photos = ProfilePhoto::urlsFor($coaches->pluck('user_id'), $user, ProfilePhoto::SMALL);
+
+        return $coaches->map(fn (CoachProfile $c) => $this->cardData($c) + [
+            'photo' => $photos[$c->user_id] ?? null,
+            // The coach's place in the directory's order (merging "Show more" pages in the browser).
+            'pos' => self::position($c),
+        ])->values()->all();
+    }
+
+    /**
+     * The clubs of each coach's career entries shown on the card (the latest MAX_CAREER_SHOWN), by profile id.
+     *
+     * @param  list<int>  $profileIds
+     * @return array<int, list<string>>
+     */
+    private function careerClubs(array $profileIds): array
+    {
+        $clubs = [];
+        foreach (array_chunk($profileIds, 500) as $ids) {
+            foreach (CoachCareerEntry::whereIn('coach_profile_id', $ids)->inCareerOrder()->get(['id', 'coach_profile_id', 'club_name']) as $e) {
+                if (count($clubs[$e->coach_profile_id] ?? []) < self::MAX_CAREER_SHOWN) {
+                    $clubs[$e->coach_profile_id][] = (string) $e->club_name;
+                }
+            }
+        }
+
+        return $clubs;
+    }
+
+    /** The country on the card: where the coach lives, else where they come from. */
+    private static function country(CoachProfile $c): ?string
+    {
+        return $c->residence_country ?? $c->origin_country;
+    }
+
+    /** "caf  b" and "CAF B" are one licence level in the filter (as licenceLevel() of pages/coaches/index.tsx). */
+    public static function licenceLevel(?string $licence): string
+    {
+        $spaced = preg_replace('/[\s\x{00A0}\x{1680}\x{2000}-\x{200A}\x{2028}\x{2029}\x{202F}\x{205F}\x{3000}\x{FEFF}]+/u', ' ', (string) $licence);
+
+        return mb_strtoupper(trim(is_string($spaced) ? $spaced : (string) $licence), 'UTF-8');
     }
 
     /** @return array<string, mixed> what the directory shows of a coach (all declared by the coach) */

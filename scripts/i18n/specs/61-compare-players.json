@@ -30,7 +30,7 @@
             "en": "Your type of account can't compare players.",
             "es": "Tu tipo de cuenta no puede comparar jugadores.",
             "pt": "O seu tipo de conta não pode comparar jogadores.",
-            "de": "Mit deiner Kontoart kannst du keine Spieler vergleichen.",
+            "de": "Mit Ihrer Kontoart können Sie keine Spieler vergleichen.",
             "ru": "Ваш тип аккаунта не может сравнивать игроков.",
             "zh": "您的账户类型无法对比球员。",
             "ar": "لا يمكن لنوع حسابك مقارنة اللاعبين."
@@ -102,7 +102,7 @@
             "en": "No players in your talent search yet: only players who chose to be found by verified clubs are in it.",
             "es": "Todavía no hay jugadores en tu búsqueda de talentos: solo aparecen los que eligieron ser encontrados por clubes verificados.",
             "pt": "Ainda não há jogadores na sua pesquisa de talentos: só aparecem os que escolheram ser encontrados por clubes verificados.",
-            "de": "Noch keine Spieler in deiner Talentsuche: Dort erscheinen nur Spieler, die von geprüften Vereinen gefunden werden wollen.",
+            "de": "Noch keine Spieler in Ihrer Talentsuche: Dort erscheinen nur Spieler, die von geprüften Vereinen gefunden werden wollen.",
             "ru": "В вашем поиске талантов пока нет игроков: там только те, кто согласился, чтобы их находили проверенные клубы.",
             "zh": "您的人才搜索中暂无球员：只有选择让已认证俱乐部找到自己的球员才会出现。",
             "ar": "لا يوجد لاعبون في بحثك عن المواهب بعد: يظهر فيه فقط اللاعبون الذين اختاروا أن تجدهم الأندية الموثّقة."
@@ -126,7 +126,7 @@
             "en": "Choose a player above.",
             "es": "Elige un jugador arriba.",
             "pt": "Escolha um jogador acima.",
-            "de": "Wähle oben einen Spieler.",
+            "de": "Wählen Sie oben einen Spieler.",
             "ru": "Выберите игрока выше.",
             "zh": "请在上方选择一名球员。",
             "ar": "اختر لاعبًا في الأعلى."
@@ -150,7 +150,7 @@
             "en": "Who you can compare",
             "es": "A quién puedes comparar",
             "pt": "Quem pode comparar",
-            "de": "Wen du vergleichen kannst",
+            "de": "Wen Sie vergleichen können",
             "ru": "Кого можно сравнивать",
             "zh": "可以对比哪些球员",
             "ar": "من يمكنك مقارنته"
@@ -162,7 +162,7 @@
             "en": "Only players from your talent search, your shortlist first. Add a player to your shortlist with the star on their card.",
             "es": "Solo jugadores de tu búsqueda de talentos, primero tu lista corta. Añade un jugador a tu lista corta con la estrella de su ficha.",
             "pt": "Apenas jogadores da sua pesquisa de talentos, primeiro a sua lista curta. Adicione um jogador à lista curta com a estrela do cartão.",
-            "de": "Nur Spieler aus deiner Talentsuche, zuerst deine Merkliste. Mit dem Stern auf der Karte setzt du einen Spieler auf die Merkliste.",
+            "de": "Nur Spieler aus Ihrer Talentsuche, zuerst Ihre Merkliste. Mit dem Stern auf der Karte setzen Sie einen Spieler auf die Merkliste.",
             "ru": "Только игроки из вашего поиска талантов, сначала шорт-лист. Добавьте игрока в шорт-лист звёздочкой на его карточке.",
             "zh": "仅限您人才搜索中的球员，候选名单优先。点击球员卡片上的星标即可加入候选名单。",
             "ar": "اللاعبون من بحثك عن المواهب فقط، وقائمتك المختصرة أولًا. أضف لاعبًا إلى قائمتك المختصرة بالنجمة على بطاقته."
@@ -174,7 +174,7 @@
             "en": "What clubs see when they compare you",
             "es": "Lo que ven los clubes cuando te comparan",
             "pt": "O que os clubes veem quando o comparam",
-            "de": "Was Vereine sehen, wenn sie dich vergleichen",
+            "de": "Was Vereine sehen, wenn sie Sie vergleichen",
             "ru": "Что видят клубы, когда сравнивают вас",
             "zh": "俱乐部对比您时看到的内容",
             "ar": "ما تراه الأندية عندما تقارنك"
@@ -186,7 +186,7 @@
             "en": "Verified clubs compare up to three players from their talent search. This is your column as they see it. Players can't see or compare other players.",
             "es": "Los clubes verificados comparan hasta tres jugadores de su búsqueda de talentos. Esta es tu columna tal como la ven. Los jugadores no ven ni comparan a otros jugadores.",
             "pt": "Os clubes verificados comparam até três jogadores da sua pesquisa de talentos. Esta é a sua coluna tal como a veem. Os jogadores não veem nem comparam outros jogadores.",
-            "de": "Geprüfte Vereine vergleichen bis zu drei Spieler aus ihrer Talentsuche. Das ist deine Spalte, so wie sie sie sehen. Spieler sehen und vergleichen keine anderen Spieler.",
+            "de": "Geprüfte Vereine vergleichen bis zu drei Spieler aus ihrer Talentsuche. Das ist Ihre Spalte, so wie sie sie sehen. Spieler sehen und vergleichen keine anderen Spieler.",
             "ru": "Проверенные клубы сравнивают до трёх игроков из своего поиска талантов. Вот ваш столбец так, как его видят они. Игроки не видят и не сравнивают других игроков.",
             "zh": "已认证俱乐部可从其人才搜索中对比最多三名球员。这是他们看到的您的一栏。球员无法查看或对比其他球员。",
             "ar": "تقارن الأندية الموثّقة حتى ثلاثة لاعبين من بحثها عن المواهب. هذا عمودك كما تراه. لا يرى اللاعبون لاعبين آخرين ولا يقارنونهم."
@@ -198,7 +198,7 @@
             "en": "Create your passport so verified clubs can find and compare you:",
             "es": "Crea tu pasaporte para que los clubes verificados puedan encontrarte y compararte:",
             "pt": "Crie o seu passaporte para que os clubes verificados o possam encontrar e comparar:",
-            "de": "Lege deinen Pass an, damit geprüfte Vereine dich finden und vergleichen können:",
+            "de": "Legen Sie Ihren Pass an, damit geprüfte Vereine Sie finden und vergleichen können:",
             "ru": "Создайте свой паспорт, чтобы проверенные клубы могли найти и сравнить вас:",
             "zh": "创建您的护照，让已认证俱乐部能够找到并对比您：",
             "ar": "أنشئ جوازك كي تتمكن الأندية الموثّقة من العثور عليك ومقارنتك:"
@@ -210,7 +210,7 @@
             "en": "You are in the talent search: verified clubs can compare you.",
             "es": "Estás en la búsqueda de talentos: los clubes verificados pueden compararte.",
             "pt": "Está na pesquisa de talentos: os clubes verificados podem compará-lo.",
-            "de": "Du bist in der Talentsuche: Geprüfte Vereine können dich vergleichen.",
+            "de": "Sie sind in der Talentsuche: Geprüfte Vereine können Sie vergleichen.",
             "ru": "Вы в поиске талантов: проверенные клубы могут вас сравнивать.",
             "zh": "您在人才搜索中：已认证俱乐部可以对比您。",
             "ar": "أنت في البحث عن المواهب: يمكن للأندية الموثّقة مقارنتك."
@@ -222,7 +222,7 @@
             "en": "You are not in the talent search now: clubs can't compare you. See why:",
             "es": "Ahora no estás en la búsqueda de talentos: los clubes no pueden compararte. Mira por qué:",
             "pt": "Neste momento não está na pesquisa de talentos: os clubes não o podem comparar. Veja porquê:",
-            "de": "Du bist gerade nicht in der Talentsuche: Vereine können dich nicht vergleichen. Warum:",
+            "de": "Sie sind gerade nicht in der Talentsuche: Vereine können Sie nicht vergleichen. Warum:",
             "ru": "Сейчас вас нет в поиске талантов: клубы не могут вас сравнивать. Узнайте почему:",
             "zh": "您目前不在人才搜索中：俱乐部无法对比您。查看原因：",
             "ar": "أنت لست في البحث عن المواهب الآن: لا يمكن للأندية مقارنتك. اعرف السبب:"
@@ -234,7 +234,7 @@
             "en": "Clubs see the months left on your contract, confirmed by your club. Change it in:",
             "es": "Los clubes ven los meses que quedan de tu contrato, confirmados por tu club. Cámbialo en:",
             "pt": "Os clubes veem os meses que faltam do seu contrato, confirmados pelo seu clube. Altere em:",
-            "de": "Vereine sehen die Restlaufzeit deines Vertrags, von deinem Verein bestätigt. Ändern unter:",
+            "de": "Vereine sehen die Restlaufzeit Ihres Vertrags, von Ihrem Verein bestätigt. Ändern unter:",
             "ru": "Клубы видят, сколько месяцев осталось по вашему контракту, — это подтвердил ваш клуб. Изменить:",
             "zh": "俱乐部看到您的合同剩余月数（已由您的俱乐部确认）。可在此更改：",
             "ar": "ترى الأندية الأشهر المتبقية في عقدك، بتأكيد من ناديك. غيّر ذلك في:"
@@ -246,7 +246,7 @@
             "en": "Clubs see you as a free agent, confirmed by your club. Change it in:",
             "es": "Los clubes te ven como jugador libre, confirmado por tu club. Cámbialo en:",
             "pt": "Os clubes veem-no como jogador livre, confirmado pelo seu clube. Altere em:",
-            "de": "Vereine sehen dich als vereinslos, von deinem Verein bestätigt. Ändern unter:",
+            "de": "Vereine sehen Sie als vereinslos, von Ihrem Verein bestätigt. Ändern unter:",
             "ru": "Клубы видят вас как свободного агента — это подтвердил ваш клуб. Изменить:",
             "zh": "俱乐部看到您是自由球员（已由您的俱乐部确认）。可在此更改：",
             "ar": "تراك الأندية لاعبًا حرًا، بتأكيد من ناديك. غيّر ذلك في:"
@@ -258,7 +258,7 @@
             "en": "Clubs see \"Not confirmed by the club\" until your club confirms your contract status. See where it stands in:",
             "es": "Los clubes ven «No confirmado por el club» hasta que tu club confirme tu situación contractual. Mira en qué punto está en:",
             "pt": "Os clubes veem «Não confirmado pelo clube» até o seu clube confirmar a sua situação contratual. Veja em que ponto está em:",
-            "de": "Vereine sehen „Nicht vom Verein bestätigt“, bis dein Verein deinen Vertragsstatus bestätigt. Wo er steht:",
+            "de": "Vereine sehen „Nicht vom Verein bestätigt“, bis Ihr Verein Ihren Vertragsstatus bestätigt. Wo er steht:",
             "ru": "Клубы видят «Не подтверждено клубом», пока ваш клуб не подтвердит статус контракта. Где он сейчас:",
             "zh": "在您的俱乐部确认合同状态之前，俱乐部看到的是“未经俱乐部确认”。查看进展：",
             "ar": "ترى الأندية «غير مؤكَّد من النادي» إلى أن يؤكّد ناديك حالة عقدك. اعرف أين وصلت في:"
@@ -270,7 +270,7 @@
             "en": "You chose to show your contract to clubs, but gave no months left. Add them in:",
             "es": "Elegiste mostrar tu contrato a los clubes, pero no indicaste los meses restantes. Añádelos en:",
             "pt": "Escolheu mostrar o seu contrato aos clubes, mas não indicou os meses restantes. Adicione-os em:",
-            "de": "Du willst deinen Vertrag Vereinen zeigen, hast aber keine Restlaufzeit angegeben. Ergänzen unter:",
+            "de": "Sie wollen Ihren Vertrag Vereinen zeigen, haben aber keine Restlaufzeit angegeben. Ergänzen unter:",
             "ru": "Вы решили показывать контракт клубам, но не указали оставшиеся месяцы. Добавьте их:",
             "zh": "您选择向俱乐部展示合同，但未填写剩余月数。可在此补充：",
             "ar": "اخترت إظهار عقدك للأندية، لكنك لم تذكر الأشهر المتبقية. أضفها في:"
@@ -282,7 +282,7 @@
             "en": "Clubs don't see your contract. You can show them the months left in:",
             "es": "Los clubes no ven tu contrato. Puedes mostrarles los meses restantes en:",
             "pt": "Os clubes não veem o seu contrato. Pode mostrar-lhes os meses restantes em:",
-            "de": "Vereine sehen deinen Vertrag nicht. Die Restlaufzeit kannst du ihnen hier zeigen:",
+            "de": "Vereine sehen Ihren Vertrag nicht. Die Restlaufzeit können Sie ihnen hier zeigen:",
             "ru": "Клубы не видят ваш контракт. Показать им оставшиеся месяцы можно здесь:",
             "zh": "俱乐部看不到您的合同。您可以在此向他们展示剩余月数：",
             "ar": "لا ترى الأندية عقدك. يمكنك إظهار الأشهر المتبقية لها في:"
@@ -294,7 +294,7 @@
             "en": "Your contract status is out of date, so clubs see \"Out of date\". Update it in:",
             "es": "Tu situación contractual está desactualizada: los clubes ven «Desactualizado». Actualízala en:",
             "pt": "A sua situação contratual está desatualizada: os clubes veem «Desatualizado». Atualize-a em:",
-            "de": "Dein Vertragsstatus ist nicht mehr aktuell: Vereine sehen „Nicht aktuell“. Aktualisieren unter:",
+            "de": "Ihr Vertragsstatus ist nicht mehr aktuell: Vereine sehen „Nicht aktuell“. Aktualisieren unter:",
             "ru": "Статус вашего контракта устарел: клубы видят «Устарело». Обновите его:",
             "zh": "您的合同状态已过时：俱乐部看到的是“未更新”。可在此更新：",
             "ar": "حالة عقدك غير محدَّثة: ترى الأندية «غير محدَّث». حدّثها في:"
@@ -306,7 +306,7 @@
             "en": "Your contract is never shown to clubs while you are under 18 (or without a date of birth).",
             "es": "Tu contrato nunca se muestra a los clubes mientras tengas menos de 18 años (ni sin fecha de nacimiento).",
             "pt": "O seu contrato nunca é mostrado aos clubes enquanto tiver menos de 18 anos (nem sem data de nascimento).",
-            "de": "Dein Vertrag wird Vereinen nie gezeigt, solange du unter 18 bist (oder ohne Geburtsdatum).",
+            "de": "Ihr Vertrag wird Vereinen nie gezeigt, solange Sie unter 18 sind (oder ohne Geburtsdatum).",
             "ru": "Ваш контракт не показывается клубам, пока вам нет 18 лет (или без даты рождения).",
             "zh": "未满 18 岁（或未填写出生日期）时，您的合同绝不会向俱乐部展示。",
             "ar": "لا يُعرض عقدك على الأندية أبدًا ما دمت دون 18 عامًا (أو من دون تاريخ ميلاد)."
@@ -318,7 +318,7 @@
             "en": "Without a date of birth, clubs can't find you or see your contract. Add it in:",
             "es": "Sin fecha de nacimiento, los clubes no pueden encontrarte ni ver tu contrato. Añádela en:",
             "pt": "Sem data de nascimento, os clubes não o podem encontrar nem ver o seu contrato. Adicione-a em:",
-            "de": "Ohne Geburtsdatum können Vereine dich weder finden noch deinen Vertrag sehen. Ergänzen unter:",
+            "de": "Ohne Geburtsdatum können Vereine Sie weder finden noch Ihren Vertrag sehen. Ergänzen unter:",
             "ru": "Без даты рождения клубы не могут найти вас и увидеть ваш контракт. Добавьте её:",
             "zh": "未填写出生日期时，俱乐部无法找到您，也看不到您的合同。可在此补充：",
             "ar": "من دون تاريخ ميلاد لا يمكن للأندية العثور عليك ولا رؤية عقدك. أضفه في:"
@@ -783,7 +783,7 @@
             "en": "Until then Contactfoot shows no made-up ratings: only what players declared and what was checked. Watch their videos in the talent search.",
             "es": "Hasta entonces, Contactfoot no muestra notas inventadas: solo lo que declararon los jugadores y lo que se verificó. Mira sus vídeos en la búsqueda de talentos.",
             "pt": "Até lá, a Contactfoot não mostra notas inventadas: apenas o que os jogadores declararam e o que foi verificado. Veja os vídeos na pesquisa de talentos.",
-            "de": "Bis dahin zeigt Contactfoot keine erfundenen Bewertungen: nur, was Spieler angegeben haben und was geprüft wurde. Ihre Videos siehst du in der Talentsuche.",
+            "de": "Bis dahin zeigt Contactfoot keine erfundenen Bewertungen: nur, was Spieler angegeben haben und was geprüft wurde. Die Videos der Spieler sehen Sie in der Talentsuche.",
             "ru": "До тех пор Contactfoot не показывает выдуманных оценок: только то, что указали игроки, и то, что проверено. Видео игроков смотрите в поиске талантов.",
             "zh": "在此之前，Contactfoot 不显示任何虚构评分：只显示球员申报的内容和已核实的内容。可在人才搜索中观看他们的视频。",
             "ar": "حتى ذلك الحين لا تعرض Contactfoot أي تقييمات مختلقة: فقط ما صرّح به اللاعبون وما تم التحقق منه. شاهد فيديوهاتهم في البحث عن المواهب."
@@ -795,7 +795,7 @@
             "en": "Until then Contactfoot shows no made-up ratings: only what you declared and what was checked.",
             "es": "Hasta entonces, Contactfoot no muestra notas inventadas: solo lo que declaraste y lo que se verificó.",
             "pt": "Até lá, a Contactfoot não mostra notas inventadas: apenas o que declarou e o que foi verificado.",
-            "de": "Bis dahin zeigt Contactfoot keine erfundenen Bewertungen: nur, was du angegeben hast und was geprüft wurde.",
+            "de": "Bis dahin zeigt Contactfoot keine erfundenen Bewertungen: nur, was Sie angegeben haben und was geprüft wurde.",
             "ru": "До тех пор Contactfoot не показывает выдуманных оценок: только то, что указали вы, и то, что проверено.",
             "zh": "在此之前，Contactfoot 不显示任何虚构评分：只显示您申报的内容和已核实的内容。",
             "ar": "حتى ذلك الحين لا تعرض Contactfoot أي تقييمات مختلقة: فقط ما صرّحت به وما تم التحقق منه."
@@ -867,7 +867,7 @@
             "en": "In \"Compare players\" and \"Free agents\", once your club (latest season in My career) has confirmed it. Only the months left or \"free agent\": never your estimated value or your other settings.",
             "es": "En «Comparar jugadores» y «Libres», cuando tu club (última temporada en Mi carrera) lo confirme. Solo los meses restantes o «libre»: nunca tu valor estimado ni tus otros ajustes.",
             "pt": "Em «Comparar jogadores» e «Livres», quando o seu clube (última época em A minha carreira) o confirmar. Apenas os meses restantes ou «livre»: nunca o seu valor estimado nem as outras definições.",
-            "de": "In „Spieler vergleichen“ und „Vereinslos“, sobald dein Verein (letzte Saison in Meine Karriere) ihn bestätigt hat. Nur die Restlaufzeit oder „vereinslos“: nie dein geschätzter Wert oder deine anderen Einstellungen.",
+            "de": "In „Spieler vergleichen“ und „Vereinslos“, sobald Ihr Verein (letzte Saison in Meine Karriere) ihn bestätigt hat. Nur die Restlaufzeit oder „vereinslos“: nie Ihr geschätzter Wert oder Ihre anderen Einstellungen.",
             "ru": "В разделах «Сравнить игроков» и «Свободные агенты» — после подтверждения вашим клубом (последний сезон в «Моей карьере»). Только оставшиеся месяцы или «свободный агент» — никогда ваша оценочная стоимость или другие настройки.",
             "zh": "在“球员对比”和“自由球员”中展示，需先经您的俱乐部（“我的职业生涯”中最近一个赛季）确认。仅展示剩余月数或自由球员身份：绝不展示您的估值或其他设置。",
             "ar": "في «قارن اللاعبين» و«لاعبون أحرار»، بعد أن يؤكّدها ناديك (آخر موسم في «مسيرتي»). الأشهر المتبقية أو «لاعب حر» فقط: لا تُعرض قيمتك التقديرية ولا إعداداتك الأخرى أبدًا."
@@ -879,7 +879,7 @@
             "en": "Your contract is never shown to clubs while you are under 18 (or without a date of birth).",
             "es": "Tu contrato nunca se muestra a los clubes mientras tengas menos de 18 años (ni sin fecha de nacimiento).",
             "pt": "O seu contrato nunca é mostrado aos clubes enquanto tiver menos de 18 anos (nem sem data de nascimento).",
-            "de": "Dein Vertrag wird Vereinen nie gezeigt, solange du unter 18 bist (oder ohne Geburtsdatum).",
+            "de": "Ihr Vertrag wird Vereinen nie gezeigt, solange Sie unter 18 sind (oder ohne Geburtsdatum).",
             "ru": "Ваш контракт не показывается клубам, пока вам нет 18 лет (или без даты рождения).",
             "zh": "未满 18 岁（或未填写出生日期）时，您的合同绝不会向俱乐部展示。",
             "ar": "لا يُعرض عقدك على الأندية أبدًا ما دمت دون 18 عامًا (أو من دون تاريخ ميلاد)."
@@ -891,7 +891,7 @@
             "en": "A contract is never shown to clubs while you are under 18 (or without a date of birth in My passport).",
             "es": "Un contrato nunca se muestra a los clubes mientras tengas menos de 18 años (ni sin fecha de nacimiento en Mi pasaporte).",
             "pt": "Um contrato nunca é mostrado aos clubes enquanto tiver menos de 18 anos (nem sem data de nascimento em O meu passaporte).",
-            "de": "Ein Vertrag wird Vereinen nie gezeigt, solange du unter 18 bist (auch nicht ohne Geburtsdatum in Mein Pass).",
+            "de": "Ein Vertrag wird Vereinen nie gezeigt, solange Sie unter 18 sind (auch nicht ohne Geburtsdatum in Mein Pass).",
             "ru": "Контракт не показывается клубам, пока вам нет 18 лет (и без даты рождения в «Моём паспорте»).",
             "zh": "未满 18 岁（或“我的护照”中未填写出生日期）时，合同绝不会向俱乐部展示。",
             "ar": "لا يُعرض العقد على الأندية أبدًا ما دمت دون 18 عامًا (ولا من دون تاريخ ميلاد في «جوازي الرياضي»)."
@@ -903,7 +903,7 @@
             "en": "Your contract status is out of date (the months have run out, or you said you were a free agent more than 6 months ago): enter the months left now.",
             "es": "Tu situación contractual está desactualizada (los meses ya han pasado o te declaraste libre hace más de 6 meses): indica los meses que quedan ahora.",
             "pt": "A sua situação contratual está desatualizada (os meses já passaram ou declarou-se livre há mais de 6 meses): indique os meses que faltam agora.",
-            "de": "Dein Vertragsstatus ist nicht mehr aktuell (die Monate sind abgelaufen, oder du hast dich vor mehr als 6 Monaten als vereinslos angegeben): Gib die verbleibenden Monate ab heute ein.",
+            "de": "Ihr Vertragsstatus ist nicht mehr aktuell (die Monate sind abgelaufen, oder Sie haben sich vor mehr als 6 Monaten als vereinslos angegeben): Geben Sie die verbleibenden Monate ab heute ein.",
             "ru": "Статус вашего контракта устарел (месяцы истекли, или вы указали, что вы свободный агент, более 6 месяцев назад): укажите, сколько месяцев осталось сейчас.",
             "zh": "您的合同状态已过时（剩余月数已到期，或您申报自由球员已超过 6 个月）：请填写当前剩余月数。",
             "ar": "حالة عقدك غير محدَّثة (انقضت الأشهر، أو صرّحت بأنك لاعب حر منذ أكثر من 6 أشهر): اذكر الأشهر المتبقية الآن."

@@ -1,6 +1,7 @@
 import { CoachCareerSection, CoachEntry } from '@/components/career/coach-entry';
 import { DirectoryDialog, fieldLabel, fold, LicenceBadge, licenceStateKey, linkBtn, panel } from '@/components/network/directory';
 import { PlayerAvatar } from '@/components/network/player-avatar';
+import { directoryOrder, ShowMore, useMorePages, withParams, wordParams } from '@/components/network/show-more';
 import { btnGhost, btnPitch, btnSun } from '@/components/opportunities/offer-card';
 import { FieldError, inputClass, useLanguageName } from '@/components/passport/fields';
 import { openAuthDialog } from '@/components/site/account-menu';
@@ -42,27 +43,31 @@ interface Coach {
     /** The viewer's short-lived link to the profile photo, or null (initials). */
     photo: string | null;
     career: CoachEntry[];
+    /** The coach's place in the directory's order (App\Services\DirectoryPages). */
+    pos: string;
 }
+
+/** [value, number of coaches] over the whole directory. */
+type Counts = [string, number][];
 
 interface Props {
     stats: { open_offers: number; countries_covered: number; new_today: number };
+    /** The first page (the first 300 coaches). */
     coaches: Coach[];
+    /** Where "Show more" goes on, null when every coach is on the page. */
+    more: string | null;
+    /** The filters' option lists with their counts over the whole directory. */
+    facets: { countries: Counts; specialities: Counts; licences: Counts; availability: Counts; languages: Counts };
     viewer: { id: number | null; isCoach: boolean; contactBlock: string | null };
     /** The signed-in coach's own passport, if any. */
     myProfile: { listed: boolean; minor: boolean } | null;
     options: { specialities: string[]; availability: string[]; maxMessage: number };
 }
 
-/** "caf  b" and "CAF B" are one licence level in the filter. */
+/** "caf  b" and "CAF B" are one licence level in the filter (CoachesController::licenceLevel on the server). */
 const licenceLevel = (licence: string | null) => (licence ?? '').trim().replace(/\s+/g, ' ').toUpperCase();
 
-const countWhere = <T,>(items: T[], key: (item: T) => string[]) => {
-    const n = new Map<string, number>();
-    items.forEach((item) => new Set(key(item).filter(Boolean)).forEach((k) => n.set(k, (n.get(k) ?? 0) + 1)));
-    return n;
-};
-
-export default function Coaches({ stats, coaches, viewer, myProfile, options }: Props) {
+export default function Coaches({ stats, coaches, more, facets, viewer, myProfile, options }: Props) {
     const t = useT();
     const { number, intl } = useLocale();
     const label = useLabels();
@@ -74,62 +79,73 @@ export default function Coaches({ stats, coaches, viewer, myProfile, options }: 
     const [availability, setAvailability] = useState('');
     const [language, setLanguage] = useState('');
     const [contact, setContact] = useState<Coach | null>(null);
+    const pages = useMorePages(coaches, more, directoryOrder);
 
-    // Filter lists with real counts (coaches in the directory per value); only values that exist are offered.
+    // Filter lists with real counts (coaches in the whole directory per value, from the server); only values that exist.
     const lists = useMemo(() => {
         const collator = new Intl.Collator(intl);
-        const sorted = (n: Map<string, number>, name: (code: string) => string) =>
-            [...n].map(([code, count]) => ({ code, count, name: name(code) })).sort((a, b) => collator.compare(a.name, b.name));
-        const bySpeciality = countWhere(coaches, (c) => [c.speciality ?? '']);
-        const byAvailability = countWhere(coaches, (c) => [c.availability_status ?? '']);
+        const sorted = (counts: Counts, name: (code: string) => string) =>
+            counts.map(([code, count]) => ({ code, count, name: name(code) })).sort((a, b) => collator.compare(a.name, b.name));
+        const bySpeciality = new Map(facets.specialities);
+        const byAvailability = new Map(facets.availability);
         return {
-            countries: sorted(
-                countWhere(coaches, (c) => [c.country ?? '']),
-                (c) => label.country(c),
-            ),
+            countries: sorted(facets.countries, (c) => label.country(c)),
             specialities: options.specialities
                 .filter((s) => bySpeciality.has(s))
                 .map((s) => ({ code: s, count: bySpeciality.get(s)!, name: label.position(s) })),
-            licences: sorted(
-                countWhere(coaches, (c) => [licenceLevel(c.licence)]),
-                (l) => l,
-            ),
+            licences: sorted(facets.licences, (l) => l),
             availability: options.availability
                 .filter((a) => byAvailability.has(a))
                 .map((a) => ({ code: a, count: byAvailability.get(a)!, name: t(`coach_availability.${a}`) })),
-            languages: sorted(
-                countWhere(coaches, (c) => c.languages),
-                (l) => languageName(l),
-            ),
+            languages: sorted(facets.languages, (l) => languageName(l)),
         };
-    }, [coaches, options, label, languageName, intl, t]);
+    }, [facets, options, label, languageName, intl, t]);
 
-    const shown = useMemo(() => {
-        const words = fold(q).split(/\s+/).filter(Boolean);
-        return coaches.filter((c) => {
-            if (country && c.country !== country) return false;
-            if (speciality && c.speciality !== speciality) return false;
-            if (licence && licenceLevel(c.licence) !== licence) return false;
-            if (availability && c.availability_status !== availability) return false;
-            if (language && !c.languages.includes(language)) return false;
-            if (words.length === 0) return true;
-            const text = fold(
-                [
-                    c.name,
-                    label.country(c.country),
-                    label.position(c.speciality),
-                    c.licence,
-                    c.current_club,
-                    ...c.languages.map((l) => languageName(l)),
-                    // My career: the clubs and teams coached.
-                    ...c.career.map((e) => e.club_name),
-                ]
-                    .filter(Boolean)
-                    .join(' '),
-            );
-            return words.every((w) => text.includes(w));
-        });
-    }, [coaches, q, country, speciality, licence, availability, language, label, languageName]);
+    const words = useMemo(() => fold(q).split(/\s+/).filter(Boolean), [q]);
+    const matches = (c: Coach) => {
+        if (country && c.country !== country) return false;
+        if (speciality && c.speciality !== speciality) return false;
+        if (licence && licenceLevel(c.licence) !== licence) return false;
+        if (availability && c.availability_status !== availability) return false;
+        if (language && !c.languages.includes(language)) return false;
+        if (words.length === 0) return true;
+        const text = fold(
+            [
+                c.name,
+                label.country(c.country),
+                label.position(c.speciality),
+                c.licence,
+                c.current_club,
+                ...c.languages.map((l) => languageName(l)),
+                // My career: the clubs and teams coached.
+                ...c.career.map((e) => e.club_name),
+            ]
+                .filter(Boolean)
+                .join(' '),
+        );
+        return words.every((w) => text.includes(w));
+    };
+    // Each set of filters loads its own "Show more" pages ('' = no filter: the first page's own pages).
+    const filtered = words.length > 0 || country || speciality || licence || availability || language;
+    const key = filtered ? JSON.stringify([words, country, speciality, licence, availability, language]) : '';
+    const view = pages.view(key, matches);
+    const shown = view.items;
+    const loadMore = () =>
+        pages.load(key, (after) =>
+            withParams(route('coaches.more'), {
+                after,
+                country,
+                speciality,
+                licence,
+                availability,
+                language,
+                ...wordParams(words, {
+                    countries: facets.countries.map(([code]) => ({ code, folded: fold(label.country(code)) })),
+                    positions: facets.specialities.map(([code]) => ({ code, folded: fold(label.position(code)) })),
+                    languages: facets.languages.map(([code]) => ({ code, folded: fold(languageName(code)) })),
+                }),
+            }),
+        );
 
     const select = (value: string, set: (v: string) => void, aria: string, all: string, items: { code: string; count: number; name: string }[]) => (
         <select className={inputClass} value={value} onChange={(e) => set(e.target.value)} aria-label={aria}>
@@ -182,7 +198,11 @@ export default function Coaches({ stats, coaches, viewer, myProfile, options }: 
             <div aria-live="polite" className="mt-4">
                 {shown.length === 0 ? (
                     <p className={cn(panel, 'text-mute text-center')}>
-                        {coaches.length === 0 ? t('coaches.empty.none') : t('coaches.empty.filtered')}
+                        {coaches.length === 0
+                            ? t('coaches.empty.none')
+                            : view.end !== null
+                              ? t('directory.more.none_yet')
+                              : t('coaches.empty.filtered')}
                     </p>
                 ) : (
                     <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
@@ -193,6 +213,14 @@ export default function Coaches({ stats, coaches, viewer, myProfile, options }: 
                         ))}
                     </ul>
                 )}
+                <ShowMore
+                    end={view.end}
+                    shown={shown.length}
+                    pages={pages}
+                    onLoad={loadMore}
+                    label={t('coaches.more.show')}
+                    none={t('coaches.more.none')}
+                />
             </div>
             <p className="text-mute mt-4 text-[13px]">{t('coaches.note')}</p>
 

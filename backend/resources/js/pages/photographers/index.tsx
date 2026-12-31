@@ -1,4 +1,5 @@
 import { fieldLabel, LicenceBadge, linkBtn, panel, DirectoryDialog as Shell } from '@/components/network/directory';
+import { directoryOrder, ShowMore, useMorePages, withParams } from '@/components/network/show-more';
 import { btnGhost, btnPitch, btnSun } from '@/components/opportunities/offer-card';
 import { CountryOptions, FieldError, inputClass } from '@/components/passport/fields';
 import { MyPortfolioPanel, PortfolioDialog, PortfolioStrip, type MyPortfolio, type PortfolioPhoto } from '@/components/photographers/portfolio';
@@ -35,7 +36,12 @@ interface Photographer extends ProfileData {
     id: number;
     /** Portfolio photos shown on the card (public ones; the team also gets the ones it hid). */
     portfolio: PortfolioPhoto[];
+    /** The photographer's place in the directory's order (App\Services\DirectoryPages). */
+    pos: string;
 }
+
+/** [value, number of photographers] over the whole directory. */
+type Counts = [string, number][];
 
 interface Options {
     countries: { code: string; continent: string }[];
@@ -55,7 +61,12 @@ interface Options {
 
 interface Props {
     stats: { open_offers: number; countries_covered: number; new_today: number };
+    /** The first page (the first 300 photographers). */
     photographers: Photographer[];
+    /** Where "Show more" goes on, null when every photographer is on the page. */
+    more: string | null;
+    /** Counts over the whole directory: in all, per country, per service, per "<country> <service>". */
+    facets: { total: number; countries: Counts; services: Counts; pairs: Counts };
     viewer: {
         id: number | null;
         isPhotographer: boolean;
@@ -88,7 +99,7 @@ function useMoney() {
     };
 }
 
-export default function Photographers({ stats, photographers, viewer, myProfile, myPortfolio, options, openEdit }: Props) {
+export default function Photographers({ stats, photographers, more, facets, viewer, myProfile, myPortfolio, options, openEdit }: Props) {
     const t = useT();
     const { number, intl } = useLocale();
     const label = useLabels();
@@ -96,24 +107,40 @@ export default function Photographers({ stats, photographers, viewer, myProfile,
     const [service, setService] = useState('');
     const [booking, setBooking] = useState<Photographer | null>(null);
     const [editing, setEditing] = useState(openEdit && viewer.isPhotographer);
+    const pages = useMorePages(photographers, more, directoryOrder);
     // The portfolio popup: whose, and which photo (the photographer is found again after a reload).
     const [viewing, setViewing] = useState<{ id: number; index: number } | null>(null);
-    const viewed = viewing ? photographers.find((p) => p.id === viewing.id) : undefined;
+    const viewed = viewing ? pages.merged.find((p) => p.id === viewing.id) : undefined;
 
-    // Filter lists with real counts (photographers in the directory per country / service).
-    const { countryList, serviceList } = useMemo(() => {
+    // Filter lists with real counts (photographers in the whole directory per country / service, from the server).
+    const { countryList, serviceList, byCountry, byService, byPair } = useMemo(() => {
         const collator = new Intl.Collator(intl);
-        const byCountry = new Map<string, number>();
-        photographers.forEach((p) => byCountry.set(p.country, (byCountry.get(p.country) ?? 0) + 1));
+        const byService = new Map(facets.services);
         return {
-            countryList: [...byCountry].map(([code, n]) => ({ code, n, name: label.country(code) })).sort((a, b) => collator.compare(a.name, b.name)),
-            serviceList: options.services
-                .map((code) => ({ code, n: photographers.filter((p) => p.services.includes(code)).length }))
-                .filter((s) => s.n > 0),
+            countryList: facets.countries
+                .map(([code, n]) => ({ code, n, name: label.country(code) }))
+                .sort((a, b) => collator.compare(a.name, b.name)),
+            serviceList: options.services.filter((code) => byService.has(code)).map((code) => ({ code, n: byService.get(code)! })),
+            byCountry: new Map(facets.countries),
+            byService,
+            byPair: new Map(facets.pairs),
         };
-    }, [photographers, options.services, label, intl]);
+    }, [facets, options.services, label, intl]);
 
-    const shown = photographers.filter((p) => (!country || p.country === country) && (!service || p.services.includes(service)));
+    // Each set of filters loads its own "Show more" pages ('' = no filter: the first page's own pages).
+    const key = country || service ? JSON.stringify([country, service]) : '';
+    const view = pages.view(key, (p) => (!country || p.country === country) && (!service || p.services.includes(service)));
+    const shown = view.items;
+    // The count line: every photographer in these filters, also those not loaded yet.
+    const total =
+        country && service
+            ? (byPair.get(`${country} ${service}`) ?? 0)
+            : country
+              ? (byCountry.get(country) ?? 0)
+              : service
+                ? (byService.get(service) ?? 0)
+                : facets.total;
+    const loadMore = () => pages.load(key, (after) => withParams(route('photographers.more'), { after, country, service }));
 
     return (
         <SiteLayout
@@ -167,10 +194,14 @@ export default function Photographers({ stats, photographers, viewer, myProfile,
             </div>
 
             <div aria-live="polite" className="mt-4">
-                <p className="text-mute mb-3 text-sm">{t('photographers.count', { count: shown.length })}</p>
+                <p className="text-mute mb-3 text-sm">{t('photographers.count', { count: Math.max(total, shown.length) })}</p>
                 {shown.length === 0 ? (
                     <p className={cn(panel, 'text-mute text-center')}>
-                        {photographers.length === 0 ? t('photographers.empty.none') : t('photographers.empty.filtered')}
+                        {photographers.length === 0
+                            ? t('photographers.empty.none')
+                            : view.end !== null
+                              ? t('directory.more.none_yet')
+                              : t('photographers.empty.filtered')}
                     </p>
                 ) : (
                     <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
@@ -186,6 +217,14 @@ export default function Photographers({ stats, photographers, viewer, myProfile,
                         ))}
                     </ul>
                 )}
+                <ShowMore
+                    end={view.end}
+                    shown={shown.length}
+                    pages={pages}
+                    onLoad={loadMore}
+                    label={t('photographers.more.show')}
+                    none={t('photographers.more.none')}
+                />
             </div>
             <p className="text-mute mt-4 text-[13px]">{t('photographers.note')}</p>
 
@@ -199,6 +238,14 @@ export default function Photographers({ stats, photographers, viewer, myProfile,
                 canReport={viewed !== undefined && viewed.id !== viewer.id && !viewer.isTeam}
                 isTeam={viewer.isTeam}
                 maxReason={options.maxReason}
+                // A card from a "Show more" page: the page's reload only brings the first page again.
+                onTeamChange={(photoId, hidden, reason) =>
+                    viewed &&
+                    pages.update(viewed.id, (p) => ({
+                        ...p,
+                        portfolio: p.portfolio.map((photo) => (photo.id === photoId ? { ...photo, hidden, hidden_reason: reason } : photo)),
+                    }))
+                }
             />
             {viewer.isPhotographer && <EditDialog open={editing} profile={myProfile} options={options} onClose={() => setEditing(false)} />}
         </SiteLayout>

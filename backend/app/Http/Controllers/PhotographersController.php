@@ -9,8 +9,10 @@ use App\Models\PhotographerProfile;
 use App\Models\PortfolioItem;
 use App\Models\User;
 use App\Services\Codes;
+use App\Services\DirectoryPages;
 use App\Services\OfferBoard;
 use App\Services\TypedText;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -26,12 +28,11 @@ use Inertia\Response;
  * the photographer's own starting prices; no email/phone shown. "Book" sends a booking request as a message in
  * Messages (App\Models\PhotoBooking: Messages safety rules, B50). No payment: Photographer Pro is only a request
  * stored on the profile until the Plans page and payments exist. Errors are translation keys (photographers.errors.*).
+ * Paging (decisions.md 2026-12-31 "Directories: paging past 300 profiles"): the first 300 photographers come with the
+ * page as before; "Show more" loads the next ones (more(): JSON, the page's filters done here, App\Services\DirectoryPages).
  */
 class PhotographersController extends Controller
 {
-    /** Most profiles sent to the page (filtered in the browser). */
-    public const MAX_PHOTOGRAPHERS = 300;
-
     public const MAX_NAME = 80;
 
     public const MAX_CITY = 80;
@@ -43,26 +44,24 @@ class PhotographersController extends Controller
         /** @var User|null $user */
         $user = $request->user();
 
-        $photographers = PhotographerProfile::inDirectory()
-            ->get()
-            ->sortBy([
-                // Profiles checked by Contactfoot first, profiles the team could not confirm last (Administration).
-                fn (PhotographerProfile $a, PhotographerProfile $b) => self::checkRank($a) <=> self::checkRank($b),
-                fn (PhotographerProfile $a, PhotographerProfile $b) => strcasecmp($a->name, $b->name),
-            ])
-            ->take(self::MAX_PHOTOGRAPHERS)
-            ->map(fn (PhotographerProfile $p) => ['id' => $p->user_id, ...$this->profileData($p)])
-            ->values();
-
-        // Portfolio (decisions.md 2026-12-31): public photos on each card (the team also sees the ones it hid).
-        $portfolios = PhotographerPortfolioController::forCards($photographers->pluck('id')->all(), $user);
-        $photographers = $photographers->map(fn (array $p) => [...$p, 'portfolio' => $portfolios[$p['id']] ?? []])->values();
+        $all = $this->directory();
+        ['rows' => $first, 'more' => $more] = DirectoryPages::slice($all, null, DirectoryPages::FIRST_PAGE, fn () => true);
 
         $own = $user?->isPhotographer() ? $user->photographerProfile()->first() : null;
 
         return Inertia::render('photographers/index', [
             'stats' => OfferBoard::heroStats(),
-            'photographers' => $photographers,
+            'photographers' => $this->cards($first, $user),
+            // Where "Show more" goes on (the position of the last photographer sent), null when all are on the page.
+            'more' => $more,
+            // The filters' option lists and the page's count line, over the whole directory, not only this page.
+            'facets' => [
+                'total' => count($all),
+                'countries' => DirectoryPages::counts($all, fn (PhotographerProfile $p) => [$p->country]),
+                'services' => DirectoryPages::counts($all, fn (PhotographerProfile $p) => $p->services ?? []),
+                // "<country> <service>": both filters at once.
+                'pairs' => DirectoryPages::counts($all, fn (PhotographerProfile $p) => array_map(fn ($s) => $p->country.' '.$s, $p->services ?? [])),
+            ],
             'viewer' => [
                 'id' => $user?->id,
                 'isPhotographer' => (bool) $user?->isPhotographer(),
@@ -103,6 +102,28 @@ class PhotographersController extends Controller
             ],
             'openEdit' => $request->boolean('edit') && (bool) $user?->isPhotographer(),
         ]);
+    }
+
+    /**
+     * "Show more" (JSON): the next photographers after the cursor `after` in the page's country and service, in the
+     * directory's order. Same rules as the first page for every viewer (listed, photographer account not suspended;
+     * portfolio photos as this viewer may see them).
+     */
+    public function more(Request $request): JsonResponse
+    {
+        /** @var User|null $user */
+        $user = $request->user();
+        $after = DirectoryPages::after($request, 1);
+        $filters = $request->validate([
+            'country' => ['nullable', 'string', Codes::rule('countries')],
+            'service' => ['nullable', 'string', Codes::rule('photo_services')],
+        ]);
+
+        $keep = fn (PhotographerProfile $p): bool => (! ($filters['country'] ?? null) || $p->country === $filters['country'])
+            && (! ($filters['service'] ?? null) || in_array($filters['service'], $p->services ?? [], true));
+        ['rows' => $rows, 'more' => $more] = DirectoryPages::slice($this->directory(), $after, DirectoryPages::PAGE, $keep);
+
+        return response()->json(['items' => $this->cards($rows, $user), 'more' => $more]);
     }
 
     /** A photographer account saves its own directory profile (created on first save). No payment is taken. */
@@ -203,6 +224,47 @@ class PhotographersController extends Controller
         $booking = PhotoBooking::send($me, $user, $data['service'], $date, $venue, $message);
 
         return to_route('messages', ['c' => $booking->conversation_id]);
+    }
+
+    /**
+     * Every photographer in the directory by position (App\Services\DirectoryPages): profiles checked by Contactfoot
+     * first, profiles the team could not confirm last (Administration), then the name (the order the page always had).
+     *
+     * @return array<string, PhotographerProfile>
+     */
+    private function directory(): array
+    {
+        $rows = [];
+        foreach (PhotographerProfile::inDirectory()->get() as $p) {
+            $rows[self::position($p)] = $p;
+        }
+
+        return $rows;
+    }
+
+    private static function position(PhotographerProfile $p): string
+    {
+        return DirectoryPages::position((string) self::checkRank($p), (string) $p->name, $p->user_id);
+    }
+
+    /**
+     * The cards of one page, with their portfolio (decisions.md 2026-12-31: public photos on each card; the team also
+     * sees the ones it hid), loaded for these photographers only.
+     *
+     * @param  list<PhotographerProfile>  $rows
+     * @return list<array<string, mixed>>
+     */
+    private function cards(array $rows, ?User $user): array
+    {
+        $portfolios = PhotographerPortfolioController::forCards(array_map(fn (PhotographerProfile $p) => $p->user_id, $rows), $user);
+
+        return array_map(fn (PhotographerProfile $p) => [
+            'id' => $p->user_id,
+            ...$this->profileData($p),
+            'portfolio' => $portfolios[$p->user_id] ?? [],
+            // The photographer's place in the directory's order (merging "Show more" pages in the browser).
+            'pos' => self::position($p),
+        ], $rows);
     }
 
     /** @return array<string, mixed> what the directory shows of a profile (all declared by the photographer) */
