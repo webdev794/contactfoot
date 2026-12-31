@@ -229,6 +229,7 @@ class DemoSeeder extends Seeder
             $this->scholarshipReports(); // idempotent: Administration › Reports: a report on Académie Horizon's scholarship, once
             $this->contractBells();    // idempotent: club@'s bell for Jean Mukendi's contract status waiting, once
             $this->womensScholarship(); // idempotent: FC Rivière-Nord's example scholarship marked women's football, once
+            $this->womensSponsor();     // idempotent: Atlas Sportswear's programme marked women's football, once
             $this->clubDocumentFiles(); // idempotent: example files of the demo clubs' proof documents, when missing
             $this->command?->warn('Demo data already present; run "php artisan migrate:fresh --seed" to rebuild it.');
 
@@ -432,6 +433,7 @@ class DemoSeeder extends Seeder
         $this->trialDayAttendance();
         $this->scholarshipReports();
         $this->womensScholarship();
+        $this->womensSponsor();
         $this->contractBells();
         $this->clubDocumentFiles();
 
@@ -1634,6 +1636,27 @@ class DemoSeeder extends Seeder
         $maple = Scholarship::where('is_demo', true)->where('institution', 'Maple Crest University')->whereNotNull('club_id')->first();
         $maple?->forceFill(['is_womens' => true])->save();
         AuditLog::record(null, self::WOMENS_SCHOLARSHIP_SEEDED_ACTION, $maple);
+    }
+
+    // ---- Women's football: sponsors mark their programme (decisions.md 2026-12-31) ---------------------------------
+
+    /** Marker row of womensSponsor(): the demo mark is set once. */
+    public const WOMENS_SPONSOR_SEEDED_ACTION = 'demo.womens_sponsor';
+
+    /**
+     * Atlas Sportswear (atlas.sportswear@example.com, sponsorProgrammes()) marked "Women's football programme", so its card
+     * on Network › Sponsors has the tag and Football › Women's football lists a sponsor. Only the mark: its texts stay as
+     * the team approved them (sponsorTexts()). Done once (marker row WOMENS_SPONSOR_SEEDED_ACTION): a mark the sponsor
+     * took off never comes back.
+     */
+    private function womensSponsor(): void
+    {
+        if (AuditLog::where('action', self::WOMENS_SPONSOR_SEEDED_ACTION)->exists()) {
+            return;
+        }
+        $atlas = User::where('email', 'atlas.sportswear@example.com')->first()?->sponsorProfile()->first();
+        $atlas?->forceFill(['is_womens' => true])->save();
+        AuditLog::record(null, self::WOMENS_SPONSOR_SEEDED_ACTION, $atlas);
     }
 
     /** Marker row of contractBells(): run once. */

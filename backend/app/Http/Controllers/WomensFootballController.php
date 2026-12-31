@@ -8,6 +8,7 @@ use App\Models\NewsArticle;
 use App\Models\Offer;
 use App\Models\PlayerProfile;
 use App\Models\Scholarship;
+use App\Models\SponsorProfile;
 use App\Models\TrialDay;
 use App\Models\User;
 use App\Services\OfferBoard;
@@ -28,8 +29,12 @@ use Inertia\Response;
  * - women's football trial days (trial_days.is_womens) through TrialDay::publiclyVisible();
  * - women's football news written by the Contactfoot team (news category "womens").
  * - scholarships marked women's football by their club or the Contactfoot team (scholarships.is_womens, decisions.md
- *   2026-12-29) through Scholarship::publiclyVisible(), soonest deadline first.
- * Sponsor programmes can't be marked as women's yet: the page says so (temporary wording, work_done.md).
+ *   2026-12-29) through Scholarship::publiclyVisible(), soonest deadline first;
+ * - sponsor programmes their sponsor marked women's football (sponsor_profiles.is_womens, decisions.md 2026-12-31): only
+ *   those Network › Sponsors shows (SponsorProfile::inDirectory: listed, texts approved by the team, account not
+ *   suspended), with the approved texts players read there, in the same order (checked first, then by name). The same
+ *   for every viewer: the sponsor's own typed texts are only on the Sponsors page. No ids: the rows link nowhere, players
+ *   apply on Sponsors.
  */
 class WomensFootballController extends Controller
 {
@@ -122,6 +127,14 @@ class WomensFootballController extends Controller
                     'deadline' => $s->deadline->toDateString(),
                     'example' => $s->is_demo,
                 ])->values(),
+            'sponsors' => SponsorProfile::inDirectory()->where('is_womens', true)->with('approvedText')->get()
+                ->sortBy([
+                    fn (SponsorProfile $a, SponsorProfile $b) => SponsorsController::checkRank($a) <=> SponsorsController::checkRank($b),
+                    fn (SponsorProfile $a, SponsorProfile $b) => strcasecmp((string) $a->approvedText?->name, (string) $b->approvedText?->name),
+                ])
+                ->take(self::LIST_LIMIT)
+                ->map(fn (SponsorProfile $p) => SponsorsController::card($p, $p->approvedText))
+                ->values(),
             'news' => NewsArticle::published()->where('category', 'womens')
                 ->orderByDesc('published_at')->orderByDesc('id')->limit(self::NEWS_LIMIT)->get()
                 ->map(fn (NewsArticle $a) => NewsController::card($a, $locale))->values(),

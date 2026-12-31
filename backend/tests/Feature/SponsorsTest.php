@@ -77,7 +77,9 @@ it('shows listed programmes to guests, without private data, never as checked, a
     expect(collect($props['sponsors'])->pluck('name')->all())->toBe(['Atlas Sportswear'])
         ->and($props['sponsors'][0])->toBe([
             'id' => $shown->id, 'name' => 'Atlas Sportswear', 'kind' => 'kit_supplier', 'country' => 'MA',
-            'offer' => 'Full kit for 20 young players each season.', 'checked' => false, 'not_confirmed' => false, 'applications' => [],
+            'offer' => 'Full kit for 20 young players each season.', 'checked' => false, 'not_confirmed' => false,
+            // Women's football programme (decisions.md 2026-12-31): not marked unless the sponsor ticks it.
+            'womens' => false, 'applications' => [],
         ])
         ->and($props['viewer'])->toBe(['id' => null, 'isSponsor' => false, 'canSelf' => false, 'canChild' => false, 'children' => [], 'applyBlock' => null])
         ->and($props['myProfile'])->toBeNull()

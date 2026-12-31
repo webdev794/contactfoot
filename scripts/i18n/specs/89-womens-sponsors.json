@@ -1,0 +1,51 @@
+{
+  "// Women's football: sponsors mark their programme (2026-12-31)": "The \"Women's football programme\" box in My sponsor profile (Network › Sponsors), and the sponsors list of Football › Women's football (\"Sponsors and scholarships\"). The card tag reuses opportunities.tag.womens. Manual texts: native review pending.",
+  "sponsors.edit.womens": {
+    "manual": {
+      "fr": "Programme de football féminin",
+      "en": "Women's football programme",
+      "es": "Programa de fútbol femenino",
+      "pt": "Programa de futebol feminino",
+      "de": "Programm für Frauenfußball",
+      "ru": "Программа для женского футбола",
+      "zh": "女子足球计划",
+      "ar": "برنامج لكرة القدم النسائية"
+    }
+  },
+  "sponsors.edit.womens_note": {
+    "manual": {
+      "fr": "Cochez si votre programme s'adresse au football féminin : il apparaît aussi sur la page Football féminin.",
+      "en": "Tick it if your programme is for women's football: it is also listed on the Women's football page.",
+      "es": "Márcalo si tu programa es para el fútbol femenino: también aparecerá en la página Fútbol femenino.",
+      "pt": "Assinale se o seu programa é para o futebol feminino: também aparece na página Futebol feminino.",
+      "de": "Kreuzen Sie dies an, wenn Ihr Programm für den Frauenfußball ist: Es erscheint dann auch auf der Seite Frauenfußball.",
+      "ru": "Отметьте, если ваша программа для женского футбола: она также появится на странице «Женский футбол».",
+      "zh": "如果您的计划面向女子足球，请勾选：它也会显示在“女足”页面上。",
+      "ar": "ضع علامة إذا كان برنامجك لكرة القدم النسائية: سيظهر أيضًا في صفحة كرة القدم النسائية."
+    }
+  },
+  "womens.more.sponsors_empty": {
+    "manual": {
+      "fr": "Aucun programme de sponsor n'est marqué « football féminin » pour le moment.",
+      "en": "No sponsor programme is marked women's football right now.",
+      "es": "No hay ningún programa de patrocinio marcado como fútbol femenino en este momento.",
+      "pt": "Não há nenhum programa de patrocínio marcado como futebol feminino de momento.",
+      "de": "Derzeit ist kein Sponsorenprogramm als Frauenfußball markiert.",
+      "ru": "Сейчас нет спонсорских программ с отметкой «женский футбол».",
+      "zh": "目前没有标记为女足的赞助计划。",
+      "ar": "لا يوجد حاليًا أي برنامج رعاية موسوم لكرة القدم النسائية."
+    }
+  },
+  "womens.more.sponsors_all": {
+    "manual": {
+      "fr": "Voir tous les programmes de sponsors",
+      "en": "See all sponsor programmes",
+      "es": "Ver todos los programas de patrocinio",
+      "pt": "Ver todos os programas de patrocínio",
+      "de": "Alle Sponsorenprogramme ansehen",
+      "ru": "Все спонсорские программы",
+      "zh": "查看所有赞助计划",
+      "ar": "عرض كل برامج الرعاية"
+    }
+  }
+}

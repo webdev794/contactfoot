@@ -24,6 +24,11 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * and their own card). Players see the latest approved version of these texts (SponsorText, approvedText): a new or
  * changed text waits for the Contactfoot team on Administration › Sponsor texts, and a profile never approved is not on
  * the page (scopeInDirectory). Type and country are codes, shown as saved.
+ *
+ * is_womens (decisions.md 2026-12-31 "Women's football: sponsors mark their programme"): the sponsor ticks "Women's
+ * football programme". A choice, not a typed text: shown as saved (no review) and not part of the check (the badge is about
+ * the brand and the programme the team read; the mark is who it is for, like hide / show). It tags the card on Sponsors and
+ * lists the programme on Football › Women's football (inDirectory only, with the approved texts).
  */
 class SponsorProfile extends Model
 {
@@ -43,7 +48,7 @@ class SponsorProfile extends Model
 
     public const AUDIT_PREFIX = 'sponsor.';
 
-    protected $fillable = ['user_id', 'name', 'kind', 'country', 'offer', 'listed'];
+    protected $fillable = ['user_id', 'name', 'kind', 'country', 'offer', 'listed', 'is_womens'];
 
     protected array $codeFields = [
         'kind' => 'sponsor_kinds',
@@ -55,6 +60,7 @@ class SponsorProfile extends Model
     {
         return [
             'listed' => 'boolean',
+            'is_womens' => 'boolean',
             'pack_requested_at' => 'datetime',
             'pack_reviewed_at' => 'datetime',
             'checked_at' => 'datetime',

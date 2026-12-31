@@ -29,6 +29,8 @@ use Inertia\Response;
  * - Part 2b (B84): a new or changed name or text waits for the Contactfoot team (SponsorText); players see the last
  *   approved texts, and a profile never approved is not listed. The sponsor sees their own card as typed, with where
  *   the review stands in "My sponsor profile" and in the form.
+ * - Women's football (decisions.md 2026-12-31): the sponsor may mark the programme "Women's football programme"; shown as
+ *   saved, a tag on the card, and the programme is listed on Football › Women's football (WomensFootballController).
  * Errors are translation keys (sponsors.errors.*).
  */
 class SponsorsController extends Controller
@@ -136,6 +138,7 @@ class SponsorsController extends Controller
             'country' => ['required', 'string', Codes::rule('countries')],
             'offer' => ['required', 'string', 'max:'.self::MAX_OFFER],
             'listed' => ['sometimes', 'boolean'],
+            'is_womens' => ['sometimes', 'boolean'],
             'pack' => ['nullable', 'string', Codes::rule('sponsor_packs')],
         ], [
             'name.*' => 'sponsors.errors.name',
@@ -143,6 +146,7 @@ class SponsorsController extends Controller
             'country.*' => 'sponsors.errors.country',
             'offer.*' => 'sponsors.errors.offer',
             'listed.*' => 'sponsors.errors.invalid',
+            'is_womens.*' => 'sponsors.errors.invalid',
             'pack.*' => 'sponsors.errors.pack',
         ]);
 
@@ -167,6 +171,11 @@ class SponsorsController extends Controller
             'offer' => $offer,
             'listed' => (bool) ($data['listed'] ?? true),
         ]);
+        // Women's football (decisions.md 2026-12-31): a choice, shown as saved (no review, the check stays). A form sent
+        // without the box (opened before it existed) keeps the mark.
+        if (array_key_exists('is_womens', $data)) {
+            $profile->is_womens = (bool) $data['is_womens'];
+        }
         // A pack is only a request until payments exist; the date stays while the same pack is asked for.
         $pack = $data['pack'] ?? null;
         if ($pack !== $profile->pack || $profile->pack_requested_at === null) {
@@ -310,6 +319,21 @@ class SponsorsController extends Controller
     private function profileData(SponsorProfile $p, ?SponsorText $texts = null): array
     {
         return [
+            ...self::card($p, $texts),
+            // Women's football programme (decisions.md 2026-12-31): the card's tag.
+            'womens' => (bool) $p->is_womens,
+        ];
+    }
+
+    /**
+     * What players read of a programme, also on Football › Women's football: name and text ($texts: the approved version
+     * players see; null: as typed), type, country and the Contactfoot team's check.
+     *
+     * @return array{name: string, kind: string, country: string, offer: string, checked: bool, not_confirmed: bool}
+     */
+    public static function card(SponsorProfile $p, ?SponsorText $texts = null): array
+    {
+        return [
             'name' => TypedText::clean($texts->name ?? $p->name),
             'kind' => $p->kind,
             'country' => $p->country,
@@ -320,8 +344,8 @@ class SponsorsController extends Controller
         ];
     }
 
-    /** Page order: checked (0), declared (1), not confirmed (2). */
-    private static function checkRank(SponsorProfile $p): int
+    /** Page order: checked (0), declared (1), not confirmed (2). Also Football › Women's football. */
+    public static function checkRank(SponsorProfile $p): int
     {
         return ['checked' => 0, 'declared' => 1, 'not_confirmed' => 2][$p->checkState()];
     }

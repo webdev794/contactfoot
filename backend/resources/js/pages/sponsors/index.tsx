@@ -25,6 +25,8 @@ interface ProfileData {
     checked: boolean;
     /** The Contactfoot team could not confirm the profile (Administration page). */
     not_confirmed: boolean;
+    /** The sponsor marked it "Women's football programme" (shown as saved; also listed on Football › Women's football). */
+    womens: boolean;
 }
 
 /** One of the viewer's own applications (B83: one for themselves and/or one per child). */
@@ -110,6 +112,9 @@ interface Props {
     options: Options;
     openEdit: boolean;
 }
+
+/** A card's tag (as on Network › Coaches). */
+const tag = 'inline-flex items-center rounded-full bg-soft px-2.5 py-0.5 text-[13px] font-semibold';
 
 function useShortDate() {
     const { intl } = useLocale();
@@ -261,6 +266,11 @@ function SponsorCard({ sponsor: s, viewer, own, onApply }: { sponsor: Sponsor; v
                     notConfirmedKey="photographers.card.not_confirmed"
                 />
             </div>
+            {s.womens && (
+                <p className="mt-2">
+                    <span className={tag}>{t('opportunities.tag.womens')}</span>
+                </p>
+            )}
             <p className="mt-2.5 flex-1 break-words" dir="auto">
                 {s.offer}
             </p>
@@ -539,7 +549,7 @@ function ReceivedList({ received }: { received: Received[] }) {
     );
 }
 
-type EditData = { name: string; kind: string; country: string; offer: string; listed: boolean; pack: string };
+type EditData = { name: string; kind: string; country: string; offer: string; listed: boolean; is_womens: boolean; pack: string };
 
 /** The sponsor fills in their programme and may ask for a pack (a request only: no payment step). */
 function EditDialog({
@@ -562,6 +572,7 @@ function EditDialog({
         country: p?.country ?? '',
         offer: p?.offer ?? '',
         listed: p?.listed ?? true,
+        is_womens: p?.womens ?? false,
         pack: p?.pack ?? '',
     });
     const form = useForm<EditData>(initial());
@@ -673,6 +684,23 @@ function EditDialog({
                     {t('sponsors.edit.listed')}
                 </label>
                 <FieldError message={errors.listed} />
+                {/* Women's football (decisions.md 2026-12-31): a choice, shown as saved (no review). */}
+                <div>
+                    <label className="flex min-h-11 items-center gap-3 text-[15px]">
+                        <input
+                            type="checkbox"
+                            className="accent-pitch size-5"
+                            checked={form.data.is_womens}
+                            onChange={(e) => form.setData('is_womens', e.target.checked)}
+                            aria-describedby="sponsor-womens-note"
+                        />
+                        {t('sponsors.edit.womens')}
+                    </label>
+                    <p id="sponsor-womens-note" className="text-mute text-[13px]">
+                        {t('sponsors.edit.womens_note')}
+                    </p>
+                    <FieldError message={errors.is_womens} />
+                </div>
                 <label className={fieldLabel}>
                     {t('sponsors.edit.pack')}
                     <select

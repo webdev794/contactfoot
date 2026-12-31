@@ -73,6 +73,23 @@ interface WomensScholarship {
     example: boolean;
 }
 
+/**
+ * A sponsor programme its sponsor marked "Women's football programme", as players read it on Network › Sponsors (listed,
+ * texts approved by the Contactfoot team). Everything is declared by the sponsor; players apply on Sponsors.
+ */
+interface WomensSponsor {
+    name: string;
+    /** codes/sponsor_kinds.json */
+    kind: string;
+    country: string;
+    /** What players get. */
+    offer: string;
+    /** The Contactfoot team checked the profile (Administration page). */
+    checked: boolean;
+    /** The Contactfoot team could not confirm the profile. */
+    not_confirmed: boolean;
+}
+
 type Viewer = { mode: 'guest' | 'recruiter' | 'other' } | { mode: 'player'; womens: boolean; counted: boolean };
 
 interface Props {
@@ -84,6 +101,7 @@ interface Props {
     coaches: WomensCoach[];
     trialDays: WomensTrialDay[];
     scholarships: WomensScholarship[];
+    sponsors: WomensSponsor[];
     news: ArticleCard[];
     viewer: Viewer;
 }
@@ -147,7 +165,7 @@ export default function WomensFootball(props: Props) {
 
             <div className="mt-5 grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,25rem)]">
                 <NewsPanel news={props.news} />
-                <MorePanel scholarships={props.scholarships} />
+                <MorePanel scholarships={props.scholarships} sponsors={props.sponsors} />
             </div>
 
             <p className="text-mute mt-4 text-[13px]">{t('womens.note')}</p>
@@ -406,8 +424,11 @@ function TrialDaysPanel({ days }: { days: WomensTrialDay[] }) {
     );
 }
 
-/** "Sponsors and scholarships": the women's football scholarships; sponsor programmes can't be marked yet (says so). */
-function MorePanel({ scholarships }: { scholarships: WomensScholarship[] }) {
+/**
+ * "Sponsors and scholarships": the women's football scholarships, then the sponsor programmes marked women's football
+ * (decisions.md 2026-12-31: rows that link nowhere, as the coaches; players apply on Network › Sponsors).
+ */
+function MorePanel({ scholarships, sponsors }: { scholarships: WomensScholarship[]; sponsors: WomensSponsor[] }) {
     const t = useT();
     const label = useLabels();
     const { intl } = useLocale();
@@ -454,9 +475,41 @@ function MorePanel({ scholarships }: { scholarships: WomensScholarship[] }) {
                 {t('womens.more.scholarships_all')}
             </Link>
             <h3 className="border-line mt-3 border-t pt-3 font-sans text-base font-bold">{t('nav.sponsors')}</h3>
-            <p className="text-mute mt-1 text-sm">{t('womens.more.sponsors')}</p>
+            {sponsors.length === 0 ? (
+                <Empty text={t('womens.more.sponsors_empty')} />
+            ) : (
+                <ul>
+                    {sponsors.map((s, i) => (
+                        <li key={i} className={cn(listItem, 'flex items-start gap-3 py-2.5')}>
+                            <span aria-hidden className={avatar}>
+                                {initials(s.name)}
+                            </span>
+                            <span className="min-w-0">
+                                <b className="block font-semibold break-words" dir="auto">
+                                    {s.name}
+                                </b>
+                                <span className="text-mute block text-sm break-words">
+                                    {t(`sponsor_kinds.${s.kind}`)} · {label.country(s.country)}
+                                </span>
+                                <span className="mt-0.5 block text-sm break-words" dir="auto">
+                                    {s.offer}
+                                </span>
+                                <span className="mt-1 block">
+                                    <LicenceBadge
+                                        checked={s.checked}
+                                        notConfirmed={s.not_confirmed}
+                                        checkedKey="photographers.card.checked"
+                                        declaredKey="photographers.card.not_checked"
+                                        notConfirmedKey="photographers.card.not_confirmed"
+                                    />
+                                </span>
+                            </span>
+                        </li>
+                    ))}
+                </ul>
+            )}
             <Link href={pagePath('sponsors')} className={cn(linkBtn, 'inline-flex min-h-11 items-center')}>
-                {t('nav.sponsors')}
+                {t('womens.more.sponsors_all')}
             </Link>
         </aside>
     );
