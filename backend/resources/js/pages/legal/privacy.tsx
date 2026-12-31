@@ -31,7 +31,19 @@ export default function Privacy({ updated, sessionMinutes }: { updated: string; 
             <LegalSection
                 id="collect"
                 title={t('privacy.collect.title')}
-                items={items('collect', ['account', 'birth', 'passport', 'media', 'activity', 'reports', 'guardian', 'clubs', 'technical', 'not'])}
+                items={items('collect', [
+                    'account',
+                    'birth',
+                    'passport',
+                    'media',
+                    'activity',
+                    'message_files',
+                    'reports',
+                    'guardian',
+                    'clubs',
+                    'technical',
+                    'not',
+                ])}
             />
             <LegalSection id="why" title={t('privacy.why.title')} items={items('why', ['service', 'safety', 'verify', 'notify', 'never'])} />
             <LegalSection id="who" title={t('privacy.who.title')} items={items('who', ['public', 'talent', 'minors', 'private', 'team'])} />

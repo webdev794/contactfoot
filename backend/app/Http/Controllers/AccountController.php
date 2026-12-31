@@ -11,6 +11,7 @@ use App\Models\ConversationParticipant;
 use App\Models\EmailCheck;
 use App\Models\Guardian;
 use App\Models\GuardianInvitation;
+use App\Models\MessageAttachment;
 use App\Models\Scholarship;
 use App\Models\SponsorText;
 use App\Models\TrialDayCareerCheck;
@@ -224,7 +225,7 @@ class AccountController extends Controller
         // other side's, as shown in the inbox). Authors are "me", a name, or null (erased account). As in the
         // inbox, the club side is the club's name for the other side (B52), never its staff members' names.
         $data['conversations'] = $user->conversationParticipants()
-            ->with(['conversation.club', 'conversation.participants.user', 'conversation.messages.user'])->get()
+            ->with(['conversation.club', 'conversation.participants.user', 'conversation.messages.user', 'conversation.messages.attachment'])->get()
             ->filter(fn ($p) => $p->conversation !== null)
             ->map(function ($p) use ($user) {
                 $c = $p->conversation;
@@ -250,12 +251,24 @@ class AccountController extends Controller
                             default => $m->user->name,
                         },
                         'body' => $m->body,
+                        // Its photo or PDF, if any (decisions.md 2026-12-31): kind, name and size, never where it is stored.
+                        ...($m->attachment ? ['file' => self::fileData($m->attachment)] : []),
                         // Written by a parent or guardian in the child's conversation (decisions.md 2026-12-30).
                         'by_parent_or_guardian' => (bool) $m->by_guardian,
                         'sent_at' => $m->created_at?->toIso8601String(),
                     ])->all(),
                 ];
             })->values()->all();
+
+        // Messages: attachments (decisions.md 2026-12-31): every file this account sent (name, size, date, which
+        // conversation), never the stored path; "deleted" ones only once the files were removed.
+        $data['message_files_sent'] = MessageAttachment::whereIn('message_id', $user->messages()->select('id'))
+            ->with('message:id,conversation_id')->orderBy('id')->get()
+            ->map(fn (MessageAttachment $a) => [
+                'conversation_id' => $a->message?->conversation_id,
+                ...self::fileData($a),
+                'sent_at' => $a->created_at?->toIso8601String(),
+            ])->all();
 
         // Shareable player card (decisions.md 2026-12-28): whether sharing is on and since when, never the link's token (a
         // copy of this file must not open the card; the player sees the link on My passport).
@@ -285,5 +298,11 @@ class AccountController extends Controller
         return response()->json($data, 200, [
             'Content-Disposition' => 'attachment; filename="contactfoot-my-data.json"',
         ], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    }
+
+    /** @return array{kind: string, name: string|null, size: int|null, deleted: bool} a message's file without its stored place */
+    private static function fileData(MessageAttachment $a): array
+    {
+        return ['kind' => $a->kind, 'name' => $a->name, 'size' => $a->size, 'deleted' => $a->isRemoved()];
     }
 }

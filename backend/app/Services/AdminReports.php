@@ -445,7 +445,7 @@ final class AdminReports
     {
         $sides = $c->participants()->pluck('role', 'user_id');
         $until = $reports->first()?->created_at ?? now();
-        $messages = $c->messages()->where('created_at', '<=', $until)->with('user:id,name')
+        $messages = $c->messages()->where('created_at', '<=', $until)->with('user:id,name', 'attachment')
             ->orderByDesc('created_at')->orderByDesc('id')->limit(self::MAX_MESSAGES)->get()->reverse();
         $people = User::whereKey($sides->filter(fn (string $role) => $role === ConversationParticipant::PERSON)->keys())
             ->orderBy('name')->pluck('name')->map(fn (?string $n) => self::name($n))->filter()->values()->all();
@@ -466,6 +466,9 @@ final class AdminReports
                 'side' => ($sides[$m->user_id] ?? null) === ConversationParticipant::CLUB ? 'club' : 'person',
                 'at' => $m->created_at?->toIso8601String(),
                 'text' => self::excerpt($m->body),
+                // Its photo or PDF (decisions.md 2026-12-31 "Messages: attachments"): the report covers it; opened through
+                // the same checked route as the members (a file sent before the report), each opening written to the audit log.
+                'file' => $m->attachment ? MessageFiles::shownToTeam($m->attachment) : null,
             ])->values()->all(),
             'messages_total' => $c->messages()->count(),
         ];

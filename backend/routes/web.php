@@ -32,6 +32,7 @@ use App\Http\Controllers\GuardianController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\LegalController;
 use App\Http\Controllers\LocaleController;
+use App\Http\Controllers\MessageAttachmentsController;
 use App\Http\Controllers\MessagesController;
 use App\Http\Controllers\NewsController;
 use App\Http\Controllers\NotificationController;
@@ -222,11 +223,18 @@ Route::middleware('auth')->prefix('messages')->name('messages.')->group(function
         Route::post('trial-days/{registration}', [MessagesController::class, 'trialDay'])->name('trial_day');
         Route::post('scholarships/{scholarship}', [MessagesController::class, 'scholarship'])->name('scholarship');
         Route::post('{conversation}', [MessagesController::class, 'send'])->name('send');
+        // Attachments (decisions.md 2026-12-31): one photo or PDF with an optional caption; counts as a message too.
+        Route::post('{conversation}/files', [MessageAttachmentsController::class, 'store'])
+            ->middleware('throttle:message-attachments')->name('files.store');
         Route::post('{conversation}/block', [MessagesController::class, 'block'])->name('block');
         Route::delete('{conversation}/block', [MessagesController::class, 'unblock'])->name('unblock');
     });
     Route::post('{conversation}/report', [MessagesController::class, 'report'])->middleware('throttle:reports')->name('report');
 });
+// A message's file, for whoever may read the conversation now (MessageAttachment::canBeOpenedBy, checked on every request;
+// everyone else 404, guests too): photos inline, PDF files only as a download.
+Route::get('messages/files/{attachment}', [MessageAttachmentsController::class, 'show'])->whereNumber('attachment')
+    ->middleware('throttle:message-attachments-view')->name('messages.files.show');
 
 // My space › My posted offers (clubs and academies): post, edit, close/reopen offers, delete drafts and handle
 // applications. Publishing only through the Offer model methods. Guests see a sign-in prompt, other roles a message.

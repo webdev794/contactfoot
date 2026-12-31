@@ -80,6 +80,11 @@ class AppServiceProvider extends ServiceProvider
             // (every ~30 s per open tab, plus when a tab comes back).
             'messages' => [30, 300],
             'messages-poll' => [20, 600],
+            // Messages: attachments (decisions.md 2026-12-31): sending a photo or PDF (each one is a file kept on the server,
+            // a photo is decoded and saved again), and opening them (a conversation may show many photos; each one is
+            // checked on every request).
+            'message-attachments' => [20, 100],
+            'message-attachments-view' => [300, 3000],
             // My posted offers: writing/publishing offers, and decisions on applications (a club may go
             // through a long list quickly).
             'club-offers' => [30, 300],

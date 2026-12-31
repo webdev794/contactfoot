@@ -27,6 +27,7 @@ export default function AccountDeletion({ updated }: { updated: string }) {
         profile: t('settings.nav.profile'),
         delete: t('settings.delete.heading'),
         deleted: t('messages.deleted_user'),
+        file_deleted: t('messages.attach.removed'),
     };
     const items = (section: string, keys: string[]) => keys.map((key) => t(`deletion.${section}.${key}`, names));
 
@@ -44,7 +45,7 @@ export default function AccountDeletion({ updated }: { updated: string }) {
             <LegalSection
                 id="deleted"
                 title={t('deletion.deleted.title')}
-                items={items('deleted', ['profile', 'guardian', 'community', 'conversations'])}
+                items={items('deleted', ['profile', 'message_files', 'guardian', 'community', 'conversations'])}
             />
             <LegalSection id="kept" title={t('deletion.kept.title')} items={items('kept', ['messages', 'reported', 'reports', 'club'])} />
             <LegalSection id="email" title={t('deletion.email.title')}>

@@ -39,6 +39,13 @@ class Conversation extends Model
         return ['last_message_at' => 'datetime'];
     }
 
+    protected static function booted(): void
+    {
+        // Messages go with the conversation (foreign key, no model events): their files are deleted here first, one by one
+        // through the model so they leave the private disk (decisions.md 2026-12-31 "Messages: attachments").
+        static::deleting(fn (Conversation $c) => MessageAttachment::whereIn('message_id', $c->messages()->select('id'))->get()->each->delete());
+    }
+
     // ---- Relations -------------------------------------------------------
 
     public function club(): BelongsTo
@@ -349,15 +356,42 @@ class Conversation extends Model
     }
 
     /**
-     * Stores a message (check sendBlockReason() first) and rings the bell of those who had nothing unread here
-     * and don't have the conversation open on screen (B51: the inbox's next reload marks it read).
+     * Why $by may not send a file of $kind (MessageAttachment::PHOTO / PDF) here, besides sendBlockReason(); null when
+     * allowed (decisions.md 2026-12-31 "Messages: attachments"): a player under 18 (or without a date of birth:
+     * isProtected) sends and receives photos only, never a PDF (where contracts and fee requests come), so no PDF goes
+     * into a conversation with such a person, whoever sends it (the club, the child, a parent or guardian).
      */
-    public function send(User $by, string $body): Message
+    public function fileBlockReason(User $by, string $kind): ?string
+    {
+        return $kind === MessageAttachment::PDF && ! $this->allowsPdf($by) ? 'file_minor_pdf' : null;
+    }
+
+    /** PDF files may be sent here by $by: neither $by nor a person side of the conversation is protected (under 18). */
+    public function allowsPdf(User $by): bool
+    {
+        if (self::isProtected($by)) {
+            return false;
+        }
+
+        return ! $this->participants->contains(fn (ConversationParticipant $p) => $p->role === ConversationParticipant::PERSON
+            && $p->user !== null && self::isProtected($p->user));
+    }
+
+    /**
+     * Stores a message (check sendBlockReason() first; for a file also fileBlockReason()) and rings the bell of those who
+     * had nothing unread here and don't have the conversation open on screen (B51: the inbox's next reload marks it read).
+     * $attachment: the file sent with it (stored by App\Services\MessageFiles, saved here with the message); its text, the
+     * caption, may then be empty.
+     */
+    public function send(User $by, string $body, ?MessageAttachment $attachment = null): Message
     {
         $asGuardian = $this->participants()->where('user_id', $by->id)->value('role') === ConversationParticipant::GUARDIAN;
-        $message = DB::transaction(function () use ($by, $body, $asGuardian) {
+        $message = DB::transaction(function () use ($by, $body, $asGuardian, $attachment) {
             $this->syncParticipants();
             $message = $this->messages()->create(['user_id' => $by->id, 'body' => $body, 'by_guardian' => $asGuardian]);
+            if ($attachment !== null) {
+                $message->attachment()->save($attachment);
+            }
             $this->forceFill(['last_message_at' => $message->created_at])->save();
 
             return $message;

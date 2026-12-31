@@ -1,3 +1,4 @@
+import { MessageFile, useFileSize, type MessageFileData } from '@/components/messages/message-file';
 import { btnGhost, btnPitch } from '@/components/opportunities/offer-card';
 import { FieldError, inputClass } from '@/components/passport/fields';
 import { openAuthDialog } from '@/components/site/account-menu';
@@ -11,8 +12,8 @@ import { Head, Link, router, useForm } from '@inertiajs/react';
 import * as Dialog from '@radix-ui/react-dialog';
 import { relativeTime } from '@shared/i18n';
 import { checkMessage } from '@shared/offerChecker';
-import { TriangleAlert } from 'lucide-react';
-import { FormEvent, useEffect, useRef, useState } from 'react';
+import { FileText, Paperclip, TriangleAlert, X } from 'lucide-react';
+import { FormEvent, useEffect, useId, useRef, useState } from 'react';
 
 interface Header {
     id: number;
@@ -44,6 +45,8 @@ interface Header {
 interface ListItem extends Header {
     unread: number;
     last: string | null;
+    /** The latest message carried a photo or a PDF. */
+    last_file: 'photo' | 'pdf' | null;
     last_at: string | null;
 }
 
@@ -53,7 +56,10 @@ interface ThreadMessage {
     author: string | null;
     /** Written by a parent or guardian for this child (name; '' = the child's account was erased), null otherwise. */
     guardian_of: string | null;
+    /** The text, or the caption of a file (may then be empty). */
     body: string;
+    /** Its photo or PDF (decisions.md 2026-12-31 "Messages: attachments"). */
+    file: MessageFileData | null;
     /** Y-m-d: this message carried a trial invitation (Network › For clubs) for that date. */
     invitation_date: string | null;
     /** This message carried a photographer booking request (Network › Photographers). */
@@ -61,13 +67,36 @@ interface ThreadMessage {
     at: string | null;
 }
 
+/** The attach button (MessageFiles::options): the picker's types, PDF allowed here (never with a player under 18), limits. */
+interface AttachOptions {
+    pdf: boolean;
+    photoTypes: string[];
+    accept: string;
+    photoMb: number;
+    pdfMb: number;
+    photoBytes: number;
+    pdfBytes: number;
+}
+
 interface Thread extends Header {
     role: 'person' | 'club' | 'guardian';
     blocked_by_me: boolean;
     /** Why the viewer can't write now (messages.errors.*), null when they can. */
     block: string | null;
+    /** Null while the viewer can't write. */
+    attach: AttachOptions | null;
     show_authors: boolean;
     messages: ThreadMessage[];
+}
+
+/** A chosen file's kind as the browser tells it (type, else the name's extension); the server reads the bytes again. */
+function chosenKind(file: File, attach: AttachOptions): 'photo' | 'pdf' | null {
+    const type = file.type.toLowerCase();
+    if (attach.photoTypes.includes(type)) return 'photo';
+    if (type === 'application/pdf') return 'pdf';
+    if (type !== '') return null;
+    if (/\.(jpe?g|png|webp)$/i.test(file.name)) return 'photo';
+    return /\.pdf$/i.test(file.name) ? 'pdf' : null;
 }
 
 interface Props {
@@ -254,7 +283,11 @@ function ConversationList({ conversations, selected }: { conversations: ListItem
                                     {headerName(c, t('messages.deleted_user'))}
                                 </b>
                                 <span className="text-mute block truncate text-sm">
-                                    {c.ward ? t('messages.ward_of', { name: c.ward }) : subtitle(c) || (c.last ?? '')}
+                                    {c.ward
+                                        ? t('messages.ward_of', { name: c.ward })
+                                        : subtitle(c) ||
+                                          c.last ||
+                                          (c.last_file ? t(c.last_file === 'pdf' ? 'messages.attach.pdf' : 'messages.attach.photo') : '')}
                                 </span>
                                 {c.last_at && <small className="text-mute text-[13px]">{relativeTime(c.last_at, locale)}</small>}
                             </span>
@@ -276,24 +309,84 @@ function Conversation({ thread, options }: { thread: Thread; options?: Props['op
     const t = useT();
     // B302: the author line follows the page's direction (the bubble's text keeps its own), names isolated.
     const pageDir = useDir();
-    const { locale } = useLocale();
+    const { locale, percent } = useLocale();
     const subtitle = useSubtitle();
     const invitation = useInvitationText();
     const booking = useBookingText();
     const [reporting, setReporting] = useState(false);
     const bubbles = useRef<HTMLDivElement>(null);
-    const form = useForm({ body: '' });
+    const fileInput = useRef<HTMLInputElement>(null);
+    const rulesId = `attach-rules-${useId().replace(/:/g, '')}`;
+    const fileSize = useFileSize();
+    const form = useForm<{ body: string; file: File | null }>({ body: '', file: null });
     const errors = form.errors as Record<string, string | undefined>;
+    // A file refused before it is sent (type, size, no PDF with a player under 18): nothing is uploaded.
+    const [fileError, setFileError] = useState<string | null>(null);
     const lastId = thread.messages.at(-1)?.id;
+    const attach = thread.attach;
+    const chosen = form.data.file;
+    const chosenPhoto = chosen !== null && attach !== null && chosenKind(chosen, attach) === 'photo';
+    // The chosen photo shown small before sending (read from the device, nothing is sent).
+    const [localPreview, setLocalPreview] = useState<string | null>(null);
+    useEffect(() => {
+        if (!chosen || !chosenPhoto) {
+            setLocalPreview(null);
+            return;
+        }
+        const url = URL.createObjectURL(chosen);
+        setLocalPreview(url);
+        return () => URL.revokeObjectURL(url);
+    }, [chosen, chosenPhoto]);
 
     // Newest message in view when the conversation opens or a message arrives.
     useEffect(() => {
         if (bubbles.current) bubbles.current.scrollTop = bubbles.current.scrollHeight;
     }, [lastId]);
 
+    const clearFile = () => {
+        form.setData('file', null);
+        setFileError(null);
+        if (fileInput.current) fileInput.current.value = '';
+    };
+    const chooseFile = (file: File | null) => {
+        setFileError(null);
+        form.clearErrors('file');
+        if (!file || !attach) return clearFile();
+        const kind = chosenKind(file, attach);
+        const refusal =
+            kind === null
+                ? 'messages.errors.file_type'
+                : kind === 'pdf' && !attach.pdf
+                  ? 'messages.errors.file_minor_pdf'
+                  : kind === 'photo' && file.size > attach.photoBytes
+                    ? 'messages.errors.file_photo_size'
+                    : kind === 'pdf' && file.size > attach.pdfBytes
+                      ? 'messages.errors.file_pdf_size'
+                      : null;
+        if (refusal) {
+            form.setData('file', null);
+            if (fileInput.current) fileInput.current.value = '';
+            setFileError(refusal);
+            return;
+        }
+        form.setData('file', file);
+    };
+
     const send = (e: { preventDefault(): void }) => {
         e.preventDefault();
-        if (!form.data.body.trim() || form.processing) return;
+        if (form.processing) return;
+        if (form.data.file) {
+            form.post(route('messages.files.store', thread.id), {
+                preserveScroll: true,
+                forceFormData: true,
+                onSuccess: () => {
+                    form.reset();
+                    clearFile();
+                },
+            });
+            return;
+        }
+        if (!form.data.body.trim()) return;
         form.post(route('messages.send', thread.id), { preserveScroll: true, onSuccess: () => form.reset('body') });
     };
     const toggleBlock = () => {
@@ -360,6 +453,7 @@ function Conversation({ thread, options }: { thread: Thread; options?: Props['op
                                         {booking(m.booking)}
                                     </span>
                                 )}
+                                {m.file && <MessageFile file={m.file} mine={m.mine} />}
                                 {m.body}
                                 {m.at && <small className="mt-0.5 block text-[13px] opacity-70">{relativeTime(m.at, locale)}</small>}
                             </div>
@@ -396,7 +490,72 @@ function Conversation({ thread, options }: { thread: Thread; options?: Props['op
                 </p>
             ) : (
                 <form onSubmit={send} className="border-line flex flex-col gap-1 border-t p-3">
+                    {chosen && (
+                        <div className="border-line flex items-center gap-2 rounded-lg border p-2 text-sm">
+                            {localPreview ? (
+                                <img src={localPreview} alt="" className="size-11 flex-none rounded object-cover" />
+                            ) : (
+                                <FileText className="size-6 flex-none" aria-hidden />
+                            )}
+                            <span className="min-w-0 flex-1">
+                                <span className="sr-only">{t('messages.attach.chosen')} </span>
+                                <bdi className="block truncate font-semibold" dir="auto">
+                                    {chosen.name}
+                                </bdi>
+                                <span className="text-mute block text-[13px]">{fileSize(chosen.size)}</span>
+                            </span>
+                            <button
+                                type="button"
+                                onClick={clearFile}
+                                disabled={form.processing}
+                                aria-label={t('messages.attach.remove', { name: chosen.name })}
+                                className="hit-area grid size-11 flex-none place-items-center rounded-full"
+                            >
+                                <X className="size-5" aria-hidden />
+                            </button>
+                        </div>
+                    )}
+                    {/* The real limits (PHP's upload limit may be lower than 10 / 5 MB): the size errors point here. */}
+                    {(chosen || fileError || errors.file) && attach && (
+                        <p className="text-mute text-[13px]">
+                            {t(attach.pdf ? 'messages.attach.rules' : 'messages.attach.rules_photos', {
+                                photo_mb: attach.photoMb,
+                                pdf_mb: attach.pdfMb,
+                            })}
+                        </p>
+                    )}
                     <div className="flex gap-2">
+                        {attach && (
+                            <>
+                                <button
+                                    type="button"
+                                    onClick={() => fileInput.current?.click()}
+                                    disabled={form.processing}
+                                    aria-label={t(attach.pdf ? 'messages.attach.button' : 'messages.attach.button_photo')}
+                                    title={t(attach.pdf ? 'messages.attach.button' : 'messages.attach.button_photo')}
+                                    aria-describedby={rulesId}
+                                    className="border-line hover:bg-soft grid min-h-11 w-11 flex-none place-items-center rounded-[10px] border"
+                                >
+                                    <Paperclip className="size-5" aria-hidden />
+                                </button>
+                                <span id={rulesId} className="sr-only">
+                                    {t(attach.pdf ? 'messages.attach.rules' : 'messages.attach.rules_photos', {
+                                        photo_mb: attach.photoMb,
+                                        pdf_mb: attach.pdfMb,
+                                    })}
+                                </span>
+                                {/* Opened by the button above (keyboard and screen readers use the button). */}
+                                <input
+                                    ref={fileInput}
+                                    type="file"
+                                    accept={attach.accept}
+                                    tabIndex={-1}
+                                    aria-hidden
+                                    onChange={(e) => chooseFile(e.target.files?.[0] ?? null)}
+                                    className="sr-only"
+                                />
+                            </>
+                        )}
                         <textarea
                             value={form.data.body}
                             onChange={(e) => form.setData('body', e.target.value)}
@@ -406,19 +565,26 @@ function Conversation({ thread, options }: { thread: Thread; options?: Props['op
                             rows={1}
                             maxLength={options?.maxLength}
                             placeholder={
-                                thread.role === 'guardian' && thread.ward
-                                    ? t('messages.guardian_placeholder', { name: thread.ward })
-                                    : t('messages.placeholder')
+                                chosen
+                                    ? t('messages.attach.caption')
+                                    : thread.role === 'guardian' && thread.ward
+                                      ? t('messages.guardian_placeholder', { name: thread.ward })
+                                      : t('messages.placeholder')
                             }
-                            aria-label={t('messages.your_message')}
+                            aria-label={chosen ? t('messages.attach.caption_label') : t('messages.your_message')}
                             dir="auto"
-                            className={cn(inputClass, 'min-h-11 flex-1 resize-y')}
+                            className={cn(inputClass, 'min-h-11 min-w-0 flex-1 resize-y')}
                         />
-                        <button type="submit" disabled={form.processing || !form.data.body.trim()} className={btnPitch}>
+                        <button type="submit" disabled={form.processing || (!form.data.body.trim() && !chosen)} className={btnPitch}>
                             {t('messages.send')}
                         </button>
                     </div>
-                    <FieldError message={errors.body ?? errors.message} />
+                    {form.processing && chosen && (
+                        <p role="status" className="text-mute text-[13px]">
+                            {t('messages.attach.sending', { percent: percent(Math.round(form.progress?.percentage ?? 0)) })}
+                        </p>
+                    )}
+                    <FieldError message={fileError ?? errors.file ?? errors.body ?? errors.message} />
                 </form>
             )}
 
@@ -506,7 +672,7 @@ function ReportDialog({
                                 />
                                 <FieldError message={errors.description} />
                             </label>
-                            <p className="text-mute mt-2 text-sm">{t('messages.report.hint')}</p>
+                            <p className="text-mute mt-2 text-sm">{t('messages.report.hint_files')}</p>
                             <div className="mt-5 flex flex-wrap justify-end gap-2.5">
                                 <Dialog.Close type="button" className={btnGhost}>
                                     {t('opportunities.apply_dialog.cancel')}

@@ -1,4 +1,5 @@
 import { AdminShell, DecisionDialog, DecisionLine, isolate, sub, tag, type AdminFrame, type DecisionDone } from '@/components/admin/admin-shell';
+import { MessageFile, type MessageFileData } from '@/components/messages/message-file';
 import { linkBtn, panel } from '@/components/network/directory';
 import { btnGhost, btnPitch } from '@/components/opportunities/offer-card';
 import { FieldError } from '@/components/passport/fields';
@@ -48,6 +49,8 @@ interface Message {
     side: 'club' | 'person';
     at: string | null;
     text: string | null;
+    /** Its photo or PDF (decisions.md 2026-12-31): opened through the members' checked route, each opening audited. */
+    file?: MessageFileData | null;
 }
 
 /** What was reported (AdminReports::about): the fields of its kind. */
@@ -514,6 +517,9 @@ function CaseCard({
                             <p className="text-mute">
                                 {t('admin.reports.last_messages', { shown: number(a.messages?.length ?? 0), count: a.messages_total ?? 0 })}
                             </p>
+                            {(a.messages ?? []).some((m) => m.file && !m.file.removed) && (
+                                <p className="text-mute text-[13px]">{t('admin.reports.files_audited')}</p>
+                            )}
                             <ol className="border-line mt-1.5 flex flex-col gap-2 border-s-2 ps-3">
                                 {(a.messages ?? []).map((m, i) => (
                                     <li key={i}>
@@ -524,6 +530,11 @@ function CaseCard({
                                             {m.side === 'club' && a.club && <> ({isolate(a.club)})</>}
                                             {m.at && <> · {relativeTime(m.at, locale)}</>}
                                         </p>
+                                        {m.file && (
+                                            <div className="mt-1">
+                                                <MessageFile file={m.file} />
+                                            </div>
+                                        )}
                                         {m.text && (
                                             <p className="break-words whitespace-pre-line" dir="auto">
                                                 {m.text}

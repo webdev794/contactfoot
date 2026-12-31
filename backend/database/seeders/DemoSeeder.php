@@ -47,13 +47,16 @@ use App\Notifications\NewMessage;
 use App\Services\ContractBells;
 use App\Services\ContractStatus;
 use App\Services\DemoDates;
+use App\Services\MessageFiles;
 use App\Services\ProfilePhoto;
 use Illuminate\Database\Seeder;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 /**
  * Local demo data matching the prototype (page screenshots/opportunities.png).
@@ -225,6 +228,7 @@ class DemoSeeder extends Seeder
             $this->playerCard();        // idempotent: Yaya's (test@) shareable player card turned on, once
             $this->coachCv();           // idempotent: Moussa (coach@): a verified diploma, a checked entry, a check waiting, CV shared, once
             $this->photographerPortfolio(); // idempotent: Studio Lagune Sport (photographer@): portfolio photos drawn by the seeder, once
+            $this->messageAttachment(); // idempotent: club@ sends Awa Diallo a drawn photo of its training ground in Messages, once
             $this->trialDayAttendance(); // idempotent: a past trial day of FC Rivière-Nord for club@ to mark attendance, once
             $this->scholarshipReports(); // idempotent: Administration › Reports: a report on Académie Horizon's scholarship, once
             $this->contractBells();    // idempotent: club@'s bell for Jean Mukendi's contract status waiting, once
@@ -430,6 +434,7 @@ class DemoSeeder extends Seeder
         $this->playerCard();
         $this->coachCv();
         $this->photographerPortfolio();
+        $this->messageAttachment();
         $this->trialDayAttendance();
         $this->scholarshipReports();
         $this->womensScholarship();
@@ -1875,6 +1880,54 @@ class DemoSeeder extends Seeder
         imagejpeg($img, null, 82);
 
         return (string) ob_get_clean();
+    }
+
+    /** Marker row of messageAttachment(): done once. */
+    public const MESSAGE_ATTACHMENT_SEEDED_ACTION = 'demo.message_attachment';
+
+    /**
+     * Messages: attachments (decisions.md 2026-12-31): FC Rivière-Nord (club@example.com) sends Awa Diallo (awa.diallo@,
+     * 20) a photo of its training ground in their conversation about her application, with a caption, a day before the
+     * seed (or now, when the conversation has newer messages). The picture is DRAWN here (examplePitchJpeg: no person, never a real photo) and goes through the upload's own
+     * path (MessageFiles::send: the Messages rules, re-saved as a new JPEG with its preview on the private disk; Awa's
+     * bell rings as for any message). Done once (marker row): a later db:seed never sends it again. Skipped without GD.
+     */
+    private function messageAttachment(): void
+    {
+        if (AuditLog::where('action', self::MESSAGE_ATTACHMENT_SEEDED_ACTION)->exists() || ! function_exists('imagecreatetruecolor') || ! function_exists('imagejpeg')) {
+            return;
+        }
+        $clubUser = User::where('email', 'club@example.com')->first();
+        $awa = User::where('email', 'awa.diallo@example.com')->first();
+        $conversation = $clubUser && $awa ? Conversation::where('context_type', (new Application)->getMorphClass())
+            ->whereHas('club', fn ($q) => $q->where('name', 'FC Rivière-Nord'))
+            ->whereHas('participants', fn ($q) => $q->where('user_id', $awa->id)->where('role', ConversationParticipant::PERSON))
+            ->first() : null;
+        $message = null;
+        if ($conversation !== null && ! $awa->isMinor()) {
+            $tmp = tempnam(sys_get_temp_dir(), 'cf-demo-');
+            try {
+                file_put_contents($tmp, self::examplePitchJpeg(3));
+                $file = new UploadedFile($tmp, 'training-ground.jpg', 'image/jpeg', null, true);
+                $message = app(MessageFiles::class)->send($conversation, $clubUser, $file, 'Our training ground for the trial (example photo).');
+                // Dated a day before the seed when nothing newer was written there (the thread follows the order sent).
+                $at = now()->subDay();
+                if ($conversation->messages()->where('id', '<', $message->id)->where('created_at', '>', $at)->doesntExist()) {
+                    $message->forceFill(['created_at' => $at, 'updated_at' => $at])->saveQuietly();
+                    $message->attachment?->forceFill(['created_at' => $at, 'updated_at' => $at])->saveQuietly();
+                    $conversation->forceFill(['last_message_at' => $at])->saveQuietly();
+                    // The bell it rang carries the same time.
+                    DB::table('notifications')->where('data', 'like', '%"conversation_id":'.$conversation->id.'}')->where('created_at', '>=', now()->subMinute())
+                        ->update(['created_at' => $at, 'updated_at' => $at]);
+                }
+            } catch (ValidationException) {
+                $message = null; // refused by the Messages rules (e.g. a changed demo): nothing sent
+            } finally {
+                @unlink($tmp);
+            }
+        }
+
+        AuditLog::record(null, self::MESSAGE_ATTACHMENT_SEEDED_ACTION, $message ?? $conversation ?? $clubUser);
     }
 
     private function playerCard(): void

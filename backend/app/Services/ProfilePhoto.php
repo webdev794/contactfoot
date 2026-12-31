@@ -212,12 +212,16 @@ class ProfilePhoto
     }
 
     /**
-     * A new JPEG made from the upload's pixels only.
+     * A new JPEG made from the upload's pixels only. $minSide: the smallest side accepted, also for the stored copy
+     * (profile and portfolio photos: MIN_SIDE; a photo sent in Messages: 1 px); $maxSide: the stored copy's longest side
+     * (null: photos.max_side).
      *
      * @throws ValidationException
      */
-    public function reencode(UploadedFile $file): string
+    public function reencode(UploadedFile $file, int $minSide = self::MIN_SIDE, ?int $maxSide = null): string
     {
+        $minSide = max(1, $minSide);
+        $maxSide = max(1, $maxSide ?? (int) config('photos.max_side', 1024));
         $path = $file->getRealPath();
         $mime = $path ? (new \finfo(FILEINFO_MIME_TYPE))->file($path) : false; // real type from the content, not the name
         if (! $path || ! in_array($mime, (array) config('photos.mimes'), true)) {
@@ -259,14 +263,14 @@ class ProfilePhoto
             $external = $width * $height * 4;  // libwebp decodes to its own ARGB buffer
         }
 
-        if ($width < self::MIN_SIDE || $height < self::MIN_SIDE) {
+        if ($width < $minSide || $height < $minSide) {
             throw self::fail('too_small');
         }
         if ($width * $height > (int) config('photos.max_pixels', 25_000_000)) {
             throw self::fail('too_many_pixels');
         }
-        [$nw, $nh] = self::fitted($width, $height);
-        if (min($nw, $nh) < self::MIN_SIDE) { // B288: the stored copy keeps both sides at 200 px or more
+        [$nw, $nh] = self::fitted($width, $height, $maxSide);
+        if (min($nw, $nh) < $minSide) { // B288: the stored copy keeps both sides at $minSide px or more (200 for profiles)
             throw self::fail('too_narrow');
         }
         // R2-2: the PNG's compressed data may unpack to no more than its rows (one normal unpack at most), checked once
@@ -276,7 +280,7 @@ class ProfilePhoto
         }
 
         // B281 + B282: room for the decode, the resized copy and its turned copy, or a clear refusal (never a fatal error).
-        $counted = self::gdBytes($width, $height) + 2 * self::gdBytes(1024, 1024) + $extra + 8 * 1048576;
+        $counted = self::gdBytes($width, $height) + 2 * self::gdBytes($maxSide, $maxSide) + $extra + 8 * 1048576;
         if (! self::reserveMemory($counted, $external)) {
             throw self::fail('too_big_to_process');
         }
@@ -287,7 +291,7 @@ class ProfilePhoto
         }
         self::hold($slot);
         try {
-            return self::convert($path, $mime, $width, $height, $orientation);
+            return self::convert($path, $mime, $width, $height, $orientation, $maxSide);
         } finally {
             self::let($slot);
         }
@@ -394,8 +398,8 @@ class ProfilePhoto
         return $out > 0;
     }
 
-    /** Decode, resize, turn upright, encode. */
-    private static function convert(string $path, string $mime, int $width, int $height, int $orientation): string
+    /** Decode, resize (longest side $maxSide at most), turn upright, encode. */
+    private static function convert(string $path, string $mime, int $width, int $height, int $orientation, int $maxSide): string
     {
         try {
             $image = match ($mime) {
@@ -416,7 +420,7 @@ class ProfilePhoto
         }
 
         // Resize first (never enlarge) and flatten transparency onto white (JPEG has none); then the small copy is turned.
-        [$nw, $nh] = self::fitted($width, $height);
+        [$nw, $nh] = self::fitted($width, $height, $maxSide);
         $out = imagecreatetruecolor($nw, $nh);
         imagefill($out, 0, 0, (int) imagecolorallocate($out, 255, 255, 255));
         imagecopyresampled($out, $image, 0, 0, 0, 0, $nw, $nh, $width, $height);
@@ -434,10 +438,10 @@ class ProfilePhoto
         return $jpeg;
     }
 
-    /** Size of the stored copy: the longest side at most photos.max_side, never enlarged. @return array{int, int} */
-    private static function fitted(int $w, int $h): array
+    /** Size of the stored copy: the longest side at most $maxSide (photos.max_side), never enlarged. @return array{int, int} */
+    private static function fitted(int $w, int $h, ?int $maxSide = null): array
     {
-        $scale = min(1, (int) config('photos.max_side', 1024) / max($w, $h));
+        $scale = min(1, ($maxSide ?? (int) config('photos.max_side', 1024)) / max($w, $h));
 
         return [max(1, (int) round($w * $scale)), max(1, (int) round($h * $scale))];
     }

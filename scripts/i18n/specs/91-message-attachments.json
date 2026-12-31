@@ -1,0 +1,366 @@
+{
+    "// note": "Messages: attachments (2026-12-31, decisions.md 'Messages: attachments'): members attach one photo (JPEG, PNG or WebP, re-saved without hidden data) or PDF to a message in a conversation they may write in; photos only with a player under 18; the team opens the files of a reported conversation on Administration › Reports. Photo processing errors reuse passport.photo.errors.*. German uses 'Sie'. Manual texts: review by native speakers.",
+
+    "messages.attach.button": {
+        "// note": "Label (screen readers, tooltip) of the paperclip button next to the message box.",
+        "manual": {
+            "fr": "Joindre une photo ou un PDF",
+            "en": "Attach a photo or a PDF",
+            "es": "Adjuntar una foto o un PDF",
+            "pt": "Anexar uma foto ou um PDF",
+            "de": "Foto oder PDF anhängen",
+            "ru": "Прикрепить фото или PDF",
+            "zh": "添加照片或 PDF",
+            "ar": "إرفاق صورة أو ملف PDF"
+        }
+    },
+    "messages.attach.button_photo": {
+        "// note": "The same button in a conversation with a player under 18 (photos only).",
+        "manual": {
+            "fr": "Joindre une photo",
+            "en": "Attach a photo",
+            "es": "Adjuntar una foto",
+            "pt": "Anexar uma foto",
+            "de": "Foto anhängen",
+            "ru": "Прикрепить фото",
+            "zh": "添加照片",
+            "ar": "إرفاق صورة"
+        }
+    },
+    "messages.attach.rules": {
+        "// note": "{photo_mb} and {pdf_mb} = upload limits in megabytes (10 and 5).",
+        "manual": {
+            "fr": "Photo (JPEG, PNG ou WebP) jusqu'à {photo_mb} Mo, ou PDF jusqu'à {pdf_mb} Mo. Contactfoot redimensionne les photos et retire leurs données cachées (lieu, appareil, date).",
+            "en": "Photo (JPEG, PNG or WebP) up to {photo_mb} MB, or PDF up to {pdf_mb} MB. Contactfoot resizes photos and removes their hidden data (place, camera, date).",
+            "es": "Foto (JPEG, PNG o WebP) de hasta {photo_mb} MB, o PDF de hasta {pdf_mb} MB. Contactfoot redimensiona las fotos y elimina sus datos ocultos (lugar, cámara, fecha).",
+            "pt": "Foto (JPEG, PNG ou WebP) até {photo_mb} MB, ou PDF até {pdf_mb} MB. A Contactfoot redimensiona as fotos e remove os dados ocultos (local, câmara, data).",
+            "de": "Foto (JPEG, PNG oder WebP) bis {photo_mb} MB oder PDF bis {pdf_mb} MB. Contactfoot verkleinert Fotos und entfernt ihre versteckten Daten (Ort, Kamera, Datum).",
+            "ru": "Фото (JPEG, PNG или WebP) до {photo_mb} МБ или PDF до {pdf_mb} МБ. Contactfoot уменьшает фото и удаляет их скрытые данные (место, камера, дата).",
+            "zh": "照片（JPEG、PNG 或 WebP）最大 {photo_mb} MB，或 PDF 最大 {pdf_mb} MB。Contactfoot 会调整照片尺寸并删除其中的隐藏信息（地点、相机、日期）。",
+            "ar": "صورة (JPEG أو PNG أو WebP) حتى {photo_mb} ميغابايت، أو ملف PDF حتى {pdf_mb} ميغابايت. تعيد Contactfoot ضبط حجم الصور وتحذف بياناتها المخفية (المكان، الكاميرا، التاريخ)."
+        }
+    },
+    "messages.attach.rules_photos": {
+        "// note": "In a conversation with a player under 18. {photo_mb} = the photo limit in megabytes.",
+        "manual": {
+            "fr": "Photos uniquement (JPEG, PNG ou WebP, jusqu'à {photo_mb} Mo) : un joueur de moins de 18 ans participe à cette conversation, donc pas de PDF. Contactfoot redimensionne les photos et retire leurs données cachées (lieu, appareil, date).",
+            "en": "Photos only (JPEG, PNG or WebP, up to {photo_mb} MB): a player under 18 is in this conversation, so no PDF. Contactfoot resizes photos and removes their hidden data (place, camera, date).",
+            "es": "Solo fotos (JPEG, PNG o WebP, de hasta {photo_mb} MB): en esta conversación participa un jugador menor de 18 años, así que no se pueden enviar PDF. Contactfoot redimensiona las fotos y elimina sus datos ocultos (lugar, cámara, fecha).",
+            "pt": "Apenas fotos (JPEG, PNG ou WebP, até {photo_mb} MB): um jogador com menos de 18 anos participa nesta conversa, por isso não se podem enviar PDF. A Contactfoot redimensiona as fotos e remove os dados ocultos (local, câmara, data).",
+            "de": "Nur Fotos (JPEG, PNG oder WebP, bis {photo_mb} MB): An diesem Gespräch nimmt ein Spieler unter 18 teil, daher keine PDF-Dateien. Contactfoot verkleinert Fotos und entfernt ihre versteckten Daten (Ort, Kamera, Datum).",
+            "ru": "Только фото (JPEG, PNG или WebP, до {photo_mb} МБ): в этой переписке участвует игрок младше 18 лет, поэтому PDF отправлять нельзя. Contactfoot уменьшает фото и удаляет их скрытые данные (место, камера, дата).",
+            "zh": "仅限照片（JPEG、PNG 或 WebP，最大 {photo_mb} MB）：此对话中有未满18岁的球员，因此不能发送 PDF。Contactfoot 会调整照片尺寸并删除其中的隐藏信息（地点、相机、日期）。",
+            "ar": "الصور فقط (JPEG أو PNG أو WebP، حتى {photo_mb} ميغابايت): يشارك في هذه المحادثة لاعب دون 18 عامًا، لذا لا يمكن إرسال ملفات PDF. تعيد Contactfoot ضبط حجم الصور وتحذف بياناتها المخفية (المكان، الكاميرا، التاريخ)."
+        }
+    },
+    "messages.attach.chosen": {
+        "// note": "Read by screen readers before the chosen file's name, above the message box.",
+        "manual": {
+            "fr": "Fichier à envoyer :",
+            "en": "File to send:",
+            "es": "Archivo para enviar:",
+            "pt": "Ficheiro a enviar:",
+            "de": "Zu sendende Datei:",
+            "ru": "Файл для отправки:",
+            "zh": "要发送的文件：",
+            "ar": "الملف المراد إرساله:"
+        }
+    },
+    "messages.attach.remove": {
+        "// note": "Label of the × button next to the chosen file. {name} = the file's name.",
+        "manual": {
+            "fr": "Retirer le fichier {name}",
+            "en": "Remove the file {name}",
+            "es": "Quitar el archivo {name}",
+            "pt": "Remover o ficheiro {name}",
+            "de": "Datei {name} entfernen",
+            "ru": "Убрать файл {name}",
+            "zh": "移除文件 {name}",
+            "ar": "إزالة الملف {name}"
+        }
+    },
+    "messages.attach.caption": {
+        "// note": "Placeholder of the message box once a file is chosen.",
+        "manual": {
+            "fr": "Ajouter une légende (facultatif)…",
+            "en": "Add a caption (optional)…",
+            "es": "Añade un pie de foto (opcional)…",
+            "pt": "Adicione uma legenda (opcional)…",
+            "de": "Bildunterschrift hinzufügen (optional)…",
+            "ru": "Добавьте подпись (необязательно)…",
+            "zh": "添加说明（可选）…",
+            "ar": "أضف تعليقًا (اختياري)…"
+        }
+    },
+    "messages.attach.caption_label": {
+        "// note": "Screen reader label of the message box once a file is chosen.",
+        "manual": {
+            "fr": "Légende (facultatif)",
+            "en": "Caption (optional)",
+            "es": "Pie de foto (opcional)",
+            "pt": "Legenda (opcional)",
+            "de": "Bildunterschrift (optional)",
+            "ru": "Подпись (необязательно)",
+            "zh": "说明（可选）",
+            "ar": "التعليق (اختياري)"
+        }
+    },
+    "messages.attach.sending": {
+        "// note": "{percent} = how much is sent, already formatted with its % sign (e.g. 45 %).",
+        "manual": {
+            "fr": "Envoi du fichier… {percent}",
+            "en": "Sending the file… {percent}",
+            "es": "Enviando el archivo… {percent}",
+            "pt": "A enviar o ficheiro… {percent}",
+            "de": "Datei wird gesendet… {percent}",
+            "ru": "Отправка файла… {percent}",
+            "zh": "正在发送文件… {percent}",
+            "ar": "جارٍ إرسال الملف… {percent}"
+        }
+    },
+    "messages.attach.photo": {
+        "// note": "Alternative text of a photo sent in a message, title of the full photo, and the conversation list's line for it.",
+        "manual": {
+            "fr": "Photo",
+            "en": "Photo",
+            "es": "Foto",
+            "pt": "Foto",
+            "de": "Foto",
+            "ru": "Фото",
+            "zh": "照片",
+            "ar": "صورة"
+        }
+    },
+    "messages.attach.open_photo": {
+        "// note": "Label of the small photo in a message: tapping it loads the full photo (data saver).",
+        "manual": {
+            "fr": "Ouvrir la photo en grand",
+            "en": "Open the photo in full size",
+            "es": "Abrir la foto en tamaño completo",
+            "pt": "Abrir a foto em tamanho completo",
+            "de": "Foto in voller Größe öffnen",
+            "ru": "Открыть фото в полном размере",
+            "zh": "查看原尺寸照片",
+            "ar": "فتح الصورة بالحجم الكامل"
+        }
+    },
+    "messages.attach.pdf": {
+        "// note": "Under a PDF's name in a message, and the conversation list's line for it.",
+        "manual": {
+            "fr": "Fichier PDF",
+            "en": "PDF file",
+            "es": "Archivo PDF",
+            "pt": "Ficheiro PDF",
+            "de": "PDF-Datei",
+            "ru": "Файл PDF",
+            "zh": "PDF 文件",
+            "ar": "ملف PDF"
+        }
+    },
+    "messages.attach.download": {
+        "manual": {
+            "fr": "Télécharger",
+            "en": "Download",
+            "es": "Descargar",
+            "pt": "Transferir",
+            "de": "Herunterladen",
+            "ru": "Скачать",
+            "zh": "下载",
+            "ar": "تنزيل"
+        }
+    },
+    "messages.attach.download_label": {
+        "// note": "Screen reader label of the Download link. {name} = the PDF's name.",
+        "manual": {
+            "fr": "Télécharger {name}",
+            "en": "Download {name}",
+            "es": "Descargar {name}",
+            "pt": "Transferir {name}",
+            "de": "{name} herunterladen",
+            "ru": "Скачать {name}",
+            "zh": "下载 {name}",
+            "ar": "تنزيل {name}"
+        }
+    },
+    "messages.attach.removed": {
+        "// note": "In place of a file whose sender erased their account.",
+        "manual": {
+            "fr": "Fichier supprimé",
+            "en": "File deleted",
+            "es": "Archivo eliminado",
+            "pt": "Ficheiro eliminado",
+            "de": "Datei gelöscht",
+            "ru": "Файл удалён",
+            "zh": "文件已删除",
+            "ar": "تم حذف الملف"
+        }
+    },
+    "messages.attach.blocked_pdf": {
+        "// note": "Shown to a player under 18 in place of a PDF sent before their date of birth was corrected.",
+        "manual": {
+            "fr": "PDF non affiché : les joueurs de moins de 18 ans ne reçoivent que des photos.",
+            "en": "PDF not shown: players under 18 receive photos only.",
+            "es": "PDF no mostrado: los jugadores menores de 18 años solo reciben fotos.",
+            "pt": "PDF não mostrado: os jogadores com menos de 18 anos só recebem fotos.",
+            "de": "PDF nicht angezeigt: Spieler unter 18 erhalten nur Fotos.",
+            "ru": "PDF не показан: игроки младше 18 лет получают только фото.",
+            "zh": "PDF 不予显示：未满18岁的球员只能接收照片。",
+            "ar": "لا يُعرض ملف PDF: اللاعبون دون 18 عامًا يتلقّون الصور فقط."
+        }
+    },
+
+    "messages.errors.file_required": {
+        "manual": {
+            "fr": "Choisissez une photo ou un PDF à envoyer.",
+            "en": "Choose a photo or a PDF to send.",
+            "es": "Elige una foto o un PDF para enviar.",
+            "pt": "Escolha uma foto ou um PDF para enviar.",
+            "de": "Wählen Sie ein Foto oder eine PDF-Datei zum Senden.",
+            "ru": "Выберите фото или PDF для отправки.",
+            "zh": "请选择要发送的照片或 PDF。",
+            "ar": "اختر صورة أو ملف PDF لإرساله."
+        }
+    },
+    "messages.errors.file_type": {
+        "manual": {
+            "fr": "Envoyez une photo (JPEG, PNG ou WebP) ou un PDF : les autres fichiers ne peuvent pas être envoyés.",
+            "en": "Send a photo (JPEG, PNG or WebP) or a PDF: other files can't be sent.",
+            "es": "Envía una foto (JPEG, PNG o WebP) o un PDF: no se pueden enviar otros archivos.",
+            "pt": "Envie uma foto (JPEG, PNG ou WebP) ou um PDF: não é possível enviar outros ficheiros.",
+            "de": "Senden Sie ein Foto (JPEG, PNG oder WebP) oder eine PDF-Datei: Andere Dateien können nicht gesendet werden.",
+            "ru": "Отправьте фото (JPEG, PNG или WebP) или PDF: другие файлы отправлять нельзя.",
+            "zh": "请发送照片（JPEG、PNG 或 WebP）或 PDF：无法发送其他文件。",
+            "ar": "أرسل صورة (JPEG أو PNG أو WebP) أو ملف PDF: لا يمكن إرسال ملفات أخرى."
+        }
+    },
+    "messages.errors.file_photo_size": {
+        "// note": "No number here: the limit can be lower than 10 MB on a server with a smaller upload limit; the page shows the real limits (messages.attach.rules) above the message box with this error.",
+        "manual": {
+            "fr": "Cette photo est trop lourde : voyez la taille maximale ci-dessus.",
+            "en": "This photo is too large: see the size limit above.",
+            "es": "Esta foto pesa demasiado: consulta el tamaño máximo arriba.",
+            "pt": "Esta foto é demasiado grande: veja o tamanho máximo acima.",
+            "de": "Dieses Foto ist zu groß: siehe die Höchstgröße oben.",
+            "ru": "Фото слишком большое: см. максимальный размер выше.",
+            "zh": "照片文件过大：请查看上方的大小上限。",
+            "ar": "حجم هذه الصورة كبير جدًا: راجع الحد الأقصى أعلاه."
+        }
+    },
+    "messages.errors.file_pdf_size": {
+        "// note": "Same as file_photo_size, for a PDF.",
+        "manual": {
+            "fr": "Ce PDF est trop lourd : voyez la taille maximale ci-dessus.",
+            "en": "This PDF is too large: see the size limit above.",
+            "es": "Este PDF pesa demasiado: consulta el tamaño máximo arriba.",
+            "pt": "Este PDF é demasiado grande: veja o tamanho máximo acima.",
+            "de": "Diese PDF-Datei ist zu groß: siehe die Höchstgröße oben.",
+            "ru": "PDF слишком большой: см. максимальный размер выше.",
+            "zh": "PDF 文件过大：请查看上方的大小上限。",
+            "ar": "حجم ملف PDF هذا كبير جدًا: راجع الحد الأقصى أعلاه."
+        }
+    },
+    "messages.errors.file_too_big": {
+        "// note": "The file was refused before its type was known (too large for the server); the page shows the limits above the message box.",
+        "manual": {
+            "fr": "Ce fichier est trop lourd : voyez les tailles maximales ci-dessus.",
+            "en": "This file is too large: see the size limits above.",
+            "es": "Este archivo pesa demasiado: consulta los tamaños máximos arriba.",
+            "pt": "Este ficheiro é demasiado grande: veja os tamanhos máximos acima.",
+            "de": "Diese Datei ist zu groß: siehe die Höchstgrößen oben.",
+            "ru": "Файл слишком большой: см. максимальные размеры выше.",
+            "zh": "文件过大：请查看上方的大小上限。",
+            "ar": "حجم هذا الملف كبير جدًا: راجع الحدود القصوى أعلاه."
+        }
+    },
+    "messages.errors.file_minor_pdf": {
+        "// note": "Refusal shown to anyone (a club, the child, a parent) who tries to send a PDF in a conversation with a player under 18.",
+        "manual": {
+            "fr": "Un joueur de moins de 18 ans participe à cette conversation : seules des photos peuvent y être envoyées, pas de PDF.",
+            "en": "A player under 18 is in this conversation: only photos can be sent here, no PDF.",
+            "es": "En esta conversación participa un jugador menor de 18 años: aquí solo se pueden enviar fotos, no PDF.",
+            "pt": "Um jogador com menos de 18 anos participa nesta conversa: aqui só se podem enviar fotos, não PDF.",
+            "de": "An diesem Gespräch nimmt ein Spieler unter 18 teil: Hier können nur Fotos gesendet werden, keine PDF-Dateien.",
+            "ru": "В этой переписке участвует игрок младше 18 лет: здесь можно отправлять только фото, PDF нельзя.",
+            "zh": "此对话中有未满18岁的球员：这里只能发送照片，不能发送 PDF。",
+            "ar": "يشارك في هذه المحادثة لاعب دون 18 عامًا: يمكن إرسال الصور فقط هنا، لا ملفات PDF."
+        }
+    },
+    "messages.errors.file_busy": {
+        "manual": {
+            "fr": "Un autre fichier est en cours d'envoi. Réessayez dans un instant.",
+            "en": "Another file is being sent right now. Try again in a moment.",
+            "es": "Ahora mismo se está enviando otro archivo. Vuelve a intentarlo en un momento.",
+            "pt": "Outro ficheiro está a ser enviado neste momento. Tente novamente daqui a pouco.",
+            "de": "Gerade wird eine andere Datei gesendet. Versuchen Sie es gleich noch einmal.",
+            "ru": "Сейчас отправляется другой файл. Попробуйте ещё раз чуть позже.",
+            "zh": "正在发送另一个文件。请稍后再试。",
+            "ar": "يجري الآن إرسال ملف آخر. حاول مرة أخرى بعد لحظات."
+        }
+    },
+    "messages.errors.file_not_saved": {
+        "manual": {
+            "fr": "Le fichier n'a pas pu être enregistré. Réessayez.",
+            "en": "The file could not be saved. Try again.",
+            "es": "No se pudo guardar el archivo. Inténtalo de nuevo.",
+            "pt": "Não foi possível guardar o ficheiro. Tente novamente.",
+            "de": "Die Datei konnte nicht gespeichert werden. Versuchen Sie es erneut.",
+            "ru": "Не удалось сохранить файл. Попробуйте ещё раз.",
+            "zh": "文件无法保存，请重试。",
+            "ar": "تعذّر حفظ الملف. حاول مرة أخرى."
+        }
+    },
+
+    "messages.report.hint_files": {
+        "// note": "Under the report form of a conversation (replaces messages.report.hint).",
+        "manual": {
+            "fr": "L'équipe Contactfoot pourra lire cette conversation et ouvrir ses photos et fichiers pour vérifier le signalement.",
+            "en": "The Contactfoot team may read this conversation and open its photos and files to check the report.",
+            "es": "El equipo de Contactfoot podrá leer esta conversación y abrir sus fotos y archivos para revisar la denuncia.",
+            "pt": "A equipa Contactfoot poderá ler esta conversa e abrir as suas fotos e ficheiros para verificar a denúncia.",
+            "de": "Das Contactfoot-Team kann dieses Gespräch lesen und seine Fotos und Dateien öffnen, um die Meldung zu prüfen.",
+            "ru": "Команда Contactfoot может прочитать эту переписку и открыть её фото и файлы, чтобы проверить жалобу.",
+            "zh": "Contactfoot 团队可能会阅读此对话并打开其中的照片和文件，以核实举报。",
+            "ar": "قد يقرأ فريق Contactfoot هذه المحادثة ويفتح صورها وملفاتها للتحقق من البلاغ."
+        }
+    },
+    "admin.reports.files_audited": {
+        "// note": "Administration › Reports, a reported conversation with files.",
+        "manual": {
+            "fr": "Chaque ouverture d'une photo en grand ou d'un PDF ici est inscrite au journal d'audit.",
+            "en": "Each opening of a full photo or a PDF here is written to the audit log.",
+            "es": "Cada apertura aquí de una foto en tamaño completo o de un PDF queda registrada en el registro de auditoría.",
+            "pt": "Cada abertura aqui de uma foto em tamanho completo ou de um PDF fica registada no registo de auditoria.",
+            "de": "Jedes Öffnen eines Fotos in voller Größe oder einer PDF-Datei hier wird im Audit-Protokoll festgehalten.",
+            "ru": "Каждое открытие здесь фото в полном размере или PDF записывается в журнал аудита.",
+            "zh": "在此每次打开原尺寸照片或 PDF 都会记入审计日志。",
+            "ar": "كل فتح هنا لصورة بالحجم الكامل أو لملف PDF يُسجَّل في سجل التدقيق."
+        }
+    },
+
+    "deletion.deleted.message_files": {
+        "// note": "Account deletion page, 'What is deleted'. {file_deleted} = the text shown in place of a deleted file (messages.attach.removed).",
+        "manual": {
+            "fr": "Les photos et fichiers PDF que vous avez envoyés dans des messages : l'autre personne voit « {file_deleted} » à leur place.",
+            "en": "The photos and PDF files you sent in messages: the other person sees “{file_deleted}” in their place.",
+            "es": "Las fotos y archivos PDF que enviaste en mensajes: la otra persona ve «{file_deleted}» en su lugar.",
+            "pt": "As fotos e ficheiros PDF que enviou em mensagens: a outra pessoa vê «{file_deleted}» no seu lugar.",
+            "de": "Die Fotos und PDF-Dateien, die Sie in Nachrichten gesendet haben: Die andere Person sieht an ihrer Stelle „{file_deleted}“.",
+            "ru": "Фото и файлы PDF, которые вы отправили в сообщениях: собеседник увидит на их месте «{file_deleted}».",
+            "zh": "您在消息中发送的照片和 PDF 文件：对方会在原处看到“{file_deleted}”。",
+            "ar": "الصور وملفات PDF التي أرسلتها في الرسائل: يرى الطرف الآخر «{file_deleted}» مكانها."
+        }
+    },
+    "privacy.collect.message_files": {
+        "// note": "Privacy policy, 'What we collect'.",
+        "manual": {
+            "fr": "Les photos et fichiers PDF envoyés dans des messages : gardés en privé, ils ne s'ouvrent que pour les personnes de la conversation (et le parent ou tuteur d'un joueur de moins de 18 ans qui y participe) ; l'équipe Contactfoot ne les ouvre que pour vérifier un signalement. Les photos sont redimensionnées et leurs données cachées (lieu, appareil, date) retirées.",
+            "en": "Photos and PDF files sent in messages: kept privately and opened only by the people in the conversation (and the parent or guardian of a player under 18 in it); the Contactfoot team opens them only to check a report. Photos are resized and their hidden data (place, camera, date) removed.",
+            "es": "Las fotos y archivos PDF enviados en mensajes: se guardan de forma privada y solo los abren las personas de la conversación (y el padre, la madre o el tutor de un jugador menor de 18 años que participe en ella); el equipo de Contactfoot solo los abre para revisar una denuncia. Las fotos se redimensionan y se eliminan sus datos ocultos (lugar, cámara, fecha).",
+            "pt": "As fotos e ficheiros PDF enviados em mensagens: guardados de forma privada e abertos apenas pelas pessoas da conversa (e pelo pai, mãe ou tutor de um jogador com menos de 18 anos que nela participe); a equipa Contactfoot só os abre para verificar uma denúncia. As fotos são redimensionadas e os dados ocultos (local, câmara, data) removidos.",
+            "de": "Fotos und PDF-Dateien, die in Nachrichten gesendet werden: privat gespeichert und nur von den Personen im Gespräch geöffnet (und vom Elternteil oder Vormund eines Spielers unter 18, der daran teilnimmt); das Contactfoot-Team öffnet sie nur, um eine Meldung zu prüfen. Fotos werden verkleinert und ihre versteckten Daten (Ort, Kamera, Datum) entfernt.",
+            "ru": "Фото и файлы PDF, отправленные в сообщениях: хранятся закрыто и открываются только участниками переписки (и родителем или опекуном участвующего в ней игрока младше 18 лет); команда Contactfoot открывает их только для проверки жалобы. Фото уменьшаются, их скрытые данные (место, камера, дата) удаляются.",
+            "zh": "在消息中发送的照片和 PDF 文件：私密保存，只有对话中的人（以及参与对话的未满18岁球员的家长或监护人）可以打开；Contactfoot 团队只在核实举报时打开。照片会被调整尺寸，其中的隐藏信息（地点、相机、日期）会被删除。",
+            "ar": "الصور وملفات PDF المرسلة في الرسائل: تُحفظ بشكل خاص ولا يفتحها إلا أطراف المحادثة (ووليّ أمر لاعب دون 18 عامًا يشارك فيها)؛ ولا يفتحها فريق Contactfoot إلا للتحقق من بلاغ. يُعاد ضبط حجم الصور وتُحذف بياناتها المخفية (المكان، الكاميرا، التاريخ)."
+        }
+    }
+}

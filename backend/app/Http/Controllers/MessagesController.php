@@ -15,6 +15,7 @@ use App\Models\TrialInvitation;
 use App\Models\User;
 use App\Models\VirtualTrialSubmission;
 use App\Services\Codes;
+use App\Services\MessageFiles;
 use App\Services\OfferBoard;
 use App\Services\TypedText;
 use Illuminate\Database\Eloquent\Model;
@@ -72,7 +73,7 @@ class MessagesController extends Controller
         $ids = $rows->pluck('conversation_id');
         $unread = $this->unreadByConversation($user, $ids);
         $last = Message::whereIn('id', Message::whereIn('conversation_id', $ids)->groupBy('conversation_id')->selectRaw('max(id)'))
-            ->get()->keyBy('conversation_id');
+            ->with('attachment:id,message_id,kind')->get()->keyBy('conversation_id');
         $wardIds = $user->countingWards()->pluck('users.id')->all();
         // Network › For clubs: the latest trial invitation sent in each conversation (one conversation per club and player).
         $this->invitationDates = TrialInvitation::whereIn('conversation_id', $ids)->orderBy('id')->get(['conversation_id', 'trial_date'])
@@ -92,6 +93,8 @@ class MessagesController extends Controller
             ...$this->header($p->conversation, $p, $wardIds),
             'unread' => (int) ($unread[$p->conversation_id] ?? 0),
             'last' => isset($last[$p->conversation_id]) ? Str::limit((string) $last[$p->conversation_id]->body, 80) : null,
+            // The latest message carried a photo or a PDF (decisions.md 2026-12-31): the list says so when it has no text.
+            'last_file' => ($last[$p->conversation_id] ?? null)?->attachment?->kind,
             'last_at' => ($p->conversation->last_message_at ?? $p->conversation->created_at)?->toIso8601String(),
         ])->values();
         $props['thread'] = $selected ? $this->thread($selected->conversation, $selected, $user, $wardIds) : null;
@@ -450,7 +453,7 @@ class MessagesController extends Controller
     {
         $byUser = $c->participants->keyBy('user_id');
         $isGuardian = $me->role === ConversationParticipant::GUARDIAN;
-        $messages = $c->messages()->with('user')->orderByDesc('id')->limit(self::MAX_MESSAGES)->get()->reverse()->values();
+        $messages = $c->messages()->with('user', 'attachment')->orderByDesc('id')->limit(self::MAX_MESSAGES)->get()->reverse()->values();
         // Messages that carried a trial invitation (Network › For clubs) show its date.
         $invitations = TrialInvitation::where('conversation_id', $c->id)->whereIn('message_id', $messages->pluck('id'))
             ->get(['message_id', 'trial_date'])->mapWithKeys(fn (TrialInvitation $i) => [$i->message_id => $i->trial_date?->toDateString()]);
@@ -464,13 +467,17 @@ class MessagesController extends Controller
             || $messages->contains('by_guardian', true);
         // The child of a guardian's message: the conversation's person (one per conversation with a club).
         $child = $c->participants->first(fn ($p) => $p->role === ConversationParticipant::PERSON)?->user;
+        $block = $c->sendBlockReason($user);
 
         return [
             ...$this->header($c, $me, $wardIds),
             'role' => $me->role,
             'blocked_by_me' => $me->blocked_at !== null,
             // Why the viewer can't write now (messages.errors.*), null when they can.
-            'block' => $c->sendBlockReason($user),
+            'block' => $block,
+            // The attach button (decisions.md 2026-12-31 "Messages: attachments"): types and limits; no PDF with a player
+            // under 18. Null while the viewer can't write.
+            'attach' => $block === null ? MessageFiles::options($c, $user) : null,
             'show_authors' => $showAuthors,
             'messages' => $messages->map(function (Message $m) use ($user, $byUser, $isGuardian, $wardIds, $c, $me, $invitations, $bookings, $child) {
                 $role = $m->user_id ? $byUser->get($m->user_id)?->role : null;
@@ -488,6 +495,8 @@ class MessagesController extends Controller
                     // Written by a parent or guardian for the child: the child's name ('' once the child erased the account).
                     'guardian_of' => $m->by_guardian ? ($child?->name ?? '') : null,
                     'body' => $m->body,
+                    // Its photo or PDF (MessageFiles::shown: links through the checked route, never the stored place).
+                    'file' => $m->attachment ? MessageFiles::shown($m->attachment, $user) : null,
                     'invitation_date' => $invitations[$m->id] ?? null,
                     'booking' => $bookings[$m->id] ?? null,
                     'at' => $m->created_at?->toIso8601String(),

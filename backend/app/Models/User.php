@@ -112,6 +112,9 @@ class User extends Authenticatable
             CoachDiploma::whereHas('coachProfile', fn ($q) => $q->where('user_id', $user->id))->get()->each->delete();
             // Photographers: portfolio (decisions.md 2026-12-31): one by one too, so the photos leave the private disk.
             $user->portfolioItems()->get()->each->delete();
+            // Messages: attachments (decisions.md 2026-12-31): the files this account sent are deleted; their messages stay for
+            // the other side (as below) and show "File deleted".
+            MessageAttachment::whereIn('message_id', $user->messages()->select('id'))->get()->each->removeFile();
             // Messages: the user's own texts stay for the other side as "Deleted user" (messages.user_id is
             // set to null by the database); their participant rows go. Remember their conversations so that
             // the ones nobody else takes part in any more are removed after the delete.

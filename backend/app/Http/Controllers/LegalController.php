@@ -14,7 +14,7 @@ use Inertia\Response;
 class LegalController extends Controller
 {
     /** The day the texts were last changed ("Y-m-d"), shown on both pages. */
-    public const UPDATED = '2026-12-28';
+    public const UPDATED = '2026-12-31';
 
     public function privacy(): Response
     {
