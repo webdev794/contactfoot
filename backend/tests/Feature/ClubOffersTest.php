@@ -350,3 +350,10 @@ it('has every My posted offers text in all 8 languages, and the B55 texts no lon
     expect($en['messages.note'])->not->toContain('first')
         ->and($en['messages.errors.date_of_birth_required'])->not->toContain('first');
 });
+
+it('puts the free-offer declaration\'s error right after its box, so the box is linked to it (B312)', function () {
+    $page = file_get_contents(resource_path('js/pages/club-offers/index.tsx'));
+    // InputError links the error to the last field before it in the same block: the checkbox, not the buttons.
+    expect($page)->toMatch("#onChange=\\{\\(e\\) => form\\.setData\\('free_trial_declared', e\\.target\\.checked\\)\\}[\\s\\S]{0,300}</label>\\s*<FieldError message=\\{errors\\.free_trial_declared\\} />#")
+        ->not->toContain('errors.free_trial_declared ?? errors.offer');
+});

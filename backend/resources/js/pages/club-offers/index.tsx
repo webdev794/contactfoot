@@ -906,19 +906,24 @@ function OfferForm({ offer, clubs, options, onDone }: { offer: Offer | null; clu
                 />
                 <span>{t('opportunities.tag.womens')}</span>
             </label>
-            <label className="flex items-start gap-2 text-sm sm:col-span-2">
-                <input
-                    type="checkbox"
-                    checked={form.data.free_trial_declared}
-                    onChange={(e) => form.setData('free_trial_declared', e.target.checked)}
-                    className="mt-1 size-4"
-                />
-                <span>{t('club_offers.form.free')}</span>
-            </label>
+            {/* B312: the declaration's error right after its box, so the box gets aria-invalid / aria-describedby. */}
+            <div className="sm:col-span-2">
+                <label className="flex items-start gap-2 text-sm">
+                    <input
+                        type="checkbox"
+                        checked={form.data.free_trial_declared}
+                        onChange={(e) => form.setData('free_trial_declared', e.target.checked)}
+                        className="mt-1 size-4"
+                    />
+                    <span>{t('club_offers.form.free')}</span>
+                </label>
+                <FieldError message={errors.free_trial_declared} />
+            </div>
             <p className="text-mute text-[13px] sm:col-span-2">{t('club_offers.form.publish_rules')}</p>
 
             <div className="flex flex-wrap gap-2 sm:col-span-2">
-                <FieldError message={errors.free_trial_declared ?? errors.offer} />
+                {/* A refused rule of the whole offer (club not verified, deadline…): no single field. */}
+                <FieldError message={errors.offer} />
                 <div className="flex w-full flex-wrap gap-2">
                     {published ? (
                         <button type="button" onClick={submit(false)} disabled={form.processing} className={btnSun}>
