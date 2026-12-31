@@ -1,0 +1,152 @@
+{
+    "// note": "Network › Coaches, Licensed agents, Photographers and Football › News: \"Show more\" pages after the first page (2026-12-31, decisions.md 'Directories: paging past 300 profiles'). Manual texts: review by native speakers.",
+
+    "directory.more.loading": {
+        "manual": {
+            "fr": "Chargement…",
+            "en": "Loading…",
+            "es": "Cargando…",
+            "pt": "A carregar…",
+            "de": "Wird geladen…",
+            "ru": "Загрузка…",
+            "zh": "正在加载…",
+            "ar": "جارٍ التحميل…"
+        }
+    },
+    "directory.more.error": {
+        "manual": {
+            "fr": "La suite n'a pas pu être chargée. Vérifiez votre connexion et réessayez.",
+            "en": "More could not be loaded. Check your connection and try again.",
+            "es": "No se pudo cargar más. Comprueba tu conexión e inténtalo de nuevo.",
+            "pt": "Não foi possível carregar mais. Verifique a sua ligação e tente novamente.",
+            "de": "Weitere Einträge konnten nicht geladen werden. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
+            "ru": "Не удалось загрузить продолжение. Проверьте подключение и попробуйте ещё раз.",
+            "zh": "无法加载更多内容。请检查网络连接后重试。",
+            "ar": "تعذّر تحميل المزيد. تحقّق من اتصالك وحاول مرة أخرى."
+        }
+    },
+    "directory.more.none_yet": {
+        "manual": {
+            "fr": "Aucun profil affiché jusqu'ici ne correspond à ces filtres. Affichez-en plus pour chercher plus loin.",
+            "en": "None of the profiles shown so far match these filters. Show more to look further.",
+            "es": "Ninguno de los perfiles mostrados hasta ahora coincide con estos filtros. Muestra más para seguir buscando.",
+            "pt": "Nenhum dos perfis mostrados até agora corresponde a estes filtros. Mostre mais para procurar mais longe.",
+            "de": "Keines der bisher angezeigten Profile passt zu diesen Filtern. Zeigen Sie mehr an, um weiterzusuchen.",
+            "ru": "Среди показанных профилей нет подходящих под эти фильтры. Покажите ещё, чтобы искать дальше.",
+            "zh": "目前显示的资料中没有符合这些筛选条件的。显示更多以继续查找。",
+            "ar": "لا يطابق أيٌّ من الملفات المعروضة حتى الآن هذه الفلاتر. اعرض المزيد لمواصلة البحث."
+        }
+    },
+
+    "coaches.more.show": {
+        "manual": {
+            "fr": "Voir plus de coachs",
+            "en": "Show more coaches",
+            "es": "Ver más entrenadores",
+            "pt": "Ver mais treinadores",
+            "de": "Weitere Trainer anzeigen",
+            "ru": "Показать больше тренеров",
+            "zh": "显示更多教练",
+            "ar": "عرض المزيد من المدربين"
+        }
+    },
+    "coaches.more.none": {
+        "manual": {
+            "fr": "Il n'y a pas d'autres coachs.",
+            "en": "No more coaches.",
+            "es": "No hay más entrenadores.",
+            "pt": "Não há mais treinadores.",
+            "de": "Keine weiteren Trainer.",
+            "ru": "Других тренеров нет.",
+            "zh": "没有更多教练了。",
+            "ar": "لا يوجد مدربون آخرون."
+        }
+    },
+
+    "agents.more.show": {
+        "manual": {
+            "fr": "Voir plus d'agents",
+            "en": "Show more agents",
+            "es": "Ver más agentes",
+            "pt": "Ver mais agentes",
+            "de": "Weitere Berater anzeigen",
+            "ru": "Показать больше агентов",
+            "zh": "显示更多经纪人",
+            "ar": "عرض المزيد من الوكلاء"
+        }
+    },
+    "agents.more.none": {
+        "manual": {
+            "fr": "Il n'y a pas d'autres agents.",
+            "en": "No more agents.",
+            "es": "No hay más agentes.",
+            "pt": "Não há mais agentes.",
+            "de": "Keine weiteren Berater.",
+            "ru": "Других агентов нет.",
+            "zh": "没有更多经纪人了。",
+            "ar": "لا يوجد وكلاء آخرون."
+        }
+    },
+
+    "photographers.more.show": {
+        "manual": {
+            "fr": "Voir plus de photographes",
+            "en": "Show more photographers",
+            "es": "Ver más fotógrafos",
+            "pt": "Ver mais fotógrafos",
+            "de": "Weitere Fotografen anzeigen",
+            "ru": "Показать больше фотографов",
+            "zh": "显示更多摄影师",
+            "ar": "عرض المزيد من المصورين"
+        }
+    },
+    "photographers.more.none": {
+        "manual": {
+            "fr": "Il n'y a pas d'autres photographes.",
+            "en": "No more photographers.",
+            "es": "No hay más fotógrafos.",
+            "pt": "Não há mais fotógrafos.",
+            "de": "Keine weiteren Fotografen.",
+            "ru": "Других фотографов нет.",
+            "zh": "没有更多摄影师了。",
+            "ar": "لا يوجد مصورون آخرون."
+        }
+    },
+
+    "news.more_pages.show": {
+        "manual": {
+            "fr": "Voir les articles plus anciens",
+            "en": "Show older articles",
+            "es": "Ver artículos anteriores",
+            "pt": "Ver artigos anteriores",
+            "de": "Ältere Artikel anzeigen",
+            "ru": "Показать более ранние статьи",
+            "zh": "显示更早的文章",
+            "ar": "عرض المقالات الأقدم"
+        }
+    },
+    "news.more_pages.none": {
+        "manual": {
+            "fr": "Il n'y a pas d'articles plus anciens.",
+            "en": "No older articles.",
+            "es": "No hay artículos anteriores.",
+            "pt": "Não há artigos anteriores.",
+            "de": "Keine älteren Artikel.",
+            "ru": "Более ранних статей нет.",
+            "zh": "没有更早的文章了。",
+            "ar": "لا توجد مقالات أقدم."
+        }
+    },
+    "news.more_pages.none_yet": {
+        "manual": {
+            "fr": "Aucun article de cette rubrique parmi ceux affichés jusqu'ici. Affichez les articles plus anciens pour chercher plus loin.",
+            "en": "No article of this section among those shown so far. Show older articles to look further.",
+            "es": "Ningún artículo de esta sección entre los mostrados hasta ahora. Muestra artículos anteriores para seguir buscando.",
+            "pt": "Nenhum artigo desta secção entre os mostrados até agora. Mostre artigos anteriores para procurar mais longe.",
+            "de": "Unter den bisher angezeigten Artikeln ist keiner aus dieser Rubrik. Zeigen Sie ältere Artikel an, um weiterzusuchen.",
+            "ru": "Среди показанных статей нет статей этого раздела. Покажите более ранние статьи, чтобы искать дальше.",
+            "zh": "目前显示的文章中没有该栏目的文章。显示更早的文章以继续查找。",
+            "ar": "لا توجد مقالات من هذا القسم بين المقالات المعروضة حتى الآن. اعرض المقالات الأقدم لمواصلة البحث."
+        }
+    }
+}

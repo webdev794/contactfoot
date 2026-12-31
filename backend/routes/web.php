@@ -248,17 +248,23 @@ Route::post('my-offers/clubs/{club}/documents', [ClubDocumentsController::class,
 // Network › Licensed agents: public directory (licences declared, not checked); agent accounts edit their profile.
 // "Contact" uses messages.contact (Messages safety rules); "Report" opens Protect's report form prefilled.
 Route::get('agents', [AgentsController::class, 'show'])->name('agents');
+// "Show more" (JSON pages after the first 300 agents, the page's filters; guests too, by IP).
+Route::get('agents/more', [AgentsController::class, 'more'])->middleware('throttle:agents-pages')->name('agents.more');
 Route::put('agents/profile', [AgentsController::class, 'update'])->middleware(['auth', 'throttle:agents'])->name('agents.profile');
 
 // Network › Coaches: public directory of listed coach passports (licences declared, not checked); coaches show or
 // hide their own profile. "Message" uses messages.contact; "Report" opens Protect's report form prefilled.
 Route::get('coaches', [CoachesController::class, 'show'])->name('coaches');
+// "Show more" (JSON pages after the first 300 coaches, the page's filters; guests too, by IP).
+Route::get('coaches/more', [CoachesController::class, 'more'])->middleware('throttle:coaches-pages')->name('coaches.more');
 Route::put('coaches/listing', [CoachesController::class, 'listing'])->middleware(['auth', 'throttle:coaches'])->name('coaches.listing');
 
 // Network › Photographers: public directory of listed photographer profiles (declared, not checked; rates are the
 // photographer's own). Photographer accounts edit their profile (and ask for Photographer Pro: no payment yet);
 // "Book" sends a booking request through Messages (PhotoBooking: Messages safety rules); "Report" opens Protect.
 Route::get('photographers', [PhotographersController::class, 'show'])->name('photographers');
+// "Show more" (JSON pages after the first 300 photographers, the page's filters; guests too, by IP).
+Route::get('photographers/more', [PhotographersController::class, 'more'])->middleware('throttle:photographers-pages')->name('photographers.more');
 Route::put('photographers/profile', [PhotographersController::class, 'update'])->middleware(['auth', 'throttle:photographers'])->name('photographers.profile');
 Route::post('photographers/{user}/book', [PhotographersController::class, 'book'])->middleware(['auth', 'throttle:photographer-bookings'])->name('photographers.book');
 // Portfolio (decisions.md 2026-12-31): the photographer adds (photo + "no player under 18" confirmation) and removes its
@@ -298,6 +304,8 @@ Route::delete('sponsors/{user}/apply', [SponsorsController::class, 'withdraw'])-
 // Football › News and scores: public, read only. Articles are written by Contactfoot admins (NewsArticle, no user posts);
 // scores come from App\Services\Scores (admins' scores until a data provider is chosen, config/scores.php).
 Route::get('news', [NewsController::class, 'index'])->name('news');
+// "Show older articles" (JSON pages after the 60 newest, in the chosen section; guests too, by IP).
+Route::get('news/older', [NewsController::class, 'older'])->middleware('throttle:news-pages')->name('news.older');
 Route::get('news/{article}', [NewsController::class, 'show'])->whereNumber('article')->name('news.show');
 
 // Football › Trial days: public list of open events of verified clubs/academies. Players register and withdraw (rules in

@@ -373,7 +373,7 @@ it('has every photographers text in all 8 languages, read from the page', functi
         .file_get_contents(app_path('Models/PhotoBooking.php'));
     preg_match_all("/'((?:photographers|agents|passport|opportunities|home|nav|messages)(?:\\.[a-z_]+)+)'/", $source, $m);
     // Route names and the plural key (photographers.count.one/other...) are not texts.
-    $texts = array_diff($m[1], ['photographers.book', 'photographers.profile', 'photographers.count']);
+    $texts = array_diff($m[1], ['photographers.book', 'photographers.profile', 'photographers.more', 'photographers.count']);
     $keys = array_unique([...$texts, 'photographers.count.other', 'messages.context.booking', 'photo_services.full_match',
         'photo_services.highlights', 'photo_services.photo_shoot', 'photo_services.drone', 'messages.errors.suspended', 'messages.errors.clubs_only']);
     expect(count($keys))->toBeGreaterThan(50);

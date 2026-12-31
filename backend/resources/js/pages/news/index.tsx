@@ -1,4 +1,5 @@
 import { panel } from '@/components/network/directory';
+import { ShowMore, useMorePages, withParams, type PageOrder } from '@/components/network/show-more';
 import { ArticleCard, ArticleMeta, chip } from '@/components/news/article-meta';
 import { HeroStat, SiteHero } from '@/components/site/site-hero';
 import SiteLayout from '@/layouts/site-layout';
@@ -25,7 +26,10 @@ interface Match {
 
 interface Props {
     stats: { open_offers: number; countries_covered: number; new_today: number };
+    /** The 60 newest articles. */
     articles: ArticleCard[];
+    /** Where "Show older articles" goes on ("<published unix time>.<id>"), null when every article is on the page. */
+    more: string | null;
     /** provider: "database" (scores entered by the Contactfoot team) or an outside data provider later. */
     scores: { provider: string; matches: Match[] };
     options: { categories: string[] };
@@ -34,6 +38,16 @@ interface Props {
 /** Next to the lead article. */
 const SIDE_COUNT = 5;
 
+/** Newest first: publication time, then id ("<unix time>.<id>", NewsController::page). */
+const newsOrder: PageOrder<ArticleCard> = {
+    position: (a) => `${Math.floor(Date.parse(a.published_at ?? '') / 1000) || 0}.${a.id}`,
+    before: (a, b) => {
+        const [timeA, idA] = a.split('.').map(Number);
+        const [timeB, idB] = b.split('.').map(Number);
+        return timeA > timeB || (timeA === timeB && idA > idB);
+    },
+};
+
 /** The official bodies' sites (as in the design). */
 const SOURCES = [
     { name: 'FIFA', url: 'https://www.fifa.com/' },
@@ -41,15 +55,19 @@ const SOURCES = [
     { name: 'UEFA', url: 'https://www.uefa.com/' },
 ];
 
-export default function News({ stats, articles, scores, options }: Props) {
+export default function News({ stats, articles, more: older, scores, options }: Props) {
     const t = useT();
     const { number } = useLocale();
     const [category, setCategory] = useState('');
-    const shown = articles.filter((a) => !category || a.category === category);
+    // Each section loads its own older pages ('' = all sections), as Community's tabs.
+    const pages = useMorePages(articles, older, newsOrder);
+    const view = pages.view(category, (a) => !category || a.category === category);
+    const shown = view.items;
     const [lead, ...rest] = shown;
     const side = rest.slice(0, SIDE_COUNT);
     const more = rest.slice(SIDE_COUNT);
-    const hasExamples = articles.some((a) => a.example) || scores.matches.some((m) => m.example);
+    const hasExamples = pages.merged.some((a) => a.example) || scores.matches.some((m) => m.example);
+    const loadMore = () => pages.load(category, (before) => withParams(route('news.older'), { before, category }));
 
     return (
         <SiteLayout
@@ -89,7 +107,9 @@ export default function News({ stats, articles, scores, options }: Props) {
 
             <div aria-live="polite" className="mt-6">
                 {!lead ? (
-                    <p className={cn(panel, 'text-mute text-center')}>{articles.length === 0 ? t('news.empty.none') : t('news.empty.filtered')}</p>
+                    <p className={cn(panel, 'text-mute text-center')}>
+                        {articles.length === 0 ? t('news.empty.none') : view.end !== null ? t('news.more_pages.none_yet') : t('news.empty.filtered')}
+                    </p>
                 ) : (
                     <div className="grid gap-[18px] lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
                         <LeadArticle article={lead} />
@@ -122,6 +142,14 @@ export default function News({ stats, articles, scores, options }: Props) {
                         </ul>
                     </section>
                 )}
+                <ShowMore
+                    end={view.end}
+                    shown={shown.length}
+                    pages={pages}
+                    onLoad={loadMore}
+                    label={t('news.more_pages.show')}
+                    none={t('news.more_pages.none')}
+                />
             </div>
 
             <p className="text-mute mt-3 text-[13px]">{t('news.note')}</p>
