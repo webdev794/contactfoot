@@ -45,7 +45,7 @@ How to resume: open the project and tell Claude "read notes/resume_notes.md and 
 - Phone check of **APK preview 7**: B269 offline (`adb logcat -s ReactNativeJS`, `CF-OFFLINE`), B310 PNG/SVG shared as files, and message files in the app (file picker, PDF download).
 - Then the iPhone (WebKit) check.
 - The APK link goes in today's client list only if it passes.
-- **Result so far (18:11):** B269 passed on preview 7. B310 failed: the bridge did not parse. New B330: message PDFs give 404 in the app (cookie path). Both are fixed in 882d313. APK preview 8 is building: EAS 6489dab6-6917-4f08-8c78-1c1d0b8b6444, from the build copy at 882d313, polled by `main-setup/poll-build.sh`. Next: install it on the emulator; check the QR PNG/SVG, "Copy my data", the PDF download and B269 once more; then the iPhone check. Push scan paths now point to E:.
+- **Result (18:40):** APK preview 8 passed: B269, B310 and B330 verified on the emulator. It is EAS 6489dab6-6917-4f08-8c78-1c1d0b8b6444, built from 882d313; local copy `E:\android-user\apk8\contactfoot-preview8.apk`; its link is item 20 of today's client list. iPhone (WebKit) check passed: 13 pages, no sideways scrolling, no script errors. Emulator, adb and watchdog stopped. Push scan and poll-build paths now point to E:.
 
 **Time estimate:**
 - merge: about 30 minutes;

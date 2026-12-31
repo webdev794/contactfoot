@@ -23,6 +23,7 @@ Only what was added to the website or app, in words for the client. Newest day o
 17. "Women's football": sponsors mark their programme; tag on "Sponsors".
 18. "Messages": send photos and PDFs (photos only with players under 18).
 19. German: polite "Sie" on every page.
+20. Android phone app, new version: pages open offline; QR code shared as a picture; "Copy my data" and message PDFs download. Download: https://expo.dev/artifacts/eas/7jotD-b2hTSe2U0-iLYgvluFuO59IKWoJM33-ulZKwg.apk
 
 **To test today's pages** (password for all: `password`; full login list under 2026-12-14):
 - club@example.com: "Trial days" › "Abidjan · Trial day (over): mark attendance".
@@ -35,6 +36,7 @@ Only what was added to the website or app, in words for the client. Newest day o
 - sponsor@example.com: "Sponsors" › "My sponsor profile" › ask for a pack; admin@example.com: "Administration" › "Requests" › "Sponsor packs".
 - atlas.sportswear@example.com: "Sponsors" › "My sponsor profile" › "Women's football programme"; then any visitor: "Women's football".
 - awa.diallo@example.com: "Messages" › FC Rivière-Nord chat › attach a photo or a PDF.
+- Android app (install from item 20), test@example.com: "My passport" › "Download the QR code (PNG)"; "Menu" › "My account" › "Copy my data"; "Messages" › a PDF › "Download"; then airplane mode: pages opened before still open.
 
 ## 2026-12-30 (Wednesday)
 
