@@ -169,7 +169,7 @@
             "es": "Fotógrafo Pro: solicitado el {date}. Te contactaremos cuando se abra el plan (sin pagos por ahora).",
             "pt": "Fotógrafo Pro: pedido em {date}. Vamos contactá-lo quando o plano abrir (sem pagamentos por agora).",
             "de": "Fotograf Pro: angefragt am {date}. Wir melden uns, wenn der Tarif startet (vorerst keine Zahlung).",
-            "ru": "«Фотограф Про»: запрос от {date}. Мы свяжемся с вами, когда тариф откроется (пока без оплаты).",
+            "ru": "{date} вы запросили «Фотограф Про». Мы свяжемся с вами, когда тариф откроется (пока без оплаты).",
             "zh": "摄影师专业版：已于 {date} 申请。该方案开放时我们会联系您（目前无需付款）。",
             "ar": "«مصور برو»: طُلب في {date}. سنتواصل معك عند فتح الاشتراك (لا دفع حاليًا)."
         }
