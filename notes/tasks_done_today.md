@@ -18,6 +18,7 @@ Only what was added to the website or app, in words for the client. Newest day o
 12. "Virtual trials": parents see their child's trials and the clubs' answers.
 13. "Virtual trials": report a trial; checked by the Contactfoot team.
 14. "Community": older posts load past the newest 100.
+15. "My passport", "My career", "Trial days", player card: easier tapping, clearer dark theme.
 
 **To test today's pages** (password for all: `password`; full login list under 2026-12-14):
 - club@example.com: "Trial days" › "Abidjan · Trial day (over): mark attendance".
