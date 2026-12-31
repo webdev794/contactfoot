@@ -33,6 +33,9 @@ it('uses a named limiter with its own counter on every throttled site route', fu
     $named = [...$named, 'passport-photo', 'passport-photo-view'];
     // Data saver (decisions.md 2026-12-30): an account changing its choice.
     $named = [...$named, 'data-saver'];
+    // Photographers: portfolio (decisions.md 2026-12-31): adding and removing photos, and the photos themselves.
+    $named = [...$named, 'photographer-portfolio', 'photographer-portfolio-view'];
+    expect(collect(Route::getRoutes()->getByName('photographers.portfolio.store')->gatherMiddleware()))->toContain('throttle:photographer-portfolio');
     // Admin two-factor sign-in (decisions.md 2026-12-30): the code after the password, and the set-up page's actions.
     $named = [...$named, 'two-factor', 'admin-two-factor'];
     // Trial days: attendance (decisions.md 2026-12-30): the organising club's marks and entry checks.

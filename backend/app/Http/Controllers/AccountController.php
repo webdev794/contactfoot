@@ -35,6 +35,9 @@ class AccountController extends Controller
         'coachProfile' => ['careerEntries', 'diplomas'],
         'agentProfile' => [],
         'photographerProfile' => [],
+        // Photographers: portfolio (decisions.md 2026-12-31): caption, dates, the team's reason when hidden (never the stored
+        // path or who hid it); the photos themselves are deleted with the account (User deleting hook).
+        'portfolioItems' => [],
         'photoBookingsMade' => [],
         'photoBookingsReceived' => [],
         'sponsorProfile' => [],

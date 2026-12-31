@@ -110,6 +110,8 @@ class User extends Authenticatable
             $user->media()->get()->each->delete();
             // Coaches' diplomas (decisions.md 2026-12-30): one by one too, so their documents leave the private disk.
             CoachDiploma::whereHas('coachProfile', fn ($q) => $q->where('user_id', $user->id))->get()->each->delete();
+            // Photographers: portfolio (decisions.md 2026-12-31): one by one too, so the photos leave the private disk.
+            $user->portfolioItems()->get()->each->delete();
             // Messages: the user's own texts stay for the other side as "Deleted user" (messages.user_id is
             // set to null by the database); their participant rows go. Remember their conversations so that
             // the ones nobody else takes part in any more are removed after the delete.
@@ -194,6 +196,12 @@ class User extends Authenticatable
     public function photographerProfile(): HasOne
     {
         return $this->hasOne(PhotographerProfile::class);
+    }
+
+    /** Network › Photographers: the photographer's portfolio photos (decisions.md 2026-12-31). */
+    public function portfolioItems(): HasMany
+    {
+        return $this->hasMany(PortfolioItem::class);
     }
 
     /** Booking requests this user sent to photographers (Network › Photographers). */

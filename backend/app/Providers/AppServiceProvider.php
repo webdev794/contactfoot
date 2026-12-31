@@ -100,6 +100,10 @@ class AppServiceProvider extends ServiceProvider
             // to a photographer).
             'photographers' => [30, 300],
             'photographer-bookings' => [10, 60],
+            // Photographers: portfolio (decisions.md 2026-12-31): adding (each photo is decoded and saved again by the server)
+            // and removing photos; the photos themselves (a page shows many; each one is checked on every request).
+            'photographer-portfolio' => [20, 120],
+            'photographer-portfolio-view' => [300, 3000],
             // Network › Community: writing and deleting posts (each one is read by everyone), likes (quick clicks),
             // and reports of posts (each one is read by a person).
             'community-posts' => [5, 30],

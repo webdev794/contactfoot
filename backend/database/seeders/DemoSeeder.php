@@ -29,6 +29,7 @@ use App\Models\PhotographerProfile;
 use App\Models\PlanGift;
 use App\Models\PlanRequest;
 use App\Models\PlayerProfile;
+use App\Models\PortfolioItem;
 use App\Models\Report;
 use App\Models\Scholarship;
 use App\Models\ScoutingNote;
@@ -46,6 +47,7 @@ use App\Notifications\NewMessage;
 use App\Services\ContractBells;
 use App\Services\ContractStatus;
 use App\Services\DemoDates;
+use App\Services\ProfilePhoto;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -221,6 +223,7 @@ class DemoSeeder extends Seeder
             $this->careerChecks();      // idempotent: career entries confirmed by demo clubs, checks waiting for club@ and academy@, once
             $this->playerCard();        // idempotent: Yaya's (test@) shareable player card turned on, once
             $this->coachCv();           // idempotent: Moussa (coach@): a verified diploma, a checked entry, a check waiting, CV shared, once
+            $this->photographerPortfolio(); // idempotent: Studio Lagune Sport (photographer@): portfolio photos drawn by the seeder, once
             $this->trialDayAttendance(); // idempotent: a past trial day of FC Rivière-Nord for club@ to mark attendance, once
             $this->scholarshipReports(); // idempotent: Administration › Reports: a report on Académie Horizon's scholarship, once
             $this->contractBells();    // idempotent: club@'s bell for Jean Mukendi's contract status waiting, once
@@ -423,6 +426,7 @@ class DemoSeeder extends Seeder
         $this->careerChecks();
         $this->playerCard();
         $this->coachCv();
+        $this->photographerPortfolio();
         $this->trialDayAttendance();
         $this->scholarshipReports();
         $this->womensScholarship();
@@ -1733,6 +1737,87 @@ class DemoSeeder extends Seeder
             $profile->shareCv();
         }
         AuditLog::record(null, self::COACH_CV_SEEDED_ACTION, $profile);
+    }
+
+    /** Marker row of photographerPortfolio(): done once. */
+    public const PORTFOLIO_SEEDED_ACTION = 'demo.photographer_portfolio';
+
+    /**
+     * Network › Photographers › Portfolio (decisions.md 2026-12-31): four photos for Studio Lagune Sport
+     * (photographer@example.com). They are DRAWN here (pitch, goal, ball, stadium lights: no person, never a real
+     * photo), saved as the upload would be (JPEG + small copy on the private disk). Done once (marker row): photos the
+     * photographer removed or the team hid never come back. Skipped without GD.
+     */
+    private function photographerPortfolio(): void
+    {
+        if (AuditLog::where('action', self::PORTFOLIO_SEEDED_ACTION)->exists() || ! function_exists('imagecreatetruecolor') || ! function_exists('imagejpeg')) {
+            return;
+        }
+        $user = User::where('email', 'photographer@example.com')->where('role', 'photographer')->first();
+        if ($user === null || $user->photographerProfile()->first() === null || $user->portfolioItems()->exists()) {
+            return;
+        }
+        $disk = Storage::disk('local');
+        $captions = ['Match day under the lights (example)', 'Goalmouth before kick-off (example)', 'Ball on the centre spot (example)', 'Stadium at dusk (example)'];
+        foreach ($captions as $n => $caption) {
+            $jpeg = self::examplePitchJpeg($n);
+            $path = PortfolioItem::FOLDER.'/'.$user->id.'/demo-'.($n + 1).'-'.Str::random(16).'.jpg';
+            if ($disk->put($path, $jpeg) !== true) {
+                continue;
+            }
+            if (($small = ProfilePhoto::smallJpeg($jpeg)) !== null) {
+                $disk->put(ProfilePhoto::smallPath($path), $small);
+            }
+            $item = new PortfolioItem(['caption' => $caption]);
+            $item->user_id = $user->id;
+            $item->file_path = $path;
+            $item->no_minors_confirmed_at = now();
+            $item->created_at = now()->subDays(10 - $n);
+            $item->save();
+        }
+        AuditLog::record(null, self::PORTFOLIO_SEEDED_ACTION, $user);
+    }
+
+    /** A drawn 960 × 640 football picture (no person): pitch, lines, and a goal, a ball or floodlights by $variant. */
+    public static function examplePitchJpeg(int $variant): string
+    {
+        [$w, $h] = [960, 640];
+        $img = imagecreatetruecolor($w, $h);
+        $c = fn (int $r, int $g, int $b) => (int) imagecolorallocate($img, $r, $g, $b);
+        $skies = [[18, 28, 60], [120, 170, 220], [90, 150, 210], [230, 120, 60]];
+        [$r, $g, $b] = $skies[$variant % 4];
+        // Sky fading towards the stands, mown stripes, lines.
+        for ($y = 0; $y < 260; $y++) {
+            $k = $y / 260 * 0.4;
+            imageline($img, 0, $y, $w, $y, $c((int) ($r + (200 - $r) * $k), (int) ($g + (200 - $g) * $k), (int) ($b + (200 - $b) * $k)));
+        }
+        for ($i = 0; $i < 8; $i++) {
+            imagefilledrectangle($img, 0, 260 + $i * 48, $w, 260 + ($i + 1) * 48, $i % 2 ? $c(46, 125, 50) : $c(56, 142, 60));
+        }
+        $white = $c(240, 240, 240);
+        imagesetthickness($img, 4);
+        imageline($img, 0, 300, $w, 300, $white);
+        imageline($img, intdiv($w, 2), 300, intdiv($w, 2), $h, $white);
+        imageellipse($img, intdiv($w, 2), 470, 360, 150, $white);
+        if ($variant === 1) { // a goal
+            imagerectangle($img, 330, 170, 630, 300, $white);
+            for ($x = 340; $x < 630; $x += 18) {
+                imageline($img, $x, 175, $x, 300, $c(200, 200, 200));
+            }
+        } elseif ($variant === 2) { // a ball on the centre spot
+            imagefilledellipse($img, intdiv($w, 2), 470, 70, 70, $white);
+            imagefilledpolygon($img, [480, 455, 495, 467, 489, 485, 471, 485, 465, 467], $c(30, 30, 30));
+        } else { // floodlights over the stands
+            imagefilledrectangle($img, 0, 200, $w, 260, $c(60, 60, 70));
+            foreach ([120, 840] as $x) {
+                imagefilledrectangle($img, $x - 4, 40, $x + 4, 200, $c(80, 80, 90));
+                imagefilledrectangle($img, $x - 40, 20, $x + 40, 50, $c(255, 244, 200));
+            }
+        }
+        ob_start();
+        imagejpeg($img, null, 82);
+
+        return (string) ob_get_clean();
     }
 
     private function playerCard(): void

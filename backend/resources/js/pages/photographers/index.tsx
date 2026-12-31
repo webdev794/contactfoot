@@ -1,6 +1,7 @@
 import { fieldLabel, LicenceBadge, linkBtn, panel, DirectoryDialog as Shell } from '@/components/network/directory';
 import { btnGhost, btnPitch, btnSun } from '@/components/opportunities/offer-card';
 import { CountryOptions, FieldError, inputClass } from '@/components/passport/fields';
+import { MyPortfolioPanel, PortfolioDialog, PortfolioStrip, type MyPortfolio, type PortfolioPhoto } from '@/components/photographers/portfolio';
 import { openAuthDialog } from '@/components/site/account-menu';
 import { HeroStat, SiteHero } from '@/components/site/site-hero';
 import SiteLayout from '@/layouts/site-layout';
@@ -32,6 +33,8 @@ interface ProfileData {
 
 interface Photographer extends ProfileData {
     id: number;
+    /** Portfolio photos shown on the card (public ones; the team also gets the ones it hid). */
+    portfolio: PortfolioPhoto[];
 }
 
 interface Options {
@@ -43,6 +46,7 @@ interface Options {
     maxName: number;
     maxCity: number;
     maxVenue: number;
+    maxReason: number;
     maxRate: number;
     maxMessage: number;
     bookFrom: string;
@@ -59,8 +63,12 @@ interface Props {
         bookBlock: string | null;
         /** Club staff book for their club. */
         club: string | null;
+        /** The Contactfoot team: hides or shows portfolio photos. */
+        isTeam: boolean;
     };
     myProfile: (ProfileData & { listed: boolean; pro_requested_at: string | null }) | null;
+    /** Photographer accounts: their own portfolio and the upload rules. */
+    myPortfolio: MyPortfolio | null;
     options: Options;
     openEdit: boolean;
 }
@@ -80,7 +88,7 @@ function useMoney() {
     };
 }
 
-export default function Photographers({ stats, photographers, viewer, myProfile, options, openEdit }: Props) {
+export default function Photographers({ stats, photographers, viewer, myProfile, myPortfolio, options, openEdit }: Props) {
     const t = useT();
     const { number, intl } = useLocale();
     const label = useLabels();
@@ -88,6 +96,9 @@ export default function Photographers({ stats, photographers, viewer, myProfile,
     const [service, setService] = useState('');
     const [booking, setBooking] = useState<Photographer | null>(null);
     const [editing, setEditing] = useState(openEdit && viewer.isPhotographer);
+    // The portfolio popup: whose, and which photo (the photographer is found again after a reload).
+    const [viewing, setViewing] = useState<{ id: number; index: number } | null>(null);
+    const viewed = viewing ? photographers.find((p) => p.id === viewing.id) : undefined;
 
     // Filter lists with real counts (photographers in the directory per country / service).
     const { countryList, serviceList } = useMemo(() => {
@@ -123,7 +134,10 @@ export default function Photographers({ stats, photographers, viewer, myProfile,
             <Head title={t('nav.photographers')} />
 
             {viewer.isPhotographer ? (
-                <MyProfilePanel profile={myProfile} onEdit={() => setEditing(true)} />
+                <>
+                    <MyProfilePanel profile={myProfile} onEdit={() => setEditing(true)} />
+                    {myPortfolio && <MyPortfolioPanel data={myPortfolio} hasProfile={myProfile !== null} />}
+                </>
             ) : (
                 <JoinPanel guest={viewer.id === null} />
             )}
@@ -162,7 +176,12 @@ export default function Photographers({ stats, photographers, viewer, myProfile,
                     <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                         {shown.map((p) => (
                             <li key={p.id}>
-                                <PhotographerCard photographer={p} own={p.id === viewer.id} onBook={() => setBooking(p)} />
+                                <PhotographerCard
+                                    photographer={p}
+                                    own={p.id === viewer.id}
+                                    onBook={() => setBooking(p)}
+                                    onPortfolio={(index) => setViewing({ id: p.id, index })}
+                                />
                             </li>
                         ))}
                     </ul>
@@ -171,6 +190,16 @@ export default function Photographers({ stats, photographers, viewer, myProfile,
             <p className="text-mute mt-4 text-[13px]">{t('photographers.note')}</p>
 
             <BookDialog photographer={booking} viewer={viewer} options={options} onClose={() => setBooking(null)} />
+            <PortfolioDialog
+                name={viewed?.name ?? ''}
+                photos={viewed?.portfolio ?? []}
+                index={viewed && viewing ? viewing.index : null}
+                onIndex={(index) => viewing && setViewing({ ...viewing, index })}
+                onClose={() => setViewing(null)}
+                canReport={viewed !== undefined && viewed.id !== viewer.id && !viewer.isTeam}
+                isTeam={viewer.isTeam}
+                maxReason={options.maxReason}
+            />
             {viewer.isPhotographer && <EditDialog open={editing} profile={myProfile} options={options} onClose={() => setEditing(false)} />}
         </SiteLayout>
     );
@@ -192,7 +221,17 @@ function Rate({ p }: { p: ProfileData }) {
     );
 }
 
-function PhotographerCard({ photographer: p, own, onBook }: { photographer: Photographer; own: boolean; onBook: () => void }) {
+function PhotographerCard({
+    photographer: p,
+    own,
+    onBook,
+    onPortfolio,
+}: {
+    photographer: Photographer;
+    own: boolean;
+    onBook: () => void;
+    onPortfolio: (index: number) => void;
+}) {
     const t = useT();
     const label = useLabels();
     const { number } = useLocale();
@@ -237,6 +276,7 @@ function PhotographerCard({ photographer: p, own, onBook }: { photographer: Phot
                     </li>
                 )}
             </ul>
+            <PortfolioStrip photos={p.portfolio} onOpen={onPortfolio} />
             {own ? (
                 <>
                     <div className="mt-3">

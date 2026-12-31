@@ -74,7 +74,7 @@ it('shows listed photographer profiles to guests, without private data, never as
             'id' => $shown->id, 'city' => 'Abidjan', 'country' => 'CI', 'services' => ['full_match', 'highlights'],
             'rate_from' => 25000, 'rate_currency' => 'XOF', 'delivery_hours' => 48, 'checked' => false,
         ])
-        ->and($props['viewer'])->toBe(['id' => null, 'isPhotographer' => false, 'bookBlock' => null, 'club' => null])
+        ->and($props['viewer'])->toBe(['id' => null, 'isPhotographer' => false, 'bookBlock' => null, 'club' => null, 'isTeam' => false])
         ->and($props['myProfile'])->toBeNull();
     $json = json_encode($props['photographers']);
     expect($json)->not->toContain($shown->email)->not->toContain(substr($shown->phone, 5))->not->toContain('Kwame');

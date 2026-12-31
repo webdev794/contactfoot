@@ -6,6 +6,7 @@ use App\Models\Conversation;
 use App\Models\Message;
 use App\Models\PhotoBooking;
 use App\Models\PhotographerProfile;
+use App\Models\PortfolioItem;
 use App\Models\User;
 use App\Services\Codes;
 use App\Services\OfferBoard;
@@ -53,6 +54,10 @@ class PhotographersController extends Controller
             ->map(fn (PhotographerProfile $p) => ['id' => $p->user_id, ...$this->profileData($p)])
             ->values();
 
+        // Portfolio (decisions.md 2026-12-31): public photos on each card (the team also sees the ones it hid).
+        $portfolios = PhotographerPortfolioController::forCards($photographers->pluck('id')->all(), $user);
+        $photographers = $photographers->map(fn (array $p) => [...$p, 'portfolio' => $portfolios[$p['id']] ?? []])->values();
+
         $own = $user?->isPhotographer() ? $user->photographerProfile()->first() : null;
 
         return Inertia::render('photographers/index', [
@@ -71,12 +76,16 @@ class PhotographersController extends Controller
                 },
                 // Club staff book for their club (the conversation is the club's).
                 'club' => $user ? PhotoBooking::clubOf($user)?->name : null,
+                // The Contactfoot team hides or shows portfolio photos from the cards.
+                'isTeam' => (bool) $user?->isActiveAdmin(),
             ],
             'myProfile' => $own ? [
                 ...$this->profileData($own),
                 'listed' => $own->listed,
                 'pro_requested_at' => $own->pro_requested_at?->toIso8601String(),
             ] : null,
+            // The photographer's own portfolio (every photo, with whether it is public now) and the upload rules.
+            'myPortfolio' => $user?->isPhotographer() ? PhotographerPortfolioController::own($user) : null,
             'options' => [
                 'countries' => array_map(fn ($c) => ['code' => $c['code'], 'continent' => $c['continent']], Codes::entries('countries')),
                 'continents' => Codes::list('continents'),
@@ -86,6 +95,7 @@ class PhotographersController extends Controller
                 'maxName' => self::MAX_NAME,
                 'maxCity' => self::MAX_CITY,
                 'maxVenue' => self::MAX_VENUE,
+                'maxReason' => PortfolioItem::MAX_REASON,
                 'maxRate' => PhotographerProfile::MAX_RATE,
                 'maxMessage' => Message::MAX_LENGTH,
                 'bookFrom' => today()->addDay()->toDateString(),

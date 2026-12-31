@@ -37,6 +37,7 @@ use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\OfferActionsController;
 use App\Http\Controllers\OpportunitiesController;
 use App\Http\Controllers\PassportController;
+use App\Http\Controllers\PhotographerPortfolioController;
 use App\Http\Controllers\PhotographersController;
 use App\Http\Controllers\PlansController;
 use App\Http\Controllers\PlayerCardController;
@@ -256,6 +257,19 @@ Route::put('coaches/listing', [CoachesController::class, 'listing'])->middleware
 Route::get('photographers', [PhotographersController::class, 'show'])->name('photographers');
 Route::put('photographers/profile', [PhotographersController::class, 'update'])->middleware(['auth', 'throttle:photographers'])->name('photographers.profile');
 Route::post('photographers/{user}/book', [PhotographersController::class, 'book'])->middleware(['auth', 'throttle:photographer-bookings'])->name('photographers.book');
+// Portfolio (decisions.md 2026-12-31): the photographer adds (photo + "no player under 18" confirmation) and removes its
+// photos; the photo itself is served with PortfolioItem::canBeSeenBy checked on every request; the team hides one with a
+// reason or shows it again (admin accounts only, as the Administration page's decisions).
+Route::post('photographers/portfolio', [PhotographerPortfolioController::class, 'store'])->middleware(['auth', 'throttle:photographer-portfolio'])->name('photographers.portfolio.store');
+Route::delete('photographers/portfolio/{item}', [PhotographerPortfolioController::class, 'destroy'])->whereNumber('item')
+    ->middleware(['auth', 'throttle:photographer-portfolio'])->name('photographers.portfolio.destroy');
+Route::get('photographers/portfolio/{item}/photo', [PhotographerPortfolioController::class, 'photo'])->whereNumber('item')
+    ->middleware('throttle:photographer-portfolio-view')->name('photographers.portfolio.photo');
+Route::middleware(['auth', 'admin', 'throttle:admin-actions'])->prefix('photographers/portfolio/{item}')
+    ->name('photographers.portfolio.')->group(function () {
+        Route::post('hide', [PhotographerPortfolioController::class, 'hide'])->whereNumber('item')->name('hide');
+        Route::post('show', [PhotographerPortfolioController::class, 'show'])->whereNumber('item')->name('show');
+    });
 
 // Network › Community: public feed (guests read). Signed-in adults post (club staff for their verified club; under-18s
 // and players without a date of birth read, like and report only: CommunityPost::postBlockReason). No contact button:

@@ -1,0 +1,371 @@
+{
+    "// note": "Network › Photographers › Portfolio (2026-12-31, decisions.md 'Photographers: portfolio'): photographers add up to 12 photos of their work (never a player under 18), visitors see them on the cards, the team hides one with a reason. Upload rules and photo errors reuse passport.photo.*. Manual texts: review by native speakers.",
+
+    "photographers.portfolio.title": {
+        "manual": {
+            "fr": "Portfolio",
+            "en": "Portfolio",
+            "es": "Portafolio",
+            "pt": "Portefólio",
+            "de": "Portfolio",
+            "ru": "Портфолио",
+            "zh": "作品集",
+            "ar": "معرض الأعمال"
+        }
+    },
+    "photographers.portfolio.photo_n": {
+        "// note": "{n} = the photo's place, {total} = how many photos (numbers already formatted).",
+        "manual": {
+            "fr": "Photo {n} sur {total}",
+            "en": "Photo {n} of {total}",
+            "es": "Foto {n} de {total}",
+            "pt": "Foto {n} de {total}",
+            "de": "Foto {n} von {total}",
+            "ru": "Фото {n} из {total}",
+            "zh": "第 {n} 张，共 {total} 张",
+            "ar": "الصورة {n} من {total}"
+        }
+    },
+    "photographers.portfolio.dialog_title": {
+        "// note": "{name} = the photographer's name or studio.",
+        "manual": {
+            "fr": "Portfolio : {name}",
+            "en": "Portfolio: {name}",
+            "es": "Portafolio: {name}",
+            "pt": "Portefólio: {name}",
+            "de": "Portfolio: {name}",
+            "ru": "Портфолио: {name}",
+            "zh": "作品集：{name}",
+            "ar": "معرض أعمال: {name}"
+        }
+    },
+    "photographers.portfolio.previous": {
+        "manual": {
+            "fr": "Photo précédente",
+            "en": "Previous photo",
+            "es": "Foto anterior",
+            "pt": "Foto anterior",
+            "de": "Vorheriges Foto",
+            "ru": "Предыдущее фото",
+            "zh": "上一张",
+            "ar": "الصورة السابقة"
+        }
+    },
+    "photographers.portfolio.next": {
+        "manual": {
+            "fr": "Photo suivante",
+            "en": "Next photo",
+            "es": "Foto siguiente",
+            "pt": "Foto seguinte",
+            "de": "Nächstes Foto",
+            "ru": "Следующее фото",
+            "zh": "下一张",
+            "ar": "الصورة التالية"
+        }
+    },
+    "photographers.portfolio.report": {
+        "manual": {
+            "fr": "Signaler cette photo",
+            "en": "Report this photo",
+            "es": "Denunciar esta foto",
+            "pt": "Denunciar esta foto",
+            "de": "Dieses Foto melden",
+            "ru": "Пожаловаться на это фото",
+            "zh": "举报这张照片",
+            "ar": "الإبلاغ عن هذه الصورة"
+        }
+    },
+    "photographers.portfolio.report_subject": {
+        "// note": "Prefilled 'who or what' of Protect's report form. {name} = the photographer, {id} = the photo's number for the team.",
+        "manual": {
+            "fr": "{name} : photo du portfolio n° {id}",
+            "en": "{name}: portfolio photo #{id}",
+            "es": "{name}: foto del portafolio n.º {id}",
+            "pt": "{name}: foto do portefólio n.º {id}",
+            "de": "{name}: Portfolio-Foto Nr. {id}",
+            "ru": "{name}: фото из портфолио № {id}",
+            "zh": "{name}：作品集照片 #{id}",
+            "ar": "{name}: صورة معرض الأعمال رقم {id}"
+        }
+    },
+    "photographers.portfolio.hidden_reason": {
+        "// note": "{reason} = the team's reason, as written by the team.",
+        "manual": {
+            "fr": "Masquée par l'équipe Contactfoot : {reason}",
+            "en": "Hidden by the Contactfoot team: {reason}",
+            "es": "Ocultada por el equipo de Contactfoot: {reason}",
+            "pt": "Ocultada pela equipa Contactfoot: {reason}",
+            "de": "Vom Contactfoot-Team ausgeblendet: {reason}",
+            "ru": "Скрыто командой Contactfoot: {reason}",
+            "zh": "已被 Contactfoot 团队隐藏：{reason}",
+            "ar": "أخفاها فريق Contactfoot: {reason}"
+        }
+    },
+    "photographers.portfolio.team.title": {
+        "// note": "Admins only, in the portfolio popup. {id} = the photo's number (the one in reports).",
+        "manual": {
+            "fr": "Équipe Contactfoot · photo n° {id}",
+            "en": "Contactfoot team · photo #{id}",
+            "es": "Equipo de Contactfoot · foto n.º {id}",
+            "pt": "Equipa Contactfoot · foto n.º {id}",
+            "de": "Contactfoot-Team · Foto Nr. {id}",
+            "ru": "Команда Contactfoot · фото № {id}",
+            "zh": "Contactfoot 团队 · 照片 #{id}",
+            "ar": "فريق Contactfoot · الصورة رقم {id}"
+        }
+    },
+    "photographers.portfolio.team.reason": {
+        "manual": {
+            "fr": "Motif (montré au photographe)",
+            "en": "Reason (shown to the photographer)",
+            "es": "Motivo (se muestra al fotógrafo)",
+            "pt": "Motivo (mostrado ao fotógrafo)",
+            "de": "Grund (wird dem Fotografen angezeigt)",
+            "ru": "Причина (её увидит фотограф)",
+            "zh": "原因（摄影师可见）",
+            "ar": "السبب (يظهر للمصوّر)"
+        }
+    },
+    "photographers.portfolio.team.hide": {
+        "manual": {
+            "fr": "Masquer cette photo",
+            "en": "Hide this photo",
+            "es": "Ocultar esta foto",
+            "pt": "Ocultar esta foto",
+            "de": "Dieses Foto ausblenden",
+            "ru": "Скрыть это фото",
+            "zh": "隐藏这张照片",
+            "ar": "إخفاء هذه الصورة"
+        }
+    },
+    "photographers.portfolio.team.show": {
+        "manual": {
+            "fr": "La montrer à nouveau",
+            "en": "Show it again",
+            "es": "Volver a mostrarla",
+            "pt": "Mostrá-la de novo",
+            "de": "Wieder anzeigen",
+            "ru": "Показать снова",
+            "zh": "重新显示",
+            "ar": "إظهارها من جديد"
+        }
+    },
+    "photographers.portfolio.mine.title": {
+        "manual": {
+            "fr": "Mon portfolio",
+            "en": "My portfolio",
+            "es": "Mi portafolio",
+            "pt": "O meu portefólio",
+            "de": "Mein Portfolio",
+            "ru": "Моё портфолио",
+            "zh": "我的作品集",
+            "ar": "معرض أعمالي"
+        }
+    },
+    "photographers.portfolio.mine.intro": {
+        "// note": "{max} = most photos (12).",
+        "manual": {
+            "fr": "Montrez votre travail : jusqu'à {max} photos des matchs que vous avez couverts. Les visiteurs les voient sur votre carte tant que votre profil est affiché sur cette page.",
+            "en": "Show your work: up to {max} photos of matches you covered. Visitors see them on your card while your profile is shown on this page.",
+            "es": "Muestra tu trabajo: hasta {max} fotos de partidos que hayas cubierto. Los visitantes las ven en tu tarjeta mientras tu perfil se muestre en esta página.",
+            "pt": "Mostre o seu trabalho: até {max} fotos de jogos que cobriu. Os visitantes veem-nas no seu cartão enquanto o seu perfil for mostrado nesta página.",
+            "de": "Zeigen Sie Ihre Arbeit: bis zu {max} Fotos von Spielen, die Sie begleitet haben. Besucher sehen sie auf Ihrer Karte, solange Ihr Profil auf dieser Seite angezeigt wird.",
+            "ru": "Покажите свою работу: до {max} фотографий матчей, которые вы снимали. Посетители видят их на вашей карточке, пока ваш профиль показан на этой странице.",
+            "zh": "展示您的作品：最多 {max} 张您拍摄过的比赛照片。只要您的资料在本页显示，访客就能在您的卡片上看到它们。",
+            "ar": "اعرض أعمالك: حتى {max} صورة من مباريات قمت بتغطيتها. يراها الزوار على بطاقتك ما دام ملفك ظاهرًا في هذه الصفحة."
+        }
+    },
+    "photographers.portfolio.mine.count": {
+        "// note": "{count} = photos now, {max} = most photos (numbers already formatted).",
+        "manual": {
+            "fr": "Photos : {count} sur {max}",
+            "en": "Photos: {count} of {max}",
+            "es": "Fotos: {count} de {max}",
+            "pt": "Fotos: {count} de {max}",
+            "de": "Fotos: {count} von {max}",
+            "ru": "Фото: {count} из {max}",
+            "zh": "照片：{count} / {max}",
+            "ar": "الصور: {count} من {max}"
+        }
+    },
+    "photographers.portfolio.mine.photo": {
+        "manual": {
+            "fr": "Photo",
+            "en": "Photo",
+            "es": "Foto",
+            "pt": "Foto",
+            "de": "Foto",
+            "ru": "Фото",
+            "zh": "照片",
+            "ar": "الصورة"
+        }
+    },
+    "photographers.portfolio.mine.caption": {
+        "manual": {
+            "fr": "Légende (facultatif)",
+            "en": "Caption (optional)",
+            "es": "Pie de foto (opcional)",
+            "pt": "Legenda (opcional)",
+            "de": "Bildunterschrift (optional)",
+            "ru": "Подпись (необязательно)",
+            "zh": "说明（可选）",
+            "ar": "وصف الصورة (اختياري)"
+        }
+    },
+    "photographers.portfolio.mine.no_minors": {
+        "manual": {
+            "fr": "Je confirme que cette photo ne montre aucun joueur de moins de 18 ans.",
+            "en": "I confirm that this photo shows no player under 18.",
+            "es": "Confirmo que esta foto no muestra a ningún jugador menor de 18 años.",
+            "pt": "Confirmo que esta foto não mostra nenhum jogador com menos de 18 anos.",
+            "de": "Ich bestätige, dass dieses Foto keinen Spieler unter 18 Jahren zeigt.",
+            "ru": "Я подтверждаю, что на этом фото нет игроков младше 18 лет.",
+            "zh": "我确认这张照片中没有未满 18 岁的球员。",
+            "ar": "أؤكد أن هذه الصورة لا تُظهر أي لاعب دون 18 عامًا."
+        }
+    },
+    "photographers.portfolio.mine.no_minors_help": {
+        "manual": {
+            "fr": "Les photos de joueurs de moins de 18 ans ne sont jamais montrées dans un portfolio, même avec l'accord d'un parent. L'équipe Contactfoot masque toute photo qui ne respecte pas cette règle.",
+            "en": "Photos of players under 18 are never shown in a portfolio, even with a parent's consent. The Contactfoot team hides any photo that breaks this rule.",
+            "es": "Las fotos de jugadores menores de 18 años nunca se muestran en un portafolio, ni siquiera con el permiso de un padre o una madre. El equipo de Contactfoot oculta cualquier foto que incumpla esta regla.",
+            "pt": "As fotos de jogadores com menos de 18 anos nunca são mostradas num portefólio, mesmo com o consentimento de um dos pais. A equipa Contactfoot oculta qualquer foto que não respeite esta regra.",
+            "de": "Fotos von Spielern unter 18 Jahren werden nie in einem Portfolio gezeigt, auch nicht mit Zustimmung der Eltern. Das Contactfoot-Team blendet jedes Foto aus, das gegen diese Regel verstößt.",
+            "ru": "Фото игроков младше 18 лет никогда не показываются в портфолио, даже с согласия родителя. Команда Contactfoot скрывает любое фото, нарушающее это правило.",
+            "zh": "未满 18 岁球员的照片绝不会在作品集中显示，即使得到家长同意也不行。Contactfoot 团队会隐藏任何违反此规则的照片。",
+            "ar": "لا تُعرض صور اللاعبين دون 18 عامًا في معرض الأعمال أبدًا، حتى بموافقة أحد الوالدين. يُخفي فريق Contactfoot أي صورة تخالف هذه القاعدة."
+        }
+    },
+    "photographers.portfolio.mine.add": {
+        "manual": {
+            "fr": "Ajouter la photo",
+            "en": "Add the photo",
+            "es": "Añadir la foto",
+            "pt": "Adicionar a foto",
+            "de": "Foto hinzufügen",
+            "ru": "Добавить фото",
+            "zh": "添加照片",
+            "ar": "إضافة الصورة"
+        }
+    },
+    "photographers.portfolio.mine.public": {
+        "manual": {
+            "fr": "Affichée sur votre carte",
+            "en": "Shown on your card",
+            "es": "Se muestra en tu tarjeta",
+            "pt": "Mostrada no seu cartão",
+            "de": "Auf Ihrer Karte angezeigt",
+            "ru": "Показано на вашей карточке",
+            "zh": "显示在您的卡片上",
+            "ar": "ظاهرة على بطاقتك"
+        }
+    },
+    "photographers.portfolio.mine.not_public": {
+        "manual": {
+            "fr": "Pas montrée aux visiteurs pour l'instant : votre profil est masqué ou n'a pas été confirmé par l'équipe Contactfoot.",
+            "en": "Not shown to visitors now: your profile is hidden or was not confirmed by the Contactfoot team.",
+            "es": "No se muestra a los visitantes por ahora: tu perfil está oculto o el equipo de Contactfoot no lo ha confirmado.",
+            "pt": "Não é mostrada aos visitantes por agora: o seu perfil está oculto ou não foi confirmado pela equipa Contactfoot.",
+            "de": "Derzeit nicht für Besucher sichtbar: Ihr Profil ist ausgeblendet oder wurde vom Contactfoot-Team nicht bestätigt.",
+            "ru": "Сейчас не видно посетителям: ваш профиль скрыт или не подтверждён командой Contactfoot.",
+            "zh": "目前访客看不到：您的资料已隐藏，或未获 Contactfoot 团队确认。",
+            "ar": "لا تظهر للزوار حاليًا: ملفك مخفي أو لم يؤكده فريق Contactfoot."
+        }
+    },
+    "photographers.portfolio.mine.remove": {
+        "manual": {
+            "fr": "Retirer",
+            "en": "Remove",
+            "es": "Quitar",
+            "pt": "Remover",
+            "de": "Entfernen",
+            "ru": "Удалить",
+            "zh": "移除",
+            "ar": "إزالة"
+        }
+    },
+    "photographers.portfolio.mine.remove_confirm": {
+        "manual": {
+            "fr": "Retirer cette photo de votre portfolio ?",
+            "en": "Remove this photo from your portfolio?",
+            "es": "¿Quitar esta foto de tu portafolio?",
+            "pt": "Remover esta foto do seu portefólio?",
+            "de": "Dieses Foto aus Ihrem Portfolio entfernen?",
+            "ru": "Удалить это фото из портфолио?",
+            "zh": "要从作品集中移除这张照片吗？",
+            "ar": "هل تريد إزالة هذه الصورة من معرض أعمالك؟"
+        }
+    },
+    "photographers.portfolio.errors.no_minors": {
+        "manual": {
+            "fr": "Confirmez que la photo ne montre aucun joueur de moins de 18 ans.",
+            "en": "Confirm that the photo shows no player under 18.",
+            "es": "Confirma que la foto no muestra a ningún jugador menor de 18 años.",
+            "pt": "Confirme que a foto não mostra nenhum jogador com menos de 18 anos.",
+            "de": "Bestätigen Sie, dass das Foto keinen Spieler unter 18 Jahren zeigt.",
+            "ru": "Подтвердите, что на фото нет игроков младше 18 лет.",
+            "zh": "请确认照片中没有未满 18 岁的球员。",
+            "ar": "أكّد أن الصورة لا تُظهر أي لاعب دون 18 عامًا."
+        }
+    },
+    "photographers.portfolio.errors.full": {
+        "manual": {
+            "fr": "Votre portfolio est complet : retirez une photo pour en ajouter une autre.",
+            "en": "Your portfolio is full: remove a photo to add another one.",
+            "es": "Tu portafolio está completo: quita una foto para añadir otra.",
+            "pt": "O seu portefólio está completo: remova uma foto para adicionar outra.",
+            "de": "Ihr Portfolio ist voll: Entfernen Sie ein Foto, um ein anderes hinzuzufügen.",
+            "ru": "Портфолио заполнено: удалите одно фото, чтобы добавить другое.",
+            "zh": "您的作品集已满：请先移除一张照片再添加。",
+            "ar": "معرض أعمالك ممتلئ: أزل صورة لإضافة أخرى."
+        }
+    },
+    "photographers.portfolio.errors.no_profile": {
+        "manual": {
+            "fr": "Remplissez d'abord votre profil de photographe : le portfolio s'affiche sur votre carte.",
+            "en": "Fill in your photographer profile first: the portfolio shows on your card.",
+            "es": "Primero completa tu perfil de fotógrafo: el portafolio se muestra en tu tarjeta.",
+            "pt": "Preencha primeiro o seu perfil de fotógrafo: o portefólio aparece no seu cartão.",
+            "de": "Füllen Sie zuerst Ihr Fotografenprofil aus: Das Portfolio erscheint auf Ihrer Karte.",
+            "ru": "Сначала заполните профиль фотографа: портфолио показывается на вашей карточке.",
+            "zh": "请先填写您的摄影师资料：作品集显示在您的卡片上。",
+            "ar": "املأ ملفك كمصوّر أولًا: يظهر معرض الأعمال على بطاقتك."
+        }
+    },
+    "photographers.portfolio.errors.caption": {
+        "manual": {
+            "fr": "La légende peut contenir jusqu'à 120 caractères.",
+            "en": "The caption can have up to 120 characters.",
+            "es": "El pie de foto puede tener hasta 120 caracteres.",
+            "pt": "A legenda pode ter até 120 caracteres.",
+            "de": "Die Bildunterschrift darf bis zu 120 Zeichen lang sein.",
+            "ru": "Подпись может содержать не более 120 символов.",
+            "zh": "说明最多 120 个字符。",
+            "ar": "يمكن أن يحتوي وصف الصورة على 120 حرفًا كحد أقصى."
+        }
+    },
+    "photographers.portfolio.errors.not_saved": {
+        "manual": {
+            "fr": "La photo n'a pas pu être enregistrée. Réessayez plus tard.",
+            "en": "The photo could not be saved. Try again later.",
+            "es": "No se ha podido guardar la foto. Inténtalo más tarde.",
+            "pt": "Não foi possível guardar a foto. Tente mais tarde.",
+            "de": "Das Foto konnte nicht gespeichert werden. Versuchen Sie es später erneut.",
+            "ru": "Не удалось сохранить фото. Попробуйте позже.",
+            "zh": "照片无法保存。请稍后再试。",
+            "ar": "تعذّر حفظ الصورة. حاول مرة أخرى لاحقًا."
+        }
+    },
+    "photographers.portfolio.errors.reason": {
+        "manual": {
+            "fr": "Écrivez un motif (3 à 300 caractères).",
+            "en": "Write a reason (3 to 300 characters).",
+            "es": "Escribe un motivo (de 3 a 300 caracteres).",
+            "pt": "Escreva um motivo (3 a 300 caracteres).",
+            "de": "Geben Sie einen Grund an (3 bis 300 Zeichen).",
+            "ru": "Укажите причину (от 3 до 300 символов).",
+            "zh": "请填写原因（3 到 300 个字符）。",
+            "ar": "اكتب سببًا (من 3 إلى 300 حرف)."
+        }
+    }
+}
