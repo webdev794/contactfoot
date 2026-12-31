@@ -288,6 +288,8 @@ class ClubsController extends Controller
             'hasGuardian' => $user->hasLinkedGuardian(),
             'suspended' => $user->isSuspended(),
             'shown' => $profile !== null && PlayerProfile::inTalentSearch()->whereKey($profile->id)->exists(),
+            // Hidden by the Contactfoot team after a report (decisions.md 2026-12-31), with the reason it gave.
+            'teamHidden' => $profile?->teamHidden(),
         ];
     }
 

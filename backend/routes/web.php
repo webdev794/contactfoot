@@ -44,6 +44,7 @@ use App\Http\Controllers\PhotographersController;
 use App\Http\Controllers\PlansController;
 use App\Http\Controllers\PlayerCardController;
 use App\Http\Controllers\ProfilePhotoController;
+use App\Http\Controllers\ProfileReportsController;
 use App\Http\Controllers\ProtectController;
 use App\Http\Controllers\ScholarshipsController;
 use App\Http\Controllers\SponsorsController;
@@ -57,6 +58,7 @@ use App\Http\Controllers\WomensFootballController;
 use App\Services\AdminChecks;
 use App\Services\AdminReports;
 use App\Services\AdminRequests;
+use App\Services\ProfileReports;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', HomeController::class)->name('home');
@@ -254,14 +256,14 @@ Route::post('my-offers/clubs/{club}/documents', [ClubDocumentsController::class,
     ->middleware(['auth', 'throttle:club-document-uploads'])->name('club_documents.store');
 
 // Network › Licensed agents: public directory (licences declared, not checked); agent accounts edit their profile.
-// "Contact" uses messages.contact (Messages safety rules); "Report" opens Protect's report form prefilled.
+// "Contact" uses messages.contact (Messages safety rules); "Report this profile" opens its dialog (profiles.report below).
 Route::get('agents', [AgentsController::class, 'show'])->name('agents');
 // "Show more" (JSON pages after the first 300 agents, the page's filters; guests too, by IP).
 Route::get('agents/more', [AgentsController::class, 'more'])->middleware('throttle:agents-pages')->name('agents.more');
 Route::put('agents/profile', [AgentsController::class, 'update'])->middleware(['auth', 'throttle:agents'])->name('agents.profile');
 
 // Network › Coaches: public directory of listed coach passports (licences declared, not checked); coaches show or
-// hide their own profile. "Message" uses messages.contact; "Report" opens Protect's report form prefilled.
+// hide their own profile. "Message" uses messages.contact; "Report this profile" opens its dialog (profiles.report below).
 Route::get('coaches', [CoachesController::class, 'show'])->name('coaches');
 // "Show more" (JSON pages after the first 300 coaches, the page's filters; guests too, by IP).
 Route::get('coaches/more', [CoachesController::class, 'more'])->middleware('throttle:coaches-pages')->name('coaches.more');
@@ -269,7 +271,8 @@ Route::put('coaches/listing', [CoachesController::class, 'listing'])->middleware
 
 // Network › Photographers: public directory of listed photographer profiles (declared, not checked; rates are the
 // photographer's own). Photographer accounts edit their profile (and ask for Photographer Pro: no payment yet);
-// "Book" sends a booking request through Messages (PhotoBooking: Messages safety rules); "Report" opens Protect.
+// "Book" sends a booking request through Messages (PhotoBooking: Messages safety rules); "Report this profile" opens its
+// dialog (profiles.report below).
 Route::get('photographers', [PhotographersController::class, 'show'])->name('photographers');
 // "Show more" (JSON pages after the first 300 photographers, the page's filters; guests too, by IP).
 Route::get('photographers/more', [PhotographersController::class, 'more'])->middleware('throttle:photographers-pages')->name('photographers.more');
@@ -308,6 +311,15 @@ Route::get('sponsors', [SponsorsController::class, 'show'])->name('sponsors');
 Route::put('sponsors/profile', [SponsorsController::class, 'update'])->middleware(['auth', 'throttle:sponsors'])->name('sponsors.profile');
 Route::post('sponsors/{user}/apply', [SponsorsController::class, 'apply'])->middleware(['auth', 'throttle:sponsor-applications'])->name('sponsors.apply');
 Route::delete('sponsors/{user}/apply', [SponsorsController::class, 'withdraw'])->middleware(['auth', 'throttle:sponsor-applications'])->name('sponsors.withdraw');
+
+// "Report this profile" (decisions.md 2026-12-31, ProfileReportsController): the cards of Network › Coaches, Licensed
+// agents, Photographers and Sponsors ({user}: the card's id) and the public player card. Signed-in members (guests sign
+// in first), the "reports" limiter and 10 an hour per account; the team decides on Administration › Reports.
+Route::middleware(['auth', 'throttle:reports'])->group(function () {
+    Route::post('profiles/{directory}/{user}/report', [ProfileReportsController::class, 'directory'])
+        ->whereIn('directory', array_keys(ProfileReports::DIRECTORIES))->whereNumber('user')->name('profiles.report');
+    Route::post('card/{token}/report', [ProfileReportsController::class, 'card'])->name('card.report');
+});
 
 // Football › News and scores: public, read only. Articles are written by Contactfoot admins (NewsArticle, no user posts);
 // scores come from App\Services\Scores (admins' scores until a data provider is chosen, config/scores.php).

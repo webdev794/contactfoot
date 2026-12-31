@@ -1,4 +1,5 @@
-import { fieldLabel, fold, LicenceBadge, licenceStateKey, linkBtn, panel, DirectoryDialog as Shell } from '@/components/network/directory';
+import { fieldLabel, fold, LicenceBadge, licenceStateKey, panel, DirectoryDialog as Shell } from '@/components/network/directory';
+import { ProfileReportDialog, ReportProfileButton, TeamHiddenNote, type ProfileToReport } from '@/components/network/profile-report';
 import { directoryOrder, ShowMore, useMorePages, withParams, wordParams } from '@/components/network/show-more';
 import { btnGhost, btnPitch, btnSun } from '@/components/opportunities/offer-card';
 import { CountryOptions, FieldError, inputClass, useLanguageName } from '@/components/passport/fields';
@@ -60,7 +61,8 @@ interface Props {
     /** The filters' option lists with their counts over the whole directory (minors: agents who represent under-18s). */
     facets: { countries: Counts; languages: Counts; minors: number };
     viewer: { id: number | null; isAgent: boolean; contactBlock: string | null };
-    myProfile: (ProfileData & { listed: boolean }) | null;
+    /** teamHidden: hidden by the Contactfoot team after a report, with its reason (decisions.md 2026-12-31). */
+    myProfile: (ProfileData & { listed: boolean; teamHidden: { reason: string | null } | null }) | null;
     options: Options;
     openEdit: boolean;
 }
@@ -81,6 +83,7 @@ export default function Agents({ stats, agents, more, facets, viewer, myProfile,
     const [language, setLanguage] = useState('');
     const [minors, setMinors] = useState(false);
     const [contact, setContact] = useState<Agent | null>(null);
+    const [reporting, setReporting] = useState<ProfileToReport | null>(null);
     const [editing, setEditing] = useState(openEdit && viewer.isAgent);
     const pages = useMorePages(agents, more, directoryOrder);
 
@@ -220,7 +223,15 @@ export default function Agents({ stats, agents, more, facets, viewer, myProfile,
                     <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                         {shown.map((a) => (
                             <li key={a.id}>
-                                <AgentCard agent={a} own={a.id === viewer.id} onContact={() => setContact(a)} />
+                                <AgentCard
+                                    agent={a}
+                                    own={a.id === viewer.id}
+                                    signedIn={viewer.id !== null}
+                                    onContact={() => setContact(a)}
+                                    onReport={() =>
+                                        setReporting({ url: route('profiles.report', { directory: 'agent', user: a.id }), name: a.name ?? '' })
+                                    }
+                                />
                             </li>
                         ))}
                     </ul>
@@ -237,6 +248,7 @@ export default function Agents({ stats, agents, more, facets, viewer, myProfile,
             <p className="text-mute mt-4 text-[13px]">{t('protect.agent.not_checked')}</p>
 
             <ContactDialog agent={contact} viewer={viewer} maxMessage={options.maxMessage} onClose={() => setContact(null)} />
+            <ProfileReportDialog profile={reporting} onClose={() => setReporting(null)} />
             {viewer.isAgent && <EditDialog open={editing} profile={myProfile} options={options} onClose={() => setEditing(false)} />}
         </SiteLayout>
     );
@@ -251,12 +263,23 @@ function useCountriesLine() {
             .join(' · ');
 }
 
-function AgentCard({ agent: a, own, onContact }: { agent: Agent; own: boolean; onContact: () => void }) {
+function AgentCard({
+    agent: a,
+    own,
+    signedIn,
+    onContact,
+    onReport,
+}: {
+    agent: Agent;
+    own: boolean;
+    signedIn: boolean;
+    onContact: () => void;
+    onReport: () => void;
+}) {
     const t = useT();
     const languageName = useLanguageName();
     const countriesLine = useCountriesLine();
     const languages = [...a.languages.map((l) => languageName(l)), a.other_languages].filter(Boolean).join(', ');
-    const report = `${pagePath('protect')}?report=${encodeURIComponent(a.name ?? '')}`;
 
     return (
         <article className={cn(panel, 'flex h-full flex-col')}>
@@ -290,9 +313,7 @@ function AgentCard({ agent: a, own, onContact }: { agent: Agent; own: boolean; o
                     <button type="button" onClick={onContact} className={btnPitch}>
                         {t('agents.card.contact')}
                     </button>
-                    <Link href={report} className={cn(linkBtn, 'inline-flex min-h-11 items-center')}>
-                        {t('agents.card.report')}
-                    </Link>
+                    <ReportProfileButton name={a.name ?? ''} signedIn={signedIn} onReport={onReport} />
                 </div>
             )}
         </article>
@@ -307,6 +328,7 @@ function MyProfilePanel({ profile, onEdit }: { profile: Props['myProfile']; onEd
             <div className="min-w-0">
                 <h2 className="text-[22px] leading-tight">{t('agents.mine.title')}</h2>
                 <p className="text-mute mt-1 text-sm">{text}</p>
+                <TeamHiddenNote hidden={profile?.teamHidden} />
             </div>
             <button type="button" onClick={onEdit} className={profile ? btnGhost : btnSun}>
                 {profile ? t('agents.mine.edit') : t('agents.mine.fill')}

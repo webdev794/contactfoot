@@ -78,6 +78,8 @@ class PlayerCardController extends Controller
         return Inertia::render('card/show', [
             'card' => $card,
             'viewer' => $this->viewer($profile, $viewer),
+            // "Report this profile" (decisions.md 2026-12-31): anyone but the player; guests are asked to sign in first.
+            'report' => $viewer?->id === $profile->user_id ? null : route('card.report', ['token' => $token]),
         ])->withViewData(['shareMeta' => $this->meta($card, $token, self::previewLocale($request, $profile))])
             ->toResponse($request)
             ->header('X-Robots-Tag', 'noindex, nofollow');
@@ -113,12 +115,16 @@ class PlayerCardController extends Controller
         return $profile;
     }
 
-    /** Why the player can't share a card now (no_profile, no_dob, minor, suspended), or null. */
+    /**
+     * Why the player can't share a card now (no_profile, no_dob, minor, suspended, hidden: by the Contactfoot team after a
+     * report, decisions.md 2026-12-31), or null.
+     */
     public static function blockReason(User $user, ?PlayerProfile $profile): ?string
     {
         return match (true) {
             $user->isSuspended() => 'suspended',
             $profile === null => 'no_profile',
+            $profile->isHiddenByTeam() => 'hidden',
             $profile->date_of_birth === null => 'no_dob',
             ! $profile->canShareCard() => 'minor',
             default => null,
@@ -135,6 +141,8 @@ class PlayerCardController extends Controller
             'block' => $reason,
             'url' => $token ? route('card.show', ['token' => $token]) : null,
             'since' => $token ? $profile->card_shared_at?->toDateString() : null,
+            // The team's reason, only with block "hidden" (decisions.md 2026-12-31).
+            ...($reason === 'hidden' ? ['reason' => $profile->team_hidden_reason] : []),
         ];
     }
 

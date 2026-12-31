@@ -81,6 +81,8 @@ class PhotographersController extends Controller
             'myProfile' => $own ? [
                 ...$this->profileData($own),
                 'listed' => $own->listed,
+                // Hidden by the Contactfoot team after a report (decisions.md 2026-12-31), with the reason it gave.
+                'teamHidden' => $own->teamHidden(),
                 'pro_requested_at' => $own->pro_requested_at?->toIso8601String(),
             ] : null,
             // The photographer's own portfolio (every photo, with whether it is public now) and the upload rules.

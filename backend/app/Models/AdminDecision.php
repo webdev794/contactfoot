@@ -85,6 +85,10 @@ class AdminDecision extends Model
 
     public const WARNED = 'warned';
 
+    // "Report this profile" (decisions.md 2026-12-31): a reported profile hidden from the directories (HiddenByTeam);
+    // shown again: RESTORED.
+    public const HIDDEN = 'hidden';
+
     // Part 2a, Guardian links tab: the hold is released (the link counts again) or the link is ended.
     public const RELEASED = 'released';
 

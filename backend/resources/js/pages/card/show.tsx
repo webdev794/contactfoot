@@ -1,5 +1,6 @@
 import { yearLabel } from '@/components/career/club-confirmations';
 import { SaverVideo } from '@/components/media/saver-video';
+import { ProfileReportDialog, ReportProfileButton, type ProfileToReport } from '@/components/network/profile-report';
 import { btnGhost, btnPitch } from '@/components/opportunities/offer-card';
 import { openAuthDialog } from '@/components/site/account-menu';
 import { SiteHero } from '@/components/site/site-hero';
@@ -54,9 +55,13 @@ const panel = 'rounded-[14px] border border-line bg-surface p-[18px] min-w-0';
 const tag = 'inline-flex items-center rounded-full bg-soft px-2.5 py-0.5 text-[13px] font-semibold text-ink';
 const wrap = '[overflow-wrap:anywhere]';
 
-/** The public player card (/card/{token}, decisions.md 2026-12-28): guests too; link previews are in the page's HTML. */
-export default function PlayerCard({ card, viewer }: { card: Card; viewer: Viewer }) {
+/**
+ * The public player card (/card/{token}, decisions.md 2026-12-28): guests too; link previews are in the page's HTML.
+ * report: where "Report this profile" sends (decisions.md 2026-12-31), null for the player themselves.
+ */
+export default function PlayerCard({ card, viewer, report }: { card: Card; viewer: Viewer; report: string | null }) {
     const t = useT();
+    const [reporting, setReporting] = useState<ProfileToReport | null>(null);
 
     return (
         <SiteLayout hero={<SiteHero title={card.name} subtitle={t('player_card.subtitle')} />}>
@@ -75,8 +80,17 @@ export default function PlayerCard({ card, viewer }: { card: Card; viewer: Viewe
                             {t('nav.protect')}
                         </Link>
                     </p>
+                    {report && (
+                        <ReportProfileButton
+                            name={card.name}
+                            signedIn={viewer.kind !== 'guest'}
+                            onReport={() => setReporting({ url: report, name: card.name })}
+                            className="justify-self-start"
+                        />
+                    )}
                 </div>
             </div>
+            <ProfileReportDialog profile={reporting} onClose={() => setReporting(null)} />
         </SiteLayout>
     );
 }

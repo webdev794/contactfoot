@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\AdminChecked;
+use App\Models\Concerns\HiddenByTeam;
 use App\Models\Concerns\ValidatesCodes;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -19,7 +20,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  */
 class PhotographerProfile extends Model
 {
-    use AdminChecked, ValidatesCodes;
+    use AdminChecked, HiddenByTeam, ValidatesCodes;
 
     // AdminChecked: the team checks that the studio exists where it says and the account belongs to it: its name, city
     // and country (what the Administration page shows, AdminChecks::version). A change of any of them clears the check
@@ -82,10 +83,13 @@ class PhotographerProfile extends Model
         return $this->belongsTo(User::class);
     }
 
-    /** Profiles shown in the public directory: listed, by a photographer account that is not suspended. */
+    /**
+     * Profiles shown in the public directory: listed, by a photographer account that is not suspended, not hidden by the
+     * team (also their portfolio and "Book").
+     */
     public function scopeInDirectory(Builder $query): Builder
     {
-        return $query->where('listed', true)
+        return $query->where('listed', true)->whereNull('team_hidden_at')
             ->whereHas('user', fn (Builder $u) => $u->where('role', 'photographer')->where('status', '!=', 'suspended'));
     }
 

@@ -71,7 +71,8 @@ class CoachesController extends Controller
                     default => null,
                 },
             ],
-            'myProfile' => $own ? ['listed' => (bool) $own->listed, 'minor' => $own->isMinor()] : null,
+            // teamHidden: hidden by the Contactfoot team after a report (decisions.md 2026-12-31), with the reason it gave.
+            'myProfile' => $own ? ['listed' => (bool) $own->listed, 'minor' => $own->isMinor(), 'teamHidden' => $own->teamHidden()] : null,
             'options' => [
                 'specialities' => Codes::positionsFor('coach'),
                 'availability' => Codes::list('coach_availability'),

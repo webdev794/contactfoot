@@ -466,9 +466,11 @@ it('limits applications per minute with a named limiter', function () {
     $this->actingAs($player)->get(route('sponsors'))->assertOk();
 });
 
-it('fills Protect\'s report form as a fake profile from "Report" on a sponsor card', function () {
+it('opens "Report this profile" from a sponsor card', function () {
+    // "Report this profile" (decisions.md 2026-12-31) replaced the card's link to Protect: ProfileReportsTest.
     $page = file_get_contents(resource_path('js/pages/sponsors/index.tsx'));
-    expect($page)->toContain("pagePath('protect')}?report=\${encodeURIComponent(s.name)}&type=fake_profile");
+    expect($page)->toContain("route('profiles.report', { directory: 'sponsor', user: s.id })")->toContain('<ReportProfileButton')
+        ->not->toContain('?report=');
 });
 
 it('seeds the demo programmes once and keeps the sponsors\' and players\' own changes', function () {

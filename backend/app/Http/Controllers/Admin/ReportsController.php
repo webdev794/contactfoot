@@ -16,9 +16,10 @@ use Inertia\Response;
 
 /**
  * Administration › Reports (/admin/reports; admin accounts only: routes/web.php). One queue of the open reports, newest
- * first, filtered by type (?type=protect|offers|scholarships|community|conversations|guardian), with the decisions and the latest
- * ones with Undo. Everything goes through AdminReports (model methods with audit_log, admin_decisions, bells). Errors
- * are translation keys (admin.errors.*, admin.reports.errors.*).
+ * first, filtered by type (?type=protect|offers|virtual_trials|scholarships|profiles|community|conversations|guardian),
+ * with the decisions and the latest ones with Undo; the Profiles filter also lists the profiles the team hid (to show
+ * them again). Everything goes through AdminReports (model methods with audit_log, admin_decisions, bells). Errors are
+ * translation keys (admin.errors.*, admin.reports.errors.*).
  */
 class ReportsController extends Controller
 {
@@ -32,6 +33,8 @@ class ReportsController extends Controller
             'filter' => $filter,
             ...AdminReports::queue($filter),
             'decided' => AdminReports::decided(),
+            // "Report this profile" (decisions.md 2026-12-31): profiles hidden by the team without an open report.
+            'hiddenProfiles' => $filter === 'profiles' ? AdminReports::hiddenProfiles() : null,
             'options' => [
                 'maxReason' => AdminDecision::MAX_REASON,
                 'minReason' => AdminDecision::MIN_REASON,

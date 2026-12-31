@@ -45,6 +45,10 @@ use Illuminate\Notifications\Notification;
  * Virtual trials reports (decisions.md 2026-12-31): virtual_trial_put_back, virtual_trial_removed (param reason),
  * virtual_trial_hidden_again, virtual_trial_undone (an Undo) — to the club's staff, param title, `trial_id` (the bell opens
  * the trial on Virtual trials).
+ * "Report this profile" (decisions.md 2026-12-31): profile_hidden (param reason: hidden from the directories),
+ * profile_shown (param reason: shown again), profile_hidden_again (an Undo of "Show again", param reason: the earlier one),
+ * profile_hide_undone (an Undo of the hide: shown again) — to the member, link their own panel (coaches, agents,
+ * photographers, sponsors; a player's passport). Never who reported, never who decided.
  * `extra` holds the ids the bell links with (and nothing about other people).
  */
 class AdminDecisionNotice extends Notification
@@ -67,6 +71,7 @@ class AdminDecisionNotice extends Notification
         'scholarship_put_back_closed',
         'coach_career_checked', 'coach_career_declared', 'diploma_verified', 'diploma_refused',
         'virtual_trial_put_back', 'virtual_trial_removed', 'virtual_trial_hidden_again', 'virtual_trial_undone',
+        'profile_hidden', 'profile_shown', 'profile_hidden_again', 'profile_hide_undone',
     ];
 
     /**

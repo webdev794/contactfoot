@@ -34,6 +34,8 @@ interface MyReport {
             | 'community_post'
             | 'guardian_link'
             | 'ward_guardian_link'
+            /** "Report this profile" (decisions.md 2026-12-31): the name on the reported card. */
+            | 'profile'
             | 'gone'
             | 'other';
         text: string | null;
@@ -64,9 +66,12 @@ interface Props {
     /** The reasons of that form (codes of report_types.json, each worded per side). */
     guardianReportTypes: string[];
     options: { maxSubject: number; maxDescription: number; agentQueryMin: number };
-    /** "Report" from Network › Licensed agents (protect?report=<name>): the agent's name fills the report form. */
+    /**
+     * protect?report=<text>: the text fills the report form's subject (a photographer's portfolio photo). The directories'
+     * cards have their own "Report this profile" dialog since 2026-12-31.
+     */
     prefill?: string | null;
-    /** Report type to choose with the prefilled name (protect?type=, e.g. fake_profile from Network › Coaches). */
+    /** Report type to choose with the prefilled text (protect?type=, e.g. inappropriate_content for a portfolio photo). */
     prefillType?: string | null;
 }
 
@@ -115,7 +120,7 @@ export default function Protect({
     // B318: kept here so the notice stays when the reloaded list is empty (the section would otherwise go with it).
     const [linkGone, setLinkGone] = useState(false);
 
-    // Opened from "Report" on Licensed agents or Coaches: bring the prefilled report form into view once.
+    // Opened with a prefilled report (a portfolio photo): bring the report form into view once.
     useEffect(() => {
         if (prefillName) {
             requestAnimationFrame(() => reportRef.current?.scrollIntoView({ block: 'start' }));
@@ -611,6 +616,8 @@ function MyReports({ signedIn, reports }: { signedIn: boolean; reports: MyReport
                 return a.text ? t('protect.mine.guardian_link', { name: iso(a.text) }) : t('protect.mine.guardian_link_ended');
             case 'ward_guardian_link':
                 return t('protect.mine.ward_guardian_link', { child: iso(a.child ?? ''), name: iso(a.text ?? '') });
+            case 'profile':
+                return a.text ? t('protect.mine.profile', { what: iso(a.text) }) : t('protect.mine.gone');
             case 'gone':
                 return t('protect.mine.gone');
             default:

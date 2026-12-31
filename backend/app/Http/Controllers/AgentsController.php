@@ -69,7 +69,8 @@ class AgentsController extends Controller
                     default => null,
                 },
             ],
-            'myProfile' => $own ? $this->profileData($own) + ['listed' => $own->listed] : null,
+            // teamHidden: hidden by the Contactfoot team after a report (decisions.md 2026-12-31), with the reason it gave.
+            'myProfile' => $own ? $this->profileData($own) + ['listed' => $own->listed, 'teamHidden' => $own->teamHidden()] : null,
             'options' => [
                 'countries' => array_map(fn ($c) => ['code' => $c['code'], 'continent' => $c['continent']], Codes::entries('countries')),
                 'continents' => Codes::list('continents'),

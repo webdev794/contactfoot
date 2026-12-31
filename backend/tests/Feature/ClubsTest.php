@@ -514,7 +514,7 @@ it('keeps the academy tracker private to the club', function () {
 it('lets a player show or hide the passport, on the page and in My passport, with men\'s or women\'s football', function () {
     $player = tsPlayer();
     expect(tsProps($this, $player)['myListing'])->toBe(['hasProfile' => true, 'inSearch' => true, 'hasBirthDate' => true,
-        'minor' => false, 'hasGuardian' => false, 'suspended' => false, 'shown' => true]);
+        'minor' => false, 'hasGuardian' => false, 'suspended' => false, 'shown' => true, 'teamHidden' => null]);
 
     $this->actingAs($player)->put(route('clubs.listing'), ['in_talent_search' => false])->assertRedirect(route('clubs'));
     expect($player->playerProfile()->first()->in_talent_search)->toBeFalse()

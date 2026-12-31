@@ -1,4 +1,5 @@
-import { fieldLabel, LicenceBadge, linkBtn, panel, DirectoryDialog as Shell } from '@/components/network/directory';
+import { fieldLabel, LicenceBadge, panel, DirectoryDialog as Shell } from '@/components/network/directory';
+import { ProfileReportDialog, ReportProfileButton, TeamHiddenNote, type ProfileToReport } from '@/components/network/profile-report';
 import { directoryOrder, ShowMore, useMorePages, withParams } from '@/components/network/show-more';
 import { btnGhost, btnPitch, btnSun } from '@/components/opportunities/offer-card';
 import { CountryOptions, FieldError, inputClass } from '@/components/passport/fields';
@@ -8,9 +9,9 @@ import { HeroStat, SiteHero } from '@/components/site/site-hero';
 import SiteLayout from '@/layouts/site-layout';
 import { useLocale, useT } from '@/lib/i18n';
 import { useLabels } from '@/lib/labels';
-import { initials, pagePath } from '@/lib/site';
+import { initials } from '@/lib/site';
 import { cn } from '@/lib/utils';
-import { Head, Link, router, useForm } from '@inertiajs/react';
+import { Head, router, useForm } from '@inertiajs/react';
 import * as Dialog from '@radix-ui/react-dialog';
 import { FormEvent, useMemo, useState } from 'react';
 
@@ -77,7 +78,8 @@ interface Props {
         /** The Contactfoot team: hides or shows portfolio photos. */
         isTeam: boolean;
     };
-    myProfile: (ProfileData & { listed: boolean; pro_requested_at: string | null }) | null;
+    /** teamHidden: hidden by the Contactfoot team after a report, with its reason (decisions.md 2026-12-31). */
+    myProfile: (ProfileData & { listed: boolean; teamHidden: { reason: string | null } | null; pro_requested_at: string | null }) | null;
     /** Photographer accounts: their own portfolio and the upload rules. */
     myPortfolio: MyPortfolio | null;
     options: Options;
@@ -106,6 +108,7 @@ export default function Photographers({ stats, photographers, more, facets, view
     const [country, setCountry] = useState('');
     const [service, setService] = useState('');
     const [booking, setBooking] = useState<Photographer | null>(null);
+    const [reporting, setReporting] = useState<ProfileToReport | null>(null);
     const [editing, setEditing] = useState(openEdit && viewer.isPhotographer);
     const pages = useMorePages(photographers, more, directoryOrder);
     // The portfolio popup: whose, and which photo (the photographer is found again after a reload).
@@ -210,7 +213,11 @@ export default function Photographers({ stats, photographers, more, facets, view
                                 <PhotographerCard
                                     photographer={p}
                                     own={p.id === viewer.id}
+                                    signedIn={viewer.id !== null}
                                     onBook={() => setBooking(p)}
+                                    onReport={() =>
+                                        setReporting({ url: route('profiles.report', { directory: 'photographer', user: p.id }), name: p.name })
+                                    }
                                     onPortfolio={(index) => setViewing({ id: p.id, index })}
                                 />
                             </li>
@@ -229,6 +236,7 @@ export default function Photographers({ stats, photographers, more, facets, view
             <p className="text-mute mt-4 text-[13px]">{t('photographers.note')}</p>
 
             <BookDialog photographer={booking} viewer={viewer} options={options} onClose={() => setBooking(null)} />
+            <ProfileReportDialog profile={reporting} onClose={() => setReporting(null)} />
             <PortfolioDialog
                 name={viewed?.name ?? ''}
                 photos={viewed?.portfolio ?? []}
@@ -271,18 +279,21 @@ function Rate({ p }: { p: ProfileData }) {
 function PhotographerCard({
     photographer: p,
     own,
+    signedIn,
     onBook,
+    onReport,
     onPortfolio,
 }: {
     photographer: Photographer;
     own: boolean;
+    signedIn: boolean;
     onBook: () => void;
+    onReport: () => void;
     onPortfolio: (index: number) => void;
 }) {
     const t = useT();
     const label = useLabels();
     const { number } = useLocale();
-    const report = `${pagePath('protect')}?report=${encodeURIComponent(p.name)}&type=fake_profile`;
 
     return (
         <article className={cn(panel, 'flex h-full flex-col')}>
@@ -339,9 +350,7 @@ function PhotographerCard({
                             {t('photographers.card.book')}
                         </button>
                     </div>
-                    <Link href={report} className={cn(linkBtn, 'mt-1 inline-flex min-h-11 items-center self-start')}>
-                        {t('agents.card.report')}
-                    </Link>
+                    <ReportProfileButton name={p.name} signedIn={signedIn} onReport={onReport} className="mt-1 self-start" />
                 </>
             )}
         </article>
@@ -377,6 +386,7 @@ function MyProfilePanel({ profile, onEdit }: { profile: Props['myProfile']; onEd
             <div className="min-w-0">
                 <h2 className="text-[22px] leading-tight">{t('photographers.mine.title')}</h2>
                 <p className="text-mute mt-1 text-sm">{text}</p>
+                <TeamHiddenNote hidden={profile?.teamHidden} />
                 {profile?.pro_requested_at && (
                     <p className="text-mute mt-1 text-sm">
                         {t('photographers.mine.pro', {

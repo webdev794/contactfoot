@@ -324,9 +324,11 @@ it('refuses a booking request in a blocked conversation', function () {
     expect(PhotoBooking::count())->toBe(1);
 });
 
-it('fills Protect\'s report form as a fake profile from "Report" on a photographer card', function () {
+it('opens "Report this profile" from a photographer card; Protect\'s report form still takes a prefilled name', function () {
+    // "Report this profile" (decisions.md 2026-12-31) replaced the card's link to Protect: ProfileReportsTest.
     $page = file_get_contents(resource_path('js/pages/photographers/index.tsx'));
-    expect($page)->toContain("pagePath('protect')}?report=\${encodeURIComponent(p.name)}&type=fake_profile");
+    expect($page)->toContain("route('profiles.report', { directory: 'photographer', user: p.id })")->toContain('<ReportProfileButton')
+        ->not->toContain('?report=');
     $this->get(route('protect', ['report' => 'Studio Lagune Sport', 'type' => 'fake_profile']))->assertOk()
         ->assertInertia(fn (Assert $p) => $p->where('prefill', 'Studio Lagune Sport')->where('prefillType', 'fake_profile'));
 });

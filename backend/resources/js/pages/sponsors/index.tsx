@@ -1,4 +1,5 @@
 import { fieldLabel, LicenceBadge, linkBtn, panel, DirectoryDialog as Shell } from '@/components/network/directory';
+import { ProfileReportDialog, ReportProfileButton, TeamHiddenNote, type ProfileToReport } from '@/components/network/profile-report';
 import { btnGhost, btnPitch, btnSun } from '@/components/opportunities/offer-card';
 import { CountryOptions, FieldError, inputClass } from '@/components/passport/fields';
 import { openAuthDialog } from '@/components/site/account-menu';
@@ -7,9 +8,9 @@ import { HeroStat, SiteHero } from '@/components/site/site-hero';
 import SiteLayout from '@/layouts/site-layout';
 import { useLocale, useT } from '@/lib/i18n';
 import { useLabels } from '@/lib/labels';
-import { initials, pagePath } from '@/lib/site';
+import { initials } from '@/lib/site';
 import { cn } from '@/lib/utils';
-import { Head, Link, router, useForm } from '@inertiajs/react';
+import { Head, router, useForm } from '@inertiajs/react';
 import * as Dialog from '@radix-ui/react-dialog';
 import { FormEvent, useState } from 'react';
 
@@ -100,6 +101,8 @@ interface Props {
     myProfile:
         | (ProfileData & {
               listed: boolean;
+              /** Hidden by the Contactfoot team after a report, with its reason (decisions.md 2026-12-31). */
+              teamHidden: { reason: string | null } | null;
               pack: string | null;
               pack_requested_at: string | null;
               /** The team's status of the pack request (Administration › Requests); null without a pack. Never the team's note. */
@@ -125,6 +128,7 @@ export default function Sponsors({ stats, sponsors, viewer, myProfile, received,
     const t = useT();
     const { number } = useLocale();
     const [applying, setApplying] = useState<Sponsor | null>(null);
+    const [reporting, setReporting] = useState<ProfileToReport | null>(null);
     const [editing, setEditing] = useState(openEdit && viewer.isSponsor);
     const [presetPack, setPresetPack] = useState<string | null>(null);
     const [askOther, setAskOther] = useState(false);
@@ -177,7 +181,13 @@ export default function Sponsors({ stats, sponsors, viewer, myProfile, received,
                 <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                     {sponsors.map((s) => (
                         <li key={s.id}>
-                            <SponsorCard sponsor={s} viewer={viewer} own={s.id === viewer.id} onApply={() => setApplying(s)} />
+                            <SponsorCard
+                                sponsor={s}
+                                viewer={viewer}
+                                own={s.id === viewer.id}
+                                onApply={() => setApplying(s)}
+                                onReport={() => setReporting({ url: route('profiles.report', { directory: 'sponsor', user: s.id }), name: s.name })}
+                            />
                         </li>
                     ))}
                 </ul>
@@ -203,6 +213,7 @@ export default function Sponsors({ stats, sponsors, viewer, myProfile, received,
             <p className="text-mute mt-2 text-[13px]">{t('sponsors.note')}</p>
 
             <ApplyDialog sponsor={applying} viewer={viewer} onClose={() => setApplying(null)} />
+            <ProfileReportDialog profile={reporting} onClose={() => setReporting(null)} />
             <Shell open={askOther} onClose={() => setAskOther(false)} title={t('sponsors.brands.become')}>
                 <p className="mt-4">{t('sponsors.become.other')}</p>
                 <div className="mt-5 flex justify-end">
@@ -226,11 +237,22 @@ function applyChoices(s: Sponsor, viewer: Props['viewer']): ApplyChoice[] {
     return choices;
 }
 
-function SponsorCard({ sponsor: s, viewer, own, onApply }: { sponsor: Sponsor; viewer: Props['viewer']; own: boolean; onApply: () => void }) {
+function SponsorCard({
+    sponsor: s,
+    viewer,
+    own,
+    onApply,
+    onReport,
+}: {
+    sponsor: Sponsor;
+    viewer: Props['viewer'];
+    own: boolean;
+    onApply: () => void;
+    onReport: () => void;
+}) {
     const t = useT();
     const label = useLabels();
     const [busy, setBusy] = useState(false);
-    const report = `${pagePath('protect')}?report=${encodeURIComponent(s.name)}&type=fake_profile`;
     // Apply stays for whom the viewer can still apply; guests and blocked accounts get the popup's explanation.
     const canApplyMore = s.applications.length === 0 || applyChoices(s, viewer).length > 0;
 
@@ -310,9 +332,7 @@ function SponsorCard({ sponsor: s, viewer, own, onApply }: { sponsor: Sponsor; v
                             {t('sponsors.card.apply')}
                         </button>
                     )}
-                    <Link href={report} className={cn(linkBtn, 'mt-1 inline-flex min-h-11 items-center self-start')}>
-                        {t('agents.card.report')}
-                    </Link>
+                    <ReportProfileButton name={s.name} signedIn={viewer.id !== null} onReport={onReport} className="mt-1 self-start" />
                 </>
             )}
         </article>
@@ -449,6 +469,7 @@ function MyProfilePanel({ profile, onEdit }: { profile: Props['myProfile']; onEd
             <div className="min-w-0">
                 <h2 className="text-[22px] leading-tight">{t('sponsors.mine.title')}</h2>
                 <p className="text-mute mt-1 text-sm">{text}</p>
+                <TeamHiddenNote hidden={profile?.teamHidden} />
                 {profile && <ReviewNote review={profile.review} />}
                 {profile?.pack && profile.pack_requested_at && (
                     <p className="text-mute mt-1 text-sm">

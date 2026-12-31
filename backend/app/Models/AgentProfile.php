@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\AdminChecked;
+use App\Models\Concerns\HiddenByTeam;
 use App\Models\Concerns\ValidatesCodes;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -17,7 +18,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  */
 class AgentProfile extends Model
 {
-    use AdminChecked, ValidatesCodes;
+    use AdminChecked, HiddenByTeam, ValidatesCodes;
 
     // AdminChecked: the team checks the name (the account's: User clears the check when it changes, B148) with the licence
     // number and issuer. The country is not part of the check (decisions.md 2026-12-23).
@@ -67,10 +68,10 @@ class AgentProfile extends Model
         return $this->belongsTo(User::class);
     }
 
-    /** Profiles shown in the public directory: listed, by an agent account that is not suspended. */
+    /** Profiles shown in the public directory: listed, by an agent account that is not suspended, not hidden by the team. */
     public function scopeInDirectory(Builder $query): Builder
     {
-        return $query->where('listed', true)
+        return $query->where('listed', true)->whereNull('team_hidden_at')
             ->whereHas('user', fn (Builder $u) => $u->where('role', 'agent')->where('status', '!=', 'suspended'));
     }
 

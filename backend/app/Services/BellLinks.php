@@ -28,6 +28,7 @@ final class BellLinks
             isset($data['admin_page']) => match ($data['admin_page']) {
                 'club_offers' => route('club_offers'),
                 'agents' => route('agents'),
+                'coaches' => route('coaches'),
                 'passport' => route('passport'),
                 'photographers' => route('photographers'),
                 'sponsors' => route('sponsors'),

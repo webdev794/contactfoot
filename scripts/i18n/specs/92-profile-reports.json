@@ -1,0 +1,556 @@
+{
+    "// note": "Report this profile (decisions.md 2026-12-31; spec launch gate 'Report button on any offer/profile'): the cards of Network › Coaches, Licensed agents, Photographers, Sponsors and the public player card; Administration › Reports filter 'Profiles' (hide from the directories with a reason, show again); the member's bells and own panels. Manual texts: review by native speakers.",
+
+    "profile_report.button": {
+        "manual": {
+            "fr": "Signaler ce profil",
+            "en": "Report this profile",
+            "es": "Denunciar este perfil",
+            "pt": "Denunciar este perfil",
+            "de": "Dieses Profil melden",
+            "ru": "Пожаловаться на этот профиль",
+            "zh": "举报此资料",
+            "ar": "الإبلاغ عن هذا الملف"
+        }
+    },
+    "profile_report.button_for": {
+        "manual": {
+            "fr": "Signaler ce profil : {name}",
+            "en": "Report this profile: {name}",
+            "es": "Denunciar este perfil: {name}",
+            "pt": "Denunciar este perfil: {name}",
+            "de": "Dieses Profil melden: {name}",
+            "ru": "Пожаловаться на этот профиль: {name}",
+            "zh": "举报此资料：{name}",
+            "ar": "الإبلاغ عن هذا الملف: {name}"
+        }
+    },
+    "profile_report.title": {
+        "manual": {
+            "fr": "Signaler ce profil",
+            "en": "Report this profile",
+            "es": "Denunciar este perfil",
+            "pt": "Denunciar este perfil",
+            "de": "Dieses Profil melden",
+            "ru": "Пожаловаться на этот профиль",
+            "zh": "举报此资料",
+            "ar": "الإبلاغ عن هذا الملف"
+        }
+    },
+    "profile_report.note": {
+        "manual": {
+            "fr": "La personne signalée ne sait jamais qui l'a signalée. En signalant anonymement, l'équipe Contactfoot ne voit pas non plus votre nom.",
+            "en": "The member never learns who reported them. If you report anonymously, the Contactfoot team does not see your name either.",
+            "es": "La persona denunciada nunca sabe quién la denunció. Si denuncias de forma anónima, el equipo de Contactfoot tampoco ve tu nombre.",
+            "pt": "A pessoa denunciada nunca sabe quem a denunciou. Se denunciar anonimamente, a equipa do Contactfoot também não vê o seu nome.",
+            "de": "Die gemeldete Person erfährt nie, wer sie gemeldet hat. Wenn Sie anonym melden, sieht auch das Contactfoot-Team Ihren Namen nicht.",
+            "ru": "Человек никогда не узнает, кто на него пожаловался. Если вы жалуетесь анонимно, команда Contactfoot тоже не увидит вашего имени.",
+            "zh": "被举报的会员永远不会知道是谁举报的。如果您匿名举报，Contactfoot 团队也看不到您的名字。",
+            "ar": "لا يعرف صاحب الملف أبدًا من أبلغ عنه. وإذا أبلغت دون الكشف عن هويتك، فلن يرى فريق Contactfoot اسمك أيضًا."
+        }
+    },
+    "profile_report.thanks": {
+        "manual": {
+            "fr": "Merci. Notre équipe va vérifier ce profil. Vous pouvez suivre votre signalement dans Contactfoot Protect › Mes signalements.",
+            "en": "Thank you. Our team will check this profile. You can follow your report on Contactfoot Protect › My reports.",
+            "es": "Gracias. Nuestro equipo revisará este perfil. Puedes seguir tu denuncia en Contactfoot Protect › Mis denuncias.",
+            "pt": "Obrigado. A nossa equipa vai verificar este perfil. Pode acompanhar a sua denúncia em Contactfoot Protect › As minhas denúncias.",
+            "de": "Danke. Unser Team prüft dieses Profil. Sie können Ihre Meldung unter Contactfoot Protect › Meine Meldungen verfolgen.",
+            "ru": "Спасибо. Наша команда проверит этот профиль. Следить за жалобой можно в разделе Contactfoot Protect › Мои жалобы.",
+            "zh": "谢谢。我们的团队会核查此资料。您可以在 Contactfoot Protect › 我的举报 中查看进度。",
+            "ar": "شكرًا. سيتحقق فريقنا من هذا الملف. يمكنك متابعة بلاغك في Contactfoot Protect › بلاغاتي."
+        }
+    },
+    "profile_report.not_available": {
+        "manual": {
+            "fr": "Ce profil n'est plus affiché.",
+            "en": "This profile is no longer shown.",
+            "es": "Este perfil ya no se muestra.",
+            "pt": "Este perfil já não é mostrado.",
+            "de": "Dieses Profil wird nicht mehr angezeigt.",
+            "ru": "Этот профиль больше не показывается.",
+            "zh": "此资料已不再显示。",
+            "ar": "لم يعد هذا الملف ظاهرًا."
+        }
+    },
+    "profile_report.types.fake_profile": {
+        "manual": {
+            "fr": "Faux profil ou usurpation d'identité",
+            "en": "Fake profile or impersonation",
+            "es": "Perfil falso o suplantación de identidad",
+            "pt": "Perfil falso ou usurpação de identidade",
+            "de": "Gefälschtes Profil oder Identitätsmissbrauch",
+            "ru": "Фальшивый профиль или выдача себя за другого",
+            "zh": "虚假资料或冒充他人",
+            "ar": "ملف مزيف أو انتحال شخصية"
+        }
+    },
+    "profile_report.types.asks_for_money": {
+        "manual": {
+            "fr": "Demande de l'argent",
+            "en": "Asks for money",
+            "es": "Pide dinero",
+            "pt": "Pede dinheiro",
+            "de": "Verlangt Geld",
+            "ru": "Просит деньги",
+            "zh": "索要钱财",
+            "ar": "يطلب المال"
+        }
+    },
+    "profile_report.types.inappropriate_content": {
+        "manual": {
+            "fr": "Contenu inapproprié",
+            "en": "Inappropriate content",
+            "es": "Contenido inapropiado",
+            "pt": "Conteúdo inadequado",
+            "de": "Unangemessene Inhalte",
+            "ru": "Неподобающее содержание",
+            "zh": "不当内容",
+            "ar": "محتوى غير لائق"
+        }
+    },
+    "profile_report.types.minor_safety": {
+        "manual": {
+            "fr": "Un mineur en danger",
+            "en": "A minor at risk",
+            "es": "Un menor en peligro",
+            "pt": "Um menor em perigo",
+            "de": "Eine minderjährige Person in Gefahr",
+            "ru": "Несовершеннолетний в опасности",
+            "zh": "有未成年人处于危险中",
+            "ar": "قاصر في خطر"
+        }
+    },
+    "profile_report.types.other": {
+        "manual": {
+            "fr": "Autre",
+            "en": "Other",
+            "es": "Otro",
+            "pt": "Outro",
+            "de": "Sonstiges",
+            "ru": "Другое",
+            "zh": "其他",
+            "ar": "أخرى"
+        }
+    },
+    "profile_report.hidden.title": {
+        "manual": {
+            "fr": "Masqué par l'équipe Contactfoot",
+            "en": "Hidden by the Contactfoot team",
+            "es": "Oculto por el equipo de Contactfoot",
+            "pt": "Oculto pela equipa do Contactfoot",
+            "de": "Vom Contactfoot-Team ausgeblendet",
+            "ru": "Скрыто командой Contactfoot",
+            "zh": "已被 Contactfoot 团队隐藏",
+            "ar": "أخفاه فريق Contactfoot"
+        }
+    },
+    "profile_report.hidden.text": {
+        "manual": {
+            "fr": "Les autres membres ne trouvent plus votre profil dans les annuaires. Votre compte et vos messages restent tels quels.",
+            "en": "Other members no longer find your profile in the directories. Your account and your messages stay as they are.",
+            "es": "Los demás miembros ya no encuentran tu perfil en los directorios. Tu cuenta y tus mensajes siguen igual.",
+            "pt": "Os outros membros já não encontram o seu perfil nos diretórios. A sua conta e as suas mensagens continuam iguais.",
+            "de": "Andere Mitglieder finden Ihr Profil nicht mehr in den Verzeichnissen. Ihr Konto und Ihre Nachrichten bleiben unverändert.",
+            "ru": "Другие участники больше не находят ваш профиль в справочниках. Ваша учётная запись и сообщения остаются без изменений.",
+            "zh": "其他会员在名录中已找不到您的资料。您的账户和消息保持不变。",
+            "ar": "لم يعد الأعضاء الآخرون يجدون ملفك في الأدلة. يبقى حسابك ورسائلك كما هي."
+        }
+    },
+    "profile_report.hidden.reason": {
+        "manual": {
+            "fr": "Raison : {reason}",
+            "en": "Reason: {reason}",
+            "es": "Motivo: {reason}",
+            "pt": "Motivo: {reason}",
+            "de": "Grund: {reason}",
+            "ru": "Причина: {reason}",
+            "zh": "原因：{reason}",
+            "ar": "السبب: {reason}"
+        }
+    },
+    "player_card.errors.hidden": {
+        "manual": {
+            "fr": "L'équipe Contactfoot a masqué votre profil : votre carte ne peut pas être partagée pour le moment.",
+            "en": "The Contactfoot team has hidden your profile: your card can't be shared for now.",
+            "es": "El equipo de Contactfoot ocultó tu perfil: por ahora tu tarjeta no se puede compartir.",
+            "pt": "A equipa do Contactfoot ocultou o seu perfil: por agora o seu cartão não pode ser partilhado.",
+            "de": "Das Contactfoot-Team hat Ihr Profil ausgeblendet: Ihre Karte kann vorerst nicht geteilt werden.",
+            "ru": "Команда Contactfoot скрыла ваш профиль: пока карточкой нельзя поделиться.",
+            "zh": "Contactfoot 团队已隐藏您的资料：暂时无法分享您的球员卡。",
+            "ar": "أخفى فريق Contactfoot ملفك: لا يمكن مشاركة بطاقتك في الوقت الحالي."
+        }
+    },
+    "coach_cv.errors.hidden": {
+        "manual": {
+            "fr": "L'équipe Contactfoot a masqué votre profil : votre CV ne peut pas être partagé pour le moment.",
+            "en": "The Contactfoot team has hidden your profile: your CV can't be shared for now.",
+            "es": "El equipo de Contactfoot ocultó tu perfil: por ahora tu CV no se puede compartir.",
+            "pt": "A equipa do Contactfoot ocultou o seu perfil: por agora o seu CV não pode ser partilhado.",
+            "de": "Das Contactfoot-Team hat Ihr Profil ausgeblendet: Ihr Lebenslauf kann vorerst nicht geteilt werden.",
+            "ru": "Команда Contactfoot скрыла ваш профиль: пока резюме нельзя поделиться.",
+            "zh": "Contactfoot 团队已隐藏您的资料：暂时无法分享您的简历。",
+            "ar": "أخفى فريق Contactfoot ملفك: لا يمكن مشاركة سيرتك الذاتية في الوقت الحالي."
+        }
+    },
+    "protect.mine.profile": {
+        "manual": {
+            "fr": "Profil : {what}",
+            "en": "Profile: {what}",
+            "es": "Perfil: {what}",
+            "pt": "Perfil: {what}",
+            "de": "Profil: {what}",
+            "ru": "Профиль: {what}",
+            "zh": "资料：{what}",
+            "ar": "ملف: {what}"
+        }
+    },
+    "admin.reports.filter.profiles": {
+        "manual": {
+            "fr": "Profils",
+            "en": "Profiles",
+            "es": "Perfiles",
+            "pt": "Perfis",
+            "de": "Profile",
+            "ru": "Профили",
+            "zh": "资料",
+            "ar": "الملفات"
+        }
+    },
+    "admin.reports.kind.coach_profile": {
+        "manual": {
+            "fr": "Profil de coach",
+            "en": "Coach profile",
+            "es": "Perfil de entrenador",
+            "pt": "Perfil de treinador",
+            "de": "Trainerprofil",
+            "ru": "Профиль тренера",
+            "zh": "教练资料",
+            "ar": "ملف مدرب"
+        }
+    },
+    "admin.reports.kind.agent_profile": {
+        "manual": {
+            "fr": "Profil d'agent",
+            "en": "Agent profile",
+            "es": "Perfil de agente",
+            "pt": "Perfil de agente",
+            "de": "Beraterprofil",
+            "ru": "Профиль агента",
+            "zh": "经纪人资料",
+            "ar": "ملف وكيل"
+        }
+    },
+    "admin.reports.kind.photographer_profile": {
+        "manual": {
+            "fr": "Profil de photographe",
+            "en": "Photographer profile",
+            "es": "Perfil de fotógrafo",
+            "pt": "Perfil de fotógrafo",
+            "de": "Fotografenprofil",
+            "ru": "Профиль фотографа",
+            "zh": "摄影师资料",
+            "ar": "ملف مصور"
+        }
+    },
+    "admin.reports.kind.sponsor_profile": {
+        "manual": {
+            "fr": "Profil de sponsor",
+            "en": "Sponsor profile",
+            "es": "Perfil de patrocinador",
+            "pt": "Perfil de patrocinador",
+            "de": "Sponsorenprofil",
+            "ru": "Профиль спонсора",
+            "zh": "赞助商资料",
+            "ar": "ملف راعٍ"
+        }
+    },
+    "admin.reports.kind.player_profile": {
+        "manual": {
+            "fr": "Profil de joueur",
+            "en": "Player profile",
+            "es": "Perfil de jugador",
+            "pt": "Perfil de jogador",
+            "de": "Spielerprofil",
+            "ru": "Профиль игрока",
+            "zh": "球员资料",
+            "ar": "ملف لاعب"
+        }
+    },
+    "admin.reports.action.hide": {
+        "manual": {
+            "fr": "Masquer des annuaires",
+            "en": "Hide from the directories",
+            "es": "Ocultar de los directorios",
+            "pt": "Ocultar dos diretórios",
+            "de": "In den Verzeichnissen ausblenden",
+            "ru": "Скрыть из справочников",
+            "zh": "从名录中隐藏",
+            "ar": "إخفاء من الأدلة"
+        }
+    },
+    "admin.reports.does.hide_profile": {
+        "manual": {
+            "fr": "{name} disparaît des annuaires : les pages Réseau, la recherche de talents des clubs et son lien public de carte ou de CV. Le compte, son passeport et ses messages restent ; une suspension se fait dans l'onglet Comptes. Les signalements sont clos. Le membre reçoit une notification avec la raison, jamais qui l'a signalé.",
+            "en": "{name} leaves the directories: the Network pages, the clubs' talent search and its public card or CV link. The account, its passport and its messages stay; suspending the account is done on the Accounts tab. The reports are closed. The member gets a notification with the reason, never who reported.",
+            "es": "{name} sale de los directorios: las páginas de Red, la búsqueda de talentos de los clubes y su enlace público de tarjeta o CV. La cuenta, su pasaporte y sus mensajes se mantienen; la suspensión se hace en la pestaña Cuentas. Las denuncias se cierran. El miembro recibe una notificación con el motivo, nunca quién lo denunció.",
+            "pt": "{name} sai dos diretórios: as páginas da Rede, a pesquisa de talentos dos clubes e o seu link público de cartão ou CV. A conta, o seu passaporte e as suas mensagens mantêm-se; a suspensão faz-se no separador Contas. As denúncias são encerradas. O membro recebe uma notificação com o motivo, nunca quem o denunciou.",
+            "de": "{name} verschwindet aus den Verzeichnissen: den Netzwerk-Seiten, der Talentsuche der Vereine und dem öffentlichen Karten- oder Lebenslauf-Link. Das Konto, der Pass und die Nachrichten bleiben; eine Sperre erfolgt im Reiter Konten. Die Meldungen werden abgeschlossen. Das Mitglied erhält eine Benachrichtigung mit dem Grund, nie, wer gemeldet hat.",
+            "ru": "{name} исчезает из справочников: со страниц раздела «Сеть», из поиска талантов для клубов и по публичной ссылке на карточку или резюме. Учётная запись, паспорт и сообщения остаются; приостановить учётную запись можно на вкладке «Учётные записи». Жалобы закрываются. Участник получит уведомление с причиной, но не узнает, кто пожаловался.",
+            "zh": "{name} 将从名录中移除：人脉页面、俱乐部的人才搜索以及其公开球员卡或简历链接。账号、护照和消息都会保留；如需暂停账号，请在“账号”标签中操作。举报会被关闭。会员会收到附有原因的通知，但永远不会知道是谁举报的。",
+            "ar": "يختفي {name} من الأدلة: صفحات الشبكة وبحث الأندية عن المواهب ورابط البطاقة أو السيرة الذاتية العام. يبقى الحساب وجوازه ورسائله؛ ويتم التعليق من تبويب الحسابات. تُغلق البلاغات. ويصل إلى العضو إشعار بالسبب، دون أن يعرف أبدًا من أبلغ عنه."
+        }
+    },
+    "admin.reports.does.restore_profile": {
+        "manual": {
+            "fr": "{name} réapparaît dans les annuaires (tant que le membre choisit d'y figurer). Les signalements sont clos. Le membre reçoit une notification avec la raison.",
+            "en": "{name} is shown in the directories again (as long as the member chooses to be listed). The reports are closed. The member gets a notification with the reason.",
+            "es": "{name} vuelve a mostrarse en los directorios (mientras el miembro elija aparecer). Las denuncias se cierran. El miembro recibe una notificación con el motivo.",
+            "pt": "{name} volta a aparecer nos diretórios (enquanto o membro escolher figurar neles). As denúncias são encerradas. O membro recebe uma notificação com o motivo.",
+            "de": "{name} wird wieder in den Verzeichnissen angezeigt (solange das Mitglied dort erscheinen möchte). Die Meldungen werden abgeschlossen. Das Mitglied erhält eine Benachrichtigung mit dem Grund.",
+            "ru": "{name} снова показывается в справочниках (пока участник сам этого хочет). Жалобы закрываются. Участник получит уведомление с причиной.",
+            "zh": "{name} 将重新在名录中显示（只要会员仍选择显示）。举报会被关闭。会员会收到附有原因的通知。",
+            "ar": "يظهر {name} في الأدلة مجددًا (ما دام العضو يختار الظهور فيها). تُغلق البلاغات. ويصل إلى العضو إشعار بالسبب."
+        }
+    },
+    "admin.reports.decision.hidden": {
+        "manual": {
+            "fr": "Masqué des annuaires",
+            "en": "Hidden from the directories",
+            "es": "Oculto de los directorios",
+            "pt": "Oculto dos diretórios",
+            "de": "In den Verzeichnissen ausgeblendet",
+            "ru": "Скрыт из справочников",
+            "zh": "已从名录中隐藏",
+            "ar": "مخفي من الأدلة"
+        }
+    },
+    "admin.reports.state.hidden": {
+        "manual": {
+            "fr": "Masqué par l'équipe",
+            "en": "Hidden by the team",
+            "es": "Oculto por el equipo",
+            "pt": "Oculto pela equipa",
+            "de": "Vom Team ausgeblendet",
+            "ru": "Скрыт командой",
+            "zh": "已被团队隐藏",
+            "ar": "أخفاه الفريق"
+        }
+    },
+    "admin.reports.urgent": {
+        "manual": {
+            "fr": "Urgent",
+            "en": "Urgent",
+            "es": "Urgente",
+            "pt": "Urgente",
+            "de": "Dringend",
+            "ru": "Срочно",
+            "zh": "紧急",
+            "ar": "عاجل"
+        }
+    },
+    "admin.reports.profile.account": {
+        "manual": {
+            "fr": "Compte : {name} ({role})",
+            "en": "Account: {name} ({role})",
+            "es": "Cuenta: {name} ({role})",
+            "pt": "Conta: {name} ({role})",
+            "de": "Konto: {name} ({role})",
+            "ru": "Учётная запись: {name} ({role})",
+            "zh": "账号：{name}（{role}）",
+            "ar": "الحساب: {name} ({role})"
+        }
+    },
+    "admin.reports.profile.licence": {
+        "manual": {
+            "fr": "Licence : {licence}",
+            "en": "Licence: {licence}",
+            "es": "Licencia: {licence}",
+            "pt": "Licença: {licence}",
+            "de": "Lizenz: {licence}",
+            "ru": "Лицензия: {licence}",
+            "zh": "执照：{licence}",
+            "ar": "الرخصة: {licence}"
+        }
+    },
+    "admin.reports.profile.shown": {
+        "manual": {
+            "fr": "Visible par les membres en ce moment",
+            "en": "Shown to members now",
+            "es": "Visible para los miembros ahora",
+            "pt": "Visível para os membros agora",
+            "de": "Derzeit für Mitglieder sichtbar",
+            "ru": "Сейчас виден участникам",
+            "zh": "目前对会员可见",
+            "ar": "ظاهر للأعضاء الآن"
+        }
+    },
+    "admin.reports.profile.not_shown": {
+        "manual": {
+            "fr": "Pas visible par les membres en ce moment",
+            "en": "Not shown to members now",
+            "es": "No visible para los miembros ahora",
+            "pt": "Não visível para os membros agora",
+            "de": "Derzeit für Mitglieder nicht sichtbar",
+            "ru": "Сейчас не виден участникам",
+            "zh": "目前对会员不可见",
+            "ar": "غير ظاهر للأعضاء الآن"
+        }
+    },
+    "admin.reports.profile.hidden": {
+        "manual": {
+            "fr": "Masqué par l'équipe depuis le {date}. Raison montrée au membre :",
+            "en": "Hidden by the team since {date}. Reason shown to the member:",
+            "es": "Oculto por el equipo desde el {date}. Motivo mostrado al miembro:",
+            "pt": "Oculto pela equipa desde {date}. Motivo mostrado ao membro:",
+            "de": "Seit {date} vom Team ausgeblendet. Dem Mitglied angezeigter Grund:",
+            "ru": "Скрыт командой с {date}. Причина, которую видит участник:",
+            "zh": "自 {date} 起被团队隐藏。向会员显示的原因：",
+            "ar": "أخفاه الفريق منذ {date}. السبب الظاهر للعضو:"
+        }
+    },
+    "admin.reports.profile.open_page": {
+        "manual": {
+            "fr": "Ouvrir la page",
+            "en": "Open the page",
+            "es": "Abrir la página",
+            "pt": "Abrir a página",
+            "de": "Seite öffnen",
+            "ru": "Открыть страницу",
+            "zh": "打开页面",
+            "ar": "فتح الصفحة"
+        }
+    },
+    "admin.reports.profile.open_card": {
+        "manual": {
+            "fr": "Ouvrir la carte du joueur",
+            "en": "Open the player card",
+            "es": "Abrir la tarjeta del jugador",
+            "pt": "Abrir o cartão do jogador",
+            "de": "Spielerkarte öffnen",
+            "ru": "Открыть карточку игрока",
+            "zh": "打开球员卡",
+            "ar": "فتح بطاقة اللاعب"
+        }
+    },
+    "admin.reports.profile.open_account": {
+        "manual": {
+            "fr": "Ouvrir le compte dans l'onglet Comptes (pour le suspendre)",
+            "en": "Open the account on the Accounts tab (to suspend it)",
+            "es": "Abrir la cuenta en la pestaña Cuentas (para suspenderla)",
+            "pt": "Abrir a conta no separador Contas (para a suspender)",
+            "de": "Konto im Reiter Konten öffnen (zum Sperren)",
+            "ru": "Открыть учётную запись на вкладке «Учётные записи» (чтобы приостановить её)",
+            "zh": "在“账号”标签中打开该账号（用于暂停）",
+            "ar": "فتح الحساب في تبويب الحسابات (لتعليقه)"
+        }
+    },
+    "admin.reports.hidden_list.title": {
+        "manual": {
+            "fr": "Profils masqués par l'équipe",
+            "en": "Profiles hidden by the team",
+            "es": "Perfiles ocultos por el equipo",
+            "pt": "Perfis ocultos pela equipa",
+            "de": "Vom Team ausgeblendete Profile",
+            "ru": "Профили, скрытые командой",
+            "zh": "被团队隐藏的资料",
+            "ar": "الملفات التي أخفاها الفريق"
+        }
+    },
+    "admin.reports.hidden_list.intro": {
+        "manual": {
+            "fr": "Masqués des annuaires après un signalement, du plus récent au plus ancien. Affichez-en un à nouveau quand le membre a réglé le problème.",
+            "en": "Hidden from the directories after a report, newest first. Show one again when the member has fixed the problem.",
+            "es": "Ocultos de los directorios tras una denuncia, del más reciente al más antiguo. Vuelve a mostrar uno cuando el miembro haya resuelto el problema.",
+            "pt": "Ocultos dos diretórios após uma denúncia, do mais recente ao mais antigo. Volte a mostrar um quando o membro tiver resolvido o problema.",
+            "de": "Nach einer Meldung in den Verzeichnissen ausgeblendet, die neuesten zuerst. Zeigen Sie ein Profil wieder an, wenn das Mitglied das Problem behoben hat.",
+            "ru": "Скрыты из справочников после жалобы, сначала новые. Покажите профиль снова, когда участник исправит проблему.",
+            "zh": "因举报而从名录中隐藏，最新的在前。会员解决问题后，可将其重新显示。",
+            "ar": "أُخفيت من الأدلة بعد بلاغ، الأحدث أولًا. أظهر الملف مجددًا عندما يصلح العضو المشكلة."
+        }
+    },
+    "admin.reports.hidden_list.none": {
+        "manual": {
+            "fr": "Aucun profil masqué.",
+            "en": "No profile is hidden.",
+            "es": "No hay ningún perfil oculto.",
+            "pt": "Nenhum perfil está oculto.",
+            "de": "Kein Profil ist ausgeblendet.",
+            "ru": "Скрытых профилей нет.",
+            "zh": "没有被隐藏的资料。",
+            "ar": "لا يوجد ملف مخفي."
+        }
+    },
+    "admin.reports.hidden_list.more": {
+        "manual": {
+            "fr": "Seuls les {shown} plus récents sont affichés.",
+            "en": "Only the {shown} newest are shown.",
+            "es": "Solo se muestran los {shown} más recientes.",
+            "pt": "Só são mostrados os {shown} mais recentes.",
+            "de": "Nur die {shown} neuesten werden angezeigt.",
+            "ru": "Показаны только {shown} самых новых.",
+            "zh": "只显示最新的 {shown} 个。",
+            "ar": "تظهر أحدث {shown} فقط."
+        }
+    },
+    "admin.reports.undo_profile": {
+        "manual": {
+            "fr": "Les signalements sont rouverts et le profil revient à son état d'avant cette décision (masqué ou affiché). Le membre reçoit une notification.",
+            "en": "The reports open again and the profile goes back to how it was before this decision (hidden or shown). The member gets a notification.",
+            "es": "Las denuncias se vuelven a abrir y el perfil vuelve a estar como antes de esta decisión (oculto o visible). El miembro recibe una notificación.",
+            "pt": "As denúncias voltam a abrir e o perfil volta a ficar como estava antes desta decisão (oculto ou visível). O membro recebe uma notificação.",
+            "de": "Die Meldungen werden wieder geöffnet und das Profil ist wieder so wie vor dieser Entscheidung (ausgeblendet oder angezeigt). Das Mitglied erhält eine Benachrichtigung.",
+            "ru": "Жалобы снова открываются, а профиль возвращается в состояние до этого решения (скрыт или показан). Участник получит уведомление.",
+            "zh": "举报会重新打开，资料恢复到此决定之前的状态（隐藏或显示）。会员会收到通知。",
+            "ar": "تُفتح البلاغات من جديد ويعود الملف إلى ما كان عليه قبل هذا القرار (مخفيًا أو ظاهرًا). ويصل إلى العضو إشعار."
+        }
+    },
+    "notifications.admin_profile_hidden": {
+        "manual": {
+            "fr": "Contactfoot a masqué votre profil des annuaires : {reason}",
+            "en": "Contactfoot hid your profile from the directories: {reason}",
+            "es": "Contactfoot ocultó tu perfil de los directorios: {reason}",
+            "pt": "O Contactfoot ocultou o seu perfil dos diretórios: {reason}",
+            "de": "Contactfoot hat Ihr Profil in den Verzeichnissen ausgeblendet: {reason}",
+            "ru": "Contactfoot скрыл ваш профиль из справочников: {reason}",
+            "zh": "Contactfoot 已将您的资料从名录中隐藏：{reason}",
+            "ar": "أخفت Contactfoot ملفك من الأدلة: {reason}"
+        }
+    },
+    "notifications.admin_profile_shown": {
+        "manual": {
+            "fr": "Votre profil apparaît de nouveau dans les annuaires après la vérification de Contactfoot : {reason}",
+            "en": "Your profile is shown in the directories again after Contactfoot's check: {reason}",
+            "es": "Tu perfil vuelve a mostrarse en los directorios tras la revisión de Contactfoot: {reason}",
+            "pt": "O seu perfil voltou a aparecer nos diretórios após a verificação do Contactfoot: {reason}",
+            "de": "Ihr Profil wird nach der Prüfung durch Contactfoot wieder in den Verzeichnissen angezeigt: {reason}",
+            "ru": "Ваш профиль снова показан в справочниках после проверки Contactfoot: {reason}",
+            "zh": "经 Contactfoot 核查，您的资料已重新在名录中显示：{reason}",
+            "ar": "عاد ملفك إلى الظهور في الأدلة بعد مراجعة Contactfoot: {reason}"
+        }
+    },
+    "notifications.admin_profile_hidden_again": {
+        "manual": {
+            "fr": "Contactfoot est revenu sur sa dernière décision : votre profil est de nouveau masqué des annuaires. Raison : {reason}",
+            "en": "Contactfoot took back its last decision: your profile is hidden from the directories again. Reason: {reason}",
+            "es": "Contactfoot deshizo su última decisión: tu perfil vuelve a estar oculto de los directorios. Motivo: {reason}",
+            "pt": "O Contactfoot anulou a sua última decisão: o seu perfil volta a estar oculto dos diretórios. Motivo: {reason}",
+            "de": "Contactfoot hat seine letzte Entscheidung zurückgenommen: Ihr Profil ist wieder in den Verzeichnissen ausgeblendet. Grund: {reason}",
+            "ru": "Contactfoot отменил своё последнее решение: ваш профиль снова скрыт из справочников. Причина: {reason}",
+            "zh": "Contactfoot 撤销了上一个决定：您的资料再次从名录中隐藏。原因：{reason}",
+            "ar": "تراجعت Contactfoot عن قرارها الأخير: أصبح ملفك مخفيًا من الأدلة مجددًا. السبب: {reason}"
+        }
+    },
+    "notifications.admin_profile_hide_undone": {
+        "manual": {
+            "fr": "Contactfoot est revenu sur le masquage de votre profil : il apparaît de nouveau dans les annuaires.",
+            "en": "Contactfoot took back the hiding of your profile: it is shown in the directories again.",
+            "es": "Contactfoot deshizo la ocultación de tu perfil: vuelve a mostrarse en los directorios.",
+            "pt": "O Contactfoot anulou a ocultação do seu perfil: voltou a aparecer nos diretórios.",
+            "de": "Contactfoot hat das Ausblenden Ihres Profils zurückgenommen: Es wird wieder in den Verzeichnissen angezeigt.",
+            "ru": "Contactfoot отменил скрытие вашего профиля: он снова показан в справочниках.",
+            "zh": "Contactfoot 撤销了对您资料的隐藏：您的资料已重新在名录中显示。",
+            "ar": "تراجعت Contactfoot عن إخفاء ملفك: عاد إلى الظهور في الأدلة."
+        }
+    }
+}

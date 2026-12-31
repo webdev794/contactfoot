@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\AdminChecked;
+use App\Models\Concerns\HiddenByTeam;
 use App\Models\Concerns\ValidatesCodes;
 use App\Services\Codes;
 use App\Services\TypedText;
@@ -25,7 +26,7 @@ use Illuminate\Validation\ValidationException;
 class CoachProfile extends Model
 {
     /** @use HasFactory<CoachProfileFactory> */
-    use AdminChecked, HasFactory, ValidatesCodes;
+    use AdminChecked, HasFactory, HiddenByTeam, ValidatesCodes;
 
     // AdminChecked: the team checks the declared licence of the coach named on the cards (displayName(): the passport's
     // name, or the account's while the passport has none). A new passport name clears the check as a new licence does,
@@ -177,14 +178,15 @@ class CoachProfile extends Model
 
     /**
      * The passport behind a public Coach CV link, or null (404): read-time rules whatever the columns say — sharing on, an
-     * active coach account (suspended: 404 until reactivated), 18 or over by date of birth today; exact token match.
+     * active coach account (suspended: 404 until reactivated), 18 or over by date of birth today, not hidden by the
+     * Contactfoot team (the link works again once the team shows the profile again); exact token match.
      */
     public static function findCv(string $token): ?self
     {
         if (strlen($token) !== self::CV_TOKEN_LENGTH || ! ctype_alnum($token)) {
             return null;
         }
-        $profile = self::where('cv_token', $token)
+        $profile = self::where('cv_token', $token)->whereNull('team_hidden_at')
             ->whereHas('user', fn (Builder $q) => $q->where('role', 'coach')->where('status', 'active'))
             ->with('user')->first();
 
@@ -222,11 +224,12 @@ class CoachProfile extends Model
 
     /**
      * Profiles shown on Network › Coaches: listed, by a coach account that is not suspended, not under 18 (a coach
-     * without a date of birth is shown: the under-18 rules for unknown ages apply to players).
+     * without a date of birth is shown: the under-18 rules for unknown ages apply to players), not hidden by the
+     * Contactfoot team after a report (HiddenByTeam).
      */
     public function scopeInDirectory(Builder $query): Builder
     {
-        return $query->where('listed', true)
+        return $query->where('listed', true)->whereNull('team_hidden_at')
             // whereDate: dates are stored with a time ("2008-12-17 00:00:00"), so a plain string compare left a coach
             // out on their 18th birthday (B66).
             ->where(fn (Builder $q) => $q->whereNull('date_of_birth')->orWhereDate('date_of_birth', '<=', today()->subYears(User::ADULT_AGE)->toDateString()))

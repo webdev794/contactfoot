@@ -120,7 +120,7 @@ it('saves the availability status and the directory choice from My passport', fu
 it('lets a coach show or hide their own profile on the page', function () {
     $coach = chCoach('Pierre Ndongo', ['listed' => false]);
     $props = chProps($this, $coach);
-    expect($props['viewer']['isCoach'])->toBeTrue()->and($props['myProfile'])->toBe(['listed' => false, 'minor' => false])
+    expect($props['viewer']['isCoach'])->toBeTrue()->and($props['myProfile'])->toBe(['listed' => false, 'minor' => false, 'teamHidden' => null])
         ->and($props['coaches'])->toBe([]);
 
     $this->actingAs($coach)->put(route('coaches.listing'), ['listed' => true])->assertRedirect(route('coaches'))->assertSessionHasNoErrors();
@@ -132,7 +132,7 @@ it('lets a coach show or hide their own profile on the page', function () {
     $this->actingAs($coach)->put(route('coaches.listing'), [])->assertSessionHasErrors(['listed' => 'coaches.errors.invalid']);
 
     $minor = chCoach('Young Coach', ['date_of_birth' => now()->subYears(16)->toDateString()]);
-    expect(chProps($this, $minor)['myProfile'])->toBe(['listed' => false, 'minor' => true]);
+    expect(chProps($this, $minor)['myProfile'])->toBe(['listed' => false, 'minor' => true, 'teamHidden' => null]);
     $this->actingAs($minor)->put(route('coaches.listing'), ['listed' => true])->assertSessionHasErrors(['listed' => 'coaches.errors.minor']);
 
     $noProfile = User::factory()->create(['role' => 'coach']);

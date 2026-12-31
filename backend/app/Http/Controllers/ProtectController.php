@@ -2,17 +2,22 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\AgentProfile;
+use App\Models\CoachProfile;
 use App\Models\CommunityPost;
 use App\Models\Conversation;
 use App\Models\ConversationParticipant;
 use App\Models\Guardian;
 use App\Models\Offer;
+use App\Models\PlayerProfile;
 use App\Models\Report;
 use App\Models\Scholarship;
+use App\Models\SponsorProfile;
 use App\Models\TrialDay;
 use App\Models\User;
 use App\Models\VirtualTrial;
 use App\Services\OfferBoard;
+use App\Services\ProfileReports;
 use App\Services\TextSearch;
 use App\Services\TypedText;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
@@ -61,8 +66,9 @@ class ProtectController extends Controller
         /** @var User|null $user */
         $user = $request->user();
 
-        // "Report" on Network › Licensed agents / Coaches: protect?report=<name>&type=<type> fills the report form (a
-        // hand-made ?report[]= is ignored, B64; an unknown type falls back to the page's default for a name).
+        // protect?report=<text>&type=<type> fills the report form (a photographer's portfolio photo; the directories' cards
+        // have their own "Report this profile" dialog since 2026-12-31). A hand-made ?report[]= is ignored (B64); an
+        // unknown type falls back to the page's default for a name.
         $report = $request->query('report');
         $prefill = is_string($report) ? mb_substr(trim($report), 0, self::MAX_SUBJECT) : '';
         $type = $request->query('type');
@@ -187,10 +193,10 @@ class ProtectController extends Controller
     }
 
     /**
-     * "Check an agent's licence": agent accounts on Contactfoot whose name contains the text (not suspended), each
-     * with the same licence badge as Network › Licensed agents (B70): licence_checked only when an admin marked the
-     * licence (AgentProfile::markLicenceChecked), licence_declared when the agent has a profile with a licence. Never
-     * "verified": the page also links to FIFA's directory.
+     * "Check an agent's licence": agent accounts on Contactfoot whose name contains the text (not suspended, profile not
+     * hidden by the team after a report: decisions.md 2026-12-31), each with the same licence badge as Network › Licensed
+     * agents (B70): licence_checked only when an admin marked the licence (AgentProfile::markLicenceChecked),
+     * licence_declared when the agent has a profile with a licence. Never "verified": the page also links to FIFA's directory.
      */
     public function agents(Request $request): JsonResponse
     {
@@ -199,7 +205,9 @@ class ProtectController extends Controller
             return response()->json(['error' => 'protect.errors.agent_name'], 422);
         }
         // Case aside in every script ("Иван", "Élodie" typed as written, B152); wildcards typed as text.
-        $base = User::where('role', 'agent')->where('status', '!=', 'suspended')->orderBy('name')->orderBy('id');
+        $base = User::where('role', 'agent')->where('status', '!=', 'suspended')
+            ->whereDoesntHave('agentProfile', fn ($p) => $p->whereNotNull('team_hidden_at'))
+            ->orderBy('name')->orderBy('id');
         $ids = TextSearch::keys(clone $base, ['name'], $q, self::AGENT_RESULTS);
 
         $agents = $base->whereKey($ids)
@@ -221,12 +229,13 @@ class ProtectController extends Controller
      * the page shows received, in progress or closed). Never another person's reports.
      *
      * What each report is about (decisions.md 2026-12-29): its kind and the names the reporter saw when reporting it, never
-     * more: Protect's own subject; an offer (club, or a web offer's organisation (B324), position); a trial day (title, club, date); a virtual trial (title, club,
-     * 2026-12-31); a scholarship (university, the posting club or none for Contactfoot's own rows); a conversation (the
-     * other side as the reporter's inbox names it);
-     * a Community post (its author; none when erased); a parent or guardian link (the child sees the guardian; another
-     * parent of the child, 2026-12-31: the child and the guardian). Never the team's note, who handled it or what the team
-     * did to the item; an item that no longer exists is "gone".
+     * more: Protect's own subject; an offer (club, or a web offer's organisation (B324), position); a trial day (title, club,
+     * date); a virtual trial (title, club, 2026-12-31); a scholarship (university, the posting club or none for
+     * Contactfoot's own rows); a conversation (the other side as the reporter's inbox names it); a Community post (its
+     * author; none when erased); a parent or guardian link (the child sees the guardian; another parent of the child,
+     * 2026-12-31: the child and the guardian); a profile ("Report this profile", 2026-12-31: the name on its card). Never
+     * the team's note, who handled it or what the team did to the item (a profile hidden or not); an item that no longer
+     * exists is "gone".
      *
      * @return list<array<string, mixed>>
      */
@@ -241,6 +250,10 @@ class ProtectController extends Controller
                 Conversation::class => ['club', 'participants.user'],
                 CommunityPost::class => ['user'],
                 Guardian::class => ['guardian', 'minor'],
+                CoachProfile::class => ['user'],
+                AgentProfile::class => ['user'],
+                SponsorProfile::class => ['approvedText'],
+                PlayerProfile::class => ['user'],
             ])])
             ->latest('id')->limit(20)->get()
             ->map(function (Report $r) use ($user) {
@@ -260,6 +273,8 @@ class ProtectController extends Controller
                     $target instanceof Scholarship => ['kind' => 'scholarship', 'text' => self::name($target->institution), 'club' => self::name($target->club?->name)],
                     $target instanceof Conversation => ['kind' => 'conversation', 'text' => self::conversationName($target, $user)],
                     $target instanceof CommunityPost => ['kind' => 'community_post', 'text' => self::name($target->user?->name)],
+                    // "Report this profile": the name on the card the reporter saw (never whether the team hid it).
+                    ProfileReports::isProfile($target) => ['kind' => 'profile', 'text' => ProfileReports::publicName($target)],
                     // The child sees the guardian; another parent or guardian of the child (Protect, 2026-12-31) sees
                     // whose link it is and with whom.
                     $target instanceof Guardian => $target->minor_user_id === $user->id

@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\AdminChecked;
+use App\Models\Concerns\HiddenByTeam;
 use App\Models\Concerns\ValidatesCodes;
 use App\Services\TypedText;
 use Illuminate\Database\Eloquent\Builder;
@@ -32,7 +33,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  */
 class SponsorProfile extends Model
 {
-    use AdminChecked, ValidatesCodes;
+    use AdminChecked, HiddenByTeam, ValidatesCodes;
 
     // AdminChecked: the team checks the brand and the account (its name) and reads the programme the page shows: type,
     // country and text (AdminChecks::version). A change of any of them clears the check (B149): a text the team never
@@ -111,11 +112,11 @@ class SponsorProfile extends Model
 
     /**
      * Profiles shown on the page: listed, by a sponsor account that is not suspended, with texts the Contactfoot team
-     * approved (part 2b).
+     * approved (part 2b), not hidden by the team after a report (HiddenByTeam).
      */
     public function scopeInDirectory(Builder $query): Builder
     {
-        return $query->where('listed', true)
+        return $query->where('listed', true)->whereNull('team_hidden_at')
             ->whereHas('user', fn (Builder $u) => $u->where('role', 'sponsor')->where('status', '!=', 'suspended'))
             ->whereHas('texts', fn (Builder $t) => $t->where('status', SponsorText::APPROVED));
     }

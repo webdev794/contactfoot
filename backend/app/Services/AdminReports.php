@@ -56,6 +56,12 @@ use Illuminate\Validation\ValidationException;
  * handled or dismissed; the posting club's staff get the bells (none for the scholarships Contactfoot lists itself).
  * Virtual trials (decisions.md 2026-12-31) too, on their own filter: the club's trial is put back (the publishing rules
  * again), removed, handled or dismissed; the club's staff get the bells; trials players already sent stay with the club.
+ *
+ * Profiles ("Report this profile", decisions.md 2026-12-31, ProfileReports) on their own filter: a coach, agent,
+ * photographer, sponsor or player profile. Cases with an "asks for money" or "a minor at risk" report come first. The
+ * team hides the profile from the directories with a reason the member reads in a bell (HiddenByTeam), shows it again
+ * (also from the list of profiles hidden by the team, hiddenProfiles()), or marks the reports handled or dismissed;
+ * Undo as for the other kinds. Suspending the account stays on Administration › Accounts (the case links to it).
  */
 final class AdminReports
 {
@@ -68,10 +74,16 @@ final class AdminReports
         'guardian' => Guardian::class,
         'scholarship' => Scholarship::class,
         'virtual_trial' => VirtualTrial::class,
+        ...ProfileReports::KINDS,
     ];
 
     /** Every case kind (route segment): the grouped ones and 'report' (one report on its own). */
-    public const CASE_KINDS = ['report', 'offer', 'trial_day', 'virtual_trial', 'scholarship', 'post', 'conversation', 'guardian'];
+    public const CASE_KINDS = [
+        'report', 'offer', 'trial_day', 'virtual_trial', 'scholarship', ...self::PROFILE_KINDS, 'post', 'conversation', 'guardian',
+    ];
+
+    /** Reported profiles (ProfileReports::KINDS). */
+    public const PROFILE_KINDS = ['coach_profile', 'agent_profile', 'photographer_profile', 'sponsor_profile', 'player_profile'];
 
     /** The page's filters => the case kinds they show (all: every case). */
     public const FILTERS = [
@@ -80,12 +92,13 @@ final class AdminReports
         'offers' => ['offer', 'trial_day'],
         'virtual_trials' => ['virtual_trial'],
         'scholarships' => ['scholarship'],
+        'profiles' => self::PROFILE_KINDS,
         'community' => ['post'],
         'conversations' => ['conversation'],
         'guardian' => ['guardian'],
     ];
 
-    public const DECISIONS = ['in_progress', 'handled', 'dismissed', 'no_action', 'put_back', 'remove', 'restore', 'warn', 'suspend'];
+    public const DECISIONS = ['in_progress', 'handled', 'dismissed', 'no_action', 'put_back', 'remove', 'restore', 'warn', 'suspend', 'hide'];
 
     /** Cases sent at most (the page says when there are more). */
     public const MAX_CASES = 100;
@@ -113,6 +126,7 @@ final class AdminReports
         'restore' => AdminDecision::RESTORED,
         'warn' => AdminDecision::WARNED,
         'suspend' => AdminDecision::SUSPENDED,
+        'hide' => AdminDecision::HIDDEN,
     ];
 
     /** The status each decision gives the case's open reports (in progress: only those still "Received"). */
@@ -126,12 +140,13 @@ final class AdminReports
         'restore' => 'dismissed',
         'warn' => 'resolved',
         'suspend' => 'resolved',
+        'hide' => 'resolved',
     ];
 
     /** Decisions Undo takes back. A warning (the bell is sent) and a suspension (reactivate on Accounts) are not. */
     private const UNDOABLE = [
         AdminDecision::HANDLED, AdminDecision::DISMISSED, AdminDecision::NO_ACTION,
-        AdminDecision::PUT_BACK, AdminDecision::REMOVED, AdminDecision::RESTORED,
+        AdminDecision::PUT_BACK, AdminDecision::REMOVED, AdminDecision::RESTORED, AdminDecision::HIDDEN,
     ];
 
     // ---- The queue -------------------------------------------------------------------------------------------------
@@ -168,9 +183,10 @@ final class AdminReports
 
     /**
      * Every case (kind, id, time of its latest report or check), newest first: open reports grouped by what they are
-     * about, reports on their own, and Community posts hidden or flagged without an open report.
+     * about, reports on their own, and Community posts hidden or flagged without an open report. Profiles with an open
+     * "asks for money" or "a minor at risk" report come first (urgent; decisions.md 2026-12-31).
      *
-     * @return Collection<int, array{kind: string, id: int, at: int}>
+     * @return Collection<int, array{kind: string, id: int, at: int, urgent: bool}>
      */
     private static function index(): Collection
     {
@@ -178,21 +194,50 @@ final class AdminReports
         $kindOf = array_flip($morphs);
 
         $grouped = Report::unhandled()->whereIn('reportable_type', array_values($morphs))
-            ->selectRaw('reportable_type, reportable_id, max(created_at) as latest_at')
+            ->selectRaw('reportable_type, reportable_id, max(created_at) as latest_at, max(case when type in (?, ?) then 1 else 0 end) as urgent', ProfileReports::URGENT_TYPES)
             ->groupBy('reportable_type', 'reportable_id')->toBase()->get()
-            ->map(fn (object $row) => ['kind' => $kindOf[$row->reportable_type], 'id' => (int) $row->reportable_id, 'at' => Carbon::parse($row->latest_at)->getTimestamp()]);
+            ->map(fn (object $row) => [
+                'kind' => $kindOf[$row->reportable_type],
+                'id' => (int) $row->reportable_id,
+                'at' => Carbon::parse($row->latest_at)->getTimestamp(),
+                'urgent' => (int) $row->urgent === 1 && in_array($kindOf[$row->reportable_type], self::PROFILE_KINDS, true),
+            ]);
 
         $single = Report::unhandled()
             ->where(fn (Builder $q) => $q->whereNull('reportable_type')->orWhereNotIn('reportable_type', array_values($morphs)))
             ->toBase()->get(['id', 'created_at'])
-            ->map(fn (object $row) => ['kind' => 'report', 'id' => (int) $row->id, 'at' => Carbon::parse($row->created_at)->getTimestamp()]);
+            ->map(fn (object $row) => ['kind' => 'report', 'id' => (int) $row->id, 'at' => Carbon::parse($row->created_at)->getTimestamp(), 'urgent' => false]);
 
         $posts = self::postsToCheck()->toBase()->get(['id', 'flagged_at', 'updated_at'])
-            ->map(fn (object $row) => ['kind' => 'post', 'id' => (int) $row->id, 'at' => Carbon::parse($row->flagged_at ?? $row->updated_at)->getTimestamp()]);
+            ->map(fn (object $row) => ['kind' => 'post', 'id' => (int) $row->id, 'at' => Carbon::parse($row->flagged_at ?? $row->updated_at)->getTimestamp(), 'urgent' => false]);
 
         return $grouped->concat($single)->concat($posts)
-            ->sort(fn (array $a, array $b) => [$b['at'], $b['kind'], $b['id']] <=> [$a['at'], $a['kind'], $a['id']])
+            ->sort(fn (array $a, array $b) => [$b['urgent'], $b['at'], $b['kind'], $b['id']] <=> [$a['urgent'], $a['at'], $a['kind'], $a['id']])
             ->values();
+    }
+
+    /**
+     * Profiles the team hid without an open report about them (their case was closed by the hide), newest hide first: the
+     * Profiles filter lists them below the queue, each with "Show again". Not counted in the tab's badges.
+     *
+     * @return array{cases: list<array<string, mixed>>, more: bool}
+     */
+    public static function hiddenProfiles(): array
+    {
+        $morphs = self::morphs();
+        $rows = collect();
+        foreach (self::PROFILE_KINDS as $kind) {
+            $open = Report::unhandled()->where('reportable_type', $morphs[$kind])->select('reportable_id');
+            self::KINDS[$kind]::query()->whereNotNull('team_hidden_at')->whereNotIn('id', $open)->toBase()->get(['id', 'team_hidden_at'])
+                ->each(fn (object $row) => $rows->push(['kind' => $kind, 'id' => (int) $row->id, 'at' => Carbon::parse($row->team_hidden_at)->getTimestamp()]));
+        }
+        $rows = $rows->sort(fn (array $a, array $b) => [$b['at'], $b['kind'], $b['id']] <=> [$a['at'], $a['kind'], $a['id']])->values();
+
+        return [
+            'cases' => $rows->take(self::MAX_CASES)->map(fn (array $c) => self::find($c['kind'], $c['id']))->filter()
+                ->map(fn (array $case) => self::payload($case))->values()->all(),
+            'more' => $rows->count() > self::MAX_CASES,
+        ];
     }
 
     /**
@@ -244,18 +289,23 @@ final class AdminReports
         $target = $class::query()->when($lock, fn (Builder $q) => $q->lockForUpdate())->find($id);
         $reports = Report::unhandled()->where('reportable_type', self::morphs()[$kind])->where('reportable_id', $id)
             ->with('reporter')->orderByDesc('created_at')->orderByDesc('id')->get();
-        if ($reports->isEmpty() && ! ($target instanceof CommunityPost && self::postsToCheck()->whereKey($id)->exists())) {
+        // Without an open report: a post waiting for a check, or a profile the team hid (to show it again).
+        if ($reports->isEmpty() && ! ($target instanceof CommunityPost && self::postsToCheck()->whereKey($id)->exists())
+            && ! (ProfileReports::isProfile($target) && $target->isHiddenByTeam())) {
             return null;
         }
 
         return ['kind' => $kind, 'id' => $id, 'target' => $target, 'reports' => $reports];
     }
 
-    /** new (a report not taken in hand yet) | in_progress | to_check (a post hidden or flagged, without a report). */
+    /**
+     * new (a report not taken in hand yet) | in_progress | to_check (a post hidden or flagged, without a report) | hidden (a
+     * profile the team hid, without an open report).
+     */
     private static function state(array $case): string
     {
         return match (true) {
-            $case['reports']->isEmpty() => 'to_check',
+            $case['reports']->isEmpty() => ProfileReports::isProfile($case['target']) ? 'hidden' : 'to_check',
             $case['reports']->contains(fn (Report $r) => $r->status === 'open') => 'new',
             default => 'in_progress',
         };
@@ -272,6 +322,7 @@ final class AdminReports
                 $t instanceof CommunityPost => [$t->status, $t->updated_at?->getTimestamp(), $t->flagged_at?->getTimestamp()],
                 $t instanceof Scholarship => [$t->status, $t->updated_at?->getTimestamp(), $t->closed_at?->getTimestamp()],
                 $t instanceof Guardian => [$t->on_hold_at?->getTimestamp()],
+                ProfileReports::isProfile($t) => [$t->team_hidden_at?->getTimestamp(), $t->team_hidden_reason],
                 default => [$t !== null],
             },
         ];
@@ -282,6 +333,7 @@ final class AdminReports
     /**
      * The decisions possible on the case now. Hidden offers, trial days and posts are put back (shown again) or removed,
      * never only "dismissed" (they would stay hidden with nobody to decide); links on hold go to the Guardian links tab.
+     * A profile is hidden by the team or not: hide, handled, dismissed; hidden: show again (handled keeps it hidden).
      *
      * @return list<string>
      */
@@ -299,6 +351,12 @@ final class AdminReports
             $t instanceof CommunityPost => in_array($t->status, ['published', 'hidden'], true) ? ['restore', 'remove'] : ['handled', 'dismissed'],
             $t instanceof Conversation => ['warn', 'suspend', 'no_action', 'handled'],
             $t instanceof Guardian && $t->isOnHold() => [],
+            // A profile: hidden from the directories or not; hidden, it is shown again (or kept hidden: handled).
+            ProfileReports::isProfile($t) => match (true) {
+                ! $t->isHiddenByTeam() => ['hide', 'handled', 'dismissed'],
+                $case['reports']->isEmpty() => ['restore'],
+                default => ['restore', 'handled'],
+            },
             default => ['handled', 'dismissed'],
         }];
     }
@@ -311,14 +369,21 @@ final class AdminReports
         $reports = $case['reports'];
         $t = $case['target'];
         $last = self::decisions($case['kind'], $case['id'])->with('decider:id,name')->first();
-        // A post waiting without a report: since the checker flagged it, or since it was hidden.
-        $at = $reports->first()?->created_at ?? ($t instanceof CommunityPost ? ($t->flagged_at ?? $t->updated_at) : null);
+        // A post waiting without a report: since the checker flagged it, or since it was hidden; a profile the team hid: since
+        // then.
+        $at = $reports->first()?->created_at ?? match (true) {
+            $t instanceof CommunityPost => $t->flagged_at ?? $t->updated_at,
+            ProfileReports::isProfile($t) => $t->team_hidden_at,
+            default => null,
+        };
 
         return [
             'key' => $case['kind'].'-'.$case['id'],
             'kind' => $case['kind'],
             'id' => $case['id'],
             'state' => self::state($case),
+            // A profile reported for asking money or a minor at risk: at the top of the queue, with its tag.
+            'urgent' => ProfileReports::isProfile($t) && $reports->contains(fn (Report $r) => in_array($r->type, ProfileReports::URGENT_TYPES, true)),
             'version' => self::version($case),
             'latest_at' => $at?->toIso8601String(),
             'about' => self::about($case),
@@ -431,6 +496,7 @@ final class AdminReports
                 'on_hold' => $t->isOnHold(),
                 'link' => route('admin.guardians'),
             ],
+            ProfileReports::isProfile($t) => ProfileReports::about($t),
         };
     }
 
@@ -596,9 +662,20 @@ final class AdminReports
                     }
                     break;
                 case 'restore':
+                    if (ProfileReports::isProfile($target)) {
+                        // A profile shown again in the directories: the member reads the reason.
+                        $target->showByTeam($admin);
+                        $member = $target->user;
+                        break;
+                    }
                     $target->approve($admin);
                     // Only the author of a hidden post knew about the check.
                     $member = $from === 'hidden' ? $target->user : null;
+                    break;
+                case 'hide':
+                    // A profile hidden from the directories (never by a report alone): the member reads the reason.
+                    $target->hideByTeam($admin, (string) $reason);
+                    $member = $target->user;
                     break;
                 case 'warn':
                 case 'suspend':
@@ -644,6 +721,10 @@ final class AdminReports
      */
     private static function before(?Model $t): ?array
     {
+        // A profile the team hid: since when and why (Undo of "Show again" hides it again as it was).
+        if (ProfileReports::isProfile($t)) {
+            return $t->isHiddenByTeam() ? ['hidden_at' => $t->team_hidden_at?->toIso8601String(), 'hidden_reason' => $t->team_hidden_reason] : null;
+        }
         if ($t instanceof CommunityPost) {
             return [
                 'status' => $t->status,
@@ -711,6 +792,11 @@ final class AdminReports
         }
         if ($member !== null && $target instanceof Conversation) {
             $member->notify(new AdminDecisionNotice('account_warned', ['reason' => $reason], null, ['conversation_id' => $target->getKey()]));
+        }
+        // A profile hidden or shown again: the member, with the reason (never who reported or decided).
+        if ($member !== null && ProfileReports::isProfile($target)) {
+            $kind = $decision === 'hide' ? 'profile_hidden' : 'profile_shown';
+            $member->notify(new AdminDecisionNotice($kind, ['reason' => $reason], ProfileReports::bellPage($target)));
         }
     }
 
@@ -796,6 +882,7 @@ final class AdminReports
                     ->orderBy('name')->pluck('name')->map(fn (?string $n) => self::name($n))->filter()->values()->all(),
             ],
             $t instanceof Guardian => ['child' => self::name($t->minor?->name), 'guardian' => self::name($t->guardian?->name)],
+            ProfileReports::isProfile($t) => ['name' => ProfileReports::publicName($t)],
             default => null,
         };
     }
@@ -822,7 +909,9 @@ final class AdminReports
         return match ($d->decision) {
             AdminDecision::PUT_BACK => ($target instanceof Offer || $target instanceof TrialDay || $target instanceof Scholarship || $target instanceof VirtualTrial) && $target->status === 'published',
             AdminDecision::REMOVED => ($target instanceof Offer || $target instanceof TrialDay || $target instanceof Scholarship || $target instanceof VirtualTrial || $target instanceof CommunityPost) && $target->status === 'removed',
-            AdminDecision::RESTORED => $target instanceof CommunityPost && $target->status === 'published',
+            AdminDecision::RESTORED => ($target instanceof CommunityPost && $target->status === 'published')
+                || (ProfileReports::isProfile($target) && ! $target->isHiddenByTeam()),
+            AdminDecision::HIDDEN => ProfileReports::isProfile($target) && $target->isHiddenByTeam(),
             default => true,
         };
     }
@@ -835,7 +924,8 @@ final class AdminReports
      * publishing rules (refused with the put-back errors when they no longer allow it); the club's staff get a bell. Posts:
      * hidden again (the author gets the usual "hidden" bell), or shown with their flag and review as before (no bell, but
      * a "shown again" bell after an Undo of a removal). Decisions saved before B240 without "from" / "before": hidden again.
-     * Refused with admin.errors.changed when Undo is no longer possible.
+     * Profiles (restoreProfile): shown again after an Undo of a hide, hidden again as before after an Undo of "Show again";
+     * the member gets a bell. Refused with admin.errors.changed when Undo is no longer possible.
      */
     public static function undo(User $admin, int $decisionId): void
     {
@@ -850,7 +940,9 @@ final class AdminReports
             $meta = is_array($log?->meta) ? $log->meta : [];
             $reports = Report::whereKey($meta['reports'] ?? [])->whereIn('status', ['resolved', 'dismissed'])->get();
 
-            if (in_array($d->decision, [AdminDecision::PUT_BACK, AdminDecision::REMOVED, AdminDecision::RESTORED], true)) {
+            if (ProfileReports::isProfile($target) && in_array($d->decision, [AdminDecision::HIDDEN, AdminDecision::RESTORED], true)) {
+                self::restoreProfile($admin, $target, $d->decision, $meta['before'] ?? null);
+            } elseif (in_array($d->decision, [AdminDecision::PUT_BACK, AdminDecision::REMOVED, AdminDecision::RESTORED], true)) {
                 if ($target instanceof CommunityPost) {
                     $target->restoreBy($admin, is_array($meta['before'] ?? null) ? $meta['before'] : ['status' => 'hidden']);
                     if ($d->decision === AdminDecision::REMOVED && $target->status === 'published') {
@@ -917,5 +1009,23 @@ final class AdminReports
             ),
         };
         $club?->members()->get()->each->notify($bell);
+    }
+
+    /**
+     * Undo on a profile: a hide taken back shows it again; "Show again" taken back hides it again since the earlier time,
+     * with the earlier reason (the decision's audit row: "before"). The member gets a bell either way.
+     */
+    private static function restoreProfile(User $admin, Model $profile, string $decision, mixed $before): void
+    {
+        if ($decision === AdminDecision::HIDDEN) {
+            $profile->showByTeam($admin);
+            $profile->user?->notify(new AdminDecisionNotice('profile_hide_undone', [], ProfileReports::bellPage($profile)));
+
+            return;
+        }
+        $at = is_array($before) && is_string($before['hidden_at'] ?? null) ? $before['hidden_at'] : null;
+        $reason = is_array($before) && is_string($before['hidden_reason'] ?? null) ? $before['hidden_reason'] : null;
+        $profile->hideAgainByTeam($admin, $at, $reason);
+        $profile->user?->notify(new AdminDecisionNotice('profile_hidden_again', ['reason' => $reason ?? ''], ProfileReports::bellPage($profile)));
     }
 }

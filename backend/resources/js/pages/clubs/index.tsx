@@ -1,6 +1,7 @@
 import { SaverVideo, type Playback } from '@/components/media/saver-video';
 import { DirectoryDialog, fieldLabel, linkBtn, panel } from '@/components/network/directory';
 import { PlayerAvatar } from '@/components/network/player-avatar';
+import { TeamHiddenNote } from '@/components/network/profile-report';
 import { btnGhost, btnPitch, btnSun } from '@/components/opportunities/offer-card';
 import { FieldError, inputClass } from '@/components/passport/fields';
 import { openAuthDialog } from '@/components/site/account-menu';
@@ -121,6 +122,8 @@ interface Props {
         hasGuardian: boolean;
         suspended: boolean;
         shown: boolean;
+        /** Hidden by the Contactfoot team after a report, with its reason (decisions.md 2026-12-31). */
+        teamHidden: { reason: string | null } | null;
     } | null;
     clubName: string | null;
     filters?: Filters;
@@ -247,7 +250,7 @@ function MyListingPanel({ listing }: { listing: Props['myListing'] }) {
         <section className={cn(panel, 'flex flex-wrap items-center justify-between gap-3')}>
             <div className="min-w-0 flex-1 basis-80">
                 <h2 className="text-[22px] leading-tight">{t('talent.mine.title')}</h2>
-                <p className="text-mute mt-1 text-sm">{text}</p>
+                {listing.teamHidden ? <TeamHiddenNote hidden={listing.teamHidden} /> : <p className="text-mute mt-1 text-sm">{text}</p>}
                 <FieldError message={error ?? undefined} />
             </div>
             <div className="flex flex-wrap gap-2.5">

@@ -92,6 +92,8 @@ class CoachCvController extends Controller
         return match (true) {
             $user->isSuspended() => 'suspended',
             $profile === null => 'no_profile',
+            // Hidden by the Contactfoot team after a report (decisions.md 2026-12-31): no public CV until shown again.
+            $profile->isHiddenByTeam() => 'hidden',
             $profile->date_of_birth === null => 'no_dob',
             ! $profile->canShareCv() => 'minor',
             default => null,
@@ -108,6 +110,8 @@ class CoachCvController extends Controller
             'block' => $reason,
             'url' => $token ? route('cv.show', ['token' => $token]) : null,
             'since' => $token ? $profile->cv_shared_at?->toDateString() : null,
+            // The team's reason, only with block "hidden" (decisions.md 2026-12-31).
+            ...($reason === 'hidden' ? ['reason' => $profile->team_hidden_reason] : []),
         ];
     }
 

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HiddenByTeam;
 use App\Models\Concerns\ValidatesCodes;
 use App\Services\Codes;
 use App\Services\ContractBells;
@@ -21,7 +22,7 @@ use Illuminate\Validation\ValidationException;
 class PlayerProfile extends Model
 {
     /** @use HasFactory<PlayerProfileFactory> */
-    use HasFactory, ValidatesCodes;
+    use HasFactory, HiddenByTeam, ValidatesCodes;
 
     /** Points per filled item; total 100. See completenessItems(). */
     public const COMPLETENESS_WEIGHTS = [
@@ -97,8 +98,9 @@ class PlayerProfile extends Model
                 ValueSetting::where('user_id', $profile->user_id)->where('contract_visible_to_clubs', true)
                     ->update(['contract_visible_to_clubs' => false]);
             }
-            // Free agents: back in the talent search (or 18 now) with a status waiting for the club: one bell to its staff.
-            if ($profile->wasChanged(['in_talent_search', 'date_of_birth']) || $profile->wasRecentlyCreated) {
+            // Free agents: back in the talent search (or 18 now, or shown again by the team) with a status waiting for the
+            // club: one bell to its staff.
+            if ($profile->wasChanged(['in_talent_search', 'date_of_birth', 'team_hidden_at']) || $profile->wasRecentlyCreated) {
                 ContractBells::waitingFor($profile->user_id);
             }
         });
@@ -175,14 +177,15 @@ class PlayerProfile extends Model
     /**
      * The passport behind a public card link, or null (the page answers 404): read-time rules, whatever the columns say —
      * sharing on, an active player account (suspended: 404, the link works again after a reactivation), 18 or over by
-     * date of birth today (a token of someone now under 18 never shows).
+     * date of birth today (a token of someone now under 18 never shows), not hidden by the Contactfoot team after a
+     * report (the link works again once the team shows the profile again).
      */
     public static function findCard(string $token): ?self
     {
         if (strlen($token) !== self::CARD_TOKEN_LENGTH || ! ctype_alnum($token)) {
             return null;
         }
-        $profile = self::where('card_token', $token)
+        $profile = self::where('card_token', $token)->whereNull('team_hidden_at')
             ->whereHas('user', fn (Builder $q) => $q->where('role', 'player')->where('status', 'active'))
             ->with('user')->first();
 
@@ -194,11 +197,12 @@ class PlayerProfile extends Model
      * Network › For clubs talent search (verified clubs only): players who chose to be found (in_talent_search),
      * with a date of birth (without one they could be under 18: never listed), on an active player account.
      * Q18 (2026-12-17): adults are in by default; under-18s only once a guardian has given consent (the same
-     * consented-guardian link Messages needs before a club may write to them, B50).
+     * consented-guardian link Messages needs before a club may write to them, B50). Never while the Contactfoot team
+     * hides the profile after a report (HiddenByTeam): For clubs, Free agents, Compare players, Women's football…
      */
     public function scopeInTalentSearch(Builder $query): Builder
     {
-        return $query->where('in_talent_search', true)
+        return $query->where('in_talent_search', true)->whereNull('team_hidden_at')
             ->whereNotNull('date_of_birth')
             ->where(fn (Builder $q) => $q
                 // 18 or older today (same as isMinor(): age from the date of birth).

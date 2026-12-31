@@ -1,6 +1,7 @@
 import { CoachCareerSection, CoachEntry } from '@/components/career/coach-entry';
-import { DirectoryDialog, fieldLabel, fold, LicenceBadge, licenceStateKey, linkBtn, panel } from '@/components/network/directory';
+import { DirectoryDialog, fieldLabel, fold, LicenceBadge, licenceStateKey, panel } from '@/components/network/directory';
 import { PlayerAvatar } from '@/components/network/player-avatar';
+import { ProfileReportDialog, ReportProfileButton, TeamHiddenNote, type ProfileToReport } from '@/components/network/profile-report';
 import { directoryOrder, ShowMore, useMorePages, withParams, wordParams } from '@/components/network/show-more';
 import { btnGhost, btnPitch, btnSun } from '@/components/opportunities/offer-card';
 import { FieldError, inputClass, useLanguageName } from '@/components/passport/fields';
@@ -59,8 +60,8 @@ interface Props {
     /** The filters' option lists with their counts over the whole directory. */
     facets: { countries: Counts; specialities: Counts; licences: Counts; availability: Counts; languages: Counts };
     viewer: { id: number | null; isCoach: boolean; contactBlock: string | null };
-    /** The signed-in coach's own passport, if any. */
-    myProfile: { listed: boolean; minor: boolean } | null;
+    /** The signed-in coach's own passport, if any; teamHidden: hidden by the Contactfoot team after a report, with its reason. */
+    myProfile: { listed: boolean; minor: boolean; teamHidden: { reason: string | null } | null } | null;
     options: { specialities: string[]; availability: string[]; maxMessage: number };
 }
 
@@ -79,6 +80,7 @@ export default function Coaches({ stats, coaches, more, facets, viewer, myProfil
     const [availability, setAvailability] = useState('');
     const [language, setLanguage] = useState('');
     const [contact, setContact] = useState<Coach | null>(null);
+    const [reporting, setReporting] = useState<ProfileToReport | null>(null);
     const pages = useMorePages(coaches, more, directoryOrder);
 
     // Filter lists with real counts (coaches in the whole directory per value, from the server); only values that exist.
@@ -208,7 +210,13 @@ export default function Coaches({ stats, coaches, more, facets, viewer, myProfil
                     <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                         {shown.map((c) => (
                             <li key={c.id} className="min-w-0">
-                                <CoachCard coach={c} own={c.id === viewer.id} onMessage={() => setContact(c)} />
+                                <CoachCard
+                                    coach={c}
+                                    own={c.id === viewer.id}
+                                    signedIn={viewer.id !== null}
+                                    onMessage={() => setContact(c)}
+                                    onReport={() => setReporting({ url: route('profiles.report', { directory: 'coach', user: c.id }), name: c.name })}
+                                />
                             </li>
                         ))}
                     </ul>
@@ -225,6 +233,7 @@ export default function Coaches({ stats, coaches, more, facets, viewer, myProfil
             <p className="text-mute mt-4 text-[13px]">{t('coaches.note')}</p>
 
             <MessageDialog coach={contact} viewer={viewer} maxMessage={options.maxMessage} onClose={() => setContact(null)} />
+            <ProfileReportDialog profile={reporting} onClose={() => setReporting(null)} />
         </SiteLayout>
     );
 }
@@ -241,12 +250,23 @@ function useMetaLine() {
             .join(' · ');
 }
 
-function CoachCard({ coach: c, own, onMessage }: { coach: Coach; own: boolean; onMessage: () => void }) {
+function CoachCard({
+    coach: c,
+    own,
+    signedIn,
+    onMessage,
+    onReport,
+}: {
+    coach: Coach;
+    own: boolean;
+    signedIn: boolean;
+    onMessage: () => void;
+    onReport: () => void;
+}) {
     const t = useT();
     const label = useLabels();
     const languageName = useLanguageName();
     const metaLine = useMetaLine();
-    const report = `${pagePath('protect')}?report=${encodeURIComponent(c.name)}&type=fake_profile`;
     // My career's role still held replaces the passport's "current club" line (same club, said with the role).
     const currentClub = c.current_role ? null : c.current_club;
 
@@ -324,9 +344,7 @@ function CoachCard({ coach: c, own, onMessage }: { coach: Coach; own: boolean; o
                     <button type="button" onClick={onMessage} className={btnPitch}>
                         {t('coaches.card.message')}
                     </button>
-                    <Link href={report} className={cn(linkBtn, 'inline-flex min-h-11 items-center')}>
-                        {t('agents.card.report')}
-                    </Link>
+                    <ReportProfileButton name={c.name} signedIn={signedIn} onReport={onReport} />
                 </div>
             )}
         </article>
@@ -389,6 +407,7 @@ function MyListingPanel({ profile }: { profile: Props['myProfile'] }) {
             <div className="min-w-0">
                 <h2 className="text-[22px] leading-tight">{t('coaches.mine.title')}</h2>
                 <p className="text-mute mt-1 text-sm">{text}</p>
+                <TeamHiddenNote hidden={profile?.teamHidden} />
                 <FieldError message={error ?? undefined} />
             </div>
             <div className="flex flex-wrap gap-2.5">

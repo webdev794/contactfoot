@@ -14,12 +14,18 @@ import { useState } from 'react';
  * Administration › Reports (part 2a, decisions.md 2026-12-24): one queue of what members reported (AdminReports), newest
  * first, by type. Each case shows what was reported (a safe excerpt), who reported it (never for an anonymous report),
  * when and its state, with the decisions possible on it now; the latest decisions are listed below with Undo.
+ * Profiles ("Report this profile", decisions.md 2026-12-31): urgent ones first; hidden from the directories with a reason
+ * the member reads, shown again (also from the list of profiles hidden by the team), handled or dismissed.
  */
-type Kind = 'report' | 'offer' | 'trial_day' | 'virtual_trial' | 'scholarship' | 'post' | 'conversation' | 'guardian';
-type Filter = 'all' | 'protect' | 'offers' | 'virtual_trials' | 'scholarships' | 'community' | 'conversations' | 'guardian';
-type Action = 'in_progress' | 'handled' | 'dismissed' | 'no_action' | 'put_back' | 'remove' | 'restore' | 'warn' | 'suspend';
+type ProfileKind = 'coach_profile' | 'agent_profile' | 'photographer_profile' | 'sponsor_profile' | 'player_profile';
+type Kind = 'report' | 'offer' | 'trial_day' | 'virtual_trial' | 'scholarship' | 'post' | 'conversation' | 'guardian' | ProfileKind;
+type Filter = 'all' | 'protect' | 'offers' | 'virtual_trials' | 'scholarships' | 'profiles' | 'community' | 'conversations' | 'guardian';
+type Action = 'in_progress' | 'handled' | 'dismissed' | 'no_action' | 'put_back' | 'remove' | 'restore' | 'warn' | 'suspend' | 'hide';
 
-const FILTERS: Filter[] = ['all', 'protect', 'offers', 'virtual_trials', 'scholarships', 'community', 'conversations', 'guardian'];
+const FILTERS: Filter[] = ['all', 'protect', 'offers', 'virtual_trials', 'scholarships', 'profiles', 'community', 'conversations', 'guardian'];
+
+const PROFILE_KINDS: string[] = ['coach_profile', 'agent_profile', 'photographer_profile', 'sponsor_profile', 'player_profile'];
+const isProfile = (kind: Kind): kind is ProfileKind => PROFILE_KINDS.includes(kind);
 
 interface ReportInfo {
     id: number;
@@ -92,6 +98,18 @@ interface About {
     child?: string | null;
     guardian?: string | null;
     on_hold?: boolean;
+    /** A profile (ProfileReports::about): the name on its card, the account (name, type, status), its licence as shown. */
+    name?: string | null;
+    account?: string | null;
+    role?: string | null;
+    account_status?: string | null;
+    licence?: string | null;
+    /** Members see it now (its directory, or a player's talent search or card link). */
+    shown?: boolean;
+    /** Hidden by the team: since when and the reason the member reads. */
+    hidden?: { reason: string | null; since: string | null } | null;
+    /** The account on Administration › Accounts (suspending stays there). */
+    accounts?: string | null;
 }
 
 interface DecisionInfo {
@@ -105,7 +123,9 @@ interface Case {
     key: string;
     kind: Kind;
     id: number;
-    state: 'new' | 'in_progress' | 'to_check';
+    state: 'new' | 'in_progress' | 'to_check' | 'hidden';
+    /** A profile reported for asking money or a minor at risk: first in the queue. */
+    urgent: boolean;
     version: string;
     latest_at: string | null;
     about: About;
@@ -128,6 +148,7 @@ interface Label {
     people?: string[];
     child?: string | null;
     guardian?: string | null;
+    name?: string | null;
 }
 
 interface Decided extends DecisionInfo {
@@ -143,6 +164,8 @@ interface Props extends AdminFrame {
     counts: Record<Filter, number>;
     more: boolean;
     decided: Decided[];
+    /** The Profiles filter: profiles the team hid without an open report (null on the other filters). */
+    hiddenProfiles: { cases: Case[]; more: boolean } | null;
     options: { maxReason: number; minReason: number; maxCases: number; maxReports: number; maxDecided: number };
 }
 
@@ -157,6 +180,11 @@ function actionKey(c: Case, action: Action): string {
 
 /** What the decision does (the popup's text). */
 function doesKey(c: Case, action: Action): string {
+    if (isProfile(c.kind)) {
+        if (action === 'hide') return 'admin.reports.does.hide_profile';
+        if (action === 'restore') return 'admin.reports.does.restore_profile';
+        return `admin.reports.does.${action}`;
+    }
     // A scholarship Contactfoot lists itself has no club to tell.
     const item =
         c.kind === 'scholarship'
@@ -183,6 +211,7 @@ function doesKey(c: Case, action: Action): string {
 
 /** Who reads the reason (the hint under the field); undefined: no reason (In progress). */
 function hintKey(c: Case, action: Action): string | undefined {
+    if (isProfile(c.kind) && (action === 'hide' || action === 'restore')) return 'admin.reason.hint_member';
     switch (action) {
         case 'in_progress':
             return undefined;
@@ -229,6 +258,12 @@ function caseTitle(c: Case, t: TFunction): string {
         }
         case 'guardian':
             return t('admin.reports.guardian_title', { child: isolate(a.child ?? deleted), guardian: isolate(a.guardian ?? deleted) });
+        case 'coach_profile':
+        case 'agent_profile':
+        case 'photographer_profile':
+        case 'sponsor_profile':
+        case 'player_profile':
+            return a.name ? isolate(a.name) : t(`admin.reports.kind.${c.kind}`);
     }
 }
 
@@ -252,6 +287,12 @@ function labelText(d: Decided, t: TFunction): string {
             return [l.club ? isolate(l.club) : '', ...(l.people ?? []).map(isolate)].filter(Boolean).join(', ');
         case 'guardian':
             return `${isolate(l.child ?? deleted)} · ${isolate(l.guardian ?? deleted)}`;
+        case 'coach_profile':
+        case 'agent_profile':
+        case 'photographer_profile':
+        case 'sponsor_profile':
+        case 'player_profile':
+            return l.name ? isolate(l.name) : t('admin.reports.gone_short');
     }
 }
 
@@ -291,10 +332,10 @@ export default function AdminReports(props: Props) {
         if (!pending) return { title: '', text: '', hint: undefined, confirm: '', danger: false };
         if (pending.kind === 'undo') {
             const d = pending.decision;
-            const item = ['put_back', 'removed', 'restored'].includes(d.decision);
+            const item = ['put_back', 'removed', 'restored', 'hidden'].includes(d.decision);
             return {
                 title: t('admin.reports.undo_title', { what: labelText(d, t) }),
-                text: t(item ? 'admin.reports.undo_item' : 'admin.reports.undo_reports'),
+                text: t(item ? (isProfile(d.kind) ? 'admin.reports.undo_profile' : 'admin.reports.undo_item') : 'admin.reports.undo_reports'),
                 hint: undefined,
                 confirm: t('admin.undo.confirm'),
                 danger: false,
@@ -307,7 +348,7 @@ export default function AdminReports(props: Props) {
             text: t(doesKey(item, action), { name: what }),
             hint: hintKey(item, action),
             confirm: t(actionKey(item, action)),
-            danger: ['remove', 'suspend'].includes(action),
+            danger: ['remove', 'suspend', 'hide'].includes(action),
         };
     })();
 
@@ -370,6 +411,35 @@ export default function AdminReports(props: Props) {
                 )}
                 {props.more && <p className="text-mute mt-2 text-sm">{t('admin.reports.more', { shown: number(options.maxCases) })}</p>}
             </div>
+
+            {props.hiddenProfiles && (
+                <section className="mt-5" aria-labelledby="admin-reports-hidden">
+                    <div className={panel}>
+                        <h2 id="admin-reports-hidden" className={sub}>
+                            {t('admin.reports.hidden_list.title')}
+                        </h2>
+                        <p className="text-mute mt-1 text-sm">{t('admin.reports.hidden_list.intro')}</p>
+                        {props.hiddenProfiles.cases.length === 0 && <p className="text-mute mt-3">{t('admin.reports.hidden_list.none')}</p>}
+                    </div>
+                    {props.hiddenProfiles.cases.length > 0 && (
+                        <ul className="mt-3 flex flex-col gap-3">
+                            {props.hiddenProfiles.cases.map((c) => (
+                                <li key={c.key}>
+                                    <CaseCard
+                                        item={c}
+                                        error={errors[c.key]}
+                                        maxReports={options.maxReports}
+                                        onDecide={(action) => setPending({ kind: 'decide', item: c, action })}
+                                    />
+                                </li>
+                            ))}
+                        </ul>
+                    )}
+                    {props.hiddenProfiles.more && (
+                        <p className="text-mute mt-2 text-sm">{t('admin.reports.hidden_list.more', { shown: number(options.maxCases) })}</p>
+                    )}
+                </section>
+            )}
 
             <section className={cn(panel, 'mt-5')} aria-labelledby="admin-reports-decided">
                 <h2 id="admin-reports-decided" className={sub}>
@@ -446,7 +516,13 @@ function CaseCard({
                 <span className={tag}>
                     {t(c.kind === 'report' && a.target === 'other' ? 'admin.reports.kind.other' : `admin.reports.kind.${c.kind}`)}
                 </span>
-                <span className={cn(tag, c.state === 'in_progress' ? 'bg-soft' : 'bg-sun text-[#2b2000]')}>
+                {c.urgent && <span className={cn(tag, 'bg-alert text-white')}>{t('admin.reports.urgent')}</span>}
+                <span
+                    className={cn(
+                        tag,
+                        c.state === 'in_progress' ? 'bg-soft' : c.state === 'hidden' ? 'bg-alert/15 text-alert' : 'bg-sun text-[#2b2000]',
+                    )}
+                >
                     {t(`admin.reports.state.${c.state}`)}
                 </span>
                 {c.latest_at && <span className="text-mute text-sm">{relativeTime(c.latest_at, locale)}</span>}
@@ -489,6 +565,8 @@ function CaseCard({
             {c.kind === 'virtual_trial' && !a.gone && <VirtualTrialAbout about={a} />}
 
             {c.kind === 'scholarship' && !a.gone && <ScholarshipAbout about={a} />}
+
+            {isProfile(c.kind) && !a.gone && <ProfileAbout about={a} card={c.kind === 'player_profile'} />}
 
             {c.kind === 'post' && !a.gone && (
                 <div className="text-sm">
@@ -728,6 +806,57 @@ function ScholarshipAbout({ about: a }: { about: About }) {
                 <a href={a.link} className={cn(linkBtn, 'mt-1 inline-block')}>
                     {t('admin.reports.open_scholarships')}
                 </a>
+            )}
+        </div>
+    );
+}
+
+/**
+ * A reported profile (ProfileReports::about): whether members see it now, the account (suspending stays on Accounts), what
+ * its card shows, and the team's hide with the reason the member reads.
+ */
+function ProfileAbout({ about: a, card }: { about: About; card: boolean }) {
+    const t = useT();
+    const { intl } = useLocale();
+    const labels = useLabels();
+    const place = [a.city ? isolate(a.city) : '', labels.country(a.country)].filter(Boolean).join(', ');
+    return (
+        <div className="text-sm">
+            <p className="flex flex-wrap items-center gap-2">
+                <span className={cn(tag, a.shown ? 'bg-mint text-[#0b5d3b]' : 'bg-soft')}>
+                    {t(a.shown ? 'admin.reports.profile.shown' : 'admin.reports.profile.not_shown')}
+                </span>
+                {a.account_status === 'suspended' && <span className={cn(tag, 'bg-alert text-white')}>{t('admin.accounts.status.suspended')}</span>}
+                {place && <span>{place}</span>}
+            </p>
+            {a.account && (
+                <p className="mt-1 [overflow-wrap:anywhere]">
+                    {t('admin.reports.profile.account', { name: isolate(a.account), role: a.role ? t(`roles.${a.role}`) : '' })}
+                </p>
+            )}
+            {a.licence && <p className="mt-1 [overflow-wrap:anywhere]">{t('admin.reports.profile.licence', { licence: isolate(a.licence) })}</p>}
+            {a.text && <Excerpt text={a.text} />}
+            {a.hidden && (
+                <div className="mt-1.5">
+                    <p className="text-alert font-semibold">
+                        {t('admin.reports.profile.hidden', { date: a.hidden.since ? shortDate(a.hidden.since, intl) : '' })}
+                    </p>
+                    {a.hidden.reason && <Excerpt text={a.hidden.reason} />}
+                </div>
+            )}
+            {(a.link || a.accounts) && (
+                <p className="mt-1 flex flex-wrap gap-x-4">
+                    {a.link && (
+                        <a href={a.link} className={linkBtn}>
+                            {t(card ? 'admin.reports.profile.open_card' : 'admin.reports.profile.open_page')}
+                        </a>
+                    )}
+                    {a.accounts && (
+                        <a href={a.accounts} className={linkBtn}>
+                            {t('admin.reports.profile.open_account')}
+                        </a>
+                    )}
+                </p>
             )}
         </div>
     );

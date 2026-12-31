@@ -10,7 +10,9 @@ import { useState } from 'react';
 
 /** PlayerCardController::ownerData / CoachCvController::ownerData: the public link, or why it can't be shared (no switch then). */
 export interface CardShareData {
-    block: 'minor' | 'no_dob' | 'no_profile' | 'suspended' | null;
+    /** hidden: by the Contactfoot team after a report (decisions.md 2026-12-31), with `reason`. */
+    block: 'minor' | 'no_dob' | 'no_profile' | 'suspended' | 'hidden' | null;
+    reason?: string | null;
     url: string | null;
     since: string | null;
 }
@@ -90,6 +92,11 @@ export function CardShare({ data, kind = 'player' }: { data: CardShareData; kind
             {data.block ? (
                 <p className="text-mute mt-1 text-sm" role="note">
                     {t(own(`errors.${data.block}`))}
+                    {data.block === 'hidden' && data.reason && (
+                        <span className="block [overflow-wrap:anywhere]">
+                            {t('profile_report.hidden.reason', { reason: `\u2068${data.reason}\u2069` })}
+                        </span>
+                    )}
                 </p>
             ) : (
                 <>

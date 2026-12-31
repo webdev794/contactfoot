@@ -185,18 +185,6 @@
         }
     },
     "agents.card.contact": "Contact",
-    "agents.card.report": {
-        "manual": {
-            "fr": "Signaler",
-            "en": "Report",
-            "es": "Denunciar",
-            "pt": "Denunciar",
-            "de": "Melden",
-            "ru": "Пожаловаться",
-            "zh": "举报",
-            "ar": "إبلاغ"
-        }
-    },
     "agents.card.you": {
         "manual": {
             "fr": "C'est votre profil.",

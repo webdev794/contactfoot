@@ -59,7 +59,8 @@ class SponsorsController extends Controller
         $own = $user?->isSponsor() ? $user->sponsorProfile()->first() : null;
         $profiles = SponsorProfile::inDirectory()->with('approvedText')->get();
         // Part 2b: the sponsor's own programme shows on their page as typed, also while its first texts wait for the team.
-        if ($own !== null && $own->listed && ! $user->isSuspended() && ! $profiles->contains('id', $own->id)) {
+        // Not while the Contactfoot team hides it after a report: the panel above the cards says so (decisions.md 2026-12-31).
+        if ($own !== null && $own->listed && ! $user->isSuspended() && ! $own->isHiddenByTeam() && ! $profiles->contains('id', $own->id)) {
             $profiles->push($own);
         }
         $texts = fn (SponsorProfile $p) => $p->user_id === $user?->id ? null : $p->approvedText;
@@ -104,6 +105,8 @@ class SponsorsController extends Controller
             'myProfile' => $own ? [
                 ...$this->profileData($own),
                 'listed' => $own->listed,
+                // Hidden by the Contactfoot team after a report (decisions.md 2026-12-31), with the reason it gave.
+                'teamHidden' => $own->teamHidden(),
                 'pack' => $own->pack,
                 'pack_requested_at' => $own->pack_requested_at?->toIso8601String(),
                 // Administration › Requests (2026-12-31): where the team stands on the pack request (never its note).
