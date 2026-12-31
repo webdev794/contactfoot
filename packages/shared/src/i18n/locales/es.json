@@ -1788,7 +1788,6 @@
     "messages.no_messages": "Aún no hay mensajes. Escribe el primero.",
     "messages.note": "Mensajería protegida: los menores de 18 años solo hablan con clubes y academias verificados, y su padre o madre recibe una copia. Bloquea o denuncia cualquier conversación dudosa.",
     "messages.placeholder": "Tu mensaje…",
-    "messages.report.hint": "El equipo de Contactfoot podrá leer esta conversación para revisar la denuncia.",
     "messages.report.hint_files": "El equipo de Contactfoot podrá leer esta conversación y abrir sus fotos y archivos para revisar la denuncia.",
     "messages.report.open": "Denunciar",
     "messages.report.thanks": "Gracias. Nuestro equipo revisará esta conversación. También puedes bloquearla.",

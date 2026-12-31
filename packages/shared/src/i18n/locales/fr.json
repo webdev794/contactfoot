@@ -1788,7 +1788,6 @@
     "messages.no_messages": "Aucun message pour l'instant. Écrivez le premier.",
     "messages.note": "Messagerie protégée : les moins de 18 ans n'échangent qu'avec des clubs et académies vérifiés, et leur parent reçoit une copie. Bloquez ou signalez toute conversation douteuse.",
     "messages.placeholder": "Votre message…",
-    "messages.report.hint": "L'équipe Contactfoot pourra lire cette conversation pour vérifier le signalement.",
     "messages.report.hint_files": "L'équipe Contactfoot pourra lire cette conversation et ouvrir ses photos et fichiers pour vérifier le signalement.",
     "messages.report.open": "Signaler",
     "messages.report.thanks": "Merci. Notre équipe va examiner cette conversation. Vous pouvez aussi la bloquer.",
