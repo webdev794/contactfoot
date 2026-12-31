@@ -87,6 +87,22 @@ it('draws the focus ring inside the buttons of a clipped (overflow-hidden) butto
             }
         }
     }
+    // B313: every segmented button group of the site (rounded 10 or 12 px, overflow-hidden, border), e.g. Plans'
+    // Monthly / Yearly, News and Community categories, not only the four pages above.
+    $groups = 0;
+    $files = new RecursiveIteratorIterator(new RecursiveDirectoryIterator(resource_path('js')));
+    foreach ($files as $file) {
+        if (! $file->isFile() || $file->getExtension() !== 'tsx') {
+            continue;
+        }
+        foreach (explode("\n", file_get_contents($file->getPathname())) as $n => $line) {
+            if (preg_match('/overflow-hidden rounded-\[1[02]px\] border(\s|"|$)/', $line)) {
+                $groups++;
+                expect(str_contains($line, 'focus-inset'))->toBeTrue($file->getFilename().':'.($n + 1));
+            }
+        }
+    }
+    expect($groups)->toBeGreaterThanOrEqual(8);
 });
 
 it('links each field error to its field and never uses a positive tabindex', function () {
