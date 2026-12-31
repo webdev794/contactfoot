@@ -305,6 +305,8 @@ it('shows the latest season with matches even when goals and assists were left b
 });
 
 it('shows the contract status only when the player chose to and the current club confirmed it, never for an under-18 (B136)', function () {
+    // B315: month counts below (subMonths) overflow at a month's end (31 Dec - 6 months = 1 Jul): run on the 15th.
+    $this->travelTo(today()->setDay(15)->setTime(12, 0));
     $staff = cpStaff();
     $club = Club::factory()->verified()->create(['name' => 'Confirm FC']);
     $on = today()->toDateString();
