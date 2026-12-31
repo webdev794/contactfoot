@@ -54,6 +54,10 @@ it('uses a named limiter with its own counter on every throttled site route', fu
     // Network › Community: "Show older posts" pages (decisions.md 2026-12-31).
     $named = [...$named, 'community-pages'];
     expect(collect(Route::getRoutes()->getByName('community.older')->gatherMiddleware()))->toContain('throttle:community-pages');
+    // Messages: attachments (decisions.md 2026-12-31): sending a photo or PDF, and opening the files.
+    $named = [...$named, 'message-attachments', 'message-attachments-view'];
+    expect(collect(Route::getRoutes()->getByName('messages.files.store')->gatherMiddleware()))->toContain('throttle:message-attachments')
+        ->and(collect(Route::getRoutes()->getByName('messages.files.show')->gatherMiddleware()))->toContain('throttle:message-attachments-view');
     foreach ($named as $name) {
         expect(RateLimiter::limiter($name))->not->toBeNull();
     }
