@@ -33,7 +33,7 @@ How to resume: open the project and tell Claude "read notes/resume_notes.md and 
    - job 47 (draft): Report this profile, and verify B324/B325;
    - then a job for the 4 stream-b commits, verifying B323/B326/B327.
 3. **Workers:**
-   - A: B328, and log and fix **B330**. B330: plurals.test.ts has 3 failures on main. In the photographers' portfolio.tsx, `count: number(...)` is passed. Arabic `admin.reports.trial_sent.two` repeats the number (spec 87). Run the test again first for the exact lines.
+   - A: B328, and log and fix **B331**. B331: plurals.test.ts has 3 failures on main. In the photographers' portfolio.tsx, `count: number(...)` is passed. Arabic `admin.reports.trial_sent.two` repeats the number (spec 87). Run the test again first for the exact lines.
    - B: B329 (accented names sort after Z; paging cursor), then task 3 in `taskB-1231d.txt` (admin paging for Sponsor texts, News, Scores).
 4. **Client list:** tested items go under the 2027-01-01 date:
    - Report this profile;
@@ -45,7 +45,7 @@ How to resume: open the project and tell Claude "read notes/resume_notes.md and 
 - Phone check of **APK preview 7**: B269 offline (`adb logcat -s ReactNativeJS`, `CF-OFFLINE`), B310 PNG/SVG shared as files, and message files in the app (file picker, PDF download).
 - Then the iPhone (WebKit) check.
 - The APK link goes in today's client list only if it passes.
-- The result is written below this entry.
+- **Result so far (18:11):** B269 passed on preview 7. B310 failed: the bridge did not parse. New B330: message PDFs give 404 in the app (cookie path). Both are fixed in 882d313. APK preview 8 is building: EAS 6489dab6-6917-4f08-8c78-1c1d0b8b6444, from the build copy at 882d313, polled by `main-setup/poll-build.sh`. Next: install it on the emulator; check the QR PNG/SVG, "Copy my data", the PDF download and B269 once more; then the iPhone check. Push scan paths now point to E:.
 
 **Time estimate:**
 - merge: about 30 minutes;
