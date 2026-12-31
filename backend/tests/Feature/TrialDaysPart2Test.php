@@ -332,7 +332,7 @@ it('keeps the Edit form open with the typed values and its reason when the save 
     $page = file_get_contents(resource_path('js/pages/trial-days/index.tsx'));
     expect($page)->not->toContain('editing && d.editable')
         ->toContain('{editing && (')
-        ->toContain('<FieldError message={errors.free_trial_declared ?? errors.trial_day} />')
+        ->toContain('<FieldError message={errors.trial_day} />')
         ->toContain("{event && !event.editable && (\n                        <button type=\"button\" onClick={onDone}")
         ->toContain("setConfirm(false);\n                    setEditing(false);");
 
@@ -342,5 +342,15 @@ it('keeps the Edit form open with the typed values and its reason when the save 
         foreach (['edit_cancelled', 'edit_past', 'edit_review'] as $reason) {
             expect($l["trial_days.errors.$reason"] ?? '')->not->toBe('');
         }
+    }
+});
+
+it('puts the free-trial declaration\'s error right after its box on Trial days and Virtual trials, so the box is linked to it (B317)', function () {
+    // InputError links the error to the last field before it in the same block: the checkbox, not the button.
+    foreach (['trial-days' => 'errors.trial_day', 'virtual-trials' => 'errors.trial'] as $page => $eventError) {
+        $source = file_get_contents(resource_path("js/pages/$page/index.tsx"));
+        expect($source)->toMatch("#onChange=\\{\\(e\\) => form\\.setData\\('free_trial_declared', e\\.target\\.checked\\)\\}[\\s\\S]{0,300}</label>\\s*<FieldError message=\\{errors\\.free_trial_declared\\} />#")
+            ->toContain("<FieldError message={{$eventError}} />")
+            ->not->toContain('errors.free_trial_declared ??');
     }
 });

@@ -993,19 +993,24 @@ function TrialDayForm({ clubs, options, event, onDone }: { clubs: Props['clubs']
                         />
                         <span>{t('trial_days.form.womens')}</span>
                     </label>
-                    <label className="flex items-start gap-2 text-sm sm:col-span-2">
-                        <input
-                            type="checkbox"
-                            checked={form.data.free_trial_declared}
-                            onChange={(e) => form.setData('free_trial_declared', e.target.checked)}
-                            className="mt-1 size-4"
-                        />
-                        <span>{t('trial_days.form.free')}</span>
-                    </label>
+                    {/* B317: the declaration's error right after its box, so the box gets aria-invalid / aria-describedby. */}
+                    <div className="sm:col-span-2">
+                        <label className="flex items-start gap-2 text-sm">
+                            <input
+                                type="checkbox"
+                                checked={form.data.free_trial_declared}
+                                onChange={(e) => form.setData('free_trial_declared', e.target.checked)}
+                                className="mt-1 size-4"
+                            />
+                            <span>{t('trial_days.form.free')}</span>
+                        </label>
+                        <FieldError message={errors.free_trial_declared} />
+                    </div>
                 </>
             )}
             <div className="sm:col-span-2">
-                <FieldError message={errors.free_trial_declared ?? errors.trial_day} />
+                {/* A refused rule of the whole event (club not verified, under review…): no single field. */}
+                <FieldError message={errors.trial_day} />
                 {event && registered > 0 && <p className="text-mute mb-1 text-[13px]">{t('trial_days.edit.players_told')}</p>}
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                     <button type="submit" disabled={form.processing} className={cn(btnPitch, 'mt-1')}>

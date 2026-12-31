@@ -801,17 +801,22 @@ function CreateTrial({ clubs, options, onDone }: { clubs: Props['clubs']; option
                 </div>
                 <FieldError message={drillError} />
             </fieldset>
-            <label className="flex items-start gap-2 text-sm sm:col-span-2">
-                <input
-                    type="checkbox"
-                    checked={form.data.free_trial_declared}
-                    onChange={(e) => form.setData('free_trial_declared', e.target.checked)}
-                    className="mt-1 size-4"
-                />
-                <span>{t('virtual_trials.form.free')}</span>
-            </label>
+            {/* B317: the declaration's error right after its box, so the box gets aria-invalid / aria-describedby. */}
             <div className="sm:col-span-2">
-                <FieldError message={errors.free_trial_declared ?? errors.trial} />
+                <label className="flex items-start gap-2 text-sm">
+                    <input
+                        type="checkbox"
+                        checked={form.data.free_trial_declared}
+                        onChange={(e) => form.setData('free_trial_declared', e.target.checked)}
+                        className="mt-1 size-4"
+                    />
+                    <span>{t('virtual_trials.form.free')}</span>
+                </label>
+                <FieldError message={errors.free_trial_declared} />
+            </div>
+            <div className="sm:col-span-2">
+                {/* A refused rule of the whole trial (club not verified…): no single field. */}
+                <FieldError message={errors.trial} />
                 <button type="submit" disabled={form.processing} className={cn(btnPitch, 'mt-1')}>
                     {t('virtual_trials.form.publish')}
                 </button>
