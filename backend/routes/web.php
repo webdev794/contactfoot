@@ -278,6 +278,8 @@ Route::middleware(['auth', 'admin', 'throttle:admin-actions'])->prefix('photogra
 // and players without a date of birth read, like and report only: CommunityPost::postBlockReason). No contact button:
 // no conversation starts from a post. Reports for money / a minor at risk hide the post pending review.
 Route::get('community', [CommunityController::class, 'show'])->name('community');
+// "Show older posts" (JSON, keyset pages of 50; guests too, by IP).
+Route::get('community/posts', [CommunityController::class, 'older'])->middleware('throttle:community-pages')->name('community.older');
 Route::post('community', [CommunityController::class, 'store'])->middleware(['auth', 'throttle:community-posts'])->name('community.store');
 Route::delete('community/{post}', [CommunityController::class, 'destroy'])->middleware(['auth', 'throttle:community-posts'])->name('community.destroy');
 Route::post('community/{post}/like', [CommunityController::class, 'like'])->middleware(['auth', 'throttle:community-likes'])->name('community.like');

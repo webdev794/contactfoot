@@ -84,7 +84,7 @@ it('is a console tab for active admins only, listing the three kinds of request 
     $props = arqProps($this, $admin);
     // Open (default) = waiting or contacted: the closed plan request is not there.
     expect(collect($props['requests']['rows'])->pluck('key')->all())->toBe(['gift-'.$gift->id, 'photographer-'.$photo->id])
-        ->and($props['requests']['types'])->toBe(['plan' => 0, 'gift' => 1, 'photographer' => 1])
+        ->and($props['requests']['types'])->toBe(['plan' => 0, 'gift' => 1, 'photographer' => 1, 'sponsor' => 0])
         ->and($props['requests']['statuses'])->toBe(['open' => 2, 'waiting' => 2, 'contacted' => 0, 'closed' => 1, 'all' => 3])
         ->and($props['waiting']['requests'])->toBe(2);
     $all = arqProps($this, $admin, ['status' => 'all']);
@@ -202,7 +202,7 @@ it('seeds the demo requests once, with one already contacted by the team', funct
     $this->seed(DemoSeeder::class);
     $admin = User::where('email', 'admin@example.com')->first();
     $props = arqProps($this, $admin, ['status' => 'all']);
-    expect($props['requests']['types'])->toBe(['plan' => 2, 'gift' => 2, 'photographer' => 1])
+    expect($props['requests']['types'])->toBe(['plan' => 2, 'gift' => 2, 'photographer' => 1, 'sponsor' => 0])
         ->and($props['requests']['statuses']['contacted'])->toBe(1)
         ->and(AuditLog::where('action', DemoSeeder::ADMIN_REQUESTS_SEEDED_ACTION)->count())->toBe(1);
     $this->seed(DemoSeeder::class);

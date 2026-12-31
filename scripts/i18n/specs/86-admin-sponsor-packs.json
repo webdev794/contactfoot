@@ -1,0 +1,87 @@
+{
+    "// note": "Administration › Requests: sponsors' pack requests (2026-12-31, decisions.md 'Administration › Requests: sponsors' pack requests'). The intro moved here from 67-admin-3b.json (now names sponsor packs). The sponsor's status reuses pricing.review.* (spec 67). Manual texts: review by native speakers.",
+    "admin.requests.intro": {
+        "manual": {
+            "fr": "Abonnements, cadeaux Joueur Pro, Photographe Pro et offres de sponsoring : ce que les membres ont demandé alors que rien ne peut être payé. Contactez le membre si besoin (retrouvez-le dans Comptes), puis indiquez où en est la demande. Rien n'est payé et aucune formule ne change ici. Le membre voit seulement le statut sur la page Abonnements (un sponsor : sur la page Sponsors), jamais votre note.",
+            "en": "Plans, Player Pro gifts, Photographer Pro and sponsor packs: what members asked for while nothing can be paid. Contact the member if needed (find them on Accounts), then mark where the request stands. Nothing is paid and no plan changes here. The member only sees the status on Plans (a sponsor: on Sponsors), never your note.",
+            "es": "Planes, regalos Jugador Pro, Fotógrafo Pro y paquetes de patrocinio: lo que pidieron los miembros mientras no se puede pagar nada. Contacta al miembro si hace falta (búscalo en Cuentas) y luego indica en qué punto está la solicitud. Aquí no se paga nada ni cambia ningún plan. El miembro solo ve el estado en Planes (un patrocinador: en Patrocinadores), nunca tu nota.",
+            "pt": "Planos, ofertas Jogador Pro, Fotógrafo Pro e pacotes de patrocínio: o que os membros pediram enquanto nada pode ser pago. Contacte o membro se for preciso (encontre-o em Contas) e depois indique em que ponto está o pedido. Nada é pago e nenhum plano muda aqui. O membro só vê o estado em Planos (um patrocinador: em Patrocinadores), nunca a sua nota.",
+            "de": "Tarife, Spieler-Pro-Geschenke, Fotograf Pro und Sponsorenpakete: was Mitglieder angefragt haben, solange nichts bezahlt werden kann. Kontaktiere das Mitglied bei Bedarf (unter Konten zu finden) und markiere dann den Stand der Anfrage. Hier wird nichts bezahlt und kein Tarif geändert. Das Mitglied sieht nur den Status unter Tarife (ein Sponsor: unter Sponsoren), nie deine Notiz.",
+            "ru": "Тарифы, подарки «Игрок Pro», «Фотограф Pro» и спонсорские пакеты: то, что запросили участники, пока оплатить ничего нельзя. При необходимости свяжитесь с участником (найдите его в разделе «Учётные записи»), затем отметьте, на каком этапе заявка. Здесь ничего не оплачивается и тарифы не меняются. Участник видит только статус на странице «Тарифы» (спонсор — на странице «Спонсоры»), но не вашу заметку.",
+            "zh": "套餐、Player Pro 赠送、Photographer Pro 和赞助套餐：在目前无法付款期间会员提出的申请。如有需要请联系会员（可在“账号”中找到），然后标记申请的进展。此处不收取任何费用，也不更改任何套餐。会员只能在“套餐”页面看到状态（赞助商：在“赞助商”页面），看不到您的备注。",
+            "ar": "الاشتراكات وهدايا اللاعب Pro والمصوّر Pro وباقات الرعاية: ما طلبه الأعضاء في حين لا يمكن دفع أي شيء. تواصل مع العضو عند الحاجة (تجده في الحسابات)، ثم حدّد أين وصل الطلب. لا يُدفع أي شيء ولا تتغيّر أي باقة هنا. يرى العضو الحالة فقط في صفحة الاشتراكات (الراعي: في صفحة الرعاة)، ولا يرى ملاحظتك أبدًا."
+        }
+    },
+    "admin.requests.type.sponsor": {
+        "manual": {
+            "fr": "Offres de sponsoring",
+            "en": "Sponsor packs",
+            "es": "Paquetes de patrocinio",
+            "pt": "Pacotes de patrocínio",
+            "de": "Sponsorenpakete",
+            "ru": "Спонсорские пакеты",
+            "zh": "赞助套餐",
+            "ar": "باقات الرعاية"
+        }
+    },
+    "admin.requests.pack_line": {
+        "manual": {
+            "fr": "Offre de sponsoring : {pack} · {price}",
+            "en": "Sponsor pack: {pack} · {price}",
+            "es": "Paquete de patrocinio: {pack} · {price}",
+            "pt": "Pacote de patrocínio: {pack} · {price}",
+            "de": "Sponsorenpaket: {pack} · {price}",
+            "ru": "Спонсорский пакет: {pack} · {price}",
+            "zh": "赞助套餐：{pack} · {price}",
+            "ar": "باقة الرعاية: {pack} · {price}"
+        }
+    },
+    "admin.requests.brand": {
+        "manual": {
+            "fr": "Programme : {name} · {kind} · {country}",
+            "en": "Programme: {name} · {kind} · {country}",
+            "es": "Programa: {name} · {kind} · {country}",
+            "pt": "Programa: {name} · {kind} · {country}",
+            "de": "Programm: {name} · {kind} · {country}",
+            "ru": "Программа: {name} · {kind} · {country}",
+            "zh": "计划：{name} · {kind} · {country}",
+            "ar": "البرنامج: {name} · {kind} · {country}"
+        }
+    },
+    "admin.requests.not_listed_sponsor": {
+        "manual": {
+            "fr": "Pas affiché dans Sponsors",
+            "en": "Not listed on Sponsors",
+            "es": "No aparece en Patrocinadores",
+            "pt": "Não aparece em Patrocinadores",
+            "de": "Nicht unter Sponsoren gelistet",
+            "ru": "Не показан в разделе «Спонсоры»",
+            "zh": "未在“赞助商”中列出",
+            "ar": "غير معروض في الرعاة"
+        }
+    },
+    "admin.requests.sponsor_contacted_text": {
+        "manual": {
+            "fr": "Notez comment l'équipe a contacté le sponsor. Sur la page Sponsors, le sponsor voit seulement « Contactfoot vous a contacté à ce sujet », jamais la note.",
+            "en": "Note how the team contacted the sponsor. On Sponsors, the sponsor only sees \"Contactfoot contacted you about it\", never the note.",
+            "es": "Anota cómo contactó el equipo al patrocinador. En Patrocinadores, el patrocinador solo ve «Contactfoot te contactó al respecto», nunca la nota.",
+            "pt": "Registe como a equipa contactou o patrocinador. Em Patrocinadores, o patrocinador só vê «A Contactfoot contactou-o sobre isto», nunca a nota.",
+            "de": "Notiere, wie das Team den Sponsor kontaktiert hat. Unter Sponsoren sieht der Sponsor nur „Contactfoot hat dich dazu kontaktiert“, nie die Notiz.",
+            "ru": "Запишите, как команда связалась со спонсором. На странице «Спонсоры» спонсор видит только «Contactfoot связался с вами по этому поводу», но не заметку.",
+            "zh": "请记录团队如何联系了该赞助商。赞助商在“赞助商”页面只会看到“Contactfoot 已就此联系您”，看不到备注。",
+            "ar": "دوّن كيف تواصل الفريق مع الراعي. في صفحة الرعاة يرى الراعي فقط «تواصلت معك Contactfoot بشأنه»، ولا يرى الملاحظة أبدًا."
+        }
+    },
+    "admin.requests.sponsor_closed_text": {
+        "manual": {
+            "fr": "Sur la page Sponsors, le sponsor voit « Contactfoot a clôturé cette demande ». Rien n'est payé et son profil ne change pas.",
+            "en": "On Sponsors, the sponsor sees \"Contactfoot closed this request\". Nothing is paid and their profile does not change.",
+            "es": "En Patrocinadores, el patrocinador ve «Contactfoot cerró esta solicitud». No se paga nada y su perfil no cambia.",
+            "pt": "Em Patrocinadores, o patrocinador vê «A Contactfoot fechou este pedido». Nada é pago e o perfil não muda.",
+            "de": "Unter Sponsoren sieht der Sponsor „Contactfoot hat diese Anfrage geschlossen“. Es wird nichts bezahlt und das Profil ändert sich nicht.",
+            "ru": "На странице «Спонсоры» спонсор видит «Contactfoot закрыл эту заявку». Ничего не оплачивается, профиль не меняется.",
+            "zh": "赞助商在“赞助商”页面会看到“Contactfoot 已关闭此申请”。不收取任何费用，其资料也不会改变。",
+            "ar": "في صفحة الرعاة يرى الراعي «أغلقت Contactfoot هذا الطلب». لا يُدفع أي شيء ولا يتغيّر ملفه."
+        }
+    }
+}

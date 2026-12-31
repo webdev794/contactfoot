@@ -103,6 +103,9 @@ class SponsorsController extends Controller
                 'listed' => $own->listed,
                 'pack' => $own->pack,
                 'pack_requested_at' => $own->pack_requested_at?->toIso8601String(),
+                // Administration › Requests (2026-12-31): where the team stands on the pack request (never its note).
+                'pack_status' => $own->pack && $own->pack_requested_at ? ($own->pack_review_status ?? 'waiting') : null,
+                'pack_status_at' => $own->pack_review_status ? $own->pack_reviewed_at?->toIso8601String() : null,
                 // Part 2b: approved, pending or refused (with the reason), and the texts players see meanwhile.
                 'review' => $own->textReview(),
             ] : null,

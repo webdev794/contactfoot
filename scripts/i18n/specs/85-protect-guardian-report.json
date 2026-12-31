@@ -193,6 +193,19 @@
             "ar": "إرسال البلاغ"
         }
     },
+    "protect.guardian.gone": {
+        "// note": "B318: the link changed while the page was open (held, ended, or the reporter's own link stopped counting): never says how, so another parent does not learn that the child reported someone.",
+        "manual": {
+            "fr": "Ce lien ne peut plus être signalé d'ici : rien n'a été envoyé. La liste a été mise à jour.",
+            "en": "This link can no longer be reported from here: nothing was sent. The list has been updated.",
+            "es": "Este vínculo ya no se puede denunciar desde aquí: no se envió nada. La lista se ha actualizado.",
+            "pt": "Esta ligação já não pode ser denunciada daqui: nada foi enviado. A lista foi atualizada.",
+            "de": "Diese Verbindung kann hier nicht mehr gemeldet werden: Es wurde nichts gesendet. Die Liste wurde aktualisiert.",
+            "ru": "На эту связь больше нельзя пожаловаться отсюда: ничего не отправлено. Список обновлён.",
+            "zh": "此处已无法再举报该关联：未发送任何内容。列表已更新。",
+            "ar": "لم يعد بالإمكان الإبلاغ عن هذا الرابط من هنا: لم يُرسَل أي شيء. تم تحديث القائمة."
+        }
+    },
     "protect.guardian.sent_child": {
         "manual": {
             "fr": "Signalement envoyé. Le lien avec {name} est suspendu jusqu'à ce que l'équipe Contactfoot le vérifie : d'ici là, {name} ne peut plus agir comme votre parent ou tuteur.",

@@ -1,0 +1,52 @@
+{
+    "// note": "Network › Community: \"Show older posts\" pages after the first 100 posts (2026-12-31, decisions.md 'Community: paging past 100 posts'). Manual texts: review by native speakers.",
+
+    "community.more.show": {
+        "manual": {
+            "fr": "Voir les publications plus anciennes",
+            "en": "Show older posts",
+            "es": "Ver publicaciones anteriores",
+            "pt": "Ver publicações anteriores",
+            "de": "Ältere Beiträge anzeigen",
+            "ru": "Показать более ранние публикации",
+            "zh": "显示更早的帖子",
+            "ar": "عرض المنشورات الأقدم"
+        }
+    },
+    "community.more.loading": {
+        "manual": {
+            "fr": "Chargement…",
+            "en": "Loading…",
+            "es": "Cargando…",
+            "pt": "A carregar…",
+            "de": "Wird geladen…",
+            "ru": "Загрузка…",
+            "zh": "正在加载…",
+            "ar": "جارٍ التحميل…"
+        }
+    },
+    "community.more.none": {
+        "manual": {
+            "fr": "Il n'y a pas d'autres publications.",
+            "en": "No more posts.",
+            "es": "No hay más publicaciones.",
+            "pt": "Não há mais publicações.",
+            "de": "Keine weiteren Beiträge.",
+            "ru": "Других публикаций нет.",
+            "zh": "没有更多帖子了。",
+            "ar": "لا توجد منشورات أخرى."
+        }
+    },
+    "community.more.error": {
+        "manual": {
+            "fr": "Les publications plus anciennes n'ont pas pu être chargées. Vérifiez votre connexion et réessayez.",
+            "en": "Older posts could not be loaded. Check your connection and try again.",
+            "es": "No se pudieron cargar las publicaciones anteriores. Comprueba tu conexión e inténtalo de nuevo.",
+            "pt": "Não foi possível carregar as publicações anteriores. Verifique a sua ligação e tente novamente.",
+            "de": "Ältere Beiträge konnten nicht geladen werden. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
+            "ru": "Не удалось загрузить более ранние публикации. Проверьте подключение и попробуйте ещё раз.",
+            "zh": "无法加载更早的帖子。请检查网络连接后重试。",
+            "ar": "تعذّر تحميل المنشورات الأقدم. تحقّق من اتصالك وحاول مرة أخرى."
+        }
+    }
+}

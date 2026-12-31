@@ -4,6 +4,7 @@ import { FieldError, inputClass } from '@/components/passport/fields';
 import { openAuthDialog } from '@/components/site/account-menu';
 import { HeroStat, SiteHero } from '@/components/site/site-hero';
 import SiteLayout from '@/layouts/site-layout';
+import { getJson } from '@/lib/http';
 import { useLocale, useT } from '@/lib/i18n';
 import { useLabels } from '@/lib/labels';
 import { initials } from '@/lib/site';
@@ -13,7 +14,7 @@ import * as Dialog from '@radix-ui/react-dialog';
 import { relativeTime } from '@shared/i18n';
 import { checkMessage } from '@shared/offerChecker';
 import { EyeOff, Heart, TriangleAlert } from 'lucide-react';
-import { FormEvent, useState } from 'react';
+import { FormEvent, useEffect, useMemo, useRef, useState } from 'react';
 
 /** How a post is signed: the person (role code) or, for club staff, their verified club (club | academy). */
 interface Author {
@@ -39,18 +40,36 @@ interface Post {
 
 interface Props {
     stats: { open_offers: number; countries_covered: number; new_today: number };
+    /** The first page (newest 100). */
     posts: Post[];
+    /** Where "Show older posts" goes on ("unix.id" of the last row the server read), null when nothing is older. */
+    more: string | null;
     viewer: {
         id: number | null;
         /** Why this account can't post (community.errors.*): suspended | minor | no_birth_date | club_unverified. */
         postBlock: string | null;
         postAs: Author | null;
     };
-    options: { categories: string[]; maxLength: number; reportTypes: string[] };
+    options: { categories: string[]; maxLength: number; reportTypes: string[]; hidesAtOnce: string[] };
+}
+
+/** Keyset position of a post or a cursor: [unix seconds, id]; a larger pair is newer. */
+type Position = [number, number];
+const positionOf = (p: Post): Position => [Math.floor(Date.parse(p.created_at ?? '') / 1000) || 0, p.id];
+const parseCursor = (c: string): Position => c.split('.').map(Number) as Position;
+const newer = (a: Position, b: Position) => a[0] > b[0] || (a[0] === b[0] && a[1] > b[1]);
+/** The older of two "complete down to" cursors; null (nothing older left) wins. */
+const olderCursor = (a: string | null, b: string | null) => (a === null || b === null ? null : newer(parseCursor(a), parseCursor(b)) ? b : a);
+
+/** Posts by id (the later list wins), newest first. */
+function mergePosts(...lists: Post[][]): Post[] {
+    const byId = new Map<number, Post>();
+    for (const list of lists) for (const p of list) byId.set(p.id, p);
+    return [...byId.values()].sort((a, b) => (newer(positionOf(a), positionOf(b)) ? -1 : 1));
 }
 
 const chip = 'inline-flex items-center rounded-full bg-soft px-2.5 py-0.5 text-[13px] font-semibold';
-const reload = { preserveScroll: true, only: ['posts'] };
+const reload = { preserveScroll: true, only: ['posts', 'more'] };
 
 // Warnings of each post text already checked (B92: the list re-renders on every keystroke in the form).
 const warningCache = new Map<string, string[]>();
@@ -70,12 +89,20 @@ function warningsOf(body: string): string[] {
     return out;
 }
 
-export default function Community({ stats, posts, viewer, options }: Props) {
+export default function Community({ stats, posts, more, viewer, options }: Props) {
     const t = useT();
     const { number } = useLocale();
     const [category, setCategory] = useState('');
     const [reporting, setReporting] = useState<Post | null>(null);
-    const shown = posts.filter((p) => !category || p.category === category);
+    const older = useOlderPosts(posts, more, options.hidesAtOnce);
+    const view = older.view(category);
+    // The last page came in: the button is gone, so its focus goes to "No more posts" (keyboard users keep their place).
+    const endNote = useRef<HTMLParagraphElement>(null);
+    const wasLoading = useRef(false);
+    useEffect(() => {
+        if (wasLoading.current && !older.loading && document.activeElement === document.body) endNote.current?.focus();
+        wasLoading.current = older.loading;
+    });
 
     return (
         <SiteLayout
@@ -120,26 +147,116 @@ export default function Community({ stats, posts, viewer, options }: Props) {
                     </div>
 
                     <div aria-live="polite" className="mt-3">
-                        {shown.length === 0 ? (
+                        {view.posts.length === 0 ? (
                             <p className={cn(panel, 'text-mute text-center')}>
-                                {posts.length === 0 ? t('community.empty.none') : t('community.empty.filtered')}
+                                {posts.length === 0 && view.end === null ? t('community.empty.none') : t('community.empty.filtered')}
                             </p>
                         ) : (
                             <ul className="flex flex-col gap-3">
-                                {shown.map((p) => (
+                                {view.posts.map((p) => (
                                     <li key={p.id}>
-                                        <PostCard post={p} signedIn={viewer.id !== null} onReport={() => setReporting(p)} />
+                                        <PostCard post={p} signedIn={viewer.id !== null} onReport={() => setReporting(p)} onChange={older.update} />
                                     </li>
                                 ))}
                             </ul>
+                        )}
+                        {view.end !== null ? (
+                            <div className="mt-3 flex flex-col items-center gap-2">
+                                {older.failed && (
+                                    <p role="alert" className="text-alert text-center text-sm">
+                                        {t('community.more.error')}
+                                    </p>
+                                )}
+                                {/* aria-disabled, not disabled: a disabled button drops the keyboard focus while loading. */}
+                                <button type="button" onClick={() => older.load(category)} aria-disabled={older.loading} className={btnGhost}>
+                                    {older.loading ? t('community.more.loading') : t('community.more.show')}
+                                </button>
+                            </div>
+                        ) : (
+                            older.fetched &&
+                            view.posts.length > 0 && (
+                                <p ref={endNote} tabIndex={-1} className="text-mute mt-4 text-center text-sm">
+                                    {t('community.more.none')}
+                                </p>
+                            )
                         )}
                     </div>
                 </div>
             </div>
 
-            <ReportDialog post={reporting} types={options.reportTypes} onClose={() => setReporting(null)} />
+            <ReportDialog post={reporting} types={options.reportTypes} onClose={() => setReporting(null)} onSent={older.reported} />
         </SiteLayout>
     );
+}
+
+/** What changed on a post shown from an older page (the page's reload refreshes only the first page). */
+type Change = { id: number; liked?: boolean; removed?: boolean };
+
+/**
+ * "Show older posts" (decisions.md 2026-12-31): pages of 50 from community.older, keyset on (created_at, id) so posts
+ * written meanwhile never shift a page. Each view (all, or one category) is complete down to a cursor: the first page
+ * covers every category down to `more`; a category's own pages go on from the older of its cursor and the "all" one.
+ * Posts that fall off the end of the first page after a reload (someone posted) stay here, so nothing goes missing.
+ */
+function useOlderPosts(posts: Post[], more: string | null, hidesAtOnce: string[]) {
+    const [extra, setExtra] = useState<Post[]>([]);
+    const [ends, setEnds] = useState<Record<string, string | null>>(() => ({ '': more }));
+    const [loading, setLoading] = useState(false);
+    const [failed, setFailed] = useState(false);
+    const [fetched, setFetched] = useState(false);
+    const previous = useRef({ posts, more });
+
+    useEffect(() => {
+        const before = previous.current;
+        previous.current = { posts, more };
+        if (before.posts === posts || more === null || posts.length === 0) return;
+        const last = positionOf(posts[posts.length - 1]);
+        const kept = new Set(posts.map((p) => p.id));
+        const fell = before.posts.filter((p) => !kept.has(p.id) && newer(last, positionOf(p)));
+        if (fell.length > 0) setExtra((e) => mergePosts(fell, e));
+    }, [posts, more]);
+
+    const merged = useMemo(() => mergePosts(extra, posts), [extra, posts]);
+    const endOf = (category: string) => (category && category in ends ? olderCursor(ends[''], ends[category]) : ends['']);
+
+    const view = (category: string) => {
+        const end = endOf(category);
+        const until = end === null ? null : parseCursor(end);
+        return {
+            end,
+            posts: merged.filter((p) => (!category || p.category === category) && (until === null || !newer(until, positionOf(p)))),
+        };
+    };
+
+    const load = (category: string) => {
+        const before = endOf(category);
+        if (before === null || loading) return;
+        setLoading(true);
+        setFailed(false);
+        getJson<{ posts: Post[]; more: string | null }>(route('community.older', { before, ...(category ? { category } : {}) }))
+            .then((page) => {
+                setExtra((e) => mergePosts(e, page.posts));
+                setEnds((all) => ({ ...all, [category]: page.more }));
+                setFetched(true);
+            })
+            .catch(() => setFailed(true))
+            .finally(() => setLoading(false));
+    };
+
+    // Likes, deletions and reports of a post loaded here: the first page reloads from the server, these change in place.
+    const update = ({ id, liked, removed }: Change) =>
+        setExtra((e) =>
+            removed
+                ? e.filter((p) => p.id !== id)
+                : e.map((p) =>
+                      p.id === id && liked !== undefined && p.liked !== liked ? { ...p, liked, likes: Math.max(0, p.likes + (liked ? 1 : -1)) } : p,
+                  ),
+        );
+    const reported = (post: Post, type: string) => {
+        if (hidesAtOnce.includes(type)) update({ id: post.id, removed: true });
+    };
+
+    return { view, load, update, reported, loading, failed, fetched };
 }
 
 /** "Coach · Senegal" */
@@ -149,7 +266,17 @@ function useAuthorLine() {
     return (a: Author) => [a.kind ? t(`roles.${a.kind}`) : null, a.country ? label.country(a.country) : null].filter(Boolean).join(' · ');
 }
 
-function PostCard({ post: p, signedIn, onReport }: { post: Post; signedIn: boolean; onReport: () => void }) {
+function PostCard({
+    post: p,
+    signedIn,
+    onReport,
+    onChange,
+}: {
+    post: Post;
+    signedIn: boolean;
+    onReport: () => void;
+    onChange: (change: Change) => void;
+}) {
     const t = useT();
     const { locale, number } = useLocale();
     const authorLine = useAuthorLine();
@@ -158,11 +285,13 @@ function PostCard({ post: p, signedIn, onReport }: { post: Post; signedIn: boole
 
     const toggleLike = () => {
         if (!signedIn) return openAuthDialog('signin');
-        if (p.liked) router.delete(route('community.unlike', p.id), reload);
-        else router.post(route('community.like', p.id), {}, reload);
+        const onSuccess = () => onChange({ id: p.id, liked: !p.liked });
+        if (p.liked) router.delete(route('community.unlike', p.id), { ...reload, onSuccess });
+        else router.post(route('community.like', p.id), {}, { ...reload, onSuccess });
     };
     const remove = () => {
-        if (window.confirm(t('community.card.delete_confirm'))) router.delete(route('community.destroy', p.id), reload);
+        if (window.confirm(t('community.card.delete_confirm')))
+            router.delete(route('community.destroy', p.id), { ...reload, onSuccess: () => onChange({ id: p.id, removed: true }) });
     };
 
     return (
@@ -326,16 +455,36 @@ function PostForm({ viewer, options }: { viewer: Props['viewer']; options: Props
 }
 
 /** Report a post to the moderators (Report model). Money / minor at risk hide it at once, pending review. */
-function ReportDialog({ post, types, onClose }: { post: Post | null; types: string[]; onClose: () => void }) {
+function ReportDialog({
+    post,
+    types,
+    onClose,
+    onSent,
+}: {
+    post: Post | null;
+    types: string[];
+    onClose: () => void;
+    onSent: (post: Post, type: string) => void;
+}) {
     const t = useT();
     return (
         <Shell open={post !== null} onClose={onClose} title={t('community.report.title')}>
-            {post && <ReportForm key={post.id} post={post} types={types} onClose={onClose} />}
+            {post && <ReportForm key={post.id} post={post} types={types} onClose={onClose} onSent={onSent} />}
         </Shell>
     );
 }
 
-function ReportForm({ post, types, onClose }: { post: Post; types: string[]; onClose: () => void }) {
+function ReportForm({
+    post,
+    types,
+    onClose,
+    onSent,
+}: {
+    post: Post;
+    types: string[];
+    onClose: () => void;
+    onSent: (post: Post, type: string) => void;
+}) {
     const t = useT();
     const [sent, setSent] = useState(false);
     const form = useForm({ type: '', anonymous: false as boolean, description: '' });
@@ -343,7 +492,14 @@ function ReportForm({ post, types, onClose }: { post: Post; types: string[]; onC
 
     const submit = (e: FormEvent) => {
         e.preventDefault();
-        form.post(route('community.report', post.id), { preserveScroll: true, only: ['posts'], onSuccess: () => setSent(true) });
+        form.post(route('community.report', post.id), {
+            preserveScroll: true,
+            only: ['posts', 'more'],
+            onSuccess: () => {
+                setSent(true);
+                onSent(post, form.data.type);
+            },
+        });
     };
 
     if (sent) {

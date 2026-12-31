@@ -7,6 +7,7 @@ use App\Models\AuditLog;
 use App\Models\PhotographerProfile;
 use App\Models\PlanGift;
 use App\Models\PlanRequest;
+use App\Models\SponsorProfile;
 use App\Models\User;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Builder;
@@ -16,11 +17,13 @@ use Illuminate\Validation\ValidationException;
 
 /**
  * Administration › Requests (part 3b, decisions.md 2026-12-24): what members asked for while nothing can be paid — plan
- * requests ("Choose" on Plans, PlanRequest), Player Pro gift requests (PlanGift) and Photographer Pro requests (the
- * photographer's profile, PhotographerProfile::pro_requested_at). Newest first, filtered by type and status. The team
- * marks a request "contacted" or "closed" with a note kept for the team (no payment, the member's plan never changes:
- * Plans rule); the member sees the status on Plans. A new request (another plan, Photographer Pro ticked again) waits
- * again (model hooks). Undo of a request's latest decision brings back the status it had before.
+ * requests ("Choose" on Plans, PlanRequest), Player Pro gift requests (PlanGift), Photographer Pro requests (the
+ * photographer's profile, PhotographerProfile::pro_requested_at) and sponsors' pack requests (the sponsor's profile,
+ * SponsorProfile::pack / pack_requested_at, 2026-12-31). Newest first, filtered by type and status. The team marks a
+ * request "contacted" or "closed" with a note kept for the team (no payment, the member's plan never changes: Plans
+ * rule); the member sees the status on Plans (a sponsor: on Sponsors, "My sponsor profile"). A new request (another plan
+ * or pack, Photographer Pro ticked again) waits again (model hooks). Undo of a request's latest decision brings back the
+ * status it had before.
  *
  * Privacy (as the other tabs and the Plans rules): the member's name, account type and whether the account is
  * suspended; never an email, phone or date of birth. A gift for a child names the child by first name only while the
@@ -30,7 +33,7 @@ use Illuminate\Validation\ValidationException;
  */
 final class AdminRequests
 {
-    public const TYPES = ['plan', 'gift', 'photographer'];
+    public const TYPES = ['plan', 'gift', 'photographer', 'sponsor'];
 
     /** Status filters: open = waiting or contacted (the default). */
     public const FILTERS = ['open', 'waiting', 'contacted', 'closed', 'all'];
@@ -49,6 +52,7 @@ final class AdminRequests
         return match ($type) {
             'plan' => [PlanRequest::class, 'requested_at', 'review_status', 'reviewed_at'],
             'gift' => [PlanGift::class, 'created_at', 'review_status', 'reviewed_at'],
+            'sponsor' => [SponsorProfile::class, 'pack_requested_at', 'pack_review_status', 'pack_reviewed_at'],
             default => [PhotographerProfile::class, 'pro_requested_at', 'pro_review_status', 'pro_reviewed_at'],
         };
     }
@@ -59,6 +63,9 @@ final class AdminRequests
         $q = $model::query();
         if ($type === 'photographer') {
             $q->whereNotNull('pro_requested_at')->whereHas('user', fn (Builder $u) => $u->where('role', 'photographer'));
+        }
+        if ($type === 'sponsor') {
+            $q->whereNotNull('pack')->whereNotNull('pack_requested_at')->whereHas('user', fn (Builder $u) => $u->where('role', 'sponsor'));
         }
 
         return match ($filter) {
@@ -117,6 +124,7 @@ final class AdminRequests
         return match (true) {
             $m instanceof PlanRequest => 'plan',
             $m instanceof PlanGift => 'gift',
+            $m instanceof SponsorProfile => 'sponsor',
             default => 'photographer',
         };
     }
@@ -135,10 +143,15 @@ final class AdminRequests
         return $m->{$status};
     }
 
-    /** Short hash of what the page shows (the request's date and status): a decision only applies to that. */
+    /** Short hash of what the page shows (the request's date and status; a sponsor's pack): a decision only applies to that. */
     private static function version(Model $m): string
     {
-        return substr(sha1(implode('|', [self::typeOf($m), $m->getKey(), self::askedAt($m), self::statusOf($m) ?? 'waiting'])), 0, 16);
+        $parts = [self::typeOf($m), $m->getKey(), self::askedAt($m), self::statusOf($m) ?? 'waiting'];
+        if ($m instanceof SponsorProfile) {
+            $parts[] = $m->pack;
+        }
+
+        return substr(sha1(implode('|', $parts)), 0, 16);
     }
 
     /** The request's decisions on this tab since it was sent, newest first. */
@@ -173,6 +186,13 @@ final class AdminRequests
             ...match ($type) {
                 'plan' => ['plan' => $m->plan, 'period' => $m->period],
                 'gift' => ['plan' => $m->plan, 'months' => $m->months, 'recipient' => self::recipient($m)],
+                // The programme as the sponsor typed it last (the team reads its texts on Sponsor texts anyway).
+                'sponsor' => ['pack' => $m->pack, 'brand' => [
+                    'name' => TypedText::clean($m->name) ?: null,
+                    'kind' => $m->kind,
+                    'country' => $m->country,
+                    'listed' => (bool) $m->listed,
+                ]],
                 default => ['studio' => [
                     'name' => TypedText::clean($m->name) ?: null,
                     'city' => TypedText::clean($m->city) ?: null,
@@ -246,6 +266,7 @@ final class AdminRequests
                 $type = match ($d->subject_type) {
                     (new PlanRequest)->getMorphClass() => 'plan',
                     (new PlanGift)->getMorphClass() => 'gift',
+                    (new SponsorProfile)->getMorphClass() => 'sponsor',
                     default => 'photographer',
                 };
 
@@ -254,8 +275,10 @@ final class AdminRequests
                     'decision' => $d->decision,
                     'type' => $type,
                     'member' => $m ? (TypedText::clean($m->user?->name) ?: null) : null,
-                    // The request was cancelled by the member or erased with the account.
-                    'gone' => $m === null,
+                    // The request was cancelled by the member or erased with the account (a sponsor removed the pack or
+                    // asked for one again since).
+                    'gone' => $m === null || ($m instanceof SponsorProfile
+                        && ($m->pack === null || $m->pack_requested_at === null || $m->pack_requested_at->gt($d->created_at))),
                     'on' => $d->created_at?->toIso8601String(),
                     'by' => TypedText::clean($d->decider?->name) ?: null,
                     'reason' => $d->reason,
@@ -271,6 +294,9 @@ final class AdminRequests
             return false;
         }
         if ($m instanceof PhotographerProfile && $m->pro_requested_at === null) {
+            return false;
+        }
+        if ($m instanceof SponsorProfile && ($m->pack === null || $m->pack_requested_at === null)) {
             return false;
         }
 

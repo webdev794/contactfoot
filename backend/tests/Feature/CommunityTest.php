@@ -404,7 +404,7 @@ it('has every Community text in all 8 languages, read from the page', function (
     $source = file_get_contents(resource_path('js/pages/community/index.tsx')).file_get_contents(app_path('Http/Controllers/CommunityController.php'));
     preg_match_all("/'((?:community|opportunities|messages|agents|passport|pages|nav|home)(?:\\.[a-z_]+)+)'/", $source, $m);
     // Route names are not texts.
-    $texts = array_diff($m[1], ['community.store', 'community.destroy', 'community.like', 'community.unlike', 'community.report']);
+    $texts = array_diff($m[1], ['community.store', 'community.destroy', 'community.like', 'community.unlike', 'community.report', 'community.older']);
     $keys = array_unique([...$texts, 'notifications.community_post_hidden', 'protect.mine.community_post', 'messages.deleted_user',
         ...array_map(fn ($c) => "community_categories.$c", ['question', 'tip', 'result', 'announcement']),
         ...array_map(fn ($r) => "community.errors.$r", ['suspended', 'minor', 'no_birth_date', 'club_unverified'])]);

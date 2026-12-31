@@ -9,6 +9,9 @@ use App\Models\User;
 use App\Services\Codes;
 use App\Services\OfferBoard;
 use App\Services\TypedText;
+use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
@@ -26,44 +29,33 @@ use Inertia\Response;
  */
 class CommunityController extends Controller
 {
-    /** Newest posts sent to the page, newest first (category tabs filter in the browser). */
-    public const MAX_POSTS = 100;
+    /** Posts on the first page, newest first (as before paging; the category tabs filter what is loaded in the browser). */
+    public const FIRST_PAGE = 100;
+
+    /** Posts on each "Show older posts" page (decisions.md 2026-12-31 "Community: paging past 100 posts"). */
+    public const PAGE = 50;
+
+    /** Rows read per batch while filling a page (the read-time age check may leave some out), and batches at most. */
+    private const BATCH = 2;
+
+    private const ROUNDS = 3;
+
+    private const WITH = ['user.playerProfile', 'user.coachProfile', 'user.agentProfile', 'user.photographerProfile', 'club'];
 
     public function show(Request $request): Response
     {
         /** @var User|null $user */
         $user = $request->user();
-
-        $with = ['user.playerProfile', 'user.coachProfile', 'user.agentProfile', 'user.photographerProfile', 'club'];
-        $posts = CommunityPost::visible()->with($with)->withCount('likes')
-            ->orderByDesc('created_at')->orderByDesc('id')->limit(self::MAX_POSTS * 2)->get()
-            // Read-time age check: a person whose profile now says under 18 (or no date of birth, unless a consented
-            // guardian, Q19) is not shown.
-            ->filter(fn (CommunityPost $p) => $p->club_id !== null || ! Conversation::isProtected($p->user))
-            ->take(self::MAX_POSTS);
-        // The author also sees their own posts hidden pending review (marked as such), never other people's.
-        if ($user) {
-            $own = $user->communityPosts()->where('status', 'hidden')->with($with)->withCount('likes')->orderByDesc('id')->limit(20)->get();
-            $posts = $posts->concat($own)->sortBy([['created_at', 'desc'], ['id', 'desc']]);
-        }
-        $liked = $user ? $user->communityPostLikes()->whereIn('community_post_id', $posts->pluck('id'))->pluck('community_post_id')->all() : [];
+        ['posts' => $posts, 'more' => $more] = $this->page($user, null, null, self::FIRST_PAGE);
 
         $block = $user ? CommunityPost::postBlockReason($user) : null;
         $club = $user ? CommunityPost::clubOf($user) : null;
 
         return Inertia::render('community/index', [
             'stats' => OfferBoard::heroStats(),
-            'posts' => $posts->map(fn (CommunityPost $p) => [
-                'id' => $p->id,
-                'category' => $p->category,
-                'body' => $p->body,
-                'author' => $this->author($p),
-                'created_at' => $p->created_at?->toIso8601String(),
-                'likes' => (int) $p->likes_count,
-                'liked' => in_array($p->id, $liked, true),
-                'mine' => $user !== null && $p->user_id === $user->id,
-                'hidden' => $p->status === 'hidden',
-            ])->values(),
+            'posts' => $this->present($posts, $user),
+            // Where "Show older posts" goes on (keyset "created_at.id" of the last row read), null when nothing is older.
+            'more' => $more,
             'viewer' => [
                 'id' => $user?->id,
                 // Why this account can't post (community.errors.*), null when it can; the server checks again.
@@ -77,8 +69,28 @@ class CommunityController extends Controller
                 'categories' => Codes::list('community_categories'),
                 'maxLength' => CommunityPost::MAX_LENGTH,
                 'reportTypes' => Codes::list('report_types'),
+                // A report for these reasons hides the post at once: the page drops it from the older pages it loaded.
+                'hidesAtOnce' => CommunityPost::HIDING_REPORT_TYPES,
             ],
         ]);
+    }
+
+    /**
+     * "Show older posts" (JSON): the next PAGE posts strictly older than `before` (keyset on created_at, id, so posts
+     * written meanwhile never shift a page), all categories or one. Same rules as the first page for every viewer.
+     */
+    public function older(Request $request): JsonResponse
+    {
+        /** @var User|null $user */
+        $user = $request->user();
+        $data = $request->validate([
+            'before' => ['required', 'string', 'regex:/^\d{1,11}\.\d{1,18}$/'],
+            'category' => ['nullable', 'string', Codes::rule('community_categories')],
+        ]);
+        [$at, $id] = explode('.', $data['before']);
+        ['posts' => $posts, 'more' => $more] = $this->page($user, $data['category'] ?? null, [(int) $at, (int) $id], self::PAGE);
+
+        return response()->json(['posts' => $this->present($posts, $user), 'more' => $more]);
     }
 
     public function store(Request $request): RedirectResponse
@@ -155,6 +167,82 @@ class CommunityController extends Controller
     }
 
     // ---- Helpers ---------------------------------------------------------
+
+    /**
+     * One page, newest first: published posts others may see (CommunityPost::visible) and, for a signed-in viewer, their
+     * own posts hidden pending review (marked; nobody else gets them), older than $before [unix time, id] when given.
+     * Read-time age check: a person whose profile now says under 18 (or no date of birth, unless a consented guardian,
+     * Q19) is not shown, so rows are read in batches until the page is full. `more` is the position of the last row
+     * read ("unix.id"), null when no older row is left.
+     *
+     * @param  array{0: int, 1: int}|null  $before
+     * @return array{posts: list<CommunityPost>, more: string|null}
+     */
+    private function page(?User $user, ?string $category, ?array $before, int $size): array
+    {
+        $take = $size * self::BATCH;
+        // Rows strictly older than $last, newest first: the published list keeps the (status, created_at) index as
+        // before paging; the viewer's own hidden posts come from a second small query, merged in order.
+        $rowsAfter = function (?array $last, callable $scope) use ($category, $take) {
+            $query = CommunityPost::query()->when($category, fn (Builder $q) => $q->where('category', $category))
+                ->when($last, fn (Builder $q) => $q->where(function (Builder $w) use ($last) {
+                    $at = Carbon::createFromTimestamp($last[0], config('app.timezone'));
+                    $w->where('created_at', '<', $at)->orWhere(fn (Builder $same) => $same->where('created_at', $at)->where('id', '<', $last[1]));
+                }));
+            $scope($query);
+
+            return $query->with(self::WITH)->withCount('likes')->orderByDesc('created_at')->orderByDesc('id')->limit($take)->get();
+        };
+
+        $kept = [];
+        $last = $before;
+        $more = true;
+        for ($round = 0; $round < self::ROUNDS && $more && count($kept) < $size; $round++) {
+            $rows = $rowsAfter($last, fn (Builder $q) => $q->visible());
+            if ($user) {
+                $own = $rowsAfter($last, fn (Builder $q) => $q->where('user_id', $user->id)->where('status', 'hidden'));
+                $rows = $rows->concat($own)->sortBy([['created_at', 'desc'], ['id', 'desc']])->take($take);
+            }
+            $rows = $rows->values();
+            $more = $rows->count() === $take;
+            foreach ($rows as $i => $post) {
+                $last = [(int) $post->created_at?->getTimestamp(), $post->id];
+                // Read-time age check: a person whose profile now says under 18 (or no date of birth, unless a
+                // consented guardian, Q19) is not shown; the viewer's own hidden posts are theirs to see.
+                if ($post->status === 'hidden' || $post->club_id !== null || ! Conversation::isProtected($post->user)) {
+                    $kept[] = $post;
+                }
+                if (count($kept) === $size) {
+                    $more = $more || $i < $rows->count() - 1;
+                    break;
+                }
+            }
+        }
+
+        return ['posts' => $kept, 'more' => $more && $last ? $last[0].'.'.$last[1] : null];
+    }
+
+    /**
+     * @param  list<CommunityPost>  $posts
+     * @return list<array<string, mixed>>
+     */
+    private function present(array $posts, ?User $user): array
+    {
+        $ids = array_map(fn (CommunityPost $p) => $p->id, $posts);
+        $liked = $user && $ids ? $user->communityPostLikes()->whereIn('community_post_id', $ids)->pluck('community_post_id')->all() : [];
+
+        return array_map(fn (CommunityPost $p) => [
+            'id' => $p->id,
+            'category' => $p->category,
+            'body' => $p->body,
+            'author' => $this->author($p),
+            'created_at' => $p->created_at?->toIso8601String(),
+            'likes' => (int) $p->likes_count,
+            'liked' => in_array($p->id, $liked, true),
+            'mine' => $user !== null && $p->user_id === $user->id,
+            'hidden' => $p->status === 'hidden',
+        ], $posts);
+    }
 
     /** Signed-in, not suspended, and the post is one they may see (hidden/removed/deleted posts: 404). */
     private function actor(Request $request, CommunityPost $post): User

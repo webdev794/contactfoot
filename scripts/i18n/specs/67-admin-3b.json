@@ -9,18 +9,6 @@
     "admin.requests.title": {
         "manual": { "fr": "Demandes des membres", "en": "Members' requests", "es": "Solicitudes de los miembros", "pt": "Pedidos dos membros", "de": "Anfragen der Mitglieder", "ru": "Заявки участников", "zh": "会员的申请", "ar": "طلبات الأعضاء" }
     },
-    "admin.requests.intro": {
-        "manual": {
-            "fr": "Abonnements, cadeaux Joueur Pro et Photographe Pro : ce que les membres ont demandé alors que rien ne peut être payé. Contactez le membre si besoin (retrouvez-le dans Comptes), puis indiquez où en est la demande. Rien n'est payé et aucune formule ne change ici. Le membre voit seulement le statut sur la page Abonnements, jamais votre note.",
-            "en": "Plans, Player Pro gifts and Photographer Pro: what members asked for while nothing can be paid. Contact the member if needed (find them on Accounts), then mark where the request stands. Nothing is paid and no plan changes here. The member only sees the status on Plans, never your note.",
-            "es": "Planes, regalos Jugador Pro y Fotógrafo Pro: lo que pidieron los miembros mientras no se puede pagar nada. Contacta al miembro si hace falta (búscalo en Cuentas) y luego indica en qué punto está la solicitud. Aquí no se paga nada ni cambia ningún plan. El miembro solo ve el estado en Planes, nunca tu nota.",
-            "pt": "Planos, ofertas Jogador Pro e Fotógrafo Pro: o que os membros pediram enquanto nada pode ser pago. Contacte o membro se for preciso (encontre-o em Contas) e depois indique em que ponto está o pedido. Nada é pago e nenhum plano muda aqui. O membro só vê o estado em Planos, nunca a sua nota.",
-            "de": "Tarife, Spieler-Pro-Geschenke und Fotograf Pro: was Mitglieder angefragt haben, solange nichts bezahlt werden kann. Kontaktiere das Mitglied bei Bedarf (unter Konten zu finden) und markiere dann den Stand der Anfrage. Hier wird nichts bezahlt und kein Tarif geändert. Das Mitglied sieht unter Tarife nur den Status, nie deine Notiz.",
-            "ru": "Тарифы, подарки «Игрок Pro» и «Фотограф Pro»: то, что запросили участники, пока оплатить ничего нельзя. При необходимости свяжитесь с участником (найдите его в разделе «Учётные записи»), затем отметьте, на каком этапе заявка. Здесь ничего не оплачивается и тарифы не меняются. Участник видит только статус на странице «Тарифы», но не вашу заметку.",
-            "zh": "套餐、Player Pro 赠送和 Photographer Pro：在目前无法付款期间会员提出的申请。如有需要请联系会员（可在“账号”中找到），然后标记申请的进展。此处不收取任何费用，也不更改任何套餐。会员只能在“套餐”页面看到状态，看不到您的备注。",
-            "ar": "الاشتراكات وهدايا اللاعب Pro والمصوّر Pro: ما طلبه الأعضاء في حين لا يمكن دفع أي شيء. تواصل مع العضو عند الحاجة (تجده في الحسابات)، ثم حدّد أين وصل الطلب. لا يُدفع أي شيء ولا تتغيّر أي باقة هنا. يرى العضو الحالة فقط في صفحة الاشتراكات، ولا يرى ملاحظتك أبدًا."
-        }
-    },
     "admin.requests.filter_type": {
         "manual": { "fr": "Type de demande", "en": "Type of request", "es": "Tipo de solicitud", "pt": "Tipo de pedido", "de": "Art der Anfrage", "ru": "Тип заявки", "zh": "申请类型", "ar": "نوع الطلب" }
     },
@@ -196,7 +184,7 @@
         "manual": { "fr": "L'équipe Contactfoot n'a pas encore répondu.", "en": "The Contactfoot team has not answered yet.", "es": "El equipo de Contactfoot aún no ha respondido.", "pt": "A equipa Contactfoot ainda não respondeu.", "de": "Das Contactfoot-Team hat noch nicht geantwortet.", "ru": "Команда Contactfoot ещё не ответила.", "zh": "Contactfoot 团队尚未回复。", "ar": "لم يردّ فريق Contactfoot بعد." }
     },
     "pricing.review.contacted": {
-        "manual": { "fr": "Contactfoot vous a contacté à ce sujet le {date}.", "en": "Contactfoot contacted you about it on {date}.", "es": "Contactfoot te contactó al respecto el {date}.", "pt": "A Contactfoot contactou-o sobre isto em {date}.", "de": "Contactfoot hat dich am {date} dazu kontaktiert.", "ru": "Contactfoot связался с вами по этому поводу {date}.", "zh": "Contactfoot 已于 {date} 就此联系您。", "ar": "تواصلت معك Contactfoot بشأنه في {date}." }
+        "manual": { "fr": "Contactfoot vous a contacté à ce sujet le {date}.", "en": "Contactfoot contacted you about it on {date}.", "es": "Contactfoot te contactó al respecto el {date}.", "pt": "A Contactfoot contactou-o sobre isto em {date}.", "de": "Contactfoot hat Sie am {date} dazu kontaktiert.", "ru": "Contactfoot связался с вами по этому поводу {date}.", "zh": "Contactfoot 已于 {date} 就此联系您。", "ar": "تواصلت معك Contactfoot بشأنه في {date}." }
     },
     "pricing.review.closed": {
         "manual": { "fr": "Contactfoot a clôturé cette demande le {date}.", "en": "Contactfoot closed this request on {date}.", "es": "Contactfoot cerró esta solicitud el {date}.", "pt": "A Contactfoot fechou este pedido em {date}.", "de": "Contactfoot hat diese Anfrage am {date} geschlossen.", "ru": "Contactfoot закрыл эту заявку {date}.", "zh": "Contactfoot 已于 {date} 关闭此申请。", "ar": "أغلقت Contactfoot هذا الطلب في {date}." }

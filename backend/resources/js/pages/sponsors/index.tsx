@@ -95,7 +95,17 @@ interface Props {
         /** Why this account can't apply at all: suspended | wrong_role | minor | date_of_birth_required. */
         applyBlock: string | null;
     };
-    myProfile: (ProfileData & { listed: boolean; pack: string | null; pack_requested_at: string | null; review: Review }) | null;
+    myProfile:
+        | (ProfileData & {
+              listed: boolean;
+              pack: string | null;
+              pack_requested_at: string | null;
+              /** The team's status of the pack request (Administration › Requests); null without a pack. Never the team's note. */
+              pack_status: 'waiting' | 'contacted' | 'closed' | null;
+              pack_status_at: string | null;
+              review: Review;
+          })
+        | null;
     received: Received[];
     options: Options;
     openEdit: boolean;
@@ -433,6 +443,11 @@ function MyProfilePanel({ profile, onEdit }: { profile: Props['myProfile']; onEd
                 {profile?.pack && profile.pack_requested_at && (
                     <p className="text-mute mt-1 text-sm">
                         {t('sponsors.mine.pack', { pack: t(`sponsor_packs.${profile.pack}`), date: date(profile.pack_requested_at) })}
+                        {profile.pack_status && (
+                            <span className="block">
+                                {t(`pricing.review.${profile.pack_status}`, { date: profile.pack_status_at ? date(profile.pack_status_at) : '' })}
+                            </span>
+                        )}
                     </p>
                 )}
             </div>
