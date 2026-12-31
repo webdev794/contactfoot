@@ -126,7 +126,8 @@ const DOWNLOAD_BRIDGE = `(function () {
     var name = String(a.download || 'contactfoot.txt');
     var type = String(b.type || '');
     // B310: a picture (the QR code PNG, and its SVG "for printing") is sent as data, not read as text.
-    var asText = /^(text\/|application\/(json|xml))/i.test(type) || (!type && !/\.(png|jpe?g|gif|webp|svg|pdf)$/i.test(name));
+    // Backslashes are doubled: this script is a template literal, which would turn \\/ into / and break the whole bridge.
+    var asText = /^(text\\/|application\\/(json|xml))/i.test(type) || (!type && !/\\.(png|jpe?g|gif|webp|svg|pdf)$/i.test(name));
     var r = new FileReader();
     r.onload = function () {
       window.ReactNativeWebView.postMessage(JSON.stringify(asText
