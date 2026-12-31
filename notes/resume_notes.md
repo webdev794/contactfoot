@@ -5,6 +5,34 @@ Newest entry on top. Each entry says: where we stopped, what is half-done, what 
 
 How to resume: open the project and tell Claude "read notes/resume_notes.md and continue".
 
+## 2026-12-31 (Thu) 13:08: paused (owner's session limit at 98%)
+
+**Where we stopped.** All agents are stopped and the heavy-job lock is free. Main is at e10f492 (not pushed; origin is at 72a199e). Today's client list in `tasks_done_today.md` has 14 tested items.
+- The PC switched itself off twice this morning (11:27 and about 11:47) while three agents ran heavy jobs.
+- Since then every heavy command goes through `bash /e/tools/heavy-lock/heavy.sh run "<A|B|T|M>: <what>" <cmd>`. There is no `--parallel` and agents run no full suites.
+- The worker rules are in the scratch file `main-setup/worker-rules.txt`.
+- A watch log is kept in `E:\android-user\pc-watch.log`.
+
+**Half-done:**
+1. **Worker A** (main, uncommitted): Women's football follow-up. It makes `womens.note` name sponsors and removes the unused `womens.more.*` keys. Changed so far: specs 59 and 69j plus the 8 locale files. Check the change, run build-locales `--check`, and commit it, or ask worker A to finish it. Then **Messages: attachments** (brief `main-setup/taskA-1231c.txt`), not started.
+2. **Worker B** (stream-b, committed, NOT merged, NOT tested): 9132d65 "Found on the web" offers (the client's request of 12-17; migration `2026_12_31_500002`) and c7075af (B319, B320). Next for B: German "Sie" everywhere (task 2 in `main-setup/taskB-1231b.txt`), not started.
+3. **Tester job 44** (brief `main-setup/job44.txt`) was stopped during setup: accessibility part 2 (2404ac3) and Women's football sponsors (83398d4) on main 7ff94b4. Start it again from the beginning.
+
+**First next time:**
+1. Merge stream-b (9132d65, c7075af): resolve the conflicts with A's locale changes, run build-locales, back up the owner's DB, migrate 500002 and seed, build, run the filtered tests under the lock.
+2. Start tester job 44 again, then a job for web offers + B319/B320.
+3. Start the workers again on their next tasks.
+4. Owner's DB: already migrated to 300002 (backups `before-merge-cc81c58-2026-12-31.sqlite`, `before-womens-sponsors-2026-12-31.sqlite`).
+
+**End of day (agents paused, owner closes Chrome):**
+- Phone check of **APK preview 7**: built at 11:44 from 58bcc96, with the B269 offline fix and B310 sharing as files. Local copy `E:\android-user\apk7\contactfoot-preview7.apk`; the link is in the scratch file `main-setup/phone-setup.txt`. Do NOT put the link in the client list until it passes.
+- iPhone (WebKit) check.
+- Tar only if the owner asks. Push with the scan (`prepush/scan.py`), giving the scanned hash.
+
+**Waiting for the client list:** sponsors' pack requests (B319/B320 fixed in c7075af, to be tested), accessibility part 2 and the Women's football sponsor mark (job 44), web offers.
+
+**Time estimate:** merge and job 44 about 1 hour. Messages attachments about 2 hours. Web offers test about 45 minutes. Phone check about 45 minutes.
+
 ## 2026-12-30 (Wed) 19:00: stopped (owner's daily limit)
 **Where we stopped**
 - No agent running; emulator, adb and the memory watcher stopped. Everything committed and pushed to GitHub (main 79eefa5).
