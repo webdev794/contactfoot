@@ -12,11 +12,13 @@ Only what was added to the website or app, in words for the client. Newest day o
 6. "My passport" (coaches): share a public Coach CV link (QR code, chat previews).
 7. "Coaches": "Verified diplomas" tag on coach cards.
 8. Accessibility: bigger tap areas, visible focus, screen-reader labels on forms.
+9. "Photographers": a portfolio of up to 12 work photos on each card.
 
 **To test today's pages** (password for all: `password`; full login list under 2026-12-14):
 - club@example.com: "Trial days" › "Abidjan · Trial day (over): mark attendance".
 - coach@example.com: "My career" › diplomas; "My passport" › Coach CV link.
 - admin@example.com: "Administration" › "Career checks" › "Coaches".
+- photographer@example.com: "Network" › "Photographers" › "My portfolio" › add a photo; then any visitor: "Photographers" › "Studio Lagune Sport" photos.
 
 ## 2026-12-30 (Wednesday)
 
