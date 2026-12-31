@@ -42,8 +42,14 @@
     "sponsor_packs.trial_day": { "en": "Trial-day sponsor", "fr": "Sponsor d'une détection" },
     "sponsor_packs.gifted_plans": { "en": "10 gifted Player Pro plans", "fr": "10 abonnements Joueur Pro offerts" },
     "sponsor_packs.visibility": { "en": "In-app visibility", "fr": "Visibilité dans l'application" },
-    "sponsors.price.trial_day": { "// note": "Indicative price from the design (temporary).", "en": "from 500,000 F", "fr": "à partir de 500 000 F" },
-    "sponsors.price.gifted_plans": { "// note": "Indicative price from the design (temporary).", "en": "490,000 F a year", "fr": "490 000 F par an" },
+    "sponsors.price.trial_day": {
+        "// note": "Indicative price from the design (temporary). Written by hand since B320 (2026-12-31): the prototype's Arabic had no thousands separator; the other languages as the prototype gives them.",
+        "manual": { "fr": "à partir de 500 000 F", "en": "from 500,000 F", "es": "desde 500.000 F", "pt": "desde 500 000 F", "de": "ab 500.000 F", "ru": "от 500 000 F", "zh": "500,000 法郎起", "ar": "ابتداءً من 500,000 فرنك" }
+    },
+    "sponsors.price.gifted_plans": {
+        "// note": "Indicative price from the design (temporary). Written by hand since B320 (2026-12-31), as sponsors.price.trial_day.",
+        "manual": { "fr": "490 000 F par an", "en": "490,000 F a year", "es": "490.000 F al año", "pt": "490 000 F por ano", "de": "490.000 F pro Jahr", "ru": "490 000 F в год", "zh": "每年 490,000 法郎", "ar": "490,000 فرنك سنويًا" }
+    },
     "sponsors.price.visibility": { "en": "on request", "fr": "sur devis" },
     "sponsors.card.withdraw": {
         "manual": {
@@ -353,7 +359,7 @@
             "es": "Paquete solicitado: {pack}, el {date}. Te contactaremos cuando se abran los paquetes (sin pagos por ahora).",
             "pt": "Pacote pedido: {pack}, em {date}. Contactá-lo-emos quando os pacotes abrirem (sem pagamentos por agora).",
             "de": "Angefragtes Paket: {pack}, am {date}. Wir melden uns, sobald die Pakete verfügbar sind (vorerst keine Zahlung).",
-            "ru": "Запрошенный пакет: {pack}, {date}. Мы свяжемся с вами, когда пакеты откроются (пока без оплаты).",
+            "ru": "{date} вы запросили пакет «{pack}». Мы свяжемся с вами, когда пакеты откроются (пока без оплаты).",
             "zh": "已申请套餐：{pack}，申请日期 {date}。套餐开放时我们会联系您（目前无需付款）。",
             "ar": "الباقة المطلوبة: {pack}، بتاريخ {date}. سنتواصل معك عند فتح الباقات (لا دفع حاليًا)."
         }

@@ -13,6 +13,7 @@ use App\Http\Controllers\Admin\SettingsController as AdminSettingsController;
 use App\Http\Controllers\Admin\SponsorTextsController as AdminSponsorTextsController;
 use App\Http\Controllers\Admin\TwoFactorController as AdminTwoFactorController;
 use App\Http\Controllers\Admin\VerificationsController as AdminVerificationsController;
+use App\Http\Controllers\Admin\WebOffersController as AdminWebOffersController;
 use App\Http\Controllers\AgentsController;
 use App\Http\Controllers\AppController;
 use App\Http\Controllers\CareerController;
@@ -475,6 +476,16 @@ Route::middleware(['auth', 'admin'])->group(function () {
     // (AdminAccounts::correctDateOfBirth); its own limiter (admin-dob).
     Route::post('admin/accounts/{user}/date-of-birth', [AdminAccountsController::class, 'correctDateOfBirth'])->whereNumber('user')
         ->middleware('throttle:admin-dob')->name('admin.accounts.dob');
+    // "Found on the web" offers (client request 2026-12-17, decisions.md 2026-12-31): the team pastes an announcement's link and
+    // fills in the offer (Admin\WebOffersController, Offer model methods); every change under admin-actions.
+    Route::get('admin/web-offers', [AdminWebOffersController::class, 'show'])->name('admin.web_offers');
+    Route::middleware('throttle:admin-actions')->prefix('admin/web-offers')->name('admin.web_offers.')->group(function () {
+        Route::post('/', [AdminWebOffersController::class, 'store'])->name('store');
+        Route::post('{offer}', [AdminWebOffersController::class, 'update'])->whereNumber('offer')->name('update');
+        Route::post('{offer}/publish', [AdminWebOffersController::class, 'publish'])->whereNumber('offer')->name('publish');
+        Route::post('{offer}/unpublish', [AdminWebOffersController::class, 'unpublish'])->whereNumber('offer')->name('unpublish');
+        Route::post('{offer}/remove', [AdminWebOffersController::class, 'remove'])->whereNumber('offer')->name('remove');
+    });
 });
 
 Route::post('locale', [LocaleController::class, 'update'])->name('locale.update');

@@ -1,0 +1,819 @@
+{
+    "// note": "\"Found on the web\" offers (client request 2026-12-17, decisions.md 2026-12-31 'Web offers'): the tag, note and \"Apply on the original site\" link on Opportunities, the Administration › Web offers tab and the Reports texts for such an offer. German in the polite form (Sie). Manual texts: review by native speakers.",
+    "opportunities.web.tag": {
+        "manual": {
+            "fr": "Trouvée sur le web, non vérifiée",
+            "en": "Found on the web, not verified",
+            "es": "Encontrada en la web, no verificada",
+            "pt": "Encontrada na web, não verificada",
+            "de": "Im Web gefunden, nicht geprüft",
+            "ru": "Найдено в интернете, не проверено",
+            "zh": "网上找到，未经核实",
+            "ar": "وُجد على الإنترنت، غير موثّق"
+        }
+    },
+    "opportunities.web.note": {
+        "manual": {
+            "fr": "Contactfoot n'a pas vérifié ce club. Ne payez jamais pour postuler.",
+            "en": "Contactfoot has not checked this club. Never pay to apply.",
+            "es": "Contactfoot no ha verificado este club. Nunca pagues para postularte.",
+            "pt": "O Contactfoot não verificou este clube. Nunca pague para se candidatar.",
+            "de": "Contactfoot hat diesen Verein nicht geprüft. Zahlen Sie nie, um sich zu bewerben.",
+            "ru": "Contactfoot не проверял этот клуб. Никогда не платите за отклик.",
+            "zh": "Contactfoot 未核实该俱乐部。申请时切勿付款。",
+            "ar": "لم يتحقق Contactfoot من هذا النادي. لا تدفع أبدًا مقابل التقدّم."
+        }
+    },
+    "opportunities.web.apply": {
+        "manual": {
+            "fr": "Candidater sur le site d'origine",
+            "en": "Apply on the original site",
+            "es": "Postularse en el sitio original",
+            "pt": "Candidatar-me no site original",
+            "de": "Auf der Originalseite bewerben",
+            "ru": "Откликнуться на исходном сайте",
+            "zh": "在原网站申请",
+            "ar": "تقدّم عبر الموقع الأصلي"
+        }
+    },
+    "opportunities.web.leaving": {
+        "manual": {
+            "fr": "Vous quittez Contactfoot : l'offre s'ouvre sur {host}.",
+            "en": "You are leaving Contactfoot: the offer opens on {host}.",
+            "es": "Sales de Contactfoot: la oferta se abre en {host}.",
+            "pt": "Vai sair do Contactfoot: a oferta abre em {host}.",
+            "de": "Sie verlassen Contactfoot: Das Angebot öffnet sich auf {host}.",
+            "ru": "Вы покидаете Contactfoot: предложение откроется на сайте {host}.",
+            "zh": "您将离开 Contactfoot：该机会将在 {host} 上打开。",
+            "ar": "أنت تغادر Contactfoot: يُفتح العرض على {host}."
+        }
+    },
+    "opportunities.web.new_tab": {
+        "manual": {
+            "fr": "(s'ouvre dans un nouvel onglet)",
+            "en": "(opens in a new tab)",
+            "es": "(se abre en una pestaña nueva)",
+            "pt": "(abre num novo separador)",
+            "de": "(öffnet sich in einem neuen Tab)",
+            "ru": "(откроется в новой вкладке)",
+            "zh": "（在新标签页中打开）",
+            "ar": "(يُفتح في علامة تبويب جديدة)"
+        }
+    },
+    "opportunities.web.example": {
+        "manual": {
+            "fr": "Exemple",
+            "en": "Example",
+            "es": "Ejemplo",
+            "pt": "Exemplo",
+            "de": "Beispiel",
+            "ru": "Пример",
+            "zh": "示例",
+            "ar": "مثال"
+        }
+    },
+    "opportunities.block.web_offer": {
+        "manual": {
+            "fr": "Cette offre a été trouvée sur un autre site : candidatez là-bas avec « Candidater sur le site d'origine ». Contactfoot n'envoie pas de candidatures pour elle.",
+            "en": "This offer was found on another site: apply there with \"Apply on the original site\". Contactfoot does not send applications for it.",
+            "es": "Esta oferta se encontró en otro sitio: postúlate allí con «Postularse en el sitio original». Contactfoot no envía candidaturas para ella.",
+            "pt": "Esta oferta foi encontrada noutro site: candidate-se lá com «Candidatar-me no site original». O Contactfoot não envia candidaturas para ela.",
+            "de": "Dieses Angebot wurde auf einer anderen Website gefunden: Bewerben Sie sich dort über „Auf der Originalseite bewerben“. Contactfoot sendet dafür keine Bewerbungen.",
+            "ru": "Это предложение найдено на другом сайте: откликайтесь там через «Откликнуться на исходном сайте». Contactfoot не отправляет на него отклики.",
+            "zh": "该机会来自其他网站：请通过“在原网站申请”前往该网站申请。Contactfoot 不代为提交申请。",
+            "ar": "وُجد هذا العرض على موقع آخر: تقدّم هناك عبر «تقدّم عبر الموقع الأصلي». لا يرسل Contactfoot طلبات لهذا العرض."
+        }
+    },
+    "admin.tabs.web_offers": {
+        "manual": {
+            "fr": "Offres du web",
+            "en": "Web offers",
+            "es": "Ofertas de la web",
+            "pt": "Ofertas da web",
+            "de": "Web-Angebote",
+            "ru": "Предложения из интернета",
+            "zh": "网络机会",
+            "ar": "عروض من الإنترنت"
+        }
+    },
+    "admin.web_offers.title": {
+        "manual": {
+            "fr": "Offres trouvées sur le web",
+            "en": "Offers found on the web",
+            "es": "Ofertas encontradas en la web",
+            "pt": "Ofertas encontradas na web",
+            "de": "Im Web gefundene Angebote",
+            "ru": "Предложения, найденные в интернете",
+            "zh": "网上找到的机会",
+            "ar": "عروض وُجدت على الإنترنت"
+        }
+    },
+    "admin.web_offers.intro": {
+        "manual": {
+            "fr": "Les offres que l'équipe a trouvées sur d'autres sites (LinkedIn, sites de clubs…). Opportunités les affiche avec l'étiquette « Trouvée sur le web, non vérifiée » et la note « Ne payez jamais pour postuler » ; les joueurs candidatent sur le site d'origine, jamais via Contactfoot. Les joueurs de moins de 18 ans ou sans date de naissance ne les voient pas. Une offre dont la date limite est passée quitte le tableau d'elle-même.",
+            "en": "Offers the team found on other sites (LinkedIn, club sites…). Opportunities shows them with the tag \"Found on the web, not verified\" and the note \"Never pay to apply\"; players apply on the original site, never through Contactfoot. Players under 18 or without a date of birth don't see them. An offer past its deadline leaves the board by itself.",
+            "es": "Ofertas que el equipo encontró en otros sitios (LinkedIn, webs de clubes…). Oportunidades las muestra con la etiqueta «Encontrada en la web, no verificada» y la nota «Nunca pagues para postularte»; los jugadores se postulan en el sitio original, nunca a través de Contactfoot. Los jugadores menores de 18 años o sin fecha de nacimiento no las ven. Una oferta con la fecha límite pasada sale sola del tablón.",
+            "pt": "Ofertas que a equipa encontrou noutros sites (LinkedIn, sites de clubes…). Oportunidades mostra-as com a etiqueta «Encontrada na web, não verificada» e a nota «Nunca pague para se candidatar»; os jogadores candidatam-se no site original, nunca através do Contactfoot. Os jogadores com menos de 18 anos ou sem data de nascimento não as veem. Uma oferta com o prazo ultrapassado sai sozinha do quadro.",
+            "de": "Angebote, die das Team auf anderen Websites gefunden hat (LinkedIn, Vereinsseiten…). Die Seite „Angebote“ zeigt sie mit dem Hinweis „Im Web gefunden, nicht geprüft“ und „Zahlen Sie nie, um sich zu bewerben“; Spieler bewerben sich auf der Originalseite, nie über Contactfoot. Spieler unter 18 oder ohne Geburtsdatum sehen sie nicht. Ein Angebot nach Ablauf seiner Frist verschwindet von selbst aus der Übersicht.",
+            "ru": "Предложения, которые команда нашла на других сайтах (LinkedIn, сайты клубов…). Раздел «Предложения» показывает их с меткой «Найдено в интернете, не проверено» и примечанием «Никогда не платите за отклик»; игроки откликаются на исходном сайте, никогда через Contactfoot. Игроки младше 18 лет или без даты рождения их не видят. Предложение с истёкшим сроком само уходит с доски.",
+            "zh": "团队在其他网站（LinkedIn、俱乐部网站等）找到的机会。“机会”页面会显示它们，并带有“网上找到，未经核实”标签和“申请时切勿付款”提示；球员在原网站申请，绝不通过 Contactfoot。未满 18 岁或没有出生日期的球员看不到它们。截止日期已过的机会会自动下线。",
+            "ar": "عروض وجدها الفريق على مواقع أخرى (LinkedIn، مواقع الأندية…). تعرضها صفحة «الفرص» مع وسم «وُجد على الإنترنت، غير موثّق» وملاحظة «لا تدفع أبدًا مقابل التقدّم»؛ يتقدم اللاعبون عبر الموقع الأصلي، لا عبر Contactfoot أبدًا. لا يراها اللاعبون دون 18 عامًا أو بلا تاريخ ميلاد. والعرض الذي مضى آخر موعد له يغادر اللوحة تلقائيًا."
+        }
+    },
+    "admin.web_offers.add": {
+        "manual": {
+            "fr": "Ajouter une offre du web",
+            "en": "Add a web offer",
+            "es": "Añadir una oferta de la web",
+            "pt": "Adicionar uma oferta da web",
+            "de": "Web-Angebot hinzufügen",
+            "ru": "Добавить предложение из интернета",
+            "zh": "添加网络机会",
+            "ar": "إضافة عرض من الإنترنت"
+        }
+    },
+    "admin.web_offers.status_label": {
+        "manual": {
+            "fr": "Statut",
+            "en": "Status",
+            "es": "Estado",
+            "pt": "Estado",
+            "de": "Status",
+            "ru": "Статус",
+            "zh": "状态",
+            "ar": "الحالة"
+        }
+    },
+    "admin.web_offers.all": {
+        "manual": {
+            "fr": "Toutes",
+            "en": "All",
+            "es": "Todas",
+            "pt": "Todas",
+            "de": "Alle",
+            "ru": "Все",
+            "zh": "全部",
+            "ar": "الكل"
+        }
+    },
+    "admin.web_offers.status.draft": {
+        "manual": {
+            "fr": "Brouillon",
+            "en": "Draft",
+            "es": "Borrador",
+            "pt": "Rascunho",
+            "de": "Entwurf",
+            "ru": "Черновик",
+            "zh": "草稿",
+            "ar": "مسودة"
+        }
+    },
+    "admin.web_offers.status.published": {
+        "manual": {
+            "fr": "Publiée",
+            "en": "Published",
+            "es": "Publicada",
+            "pt": "Publicada",
+            "de": "Veröffentlicht",
+            "ru": "Опубликовано",
+            "zh": "已发布",
+            "ar": "منشور"
+        }
+    },
+    "admin.web_offers.status.closed": {
+        "manual": {
+            "fr": "Retirée du tableau",
+            "en": "Taken off the board",
+            "es": "Retirada del tablón",
+            "pt": "Retirada do quadro",
+            "de": "Von der Übersicht genommen",
+            "ru": "Снято с доски",
+            "zh": "已下线",
+            "ar": "أُزيل من اللوحة"
+        }
+    },
+    "admin.web_offers.status.hidden": {
+        "manual": {
+            "fr": "Masquée après un signalement",
+            "en": "Hidden after a report",
+            "es": "Oculta tras una denuncia",
+            "pt": "Oculta após uma denúncia",
+            "de": "Nach einer Meldung ausgeblendet",
+            "ru": "Скрыто после жалобы",
+            "zh": "因举报已隐藏",
+            "ar": "مخفي بعد بلاغ"
+        }
+    },
+    "admin.web_offers.status.removed": {
+        "manual": {
+            "fr": "Supprimée",
+            "en": "Removed",
+            "es": "Eliminada",
+            "pt": "Removida",
+            "de": "Entfernt",
+            "ru": "Удалено",
+            "zh": "已移除",
+            "ar": "محذوف"
+        }
+    },
+    "admin.web_offers.state.draft": {
+        "manual": {
+            "fr": "Brouillon",
+            "en": "Draft",
+            "es": "Borrador",
+            "pt": "Rascunho",
+            "de": "Entwurf",
+            "ru": "Черновик",
+            "zh": "草稿",
+            "ar": "مسودة"
+        }
+    },
+    "admin.web_offers.state.open": {
+        "manual": {
+            "fr": "Sur le tableau",
+            "en": "On the board",
+            "es": "En el tablón",
+            "pt": "No quadro",
+            "de": "Auf der Übersicht",
+            "ru": "На доске",
+            "zh": "已上线",
+            "ar": "على اللوحة"
+        }
+    },
+    "admin.web_offers.state.expired": {
+        "manual": {
+            "fr": "Date limite passée",
+            "en": "Deadline passed",
+            "es": "Fecha límite pasada",
+            "pt": "Prazo ultrapassado",
+            "de": "Frist abgelaufen",
+            "ru": "Срок истёк",
+            "zh": "已过截止日期",
+            "ar": "انتهى آخر موعد"
+        }
+    },
+    "admin.web_offers.state.closed": {
+        "manual": {
+            "fr": "Retirée du tableau",
+            "en": "Taken off the board",
+            "es": "Retirada del tablón",
+            "pt": "Retirada do quadro",
+            "de": "Von der Übersicht genommen",
+            "ru": "Снято с доски",
+            "zh": "已下线",
+            "ar": "أُزيل من اللوحة"
+        }
+    },
+    "admin.web_offers.state.hidden": {
+        "manual": {
+            "fr": "Masquée après un signalement",
+            "en": "Hidden after a report",
+            "es": "Oculta tras una denuncia",
+            "pt": "Oculta após uma denúncia",
+            "de": "Nach einer Meldung ausgeblendet",
+            "ru": "Скрыто после жалобы",
+            "zh": "因举报已隐藏",
+            "ar": "مخفي بعد بلاغ"
+        }
+    },
+    "admin.web_offers.state.removed": {
+        "manual": {
+            "fr": "Supprimée",
+            "en": "Removed",
+            "es": "Eliminada",
+            "pt": "Removida",
+            "de": "Entfernt",
+            "ru": "Удалено",
+            "zh": "已移除",
+            "ar": "محذوف"
+        }
+    },
+    "admin.web_offers.none": {
+        "manual": {
+            "fr": "Aucune offre du web pour l'instant. Ajoutez-en une à partir d'une annonce trouvée sur un autre site.",
+            "en": "No web offers yet. Add one from an announcement found on another site.",
+            "es": "Aún no hay ofertas de la web. Añade una a partir de un anuncio encontrado en otro sitio.",
+            "pt": "Ainda não há ofertas da web. Adicione uma a partir de um anúncio encontrado noutro site.",
+            "de": "Noch keine Web-Angebote. Fügen Sie eines aus einer Anzeige hinzu, die Sie auf einer anderen Website gefunden haben.",
+            "ru": "Предложений из интернета пока нет. Добавьте предложение по объявлению с другого сайта.",
+            "zh": "暂无网络机会。可根据在其他网站找到的招聘信息添加。",
+            "ar": "لا توجد عروض من الإنترنت بعد. أضف عرضًا من إعلان وُجد على موقع آخر."
+        }
+    },
+    "admin.web_offers.none_filtered": {
+        "manual": {
+            "fr": "Aucune offre du web avec ce statut.",
+            "en": "No web offers with this status.",
+            "es": "No hay ofertas de la web con este estado.",
+            "pt": "Não há ofertas da web com este estado.",
+            "de": "Keine Web-Angebote mit diesem Status.",
+            "ru": "Нет предложений из интернета с этим статусом.",
+            "zh": "没有该状态的网络机会。",
+            "ar": "لا توجد عروض من الإنترنت بهذه الحالة."
+        }
+    },
+    "admin.web_offers.first": {
+        "manual": {
+            "fr": "Seules les {shown} plus récentes sont affichées : utilisez le filtre pour trouver les plus anciennes.",
+            "en": "Only the {shown} newest are shown: use the filter to find older ones.",
+            "es": "Solo se muestran las {shown} más recientes: usa el filtro para encontrar las más antiguas.",
+            "pt": "Só são mostradas as {shown} mais recentes: use o filtro para encontrar as mais antigas.",
+            "de": "Nur die {shown} neuesten werden angezeigt: Nutzen Sie den Filter, um ältere zu finden.",
+            "ru": "Показаны только {shown} самых новых: используйте фильтр, чтобы найти более старые.",
+            "zh": "只显示最新的 {shown} 条：使用筛选条件查找更早的机会。",
+            "ar": "لا تظهر إلا أحدث {shown}: استخدم المرشح للعثور على الأقدم."
+        }
+    },
+    "admin.web_offers.hidden_note": {
+        "manual": {
+            "fr": "Masquée après un signalement : remettez-la sur le tableau ou supprimez-la dans l'onglet Signalements.",
+            "en": "Hidden after a report: put it back or remove it on the Reports tab.",
+            "es": "Oculta tras una denuncia: vuelve a ponerla en el tablón o elimínala en la pestaña Denuncias.",
+            "pt": "Oculta após uma denúncia: volte a pô-la no quadro ou remova-a no separador Denúncias.",
+            "de": "Nach einer Meldung ausgeblendet: Stellen Sie es im Tab „Meldungen“ wieder auf die Übersicht oder entfernen Sie es.",
+            "ru": "Скрыто после жалобы: верните его на доску или удалите во вкладке «Жалобы».",
+            "zh": "因举报已隐藏：请在“举报”标签页中恢复上线或移除。",
+            "ar": "مخفي بعد بلاغ: أعده إلى اللوحة أو احذفه من تبويب «البلاغات»."
+        }
+    },
+    "admin.web_offers.reports_waiting": {
+        "manual": {
+            "fr": "Signalements en attente dans l'onglet Signalements : {count}.",
+            "en": "Reports waiting on the Reports tab: {count}.",
+            "es": "Denuncias pendientes en la pestaña Denuncias: {count}.",
+            "pt": "Denúncias pendentes no separador Denúncias: {count}.",
+            "de": "Offene Meldungen im Tab „Meldungen“: {count}.",
+            "ru": "Ожидающие жалобы во вкладке «Жалобы»: {count}.",
+            "zh": "“举报”标签页中待处理的举报：{count}。",
+            "ar": "بلاغات بانتظار المعالجة في تبويب «البلاغات»: {count}."
+        }
+    },
+    "admin.web_offers.to_reports": {
+        "manual": {
+            "fr": "Ouvrir l'onglet Signalements",
+            "en": "Open the Reports tab",
+            "es": "Abrir la pestaña Denuncias",
+            "pt": "Abrir o separador Denúncias",
+            "de": "Tab „Meldungen“ öffnen",
+            "ru": "Открыть вкладку «Жалобы»",
+            "zh": "打开“举报”标签页",
+            "ar": "فتح تبويب «البلاغات»"
+        }
+    },
+    "admin.web_offers.cannot_publish": {
+        "manual": {
+            "fr": "Pas encore publiable :",
+            "en": "Can't be published yet:",
+            "es": "Aún no se puede publicar:",
+            "pt": "Ainda não pode ser publicada:",
+            "de": "Noch nicht veröffentlichbar:",
+            "ru": "Пока нельзя опубликовать:",
+            "zh": "暂时无法发布：",
+            "ar": "لا يمكن نشره بعد:"
+        }
+    },
+    "admin.web_offers.edit": {
+        "manual": {
+            "fr": "Modifier",
+            "en": "Edit",
+            "es": "Editar",
+            "pt": "Editar",
+            "de": "Bearbeiten",
+            "ru": "Изменить",
+            "zh": "编辑",
+            "ar": "تعديل"
+        }
+    },
+    "admin.web_offers.publish": {
+        "manual": {
+            "fr": "Publier",
+            "en": "Publish",
+            "es": "Publicar",
+            "pt": "Publicar",
+            "de": "Veröffentlichen",
+            "ru": "Опубликовать",
+            "zh": "发布",
+            "ar": "نشر"
+        }
+    },
+    "admin.web_offers.unpublish": {
+        "manual": {
+            "fr": "Retirer du tableau",
+            "en": "Take off the board",
+            "es": "Retirar del tablón",
+            "pt": "Retirar do quadro",
+            "de": "Von der Übersicht nehmen",
+            "ru": "Снять с доски",
+            "zh": "下线",
+            "ar": "إزالة من اللوحة"
+        }
+    },
+    "admin.web_offers.remove": {
+        "manual": {
+            "fr": "Supprimer",
+            "en": "Remove",
+            "es": "Eliminar",
+            "pt": "Remover",
+            "de": "Entfernen",
+            "ru": "Удалить",
+            "zh": "移除",
+            "ar": "حذف"
+        }
+    },
+    "admin.web_offers.open_board": {
+        "manual": {
+            "fr": "Voir dans Opportunités",
+            "en": "See on Opportunities",
+            "es": "Ver en Oportunidades",
+            "pt": "Ver em Oportunidades",
+            "de": "Auf der Seite „Angebote“ ansehen",
+            "ru": "Посмотреть в разделе «Предложения»",
+            "zh": "在“机会”中查看",
+            "ar": "عرض في «الفرص»"
+        }
+    },
+    "admin.web_offers.open_original": {
+        "manual": {
+            "fr": "Ouvrir l'annonce d'origine",
+            "en": "Open the original announcement",
+            "es": "Abrir el anuncio original",
+            "pt": "Abrir o anúncio original",
+            "de": "Originalanzeige öffnen",
+            "ru": "Открыть исходное объявление",
+            "zh": "打开原始招聘信息",
+            "ar": "فتح الإعلان الأصلي"
+        }
+    },
+    "admin.web_offers.publish_title": {
+        "manual": {
+            "fr": "Publier {what} ?",
+            "en": "Publish {what}?",
+            "es": "¿Publicar {what}?",
+            "pt": "Publicar {what}?",
+            "de": "{what} veröffentlichen?",
+            "ru": "Опубликовать {what}?",
+            "zh": "发布 {what}？",
+            "ar": "نشر {what}؟"
+        }
+    },
+    "admin.web_offers.publish_text": {
+        "manual": {
+            "fr": "L'offre apparaît dans Opportunités avec l'étiquette « Trouvée sur le web, non vérifiée » jusqu'à sa date limite. Les visiteurs ainsi que les joueurs et entraîneurs majeurs la voient ; les joueurs de moins de 18 ans ou sans date de naissance, non.",
+            "en": "The offer appears on Opportunities with the tag \"Found on the web, not verified\" until its deadline. Guests and adult players and coaches see it; players under 18 or without a date of birth don't.",
+            "es": "La oferta aparece en Oportunidades con la etiqueta «Encontrada en la web, no verificada» hasta su fecha límite. La ven los visitantes y los jugadores y entrenadores adultos; los jugadores menores de 18 años o sin fecha de nacimiento, no.",
+            "pt": "A oferta aparece em Oportunidades com a etiqueta «Encontrada na web, não verificada» até ao prazo. Veem-na os visitantes e os jogadores e treinadores adultos; os jogadores com menos de 18 anos ou sem data de nascimento, não.",
+            "de": "Das Angebot erscheint bis zu seiner Frist auf der Seite „Angebote“ mit dem Hinweis „Im Web gefunden, nicht geprüft“. Besucher sowie volljährige Spieler und Trainer sehen es, Spieler unter 18 oder ohne Geburtsdatum nicht.",
+            "ru": "Предложение появится в разделе «Предложения» с меткой «Найдено в интернете, не проверено» до окончания срока. Его видят гости, а также взрослые игроки и тренеры; игроки младше 18 лет или без даты рождения — нет.",
+            "zh": "该机会会带着“网上找到，未经核实”标签显示在“机会”页面，直到截止日期。访客以及成年球员和教练可以看到；未满 18 岁或没有出生日期的球员看不到。",
+            "ar": "يظهر العرض في «الفرص» مع وسم «وُجد على الإنترنت، غير موثّق» حتى آخر موعد له. يراه الزوار واللاعبون والمدربون البالغون؛ أما اللاعبون دون 18 عامًا أو بلا تاريخ ميلاد فلا يرونه."
+        }
+    },
+    "admin.web_offers.unpublish_title": {
+        "manual": {
+            "fr": "Retirer {what} du tableau ?",
+            "en": "Take {what} off the board?",
+            "es": "¿Retirar {what} del tablón?",
+            "pt": "Retirar {what} do quadro?",
+            "de": "{what} von der Übersicht nehmen?",
+            "ru": "Снять {what} с доски?",
+            "zh": "将 {what} 下线？",
+            "ar": "إزالة {what} من اللوحة؟"
+        }
+    },
+    "admin.web_offers.unpublish_text": {
+        "manual": {
+            "fr": "L'offre quitte Opportunités ; les joueurs qui l'ont enregistrée ne la voient plus. Vous pourrez la republier plus tard.",
+            "en": "The offer leaves Opportunities; players who saved it no longer see it. You can publish it again later.",
+            "es": "La oferta sale de Oportunidades; los jugadores que la guardaron dejan de verla. Puedes volver a publicarla más tarde.",
+            "pt": "A oferta sai de Oportunidades; os jogadores que a guardaram deixam de a ver. Pode voltar a publicá-la mais tarde.",
+            "de": "Das Angebot verschwindet von der Seite „Angebote“; Spieler, die es gespeichert haben, sehen es nicht mehr. Sie können es später erneut veröffentlichen.",
+            "ru": "Предложение уходит из раздела «Предложения»; игроки, сохранившие его, больше его не видят. Позже его можно опубликовать снова.",
+            "zh": "该机会将从“机会”页面下线；收藏了它的球员将不再看到。之后可以重新发布。",
+            "ar": "يغادر العرض «الفرص»، ولا يعود اللاعبون الذين حفظوه يرونه. يمكنك نشره مجددًا لاحقًا."
+        }
+    },
+    "admin.web_offers.remove_title": {
+        "manual": {
+            "fr": "Supprimer {what} ?",
+            "en": "Remove {what}?",
+            "es": "¿Eliminar {what}?",
+            "pt": "Remover {what}?",
+            "de": "{what} entfernen?",
+            "ru": "Удалить {what}?",
+            "zh": "移除 {what}？",
+            "ar": "حذف {what}؟"
+        }
+    },
+    "admin.web_offers.remove_text": {
+        "manual": {
+            "fr": "L'offre est supprimée définitivement : elle quitte Opportunités et ne peut plus être modifiée ni republiée.",
+            "en": "The offer is removed for good: it leaves Opportunities and can't be changed or published again.",
+            "es": "La oferta se elimina definitivamente: sale de Oportunidades y ya no se puede cambiar ni volver a publicar.",
+            "pt": "A oferta é removida definitivamente: sai de Oportunidades e já não pode ser alterada nem publicada de novo.",
+            "de": "Das Angebot wird endgültig entfernt: Es verschwindet von der Seite „Angebote“ und kann weder geändert noch erneut veröffentlicht werden.",
+            "ru": "Предложение удаляется окончательно: оно уходит из раздела «Предложения», и его нельзя изменить или опубликовать снова.",
+            "zh": "该机会将被永久移除：它会从“机会”页面下线，且无法再修改或重新发布。",
+            "ar": "يُحذف العرض نهائيًا: يغادر «الفرص» ولا يمكن تعديله أو نشره مجددًا."
+        }
+    },
+    "admin.web_offers.add_title": {
+        "manual": {
+            "fr": "Ajouter une offre trouvée sur le web",
+            "en": "Add an offer found on the web",
+            "es": "Añadir una oferta encontrada en la web",
+            "pt": "Adicionar uma oferta encontrada na web",
+            "de": "Im Web gefundenes Angebot hinzufügen",
+            "ru": "Добавить предложение, найденное в интернете",
+            "zh": "添加网上找到的机会",
+            "ar": "إضافة عرض وُجد على الإنترنت"
+        }
+    },
+    "admin.web_offers.edit_title": {
+        "manual": {
+            "fr": "Modifier l'offre du web",
+            "en": "Edit the web offer",
+            "es": "Editar la oferta de la web",
+            "pt": "Editar a oferta da web",
+            "de": "Web-Angebot bearbeiten",
+            "ru": "Изменить предложение из интернета",
+            "zh": "编辑网络机会",
+            "ar": "تعديل العرض من الإنترنت"
+        }
+    },
+    "admin.web_offers.form_intro": {
+        "manual": {
+            "fr": "Collez le lien de l'annonce et reprenez ce qu'elle dit. Les joueurs candidatent sur ce site grâce au lien : Contactfoot ne fait qu'afficher l'offre.",
+            "en": "Paste the link of the announcement and copy what it says. Players apply on that site with the link: Contactfoot only shows the offer.",
+            "es": "Pega el enlace del anuncio y copia lo que dice. Los jugadores se postulan en ese sitio con el enlace: Contactfoot solo muestra la oferta.",
+            "pt": "Cole a ligação do anúncio e copie o que ele diz. Os jogadores candidatam-se nesse site com a ligação: o Contactfoot só mostra a oferta.",
+            "de": "Fügen Sie den Link der Anzeige ein und übernehmen Sie ihren Inhalt. Spieler bewerben sich über den Link auf dieser Website: Contactfoot zeigt das Angebot nur an.",
+            "ru": "Вставьте ссылку на объявление и перенесите то, что в нём сказано. Игроки откликаются на том сайте по ссылке: Contactfoot только показывает предложение.",
+            "zh": "粘贴招聘信息的链接，并照录其内容。球员通过该链接在原网站申请：Contactfoot 只负责展示该机会。",
+            "ar": "الصق رابط الإعلان وانقل ما يقوله. يتقدم اللاعبون عبر ذلك الموقع باستخدام الرابط: Contactfoot يعرض العرض فقط."
+        }
+    },
+    "admin.web_offers.ai_later": {
+        "manual": {
+            "fr": "Le remplissage automatique du formulaire à partir du lien (IA) arrivera plus tard.",
+            "en": "Filling in the form from the link with AI will come later.",
+            "es": "El rellenado automático del formulario a partir del enlace (IA) llegará más adelante.",
+            "pt": "O preenchimento automático do formulário a partir da ligação (IA) chega mais tarde.",
+            "de": "Das automatische Ausfüllen des Formulars aus dem Link (KI) kommt später.",
+            "ru": "Автоматическое заполнение формы по ссылке (ИИ) появится позже.",
+            "zh": "根据链接自动填写表单（AI）将在以后推出。",
+            "ar": "ملء النموذج تلقائيًا من الرابط (بالذكاء الاصطناعي) سيأتي لاحقًا."
+        }
+    },
+    "admin.web_offers.link": {
+        "manual": {
+            "fr": "Lien de l'annonce",
+            "en": "Link of the announcement",
+            "es": "Enlace del anuncio",
+            "pt": "Ligação do anúncio",
+            "de": "Link der Anzeige",
+            "ru": "Ссылка на объявление",
+            "zh": "招聘信息链接",
+            "ar": "رابط الإعلان"
+        }
+    },
+    "admin.web_offers.link_hint": {
+        "manual": {
+            "fr": "https:// uniquement, 500 caractères au plus. Contactfoot ne l'ouvre jamais : ce sont les joueurs qui l'ouvrent.",
+            "en": "https:// only, at most 500 characters. Contactfoot never opens it: players open it themselves.",
+            "es": "Solo https://, 500 caracteres como máximo. Contactfoot nunca lo abre: lo abren los propios jugadores.",
+            "pt": "Só https://, no máximo 500 caracteres. O Contactfoot nunca a abre: são os próprios jogadores que a abrem.",
+            "de": "Nur https://, höchstens 500 Zeichen. Contactfoot öffnet ihn nie selbst: Die Spieler öffnen ihn.",
+            "ru": "Только https://, не более 500 символов. Contactfoot никогда не открывает её сам: её открывают игроки.",
+            "zh": "仅限 https://，最多 500 个字符。Contactfoot 从不打开该链接：由球员自己打开。",
+            "ar": "https:// فقط، 500 حرف كحد أقصى. لا يفتحه Contactfoot أبدًا: يفتحه اللاعبون بأنفسهم."
+        }
+    },
+    "admin.web_offers.organisation": {
+        "manual": {
+            "fr": "Publiée par (club, académie, agence…)",
+            "en": "Posted by (club, academy, agency…)",
+            "es": "Publicada por (club, academia, agencia…)",
+            "pt": "Publicada por (clube, academia, agência…)",
+            "de": "Veröffentlicht von (Verein, Akademie, Agentur…)",
+            "ru": "Кто опубликовал (клуб, академия, агентство…)",
+            "zh": "发布方（俱乐部、青训学院、经纪机构等）",
+            "ar": "الجهة الناشرة (نادٍ، أكاديمية، وكالة…)"
+        }
+    },
+    "admin.web_offers.organisation_hint": {
+        "manual": {
+            "fr": "Tel qu'écrit dans l'annonce. Ce n'est pas un club de Contactfoot.",
+            "en": "As written in the announcement. It is not a club on Contactfoot.",
+            "es": "Tal como aparece en el anuncio. No es un club de Contactfoot.",
+            "pt": "Tal como aparece no anúncio. Não é um clube do Contactfoot.",
+            "de": "Wie in der Anzeige geschrieben. Es ist kein Verein auf Contactfoot.",
+            "ru": "Как указано в объявлении. Это не клуб Contactfoot.",
+            "zh": "按招聘信息原样填写。它不是 Contactfoot 上的俱乐部。",
+            "ar": "كما هو مكتوب في الإعلان. ليس ناديًا على Contactfoot."
+        }
+    },
+    "admin.web_offers.age_hint": {
+        "manual": {
+            "fr": "Majeurs uniquement : 18 ans ou plus. Les offres du web ne sont jamais montrées aux joueurs de moins de 18 ans.",
+            "en": "Adults only: 18 or older. Web offers are never shown to players under 18.",
+            "es": "Solo adultos: 18 años o más. Las ofertas de la web nunca se muestran a jugadores menores de 18 años.",
+            "pt": "Só adultos: 18 anos ou mais. As ofertas da web nunca são mostradas a jogadores com menos de 18 anos.",
+            "de": "Nur Volljährige: ab 18 Jahren. Web-Angebote werden Spielern unter 18 nie angezeigt.",
+            "ru": "Только для взрослых: от 18 лет. Предложения из интернета никогда не показываются игрокам младше 18 лет.",
+            "zh": "仅限成年人：18 岁及以上。网络机会从不向未满 18 岁的球员显示。",
+            "ar": "للبالغين فقط: 18 عامًا فأكثر. لا تُعرض عروض الإنترنت أبدًا على اللاعبين دون 18 عامًا."
+        }
+    },
+    "admin.web_offers.free": {
+        "manual": {
+            "fr": "Nous avons vérifié l'annonce : elle ne demande pas d'argent aux joueurs ni aux entraîneurs (aucun frais d'essai, de dossier ou de voyage).",
+            "en": "We checked the announcement: it asks no money from players or coaches (no fee for a trial, a file or travel).",
+            "es": "Hemos revisado el anuncio: no pide dinero a jugadores ni entrenadores (ningún pago por prueba, expediente o viaje).",
+            "pt": "Verificámos o anúncio: não pede dinheiro a jogadores nem treinadores (nenhum pagamento de teste, processo ou viagem).",
+            "de": "Wir haben die Anzeige geprüft: Sie verlangt kein Geld von Spielern oder Trainern (keine Gebühr für Probetraining, Unterlagen oder Reise).",
+            "ru": "Мы проверили объявление: в нём не просят денег у игроков и тренеров (никакой платы за просмотр, оформление или дорогу).",
+            "zh": "我们已检查该招聘信息：它不向球员或教练收取任何费用（试训、材料或差旅）。",
+            "ar": "راجعنا الإعلان: لا يطلب مالًا من اللاعبين أو المدربين (لا رسوم لتجربة أو ملف أو سفر)."
+        }
+    },
+    "admin.web_offers.publish_rules": {
+        "manual": {
+            "fr": "Pour publier : un lien https, qui l'a publiée, une description, une date limite et la vérification ci-dessus cochée. Un brouillon peut rester incomplet.",
+            "en": "To publish: an https link, who posted it, a description, a deadline and the check above ticked. A draft can stay incomplete.",
+            "es": "Para publicar: un enlace https, quién la publicó, una descripción, una fecha límite y la comprobación de arriba marcada. Un borrador puede quedar incompleto.",
+            "pt": "Para publicar: uma ligação https, quem a publicou, uma descrição, um prazo e a verificação acima assinalada. Um rascunho pode ficar incompleto.",
+            "de": "Zum Veröffentlichen: ein https-Link, wer es veröffentlicht hat, eine Beschreibung, eine Frist und die Prüfung oben angehakt. Ein Entwurf darf unvollständig bleiben.",
+            "ru": "Для публикации: ссылка https, кто опубликовал, описание, срок и отметка о проверке выше. Черновик может оставаться неполным.",
+            "zh": "发布需要：https 链接、发布方、描述、截止日期，并勾选上方的检查确认。草稿可以不完整。",
+            "ar": "للنشر: رابط https، والجهة الناشرة، ووصف، وآخر موعد، ووضع علامة على التحقق أعلاه. يمكن أن تبقى المسودة غير مكتملة."
+        }
+    },
+    "admin.web_offers.checker_advice": {
+        "manual": {
+            "fr": "Les joueurs sont avertis de ces signes. Si l'annonce dit vraiment cela, réfléchissez avant de la publier.",
+            "en": "Players are warned about these signs. If the announcement really says this, think twice before publishing it.",
+            "es": "Se avisa a los jugadores de estas señales. Si el anuncio realmente dice esto, piénsalo bien antes de publicarlo.",
+            "pt": "Os jogadores são avisados destes sinais. Se o anúncio diz mesmo isto, pense bem antes de o publicar.",
+            "de": "Spieler werden vor diesen Anzeichen gewarnt. Wenn die Anzeige das wirklich sagt, überlegen Sie gut, bevor Sie sie veröffentlichen.",
+            "ru": "Игроков предупреждают об этих признаках. Если в объявлении действительно так написано, подумайте, прежде чем его публиковать.",
+            "zh": "球员会收到这些迹象的提醒。如果招聘信息确实这样写，发布前请慎重考虑。",
+            "ar": "يُنبَّه اللاعبون إلى هذه العلامات. إن كان الإعلان يقول ذلك فعلًا، ففكّر جيدًا قبل نشره."
+        }
+    },
+    "admin.web_offers.checker_confirm": {
+        "manual": {
+            "fr": "Vérifiez le texte : une offre qui demande de l'argent ne doit jamais être publiée. Cliquez à nouveau pour continuer quand même.",
+            "en": "Check the text: an offer that asks for money must never be published. Click again to go ahead anyway.",
+            "es": "Revisa el texto: una oferta que pide dinero nunca debe publicarse. Haz clic de nuevo para continuar de todos modos.",
+            "pt": "Verifique o texto: uma oferta que pede dinheiro nunca deve ser publicada. Clique de novo para avançar mesmo assim.",
+            "de": "Prüfen Sie den Text: Ein Angebot, das Geld verlangt, darf nie veröffentlicht werden. Klicken Sie erneut, um trotzdem fortzufahren.",
+            "ru": "Проверьте текст: предложение, в котором просят деньги, никогда нельзя публиковать. Нажмите ещё раз, чтобы всё равно продолжить.",
+            "zh": "请检查文字：要求付款的机会绝不能发布。再次点击以继续。",
+            "ar": "راجع النص: يجب ألا يُنشر أبدًا عرض يطلب مالًا. انقر مرة أخرى للمتابعة على أي حال."
+        }
+    },
+    "admin.web_offers.save": {
+        "manual": {
+            "fr": "Enregistrer",
+            "en": "Save",
+            "es": "Guardar",
+            "pt": "Guardar",
+            "de": "Speichern",
+            "ru": "Сохранить",
+            "zh": "保存",
+            "ar": "حفظ"
+        }
+    },
+    "admin.web_offers.save_draft": {
+        "manual": {
+            "fr": "Enregistrer comme brouillon",
+            "en": "Save as draft",
+            "es": "Guardar como borrador",
+            "pt": "Guardar como rascunho",
+            "de": "Als Entwurf speichern",
+            "ru": "Сохранить как черновик",
+            "zh": "保存为草稿",
+            "ar": "حفظ كمسودة"
+        }
+    },
+    "admin.web_offers.save_publish": {
+        "manual": {
+            "fr": "Publier maintenant",
+            "en": "Publish now",
+            "es": "Publicar ahora",
+            "pt": "Publicar agora",
+            "de": "Jetzt veröffentlichen",
+            "ru": "Опубликовать сейчас",
+            "zh": "立即发布",
+            "ar": "نشر الآن"
+        }
+    },
+    "admin.web_offers.errors.link": {
+        "manual": {
+            "fr": "Collez un lien https:// complet (sans espaces, 500 caractères au plus).",
+            "en": "Paste a full https:// link (no spaces, at most 500 characters).",
+            "es": "Pega un enlace https:// completo (sin espacios, 500 caracteres como máximo).",
+            "pt": "Cole uma ligação https:// completa (sem espaços, no máximo 500 caracteres).",
+            "de": "Fügen Sie einen vollständigen https://-Link ein (ohne Leerzeichen, höchstens 500 Zeichen).",
+            "ru": "Вставьте полную ссылку https:// (без пробелов, не более 500 символов).",
+            "zh": "请粘贴完整的 https:// 链接（不含空格，最多 500 个字符）。",
+            "ar": "الصق رابط https:// كاملًا (بدون مسافات، 500 حرف كحد أقصى)."
+        }
+    },
+    "admin.web_offers.errors.organisation": {
+        "manual": {
+            "fr": "Indiquez qui a publié l'offre (120 caractères au plus).",
+            "en": "Write who posted the offer (at most 120 characters).",
+            "es": "Indica quién publicó la oferta (120 caracteres como máximo).",
+            "pt": "Indique quem publicou a oferta (no máximo 120 caracteres).",
+            "de": "Geben Sie an, wer das Angebot veröffentlicht hat (höchstens 120 Zeichen).",
+            "ru": "Укажите, кто опубликовал предложение (не более 120 символов).",
+            "zh": "请填写发布该机会的一方（最多 120 个字符）。",
+            "ar": "اكتب الجهة التي نشرت العرض (120 حرفًا كحد أقصى)."
+        }
+    },
+    "admin.web_offers.errors.age_range": {
+        "manual": {
+            "fr": "Tranche d'âge invalide (18 à 65 ans, minimum ≤ maximum).",
+            "en": "Invalid age range (18 to 65, minimum ≤ maximum).",
+            "es": "Rango de edad no válido (18 a 65, mínimo ≤ máximo).",
+            "pt": "Faixa etária inválida (18 a 65, mínimo ≤ máximo).",
+            "de": "Ungültige Altersgruppe (18 bis 65, Minimum ≤ Maximum).",
+            "ru": "Неверный возрастной диапазон (от 18 до 65, минимум ≤ максимума).",
+            "zh": "年龄范围无效（18 至 65 岁，最小值 ≤ 最大值）。",
+            "ar": "فئة عمرية غير صالحة (من 18 إلى 65، الحد الأدنى ≤ الحد الأقصى)."
+        }
+    },
+    "admin.web_offers.errors.free_trial": {
+        "manual": {
+            "fr": "Pour publier, cochez la vérification que l'annonce ne demande pas d'argent.",
+            "en": "To publish, tick the check that the announcement asks no money.",
+            "es": "Para publicar, marca la comprobación de que el anuncio no pide dinero.",
+            "pt": "Para publicar, assinale a verificação de que o anúncio não pede dinheiro.",
+            "de": "Haken Sie zum Veröffentlichen die Prüfung an, dass die Anzeige kein Geld verlangt.",
+            "ru": "Чтобы опубликовать, отметьте, что объявление не требует денег.",
+            "zh": "如需发布，请勾选“该招聘信息不收取费用”的检查确认。",
+            "ar": "للنشر، ضع علامة على التحقق من أن الإعلان لا يطلب مالًا."
+        }
+    },
+    "admin.web_offers.errors.asks_for_money": {
+        "manual": {
+            "fr": "Ce texte semble demander de l'argent aux joueurs (frais, inscription payante, paiement). Contactfoot n'affiche jamais une offre qui demande de l'argent.",
+            "en": "This text seems to ask players for money (fees, paid registration, payment). Contactfoot never shows an offer that asks for money.",
+            "es": "Este texto parece pedir dinero a los jugadores (cuotas, inscripción de pago, pago). Contactfoot nunca muestra una oferta que pide dinero.",
+            "pt": "Este texto parece pedir dinheiro aos jogadores (taxas, inscrição paga, pagamento). O Contactfoot nunca mostra uma oferta que pede dinheiro.",
+            "de": "Dieser Text scheint von Spielern Geld zu verlangen (Gebühren, kostenpflichtige Anmeldung, Zahlung). Contactfoot zeigt nie ein Angebot, das Geld verlangt.",
+            "ru": "Похоже, в этом тексте у игроков просят деньги (взносы, платная запись, оплата). Contactfoot никогда не показывает предложения, в которых просят деньги.",
+            "zh": "此文字似乎在向球员索要钱财（费用、付费报名、付款）。Contactfoot 从不展示要求付款的机会。",
+            "ar": "يبدو أن هذا النص يطلب المال من اللاعبين (رسوم، تسجيل مدفوع، دفع). لا يعرض Contactfoot أبدًا عرضًا يطلب المال."
+        }
+    },
+    "admin.web_offers.errors.guarantee": {
+        "manual": {
+            "fr": "Ce texte semble promettre une sélection, un contrat ou un visa « garanti ». Personne ne peut le garantir : retirez-le ou ne publiez pas l'offre.",
+            "en": "This text seems to promise a \"guaranteed\" selection, contract or visa. Nobody can guarantee that: take it out or don't publish the offer.",
+            "es": "Este texto parece prometer una selección, un contrato o un visado «garantizados». Nadie puede garantizarlo: quítalo o no publiques la oferta.",
+            "pt": "Este texto parece prometer uma seleção, um contrato ou um visto «garantidos». Ninguém o pode garantir: retire-o ou não publique a oferta.",
+            "de": "Dieser Text scheint eine „garantierte“ Auswahl, einen Vertrag oder ein Visum zu versprechen. Das kann niemand garantieren: Entfernen Sie ihn oder veröffentlichen Sie das Angebot nicht.",
+            "ru": "Похоже, в этом тексте обещают «гарантированный» отбор, контракт или визу. Никто не может это гарантировать: уберите это или не публикуйте предложение.",
+            "zh": "此文字似乎承诺“保证”入选、合同或签证。没有人能保证这些：请删除，或不要发布该机会。",
+            "ar": "يبدو أن هذا النص يعد باختيار أو عقد أو تأشيرة «مضمونة». لا أحد يستطيع ضمان ذلك: احذفه أو لا تنشر العرض."
+        }
+    },
+    "admin.web_offers.errors.outside_contact": {
+        "manual": {
+            "fr": "Pas de numéro, d'e-mail, de lien ni de réseau social dans les textes : les joueurs ouvrent l'annonce avec le lien ci-dessus.",
+            "en": "No phone number, email, link or social media handle in the texts: players open the announcement with the link above.",
+            "es": "Sin número, correo, enlace ni redes sociales en los textos: los jugadores abren el anuncio con el enlace de arriba.",
+            "pt": "Sem número, e-mail, ligação ou redes sociais nos textos: os jogadores abrem o anúncio com a ligação acima.",
+            "de": "Keine Telefonnummer, E-Mail, Link oder Social-Media-Name in den Texten: Spieler öffnen die Anzeige über den Link oben.",
+            "ru": "Без телефона, e-mail, ссылок и соцсетей в текстах: игроки открывают объявление по ссылке выше.",
+            "zh": "文字中请勿填写电话、邮箱、链接或社交账号：球员会通过上方链接打开招聘信息。",
+            "ar": "بدون رقم هاتف أو بريد إلكتروني أو رابط أو حساب تواصل في النصوص: يفتح اللاعبون الإعلان عبر الرابط أعلاه."
+        }
+    },
+    "admin.reports.does.put_back_offer_web": {
+        "manual": {
+            "fr": "L'offre trouvée sur le web revient sur le tableau si elle respecte toujours les règles de publication (lien https, aucun argent demandé, date limite non dépassée). Les signalements sont clos.",
+            "en": "The offer found on the web goes back on the board if it still meets the publishing rules (https link, no money asked, deadline not passed). The reports are closed.",
+            "es": "La oferta encontrada en la web vuelve al tablón si aún cumple las reglas de publicación (enlace https, sin pedir dinero, fecha límite no pasada). Las denuncias se cierran.",
+            "pt": "A oferta encontrada na web volta ao quadro se ainda cumprir as regras de publicação (ligação https, sem pedir dinheiro, prazo não ultrapassado). As denúncias são encerradas.",
+            "de": "Das im Web gefundene Angebot kommt zurück auf die Übersicht, wenn es die Veröffentlichungsregeln weiter erfüllt (https-Link, kein Geld verlangt, Frist nicht abgelaufen). Die Meldungen werden abgeschlossen.",
+            "ru": "Предложение, найденное в интернете, возвращается на доску, если по-прежнему соответствует правилам публикации (ссылка https, деньги не просят, срок не истёк). Жалобы закрываются.",
+            "zh": "如果该网络机会仍符合发布规则（https 链接、不收费、截止日期未过），它会重新上线。举报会被关闭。",
+            "ar": "يعود العرض الذي وُجد على الإنترنت إلى اللوحة إن كان لا يزال يستوفي قواعد النشر (رابط https، لا يُطلب مال، آخر موعد لم يمضِ). تُغلق البلاغات."
+        }
+    },
+    "admin.reports.does.remove_offer_web": {
+        "manual": {
+            "fr": "L'offre trouvée sur le web est retirée définitivement : les joueurs ne la voient plus et elle ne peut plus être republiée. Les signalements sont clos.",
+            "en": "The offer found on the web is removed for good: players no longer see it and it can't be published again. The reports are closed.",
+            "es": "La oferta encontrada en la web se retira definitivamente: los jugadores ya no la ven y no se puede volver a publicar. Las denuncias se cierran.",
+            "pt": "A oferta encontrada na web é removida definitivamente: os jogadores deixam de a ver e não pode voltar a ser publicada. As denúncias são encerradas.",
+            "de": "Das im Web gefundene Angebot wird endgültig entfernt: Spieler sehen es nicht mehr, und es kann nicht erneut veröffentlicht werden. Die Meldungen werden abgeschlossen.",
+            "ru": "Предложение, найденное в интернете, удаляется окончательно: игроки его больше не видят, и его нельзя опубликовать снова. Жалобы закрываются.",
+            "zh": "该网络机会将被永久移除：球员不再看到它，也无法重新发布。举报会被关闭。",
+            "ar": "يُزال العرض الذي وُجد على الإنترنت نهائيًا: لا يعود اللاعبون يرونه ولا يمكن نشره مجددًا. تُغلق البلاغات."
+        }
+    }
+}

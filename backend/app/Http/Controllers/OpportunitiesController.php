@@ -12,7 +12,11 @@ use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Response;
 
-/** Opportunities page: the public offers board (only Offer::publiclyVisible() offers). */
+/**
+ * Opportunities page: the public offers board (only Offer::publiclyVisible() offers). It shows "Found on the web" offers
+ * (decisions.md 2026-12-31) with their tag and note: the board passes the viewer, so players under 18 or without a date of
+ * birth never get them (in the list, the filters, the saved list or a ?offer= link).
+ */
 class OpportunitiesController extends Controller
 {
     public const PER_PAGE = 20;
@@ -30,7 +34,7 @@ class OpportunitiesController extends Controller
         $shown = min(self::MAX_SHOWN, max(self::PER_PAGE, (int) $request->query('shown', self::PER_PAGE)));
 
         $savedIds = OfferBoard::savedVisibleIds($user);
-        $query = OfferSearch::apply(Offer::publiclyVisible(), $filters, app()->getLocale(), $savedIds);
+        $query = OfferSearch::apply(Offer::publiclyVisible($user), $filters, app()->getLocale(), $savedIds);
         $ranked = OfferBoard::ranked($query, $user);
         $page = $ranked->take($shown);
 
@@ -50,7 +54,7 @@ class OpportunitiesController extends Controller
         return Inertia::render('opportunities/index', [
             'stats' => OfferBoard::heroStats(),
             'filters' => (object) $filters,
-            'options' => OfferSearch::options(),
+            'options' => OfferSearch::options($user),
             'offers' => $page->map(fn (Offer $o) => OfferBoard::card($o, $context))->values(),
             'total' => $ranked->count(),
             'shown' => $shown,
@@ -94,7 +98,7 @@ class OpportunitiesController extends Controller
             return [$offer->id, null];
         }
 
-        $available = $offer->isPubliclyVisible();
+        $available = $offer->isPubliclyVisible($user);
         if ($available) {
             $offer = OfferBoard::ranked(Offer::whereKey($offer->id), $user)->first();
         } else {

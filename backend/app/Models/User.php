@@ -591,11 +591,15 @@ class User extends Authenticatable
 
     /**
      * Why this user cannot apply to the offer, or null when they can.
-     * Codes (for translation): suspended, wrong_role, offer_closed, already_applied,
+     * Codes (for translation): web_offer, suspended, wrong_role, offer_closed, already_applied,
      * date_of_birth_required, age_out_of_range, guardian_required.
      */
     public function applyBlockReason(Offer $offer): ?string
     {
+        // "Found on the web" offers (decisions.md 2026-12-31): players apply on the original site, never through Contactfoot.
+        if ($offer->isWebOffer()) {
+            return 'web_offer';
+        }
         if ($this->isSuspended()) {
             return 'suspended';
         }

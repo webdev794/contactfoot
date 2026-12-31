@@ -1,13 +1,25 @@
+import { NewTabLink } from '@/components/site/new-tab-link';
 import { useLocale, useT } from '@/lib/i18n';
 import { useLabels } from '@/lib/labels';
 import { cn } from '@/lib/utils';
 import { shortDate } from '@shared/i18n';
+import { ExternalLink, Globe, TriangleAlert } from 'lucide-react';
+import { useId } from 'react';
 import type { OfferCard as Offer } from './types';
 
 export const btn = 'inline-flex min-h-11 items-center justify-center rounded-[10px] px-4 py-2.5 font-semibold disabled:opacity-60';
 export const btnPitch = cn(btn, 'bg-pitch hover:bg-pitch-2 text-white');
 export const btnGhost = cn(btn, 'border-line text-ink hover:border-pitch-2 border bg-transparent');
 export const btnSun = cn(btn, 'bg-sun text-[#2b2000] hover:brightness-95');
+
+/** A web offer (decisions.md 2026-12-31) has no club, so no crest: a globe in the crest's place. */
+function WebMark() {
+    return (
+        <span aria-hidden className="bg-soft text-mute grid h-14 w-12 flex-none place-items-center rounded-[10px]">
+            <Globe className="size-7" />
+        </span>
+    );
+}
 
 /** Club crest in the club's two colours (no club logos are stored yet). */
 export function Crest({ colors }: { colors: [string, string] }) {
@@ -37,6 +49,9 @@ export function OfferCardItem({ offer: o, highlighted, readOnly, onSave, onApply
     const t = useT();
     const { intl, percent } = useLocale();
     const label = useLabels();
+    const leavingId = useId();
+    // "Found on the web" (decisions.md 2026-12-31): who posted it instead of a club; players apply on the original site.
+    const web = o.web;
 
     const ages =
         o.age_min !== null && o.age_max !== null
@@ -49,7 +64,9 @@ export function OfferCardItem({ offer: o, highlighted, readOnly, onSave, onApply
     const closes = o.deadline ? `${t('opportunities.closes')} ${shortDate(o.deadline, intl)}` : null;
     const place = [o.city, label.country(o.country)].filter(Boolean).join(', ');
     const meta = [place, o.league || label.level(o.level), ages, o.requirement, closes].filter(Boolean) as string[];
-    const title = [o.position ? label.position(o.position) : label.offerType(o.type), o.club.name].filter(Boolean).join(' · ');
+    const title = [o.position ? label.position(o.position) : label.offerType(o.type), web ? web.organisation : o.club.name]
+        .filter(Boolean)
+        .join(' · ');
     const underAge = o.apply_block === 'guardian_required' || (o.role === 'player' && o.age_min !== null && o.age_min < 18);
 
     return (
@@ -60,7 +77,7 @@ export function OfferCardItem({ offer: o, highlighted, readOnly, onSave, onApply
                 highlighted && 'ring-sun ring-2',
             )}
         >
-            <Crest colors={o.club.crest} />
+            {web ? <WebMark /> : <Crest colors={o.club.crest} />}
             <div className="min-w-0">
                 {/* h2: each offer is a main part of the list page (headings in order after the page's h1, accessibility pass). */}
                 <h2 className="text-[22px] leading-tight">{title}</h2>
@@ -81,6 +98,18 @@ export function OfferCardItem({ offer: o, highlighted, readOnly, onSave, onApply
                     {o.is_womens && <span className={tag}>{t('opportunities.tag.womens')}</span>}
                     {underAge && <span className={cn(tag, 'bg-alert text-white')}>{t('opportunities.tag.guardian')}</span>}
                     {o.club.verified && <span className={cn(tag, 'bg-mint text-pitch dark:text-pitch')}>{t('opportunities.tag.verified')}</span>}
+                    {web && (
+                        <span className={cn(tag, 'bg-sun text-[#2b2000]')}>
+                            {t('opportunities.web.tag')}
+                            {web.host && (
+                                <>
+                                    {' · '}
+                                    <bdi dir="ltr">{web.host}</bdi>
+                                </>
+                            )}
+                        </span>
+                    )}
+                    {web?.example && <span className={tag}>{t('opportunities.web.example')}</span>}
                     {!readOnly && (
                         <button
                             type="button"
@@ -91,6 +120,12 @@ export function OfferCardItem({ offer: o, highlighted, readOnly, onSave, onApply
                         </button>
                     )}
                 </div>
+                {web && (
+                    <p role="note" className="text-alert mt-2 flex items-start gap-1.5 text-sm font-semibold">
+                        <TriangleAlert className="mt-0.5 size-4 flex-none" aria-hidden />
+                        {t('opportunities.web.note')}
+                    </p>
+                )}
             </div>
             <div className="col-span-2 flex flex-wrap items-center justify-between gap-3 sm:col-span-1 sm:flex-col sm:items-end sm:justify-between">
                 {o.match !== null ? (
@@ -117,7 +152,28 @@ export function OfferCardItem({ offer: o, highlighted, readOnly, onSave, onApply
                             ★
                         </button>
                     )}
-                    {o.applied ? (
+                    {web ? (
+                        // Players apply on the original site, never through Contactfoot (no Apply, no messages), and are told
+                        // that they leave Contactfoot (decisions.md 2026-12-31). rel adds nofollow: an unchecked site.
+                        !readOnly &&
+                        web.url && (
+                            <div className="flex max-w-full flex-col gap-1 sm:items-end">
+                                <NewTabLink
+                                    href={web.url}
+                                    rel="noopener noreferrer nofollow"
+                                    newTabLabel={t('opportunities.web.new_tab')}
+                                    aria-describedby={leavingId}
+                                    className={cn(btnPitch, 'gap-1.5')}
+                                >
+                                    {t('opportunities.web.apply')}
+                                    <ExternalLink className="size-4 flex-none rtl:-scale-x-100" aria-hidden />
+                                </NewTabLink>
+                                <p id={leavingId} className="text-mute max-w-[260px] text-[12px] leading-snug sm:text-end">
+                                    {t('opportunities.web.leaving', { host: `\u2068${web.host ?? ''}\u2069` })}
+                                </p>
+                            </div>
+                        )
+                    ) : o.applied ? (
                         <span className={cn(btn, 'bg-mint text-pitch')}>{t('opportunities.applied')}</span>
                     ) : readOnly || o.apply_block === 'wrong_role' ? null : (
                         <button type="button" onClick={() => onApply(o)} className={btnPitch}>

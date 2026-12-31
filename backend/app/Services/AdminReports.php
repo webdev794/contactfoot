@@ -365,14 +365,17 @@ final class AdminReports
 
         return match (true) {
             $t instanceof Offer => [
-                'club' => self::name($t->club?->name),
+                // A "Found on the web" offer (decisions.md 2026-12-31): no club to tell; its organisation and the site instead.
+                'club' => $t->isWebOffer() ? null : self::name($t->club?->name),
+                'web' => $t->isWebOffer() ? ['organisation' => self::name($t->organisation), 'host' => $t->sourceHost()] : null,
                 'what' => self::offerWhat($t),
                 'country' => $t->country,
                 'city' => self::name($t->city),
                 'deadline' => $t->deadline?->toDateString(),
                 'status' => $t->status,
                 'text' => self::excerpt($t->description),
-                'link' => $t->isPubliclyVisible() ? route('opportunities', ['offer' => $t->id]) : null,
+                // On the board as guests see it (a web offer too).
+                'link' => $t->isPubliclyVisible(null) ? route('opportunities', ['offer' => $t->id]) : null,
             ],
             $t instanceof TrialDay => [
                 'club' => self::name($t->club?->name),
@@ -780,7 +783,7 @@ final class AdminReports
     {
         return match (true) {
             $t instanceof Report => ['subject' => self::name($t->subject), 'type' => $t->type],
-            $t instanceof Offer => ['club' => self::name($t->club?->name), 'what' => self::offerWhat($t)],
+            $t instanceof Offer => ['club' => self::name($t->isWebOffer() ? $t->organisation : $t->club?->name), 'what' => self::offerWhat($t)],
             $t instanceof TrialDay, $t instanceof VirtualTrial => ['club' => self::name($t->club?->name), 'title' => self::name($t->title)],
             $t instanceof Scholarship => ['club' => $t->club_id ? self::name($t->club?->name) : null, 'title' => self::name($t->institution)],
             $t instanceof CommunityPost => ['author' => self::name($t->user?->name), 'text' => mb_strimwidth(TypedText::clean($t->body), 0, 80, '…')],

@@ -55,6 +55,8 @@ interface About {
     gone?: boolean;
     target?: 'text' | 'other';
     club?: string | null;
+    /** A "Found on the web" offer (decisions.md 2026-12-31): who posted it and the site; no club to tell. */
+    web?: { organisation: string | null; host: string | null } | null;
     /** An offer's position or type, as a translation key. */
     what?: string | null;
     title?: string | null;
@@ -160,7 +162,9 @@ function doesKey(c: Case, action: Action): string {
                 : 'scholarship_team'
             : c.kind === 'trial_day' || c.kind === 'virtual_trial'
               ? c.kind
-              : 'offer';
+              : c.about.web
+                ? 'offer_web'
+                : 'offer';
     switch (action) {
         case 'put_back':
             return `admin.reports.does.put_back_${item}`;
@@ -180,9 +184,9 @@ function hintKey(c: Case, action: Action): string | undefined {
         case 'in_progress':
             return undefined;
         case 'put_back':
-            return c.kind === 'scholarship' && !c.about.club ? 'admin.reason.hint_team' : 'admin.reason.hint_club_bell';
+            return (c.kind === 'scholarship' && !c.about.club) || c.about.web ? 'admin.reason.hint_team' : 'admin.reason.hint_club_bell';
         case 'remove':
-            if (c.kind === 'scholarship' && !c.about.club) return 'admin.reason.hint_team';
+            if ((c.kind === 'scholarship' && !c.about.club) || c.about.web) return 'admin.reason.hint_team';
             return c.kind === 'post' ? (c.about.author ? 'admin.reason.hint_member' : 'admin.reason.hint_team') : 'admin.reason.hint_club_bell';
         case 'restore':
             return c.about.status === 'hidden' && c.about.author ? 'admin.reason.hint_member' : 'admin.reason.hint_team';
@@ -204,8 +208,10 @@ function caseTitle(c: Case, t: TFunction): string {
             const r = c.reports[0];
             return r?.subject ? isolate(r.subject) : t('admin.reports.kind.other');
         }
-        case 'offer':
-            return [a.what ? t(a.what) : '', a.club ? isolate(a.club) : ''].filter(Boolean).join(' · ');
+        case 'offer': {
+            const by = a.web ? a.web.organisation : a.club;
+            return [a.what ? t(a.what) : '', by ? isolate(by) : ''].filter(Boolean).join(' · ');
+        }
         case 'trial_day':
         case 'virtual_trial':
         case 'scholarship':
@@ -453,6 +459,17 @@ function CaseCard({
                 <div className="text-sm">
                     <p className="flex flex-wrap items-center gap-2">
                         {a.status && <span className={cn(tag, statusTone(a.status))}>{t(`admin.reports.status.${a.status}`)}</span>}
+                        {a.web && (
+                            <span className={cn(tag, 'bg-sun text-[#2b2000]')}>
+                                {t('opportunities.web.tag')}
+                                {a.web.host && (
+                                    <>
+                                        {' · '}
+                                        <bdi dir="ltr">{a.web.host}</bdi>
+                                    </>
+                                )}
+                            </span>
+                        )}
                         {place && <span>{place}</span>}
                         {a.deadline && <span>{t('admin.reports.deadline', { date: shortDate(a.deadline, intl) })}</span>}
                         {a.date && <span>{t('admin.reports.event_date', { date: shortDate(a.date, intl) })}</span>}

@@ -44,7 +44,9 @@ function OfferSubtitle({ offer }: { offer: OfferCard }) {
     const label = useLabels();
     return (
         <p className="text-mute mt-1 text-sm">
-            {[offer.club.name, label.country(offer.country), offer.league || label.level(offer.level)].filter(Boolean).join(' · ')}
+            {[offer.web?.organisation ?? offer.club.name, label.country(offer.country), offer.league || label.level(offer.level)]
+                .filter(Boolean)
+                .join(' · ')}
         </p>
     );
 }

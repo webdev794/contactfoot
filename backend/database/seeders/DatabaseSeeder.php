@@ -21,5 +21,7 @@ class DatabaseSeeder extends Seeder
         }
 
         $this->call(DemoSeeder::class);
+        // "Found on the web" offers (decisions.md 2026-12-31): two examples, once (its own marker).
+        $this->call(WebOfferExamplesSeeder::class);
     }
 }

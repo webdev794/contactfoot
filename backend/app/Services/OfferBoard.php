@@ -126,14 +126,14 @@ class OfferBoard
         ];
     }
 
-    /** IDs of the user's saved offers that are still on the board. @return list<int> */
+    /** IDs of the user's saved offers that are still on the board (web offers as the board shows them to this user). @return list<int> */
     public static function savedVisibleIds(?User $user): array
     {
         if (! $user) {
             return [];
         }
 
-        return Offer::publiclyVisible()
+        return Offer::publiclyVisible($user)
             ->whereIn('id', $user->savedOffers()->select('offers.id'))
             ->pluck('id')->all();
     }
@@ -165,6 +165,14 @@ class OfferBoard
                 'crest' => [$club?->crest_primary ?: '#0b5d3b', $club?->crest_secondary ?: '#ffffff'],
                 'verified' => (bool) $club?->isVerified(),
             ],
+            // "Found on the web" (decisions.md 2026-12-31): no club; who posted it, the site and its https link (Apply on the
+            // original site), whether it is a demo example. Null for a club's offer.
+            'web' => $offer->isWebOffer() ? [
+                'organisation' => TypedText::clean($offer->organisation),
+                'host' => $offer->sourceHost(),
+                'url' => Offer::isValidSourceUrl($offer->source_url) ? $offer->source_url : null,
+                'example' => (bool) $offer->is_example,
+            ] : null,
             'match' => $offer->match_score,
             'saved' => in_array($offer->id, $context['saved'] ?? [], true),
             'applied' => in_array($offer->id, $context['applied'] ?? [], true),

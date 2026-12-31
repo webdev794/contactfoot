@@ -16,11 +16,13 @@ class OfferPolicy
      */
     public function view(?User $user, Offer $offer): bool
     {
-        if ($offer->isPubliclyVisible()) {
+        // A web offer (decisions.md 2026-12-31) as the board shows it: never to players under 18 or without a date of
+        // birth. It has no club and nobody applies to it, so otherwise only the team sees it.
+        if ($offer->isPubliclyVisible($user)) {
             return true;
         }
-        if (! $user) {
-            return false;
+        if (! $user || $offer->isWebOffer()) {
+            return (bool) $user?->isActiveAdmin();
         }
 
         return $user->isActiveAdmin()

@@ -17,7 +17,8 @@ import { FormEvent, ReactNode, useId, useState } from 'react';
  * rendered inside <AdminShell tab="…">. Later parts add their tab to TABS. Part 2b: Sponsor texts (held for review, B84),
  * and the News and Scores editors of Football › News and scores. Part 3b: Contract status (Free agents statuses no club on
  * Contactfoot can confirm) and Requests (plan, gift and Photographer Pro requests). Part 3c: Career checks (an entry of
- * My career checked at a trial day, or back to "Declared").
+ * My career checked at a trial day, or back to "Declared"). Web offers (decisions.md 2026-12-31): offers the team found on
+ * other sites, shown on Opportunities as "Found on the web, not verified".
  */
 export interface AdminFrame {
     stats: { open_offers: number; countries_covered: number; new_today: number };
@@ -42,6 +43,7 @@ export type AdminTab =
     | 'accounts'
     | 'news'
     | 'scores'
+    | 'web_offers'
     | 'settings'
     | 'two_factor';
 
@@ -57,6 +59,7 @@ const TABS: { id: AdminTab; route: string; label: string }[] = [
     { id: 'accounts', route: 'admin.accounts', label: 'admin.tabs.accounts' },
     { id: 'news', route: 'admin.news', label: 'admin.tabs.news' },
     { id: 'scores', route: 'admin.scores', label: 'admin.tabs.scores' },
+    { id: 'web_offers', route: 'admin.web_offers', label: 'admin.tabs.web_offers' },
     { id: 'settings', route: 'admin.settings', label: 'admin.tabs.settings' },
     { id: 'two_factor', route: 'admin.two_factor', label: 'admin.tabs.two_factor' },
 ];

@@ -35,7 +35,8 @@ use RuntimeException;
  * - virtual trials: the first trial with the demo title in a demo club, created by nobody or a demo account;
  * - scholarships: is_demo, no club; demo accounts' tracker rows that still carry the copied deadline;
  * - club scholarships: is_demo, the demo institution, in a demo club (My space › Scholarships for clubs);
- * - trial days: is_example, with the demo title, in a demo club (Football › Trial days).
+ * - trial days: is_example, with the demo title, in a demo club (Football › Trial days);
+ * - web offers: is_example, source web, the demo organisation (WebOfferExamplesSeeder, decisions.md 2026-12-31).
  * Offers posted through the site, even by club@example.com, are never touched.
  *
  * Safety: deadlines only move forward (idempotent: a second run the same day changes nothing). Rows are saved
@@ -133,6 +134,22 @@ class DemoDates
     /** The example trial day of Football › Women's football (key of TRIAL_DAYS). */
     public const WOMENS_TRIAL_DAY = "Women's football trial day";
 
+    /**
+     * Example "Found on the web" offers (decisions.md 2026-12-31; WebOfferExamplesSeeder, "Example" tag): organisation =>
+     * [link on example.com, role, type, position, country, city, level, age min, age max, closes in days, requirement,
+     * description]. Kept open by refresh() while the team has not changed, taken off or removed them.
+     */
+    public const WEB_OFFERS = [
+        'Harbourside Athletic' => [
+            'https://example.com/jobs/harbourside-athletic-striker-trial', 'player', 'trial', 'striker', 'PT', 'Braga', 'third_tier', 18, 23, 58, null,
+            "Two days of training and a friendly match for strikers aged 18 to 23.\nRead the full announcement and apply on the club's own page.",
+        ],
+        'Lakeview Football Academy' => [
+            'https://example.com/careers/lakeview-assistant-coach', 'coach', 'coaching_job', 'assistant_coach', 'KE', 'Nairobi', 'academy', null, null, 44, 'CAF B licence',
+            "Assistant coach for the U17 and U19 teams: training sessions, match analysis and follow-up of the players.\nFull-time, starting in March.",
+        ],
+    ];
+
     /** Example news and matches are moved again only when this many hours behind (a second run changes nothing). */
     public const EXAMPLE_SLACK_HOURS = 12;
 
@@ -228,6 +245,7 @@ class DemoDates
 
         $examples = self::refreshNewsExamples();
         $trialDays = self::refreshTrialDays($notes);
+        $webOffers = self::refreshWebOffers($notes);
         $clubScholarships = self::refreshClubScholarships($notes);
 
         return [
@@ -236,6 +254,7 @@ class DemoDates
             "Demo scholarships: {$scholarships['moved']} moved ({$scholarships['tracked']} tracker lines), {$scholarships['unchanged']} already fine.",
             "Example news and scores: {$examples['articles']} articles and {$examples['matches']} matches moved, {$examples['kept']} changed by an admin left as they are.",
             "Example trial days: {$trialDays['moved']} moved, {$trialDays['unchanged']} already fine, {$trialDays['kept']} left as they are (cancelled, hidden, removed or refused).",
+            "Example web offers: {$webOffers['moved']} moved, {$webOffers['unchanged']} already fine, {$webOffers['kept']} left as they are (changed, taken off or removed by the team, or refused).",
             "Demo club scholarships: {$clubScholarships['moved']} moved ({$clubScholarships['tracked']} tracker lines), {$clubScholarships['unchanged']} already fine, {$clubScholarships['kept']} left as they are (refused).",
             ...$notes,
         ];
@@ -321,6 +340,45 @@ class DemoDates
                 } catch (TrialDayRefused|ValidationException $e) {
                     $count['kept']++;
                     $notes[] = "Trial day #{$day->id} ($title) kept: ".self::reason($e);
+                }
+            }
+        }
+
+        return $count;
+    }
+
+    /**
+     * The example web offers (WEB_OFFERS: is_example, source web, the demo organisation): the deadline moves ahead, through
+     * the model (a published one re-checks the publishing rules). Left as they are once the team edited, took off or removed
+     * one (its audit rows), or when it is not on the board.
+     *
+     * @param  list<string>  $notes
+     * @return array{moved: int, unchanged: int, kept: int}
+     */
+    private static function refreshWebOffers(array &$notes): array
+    {
+        $count = ['moved' => 0, 'unchanged' => 0, 'kept' => 0];
+        foreach (self::WEB_OFFERS as $organisation => [, , , , , , , , , $days]) {
+            $rows = Offer::where('source', Offer::SOURCE_WEB)->where('is_example', true)->where('organisation', $organisation)->get();
+            foreach ($rows as $offer) {
+                if ($offer->status !== 'published' || self::changedByAdmin($offer, ['web_offer.edited', 'web_offer.unpublished', 'web_offer.removed'])) {
+                    $count['kept']++;
+
+                    continue;
+                }
+                $target = self::deadline($days);
+                if ($offer->deadline !== null && $offer->deadline->gte($target)) {
+                    $count['unchanged']++;
+
+                    continue;
+                }
+                try {
+                    $offer->deadline = $target;
+                    $offer->save(); // re-checks the publishing rules
+                    $count['moved']++;
+                } catch (OfferNotPublishable|ValidationException $e) {
+                    $count['kept']++;
+                    $notes[] = "Web offer #{$offer->id} ($organisation) kept: ".self::reason($e);
                 }
             }
         }

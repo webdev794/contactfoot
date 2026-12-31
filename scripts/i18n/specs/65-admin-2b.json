@@ -1495,7 +1495,7 @@
             "es": "Contactfoot no aprobó los textos que enviaste el {date}.",
             "pt": "A Contactfoot não aprovou os textos que enviou a {date}.",
             "de": "Contactfoot hat die am {date} gesendeten Texte nicht freigegeben.",
-            "ru": "Contactfoot не одобрил тексты, отправленные {date}.",
+            "ru": "Тексты, отправленные {date}, Contactfoot не одобрил.",
             "zh": "Contactfoot 未批准您在 {date} 发送的文字。",
             "ar": "لم توافق Contactfoot على النصوص التي أرسلتها في {date}."
         }
