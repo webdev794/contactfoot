@@ -219,9 +219,18 @@ it('sends the coach back to My career with diplomas.errors.missing when the docu
     $this->actingAs($coach)->followingRedirects()->get($url)->assertOk()
         ->assertInertia(fn (Assert $p) => $p->component('career/index')->where('errors.document', 'diplomas.errors.missing'));
 
+    // B314: the admin lands on Career checks › Coaches searching for that coach, with the message.
     $admin = User::factory()->admin()->create();
-    $this->actingAs($admin)->get($url)->assertRedirect(route('admin.career_checks', ['who' => 'coaches']))
+    $this->actingAs($admin)->get($url)->assertRedirect(route('admin.career_checks', ['who' => 'coaches', 'q' => 'Moussa Traoré']))
         ->assertSessionHasErrors(['document' => 'diplomas.errors.missing']);
+    $this->actingAs($admin)->followingRedirects()->get($url)->assertOk()
+        ->assertInertia(fn (Assert $p) => $p->component('admin/career-checks')->where('errors.document', 'diplomas.errors.missing')
+            ->where('query', 'Moussa Traoré')->where('coachResults', fn ($r) => collect($r['coaches'])->pluck('id')->contains($coach->id)));
+    // A name too short to search for: the account's email instead.
+    $coach->coachProfile->forceFill(['name' => 'M'])->save();
+    $this->actingAs($admin)->get($url)->assertRedirect(route('admin.career_checks', ['who' => 'coaches', 'q' => $coach->email]));
+    $page = file_get_contents(resource_path('js/pages/admin/career-checks.tsx'));
+    expect($page)->toContain("docError === 'diplomas.errors.missing'")->toContain('useScrollIntoView(missingRef, missing)');
 });
 
 it('lets the team verify or refuse a diploma, and a change makes it "declared" again', function () {

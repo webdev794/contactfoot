@@ -5,12 +5,13 @@ import { panel } from '@/components/network/directory';
 import { btnGhost, btnPitch } from '@/components/opportunities/offer-card';
 import { FieldError, inputClass } from '@/components/passport/fields';
 import { NewTabLink } from '@/components/site/new-tab-link';
+import { useScrollIntoView } from '@/hooks/use-scroll-into-view';
 import { useLocale, useT } from '@/lib/i18n';
 import { useLabels } from '@/lib/labels';
 import { cn } from '@/lib/utils';
-import { Link, router } from '@inertiajs/react';
+import { Link, router, usePage } from '@inertiajs/react';
 import { shortDate } from '@shared/i18n';
-import { FormEvent, useState } from 'react';
+import { FormEvent, useRef, useState } from 'react';
 
 /**
  * Administration › Career checks (part 3c, decisions.md 2026-12-28; AdminCareerChecks): find a player and mark an entry
@@ -104,6 +105,12 @@ export default function AdminCareerChecks(props: Props) {
     const [q, setQ] = useState(props.query);
     const [pending, setPending] = useState<{ entry: CheckEntry; decision: Decision } | null>(null);
     const [errors, setErrors] = useState<Record<number, string>>({});
+    // B314: a diploma's document missing on the server when opened (CoachDiplomasController::open sends the admin here,
+    // searching for that coach): the message, kept in view (the link opened a new tab).
+    const docError = (usePage().props.errors as Record<string, string> | undefined)?.document;
+    const missing = docError === 'diplomas.errors.missing';
+    const missingRef = useRef<HTMLParagraphElement>(null);
+    useScrollIntoView(missingRef, missing);
 
     const coaches = props.who === 'coaches';
     const who = coaches ? 'coaches' : undefined;
@@ -148,6 +155,11 @@ export default function AdminCareerChecks(props: Props) {
                 <h2 id="admin-career-title" className={sub}>
                     {t('admin.career.title')}
                 </h2>
+                {missing && (
+                    <p ref={missingRef} role="alert" className="bg-alert/10 text-alert mt-2 rounded-[10px] px-3 py-2.5 text-[15px] font-semibold">
+                        {t('diplomas.errors.missing')}
+                    </p>
+                )}
                 <div role="group" aria-label={t('admin.career.who_label')} className="mt-3 flex flex-wrap gap-2">
                     {(['players', 'coaches'] as const).map((w) => (
                         <Link

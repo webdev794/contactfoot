@@ -7,6 +7,7 @@ use App\Models\CoachCareerEntry;
 use App\Models\CoachDiploma;
 use App\Models\CoachProfile;
 use App\Models\User;
+use App\Services\AdminCareerChecks;
 use App\Services\TypedText;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -92,7 +93,9 @@ class CoachDiplomasController extends Controller
         abort_unless($diploma->canBeOpenedBy($user), 404);
         $file = $diploma->storedFile();
         if ($file === null) {
-            return redirect()->to($user->isActiveAdmin() ? route('admin.career_checks', ['who' => 'coaches']) : route('career'))
+            // B314: the coach goes back to My career; an admin to Career checks › Coaches searching for that coach (the
+            // link opens a new tab without a referrer, so the admin's own search is unknown). Both pages show the message.
+            return redirect()->to($user->isActiveAdmin() ? route('admin.career_checks', ['who' => 'coaches', 'q' => self::adminSearch($diploma)]) : route('career'))
                 ->withErrors(['document' => 'diplomas.errors.missing']);
         }
         $type = (new \finfo(FILEINFO_MIME_TYPE))->file($file);
@@ -113,6 +116,19 @@ class CoachDiplomasController extends Controller
         $response->setContentDisposition($extension ? ResponseHeaderBag::DISPOSITION_INLINE : ResponseHeaderBag::DISPOSITION_ATTACHMENT, $name, $name);
 
         return $response;
+    }
+
+    /** What Career checks › Coaches searches for to show the diploma's coach: the name on the cards, else the account email. */
+    private static function adminSearch(CoachDiploma $diploma): string
+    {
+        $profile = $diploma->coachProfile;
+        $name = (string) $profile?->displayName();
+        $length = mb_strlen($name);
+        if ($length >= AdminCareerChecks::MIN_QUERY && $length <= AdminCareerChecks::MAX_QUERY) {
+            return $name;
+        }
+
+        return (string) $profile?->user?->email;
     }
 
     private function coach(Request $request): User

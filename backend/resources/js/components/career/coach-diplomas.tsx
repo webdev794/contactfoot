@@ -2,10 +2,11 @@ import type { CoachCareerData } from '@/components/career/coach-career';
 import { btnGhost, btnPitch } from '@/components/opportunities/offer-card';
 import { FieldError, inputClass } from '@/components/passport/fields';
 import { NewTabLink } from '@/components/site/new-tab-link';
+import { useScrollIntoView } from '@/hooks/use-scroll-into-view';
 import { useLocale, useT } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import { router, useForm, usePage } from '@inertiajs/react';
-import { FormEvent, useEffect, useRef, useState } from 'react';
+import { FormEvent, useRef, useState } from 'react';
 
 /** CoachDiploma::ownerData: the coach's own diploma (never the stored path). */
 export interface CoachOwnDiploma {
@@ -40,9 +41,8 @@ export function CoachDiplomas({ data }: { data: CoachCareerData }) {
     const docError = (usePage().props.errors as Record<string, string> | undefined)?.document;
     const missing = docError === 'diplomas.errors.missing';
     const alertRef = useRef<HTMLParagraphElement>(null);
-    useEffect(() => {
-        if (missing) alertRef.current?.scrollIntoView({ block: 'center' });
-    }, [missing]);
+    // B314: kept in view also on a first page load (the "Open the document" link opens a new tab).
+    useScrollIntoView(alertRef, missing);
 
     return (
         <section className={cn(panel, 'mt-4')} aria-labelledby="coach-diplomas-title">
