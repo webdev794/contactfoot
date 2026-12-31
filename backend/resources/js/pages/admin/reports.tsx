@@ -14,11 +14,11 @@ import { useState } from 'react';
  * first, by type. Each case shows what was reported (a safe excerpt), who reported it (never for an anonymous report),
  * when and its state, with the decisions possible on it now; the latest decisions are listed below with Undo.
  */
-type Kind = 'report' | 'offer' | 'trial_day' | 'scholarship' | 'post' | 'conversation' | 'guardian';
-type Filter = 'all' | 'protect' | 'offers' | 'scholarships' | 'community' | 'conversations' | 'guardian';
+type Kind = 'report' | 'offer' | 'trial_day' | 'virtual_trial' | 'scholarship' | 'post' | 'conversation' | 'guardian';
+type Filter = 'all' | 'protect' | 'offers' | 'virtual_trials' | 'scholarships' | 'community' | 'conversations' | 'guardian';
 type Action = 'in_progress' | 'handled' | 'dismissed' | 'no_action' | 'put_back' | 'remove' | 'restore' | 'warn' | 'suspend';
 
-const FILTERS: Filter[] = ['all', 'protect', 'offers', 'scholarships', 'community', 'conversations', 'guardian'];
+const FILTERS: Filter[] = ['all', 'protect', 'offers', 'virtual_trials', 'scholarships', 'community', 'conversations', 'guardian'];
 
 interface ReportInfo {
     id: number;
@@ -70,6 +70,12 @@ interface About {
     funding?: string | null;
     closed?: boolean;
     how?: string | null;
+    /** A virtual trial: the position (null: any), ages, drill codes and how many players sent it. */
+    position?: string | null;
+    age_min?: number | null;
+    age_max?: number | null;
+    drills?: string[];
+    sent?: number;
     author?: string | null;
     author_role?: string | null;
     category?: string;
@@ -147,7 +153,14 @@ function actionKey(c: Case, action: Action): string {
 /** What the decision does (the popup's text). */
 function doesKey(c: Case, action: Action): string {
     // A scholarship Contactfoot lists itself has no club to tell.
-    const item = c.kind === 'scholarship' ? (c.about.club ? 'scholarship' : 'scholarship_team') : c.kind === 'trial_day' ? 'trial_day' : 'offer';
+    const item =
+        c.kind === 'scholarship'
+            ? c.about.club
+                ? 'scholarship'
+                : 'scholarship_team'
+            : c.kind === 'trial_day' || c.kind === 'virtual_trial'
+              ? c.kind
+              : 'offer';
     switch (action) {
         case 'put_back':
             return `admin.reports.does.put_back_${item}`;
@@ -194,6 +207,7 @@ function caseTitle(c: Case, t: TFunction): string {
         case 'offer':
             return [a.what ? t(a.what) : '', a.club ? isolate(a.club) : ''].filter(Boolean).join(' · ');
         case 'trial_day':
+        case 'virtual_trial':
         case 'scholarship':
             return [a.title ? isolate(a.title) : '', a.club ? isolate(a.club) : ''].filter(Boolean).join(' · ');
         case 'post':
@@ -220,6 +234,7 @@ function labelText(d: Decided, t: TFunction): string {
         case 'offer':
             return [l.what ? t(l.what) : '', l.club ? isolate(l.club) : ''].filter(Boolean).join(' · ');
         case 'trial_day':
+        case 'virtual_trial':
         case 'scholarship':
             return [l.title ? isolate(l.title) : '', l.club ? isolate(l.club) : ''].filter(Boolean).join(' · ');
         case 'post':
@@ -451,6 +466,8 @@ function CaseCard({
                 </div>
             )}
 
+            {c.kind === 'virtual_trial' && !a.gone && <VirtualTrialAbout about={a} />}
+
             {c.kind === 'scholarship' && !a.gone && <ScholarshipAbout about={a} />}
 
             {c.kind === 'post' && !a.gone && (
@@ -612,6 +629,43 @@ function CaseCard({
                 </div>
             )}
         </article>
+    );
+}
+
+/** A reported virtual trial: its state, who it is for, the drills asked and how many players sent it (no names). */
+function VirtualTrialAbout({ about: a }: { about: About }) {
+    const t = useT();
+    const { intl } = useLocale();
+    const labels = useLabels();
+    const ages =
+        a.age_min != null && a.age_max != null
+            ? t('virtual_trials.ages', { min: a.age_min, max: a.age_max })
+            : a.age_min != null
+              ? t('opportunities.ages_from', { min: a.age_min })
+              : a.age_max != null
+                ? t('opportunities.ages_to', { max: a.age_max })
+                : '';
+    return (
+        <div className="text-sm">
+            <p className="flex flex-wrap items-center gap-2">
+                {a.status && <span className={cn(tag, statusTone(a.status))}>{t(`admin.reports.status.${a.status}`)}</span>}
+                <span>
+                    {[a.position ? labels.position(a.position) : t('virtual_trials.any_position'), ages, labels.country(a.country)]
+                        .filter(Boolean)
+                        .join(' · ')}
+                </span>
+                {a.deadline && <span>{t('admin.reports.deadline', { date: shortDate(a.deadline, intl) })}</span>}
+            </p>
+            {(a.drills ?? []).length > 0 && (
+                <p className="mt-1">{t('admin.reports.drills', { drills: (a.drills ?? []).map((d) => t(`drills.${d}.name`)).join(', ') })}</p>
+            )}
+            <p className="text-mute mt-1">{t('admin.reports.trial_sent', { count: a.sent ?? 0 })}</p>
+            {a.link && (
+                <a href={a.link} className={cn(linkBtn, 'mt-1 inline-block')}>
+                    {t('admin.reports.open_virtual_trial')}
+                </a>
+            )}
+        </div>
     );
 }
 

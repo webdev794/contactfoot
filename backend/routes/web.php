@@ -172,7 +172,8 @@ Route::post('passport/photo', [ProfilePhotoController::class, 'store'])->middlew
 Route::get('media/{media}/photo', [ProfilePhotoController::class, 'show'])->whereNumber('media')->middleware('throttle:passport-photo-view')->name('media.photo');
 
 // My space › Virtual trials: everyone may open the page (guests and other roles see the open trials with a
-// message); players answer drills with their own videos and send; clubs post, close and review.
+// message); players answer drills with their own videos and send; clubs post, close and review; parents or guardians see
+// their child's sent trials; anyone signed in reports a trial.
 Route::get('virtual-trials', [VirtualTrialsController::class, 'show'])->name('virtual_trials');
 Route::middleware('auth')->prefix('virtual-trials')->name('virtual_trials.')->group(function () {
     Route::post('/', [VirtualTrialsController::class, 'store'])->middleware('throttle:trials-edit')->name('store');
@@ -181,6 +182,8 @@ Route::middleware('auth')->prefix('virtual-trials')->name('virtual_trials.')->gr
     Route::post('{trial}/send', [VirtualTrialsController::class, 'send'])->middleware('throttle:trials-edit')->name('send');
     Route::post('{trial}/close', [VirtualTrialsController::class, 'close'])->middleware('throttle:trials-edit')->name('close');
     Route::patch('submissions/{submission}', [VirtualTrialsController::class, 'review'])->middleware('throttle:trials-review')->name('review');
+    // Anyone signed in reports a club's trial (decisions.md 2026-12-31; asks for money → hidden pending review).
+    Route::post('{trial}/report', [VirtualTrialsController::class, 'report'])->middleware('throttle:reports')->name('report');
 });
 
 // My space › Training: public lessons; answering a quiz (which stores the progress) needs an account.

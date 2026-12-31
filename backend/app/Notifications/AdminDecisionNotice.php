@@ -42,6 +42,9 @@ use Illuminate\Notifications\Notification;
  * Coaches (decisions.md 2026-12-30, Career checks tab, coaches' section): coach_career_checked (an entry checked by the
  * team), coach_career_declared (back to "Declared", or a request answered "not checked") — params club, year and reason;
  * diploma_verified (param title), diploma_refused (params title and reason) — to the coach, link My career.
+ * Virtual trials reports (decisions.md 2026-12-31): virtual_trial_put_back, virtual_trial_removed (param reason),
+ * virtual_trial_hidden_again, virtual_trial_undone (an Undo) — to the club's staff, param title, `trial_id` (the bell opens
+ * the trial on Virtual trials).
  * `extra` holds the ids the bell links with (and nothing about other people).
  */
 class AdminDecisionNotice extends Notification
@@ -63,11 +66,12 @@ class AdminDecisionNotice extends Notification
         'scholarship_put_back', 'scholarship_removed', 'scholarship_hidden_again', 'scholarship_undone',
         'scholarship_put_back_closed',
         'coach_career_checked', 'coach_career_declared', 'diploma_verified', 'diploma_refused',
+        'virtual_trial_put_back', 'virtual_trial_removed', 'virtual_trial_hidden_again', 'virtual_trial_undone',
     ];
 
     /**
      * @param  array<string, string>  $params
-     * @param  array<string, int>  $extra  ids the bell links with: trial_day_id, conversation_id
+     * @param  array<string, int>  $extra  ids the bell links with: trial_day_id, trial_id, conversation_id
      */
     public function __construct(public string $kind, public array $params = [], public ?string $page = null, public array $extra = []) {}
 

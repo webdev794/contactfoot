@@ -100,7 +100,7 @@ export const CAREER_ENTRY_TYPES = careerEntryTypes as readonly CareerEntryType[]
 export type Drill = 'sprint' | 'slalom' | 'wall_passes' | 'shots' | 'juggling' | 'diving_saves' | 'reflexes' | 'distribution';
 export const DRILLS = drills as readonly Drill[];
 
-export type VirtualTrialStatus = 'published' | 'closed';
+export type VirtualTrialStatus = 'published' | 'closed' | 'hidden' | 'removed';
 export const VIRTUAL_TRIAL_STATUSES = virtualTrialStatuses as readonly VirtualTrialStatus[];
 
 /** draft = the player is still adding videos; the club sees it from "sent". */

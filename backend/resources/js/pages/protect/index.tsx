@@ -28,6 +28,7 @@ interface MyReport {
             | 'text'
             | 'offer'
             | 'trial_day'
+            | 'virtual_trial'
             | 'scholarship'
             | 'conversation'
             | 'community_post'
@@ -556,6 +557,8 @@ function MyReports({ signedIn, reports }: { signedIn: boolean; reports: MyReport
                 return t('protect.mine.offer', { what: list(a.text, a.position ? label.position(a.position) : null) });
             case 'trial_day':
                 return t('protect.mine.trial_day', { what: list(a.text, a.club, a.date ? shortDate(a.date, intl) : null) });
+            case 'virtual_trial':
+                return t('protect.mine.virtual_trial', { what: list(a.text, a.club) });
             case 'scholarship':
                 return a.club
                     ? t('protect.mine.scholarship', { what: list(a.text, a.club) })

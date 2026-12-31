@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Exceptions\TrialActionRefused;
 use App\Models\Club;
 use App\Models\Media;
+use App\Models\Report;
 use App\Models\User;
 use App\Models\VirtualTrial;
 use App\Models\VirtualTrialSubmission;
@@ -17,6 +18,7 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
@@ -32,11 +34,16 @@ use Inertia\Response;
  * review the trials players sent (watch the videos, shortlist or decline).
  * Guests see the open trials and a sign-in prompt; other roles see them with a message.
  * AI scoring is not built: the page says "coming soon" and shows no score.
- * Errors are translation keys (virtual_trials.errors.*; scripts/i18n/specs/43-virtual-trials.json).
+ * Follow-ups (decisions.md 2026-12-31): a parent or guardian whose link counts sees, read only, the trials their child sent
+ * (club, trial, status, the club's decision; no videos); anyone signed in reports a club's trial ("asks for money" hides it
+ * pending review), decided on Administration › Reports (AdminReports, filter "Virtual trials").
+ * Errors are translation keys (virtual_trials.errors.*; scripts/i18n/specs/43-virtual-trials.json, 87-virtual-trials-reports.json).
  */
 class VirtualTrialsController extends Controller
 {
     public const MAX_TITLE = 120;
+
+    public const REPORTS_PER_HOUR = 10;
 
     public function __construct(private VideoStorage $videos) {}
 
@@ -59,6 +66,8 @@ class VirtualTrialsController extends Controller
             ? VirtualTrialSubmission::with('videos.media')->where('user_id', $user->id)->whereIn('virtual_trial_id', $trials->pluck('id'))->get()->keyBy('virtual_trial_id')
             : collect();
         $limits = $this->videos->limits();
+        // A parent or guardian sees the trials their children sent, read only (links that count now).
+        $wards = $user ? $user->countingWards()->with('playerProfile')->orderBy('users.id')->get() : collect();
 
         return Inertia::render('virtual-trials/index', [
             'stats' => OfferBoard::heroStats(),
@@ -67,6 +76,10 @@ class VirtualTrialsController extends Controller
             'trials' => $trials->map(fn (VirtualTrial $t) => $this->trialData($t, $user, $mode, $submissions->get($t->id)))->values(),
             'selectedId' => $selected?->id,
             'review' => $mode === 'club' && $selected ? $this->reviewData($selected, $user) : null,
+            'wardTrials' => $wards->map(fn (User $ward) => [
+                'ward' => ['id' => $ward->id, 'name' => $ward->playerProfile?->name ?: $ward->name],
+                'trials' => $this->wardTrials($ward),
+            ])->filter(fn (array $w) => $w['trials'] !== [])->values(),
             'myVideos' => $mode === 'player' ? $this->myVideos($user) : [],
             'upload' => $mode === 'player' ? [
                 'available' => $this->videos->driver()->available(),
@@ -84,6 +97,7 @@ class VirtualTrialsController extends Controller
                 'maxDrills' => VirtualTrial::MAX_DRILLS,
                 'today' => today()->toDateString(),
                 'maxDeadline' => today()->addYear()->toDateString(),
+                'reportTypes' => Codes::list('report_types'),
             ],
         ]);
     }
@@ -191,9 +205,8 @@ class VirtualTrialsController extends Controller
     {
         $this->clubUser($request);
         Gate::authorize('manage', $trial);
-        $trial->close();
 
-        return back();
+        return $this->refusable(fn () => $trial->close());
     }
 
     public function review(Request $request, VirtualTrialSubmission $submission): RedirectResponse
@@ -205,6 +218,49 @@ class VirtualTrialsController extends Controller
             ['required' => 'virtual_trials.errors.invalid', 'string' => 'virtual_trials.errors.invalid', 'in' => 'virtual_trials.errors.invalid'],
         );
         $submission->review($data['status']);
+
+        return back();
+    }
+
+    // ---- Reports ---------------------------------------------------------
+
+    /**
+     * Anyone signed in reports a club's trial on the list; a player who sent it, or the parent or guardian of a child who
+     * sent it, also while the club has closed it. Same rules as Trial days: one open report per member, trial and reason
+     * (no second auto-action); "asks for money" hides it pending review (Report::created).
+     */
+    public function report(Request $request, VirtualTrial $trial): RedirectResponse
+    {
+        /** @var User $user */
+        $user = $request->user();
+        $data = $request->validate([
+            'type' => ['required', Codes::rule('report_types')],
+            'anonymous' => ['boolean'],
+            'description' => ['nullable', 'string', 'max:1000'],
+        ], ['type.*' => 'messages.errors.report_type', 'description.*' => 'messages.errors.report_details']);
+
+        $sent = in_array($trial->status, ['published', 'closed'], true)
+            && VirtualTrialSubmission::where('virtual_trial_id', $trial->id)->where('status', '!=', 'draft')
+                ->whereIn('user_id', [$user->id, ...$user->countingWards()->pluck('users.id')->all()])->exists();
+        if (! $trial->isOpen() && ! $sent) {
+            return back()->withErrors(['report' => 'not_available']);
+        }
+
+        $reportKey = ['reporter_id' => $user->id, 'reportable_type' => $trial->getMorphClass(), 'reportable_id' => $trial->id, 'type' => $data['type']];
+        if (Report::unhandled()->where($reportKey)->exists()) {
+            return back();
+        }
+
+        $key = 'virtual-trial-report:'.$user->id;
+        if (RateLimiter::tooManyAttempts($key, self::REPORTS_PER_HOUR)) {
+            return back()->withErrors(['report' => 'rate_limited']);
+        }
+        RateLimiter::hit($key, 3600);
+
+        Report::openOnce($reportKey, [
+            'is_anonymous' => (bool) ($data['anonymous'] ?? false),
+            'description' => $data['description'] ?? null,
+        ]);
 
         return back();
     }
@@ -268,9 +324,45 @@ class VirtualTrialsController extends Controller
             $data['sent_count'] = (int) $t->sent_count;
             $data['new_count'] = (int) $t->new_count;
             $data['club_verified'] = (bool) $t->club?->isVerified();
+            // B117: hidden after an "asks for money" report: no messages to the players through it.
+            $data['messaging_blocked'] = $t->isHeldForMoneyReport();
         }
 
         return $data;
+    }
+
+    /**
+     * The trials a child sent (never drafts), for their parent or guardian, read only: the trial, its status and the
+     * club's decision, and which drills have a video. No video links, no other player. @return list<array<string, mixed>>
+     */
+    private function wardTrials(User $ward): array
+    {
+        return VirtualTrialSubmission::with(['trial.club', 'videos'])->where('user_id', $ward->id)->where('status', '!=', 'draft')
+            ->orderByDesc('sent_at')->orderByDesc('id')->limit(60)->get()
+            ->filter(fn (VirtualTrialSubmission $s) => $s->trial !== null)
+            ->map(function (VirtualTrialSubmission $s) {
+                $t = $s->trial;
+                $byDrill = $s->videos->keyBy('drill');
+
+                return [
+                    'id' => $t->id,
+                    'club' => $t->club?->name,
+                    'title' => $t->title,
+                    'position' => $t->position,
+                    'country' => $t->country,
+                    'age_min' => $t->age_min,
+                    'age_max' => $t->age_max,
+                    'deadline' => $t->deadline?->toDateString(),
+                    'drills' => array_values((array) $t->drills),
+                    'status' => $t->status,
+                    'open' => $t->isOpen(),
+                    'submission' => [
+                        'status' => $s->status,
+                        'sent_at' => $s->sent_at?->toDateString(),
+                        'videos' => collect((array) $t->drills)->mapWithKeys(fn (string $d) => [$d => $byDrill->get($d)?->media_id !== null])->all(),
+                    ],
+                ];
+            })->values()->all();
     }
 
     /** Trials sent to the club (drafts are never shown). Videos only through MediaPolicy. */

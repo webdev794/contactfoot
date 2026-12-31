@@ -79,6 +79,10 @@ class Report extends Model
             if ($report->type === 'asks_for_money' && $target instanceof TrialDay && $target->status === 'published') {
                 $target->hideBySystem('reported_asks_for_money');
             }
+            // Virtual trials (decisions.md 2026-12-31): same rule as trial days.
+            if ($report->type === 'asks_for_money' && $target instanceof VirtualTrial && $target->status === 'published') {
+                $target->hideBySystem('reported_asks_for_money');
+            }
             // Scholarships (decisions.md 2026-12-29): a club's scholarship too; the ones Contactfoot lists stay listed
             // until the team decides (a report can't take the team's own rows off the page).
             if ($report->type === 'asks_for_money' && $target instanceof Scholarship && $target->status === 'published' && $target->club_id !== null) {

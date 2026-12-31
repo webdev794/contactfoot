@@ -1,5 +1,6 @@
 import { duration } from '@/components/media/media-controls';
 import { SaverVideo } from '@/components/media/saver-video';
+import { DirectoryDialog } from '@/components/network/directory';
 import { btnGhost, btnPitch, btnSun } from '@/components/opportunities/offer-card';
 import { FieldError, inputClass } from '@/components/passport/fields';
 import { openAuthDialog } from '@/components/site/account-menu';
@@ -17,6 +18,8 @@ import { FormEvent, useEffect, useMemo, useRef, useState } from 'react';
 
 type Mode = 'guest' | 'player' | 'club' | 'other';
 type SubmissionStatus = 'draft' | 'sent' | 'seen' | 'shortlisted' | 'declined';
+/** hidden: while Contactfoot checks a report; removed: by Contactfoot (decisions.md 2026-12-31). */
+type TrialStatus = 'published' | 'closed' | 'hidden' | 'removed';
 
 interface DrillVideo {
     id: number;
@@ -37,7 +40,7 @@ interface Trial {
     age_max: number | null;
     deadline: string | null;
     drills: string[];
-    status: 'published' | 'closed';
+    status: TrialStatus;
     open: boolean;
     // players
     block?: string | null;
@@ -46,7 +49,17 @@ interface Trial {
     sent_count?: number;
     new_count?: number;
     club_verified?: boolean;
+    /** B117: hidden after an "asks for money" report: no messages to the players through it. */
+    messaging_blocked?: boolean;
 }
+
+/** A trial a child sent, as their parent or guardian sees it (read only: no video links). */
+interface WardTrial extends Omit<Trial, 'submission' | 'block'> {
+    submission: { status: SubmissionStatus; sent_at: string | null; videos: Record<string, boolean> };
+}
+
+/** What the report dialog names. */
+type Reportable = Pick<Trial, 'id' | 'club' | 'title'>;
 
 interface ReviewRow {
     id: number;
@@ -63,10 +76,20 @@ interface Props {
     trials: Trial[];
     selectedId: number | null;
     review: { allowed: boolean; submissions: ReviewRow[] } | null;
+    /** A parent or guardian whose link counts: the trials each child sent. */
+    wardTrials?: { ward: { id: number; name: string }; trials: WardTrial[] }[];
     myVideos: { id: number; title: string | null; seconds: number | null; date: string | null }[];
     upload: { available: boolean; maxBytes: number; maxMb: number; accept: string; full: boolean } | null;
     clubs: { id: number; name: string; country: string; verified: boolean }[];
-    options: { drills: string[]; positions: string[]; minDrills: number; maxDrills: number; today: string; maxDeadline: string };
+    options: {
+        drills: string[];
+        positions: string[];
+        minDrills: number;
+        maxDrills: number;
+        today: string;
+        maxDeadline: string;
+        reportTypes: string[];
+    };
 }
 
 const panel = 'rounded-[14px] border border-line bg-surface p-[18px]';
@@ -89,6 +112,7 @@ export default function VirtualTrials(props: Props) {
     const { number } = useLocale();
     const [selectedId, setSelectedId] = useState<number | null>(props.selectedId);
     const [creating, setCreating] = useState(false);
+    const [reporting, setReporting] = useState<Reportable | null>(null);
     useEffect(() => setSelectedId(props.selectedId), [props.selectedId]);
     const selected = trials.find((x) => x.id === selectedId) ?? trials[0] ?? null;
 
@@ -138,13 +162,29 @@ export default function VirtualTrials(props: Props) {
                             <TrialCard key={tr.id} trial={tr} mode={mode} active={tr.id === selected?.id} onSelect={() => select(tr.id)} />
                         ))}
                     </div>
-                    {selected && <TrialDetail key={selected.id} trial={selected} {...props} />}
+                    {selected && <TrialDetail key={selected.id} trial={selected} {...props} onReport={setReporting} />}
                 </>
             )}
+
+            {(props.wardTrials ?? []).map(({ ward, trials: wardTrials }) => (
+                <section key={ward.id} className="mt-6" aria-labelledby={`vt-ward-${ward.id}`}>
+                    <h2 id={`vt-ward-${ward.id}`} className="text-[26px] break-words">
+                        {t('virtual_trials.ward.title', { name: ward.name })}
+                    </h2>
+                    <p className="text-mute text-sm">{t('virtual_trials.ward.note', { name: ward.name })}</p>
+                    <ul className="mt-2 flex flex-col gap-3">
+                        {wardTrials.map((tr) => (
+                            <WardTrialItem key={tr.id} trial={tr} onReport={setReporting} />
+                        ))}
+                    </ul>
+                </section>
+            ))}
 
             <p className="text-mute mt-4 text-[13px]">
                 {t('virtual_trials.note')} <span className={soon}>{t('coming_soon.badge')}</span> {t('virtual_trials.ai_soon')}
             </p>
+
+            <ReportDialog trial={reporting} reportTypes={props.options.reportTypes} onClose={() => setReporting(null)} />
         </SiteLayout>
     );
 }
@@ -172,7 +212,10 @@ function Notice({ mode, role }: { mode: Mode; role: string | null }) {
 }
 
 function statusKey(tr: Trial, mode: Mode): string | null {
-    if (mode === 'club') return tr.status === 'closed' || !tr.open ? 'virtual_trials.closed' : null;
+    if (mode === 'club') {
+        if (tr.status === 'hidden' || tr.status === 'removed') return `virtual_trials.moderation.${tr.status}_tag`;
+        return tr.status === 'closed' || !tr.open ? 'virtual_trials.closed' : null;
+    }
     const s = tr.submission?.status;
     if (s && s !== 'draft') return `virtual_trials.status.${s}`;
     return tr.open ? null : 'virtual_trials.closed';
@@ -225,7 +268,28 @@ function TrialCard({ trial: tr, mode, active, onSelect }: { trial: Trial; mode: 
     );
 }
 
-function TrialDetail(props: Props & { trial: Trial }) {
+/** Hidden while Contactfoot checks a report, or removed by Contactfoot: said on the trial (players, clubs, guardians). */
+function ModerationNote({ status }: { status: TrialStatus }) {
+    const t = useT();
+    if (status !== 'hidden' && status !== 'removed') return null;
+    return (
+        <p role="note" className="bg-sun/40 mt-3 rounded-[10px] p-3 text-sm">
+            {t(`virtual_trials.moderation.${status}`)}
+        </p>
+    );
+}
+
+/** The Report link: signed-in members other than the club, on a trial still on the list or one they (or their child) sent. */
+function ReportButton({ onClick }: { onClick: () => void }) {
+    const t = useT();
+    return (
+        <button type="button" onClick={onClick} className="text-mute hit-area min-h-10 text-sm underline underline-offset-2">
+            {t('opportunities.report.button')}
+        </button>
+    );
+}
+
+function TrialDetail(props: Props & { trial: Trial; onReport: (trial: Reportable) => void }) {
     const { trial: tr, mode } = props;
     const t = useT();
     const date = useDate();
@@ -272,6 +336,7 @@ function TrialDetail(props: Props & { trial: Trial }) {
             </h2>
             <p className="text-mute mt-1 text-sm">{meta.join(' · ')}</p>
 
+            <ModerationNote status={tr.status} />
             {mode === 'player' && tr.block && (!sub || sub.status === 'draft') && <BlockNote reason={tr.block} trial={tr} />}
 
             <ol className="mt-3 flex flex-col gap-2">
@@ -312,7 +377,146 @@ function TrialDetail(props: Props & { trial: Trial }) {
                 ))}
 
             {mode === 'club' && <ClubTools trial={tr} review={props.review} />}
+            {(mode === 'player' || mode === 'other') &&
+                (tr.open || (!!sub && sub.status !== 'draft' && tr.status !== 'hidden' && tr.status !== 'removed')) && (
+                    <div className="mt-2 flex justify-end">
+                        <ReportButton onClick={() => props.onReport(tr)} />
+                    </div>
+                )}
         </section>
+    );
+}
+
+/** A trial the child sent, for their parent or guardian: what the club asked, when it was sent and the club's decision. */
+function WardTrialItem({ trial: tr, onReport }: { trial: WardTrial; onReport: (trial: Reportable) => void }) {
+    const t = useT();
+    const date = useDate();
+    const labels = useLabels();
+    const sub = tr.submission;
+    const meta = [
+        tr.position ? labels.position(tr.position) : t('virtual_trials.any_position'),
+        labels.country(tr.country),
+        t('virtual_trials.by', { date: date(tr.deadline) }),
+    ];
+
+    return (
+        <li className={panel}>
+            <div className="flex flex-wrap items-start justify-between gap-2">
+                <div className="min-w-0">
+                    <h3 className="text-[19px] leading-tight break-words" dir="auto">
+                        {tr.club} · {tr.title}
+                    </h3>
+                    <p className="text-mute mt-1 text-sm">{meta.join(' · ')}</p>
+                </div>
+                <span className={tag}>{t(`virtual_trials.status.${sub.status}`)}</span>
+            </div>
+            <p className="mt-2 text-sm">{t('virtual_trials.sent_on', { club: tr.club ?? '', date: date(sub.sent_at) })}</p>
+            <ModerationNote status={tr.status} />
+            <ul className="mt-2 flex flex-wrap gap-2 text-sm">
+                {tr.drills.map((d) => (
+                    <li key={d} className="border-line inline-flex items-center gap-1.5 rounded-full border px-3 py-1">
+                        {sub.videos[d] ? <Check className="text-pitch-2 size-3.5" aria-hidden /> : null}
+                        {t(`drills.${d}.name`)}
+                        {!sub.videos[d] && <span className="text-mute italic"> ({t('virtual_trials.club.deleted')})</span>}
+                    </li>
+                ))}
+            </ul>
+            {tr.status !== 'hidden' && tr.status !== 'removed' && (
+                <div className="mt-1 flex justify-end">
+                    <ReportButton onClick={() => onReport(tr)} />
+                </div>
+            )}
+        </li>
+    );
+}
+
+function ReportDialog({ trial, reportTypes, onClose }: { trial: Reportable | null; reportTypes: string[]; onClose: () => void }) {
+    const t = useT();
+    return (
+        <DirectoryDialog open={trial !== null} onClose={onClose} title={t('virtual_trials.report.title')}>
+            {trial && <ReportForm key={trial.id} trial={trial} reportTypes={reportTypes} onClose={onClose} />}
+        </DirectoryDialog>
+    );
+}
+
+function ReportForm({ trial, reportTypes, onClose }: { trial: Reportable; reportTypes: string[]; onClose: () => void }) {
+    const t = useT();
+    const [sent, setSent] = useState(false);
+    const form = useForm({ type: '', anonymous: false as boolean, description: '' });
+    const errors = form.errors as Record<string, string | undefined>;
+    const submit = (e: FormEvent) => {
+        e.preventDefault();
+        form.post(route('virtual_trials.report', trial.id), { preserveScroll: true, onSuccess: () => setSent(true) });
+    };
+
+    if (sent) {
+        return (
+            <>
+                <p className="mt-4" role="status">
+                    {t('virtual_trials.report.thanks')}
+                </p>
+                <div className="mt-5 flex justify-end">
+                    <button type="button" onClick={onClose} className={btnPitch}>
+                        {t('opportunities.close')}
+                    </button>
+                </div>
+            </>
+        );
+    }
+
+    return (
+        <form onSubmit={submit} noValidate>
+            <p className="text-mute mt-1 text-sm break-words" dir="auto">
+                {trial.title} · {trial.club}
+            </p>
+            <label className={cn(fieldLabel, 'mt-4')}>
+                {t('opportunities.report.reason')}
+                <select value={form.data.type} onChange={(e) => form.setData('type', e.target.value)} className={inputClass} required>
+                    <option value="" disabled>
+                        {t('reports.choose_reason')}
+                    </option>
+                    {reportTypes.map((type) => (
+                        <option key={type} value={type}>
+                            {t(`report_types.${type}`)}
+                        </option>
+                    ))}
+                </select>
+                <FieldError message={errors.type} />
+            </label>
+            <label className={cn(fieldLabel, 'mt-3')}>
+                {t('opportunities.report.details')}
+                <textarea
+                    value={form.data.description}
+                    onChange={(e) => form.setData('description', e.target.value)}
+                    rows={3}
+                    maxLength={1000}
+                    className={inputClass}
+                />
+                <FieldError message={errors.description} />
+            </label>
+            <label className="mt-3 flex items-center gap-2 text-sm font-semibold">
+                <input
+                    type="checkbox"
+                    className="size-5"
+                    checked={form.data.anonymous}
+                    onChange={(e) => form.setData('anonymous', e.target.checked)}
+                />
+                {t('opportunities.report.anonymous')}
+            </label>
+            {errors.report && (
+                <FieldError
+                    message={errors.report === 'not_available' ? 'virtual_trials.report.not_available' : `opportunities.report.${errors.report}`}
+                />
+            )}
+            <div className="mt-5 flex flex-wrap justify-end gap-2.5">
+                <button type="button" onClick={onClose} className={btnGhost}>
+                    {t('opportunities.apply_dialog.cancel')}
+                </button>
+                <button type="submit" disabled={form.processing || !form.data.type} className={btnPitch}>
+                    {t('opportunities.report.send')}
+                </button>
+            </div>
+        </form>
     );
 }
 
@@ -541,32 +745,39 @@ function ChooseVideo({
 
 function ClubTools({ trial: tr, review }: { trial: Trial; review: Props['review'] }) {
     const t = useT();
+    const [error, setError] = useState<string | undefined>();
     const close = () => {
         if (!window.confirm(t('virtual_trials.club.close_confirm'))) return;
-        router.post(route('virtual_trials.close', tr.id), {}, { preserveScroll: true });
+        setError(undefined);
+        // Hidden or removed by Contactfoot meanwhile: refused (virtual_trials.errors.not_published).
+        router.post(route('virtual_trials.close', tr.id), {}, { preserveScroll: true, onError: (e) => setError(e.trial ?? Object.values(e)[0]) });
     };
 
     return (
         <div className="mt-4">
             {!tr.club_verified && <p className="bg-sun/40 rounded-[10px] p-3 text-sm">{t('virtual_trials.errors.club_not_verified')}</p>}
+            {tr.messaging_blocked && <p className="bg-sun/40 mt-2 rounded-[10px] p-3 text-sm">{t('messages.errors.under_review')}</p>}
             {tr.status === 'published' && (
                 <button type="button" onClick={close} className={btnGhost}>
                     {t('virtual_trials.club.close')}
                 </button>
             )}
+            <FieldError message={error} />
             <h3 className="border-line mt-4 border-b pb-2 text-[22px]">
                 {t('virtual_trials.club.submissions', { count: review?.submissions.length ?? 0 })}
             </h3>
             {review && review.allowed && review.submissions.length === 0 && (
                 <p className="text-mute mt-2 text-sm">{t('virtual_trials.club.no_submissions')}</p>
             )}
-            <ul className="mt-2 flex flex-col gap-3">{review?.submissions.map((s) => <ReviewItem key={s.id} row={s} />)}</ul>
+            <ul className="mt-2 flex flex-col gap-3">
+                {review?.submissions.map((s) => <ReviewItem key={s.id} row={s} messaging={!tr.messaging_blocked} />)}
+            </ul>
             <p className="text-mute mt-3 text-[13px]">{t('virtual_trials.club.privacy')}</p>
         </div>
     );
 }
 
-function ReviewItem({ row }: { row: ReviewRow }) {
+function ReviewItem({ row, messaging }: { row: ReviewRow; messaging: boolean }) {
     const t = useT();
     const date = useDate();
     const labels = useLabels();
@@ -607,7 +818,7 @@ function ReviewItem({ row }: { row: ReviewRow }) {
                     </select>
                 </label>
             </div>
-            <MessageButton url={route('messages.trial', row.id)} label={t('messages.start.player', { name: p.name ?? '' })} />
+            {messaging && <MessageButton url={route('messages.trial', row.id)} label={t('messages.start.player', { name: p.name ?? '' })} />}
             <div className="mt-2 flex flex-wrap gap-2">
                 {row.videos.map((v) => (
                     <button

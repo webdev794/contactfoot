@@ -1,0 +1,272 @@
+{
+    "// note": "Virtual trials follow-ups (decisions.md 2026-12-31 'Virtual trials: guardians, report and moderation'): a parent or guardian sees their child's sent trials; anyone signed in reports a club's trial; the team decides on Administration › Reports (filter 'Virtual trials'); bells to the club's staff. Manual texts: review by native speakers.",
+
+    "virtual_trials.report.title": {
+        "manual": {
+            "fr": "Signaler cet essai virtuel",
+            "en": "Report this virtual trial",
+            "es": "Denunciar esta prueba virtual",
+            "pt": "Denunciar este teste virtual",
+            "de": "Dieses virtuelle Probetraining melden",
+            "ru": "Пожаловаться на этот виртуальный просмотр",
+            "zh": "举报此线上试训",
+            "ar": "الإبلاغ عن هذا الاختبار الافتراضي"
+        }
+    },
+    "virtual_trials.report.thanks": {
+        "manual": {
+            "fr": "Merci. Notre équipe va vérifier cet essai virtuel.",
+            "en": "Thank you. Our team will check this virtual trial.",
+            "es": "Gracias. Nuestro equipo revisará esta prueba virtual.",
+            "pt": "Obrigado. A nossa equipa vai verificar este teste virtual.",
+            "de": "Danke. Unser Team prüft dieses virtuelle Probetraining.",
+            "ru": "Спасибо. Наша команда проверит этот виртуальный просмотр.",
+            "zh": "谢谢。我们的团队会核查此线上试训。",
+            "ar": "شكرًا. سيتحقق فريقنا من هذا الاختبار الافتراضي."
+        }
+    },
+    "virtual_trials.report.not_available": {
+        "manual": {
+            "fr": "Cet essai virtuel n'est plus disponible.",
+            "en": "This virtual trial is no longer available.",
+            "es": "Esta prueba virtual ya no está disponible.",
+            "pt": "Este teste virtual já não está disponível.",
+            "de": "Dieses virtuelle Probetraining ist nicht mehr verfügbar.",
+            "ru": "Этот виртуальный просмотр больше недоступен.",
+            "zh": "此线上试训已不可用。",
+            "ar": "هذا الاختبار الافتراضي لم يعد متاحًا."
+        }
+    },
+    "virtual_trials.ward.title": {
+        "manual": {
+            "fr": "Essais virtuels de {name}",
+            "en": "{name}'s virtual trials",
+            "es": "Pruebas virtuales de {name}",
+            "pt": "Testes virtuais de {name}",
+            "de": "Virtuelle Probetrainings von {name}",
+            "ru": "Виртуальные просмотры: {name}",
+            "zh": "{name} 的线上试训",
+            "ar": "الاختبارات الافتراضية لـ{name}"
+        }
+    },
+    "virtual_trials.ward.note": {
+        "manual": {
+            "fr": "Comme parent ou tuteur, vous voyez les essais virtuels que {name} a envoyés aux clubs et la décision de chaque club. Seul(e) {name} peut ajouter des vidéos ou envoyer un essai.",
+            "en": "As a parent or guardian you see the virtual trials {name} sent to clubs and each club's decision. Only {name} can add videos or send a trial.",
+            "es": "Como padre, madre o tutor ves las pruebas virtuales que {name} envió a los clubes y la decisión de cada club. Solo {name} puede añadir vídeos o enviar una prueba.",
+            "pt": "Como pai, mãe ou tutor, vê os testes virtuais que {name} enviou aos clubes e a decisão de cada clube. Só {name} pode adicionar vídeos ou enviar um teste.",
+            "de": "Als Elternteil oder Vormund sehen Sie die virtuellen Probetrainings, die {name} an Vereine gesendet hat, und die Entscheidung jedes Vereins. Nur {name} kann Videos hinzufügen oder ein Probetraining senden.",
+            "ru": "Как родитель или опекун вы видите виртуальные просмотры, которые {name} отправляет в клубы, и решение каждого клуба. Добавлять видео и отправлять просмотры может только сам игрок.",
+            "zh": "作为家长或监护人，您可以看到 {name} 发送给俱乐部的线上试训以及每个俱乐部的决定。只有 {name} 本人可以添加视频或发送试训。",
+            "ar": "بصفتك وليّ الأمر ترى الاختبارات الافتراضية التي أرسلها {name} إلى الأندية وقرار كل نادٍ. وحده {name} يمكنه إضافة مقاطع فيديو أو إرسال اختبار."
+        }
+    },
+    "virtual_trials.moderation.hidden": {
+        "manual": {
+            "fr": "Contactfoot vérifie cet essai après un signalement : il est masqué de la liste et ne reçoit plus de vidéos jusqu'à la fin de la vérification.",
+            "en": "Contactfoot is checking this trial after a report: it is hidden from the list and takes no videos until the check is done.",
+            "es": "Contactfoot está revisando esta prueba tras una denuncia: está oculta de la lista y no recibe vídeos hasta que termine la revisión.",
+            "pt": "O Contactfoot está a verificar este teste após uma denúncia: está oculto da lista e não recebe vídeos até ao fim da verificação.",
+            "de": "Contactfoot prüft dieses Probetraining nach einer Meldung: Es ist bis zum Ende der Prüfung aus der Liste ausgeblendet und nimmt keine Videos an.",
+            "ru": "Contactfoot проверяет этот просмотр после жалобы: он скрыт из списка и не принимает видео до конца проверки.",
+            "zh": "Contactfoot 正在因一项举报核查此试训：核查完成前，它不在列表中显示，也不接收视频。",
+            "ar": "تتحقق Contactfoot من هذا الاختبار بعد بلاغ: إنه مخفي من القائمة ولا يستقبل مقاطع فيديو حتى انتهاء المراجعة."
+        }
+    },
+    "virtual_trials.moderation.removed": {
+        "manual": {
+            "fr": "Contactfoot a retiré cet essai : il n'est plus dans la liste et ne reçoit plus de vidéos.",
+            "en": "Contactfoot removed this trial: it is no longer on the list and takes no more videos.",
+            "es": "Contactfoot retiró esta prueba: ya no está en la lista y no recibe más vídeos.",
+            "pt": "O Contactfoot removeu este teste: já não está na lista e não recebe mais vídeos.",
+            "de": "Contactfoot hat dieses Probetraining entfernt: Es ist nicht mehr in der Liste und nimmt keine Videos mehr an.",
+            "ru": "Contactfoot удалил этот просмотр: его больше нет в списке, и он не принимает видео.",
+            "zh": "Contactfoot 已移除此试训：它不再出现在列表中，也不再接收视频。",
+            "ar": "أزالت Contactfoot هذا الاختبار: لم يعد في القائمة ولا يستقبل مقاطع فيديو بعد الآن."
+        }
+    },
+    "virtual_trials.moderation.hidden_tag": {
+        "manual": {
+            "fr": "Masqué en attente de vérification",
+            "en": "Hidden pending review",
+            "es": "Oculta en espera de revisión",
+            "pt": "Oculto a aguardar verificação",
+            "de": "Ausgeblendet bis zur Prüfung",
+            "ru": "Скрыт до проверки",
+            "zh": "已隐藏，等待审核",
+            "ar": "مخفي بانتظار المراجعة"
+        }
+    },
+    "virtual_trials.moderation.removed_tag": {
+        "manual": {
+            "fr": "Retiré par Contactfoot",
+            "en": "Removed by Contactfoot",
+            "es": "Retirada por Contactfoot",
+            "pt": "Removido pela Contactfoot",
+            "de": "Von Contactfoot entfernt",
+            "ru": "Удалён Contactfoot",
+            "zh": "已被 Contactfoot 移除",
+            "ar": "أزالته Contactfoot"
+        }
+    },
+    "virtual_trials.errors.not_published": {
+        "manual": {
+            "fr": "Cet essai n'est plus dans la liste : il ne peut pas être fermé maintenant.",
+            "en": "This trial is no longer on the list: it can't be closed now.",
+            "es": "Esta prueba ya no está en la lista: no se puede cerrar ahora.",
+            "pt": "Este teste já não está na lista: não pode ser fechado agora.",
+            "de": "Dieses Probetraining ist nicht mehr in der Liste: Es kann jetzt nicht geschlossen werden.",
+            "ru": "Этого просмотра больше нет в списке: сейчас его нельзя закрыть.",
+            "zh": "此试训已不在列表中：现在无法关闭。",
+            "ar": "لم يعد هذا الاختبار في القائمة: لا يمكن إغلاقه الآن."
+        }
+    },
+
+    "admin.reports.kind.virtual_trial": {
+        "manual": {
+            "fr": "Essai virtuel",
+            "en": "Virtual trial",
+            "es": "Prueba virtual",
+            "pt": "Teste virtual",
+            "de": "Virtuelles Probetraining",
+            "ru": "Виртуальный просмотр",
+            "zh": "线上试训",
+            "ar": "اختبار افتراضي"
+        }
+    },
+    "admin.reports.filter.virtual_trials": {
+        "manual": {
+            "fr": "Essais virtuels",
+            "en": "Virtual trials",
+            "es": "Pruebas virtuales",
+            "pt": "Testes virtuais",
+            "de": "Virtuelle Probetrainings",
+            "ru": "Виртуальные просмотры",
+            "zh": "线上试训",
+            "ar": "اختبارات افتراضية"
+        }
+    },
+    "admin.reports.does.put_back_virtual_trial": {
+        "manual": {
+            "fr": "L'essai virtuel revient dans la liste s'il respecte toujours les règles (club vérifié, gratuit, date limite non passée). Les signalements sont clos. Le personnel du club reçoit une notification avec la raison.",
+            "en": "The virtual trial goes back on the list if it still meets the rules (verified club, free, deadline not passed). The reports are closed. The club's staff get a notification with the reason.",
+            "es": "La prueba virtual vuelve a la lista si aún cumple las reglas (club verificado, gratuita, fecha límite no pasada). Las denuncias se cierran. El personal del club recibe una notificación con el motivo.",
+            "pt": "O teste virtual volta à lista se ainda cumprir as regras (clube verificado, gratuito, prazo não ultrapassado). As denúncias são encerradas. O pessoal do clube recebe uma notificação com o motivo.",
+            "de": "Das virtuelle Probetraining kommt zurück in die Liste, wenn es die Regeln weiter erfüllt (verifizierter Verein, kostenlos, Frist nicht vorbei). Die Meldungen werden abgeschlossen. Die Vereinsmitarbeiter erhalten eine Benachrichtigung mit dem Grund.",
+            "ru": "Виртуальный просмотр возвращается в список, если по-прежнему соответствует правилам (проверенный клуб, бесплатно, срок не истёк). Жалобы закрываются. Сотрудники клуба получат уведомление с причиной.",
+            "zh": "如果该线上试训仍符合规则（俱乐部已认证、免费、截止日期未过），它会重新回到列表。举报会被关闭。俱乐部工作人员会收到附有原因的通知。",
+            "ar": "يعود الاختبار الافتراضي إلى القائمة إن كان لا يزال يستوفي القواعد (نادٍ موثّق، مجاني، الموعد النهائي لم يمضِ). تُغلق البلاغات. ويصل إلى طاقم النادي إشعار بالسبب."
+        }
+    },
+    "admin.reports.does.remove_virtual_trial": {
+        "manual": {
+            "fr": "L'essai virtuel est retiré définitivement : il quitte la liste et les joueurs ne peuvent plus envoyer de vidéos. Les essais déjà envoyés par les joueurs restent chez le club. Les signalements sont clos. Le personnel du club reçoit une notification avec la raison.",
+            "en": "The virtual trial is removed for good: it leaves the list and players can no longer send videos. Trials players already sent stay with the club. The reports are closed. The club's staff get a notification with the reason.",
+            "es": "La prueba virtual se retira definitivamente: sale de la lista y los jugadores ya no pueden enviar vídeos. Las pruebas que los jugadores ya enviaron siguen con el club. Las denuncias se cierran. El personal del club recibe una notificación con el motivo.",
+            "pt": "O teste virtual é removido definitivamente: sai da lista e os jogadores deixam de poder enviar vídeos. Os testes que os jogadores já enviaram ficam com o clube. As denúncias são encerradas. O pessoal do clube recebe uma notificação com o motivo.",
+            "de": "Das virtuelle Probetraining wird endgültig entfernt: Es verlässt die Liste und Spieler können keine Videos mehr senden. Bereits von Spielern gesendete Probetrainings bleiben beim Verein. Die Meldungen werden abgeschlossen. Die Vereinsmitarbeiter erhalten eine Benachrichtigung mit dem Grund.",
+            "ru": "Виртуальный просмотр удаляется окончательно: он исчезает из списка, и игроки больше не могут отправлять видео. Уже отправленные игроками просмотры остаются у клуба. Жалобы закрываются. Сотрудники клуба получат уведомление с причиной.",
+            "zh": "该线上试训将被永久移除：它会离开列表，球员无法再发送视频。球员已发送的试训仍留在俱乐部。举报会被关闭。俱乐部工作人员会收到附有原因的通知。",
+            "ar": "يُزال الاختبار الافتراضي نهائيًا: يخرج من القائمة ولا يمكن للاعبين إرسال مقاطع فيديو بعد الآن. تبقى الاختبارات التي أرسلها اللاعبون لدى النادي. تُغلق البلاغات. ويصل إلى طاقم النادي إشعار بالسبب."
+        }
+    },
+    "admin.reports.open_virtual_trial": {
+        "manual": {
+            "fr": "Ouvrir l'essai virtuel",
+            "en": "Open the virtual trial",
+            "es": "Abrir la prueba virtual",
+            "pt": "Abrir o teste virtual",
+            "de": "Virtuelles Probetraining öffnen",
+            "ru": "Открыть виртуальный просмотр",
+            "zh": "打开线上试训",
+            "ar": "فتح الاختبار الافتراضي"
+        }
+    },
+    "admin.reports.drills": {
+        "manual": {
+            "fr": "Exercices : {drills}",
+            "en": "Drills: {drills}",
+            "es": "Ejercicios: {drills}",
+            "pt": "Exercícios: {drills}",
+            "de": "Übungen: {drills}",
+            "ru": "Упражнения: {drills}",
+            "zh": "训练项目：{drills}",
+            "ar": "التمارين: {drills}"
+        }
+    },
+    "admin.reports.trial_sent": {
+        "// note": "A reported virtual trial: how many players sent it (no names).",
+        "plural": {
+            "fr": { "one": "Envoyé par {count} joueur", "other": "Envoyé par {count} joueurs" },
+            "en": { "one": "Sent by {count} player", "other": "Sent by {count} players" },
+            "es": { "one": "Enviada por {count} jugador", "other": "Enviada por {count} jugadores" },
+            "pt": { "one": "Enviado por {count} jogador", "other": "Enviado por {count} jogadores" },
+            "de": { "one": "Von {count} Spieler gesendet", "other": "Von {count} Spielern gesendet" },
+            "ru": { "one": "Отправили игроки: {count}", "few": "Отправили игроки: {count}", "many": "Отправили игроки: {count}", "other": "Отправили игроки: {count}" },
+            "zh": { "other": "{count} 名球员已发送" },
+            "ar": { "zero": "عدد اللاعبين الذين أرسلوه: {count}", "one": "عدد اللاعبين الذين أرسلوه: {count}", "two": "عدد اللاعبين الذين أرسلوه: {count}", "few": "عدد اللاعبين الذين أرسلوه: {count}", "many": "عدد اللاعبين الذين أرسلوه: {count}", "other": "عدد اللاعبين الذين أرسلوه: {count}" }
+        }
+    },
+
+    "notifications.admin_virtual_trial_put_back": {
+        "manual": {
+            "fr": "Votre essai virtuel « {title} » est de nouveau en ligne après la vérification de Contactfoot : {reason}",
+            "en": "Your virtual trial \"{title}\" is back on the list after Contactfoot's check: {reason}",
+            "es": "Tu prueba virtual “{title}” vuelve a estar en la lista tras la revisión de Contactfoot: {reason}",
+            "pt": "O seu teste virtual “{title}” voltou à lista após a verificação do Contactfoot: {reason}",
+            "de": "Ihr virtuelles Probetraining „{title}“ ist nach der Prüfung durch Contactfoot wieder in der Liste: {reason}",
+            "ru": "Ваш виртуальный просмотр «{title}» снова в списке после проверки Contactfoot: {reason}",
+            "zh": "经 Contactfoot 核查，您的线上试训“{title}”已重新回到列表：{reason}",
+            "ar": "عاد الاختبار الافتراضي «{title}» إلى القائمة بعد مراجعة Contactfoot: {reason}"
+        }
+    },
+    "notifications.admin_virtual_trial_removed": {
+        "manual": {
+            "fr": "Contactfoot a retiré votre essai virtuel « {title} » : {reason}",
+            "en": "Contactfoot removed your virtual trial \"{title}\": {reason}",
+            "es": "Contactfoot retiró tu prueba virtual “{title}”: {reason}",
+            "pt": "O Contactfoot removeu o seu teste virtual “{title}”: {reason}",
+            "de": "Contactfoot hat Ihr virtuelles Probetraining „{title}“ entfernt: {reason}",
+            "ru": "Contactfoot удалил ваш виртуальный просмотр «{title}»: {reason}",
+            "zh": "Contactfoot 已移除您的线上试训“{title}”：{reason}",
+            "ar": "أزالت Contactfoot الاختبار الافتراضي «{title}»: {reason}"
+        }
+    },
+    "notifications.admin_virtual_trial_hidden_again": {
+        "manual": {
+            "fr": "Contactfoot vérifie de nouveau votre essai virtuel « {title} » : il est masqué jusqu'à la fin de la vérification.",
+            "en": "Contactfoot is checking your virtual trial \"{title}\" again: it is hidden until the check is done.",
+            "es": "Contactfoot vuelve a revisar tu prueba virtual “{title}”: está oculta hasta que termine la revisión.",
+            "pt": "O Contactfoot está a verificar de novo o seu teste virtual “{title}”: fica oculto até ao fim da verificação.",
+            "de": "Contactfoot prüft Ihr virtuelles Probetraining „{title}“ erneut: Es ist bis zum Ende der Prüfung ausgeblendet.",
+            "ru": "Contactfoot снова проверяет ваш виртуальный просмотр «{title}»: он скрыт до конца проверки.",
+            "zh": "Contactfoot 正在重新核查您的线上试训“{title}”：核查完成前将保持隐藏。",
+            "ar": "تراجع Contactfoot الاختبار الافتراضي «{title}» من جديد: سيبقى مخفيًا حتى انتهاء المراجعة."
+        }
+    },
+    "notifications.admin_virtual_trial_undone": {
+        "manual": {
+            "fr": "Contactfoot est revenu sur sa dernière décision concernant votre essai virtuel « {title} » : il est de nouveau comme avant.",
+            "en": "Contactfoot took back its last decision on your virtual trial \"{title}\": it is as it was before.",
+            "es": "Contactfoot deshizo su última decisión sobre tu prueba virtual “{title}”: vuelve a estar como antes.",
+            "pt": "O Contactfoot anulou a sua última decisão sobre o seu teste virtual “{title}”: voltou a ficar como antes.",
+            "de": "Contactfoot hat seine letzte Entscheidung zu Ihrem virtuellen Probetraining „{title}“ zurückgenommen: Es ist wieder wie vorher.",
+            "ru": "Contactfoot отменил своё последнее решение по вашему виртуальному просмотру «{title}»: он снова в прежнем состоянии.",
+            "zh": "Contactfoot 撤销了对您的线上试训“{title}”的最近一次决定：它已恢复为之前的状态。",
+            "ar": "تراجعت Contactfoot عن قرارها الأخير بشأن الاختبار الافتراضي «{title}»: عاد كما كان من قبل."
+        }
+    },
+
+    "protect.mine.virtual_trial": {
+        "manual": {
+            "fr": "Essai virtuel : {what}",
+            "en": "Virtual trial: {what}",
+            "es": "Prueba virtual: {what}",
+            "pt": "Teste virtual: {what}",
+            "de": "Virtuelles Probetraining: {what}",
+            "ru": "Виртуальный просмотр: {what}",
+            "zh": "线上试训：{what}",
+            "ar": "اختبار افتراضي: {what}"
+        }
+    }
+}

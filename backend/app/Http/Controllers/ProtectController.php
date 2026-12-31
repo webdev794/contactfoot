@@ -11,6 +11,7 @@ use App\Models\Report;
 use App\Models\Scholarship;
 use App\Models\TrialDay;
 use App\Models\User;
+use App\Models\VirtualTrial;
 use App\Services\OfferBoard;
 use App\Services\TextSearch;
 use App\Services\TypedText;
@@ -220,8 +221,9 @@ class ProtectController extends Controller
      * the page shows received, in progress or closed). Never another person's reports.
      *
      * What each report is about (decisions.md 2026-12-29): its kind and the names the reporter saw when reporting it, never
-     * more: Protect's own subject; an offer (club, position); a trial day (title, club, date); a scholarship (university,
-     * the posting club or none for Contactfoot's own rows); a conversation (the other side as the reporter's inbox names it);
+     * more: Protect's own subject; an offer (club, position); a trial day (title, club, date); a virtual trial (title, club,
+     * 2026-12-31); a scholarship (university, the posting club or none for Contactfoot's own rows); a conversation (the
+     * other side as the reporter's inbox names it);
      * a Community post (its author; none when erased); a parent or guardian link (the child sees the guardian; another
      * parent of the child, 2026-12-31: the child and the guardian). Never the team's note, who handled it or what the team
      * did to the item; an item that no longer exists is "gone".
@@ -234,6 +236,7 @@ class ProtectController extends Controller
             ->with(['reportable' => fn (MorphTo $m) => $m->morphWith([
                 Offer::class => ['club'],
                 TrialDay::class => ['club'],
+                VirtualTrial::class => ['club'],
                 Scholarship::class => ['club'],
                 Conversation::class => ['club', 'participants.user'],
                 CommunityPost::class => ['user'],
@@ -249,6 +252,7 @@ class ProtectController extends Controller
                         'kind' => 'trial_day', 'text' => self::name($target->title), 'club' => self::name($target->club?->name),
                         'date' => $target->event_date?->toDateString(),
                     ],
+                    $target instanceof VirtualTrial => ['kind' => 'virtual_trial', 'text' => self::name($target->title), 'club' => self::name($target->club?->name)],
                     $target instanceof Scholarship => ['kind' => 'scholarship', 'text' => self::name($target->institution), 'club' => self::name($target->club?->name)],
                     $target instanceof Conversation => ['kind' => 'conversation', 'text' => self::conversationName($target, $user)],
                     $target instanceof CommunityPost => ['kind' => 'community_post', 'text' => self::name($target->user?->name)],

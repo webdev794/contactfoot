@@ -158,13 +158,15 @@ class Conversation extends Model
      * B117 (Claude safety default, 2026-12-21): the offer (of an application) or trial day (of a registration) a
      * conversation is about is hidden after an "asks for money" report. While it is, the club neither starts nor
      * continues conversations through it (code "under_review"); the application or registration stays, the person
-     * still writes, and an admin putting it back lifts it. Virtual trials can't be reported, so they never are.
+     * still writes, and an admin putting it back lifts it. A sent virtual trial: the club's trial (reported since
+     * decisions.md 2026-12-31).
      */
     public static function contextHeldForMoney(?Model $context): bool
     {
         $item = match (true) {
             $context instanceof Application => $context->offer,
             $context instanceof TrialDayRegistration => $context->trialDay,
+            $context instanceof VirtualTrialSubmission => $context->trial,
             // "Message the club" about a club's scholarship (decisions.md 2026-12-29): the scholarship itself.
             $context instanceof Scholarship => $context,
             default => null,

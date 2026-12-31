@@ -3,27 +3,36 @@
 namespace App\Models;
 
 use App\Exceptions\TrialActionRefused;
+use App\Models\Concerns\HeldForMoneyReport;
 use App\Models\Concerns\ValidatesCodes;
 use App\Services\Codes;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Validation\ValidationException;
 
 /**
  * A virtual trial (myspace_virtualtrials.png): a club or academy asks for 2 to 6 filmed drills
  * (codes in packages/shared/src/codes/drills.json) and players answer with their own videos.
- * status: published | closed.
+ * status: published | closed (by the club) | hidden (pending review) | removed (by an admin).
  *
  * Same safety rules as offers: only a verified club publishes, the club declares the trial free, and a
  * deadline is required (checked on every Eloquent save). Every list shown to players must use
  * scopePubliclyVisible(), which re-checks them at read time (a club that loses its verification
- * disappears at once). NEVER mass-update virtual_trials.status.
+ * disappears at once). NEVER mass-update virtual_trials.status: change it one by one through close(), hide(),
+ * hideBySystem(), remove(), putBack() and restoreBy() (they write audit_log).
+ *
+ * Reports and moderation (decisions.md 2026-12-31 "Virtual trials: report and moderation"): anyone signed in reports
+ * the club's trial (not a player's sent trial: Messages reports cover those conversations); "asks for money" hides it
+ * pending review (Report::created) and holds the club's Messages through it (B117, HeldForMoneyReport); the team puts
+ * it back or removes it on Administration › Reports (AdminReports). Trials players already sent stay with the club.
  */
 class VirtualTrial extends Model
 {
-    use ValidatesCodes;
+    use HeldForMoneyReport, ValidatesCodes;
 
     public const MIN_DRILLS = 2;
 
@@ -89,6 +98,11 @@ class VirtualTrial extends Model
         return $this->hasMany(VirtualTrialSubmission::class);
     }
 
+    public function reports(): MorphMany
+    {
+        return $this->morphMany(Report::class, 'reportable');
+    }
+
     /** Same rules and codes as Offer::publishBlockReason(). */
     public function publishBlockReason(): ?string
     {
@@ -109,10 +123,91 @@ class VirtualTrial extends Model
         return null;
     }
 
-    /** The club stops taking videos (videos already sent stay for review). */
+    /**
+     * The club stops taking videos (videos already sent stay for review). Only a trial on the list: one hidden or removed
+     * by Contactfoot stays as the team left it. @throws TrialActionRefused not_published
+     */
     public function close(): void
     {
+        if ($this->status !== 'published') {
+            throw new TrialActionRefused('not_published');
+        }
         $this->forceFill(['status' => 'closed'])->save();
+    }
+
+    // ---- Moderation (Administration › Reports) ------------------------------
+
+    /** Admin hides the trial pending review. */
+    public function hide(User $admin, ?string $reason = null): void
+    {
+        self::requireAdmin($admin);
+        $this->forceFill(['status' => 'hidden'])->save();
+        AuditLog::record($admin, 'virtual_trial.hidden', $this, array_filter(['reason' => $reason]));
+    }
+
+    /** Automatic hide by the system (reported for asking money); audit row has no actor. */
+    public function hideBySystem(string $reason): void
+    {
+        $this->forceFill(['status' => 'hidden'])->save();
+        AuditLog::record(null, 'virtual_trial.hidden', $this, ['reason' => $reason, 'by' => 'system']);
+    }
+
+    /** The Contactfoot team removes the trial: it leaves the list for good; trials already sent stay with the club. */
+    public function remove(User $admin, ?string $reason = null): void
+    {
+        self::requireAdmin($admin);
+        $this->forceFill(['status' => 'removed'])->save();
+        AuditLog::record($admin, 'virtual_trial.removed', $this, array_filter(['reason' => $reason]));
+    }
+
+    /**
+     * An admin checked the hidden (or removed) trial and puts it back on the list; the publishing rules are checked again
+     * (the saving hook). "Asks for money" reports made before no longer hold its club's messages (B119).
+     *
+     * @throws TrialActionRefused not_hidden, or publishBlockReason()'s codes
+     */
+    public function putBack(User $admin): void
+    {
+        self::requireAdmin($admin);
+        if (! in_array($this->status, ['hidden', 'removed'], true)) {
+            throw new TrialActionRefused('not_hidden');
+        }
+        $from = $this->status;
+        $this->forceFill(['status' => 'published'])->save();
+        AuditLog::record($admin, 'virtual_trial.put_back', $this, ['from' => $from]);
+    }
+
+    /**
+     * Undo of a team decision (Administration › Reports, as B240): the trial goes back to the status it had before the
+     * decision: hidden / removed through hide() / remove() with the reason it had then (asks_for_money keeps its club's
+     * messages held); published through putBack() (the publishing rules again); closed as the club left it.
+     *
+     * @throws TrialActionRefused when the publishing rules refuse it now (back to published)
+     */
+    public function restoreBy(User $admin, string $status, ?string $reason = null): void
+    {
+        self::requireAdmin($admin);
+        match ($status) {
+            'hidden' => $this->hide($admin, $reason),
+            'removed' => $this->remove($admin, $reason),
+            'published' => $this->putBack($admin),
+            'closed' => $this->restoreClosed($admin),
+        };
+    }
+
+    private function restoreClosed(User $admin): void
+    {
+        $from = $this->status;
+        $this->forceFill(['status' => 'closed'])->save();
+        AuditLog::record($admin, 'virtual_trial.restored', $this, ['from' => $from, 'to' => 'closed']);
+    }
+
+    /** Moderation: an admin account that is not suspended (B151). */
+    private static function requireAdmin(User $user): void
+    {
+        if (! $user->isActiveAdmin()) {
+            throw new AuthorizationException('Only admins moderate virtual trials.');
+        }
     }
 
     /** Open to players: published, free, verified club, deadline today or later (re-checked). */

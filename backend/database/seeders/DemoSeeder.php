@@ -200,6 +200,7 @@ class DemoSeeder extends Seeder
         if (Club::where('name', 'FC Rivière-Nord')->exists()) {
             $this->otherRoleAccounts(); // idempotent: adds accounts for roles added later
             $this->virtualTrials();     // idempotent: adds the virtual trials demo once
+            $this->wardVirtualTrial();  // idempotent: Kofi (ward@) sent Académie Horizon's virtual trial, guardian@ sees it, once
             $this->scholarships();      // idempotent: adds the demo scholarships once
             $this->conversations();     // idempotent: adds the demo conversations once
             $this->coachDirectory();    // idempotent: lists coach@example.com on Network › Coaches once
@@ -404,6 +405,7 @@ class DemoSeeder extends Seeder
 
         $this->otherRoleAccounts();
         $this->virtualTrials();
+        $this->wardVirtualTrial();
         $this->scholarships();
         $this->conversations();
         $this->talentSearch();
@@ -1098,6 +1100,38 @@ class DemoSeeder extends Seeder
                 $submission->review($status);
             }
         }
+    }
+
+    /** Marker row of wardVirtualTrial(): done once. */
+    public const WARD_VIRTUAL_TRIAL_SEEDED_ACTION = 'demo.ward_virtual_trial';
+
+    /**
+     * Virtual trials follow-ups (decisions.md 2026-12-31): Kofi Mensah (ward@example.com, 15, consented guardian) sent
+     * Académie Horizon's virtual trial (ages 15–19) and academy@ shortlisted it, so his parent Akosua (guardian@) sees it
+     * under "Kofi Mensah's virtual trials" (and got the copy bell). Done once (marker row): what the club or the player
+     * changed later never comes back. Skipped when the trial or the rules don't allow it.
+     */
+    private function wardVirtualTrial(): void
+    {
+        if (AuditLog::where('action', self::WARD_VIRTUAL_TRIAL_SEEDED_ACTION)->exists()) {
+            return;
+        }
+        $ward = User::where('email', 'ward@example.com')->where('role', 'player')->first();
+        $trial = VirtualTrial::whereHas('club', fn ($q) => $q->where('name', 'Académie Horizon'))->where('status', 'published')->orderBy('id')->first();
+        if (! $ward || ! $trial || $ward->trialBlockReason($trial) !== null
+            || VirtualTrialSubmission::where('virtual_trial_id', $trial->id)->where('user_id', $ward->id)->exists()) {
+            return;
+        }
+        $submission = VirtualTrialSubmission::draftFor($ward, $trial);
+        foreach ($trial->drills as $drill) {
+            // A minor's video: never public (Media forces verified_clubs for under-18s).
+            $media = Media::create(['user_id' => $ward->id, 'kind' => 'video', 'video_uid' => 'demo-trial-kofi-mensah-'.$drill,
+                'category' => 'skills', 'title' => 'Virtual trial: '.str_replace('_', ' ', $drill), 'visibility' => 'verified_clubs', 'duration_seconds' => 35]);
+            $submission->attach($drill, $media);
+        }
+        $submission->send();
+        $submission->review('shortlisted');
+        AuditLog::record(null, self::WARD_VIRTUAL_TRIAL_SEEDED_ACTION, $submission);
     }
 
     /**
