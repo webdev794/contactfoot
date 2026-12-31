@@ -171,14 +171,54 @@ class Guardian extends Model
      */
     public static int $holdLockWait = 5;
 
-    /** A report about the guardian (Report::created): on hold until an admin checks it. No bell (the guardian is not told who). */
-    public function putOnHold(Report $report): void
+    /**
+     * Contactfoot Protect › "Report a parent or guardian link" (decisions.md 2026-12-31): reasons that let another parent
+     * or guardian of the child hold this link: the safety reasons of B102 and "not the child's parent or guardian"
+     * (fake_profile). "Other" goes to the team's queue only.
+     */
+    public const PARENT_HOLDING_REPORT_TYPES = [...self::HOLDING_REPORT_TYPES, 'fake_profile'];
+
+    /**
+     * Contactfoot Protect › "Report a parent or guardian link" (decisions.md 2026-12-31): the links $user may report. The
+     * child: each of their own links. A parent or guardian whose link counts: the child's other links (another parent
+     * or guardian of the same child). Never their own link as the guardian (they end it), nor anyone else's.
+     */
+    public static function reportableBy(User $user): Builder
+    {
+        $wards = self::counting()->where('guardian_user_id', $user->id)->select('minor_user_id');
+
+        return self::query()->where(fn (Builder $q) => $q->where('minor_user_id', $user->id)
+            ->orWhere(fn (Builder $o) => $o->whereIn('minor_user_id', $wards)->where('guardian_user_id', '!=', $user->id)));
+    }
+
+    /**
+     * A report about this link (Report::created). The child's own report holds it at once, whatever the reason (Q20,
+     * B102: neither limited nor counted). Another parent or guardian of the child (Contactfoot Protect) holds it only with
+     * a reason of PARENT_HOLDING_REPORT_TYPES and within the B102 limit (one hold per reporter a day, counted); otherwise
+     * the report waits in the team's queue (Administration › Reports). No bell either way.
+     */
+    public function reported(Report $report): void
+    {
+        if ($report->reporter_id !== null && $report->reporter_id === $this->minor_user_id) {
+            $this->putOnHold($report, true);
+
+            return;
+        }
+        self::holdWithinLimit($report, fn () => collect([$this]), self::PARENT_HOLDING_REPORT_TYPES);
+    }
+
+    /**
+     * A report about the guardian (Report::created): on hold until an admin checks it. No bell (the guardian is not told who).
+     * $byChild: the child's own report of the link, marked in the audit row so it never counts against the child's B102
+     * limit, even once the link has ended.
+     */
+    public function putOnHold(Report $report, bool $byChild = false): void
     {
         if ($this->isOnHold()) {
             return;
         }
         $this->forceFill(['on_hold_at' => now()])->save();
-        AuditLog::record(null, 'guardian.on_hold', $this, ['report_id' => $report->id]);
+        AuditLog::record(null, 'guardian.on_hold', $this, ['report_id' => $report->id, ...($byChild ? ['by' => 'child'] : [])]);
     }
 
     /**
@@ -259,10 +299,11 @@ class Guardian extends Model
      * If the lock can't be had in $holdLockWait seconds, nothing is held (the report stays in the admin queue).
      *
      * @param  \Closure(): Collection<int, self>  $links  the links this report would hold
+     * @param  list<string>|null  $types  the report types that may hold (default HOLDING_REPORT_TYPES)
      */
-    private static function holdWithinLimit(Report $report, \Closure $links): void
+    private static function holdWithinLimit(Report $report, \Closure $links, ?array $types = null): void
     {
-        if ($report->reporter_id === null || ! in_array($report->type, self::HOLDING_REPORT_TYPES, true)) {
+        if ($report->reporter_id === null || ! in_array($report->type, $types ?? self::HOLDING_REPORT_TYPES, true)) {
             return;
         }
         try {
@@ -281,12 +322,16 @@ class Guardian extends Model
     {
         $since = now()->subDay();
         $heldBy = AuditLog::where('action', 'guardian.on_hold')->where('created_at', '>=', $since)->pluck('meta')
-            ->map(fn ($meta) => $meta['report_id'] ?? null)->filter()->unique()->values();
+            ->map(fn ($meta) => ($meta['by'] ?? null) === 'child' ? null : ($meta['report_id'] ?? null))->filter()->unique()->values();
         if ($heldBy->isEmpty()) {
             return true;
         }
+        // The child's own reports of their links are not counted (marked "by child" since 2026-12-31; older rows: the link's
+        // child is the reporter); another parent's report of a link is.
         $used = Report::whereIn('id', $heldBy)->whereKeyNot($report->id)->where('reporter_id', $report->reporter_id)
-            ->where(fn ($q) => $q->whereNull('reportable_type')->orWhere('reportable_type', '!=', (new self)->getMorphClass()))
+            ->where(fn ($q) => $q->whereNull('reportable_type')->orWhereNot(fn ($own) => $own
+                ->where('reportable_type', (new self)->getMorphClass())
+                ->whereIn('reporter_id', fn ($s) => $s->select('minor_user_id')->from('guardians')->whereColumn('guardians.id', 'reports.reportable_id'))))
             ->count();
 
         return $used < self::HOLDS_PER_REPORTER_PER_DAY;

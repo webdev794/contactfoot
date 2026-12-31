@@ -1,0 +1,256 @@
+{
+    "// note": "Contactfoot Protect › \"Report a parent or guardian link\": the child, or another parent or guardian of the child, reports a link; the reporter sees it in My reports; the team sees who sent it (2026-12-31, decisions.md 'Contactfoot Protect: report a parent or guardian link'). Manual texts: review by native speakers.",
+
+    "protect.guardian.title": {
+        "manual": {
+            "fr": "Signaler un lien parent ou tuteur",
+            "en": "Report a parent or guardian link",
+            "es": "Denunciar un vínculo de padre, madre o tutor",
+            "pt": "Denunciar uma ligação de pai, mãe ou tutor",
+            "de": "Eine Eltern- oder Vormundverbindung melden",
+            "ru": "Пожаловаться на связь с родителем или опекуном",
+            "zh": "举报家长或监护人关联",
+            "ar": "الإبلاغ عن رابط ولي أمر أو وصي"
+        }
+    },
+    "protect.guardian.intro": {
+        "manual": {
+            "fr": "Une personne liée à vous, ou à votre enfant, comme parent ou tuteur n'est pas celle qu'elle dit être, ou vous ne vous sentez pas en sécurité ? Dites-le à l'équipe Contactfoot. Cette personne ne saura pas qui a signalé le lien ni pourquoi.",
+            "en": "Is someone linked to you, or to your child, as a parent or guardian not who they say they are, or do you feel unsafe? Tell the Contactfoot team. That person is not told who reported the link or why.",
+            "es": "¿Alguien vinculado a ti, o a tu hijo o hija, como padre, madre o tutor no es quien dice ser, o no te sientes seguro? Díselo al equipo de Contactfoot. Esa persona no sabrá quién denunció el vínculo ni por qué.",
+            "pt": "Alguém ligado a si, ou ao seu filho ou filha, como pai, mãe ou tutor não é quem diz ser, ou não se sente em segurança? Diga à equipa Contactfoot. Essa pessoa não saberá quem denunciou a ligação nem porquê.",
+            "de": "Ist jemand, der mit Ihnen oder Ihrem Kind als Elternteil oder Vormund verbunden ist, nicht die Person, die er vorgibt zu sein, oder fühlen Sie sich nicht sicher? Sagen Sie es dem Contactfoot-Team. Diese Person erfährt nicht, wer die Verbindung gemeldet hat oder warum.",
+            "ru": "Человек, связанный с вами или с вашим ребёнком как родитель или опекун, не тот, за кого себя выдаёт, или вы чувствуете себя в опасности? Сообщите команде Contactfoot. Этот человек не узнает, кто пожаловался на связь и почему.",
+            "zh": "以家长或监护人身份与你或你的孩子关联的人并非其所称的身份，或你感到不安全？请告诉 Contactfoot 团队。对方不会得知是谁举报了该关联，也不会得知原因。",
+            "ar": "هل شخص مرتبط بك، أو بطفلك، بصفته ولي أمر أو وصيًا ليس من يدّعي أنه هو، أو لا تشعر بالأمان؟ أخبر فريق Contactfoot. لن يعرف هذا الشخص من أبلغ عن الرابط ولا السبب."
+        }
+    },
+    "protect.guardian.my_link": {
+        "manual": {
+            "fr": "{name}, lié(e) à vous comme parent ou tuteur",
+            "en": "{name}, linked to you as your parent or guardian",
+            "es": "{name}, vinculado contigo como tu padre, madre o tutor",
+            "pt": "{name}, ligado a si como seu pai, mãe ou tutor",
+            "de": "{name}, mit Ihnen als Elternteil oder Vormund verbunden",
+            "ru": "{name} — связан(а) с вами как родитель или опекун",
+            "zh": "{name}，以你的家长或监护人身份与你关联",
+            "ar": "{name}، مرتبط بك بصفته ولي أمرك أو وصيك"
+        }
+    },
+    "protect.guardian.ward_link": {
+        "manual": {
+            "fr": "{name}, lié(e) à {child} comme parent ou tuteur",
+            "en": "{name}, linked to {child} as a parent or guardian",
+            "es": "{name}, vinculado con {child} como padre, madre o tutor",
+            "pt": "{name}, ligado a {child} como pai, mãe ou tutor",
+            "de": "{name}, mit {child} als Elternteil oder Vormund verbunden",
+            "ru": "{name} — связан(а) с {child} как родитель или опекун",
+            "zh": "{name}，以家长或监护人身份与 {child} 关联",
+            "ar": "{name}، مرتبط بـ{child} بصفته ولي أمر أو وصيًا"
+        }
+    },
+    "protect.guardian.report": {
+        "manual": {
+            "fr": "Signaler ce lien",
+            "en": "Report this link",
+            "es": "Denunciar este vínculo",
+            "pt": "Denunciar esta ligação",
+            "de": "Diese Verbindung melden",
+            "ru": "Пожаловаться на эту связь",
+            "zh": "举报此关联",
+            "ar": "الإبلاغ عن هذا الرابط"
+        }
+    },
+    "protect.guardian.why": {
+        "manual": {
+            "fr": "Quel est le problème ?",
+            "en": "What is wrong?",
+            "es": "¿Cuál es el problema?",
+            "pt": "Qual é o problema?",
+            "de": "Was ist das Problem?",
+            "ru": "В чём проблема?",
+            "zh": "出了什么问题？",
+            "ar": "ما المشكلة؟"
+        }
+    },
+    "protect.guardian.reasons.child.fake_profile": {
+        "manual": {
+            "fr": "Cette personne n'est pas mon parent ni mon tuteur",
+            "en": "This person is not my parent or guardian",
+            "es": "Esta persona no es mi padre, mi madre ni mi tutor",
+            "pt": "Esta pessoa não é o meu pai, a minha mãe nem o meu tutor",
+            "de": "Diese Person ist nicht mein Elternteil oder Vormund",
+            "ru": "Этот человек не мой родитель и не опекун",
+            "zh": "此人不是我的家长或监护人",
+            "ar": "هذا الشخص ليس ولي أمري ولا وصيي"
+        }
+    },
+    "protect.guardian.reasons.child.minor_safety": {
+        "manual": {
+            "fr": "Je ne me sens pas en sécurité avec cette personne",
+            "en": "I feel unsafe with this person",
+            "es": "No me siento seguro con esta persona",
+            "pt": "Não me sinto em segurança com esta pessoa",
+            "de": "Ich fühle mich mit dieser Person nicht sicher",
+            "ru": "Я не чувствую себя в безопасности с этим человеком",
+            "zh": "我和此人在一起感到不安全",
+            "ar": "لا أشعر بالأمان مع هذا الشخص"
+        }
+    },
+    "protect.guardian.reasons.child.other": {
+        "manual": {
+            "fr": "Autre chose",
+            "en": "Something else",
+            "es": "Otra cosa",
+            "pt": "Outra coisa",
+            "de": "Etwas anderes",
+            "ru": "Другое",
+            "zh": "其他问题",
+            "ar": "أمر آخر"
+        }
+    },
+    "protect.guardian.reasons.parent.fake_profile": {
+        "manual": {
+            "fr": "Cette personne n'est pas le parent ni le tuteur de {child}",
+            "en": "This person is not {child}'s parent or guardian",
+            "es": "Esta persona no es el padre, la madre ni el tutor de {child}",
+            "pt": "Esta pessoa não é o pai, a mãe nem o tutor de {child}",
+            "de": "Diese Person ist kein Elternteil oder Vormund von {child}",
+            "ru": "Этот человек не родитель и не опекун ребёнка {child}",
+            "zh": "此人不是 {child} 的家长或监护人",
+            "ar": "هذا الشخص ليس ولي أمر {child} ولا وصيه"
+        }
+    },
+    "protect.guardian.reasons.parent.minor_safety": {
+        "manual": {
+            "fr": "{child} n'est pas en sécurité avec cette personne",
+            "en": "{child} is not safe with this person",
+            "es": "{child} no está a salvo con esta persona",
+            "pt": "{child} não está em segurança com esta pessoa",
+            "de": "{child} ist bei dieser Person nicht sicher",
+            "ru": "Ребёнок {child} не в безопасности с этим человеком",
+            "zh": "{child} 和此人在一起不安全",
+            "ar": "{child} ليس في أمان مع هذا الشخص"
+        }
+    },
+    "protect.guardian.reasons.parent.other": {
+        "manual": {
+            "fr": "Autre chose",
+            "en": "Something else",
+            "es": "Otra cosa",
+            "pt": "Outra coisa",
+            "de": "Etwas anderes",
+            "ru": "Другое",
+            "zh": "其他问题",
+            "ar": "أمر آخر"
+        }
+    },
+    "protect.guardian.details": {
+        "manual": {
+            "fr": "Détails (facultatif)",
+            "en": "Details (optional)",
+            "es": "Detalles (opcional)",
+            "pt": "Detalhes (opcional)",
+            "de": "Details (optional)",
+            "ru": "Подробности (необязательно)",
+            "zh": "详情（选填）",
+            "ar": "التفاصيل (اختياري)"
+        }
+    },
+    "protect.guardian.details_required": {
+        "manual": {
+            "fr": "Dites à l'équipe ce qui s'est passé",
+            "en": "Tell the team what happened",
+            "es": "Cuéntale al equipo lo que pasó",
+            "pt": "Diga à equipa o que aconteceu",
+            "de": "Sagen Sie dem Team, was passiert ist",
+            "ru": "Расскажите команде, что произошло",
+            "zh": "请告诉团队发生了什么",
+            "ar": "أخبر الفريق بما حدث"
+        }
+    },
+    "protect.guardian.private": {
+        "manual": {
+            "fr": "{name} ne saura pas qui a signalé le lien ni pourquoi.",
+            "en": "{name} is not told who reported the link or why.",
+            "es": "{name} no sabrá quién denunció el vínculo ni por qué.",
+            "pt": "{name} não saberá quem denunciou a ligação nem porquê.",
+            "de": "{name} erfährt nicht, wer die Verbindung gemeldet hat oder warum.",
+            "ru": "{name} не узнает, кто пожаловался на связь и почему.",
+            "zh": "{name} 不会得知是谁举报了该关联，也不会得知原因。",
+            "ar": "لن يعرف {name} من أبلغ عن الرابط ولا السبب."
+        }
+    },
+    "protect.guardian.send": {
+        "manual": {
+            "fr": "Envoyer le signalement",
+            "en": "Send the report",
+            "es": "Enviar la denuncia",
+            "pt": "Enviar a denúncia",
+            "de": "Meldung senden",
+            "ru": "Отправить жалобу",
+            "zh": "发送举报",
+            "ar": "إرسال البلاغ"
+        }
+    },
+    "protect.guardian.sent_child": {
+        "manual": {
+            "fr": "Signalement envoyé. Le lien avec {name} est suspendu jusqu'à ce que l'équipe Contactfoot le vérifie : d'ici là, {name} ne peut plus agir comme votre parent ou tuteur.",
+            "en": "Report sent. The link with {name} is on hold until the Contactfoot team checks it: until then, {name} can no longer act as your parent or guardian.",
+            "es": "Denuncia enviada. El vínculo con {name} queda en suspenso hasta que el equipo de Contactfoot lo revise: mientras tanto, {name} ya no puede actuar como tu padre, madre o tutor.",
+            "pt": "Denúncia enviada. A ligação com {name} fica suspensa até a equipa Contactfoot a verificar: até lá, {name} deixa de poder agir como seu pai, mãe ou tutor.",
+            "de": "Meldung gesendet. Die Verbindung mit {name} ist ausgesetzt, bis das Contactfoot-Team sie prüft: Bis dahin kann {name} nicht mehr als Ihr Elternteil oder Vormund handeln.",
+            "ru": "Жалоба отправлена. Связь с {name} приостановлена, пока команда Contactfoot её не проверит: до этого {name} не может действовать как ваш родитель или опекун.",
+            "zh": "举报已发送。在 Contactfoot 团队核查之前，你与 {name} 的关联已暂停：在此期间，{name} 不能再以你的家长或监护人身份行事。",
+            "ar": "تم إرسال البلاغ. الرابط مع {name} معلّق إلى أن يتحقق منه فريق Contactfoot: وحتى ذلك الحين، لم يعد بإمكان {name} التصرف بصفته ولي أمرك أو وصيك."
+        }
+    },
+    "protect.guardian.sent": {
+        "manual": {
+            "fr": "Signalement envoyé. L'équipe Contactfoot va vérifier le lien avec {name}.",
+            "en": "Report sent. The Contactfoot team will check the link with {name}.",
+            "es": "Denuncia enviada. El equipo de Contactfoot revisará el vínculo con {name}.",
+            "pt": "Denúncia enviada. A equipa Contactfoot vai verificar a ligação com {name}.",
+            "de": "Meldung gesendet. Das Contactfoot-Team prüft die Verbindung mit {name}.",
+            "ru": "Жалоба отправлена. Команда Contactfoot проверит связь с {name}.",
+            "zh": "举报已发送。Contactfoot 团队会核查与 {name} 的关联。",
+            "ar": "تم إرسال البلاغ. سيتحقق فريق Contactfoot من الرابط مع {name}."
+        }
+    },
+    "protect.errors.guardian_details": {
+        "manual": {
+            "fr": "Dites à l'équipe ce qui s'est passé (1 000 caractères maximum).",
+            "en": "Tell the team what happened (1,000 characters max).",
+            "es": "Cuéntale al equipo lo que pasó (1000 caracteres como máximo).",
+            "pt": "Diga à equipa o que aconteceu (máximo 1000 caracteres).",
+            "de": "Sagen Sie dem Team, was passiert ist (höchstens 1.000 Zeichen).",
+            "ru": "Расскажите команде, что произошло (не более 1000 символов).",
+            "zh": "请告诉团队发生了什么（最多 1000 个字符）。",
+            "ar": "أخبر الفريق بما حدث (1000 حرف كحد أقصى)."
+        }
+    },
+    "protect.mine.ward_guardian_link": {
+        "manual": {
+            "fr": "Lien parent ou tuteur de {child} avec {name}",
+            "en": "{child}'s parent or guardian link with {name}",
+            "es": "Vínculo de padre, madre o tutor de {child} con {name}",
+            "pt": "Ligação de pai, mãe ou tutor de {child} com {name}",
+            "de": "Eltern- oder Vormundverbindung von {child} mit {name}",
+            "ru": "Связь ребёнка {child} с родителем или опекуном: {name}",
+            "zh": "{child} 与 {name} 的家长或监护人关联",
+            "ar": "رابط ولي الأمر أو الوصي لـ{child} مع {name}"
+        }
+    },
+    "admin.guardians.by_parent": {
+        "manual": {
+            "fr": "Envoyé par un autre parent ou tuteur de l'enfant : {name}",
+            "en": "Sent by another parent or guardian of the child: {name}",
+            "es": "Enviada por otro padre, madre o tutor del menor: {name}",
+            "pt": "Enviada por outro pai, mãe ou tutor da criança: {name}",
+            "de": "Von einem anderen Elternteil oder Vormund des Kindes gesendet: {name}",
+            "ru": "Отправил(а) другой родитель или опекун ребёнка: {name}",
+            "zh": "由孩子的另一位家长或监护人发送：{name}",
+            "ar": "أرسله ولي أمر أو وصي آخر للطفل: {name}"
+        }
+    }
+}
