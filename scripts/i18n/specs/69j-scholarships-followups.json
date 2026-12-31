@@ -143,17 +143,5 @@
       "zh": "查看女足奖学金",
       "ar": "عرض منح كرة القدم النسائية"
     }
-  },
-  "womens.more.sponsors": {
-    "manual": {
-      "fr": "Les programmes de sponsors ne peuvent pas encore être marqués « football féminin » : cela viendra plus tard. En attendant, voyez-les tous :",
-      "en": "Sponsor programmes can't be marked as women's football yet: this will come later. Meanwhile, see all of them:",
-      "es": "Los programas de patrocinio todavía no pueden marcarse como fútbol femenino: llegará más adelante. Mientras tanto, consúltalos todos:",
-      "pt": "Os programas de patrocínio ainda não podem ser marcados como futebol feminino: isso virá mais tarde. Entretanto, veja-os todos:",
-      "de": "Sponsorenprogramme können noch nicht als Frauenfußball markiert werden: Das kommt später. Bis dahin finden Sie alle hier:",
-      "ru": "Спонсорские программы пока нельзя отметить как женский футбол: это появится позже. А пока посмотрите их все:",
-      "zh": "赞助计划暂时还不能标注为女子足球：此功能稍后推出。目前可查看全部：",
-      "ar": "لا يمكن بعدُ وسم برامج الرعاة بأنها لكرة القدم النسائية: سيأتي ذلك لاحقًا. في الأثناء، اطّلع عليها كلها:"
-    }
   }
 }
