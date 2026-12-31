@@ -126,7 +126,7 @@
             "en": "Note how the team contacted the member. On Plans, the member only sees \"Contactfoot contacted you about it\", never the note.",
             "es": "Anota cómo contactó el equipo al miembro. En Planes, el miembro solo ve «Contactfoot te contactó al respecto», nunca la nota.",
             "pt": "Registe como a equipa contactou o membro. Em Planos, o membro só vê «A Contactfoot contactou-o sobre isto», nunca a nota.",
-            "de": "Notiere, wie das Team das Mitglied kontaktiert hat. Unter Tarife sieht das Mitglied nur „Contactfoot hat dich dazu kontaktiert“, nie die Notiz.",
+            "de": "Notieren Sie, wie das Team das Mitglied kontaktiert hat. Unter Tarife sieht das Mitglied nur „Contactfoot hat Sie dazu kontaktiert“, nie die Notiz.",
             "ru": "Запишите, как команда связалась с участником. На странице «Тарифы» участник видит только «Contactfoot связался с вами по этому поводу», но не заметку.",
             "zh": "请记录团队如何联系了该会员。会员在“套餐”页面只会看到“Contactfoot 已就此联系您”，看不到备注。",
             "ar": "دوّن كيف تواصل الفريق مع العضو. في صفحة الاشتراكات يرى العضو فقط «تواصلت معك Contactfoot بشأنه»، ولا يرى الملاحظة أبدًا."
@@ -198,7 +198,7 @@
             "en": "Free agents lists a player only once the club of their latest season confirmed the contract status they declared. These players name a club that is not on Contactfoot (or a name several verified clubs share): check with the club, then confirm, or reject with a reason the player reads. Other clubs never see a rejection.",
             "es": "La página Libres solo muestra a un jugador cuando el club de su última temporada ha confirmado la situación contractual que declaró. Estos jugadores indican un club que no está en Contactfoot (o un nombre que comparten varios clubes verificados): consulta con el club y luego confirma, o rechaza con un motivo que leerá el jugador. Los demás clubes nunca ven un rechazo.",
             "pt": "A página Livres só mostra um jogador depois de o clube da sua última época confirmar a situação contratual que declarou. Estes jogadores indicam um clube que não está na Contactfoot (ou um nome partilhado por vários clubes verificados): confirme junto do clube e depois confirme, ou recuse com um motivo que o jogador lerá. Os outros clubes nunca veem uma recusa.",
-            "de": "Die Seite „Vereinslos“ zeigt einen Spieler erst, wenn der Verein seiner letzten Saison den angegebenen Vertragsstatus bestätigt hat. Diese Spieler nennen einen Verein, der nicht auf Contactfoot ist (oder einen Namen mehrerer geprüfter Vereine): Kläre es mit dem Verein, dann bestätige oder lehne mit einer Begründung ab, die der Spieler liest. Andere Vereine sehen nie eine Ablehnung.",
+            "de": "Die Seite „Vereinslos“ zeigt einen Spieler erst, wenn der Verein seiner letzten Saison den angegebenen Vertragsstatus bestätigt hat. Diese Spieler nennen einen Verein, der nicht auf Contactfoot ist (oder einen Namen mehrerer geprüfter Vereine): Klären Sie es mit dem Verein, dann bestätigen Sie oder lehnen Sie mit einer Begründung ab, die der Spieler liest. Andere Vereine sehen nie eine Ablehnung.",
             "ru": "Раздел «Свободные агенты» показывает игрока только после того, как клуб его последнего сезона подтвердил указанный статус контракта. Эти игроки указали клуб, которого нет на Contactfoot (или название нескольких проверенных клубов): уточните у клуба, затем подтвердите или отклоните с причиной, которую прочитает игрок. Другие клубы никогда не видят отказ.",
             "zh": "“自由球员”只有在球员最近一个赛季的俱乐部确认其申报的合同状态后才会列出该球员。这些球员填写的俱乐部不在 Contactfoot 上（或该名称被多家已认证俱乐部共用）：请向俱乐部核实，然后确认，或填写球员可见的理由予以拒绝。其他俱乐部永远看不到拒绝。",
             "ar": "لا تعرض صفحة لاعبون أحرار لاعبًا إلا بعد أن يؤكّد نادي آخر موسم له حالة العقد التي صرّح بها. هؤلاء اللاعبون ذكروا ناديًا ليس على Contactfoot (أو اسمًا تحمله عدة أندية موثّقة): تحقّق مع النادي، ثم أكّد، أو ارفض مع سبب يقرؤه اللاعب. لا ترى الأندية الأخرى الرفض أبدًا."
@@ -267,7 +267,7 @@
             "en": "The player gets a notification with your reason and is not listed on Free agents. Other clubs only see \"Not confirmed by the club\".",
             "es": "El jugador recibe una notificación con tu motivo y no aparece en la página Libres. Los demás clubes solo ven «No confirmado por el club».",
             "pt": "O jogador recebe uma notificação com o seu motivo e não aparece na página Livres. Os outros clubes só veem «Não confirmado pelo clube».",
-            "de": "Der Spieler erhält eine Benachrichtigung mit deiner Begründung und erscheint nicht unter „Vereinslos“. Andere Vereine sehen nur „Nicht vom Verein bestätigt“.",
+            "de": "Der Spieler erhält eine Benachrichtigung mit Ihrer Begründung und erscheint nicht unter „Vereinslos“. Andere Vereine sehen nur „Nicht vom Verein bestätigt“.",
             "ru": "Игрок получит уведомление с вашей причиной и не появится в разделе «Свободные агенты». Другие клубы видят только «Не подтверждено клубом».",
             "zh": "球员会收到附有您理由的通知，且不会出现在“自由球员”中。其他俱乐部只会看到“未经俱乐部确认”。",
             "ar": "يتلقى اللاعب إشعارًا بسببك ولا يظهر في لاعبون أحرار. ترى الأندية الأخرى فقط «لم يؤكّده النادي»."
@@ -322,7 +322,7 @@
             "en": "Your club \"{club}\" is not on Contactfoot: the Contactfoot team confirmed your contract status on {date}.",
             "es": "Tu club «{club}» no está en Contactfoot: el equipo de Contactfoot confirmó tu situación contractual el {date}.",
             "pt": "O seu clube «{club}» não está na Contactfoot: a equipa Contactfoot confirmou a sua situação contratual em {date}.",
-            "de": "Dein Verein „{club}“ ist nicht auf Contactfoot: Das Contactfoot-Team hat deinen Vertragsstatus am {date} bestätigt.",
+            "de": "Ihr Verein „{club}“ ist nicht auf Contactfoot: Das Contactfoot-Team hat Ihren Vertragsstatus am {date} bestätigt.",
             "ru": "Вашего клуба «{club}» нет на Contactfoot: команда Contactfoot подтвердила статус вашего контракта {date}.",
             "zh": "您的俱乐部“{club}”不在 Contactfoot 上：Contactfoot 团队已于 {date} 确认您的合同状态。",
             "ar": "ناديك «{club}» ليس على Contactfoot: أكّد فريق Contactfoot حالة عقدك في {date}."
@@ -334,7 +334,7 @@
             "en": "The Contactfoot team could not confirm your contract status (club \"{club}\") on {date}, so you are not listed. Check the months left on your contract in:",
             "es": "El equipo de Contactfoot no pudo confirmar tu situación contractual (club «{club}») el {date}, así que no apareces aquí. Revisa los meses de contrato que te quedan en:",
             "pt": "A equipa Contactfoot não conseguiu confirmar a sua situação contratual (clube «{club}») em {date}, por isso não aparece aqui. Verifique os meses de contrato que lhe restam em:",
-            "de": "Das Contactfoot-Team konnte deinen Vertragsstatus (Verein „{club}“) am {date} nicht bestätigen, deshalb erscheinst du hier nicht. Prüfe die verbleibenden Vertragsmonate unter:",
+            "de": "Das Contactfoot-Team konnte Ihren Vertragsstatus (Verein „{club}“) am {date} nicht bestätigen, deshalb erscheinen Sie hier nicht. Prüfen Sie die verbleibenden Vertragsmonate unter:",
             "ru": "Команда Contactfoot не смогла подтвердить статус вашего контракта (клуб «{club}») {date}, поэтому вас здесь нет. Проверьте оставшиеся месяцы контракта:",
             "zh": "Contactfoot 团队于 {date} 未能确认您的合同状态（俱乐部“{club}”），因此您不会出现在这里。请在以下页面核对合同剩余月数：",
             "ar": "لم يتمكّن فريق Contactfoot من تأكيد حالة عقدك (النادي «{club}») في {date}، لذلك لا تظهر هنا. تحقّق من الأشهر المتبقية في عقدك في:"
@@ -349,7 +349,7 @@
             "en": "Contactfoot confirmed your contract status ({club}): verified clubs can see it on Free agents.",
             "es": "Contactfoot confirmó tu situación contractual ({club}): los clubes verificados la ven en la página Libres.",
             "pt": "A Contactfoot confirmou a sua situação contratual ({club}): os clubes verificados veem-na na página Livres.",
-            "de": "Contactfoot hat deinen Vertragsstatus bestätigt ({club}): Geprüfte Vereine sehen ihn unter „Vereinslos“.",
+            "de": "Contactfoot hat Ihren Vertragsstatus bestätigt ({club}): Geprüfte Vereine sehen ihn unter „Vereinslos“.",
             "ru": "Contactfoot подтвердил статус вашего контракта ({club}): проверенные клубы видят его в разделе «Свободные агенты».",
             "zh": "Contactfoot 已确认您的合同状态（{club}）：已认证俱乐部可在“自由球员”中看到。",
             "ar": "أكّدت Contactfoot حالة عقدك ({club}): تراها الأندية الموثّقة في لاعبون أحرار."
@@ -361,7 +361,7 @@
             "en": "Contactfoot could not confirm your contract status ({club}): {reason}",
             "es": "Contactfoot no pudo confirmar tu situación contractual ({club}): {reason}",
             "pt": "A Contactfoot não conseguiu confirmar a sua situação contratual ({club}): {reason}",
-            "de": "Contactfoot konnte deinen Vertragsstatus nicht bestätigen ({club}): {reason}",
+            "de": "Contactfoot konnte Ihren Vertragsstatus nicht bestätigen ({club}): {reason}",
             "ru": "Contactfoot не смог подтвердить статус вашего контракта ({club}): {reason}",
             "zh": "Contactfoot 未能确认您的合同状态（{club}）：{reason}",
             "ar": "لم تتمكّن Contactfoot من تأكيد حالة عقدك ({club}): {reason}"
@@ -373,7 +373,7 @@
             "en": "Contactfoot took back its decision on your contract status ({club}): it is waiting for a check again.",
             "es": "Contactfoot anuló su decisión sobre tu situación contractual ({club}): vuelve a esperar una comprobación.",
             "pt": "A Contactfoot anulou a sua decisão sobre a sua situação contratual ({club}): volta a aguardar uma verificação.",
-            "de": "Contactfoot hat seine Entscheidung zu deinem Vertragsstatus zurückgenommen ({club}): Er wartet wieder auf eine Prüfung.",
+            "de": "Contactfoot hat seine Entscheidung zu Ihrem Vertragsstatus zurückgenommen ({club}): Er wartet wieder auf eine Prüfung.",
             "ru": "Contactfoot отменил своё решение по статусу вашего контракта ({club}): он снова ожидает проверки.",
             "zh": "Contactfoot 已撤回对您合同状态的决定（{club}）：将重新等待核实。",
             "ar": "تراجعت Contactfoot عن قرارها بشأن حالة عقدك ({club}): إنها بانتظار التحقق من جديد."

@@ -30,7 +30,7 @@
             "en": "How we use your data:",
             "es": "Cómo usamos tus datos:",
             "pt": "Como usamos os seus dados:",
-            "de": "Wie wir deine Daten verwenden:",
+            "de": "Wie wir Ihre Daten verwenden:",
             "ru": "Как мы используем ваши данные:",
             "zh": "我们如何使用您的数据：",
             "ar": "كيف نستخدم بياناتك:"
@@ -90,7 +90,7 @@
             "en": "Your account: name, email address, phone number if you give it, account type (player, coach, club…), language, and password (stored only in a scrambled form that nobody can read).",
             "es": "Tu cuenta: nombre, correo electrónico, número de teléfono si lo das, tipo de cuenta (jugador, entrenador, club…), idioma y contraseña (guardada solo de forma cifrada que nadie puede leer).",
             "pt": "A sua conta: nome, endereço de e-mail, número de telefone se o indicar, tipo de conta (jogador, treinador, clube…), idioma e palavra-passe (guardada apenas numa forma cifrada que ninguém consegue ler).",
-            "de": "Dein Konto: Name, E-Mail-Adresse, Telefonnummer, falls du sie angibst, Kontotyp (Spieler, Trainer, Verein …), Sprache und Passwort (nur verschlüsselt gespeichert, sodass niemand es lesen kann).",
+            "de": "Ihr Konto: Name, E-Mail-Adresse, Telefonnummer, falls Sie sie angeben, Kontotyp (Spieler, Trainer, Verein …), Sprache und Passwort (nur verschlüsselt gespeichert, sodass niemand es lesen kann).",
             "ru": "Ваш аккаунт: имя, адрес электронной почты, номер телефона, если вы его указали, тип аккаунта (игрок, тренер, клуб…), язык и пароль (хранится только в зашифрованном виде, который никто не может прочитать).",
             "zh": "您的账户：姓名、电子邮箱、电话号码（如果您提供）、账户类型（球员、教练、俱乐部……）、语言和密码（仅以无人能读取的加密形式保存）。",
             "ar": "حسابك: الاسم، والبريد الإلكتروني، ورقم الهاتف إن قدّمته، ونوع الحساب (لاعب، مدرب، نادٍ…)، واللغة، وكلمة المرور (تُحفَظ فقط بصيغة مشفّرة لا يستطيع أحد قراءتها)."
@@ -102,7 +102,7 @@
             "en": "Your date of birth, if you give it: it decides the rules for players under 18. Others never see the date itself, at most your age.",
             "es": "Tu fecha de nacimiento, si la das: decide las reglas para los jugadores menores de 18 años. Los demás nunca ven la fecha en sí, como mucho tu edad.",
             "pt": "A sua data de nascimento, se a indicar: define as regras para jogadores com menos de 18 anos. Os outros nunca veem a data em si, no máximo a sua idade.",
-            "de": "Dein Geburtsdatum, falls du es angibst: Es bestimmt die Regeln für Spieler unter 18. Andere sehen nie das Datum selbst, höchstens dein Alter.",
+            "de": "Ihr Geburtsdatum, falls Sie es angeben: Es bestimmt die Regeln für Spieler unter 18. Andere sehen nie das Datum selbst, höchstens Ihr Alter.",
             "ru": "Ваша дата рождения, если вы её указали: от неё зависят правила для игроков младше 18 лет. Другие никогда не видят саму дату, самое большее ваш возраст.",
             "zh": "您的出生日期（如果您提供）：它决定适用于未满 18 岁球员的规则。其他人永远看不到具体日期，最多只能看到您的年龄。",
             "ar": "تاريخ ميلادك، إن قدّمته: يحدّد القواعد الخاصة باللاعبين دون 18 عامًا. لا يرى الآخرون التاريخ نفسه أبدًا، بل عمرك على الأكثر."
@@ -114,7 +114,7 @@
             "en": "“{passport}” and “{career}”: position, height, strong foot, nationalities, clubs, seasons, statistics, licences and achievements that you type in.",
             "es": "«{passport}» y «{career}»: posición, estatura, pie hábil, nacionalidades, clubes, temporadas, estadísticas, licencias y logros que escribes.",
             "pt": "«{passport}» e «{career}»: posição, altura, pé preferido, nacionalidades, clubes, épocas, estatísticas, licenças e conquistas que escreve.",
-            "de": "„{passport}“ und „{career}“: Position, Größe, starker Fuß, Staatsangehörigkeiten, Vereine, Saisons, Statistiken, Lizenzen und Erfolge, die du einträgst.",
+            "de": "„{passport}“ und „{career}“: Position, Größe, starker Fuß, Staatsangehörigkeiten, Vereine, Saisons, Statistiken, Lizenzen und Erfolge, die Sie eintragen.",
             "ru": "«{passport}» и «{career}»: позиция, рост, ведущая нога, гражданства, клубы, сезоны, статистика, лицензии и достижения, которые вы вводите.",
             "zh": "“{passport}”和“{career}”：您填写的位置、身高、惯用脚、国籍、俱乐部、赛季、数据、执照和成就。",
             "ar": "«{passport}» و«{career}»: المركز، والطول، والقدم المفضّلة، والجنسيات، والأندية، والمواسم، والإحصاءات، والرخص، والإنجازات التي تُدخلها."
@@ -126,7 +126,7 @@
             "en": "Photos and videos you upload, and the video links you add.",
             "es": "Las fotos y vídeos que subes, y los enlaces de vídeo que añades.",
             "pt": "As fotos e vídeos que envia, e as ligações de vídeo que adiciona.",
-            "de": "Fotos und Videos, die du hochlädst, und die Videolinks, die du hinzufügst.",
+            "de": "Fotos und Videos, die Sie hochladen, und die Videolinks, die Sie hinzufügen.",
             "ru": "Фото и видео, которые вы загружаете, и ссылки на видео, которые вы добавляете.",
             "zh": "您上传的照片和视频，以及您添加的视频链接。",
             "ar": "الصور والفيديوهات التي ترفعها، وروابط الفيديو التي تضيفها."
@@ -138,7 +138,7 @@
             "en": "What you do on Contactfoot: messages, posts and likes in “{community}”, applications, “{trial_days}” registrations, saved offers, the “{scholarships}” you follow, and plan or gift requests.",
             "es": "Lo que haces en Contactfoot: mensajes, publicaciones y «me gusta» en «{community}», candidaturas, inscripciones en «{trial_days}», ofertas guardadas, las «{scholarships}» que sigues y solicitudes de plan o de regalo.",
             "pt": "O que faz na Contactfoot: mensagens, publicações e «gostos» em «{community}», candidaturas, inscrições em «{trial_days}», ofertas guardadas, as «{scholarships}» que acompanha e pedidos de plano ou de oferta.",
-            "de": "Was du auf Contactfoot tust: Nachrichten, Beiträge und Likes in „{community}“, Bewerbungen, Anmeldungen zu „{trial_days}“, gespeicherte Angebote, „{scholarships}“, denen du folgst, sowie Tarif- oder Geschenkanfragen.",
+            "de": "Was Sie auf Contactfoot tun: Nachrichten, Beiträge und Likes in „{community}“, Bewerbungen, Anmeldungen zu „{trial_days}“, gespeicherte Angebote, „{scholarships}“, denen Sie folgen, sowie Tarif- oder Geschenkanfragen.",
             "ru": "Ваши действия на Contactfoot: сообщения, публикации и отметки «нравится» в разделе «{community}», отклики, записи на «{trial_days}», сохранённые предложения, отслеживаемые «{scholarships}», запросы тарифа или подарка.",
             "zh": "您在 Contactfoot 上的活动：消息、在“{community}”中的帖子和点赞、申请、“{trial_days}”报名、收藏的机会、您关注的“{scholarships}”，以及套餐或赠送请求。",
             "ar": "ما تفعله على Contactfoot: الرسائل، والمنشورات والإعجابات في «{community}»، والترشّحات، والتسجيل في «{trial_days}»، والعروض المحفوظة، و«{scholarships}» التي تتابعها، وطلبات الخطط أو الهدايا."
@@ -150,7 +150,7 @@
             "en": "Reports you send, and the Contactfoot team's decisions about them.",
             "es": "Las denuncias que envías y las decisiones del equipo de Contactfoot sobre ellas.",
             "pt": "As denúncias que envia e as decisões da equipa Contactfoot sobre elas.",
-            "de": "Meldungen, die du sendest, und die Entscheidungen des Contactfoot-Teams dazu.",
+            "de": "Meldungen, die Sie senden, und die Entscheidungen des Contactfoot-Teams dazu.",
             "ru": "Ваши жалобы и решения команды Contactfoot по ним.",
             "zh": "您提交的举报以及 Contactfoot 团队对其作出的决定。",
             "ar": "البلاغات التي ترسلها، وقرارات فريق Contactfoot بشأنها."
@@ -186,7 +186,7 @@
             "en": "Technical data: your device's internet address and the name of your browser or app, kept with your sign-in session, and short-lived counters that block too many requests in a row.",
             "es": "Datos técnicos: la dirección de internet de tu dispositivo y el nombre de tu navegador o de la aplicación, guardados con tu sesión, y contadores de corta duración que bloquean demasiadas solicitudes seguidas.",
             "pt": "Dados técnicos: o endereço de internet do seu dispositivo e o nome do seu navegador ou da aplicação, guardados com a sua sessão, e contadores de curta duração que bloqueiam demasiados pedidos seguidos.",
-            "de": "Technische Daten: die Internetadresse deines Geräts und der Name deines Browsers oder der App, gespeichert mit deiner Anmeldesitzung, und kurzlebige Zähler, die zu viele Anfragen hintereinander blockieren.",
+            "de": "Technische Daten: die Internetadresse Ihres Geräts und der Name Ihres Browsers oder der App, gespeichert mit Ihrer Anmeldesitzung, und kurzlebige Zähler, die zu viele Anfragen hintereinander blockieren.",
             "ru": "Технические данные: интернет-адрес вашего устройства и название браузера или приложения, хранящиеся вместе с сеансом входа, а также кратковременные счётчики, блокирующие слишком много запросов подряд.",
             "zh": "技术数据：您设备的网络地址以及浏览器或应用的名称（与您的登录会话一起保存），以及用于阻止连续过多请求的短期计数器。",
             "ar": "البيانات التقنية: عنوان الإنترنت لجهازك واسم متصفحك أو التطبيق، ويُحفَظان مع جلسة تسجيل دخولك، وعدّادات قصيرة الأمد تمنع الطلبات الكثيرة المتتالية."
@@ -198,7 +198,7 @@
             "en": "We do not collect your location, your contacts or any payment details (nothing is paid on Contactfoot for now).",
             "es": "No recogemos tu ubicación, tus contactos ni ningún dato de pago (por ahora nada es de pago en Contactfoot).",
             "pt": "Não recolhemos a sua localização, os seus contactos nem quaisquer dados de pagamento (por agora nada é pago na Contactfoot).",
-            "de": "Wir erfassen weder deinen Standort noch deine Kontakte oder Zahlungsdaten (auf Contactfoot wird derzeit nichts bezahlt).",
+            "de": "Wir erfassen weder Ihren Standort noch Ihre Kontakte oder Zahlungsdaten (auf Contactfoot wird derzeit nichts bezahlt).",
             "ru": "Мы не собираем ваше местоположение, ваши контакты и какие-либо платёжные данные (пока на Contactfoot ничего не оплачивается).",
             "zh": "我们不收集您的位置、通讯录或任何支付信息（目前 Contactfoot 上没有任何付费项目）。",
             "ar": "لا نجمع موقعك ولا جهات اتصالك ولا أي بيانات دفع (لا شيء مدفوع على Contactfoot حاليًا)."
@@ -222,7 +222,7 @@
             "en": "To provide the service you ask for: your profile, applications, messages, registrations and requests.",
             "es": "Para prestar el servicio que pides: tu perfil, candidaturas, mensajes, inscripciones y solicitudes.",
             "pt": "Para prestar o serviço que pede: o seu perfil, candidaturas, mensagens, inscrições e pedidos.",
-            "de": "Um den Dienst zu erbringen, den du nutzt: dein Profil, Bewerbungen, Nachrichten, Anmeldungen und Anfragen.",
+            "de": "Um den Dienst zu erbringen, den Sie nutzen: Ihr Profil, Bewerbungen, Nachrichten, Anmeldungen und Anfragen.",
             "ru": "Чтобы предоставлять услугу, которую вы запрашиваете: ваш профиль, отклики, сообщения, записи и запросы.",
             "zh": "为了提供您所需的服务：您的资料、申请、消息、报名和请求。",
             "ar": "لتقديم الخدمة التي تطلبها: ملفك الشخصي، وترشّحاتك، ورسائلك، وتسجيلاتك، وطلباتك."
@@ -258,7 +258,7 @@
             "en": "To notify you on the site and in the app, and by email (parent or guardian requests) once Contactfoot's email is set up.",
             "es": "Para avisarte en el sitio y en la aplicación, y por correo (solicitudes de padres o tutores) cuando el correo de Contactfoot esté configurado.",
             "pt": "Para o avisar no site e na aplicação, e por e-mail (pedidos de pais ou tutores) quando o e-mail da Contactfoot estiver configurado.",
-            "de": "Um dich auf der Website und in der App zu benachrichtigen, und per E-Mail (Anfragen von Eltern oder Erziehungsberechtigten), sobald die E-Mail von Contactfoot eingerichtet ist.",
+            "de": "Um Sie auf der Website und in der App zu benachrichtigen, und per E-Mail (Anfragen von Eltern oder Erziehungsberechtigten), sobald die E-Mail von Contactfoot eingerichtet ist.",
             "ru": "Чтобы уведомлять вас на сайте и в приложении, а также по электронной почте (запросы родителей или опекунов), когда почта Contactfoot будет настроена.",
             "zh": "为了在网站和应用中通知您，并在 Contactfoot 的电子邮件设置好后通过电子邮件通知您（家长或监护人请求）。",
             "ar": "لإشعارك على الموقع وفي التطبيق، وبالبريد الإلكتروني (طلبات الوالدين أو الأوصياء) بعد إعداد البريد الإلكتروني لـ Contactfoot."
@@ -270,7 +270,7 @@
             "en": "We never sell your data and never use it for advertising.",
             "es": "Nunca vendemos tus datos ni los usamos para publicidad.",
             "pt": "Nunca vendemos os seus dados nem os usamos para publicidade.",
-            "de": "Wir verkaufen deine Daten nie und nutzen sie nie für Werbung.",
+            "de": "Wir verkaufen Ihre Daten nie und nutzen sie nie für Werbung.",
             "ru": "Мы никогда не продаём ваши данные и не используем их для рекламы.",
             "zh": "我们绝不出售您的数据，也绝不将其用于广告。",
             "ar": "لا نبيع بياناتك أبدًا ولا نستخدمها للإعلانات أبدًا."
@@ -330,7 +330,7 @@
             "en": "“{value}” is private: only you see it (and your parent or guardian if you are under 18).",
             "es": "«{value}» es privado: solo lo ves tú (y tu padre, madre o tutor si tienes menos de 18 años).",
             "pt": "«{value}» é privado: só você o vê (e o seu pai, mãe ou tutor se tiver menos de 18 anos).",
-            "de": "„{value}“ ist privat: Nur du siehst ihn (und dein Elternteil oder Erziehungsberechtigter, wenn du unter 18 bist).",
+            "de": "„{value}“ ist privat: Nur Sie sehen ihn (und Ihr Elternteil oder Erziehungsberechtigter, wenn Sie unter 18 sind).",
             "ru": "«{value}» видна только вам (и вашему родителю или опекуну, если вам меньше 18 лет).",
             "zh": "“{value}”是私密的：只有您能看到（未满 18 岁时，您的家长或监护人也能看到）。",
             "ar": "«{value}» خاصة: لا يراها غيرك (ووالدك أو وصيّك إن كان عمرك دون 18 عامًا)."
@@ -378,7 +378,7 @@
             "en": "Google Fonts: pages load their fonts from Google, which sees your device's internet address.",
             "es": "Google Fonts: las páginas cargan sus tipos de letra desde Google, que ve la dirección de internet de tu dispositivo.",
             "pt": "Google Fonts: as páginas carregam os tipos de letra a partir da Google, que vê o endereço de internet do seu dispositivo.",
-            "de": "Google Fonts: Die Seiten laden ihre Schriften von Google, das dabei die Internetadresse deines Geräts sieht.",
+            "de": "Google Fonts: Die Seiten laden ihre Schriften von Google, das dabei die Internetadresse Ihres Geräts sieht.",
             "ru": "Google Fonts: страницы загружают шрифты с серверов Google, которые видят интернет-адрес вашего устройства.",
             "zh": "Google Fonts：页面从 Google 加载字体，Google 会看到您设备的网络地址。",
             "ar": "Google Fonts: تحمّل الصفحات خطوطها من Google، التي ترى عنوان الإنترنت لجهازك."
@@ -438,7 +438,7 @@
             "en": "Only the cookies the site needs: your sign-in session (and “{remember}” when you tick it), a security token that protects forms, and your language. Your light or dark display choice is kept in your browser. No advertising or audience-measurement cookies.",
             "es": "Solo las cookies que el sitio necesita: tu sesión (y «{remember}» si lo marcas), un código de seguridad que protege los formularios y tu idioma. Tu elección de modo claro u oscuro se guarda en tu navegador. Ninguna cookie de publicidad ni de medición de audiencia.",
             "pt": "Apenas os cookies de que o site precisa: a sua sessão (e «{remember}» se o marcar), um código de segurança que protege os formulários e o seu idioma. A sua escolha de modo claro ou escuro é guardada no seu navegador. Nenhum cookie de publicidade ou de medição de audiências.",
-            "de": "Nur die Cookies, die die Website braucht: deine Anmeldesitzung (und „{remember}“, wenn du es ankreuzt), ein Sicherheitstoken, das Formulare schützt, und deine Sprache. Deine Wahl zwischen hellem und dunklem Design bleibt in deinem Browser. Keine Werbe- oder Reichweitenmessungs-Cookies.",
+            "de": "Nur die Cookies, die die Website braucht: Ihre Anmeldesitzung (und „{remember}“, wenn Sie es ankreuzen), ein Sicherheitstoken, das Formulare schützt, und Ihre Sprache. Ihre Wahl zwischen hellem und dunklem Design bleibt in Ihrem Browser. Keine Werbe- oder Reichweitenmessungs-Cookies.",
             "ru": "Только необходимые сайту файлы cookie: сеанс входа (и «{remember}», если вы отметили этот пункт), защитный токен для форм и ваш язык. Выбор светлой или тёмной темы хранится в вашем браузере. Никаких рекламных cookie и cookie для измерения аудитории.",
             "zh": "只使用网站必需的 Cookie：您的登录会话（勾选“{remember}”时也包括它）、保护表单的安全令牌以及您的语言。您选择的浅色或深色显示保存在您的浏览器中。没有广告或受众统计 Cookie。",
             "ar": "نستخدم فقط ملفات تعريف الارتباط التي يحتاجها الموقع: جلسة تسجيل دخولك (و«{remember}» إذا حدّدته)، ورمز أمان يحمي النماذج، ولغتك. ويُحفَظ اختيارك للعرض الفاتح أو الداكن في متصفحك. لا ملفات تعريف ارتباط للإعلانات أو لقياس الجمهور."
@@ -462,7 +462,7 @@
             "en": "Your data is kept as long as your account exists, and deleted when you erase your account.",
             "es": "Tus datos se conservan mientras exista tu cuenta, y se borran cuando eliminas la cuenta.",
             "pt": "Os seus dados são guardados enquanto a sua conta existir, e apagados quando elimina a conta.",
-            "de": "Deine Daten bleiben gespeichert, solange dein Konto besteht, und werden gelöscht, wenn du dein Konto löschst.",
+            "de": "Ihre Daten bleiben gespeichert, solange Ihr Konto besteht, und werden gelöscht, wenn Sie Ihr Konto löschen.",
             "ru": "Ваши данные хранятся, пока существует ваш аккаунт, и удаляются, когда вы удаляете аккаунт.",
             "zh": "您的数据在账户存在期间保存，删除账户时即被删除。",
             "ar": "تُحفَظ بياناتك ما دام حسابك موجودًا، وتُحذَف عندما تمسح حسابك."
@@ -474,7 +474,7 @@
             "en": "A sign-in session ends after {minutes} minutes without activity or when you sign out; “{remember}” keeps you signed in on that device until you sign out.",
             "es": "Una sesión termina tras {minutes} minutos sin actividad o cuando cierras sesión; «{remember}» mantiene la sesión abierta en ese dispositivo hasta que la cierres.",
             "pt": "Uma sessão termina após {minutes} minutos sem atividade ou quando termina a sessão; «{remember}» mantém a sessão iniciada nesse dispositivo até a terminar.",
-            "de": "Eine Anmeldesitzung endet nach {minutes} Minuten ohne Aktivität oder wenn du dich abmeldest; „{remember}“ hält dich auf diesem Gerät angemeldet, bis du dich abmeldest.",
+            "de": "Eine Anmeldesitzung endet nach {minutes} Minuten ohne Aktivität oder wenn Sie sich abmelden; „{remember}“ hält Sie auf diesem Gerät angemeldet, bis Sie sich abmelden.",
             "ru": "Сеанс входа завершается после {minutes} минут бездействия или когда вы выходите; «{remember}» сохраняет вход на этом устройстве, пока вы не выйдете.",
             "zh": "登录会话在 {minutes} 分钟无操作后或您退出登录时结束；“{remember}”会让您在该设备上保持登录，直到您退出。",
             "ar": "تنتهي جلسة تسجيل الدخول بعد {minutes} دقيقة دون نشاط أو عند تسجيل خروجك؛ ويُبقيك «{remember}» مسجّلًا على ذلك الجهاز حتى تسجّل خروجك."
@@ -498,7 +498,7 @@
             "en": "Your choices",
             "es": "Tus opciones",
             "pt": "As suas opções",
-            "de": "Deine Möglichkeiten",
+            "de": "Ihre Möglichkeiten",
             "ru": "Ваши возможности",
             "zh": "您的选择",
             "ar": "خياراتك"
@@ -510,7 +510,7 @@
             "en": "Copy your data: “{copy}” in “{account}” gives you a copy of everything your account holds.",
             "es": "Copiar tus datos: «{copy}» en «{account}» te da una copia de todo lo que contiene tu cuenta.",
             "pt": "Copiar os seus dados: «{copy}» em «{account}» dá-lhe uma cópia de tudo o que a sua conta contém.",
-            "de": "Deine Daten kopieren: „{copy}“ unter „{account}“ gibt dir eine Kopie von allem, was dein Konto enthält.",
+            "de": "Ihre Daten kopieren: „{copy}“ unter „{account}“ gibt Ihnen eine Kopie von allem, was Ihr Konto enthält.",
             "ru": "Копия ваших данных: «{copy}» в разделе «{account}» даёт копию всего, что хранится в вашем аккаунте.",
             "zh": "复制您的数据：在“{account}”中点击“{copy}”，即可获得您账户所有内容的副本。",
             "ar": "نسخ بياناتك: يمنحك «{copy}» في «{account}» نسخة من كل ما يحتويه حسابك."
@@ -522,7 +522,7 @@
             "en": "Correct your details at any time in “{passport}”, “{career}” and “{settings}”.",
             "es": "Corrige tus datos cuando quieras en «{passport}», «{career}» y «{settings}».",
             "pt": "Corrija os seus dados a qualquer momento em «{passport}», «{career}» e «{settings}».",
-            "de": "Korrigiere deine Angaben jederzeit in „{passport}“, „{career}“ und „{settings}“.",
+            "de": "Korrigieren Sie Ihre Angaben jederzeit in „{passport}“, „{career}“ und „{settings}“.",
             "ru": "Исправляйте свои данные в любое время в разделах «{passport}», «{career}» и «{settings}».",
             "zh": "您可以随时在“{passport}”、“{career}”和“{settings}”中更正您的信息。",
             "ar": "صحّح بياناتك في أي وقت في «{passport}» و«{career}» و«{settings}»."
@@ -534,7 +534,7 @@
             "en": "Erase your account and its data at any time:",
             "es": "Borra tu cuenta y sus datos cuando quieras:",
             "pt": "Elimine a sua conta e os seus dados a qualquer momento:",
-            "de": "Lösche dein Konto und seine Daten jederzeit:",
+            "de": "Löschen Sie Ihr Konto und seine Daten jederzeit:",
             "ru": "Удалите аккаунт и его данные в любой момент:",
             "zh": "您可以随时删除账户及其数据：",
             "ar": "امسح حسابك وبياناته في أي وقت:"
@@ -546,7 +546,7 @@
             "en": "For any other request about your data, write to us (contact details below).",
             "es": "Para cualquier otra solicitud sobre tus datos, escríbenos (datos de contacto abajo).",
             "pt": "Para qualquer outro pedido sobre os seus dados, escreva-nos (contactos abaixo).",
-            "de": "Für jede andere Anfrage zu deinen Daten schreib uns (Kontaktdaten unten).",
+            "de": "Für jede andere Anfrage zu Ihren Daten schreiben Sie uns (Kontaktdaten unten).",
             "ru": "По любому другому вопросу о ваших данных напишите нам (контакты ниже).",
             "zh": "关于您数据的其他任何请求，请写信给我们（联系方式见下文）。",
             "ar": "لأي طلب آخر بشأن بياناتك، راسلنا (بيانات الاتصال أدناه)."
@@ -594,7 +594,7 @@
             "en": "Questions about your data or this policy:",
             "es": "Preguntas sobre tus datos o sobre esta política:",
             "pt": "Perguntas sobre os seus dados ou sobre esta política:",
-            "de": "Fragen zu deinen Daten oder zu dieser Erklärung:",
+            "de": "Fragen zu Ihren Daten oder zu dieser Erklärung:",
             "ru": "Вопросы о ваших данных или об этой политике:",
             "zh": "关于您的数据或本政策的问题：",
             "ar": "أسئلة حول بياناتك أو حول هذه السياسة:"
@@ -618,7 +618,7 @@
             "en": "Delete your account",
             "es": "Eliminar tu cuenta",
             "pt": "Eliminar a sua conta",
-            "de": "Dein Konto löschen",
+            "de": "Ihr Konto löschen",
             "ru": "Удаление аккаунта",
             "zh": "删除您的账户",
             "ar": "حذف حسابك"
@@ -642,7 +642,7 @@
             "en": "How to erase your Contactfoot account, and what happens to your data. You don't need to sign in to read this page.",
             "es": "Cómo borrar tu cuenta de Contactfoot y qué pasa con tus datos. No hace falta iniciar sesión para leer esta página.",
             "pt": "Como eliminar a sua conta Contactfoot e o que acontece aos seus dados. Não precisa de iniciar sessão para ler esta página.",
-            "de": "Wie du dein Contactfoot-Konto löschst und was mit deinen Daten geschieht. Zum Lesen dieser Seite musst du nicht angemeldet sein.",
+            "de": "Wie Sie Ihr Contactfoot-Konto löschen und was mit Ihren Daten geschieht. Zum Lesen dieser Seite müssen Sie nicht angemeldet sein.",
             "ru": "Как удалить аккаунт Contactfoot и что происходит с вашими данными. Чтобы прочитать эту страницу, входить не нужно.",
             "zh": "如何删除您的 Contactfoot 账户，以及您的数据会如何处理。阅读本页无需登录。",
             "ar": "كيف تمسح حسابك على Contactfoot، وماذا يحدث لبياناتك. لا تحتاج إلى تسجيل الدخول لقراءة هذه الصفحة."
@@ -654,7 +654,7 @@
             "en": "How to delete your account",
             "es": "Cómo eliminar tu cuenta",
             "pt": "Como eliminar a sua conta",
-            "de": "So löschst du dein Konto",
+            "de": "So löschen Sie Ihr Konto",
             "ru": "Как удалить аккаунт",
             "zh": "如何删除账户",
             "ar": "كيف تحذف حسابك"
@@ -666,7 +666,7 @@
             "en": "In the Contactfoot app: tap “{account}” at the bottom of a page, then “{erase}”, type your password and tap “{confirm}”.",
             "es": "En la aplicación Contactfoot: toca «{account}» al final de una página, luego «{erase}», escribe tu contraseña y toca «{confirm}».",
             "pt": "Na aplicação Contactfoot: toque em «{account}» no fim de uma página, depois em «{erase}», escreva a sua palavra-passe e toque em «{confirm}».",
-            "de": "In der Contactfoot-App: Tippe unten auf einer Seite auf „{account}“, dann auf „{erase}“, gib dein Passwort ein und tippe auf „{confirm}“.",
+            "de": "In der Contactfoot-App: Tippen Sie unten auf einer Seite auf „{account}“, dann auf „{erase}“, geben Sie Ihr Passwort ein und tippen Sie auf „{confirm}“.",
             "ru": "В приложении Contactfoot: нажмите «{account}» внизу страницы, затем «{erase}», введите пароль и нажмите «{confirm}».",
             "zh": "在 Contactfoot 应用中：点击页面底部的“{account}”，然后点击“{erase}”，输入密码并点击“{confirm}”。",
             "ar": "في تطبيق Contactfoot: اضغط «{account}» أسفل الصفحة، ثم «{erase}»، واكتب كلمة المرور واضغط «{confirm}»."
@@ -678,7 +678,7 @@
             "en": "On the website: open your account menu at the top of the page, then “{erase}”, type your password and click “{confirm}”.",
             "es": "En el sitio web: abre el menú de tu cuenta arriba de la página, luego «{erase}», escribe tu contraseña y haz clic en «{confirm}».",
             "pt": "No site: abra o menu da sua conta no topo da página, depois «{erase}», escreva a sua palavra-passe e clique em «{confirm}».",
-            "de": "Auf der Website: Öffne oben auf der Seite dein Kontomenü, dann „{erase}“, gib dein Passwort ein und klicke auf „{confirm}“.",
+            "de": "Auf der Website: Öffnen Sie oben auf der Seite Ihr Kontomenü, dann „{erase}“, geben Sie Ihr Passwort ein und klicken Sie auf „{confirm}“.",
             "ru": "На сайте: откройте меню аккаунта вверху страницы, затем «{erase}», введите пароль и нажмите «{confirm}».",
             "zh": "在网站上：打开页面顶部的账户菜单，然后点击“{erase}”，输入密码并点击“{confirm}”。",
             "ar": "على الموقع: افتح قائمة حسابك أعلى الصفحة، ثم «{erase}»، واكتب كلمة المرور وانقر «{confirm}»."
@@ -702,7 +702,7 @@
             "en": "Before deleting it, you can keep a copy of your data with “{copy}”.",
             "es": "Antes de eliminarla, puedes guardar una copia de tus datos con «{copy}».",
             "pt": "Antes de a eliminar, pode guardar uma cópia dos seus dados com «{copy}».",
-            "de": "Bevor du es löschst, kannst du mit „{copy}“ eine Kopie deiner Daten behalten.",
+            "de": "Bevor Sie es löschen, können Sie mit „{copy}“ eine Kopie Ihrer Daten behalten.",
             "ru": "Перед удалением вы можете сохранить копию своих данных с помощью «{copy}».",
             "zh": "删除前，您可以通过“{copy}”保留一份数据副本。",
             "ar": "قبل حذفه، يمكنك الاحتفاظ بنسخة من بياناتك عبر «{copy}»."
@@ -738,7 +738,7 @@
             "en": "Your account and profile (“{passport}”, “{career}”), your photos and videos, applications, registrations, saved offers, requests and notifications.",
             "es": "Tu cuenta y tu perfil («{passport}», «{career}»), tus fotos y vídeos, candidaturas, inscripciones, ofertas guardadas, solicitudes y notificaciones.",
             "pt": "A sua conta e o seu perfil («{passport}», «{career}»), as suas fotos e vídeos, candidaturas, inscrições, ofertas guardadas, pedidos e notificações.",
-            "de": "Dein Konto und Profil („{passport}“, „{career}“), deine Fotos und Videos, Bewerbungen, Anmeldungen, gespeicherten Angebote, Anfragen und Benachrichtigungen.",
+            "de": "Ihr Konto und Profil („{passport}“, „{career}“), Ihre Fotos und Videos, Bewerbungen, Anmeldungen, gespeicherten Angebote, Anfragen und Benachrichtigungen.",
             "ru": "Ваш аккаунт и профиль («{passport}», «{career}»), ваши фото и видео, отклики, записи, сохранённые предложения, запросы и уведомления.",
             "zh": "您的账户和资料（“{passport}”、“{career}”）、照片和视频、申请、报名、收藏的机会、请求和通知。",
             "ar": "حسابك وملفك («{passport}»، «{career}»)، وصورك وفيديوهاتك، وترشّحاتك، وتسجيلاتك، والعروض المحفوظة، وطلباتك، وإشعاراتك."
@@ -750,7 +750,7 @@
             "en": "Your parent or guardian links: the other person is told that the link has ended, without your name.",
             "es": "Tus vínculos con padres o tutores: se avisa a la otra persona de que el vínculo terminó, sin tu nombre.",
             "pt": "As suas ligações com pais ou tutores: a outra pessoa é avisada de que a ligação terminou, sem o seu nome.",
-            "de": "Deine Verknüpfungen mit Eltern oder Erziehungsberechtigten: Die andere Person erfährt, dass die Verknüpfung beendet ist, ohne deinen Namen.",
+            "de": "Ihre Verknüpfungen mit Eltern oder Erziehungsberechtigten: Die andere Person erfährt, dass die Verknüpfung beendet ist, ohne Ihren Namen.",
             "ru": "Ваши связи с родителями или опекунами: другая сторона получает уведомление о том, что связь прекращена, без вашего имени.",
             "zh": "您与家长或监护人的关联：对方会收到关联已结束的通知，但不显示您的姓名。",
             "ar": "روابطك مع الوالدين أو الأوصياء: يُبلَّغ الطرف الآخر بانتهاء الرابط، دون ذكر اسمك."
@@ -762,7 +762,7 @@
             "en": "Your posts and likes in “{community}”, except posts that were reported or flagged as risky (see below).",
             "es": "Tus publicaciones y «me gusta» en «{community}», salvo las publicaciones denunciadas o marcadas como de riesgo (ver abajo).",
             "pt": "As suas publicações e «gostos» em «{community}», exceto as publicações denunciadas ou marcadas como de risco (ver abaixo).",
-            "de": "Deine Beiträge und Likes in „{community}“, außer gemeldeten oder als riskant markierten Beiträgen (siehe unten).",
+            "de": "Ihre Beiträge und Likes in „{community}“, außer gemeldeten oder als riskant markierten Beiträgen (siehe unten).",
             "ru": "Ваши публикации и отметки «нравится» в разделе «{community}», кроме публикаций, на которые пожаловались или которые отмечены как опасные (см. ниже).",
             "zh": "您在“{community}”中的帖子和点赞，被举报或被标记为有风险的帖子除外（见下文）。",
             "ar": "منشوراتك وإعجاباتك في «{community}»، باستثناء المنشورات المُبلَّغ عنها أو المُعلَّمة كخطرة (انظر أدناه)."
@@ -798,7 +798,7 @@
             "en": "Messages you sent stay in the other person's conversation, shown from “{deleted}”: it is their conversation too.",
             "es": "Los mensajes que enviaste se quedan en la conversación de la otra persona, mostrados como de «{deleted}»: también es su conversación.",
             "pt": "As mensagens que enviou ficam na conversa da outra pessoa, mostradas como de «{deleted}»: a conversa também é dela.",
-            "de": "Nachrichten, die du gesendet hast, bleiben in der Unterhaltung der anderen Person, angezeigt als von „{deleted}“: Es ist auch ihre Unterhaltung.",
+            "de": "Nachrichten, die Sie gesendet haben, bleiben in der Unterhaltung der anderen Person, angezeigt als von „{deleted}“: Es ist auch ihre Unterhaltung.",
             "ru": "Отправленные вами сообщения остаются в переписке собеседника от имени «{deleted}»: это и его переписка.",
             "zh": "您发送的消息会保留在对方的对话中，显示为来自“{deleted}”：这也是对方的对话。",
             "ar": "تبقى الرسائل التي أرسلتها في محادثة الطرف الآخر، معروضة باسم «{deleted}»: فهي محادثته أيضًا."
@@ -810,7 +810,7 @@
             "en": "Posts in “{community}” that were reported or flagged as risky stay for the moderators, without your name.",
             "es": "Las publicaciones de «{community}» denunciadas o marcadas como de riesgo se quedan para los moderadores, sin tu nombre.",
             "pt": "As publicações em «{community}» denunciadas ou marcadas como de risco ficam para os moderadores, sem o seu nome.",
-            "de": "Gemeldete oder als riskant markierte Beiträge in „{community}“ bleiben für die Moderatoren, ohne deinen Namen.",
+            "de": "Gemeldete oder als riskant markierte Beiträge in „{community}“ bleiben für die Moderatoren, ohne Ihren Namen.",
             "ru": "Публикации в разделе «{community}», на которые пожаловались или которые отмечены как опасные, остаются для модераторов без вашего имени.",
             "zh": "“{community}”中被举报或被标记为有风险的帖子会保留给版主处理，但不显示您的姓名。",
             "ar": "تبقى المنشورات في «{community}» المُبلَّغ عنها أو المُعلَّمة كخطرة للمشرفين، دون اسمك."
@@ -822,7 +822,7 @@
             "en": "Reports you sent and the team's audit log stay, without your name, for safety and so that the team can finish handling them.",
             "es": "Las denuncias que enviaste y el registro de auditoría del equipo se conservan, sin tu nombre, por seguridad y para que el equipo pueda terminar de tramitarlas.",
             "pt": "As denúncias que enviou e o registo de auditoria da equipa ficam, sem o seu nome, por segurança e para que a equipa possa terminar de as tratar.",
-            "de": "Gesendete Meldungen und das Prüfprotokoll des Teams bleiben ohne deinen Namen, aus Sicherheitsgründen und damit das Team sie zu Ende bearbeiten kann.",
+            "de": "Gesendete Meldungen und das Prüfprotokoll des Teams bleiben ohne Ihren Namen, aus Sicherheitsgründen und damit das Team sie zu Ende bearbeiten kann.",
             "ru": "Отправленные вами жалобы и журнал аудита команды сохраняются без вашего имени — для безопасности и чтобы команда могла завершить их рассмотрение.",
             "zh": "您提交的举报和团队的审计日志会保留（不显示您的姓名），以保障安全并让团队完成处理。",
             "ar": "تبقى البلاغات التي أرسلتها وسجل تدقيق الفريق، دون اسمك، لدواعٍ أمنية ولكي يُكمل الفريق معالجتها."
@@ -846,7 +846,7 @@
             "en": "You can't sign in?",
             "es": "¿No puedes iniciar sesión?",
             "pt": "Não consegue iniciar sessão?",
-            "de": "Du kannst dich nicht anmelden?",
+            "de": "Sie können sich nicht anmelden?",
             "ru": "Не можете войти?",
             "zh": "无法登录？",
             "ar": "لا تستطيع تسجيل الدخول؟"
@@ -858,7 +858,7 @@
             "en": "Write to us from your account's email address, with the account's name, and ask us to delete it. We check that the request comes from the account's owner and delete the account within 30 days.",
             "es": "Escríbenos desde el correo de tu cuenta, con el nombre de la cuenta, y pídenos que la eliminemos. Comprobamos que la solicitud viene del titular de la cuenta y la eliminamos en un plazo de 30 días.",
             "pt": "Escreva-nos a partir do e-mail da sua conta, com o nome da conta, e peça-nos que a eliminemos. Verificamos que o pedido vem do titular da conta e eliminamos a conta no prazo de 30 dias.",
-            "de": "Schreib uns von der E-Mail-Adresse deines Kontos, mit dem Namen des Kontos, und bitte uns, es zu löschen. Wir prüfen, ob die Anfrage vom Inhaber des Kontos kommt, und löschen das Konto innerhalb von 30 Tagen.",
+            "de": "Schreiben Sie uns von der E-Mail-Adresse Ihres Kontos, mit dem Namen des Kontos, und bitten Sie uns, es zu löschen. Wir prüfen, ob die Anfrage vom Inhaber des Kontos kommt, und löschen das Konto innerhalb von 30 Tagen.",
             "ru": "Напишите нам с адреса электронной почты вашего аккаунта, укажите имя аккаунта и попросите его удалить. Мы проверим, что запрос пришёл от владельца аккаунта, и удалим аккаунт в течение 30 дней.",
             "zh": "请用您账户的电子邮箱写信给我们，注明账户名称并要求删除。我们会核实请求确实来自账户所有者，并在 30 天内删除该账户。",
             "ar": "راسلنا من البريد الإلكتروني لحسابك، مع اسم الحساب، واطلب حذفه. نتحقق من أن الطلب صادر عن صاحب الحساب ونحذف الحساب خلال 30 يومًا."
@@ -870,7 +870,7 @@
             "en": "More about your data:",
             "es": "Más sobre tus datos:",
             "pt": "Mais sobre os seus dados:",
-            "de": "Mehr zu deinen Daten:",
+            "de": "Mehr zu Ihren Daten:",
             "ru": "Подробнее о ваших данных:",
             "zh": "关于您数据的更多信息：",
             "ar": "المزيد عن بياناتك:"

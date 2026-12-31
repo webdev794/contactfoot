@@ -393,7 +393,7 @@
             "en": "Your contract status",
             "es": "Tu situación contractual",
             "pt": "A sua situação contratual",
-            "de": "Dein Vertragsstatus",
+            "de": "Ihr Vertragsstatus",
             "ru": "Статус вашего контракта",
             "zh": "您的合同状态",
             "ar": "حالة عقدك"
@@ -405,7 +405,7 @@
             "en": "Verified clubs see you in this list once your current club (your latest season in My career) has confirmed the contract status you declared in My estimated value.",
             "es": "Los clubes verificados te ven en esta lista cuando tu club actual (tu última temporada en Mi carrera) confirma la situación contractual que declaraste en Mi valor estimado.",
             "pt": "Os clubes verificados veem-no nesta lista quando o seu clube atual (a sua última época em A minha carreira) confirma a situação contratual que declarou em O meu valor estimado.",
-            "de": "Geprüfte Vereine sehen dich in dieser Liste, sobald dein aktueller Verein (deine letzte Saison in Meine Karriere) den Vertragsstatus bestätigt hat, den du in Mein geschätzter Wert angegeben hast.",
+            "de": "Geprüfte Vereine sehen Sie in dieser Liste, sobald Ihr aktueller Verein (Ihre letzte Saison in Meine Karriere) den Vertragsstatus bestätigt hat, den Sie in Mein geschätzter Wert angegeben haben.",
             "ru": "Проверенные клубы видят вас в этом списке, когда ваш текущий клуб (последний сезон в разделе «Моя карьера») подтвердит статус контракта, указанный вами в разделе «Моя оценочная стоимость».",
             "zh": "当您目前所在的俱乐部（“我的职业生涯”中最近一个赛季）确认您在“我的估算身价”中申报的合同状态后，已认证俱乐部就能在此列表中看到您。",
             "ar": "تراك الأندية الموثّقة في هذه القائمة بعد أن يؤكّد ناديك الحالي (آخر موسم لك في «مسيرتي») حالة العقد التي صرّحت بها في «قيمتي التقديرية»."
@@ -417,7 +417,7 @@
             "en": "Create your passport first:",
             "es": "Primero crea tu pasaporte:",
             "pt": "Crie primeiro o seu passaporte:",
-            "de": "Erstelle zuerst deinen Pass:",
+            "de": "Erstellen Sie zuerst Ihren Pass:",
             "ru": "Сначала создайте свой паспорт:",
             "zh": "请先创建您的护照：",
             "ar": "أنشئ جوازك الرياضي أولًا:"
@@ -429,7 +429,7 @@
             "en": "Add your date of birth first: without it, clubs never see your contract.",
             "es": "Añade primero tu fecha de nacimiento: sin ella, los clubes nunca ven tu contrato.",
             "pt": "Adicione primeiro a sua data de nascimento: sem ela, os clubes nunca veem o seu contrato.",
-            "de": "Ergänze zuerst dein Geburtsdatum: Ohne es sehen Vereine deinen Vertrag nie.",
+            "de": "Ergänzen Sie zuerst Ihr Geburtsdatum: Ohne es sehen Vereine Ihren Vertrag nie.",
             "ru": "Сначала добавьте дату рождения: без неё клубы никогда не видят ваш контракт.",
             "zh": "请先填写出生日期：未填写时，俱乐部绝不会看到您的合同。",
             "ar": "أضف تاريخ ميلادك أولًا: من دونه لا ترى الأندية عقدك أبدًا."
@@ -441,7 +441,7 @@
             "en": "Your contract is never shown to clubs while you are under 18.",
             "es": "Tu contrato nunca se muestra a los clubes mientras tengas menos de 18 años.",
             "pt": "O seu contrato nunca é mostrado aos clubes enquanto tiver menos de 18 anos.",
-            "de": "Dein Vertrag wird Vereinen nie gezeigt, solange du unter 18 bist.",
+            "de": "Ihr Vertrag wird Vereinen nie gezeigt, solange Sie unter 18 sind.",
             "ru": "Ваш контракт не показывается клубам, пока вам нет 18 лет.",
             "zh": "未满 18 岁时，您的合同绝不会向俱乐部展示。",
             "ar": "لا يُعرض عقدك على الأندية أبدًا ما دمت دون 18 عامًا."
@@ -453,7 +453,7 @@
             "en": "You are not in the talent search now, so clubs can't see you here. See why:",
             "es": "Ahora no estás en la búsqueda de talentos: los clubes no pueden verte aquí. Mira por qué:",
             "pt": "Neste momento não está na pesquisa de talentos: os clubes não o podem ver aqui. Veja porquê:",
-            "de": "Du bist gerade nicht in der Talentsuche: Vereine können dich hier nicht sehen. Warum:",
+            "de": "Sie sind gerade nicht in der Talentsuche: Vereine können Sie hier nicht sehen. Warum:",
             "ru": "Сейчас вас нет в поиске талантов: клубы не видят вас здесь. Узнайте почему:",
             "zh": "您目前不在人才搜索中：俱乐部无法在这里看到您。查看原因：",
             "ar": "أنت لست في البحث عن المواهب الآن: لا يمكن للأندية رؤيتك هنا. اعرف السبب:"
@@ -465,7 +465,7 @@
             "en": "Clubs don't see your contract. Show your contract status to verified clubs in:",
             "es": "Los clubes no ven tu contrato. Muestra tu situación contractual a los clubes verificados en:",
             "pt": "Os clubes não veem o seu contrato. Mostre a sua situação contratual aos clubes verificados em:",
-            "de": "Vereine sehen deinen Vertrag nicht. Zeige geprüften Vereinen deinen Vertragsstatus unter:",
+            "de": "Vereine sehen Ihren Vertrag nicht. Zeigen Sie geprüften Vereinen Ihren Vertragsstatus unter:",
             "ru": "Клубы не видят ваш контракт. Показать статус контракта проверенным клубам можно здесь:",
             "zh": "俱乐部看不到您的合同。您可以在此向已认证俱乐部展示合同状态：",
             "ar": "لا ترى الأندية عقدك. أظهر حالة عقدك للأندية الموثّقة في:"
@@ -477,7 +477,7 @@
             "en": "Give the months left on your contract (0 = free agent) in:",
             "es": "Indica los meses que quedan de tu contrato (0 = libre) en:",
             "pt": "Indique os meses que faltam do seu contrato (0 = livre) em:",
-            "de": "Gib die Restlaufzeit deines Vertrags an (0 = vereinslos) unter:",
+            "de": "Geben Sie die Restlaufzeit Ihres Vertrags an (0 = vereinslos) unter:",
             "ru": "Укажите, сколько месяцев осталось по контракту (0 = свободный агент):",
             "zh": "请填写合同剩余月数（0 = 自由球员）：",
             "ar": "اذكر الأشهر المتبقية في عقدك (0 = لاعب حر) في:"
@@ -489,7 +489,7 @@
             "en": "Your contract status is out of date (the months have run out, or you said you were a free agent more than 6 months ago). Give the months left now in:",
             "es": "Tu situación contractual está desactualizada (los meses ya han pasado o te declaraste libre hace más de 6 meses). Indica los meses que quedan ahora en:",
             "pt": "A sua situação contratual está desatualizada (os meses já passaram ou declarou-se livre há mais de 6 meses). Indique os meses que faltam agora em:",
-            "de": "Dein Vertragsstatus ist nicht mehr aktuell (die Monate sind abgelaufen, oder du hast dich vor mehr als 6 Monaten als vereinslos angegeben). Gib die Restlaufzeit ab heute an unter:",
+            "de": "Ihr Vertragsstatus ist nicht mehr aktuell (die Monate sind abgelaufen, oder Sie haben sich vor mehr als 6 Monaten als vereinslos angegeben). Geben Sie die Restlaufzeit ab heute an unter:",
             "ru": "Статус вашего контракта устарел (месяцы истекли, или вы указали, что вы свободный агент, более 6 месяцев назад). Укажите, сколько месяцев осталось сейчас:",
             "zh": "您的合同状态已过时（剩余月数已到期，或您申报自由球员已超过 6 个月）。请在此填写当前剩余月数：",
             "ar": "حالة عقدك غير محدَّثة (انقضت الأشهر، أو صرّحت بأنك لاعب حر منذ أكثر من 6 أشهر). اذكر الأشهر المتبقية الآن في:"
@@ -501,7 +501,7 @@
             "en": "Add your current season with your club's name, so your club can confirm your contract status:",
             "es": "Añade tu temporada actual con el nombre de tu club, para que tu club pueda confirmar tu situación contractual:",
             "pt": "Adicione a sua época atual com o nome do seu clube, para que o seu clube possa confirmar a sua situação contratual:",
-            "de": "Trage deine aktuelle Saison mit dem Namen deines Vereins ein, damit dein Verein deinen Vertragsstatus bestätigen kann:",
+            "de": "Tragen Sie Ihre aktuelle Saison mit dem Namen Ihres Vereins ein, damit Ihr Verein Ihren Vertragsstatus bestätigen kann:",
             "ru": "Добавьте текущий сезон с названием клуба, чтобы ваш клуб мог подтвердить статус контракта:",
             "zh": "请添加当前赛季及俱乐部名称，以便您的俱乐部确认合同状态：",
             "ar": "أضف موسمك الحالي مع اسم ناديك، حتى يتمكّن ناديك من تأكيد حالة عقدك:"
@@ -514,7 +514,7 @@
             "en": "Your club \"{club}\" (your latest season) is not a verified club on Contactfoot: the Contactfoot team checks your contract status instead. You will be listed once it is confirmed. Check the club's name in:",
             "es": "Tu club «{club}» (tu última temporada) no es un club verificado en Contactfoot: el equipo de Contactfoot comprueba tu situación contractual en su lugar. Aparecerás aquí cuando se confirme. Revisa el nombre del club en:",
             "pt": "O seu clube «{club}» (a sua última época) não é um clube verificado na Contactfoot: a equipa Contactfoot verifica a sua situação contratual em vez dele. Vai aparecer aqui quando for confirmada. Verifique o nome do clube em:",
-            "de": "Dein Verein „{club}“ (deine letzte Saison) ist kein geprüfter Verein auf Contactfoot: Das Contactfoot-Team prüft deinen Vertragsstatus stattdessen. Du erscheinst hier, sobald er bestätigt ist. Prüfe den Vereinsnamen unter:",
+            "de": "Ihr Verein „{club}“ (Ihre letzte Saison) ist kein geprüfter Verein auf Contactfoot: Das Contactfoot-Team prüft Ihren Vertragsstatus stattdessen. Sie erscheinen hier, sobald er bestätigt ist. Prüfen Sie den Vereinsnamen unter:",
             "ru": "Ваш клуб «{club}» (последний сезон) не является проверенным клубом на Contactfoot: статус вашего контракта вместо него проверяет команда Contactfoot. Вы появитесь здесь после подтверждения. Проверьте название клуба:",
             "zh": "您的俱乐部“{club}”（最近一个赛季）不是 Contactfoot 上的已认证俱乐部：将由 Contactfoot 团队代为核实您的合同状态。确认后您就会出现在这里。请核对俱乐部名称：",
             "ar": "ناديك «{club}» (آخر موسم لك) ليس ناديًا موثّقًا على Contactfoot: يتحقّق فريق Contactfoot من حالة عقدك بدلًا منه. ستظهر هنا بعد تأكيدها. تحقّق من اسم النادي في:"
@@ -527,7 +527,7 @@
             "en": "More than one verified club on Contactfoot is called \"{club}\" (your latest season): the Contactfoot team checks your contract status instead. You will be listed once it is confirmed.",
             "es": "Varios clubes verificados en Contactfoot se llaman «{club}» (tu última temporada): el equipo de Contactfoot comprueba tu situación contractual en su lugar. Aparecerás aquí cuando se confirme.",
             "pt": "Vários clubes verificados na Contactfoot chamam-se «{club}» (a sua última época): a equipa Contactfoot verifica a sua situação contratual em vez deles. Vai aparecer aqui quando for confirmada.",
-            "de": "Mehrere geprüfte Vereine auf Contactfoot heißen „{club}“ (deine letzte Saison): Das Contactfoot-Team prüft deinen Vertragsstatus stattdessen. Du erscheinst hier, sobald er bestätigt ist.",
+            "de": "Mehrere geprüfte Vereine auf Contactfoot heißen „{club}“ (Ihre letzte Saison): Das Contactfoot-Team prüft Ihren Vertragsstatus stattdessen. Sie erscheinen hier, sobald er bestätigt ist.",
             "ru": "Несколько проверенных клубов на Contactfoot называются «{club}» (последний сезон): статус вашего контракта вместо них проверяет команда Contactfoot. Вы появитесь здесь после подтверждения.",
             "zh": "Contactfoot 上有不止一家已认证俱乐部名为“{club}”（最近一个赛季）：将由 Contactfoot 团队代为核实您的合同状态。确认后您就会出现在这里。",
             "ar": "يحمل أكثر من نادٍ موثّق على Contactfoot اسم «{club}» (آخر موسم لك): يتحقّق فريق Contactfoot من حالة عقدك بدلًا منها. ستظهر هنا بعد تأكيدها."
@@ -539,7 +539,7 @@
             "en": "Waiting for {club} to confirm your contract status.",
             "es": "Esperando a que {club} confirme tu situación contractual.",
             "pt": "A aguardar que {club} confirme a sua situação contratual.",
-            "de": "Wartet darauf, dass {club} deinen Vertragsstatus bestätigt.",
+            "de": "Wartet darauf, dass {club} Ihren Vertragsstatus bestätigt.",
             "ru": "Ожидает подтверждения статуса контракта от клуба {club}.",
             "zh": "等待 {club} 确认您的合同状态。",
             "ar": "بانتظار أن يؤكّد {club} حالة عقدك."
@@ -551,7 +551,7 @@
             "en": "{club} did not confirm your contract status. Check it with your club and update it in:",
             "es": "{club} no confirmó tu situación contractual. Revísala con tu club y actualízala en:",
             "pt": "{club} não confirmou a sua situação contratual. Verifique-a com o seu clube e atualize-a em:",
-            "de": "{club} hat deinen Vertragsstatus nicht bestätigt. Kläre ihn mit deinem Verein und aktualisiere ihn unter:",
+            "de": "{club} hat Ihren Vertragsstatus nicht bestätigt. Klären Sie ihn mit Ihrem Verein und aktualisieren Sie ihn unter:",
             "ru": "Клуб {club} не подтвердил статус вашего контракта. Уточните его у клуба и обновите здесь:",
             "zh": "{club} 未确认您的合同状态。请与俱乐部核对后在此更新：",
             "ar": "لم يؤكّد {club} حالة عقدك. راجعها مع ناديك وحدّثها في:"
@@ -563,7 +563,7 @@
             "en": "{club} confirmed your contract status. Verified clubs see you in the list like this:",
             "es": "{club} confirmó tu situación contractual. Los clubes verificados te ven así en la lista:",
             "pt": "{club} confirmou a sua situação contratual. Os clubes verificados veem-no assim na lista:",
-            "de": "{club} hat deinen Vertragsstatus bestätigt. Geprüfte Vereine sehen dich so in der Liste:",
+            "de": "{club} hat Ihren Vertragsstatus bestätigt. Geprüfte Vereine sehen Sie so in der Liste:",
             "ru": "Клуб {club} подтвердил статус вашего контракта. Проверенные клубы видят вас в списке так:",
             "zh": "{club} 已确认您的合同状态。已认证俱乐部在列表中看到的您如下：",
             "ar": "أكّد {club} حالة عقدك. هكذا تراك الأندية الموثّقة في القائمة:"
@@ -576,7 +576,7 @@
             "en": "Where your contract status stands:",
             "es": "En qué punto está tu situación contractual:",
             "pt": "Em que ponto está a sua situação contratual:",
-            "de": "Wo dein Vertragsstatus steht:",
+            "de": "Wo Ihr Vertragsstatus steht:",
             "ru": "Где сейчас статус вашего контракта:",
             "zh": "查看合同状态进展：",
             "ar": "أين وصلت حالة عقدك:"
