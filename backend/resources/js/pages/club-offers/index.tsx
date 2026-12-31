@@ -6,6 +6,7 @@ import { openAuthDialog } from '@/components/site/account-menu';
 import { MessageButton } from '@/components/site/message-button';
 import { NewTabLink } from '@/components/site/new-tab-link';
 import { HeroStat, SiteHero } from '@/components/site/site-hero';
+import { useScrollIntoView } from '@/hooks/use-scroll-into-view';
 import SiteLayout from '@/layouts/site-layout';
 import { ageRangeVariant } from '@/lib/age-range';
 import { useLocale, useT } from '@/lib/i18n';
@@ -983,6 +984,9 @@ function ClubDocuments({ clubs, options }: { clubs: ClubInfo[]; options: Options
     // refused, and the new props fold the club's section and remove its form with the form's own message: say it here.
     const sendError = pageErrors?.send;
     const lateError = sendError && (sendError === 'club_documents.errors.verified' || !clubs.some((c) => c.can_send)) ? sendError : undefined;
+    // B316 re-test: the form above it goes and the page keeps its scroll, so on a phone the message was out of view.
+    const lateRef = useRef<HTMLParagraphElement>(null);
+    useScrollIntoView(lateRef, !!lateError);
     const date = (d: string | null) => (d ? shortDate(d, intl) : '');
     const withDocs = clubs.filter((c) => c.documents.length > 0 || c.can_send);
     if (withDocs.length === 0 && !missingError && !lateError) return null;
@@ -995,7 +999,7 @@ function ClubDocuments({ clubs, options }: { clubs: ClubInfo[]; options: Options
                 </p>
             )}
             {lateError && (
-                <p role="alert" className="bg-alert/10 text-alert mb-4 rounded-[10px] p-3 text-sm font-semibold">
+                <p ref={lateRef} role="alert" className="bg-alert/10 text-alert mb-4 rounded-[10px] p-3 text-sm font-semibold">
                     {t(lateError)}
                 </p>
             )}

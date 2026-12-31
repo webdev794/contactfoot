@@ -186,7 +186,9 @@ it('needs no document from a verified club, and stops at the most documents per 
         ->assertInertia(fn (Assert $p) => $p->where('errors.send', 'club_documents.errors.verified')->where('clubs.0.can_send', false));
     expect(file_get_contents(resource_path('js/pages/club-offers/index.tsx')))
         ->toContain("const lateError = sendError && (sendError === 'club_documents.errors.verified' || !clubs.some((c) => c.can_send)) ? sendError : undefined;")
-        ->toContain('{t(lateError)}');
+        ->toContain('{t(lateError)}')
+        // B316 re-test: the form above it goes and the page keeps its scroll, so it is scrolled into view (phones).
+        ->toContain('useScrollIntoView(lateRef, !!lateError)')->toContain('<p ref={lateRef} role="alert"');
 
     [$club, $staff2] = cdsClub(['name' => 'Full Club']);
     for ($i = 0; $i < ClubDocument::MAX; $i++) {
