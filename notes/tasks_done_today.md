@@ -20,6 +20,9 @@ Only what was added to the website or app, in words for the client. Newest day o
 14. "Community": older posts load past the newest 100.
 15. "My passport", "My career", "Trial days", player card: easier tapping, clearer dark theme.
 16. "Sponsors": pack requests answered by the Contactfoot team.
+17. "Women's football": sponsors mark their programme; tag on "Sponsors".
+18. "Messages": send photos and PDFs (photos only with players under 18).
+19. German: polite "Sie" on every page.
 
 **To test today's pages** (password for all: `password`; full login list under 2026-12-14):
 - club@example.com: "Trial days" › "Abidjan · Trial day (over): mark attendance".
@@ -30,6 +33,8 @@ Only what was added to the website or app, in words for the client. Newest day o
 - newclub@example.com: "My posted offers" › "Send a proof document".
 - guardian@example.com: "Virtual trials" (Kofi's trials); test@example.com: "Virtual trials" › "Report"; admin@example.com: "Administration" › "Reports" › "Virtual trials".
 - sponsor@example.com: "Sponsors" › "My sponsor profile" › ask for a pack; admin@example.com: "Administration" › "Requests" › "Sponsor packs".
+- atlas.sportswear@example.com: "Sponsors" › "My sponsor profile" › "Women's football programme"; then any visitor: "Women's football".
+- awa.diallo@example.com: "Messages" › FC Rivière-Nord chat › attach a photo or a PDF.
 
 ## 2026-12-30 (Wednesday)
 
