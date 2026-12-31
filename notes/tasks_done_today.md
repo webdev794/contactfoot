@@ -14,6 +14,10 @@ Only what was added to the website or app, in words for the client. Newest day o
 8. Accessibility: bigger tap areas, visible focus, screen-reader labels on forms.
 9. "Photographers": a portfolio of up to 12 work photos on each card.
 10. "Contactfoot Protect": report a parent or guardian link to the team.
+11. "My posted offers": clubs send new proof documents to the team.
+12. "Virtual trials": parents see their child's trials and the clubs' answers.
+13. "Virtual trials": report a trial; checked by the Contactfoot team.
+14. "Community": older posts load past the newest 100.
 
 **To test today's pages** (password for all: `password`; full login list under 2026-12-14):
 - club@example.com: "Trial days" › "Abidjan · Trial day (over): mark attendance".
@@ -21,6 +25,8 @@ Only what was added to the website or app, in words for the client. Newest day o
 - admin@example.com: "Administration" › "Career checks" › "Coaches".
 - photographer@example.com: "Network" › "Photographers" › "My portfolio" › add a photo; then any visitor: "Photographers" › "Studio Lagune Sport" photos.
 - ward@example.com: "Contactfoot Protect" › "Report a parent or guardian link".
+- newclub@example.com: "My posted offers" › "Send a proof document".
+- guardian@example.com: "Virtual trials" (Kofi's trials); test@example.com: "Virtual trials" › "Report"; admin@example.com: "Administration" › "Reports" › "Virtual trials".
 
 ## 2026-12-30 (Wednesday)
 
