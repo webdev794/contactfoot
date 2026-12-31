@@ -96,3 +96,44 @@ focus ring, landmarks: 85 → 6 target findings, 46 → 21 axe findings, the /ca
   needs `min-w-0` / `flex-wrap`).
 - Before part 1's shared fixes, Trial days' "Programme" buttons were 20 px tall: now 44 px through the buttons' tap area;
   check the look once in the tester's pass.
+
+### Part 2 done (stream A, 2026-12-31)
+
+Same audit and bar as part 1 (`scripts/a11y/audit.mjs`, now also on the public player card: `--only /passport,/career,
+/trial-days,/admin/career-checks,/card/<token>`; new `--roles` option to run the roles in two shorter halves under the
+heavy-job lock). Database copy with test@ registered for an upcoming trial day that has a programme, so the "Programme"
+button sits right above "Message the club" in the scan.
+
+| Check (part 2 pages) | Before (2026-12-30 after run) | After (2026-12-31) |
+|---|---|---|
+| targets (44 px phone / 24 px desktop) | 6 | 0 |
+| axe (contrast, label in name) | 21 + 4 (bell, see below) | 0 |
+| scale (200 % text at 360 px) | 2 | 0 |
+| page, keyboard, motion, load, console | 0 | 0 |
+
+After: 31 runs (guest, player, club, admin, coach, guardian; 360 / 1280 px; en, ar, fr; light and dark) on the five pages,
+2026-12-31 12:32–12:40, 0 findings. Results in the scratch folder (`a-a11y2/after-full`), not in git.
+
+Fixed:
+- **Tap areas**: the "Add" links of My passport's checklist, "See my card" / "See my CV", "New link" / "Turn sharing off"
+  (player card and Coach CV), My career's and the coaching career's "Request a check" / "Edit" / "Delete", the diplomas'
+  "Open the document" (My career and Administration › Career checks), the card's "Watch the video", and on Trial days
+  "Programme", "See who registered", "Report", "Withdraw" and its confirm / cancel: 44 px tall on phones (`min-h-11`),
+  links with `hit-area`.
+  My passport's tags that are links ("See my career", "Shown in Network › Coaches", "Watch my video", the Contactfoot Ready
+  badge) keep their 32 px look with an invisible 44 px tap area (`hit-area`); their rows are 12 px apart so two links on
+  top of each other never share a tap area. "Programme" is 44 px tall because its invisible tap area ran into "Message
+  the club" right under it for a registered player (36 px left).
+- **Dark theme**: My career's big numbers and years (players and coaches), the link buttons there and on My passport
+  (`dark:text-sun`), and Trial days' "Registered" (yellow border and text).
+- **200 % text at 360 px** (/career): a row keeps the year and the entry side by side while the entry has at least 9em
+  (its own text size, so the limit grows with the text); with larger text the entry goes under the year, the club name
+  and the details wrap anywhere and the buttons wrap, so the name and "Delete" stay on screen. Normal text on 360 px and
+  wider screens looks as before.
+- **Label in name** (frame, found here): with unread notifications the bell was named "Notifications (3 unread)";
+  axe-core 4.14 leaves text in brackets out of a name, so the visible "3" was not in it. Now "Notifications, 3 unread"
+  (`notification-bell.tsx`, no new text).
+
+Left (part 2):
+- Nothing the audit finds. As in part 1, a real screen reader (TalkBack in the app, NVDA), Android's own font size in the
+  app's WebView and the look of the 44 px rows (tester's pass) are not covered by the script.

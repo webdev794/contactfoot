@@ -24,7 +24,8 @@ export interface CoachOwnDiploma {
 
 const panel = 'rounded-[14px] border border-line bg-surface p-[18px]';
 const tag = 'inline-flex items-center rounded-full bg-mint px-2.5 py-0.5 text-[13px] font-semibold text-pitch';
-const link = 'text-pitch-2 dark:text-sun min-h-10 px-1 text-sm font-semibold underline underline-offset-2 disabled:opacity-60';
+// Accessibility part 2: 44 px tall on phones (the document link too: `hit-area`).
+const link = 'hit-area text-pitch-2 dark:text-sun min-h-11 px-1 text-sm font-semibold underline underline-offset-2 disabled:opacity-60';
 const fieldLabel = 'flex flex-col gap-1 text-sm font-semibold';
 
 /**

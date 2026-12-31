@@ -35,7 +35,8 @@ const KINDS = {
     },
 } as const;
 
-const link = 'text-pitch-2 dark:text-sun min-h-10 px-1 text-sm font-semibold underline underline-offset-2';
+// Accessibility part 2: 44 px tall on phones ("See my card" is a link: `hit-area`).
+const link = 'hit-area text-pitch-2 dark:text-sun min-h-11 px-1 text-sm font-semibold underline underline-offset-2';
 
 /**
  * My passport › "Share my player card" (decisions.md 2026-12-28): players 18 and over make a public link (/card/{token}),

@@ -51,7 +51,8 @@ export interface CoachCareerData {
 
 const panel = 'rounded-[14px] border border-line bg-surface p-[18px]';
 const tag = 'inline-flex items-center rounded-full bg-mint px-2.5 py-0.5 text-[13px] font-semibold text-pitch';
-const link = 'text-pitch-2 min-h-10 px-1 text-sm font-semibold underline underline-offset-2 disabled:opacity-60';
+// Accessibility part 2: 44 px tall on phones, yellow in the dark theme (as the players' My career).
+const link = 'hit-area text-pitch-2 dark:text-sun min-h-11 px-1 text-sm font-semibold underline underline-offset-2 disabled:opacity-60';
 const fieldLabel = 'flex flex-col gap-1 text-sm font-semibold';
 
 /**
@@ -81,7 +82,7 @@ export function CoachCareer({ data }: { data: CoachCareerData }) {
             <ul className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
                 {kpis.map(([key, value, label]) => (
                     <li key={key} className={panel}>
-                        <b className="font-display text-pitch block text-[34px] leading-none">{value}</b>
+                        <b className="font-display text-pitch dark:text-sun block text-[34px] leading-none">{value}</b>
                         <span className="text-mute text-sm">{label}</span>
                     </li>
                 ))}
@@ -165,7 +166,7 @@ function EntryRow({ entry: e, onEdit, editing }: { entry: CoachOwnEntry; onEdit:
             )}
         >
             <div className="min-w-[72px]">
-                <span dir="ltr" className="font-display text-pitch block text-[28px] leading-none font-extrabold">
+                <span dir="ltr" className="font-display text-pitch dark:text-sun block text-[28px] leading-none font-extrabold">
                     {e.start_year}
                 </span>
                 {(e.is_current || e.end_year) && (

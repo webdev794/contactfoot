@@ -371,7 +371,9 @@ function EventRow({
                 </div>
                 {d.description && (
                     <>
-                        <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} className={cn(linkBtn, 'mt-1')}>
+                        {/* Accessibility part 2: "Programme" is 44 px tall on phones, so its tap area never runs into the
+                            "Message the club" button right under it (registered players). */}
+                        <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} className={cn(linkBtn, 'mt-1 min-h-11')}>
                             {open ? t('trial_days.less') : t('trial_days.more')}
                         </button>
                         {open && (
@@ -392,7 +394,7 @@ function EventRow({
                 <div className="flex flex-col items-end gap-1">
                     <Action event={d} mode={mode} onRegister={onRegister} />
                     {mode !== 'guest' && !stopped && (
-                        <button type="button" onClick={() => onReport(d)} className="text-mute min-h-10 text-sm underline underline-offset-2">
+                        <button type="button" onClick={() => onReport(d)} className="text-mute min-h-11 text-sm underline underline-offset-2">
                             {t('opportunities.report.button')}
                         </button>
                     )}
@@ -420,7 +422,7 @@ function Action({ event: d, mode, onRegister }: { event: TrialDay; mode: Mode; o
     }
     if (mode !== 'player') return null;
     if (d.registration?.status === 'registered') {
-        return <span className={cn(btnGhost, 'border-pitch text-pitch')}>{t('trial_days.registered')}</span>;
+        return <span className={cn(btnGhost, 'border-pitch text-pitch dark:border-sun dark:text-sun')}>{t('trial_days.registered')}</span>;
     }
     if (d.spots_left === 0 && d.block === 'full') {
         return (
@@ -449,15 +451,15 @@ function WithdrawButton({ event: d }: { event: TrialDay }) {
         <span className="inline-flex flex-wrap items-center gap-2">
             {confirm ? (
                 <>
-                    <button type="button" onClick={withdraw} className={cn(linkBtn, 'min-h-10')}>
+                    <button type="button" onClick={withdraw} className={cn(linkBtn, 'min-h-11')}>
                         {t('trial_days.withdraw_yes')}
                     </button>
-                    <button type="button" onClick={() => setConfirm(false)} className="text-mute min-h-10 text-sm underline underline-offset-2">
+                    <button type="button" onClick={() => setConfirm(false)} className="text-mute min-h-11 text-sm underline underline-offset-2">
                         {t('virtual_trials.cancel')}
                     </button>
                 </>
             ) : (
-                <button type="button" onClick={() => setConfirm(true)} className="text-mute min-h-10 text-sm underline underline-offset-2">
+                <button type="button" onClick={() => setConfirm(true)} className="text-mute min-h-11 text-sm underline underline-offset-2">
                     {t('trial_days.withdraw')}
                 </button>
             )}
@@ -692,7 +694,7 @@ function ClubEvent({ event: d, selected, clubs, options }: { event: ClubTrialDay
 
                 {d.club_verified && (
                     <div className="mt-2">
-                        <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} className={linkBtn}>
+                        <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} className={cn(linkBtn, 'min-h-11')}>
                             {open ? t('trial_days.club.hide_list') : t('trial_days.club.show_list')}
                         </button>
                         {open && d.past && d.registered.length > 0 && (
@@ -753,7 +755,7 @@ function ClubEvent({ event: d, selected, clubs, options }: { event: ClubTrialDay
                             <button
                                 type="button"
                                 onClick={() => setConfirm(false)}
-                                className="text-mute min-h-10 text-sm underline underline-offset-2"
+                                className="text-mute min-h-11 text-sm underline underline-offset-2"
                             >
                                 {t('trial_days.club.cancel_no')}
                             </button>

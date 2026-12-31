@@ -620,7 +620,7 @@ function CoachCard({ coach: c, errors, onAct }: { coach: Coach; errors: Record<s
                                             <NewTabLink
                                                 href={d.document}
                                                 newTabLabel={t('compare_offers.new_tab')}
-                                                className="text-pitch-2 dark:text-sun inline-flex min-h-10 items-center font-semibold underline underline-offset-2"
+                                                className="hit-area text-pitch-2 dark:text-sun inline-flex min-h-11 items-center font-semibold underline underline-offset-2"
                                             >
                                                 {t('diplomas.open_document')}
                                             </NewTabLink>

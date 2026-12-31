@@ -12,6 +12,9 @@
 //     node scripts/a11y/audit.mjs --base http://127.0.0.1:8510,http://127.0.0.1:8511 --out <scratch dir> [--quick] [--only /plans,/messages]
 //   One base per `php -S` server (each server answers one request at a time, so several make it faster).
 //   --quick: en at 360 and 1280 only (no ar / fr / dark / keyboard). --scale-only: only the 200 % text runs.
+//   --roles player,coach: only the runs of these roles (a long audit in two shorter halves, under the heavy-job lock).
+//   The public player card has a token in its address: add it with --only, e.g. --only /passport,/card/<token> (an
+//   --only address that is not in the page lists is opened by every role).
 // The demo logins (password "password") sign in on /login; signing in saves the browsing language on the account of the
 // COPY. Output: <out>/results.json (every finding) and <out>/summary.md (counts per check, part 1 and part 2 pages).
 //
@@ -54,10 +57,12 @@ const OUT = resolve(String(args.out || "a11y-out"));
 const QUICK = !!args.quick;
 const SCALE_ONLY = !!args["scale-only"];
 const ONLY = args.only ? String(args.only).split(",") : null;
+const ONLY_ROLES = args.roles ? String(args.roles).split(",") : null;
 mkdirSync(OUT, { recursive: true });
 
-// Stream A's pages in this pass (notes/accessibility.md "Part 2 (stream A pages)").
+// Stream A's pages in this pass (notes/accessibility.md "Part 2 (stream A pages)"), and the public player card.
 const PART2 = ["/passport", "/career", "/trial-days", "/admin/career-checks"];
+const isPart2 = (path) => PART2.includes(path) || path.startsWith("/card/");
 
 const sitePages = JSON.parse(
   readFileSync(join(ROOT, "backend/routes/pages.json"), "utf8"),
@@ -92,9 +97,13 @@ const extra = [
     "career-checks",
   ].map((t) => ({ path: `/admin/${t}`, admin: true })),
 ];
-const ALL_PAGES = [...sitePages, ...extra].filter(
-  (p) => !ONLY || ONLY.includes(p.path),
-);
+const listed = [...sitePages, ...extra];
+const ALL_PAGES = [
+  ...listed.filter((p) => !ONLY || ONLY.includes(p.path)),
+  ...(ONLY || [])
+    .filter((path) => !listed.some((p) => p.path === path))
+    .map((path) => ({ path })),
+];
 
 const ROLES = {
   guest: null,
@@ -145,6 +154,12 @@ if (!QUICK && !SCALE_ONLY) {
     runs.push({ role, width: 360, lang: "fr", theme: "light" });
   runs.push({ role: "guest", width: 1280, lang: "ar", theme: "dark" });
 }
+if (ONLY_ROLES)
+  runs.splice(
+    0,
+    runs.length,
+    ...runs.filter((r) => ONLY_ROLES.includes(r.role)),
+  );
 
 const findings = [];
 const add = (run, path, check, rule, target, detail = "") =>
@@ -721,7 +736,7 @@ writeFileSync(
   join(OUT, "results.json"),
   JSON.stringify({ runs, findings, brand: brandRows }, null, 1),
 );
-const part = (f) => (PART2.includes(f.path) ? 2 : 1);
+const part = (f) => (isPart2(f.path) ? 2 : 1);
 const unique = (list) =>
   new Set(
     list.map((f) =>

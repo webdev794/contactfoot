@@ -288,7 +288,7 @@ function VideoItem({ video: v }: { video: Card['videos'][number] }) {
                 <button
                     type="button"
                     onClick={() => setWatching(true)}
-                    className="text-pitch-2 dark:text-sun mt-1 flex min-h-10 items-center text-sm font-semibold underline underline-offset-2"
+                    className="text-pitch-2 dark:text-sun mt-1 flex min-h-11 items-center text-sm font-semibold underline underline-offset-2"
                 >
                     <Play className="me-1 inline size-3.5" aria-hidden />
                     {t('passport.watch_video')}

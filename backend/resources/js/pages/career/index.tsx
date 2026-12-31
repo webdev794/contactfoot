@@ -61,7 +61,8 @@ interface Props {
 
 const panel = 'rounded-[14px] border border-line bg-surface p-[18px]';
 const tag = 'inline-flex items-center rounded-full bg-mint px-2.5 py-0.5 text-[13px] font-semibold text-pitch';
-const link = 'text-pitch-2 min-h-10 px-1 text-sm font-semibold underline underline-offset-2 disabled:opacity-60';
+// Accessibility part 2: 44 px tall on phones, yellow in the dark theme (dark green on the dark card is 2.8:1).
+const link = 'hit-area text-pitch-2 dark:text-sun min-h-11 px-1 text-sm font-semibold underline underline-offset-2 disabled:opacity-60';
 const fieldLabel = 'flex flex-col gap-1 text-sm font-semibold';
 
 export default function Career(props: Props) {
@@ -143,7 +144,7 @@ function PlayerCareer({ entries, options }: { entries: Entry[]; options: Options
             <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4">
                 {kpis.map(([key, value]) => (
                     <li key={key} className={panel}>
-                        <b className="font-display text-pitch block text-[34px] leading-none">{number(value)}</b>
+                        <b className="font-display text-pitch dark:text-sun block text-[34px] leading-none">{number(value)}</b>
                         <span className="text-mute text-sm">{t(key, { count: value })}</span>
                     </li>
                 ))}
@@ -202,18 +203,18 @@ function EntryRow({ entry: e, onEdit, editing }: { entry: Entry; onEdit: () => v
     ).filter(([k]) => e[k] != null);
 
     return (
-        <li
-            className={cn(
-                'border-line grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 border-b py-4 last:border-b-0',
-                editing && 'bg-mint/40 -mx-2 rounded-lg px-2',
-            )}
-        >
-            <span dir="ltr" className="font-display text-pitch min-w-[72px] text-[28px] leading-none font-extrabold">
+        // Accessibility part 2 (200 % text on a 360 px phone): the year and the entry share a row while the entry keeps at
+        // least 9em (its own text size, so the limit grows with the text); with larger text the entry goes under the year,
+        // and the club name and the buttons wrap, so the name and "Delete" stay on screen.
+        <li className={cn('border-line flex flex-wrap gap-x-4 gap-y-2 border-b py-4 last:border-b-0', editing && 'bg-mint/40 -mx-2 rounded-lg px-2')}>
+            <span dir="ltr" className="font-display text-pitch dark:text-sun min-w-[72px] shrink-0 text-[28px] leading-none font-extrabold">
                 {yearLabel(e)}
             </span>
-            <div>
+            <div className="min-w-0 flex-1 basis-[9em]">
                 <p className="flex flex-wrap items-center gap-1.5">
-                    <b className="me-1">{e.club_name}</b>
+                    <b className="me-1 min-w-0 [overflow-wrap:anywhere]" dir="auto">
+                        {e.club_name}
+                    </b>
                     <span className={tag}>{t(`career_types.${e.type}`)}</span>
                     <span className={e.level === 'declared' ? tag : cn(tag, 'bg-sun text-[#3a2a00]')}>{t(`verification_levels.${e.level}`)}</span>
                     {e.level !== 'club_confirmed' &&
@@ -232,9 +233,13 @@ function EntryRow({ entry: e, onEdit, editing }: { entry: Entry; onEdit: () => v
                         ))}
                     </p>
                 )}
-                {e.details && <p className="mt-1.5 whitespace-pre-line">{e.details}</p>}
+                {e.details && (
+                    <p className="mt-1.5 [overflow-wrap:anywhere] whitespace-pre-line" dir="auto">
+                        {e.details}
+                    </p>
+                )}
                 <CheckLine entry={e} intl={intl} />
-                <p className="mt-1 flex gap-3">
+                <p className="mt-1 flex flex-wrap gap-x-3">
                     <button type="button" onClick={onEdit} disabled={busy} className={link}>
                         {t('career.edit')}
                     </button>

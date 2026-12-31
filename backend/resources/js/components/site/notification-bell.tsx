@@ -73,7 +73,8 @@ export function NotificationBell() {
     }, []);
     useDismiss(wrapper, open, close);
 
-    const label = unread > 0 ? `${t('notifications.title')} (${t('notifications.unread', { count: unread })})` : t('notifications.title');
+    // The visible count is part of the name, never in brackets (WCAG 2.5.3 label in name: axe-core leaves bracketed text out).
+    const label = unread > 0 ? `${t('notifications.title')}, ${t('notifications.unread', { count: unread })}` : t('notifications.title');
 
     return (
         <div ref={wrapper} className="relative">

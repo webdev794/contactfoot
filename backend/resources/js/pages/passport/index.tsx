@@ -326,7 +326,7 @@ function CompletenessPanel({
             </div>
             <ul className="mt-3 grid gap-x-6 sm:grid-cols-2">
                 {(completeness?.items ?? []).map(({ item, done }) => (
-                    <li key={item} className="flex min-h-10 items-center gap-2.5">
+                    <li key={item} className="flex min-h-11 items-center gap-2.5">
                         <span
                             className={cn(
                                 'grid size-6 shrink-0 place-items-center rounded-md border-2',
@@ -354,7 +354,8 @@ function CompletenessPanel({
 /** Link for a missing item: passport fields open the popup, career goes to My career, a video to Video studio, the photo to its panel. */
 function MissingAction({ item, formItems, onEdit }: { item: string; formItems: string[]; onEdit: () => void }) {
     const t = useT();
-    const link = 'text-pitch-2 min-h-10 px-1 text-sm font-semibold underline underline-offset-2';
+    // Accessibility part 2: 44 px tap area on phones (`hit-area` gives the short "Add" its width), yellow in the dark theme.
+    const link = 'hit-area text-pitch-2 dark:text-sun min-h-11 px-1 text-sm font-semibold underline underline-offset-2';
     if (formItems.includes(item)) {
         return (
             <button type="button" onClick={onEdit} className={link}>
@@ -436,11 +437,14 @@ function PassportTags({ player, coach, badge }: { player: PlayerPassport | null;
     const p = player ?? coach;
     const items: ReactNode[] = [];
 
+    // The tags that are links get an invisible 44 px tap area on phones (`hit-area`); the rows are 12 px apart so two
+    // links on top of each other never share a tap area (accessibility part 2).
+    const linkTag = cn(tag, 'hit-area underline');
     if (badge)
         items.push(
             <Link
                 href={pagePath('training')}
-                className="bg-sun inline-flex min-h-8 items-center rounded-full px-3 py-1 text-[13px] font-semibold text-[#3a2a00]"
+                className="hit-area bg-sun inline-flex min-h-8 items-center rounded-full px-3 py-1 text-[13px] font-semibold text-[#3a2a00]"
             >
                 {t('training.badge')}
             </Link>,
@@ -465,27 +469,27 @@ function PassportTags({ player, coach, badge }: { player: PlayerPassport | null;
     // Network › Coaches: where the profile is shown, or how to show it.
     if (coach && !coach.is_minor)
         items.push(
-            <Link href={pagePath('coaches')} className={cn(tag, 'underline')}>
+            <Link href={pagePath('coaches')} className={linkTag}>
                 {coach.listed ? t('coaches.mine.in_directory') : t('coaches.mine.not_in_directory')}
             </Link>,
         );
     if (player?.video_url)
         items.push(
-            <NewTabLink href={player.video_url} rel="noopener noreferrer nofollow" className={cn(tag, 'underline')}>
+            <NewTabLink href={player.video_url} rel="noopener noreferrer nofollow" className={linkTag}>
                 {t('passport.watch_video')}
             </NewTabLink>,
         );
     // My career: players' seasons, coaches' coaching career.
     if (player || coach)
         items.push(
-            <Link href={pagePath('career')} className={cn(tag, 'underline')}>
+            <Link href={pagePath('career')} className={linkTag}>
                 {t('passport.see_career')}
             </Link>,
         );
 
     if (!items.length) return null;
     return (
-        <ul className="mt-3 flex flex-wrap gap-2">
+        <ul className="mt-3 flex flex-wrap gap-x-2 gap-y-3">
             {items.map((item, i) => (
                 <li key={i}>{item}</li>
             ))}
