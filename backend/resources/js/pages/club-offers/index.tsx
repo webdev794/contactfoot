@@ -976,17 +976,27 @@ function ClubDocuments({ clubs, options }: { clubs: ClubInfo[]; options: Options
     const { intl } = useLocale();
     // A file missing on the server when opened (ClubDocumentsController::open sends the member back here). Only that
     // key: the send form's own errors show in the form.
-    const errorKey = (usePage().props.errors as Record<string, string> | undefined)?.document;
+    const pageErrors = usePage().props.errors as Record<string, string> | undefined;
+    const errorKey = pageErrors?.document;
     const missingError = errorKey === 'club_documents.errors.missing' ? errorKey : undefined;
+    // B316: a document sent from a page opened before the club was verified (or while no form is left on the page) is
+    // refused, and the new props fold the club's section and remove its form with the form's own message: say it here.
+    const sendError = pageErrors?.send;
+    const lateError = sendError && (sendError === 'club_documents.errors.verified' || !clubs.some((c) => c.can_send)) ? sendError : undefined;
     const date = (d: string | null) => (d ? shortDate(d, intl) : '');
     const withDocs = clubs.filter((c) => c.documents.length > 0 || c.can_send);
-    if (withDocs.length === 0 && !missingError) return null;
+    if (withDocs.length === 0 && !missingError && !lateError) return null;
 
     return (
         <>
             {missingError && (
                 <p role="alert" className="bg-alert/10 text-alert mb-4 rounded-[10px] p-3 text-sm font-semibold">
                     {t(missingError)}
+                </p>
+            )}
+            {lateError && (
+                <p role="alert" className="bg-alert/10 text-alert mb-4 rounded-[10px] p-3 text-sm font-semibold">
+                    {t(lateError)}
                 </p>
             )}
             {withDocs.map((c) => (

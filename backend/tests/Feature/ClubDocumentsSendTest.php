@@ -180,6 +180,13 @@ it('needs no document from a verified club, and stops at the most documents per 
     expect(cdsProps($this, $staff, 'club_offers')['clubs'][0]['can_send'])->toBeFalse();
     cdsSend($this, $staff, $verified, ['type' => 'other', 'file' => cdsPdf()])
         ->assertSessionHasErrors(['send' => 'club_documents.errors.verified']);
+    // B316: the page that follows has no form for that club any more, so the message shows above the documents.
+    $this->actingAs($staff)->from(route('club_offers'))->followingRedirects()
+        ->post(route('club_documents.store', $verified->id), ['type' => 'other', 'file' => cdsPdf()])
+        ->assertInertia(fn (Assert $p) => $p->where('errors.send', 'club_documents.errors.verified')->where('clubs.0.can_send', false));
+    expect(file_get_contents(resource_path('js/pages/club-offers/index.tsx')))
+        ->toContain("const lateError = sendError && (sendError === 'club_documents.errors.verified' || !clubs.some((c) => c.can_send)) ? sendError : undefined;")
+        ->toContain('{t(lateError)}');
 
     [$club, $staff2] = cdsClub(['name' => 'Full Club']);
     for ($i = 0; $i < ClubDocument::MAX; $i++) {
