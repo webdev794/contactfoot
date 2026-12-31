@@ -65,9 +65,10 @@ class AccountController extends Controller
     /**
      * B322: columns naming the Contactfoot team member who checked, verified, reviewed or decided something (the licence
      * and profile checks, a club's verification, a Community review…): left out of every exported row and of the rows
-     * loaded with it, as Administration's "never who decided" (the dates stay).
+     * loaded with it, as Administration's "never who decided" (the dates stay). B325: also `created_by`, the account that
+     * typed a row (the admin who wrote a saved web offer, the club staff member who posted an offer).
      */
-    private const TEAM_COLUMNS = ['checked_by', 'licence_checked_by', 'verified_by', 'reviewed_by', 'handled_by', 'decided_by', 'hidden_by', 'undone_by'];
+    private const TEAM_COLUMNS = ['checked_by', 'licence_checked_by', 'verified_by', 'reviewed_by', 'handled_by', 'decided_by', 'hidden_by', 'undone_by', 'created_by'];
 
     public function export(Request $request): JsonResponse
     {

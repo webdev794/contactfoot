@@ -221,7 +221,7 @@ class ProtectController extends Controller
      * the page shows received, in progress or closed). Never another person's reports.
      *
      * What each report is about (decisions.md 2026-12-29): its kind and the names the reporter saw when reporting it, never
-     * more: Protect's own subject; an offer (club, position); a trial day (title, club, date); a virtual trial (title, club,
+     * more: Protect's own subject; an offer (club, or a web offer's organisation (B324), position); a trial day (title, club, date); a virtual trial (title, club,
      * 2026-12-31); a scholarship (university, the posting club or none for Contactfoot's own rows); a conversation (the
      * other side as the reporter's inbox names it);
      * a Community post (its author; none when erased); a parent or guardian link (the child sees the guardian; another
@@ -247,7 +247,11 @@ class ProtectController extends Controller
                 $target = $r->reportable;
                 $about = match (true) {
                     $r->subject !== null => ['kind' => 'text', 'text' => self::name($r->subject)],
-                    $target instanceof Offer => ['kind' => 'offer', 'text' => self::name($target->club?->name), 'position' => $target->position],
+                    // B324: a web offer (typed by the team, no club) is named by its organisation, as on Opportunities.
+                    $target instanceof Offer => [
+                        'kind' => 'offer', 'text' => self::name($target->isWebOffer() ? $target->organisation : $target->club?->name),
+                        'position' => $target->position,
+                    ],
                     $target instanceof TrialDay => [
                         'kind' => 'trial_day', 'text' => self::name($target->title), 'club' => self::name($target->club?->name),
                         'date' => $target->event_date?->toDateString(),
